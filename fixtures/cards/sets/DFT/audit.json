@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 18
+    "parsed": 259,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -1304,19 +1304,9 @@
     {
       "name": "Oviya, Automech Artisan",
       "oracle_id": "b01649b8-b0b5-4cf6-aea7-291f3407859e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pacesetter Paragon",
@@ -2402,34 +2392,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Oviya, Automech Artisan",
-          "oracle_id": "b01649b8-b0b5-4cf6-aea7-291f3407859e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Oviya, Automech Artisan",
-          "oracle_id": "b01649b8-b0b5-4cf6-aea7-291f3407859e"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reducespeed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no reduction of speed]",
       "semantic_fragments": [
         "ability:activated"
@@ -2456,7 +2418,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2484,7 +2446,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2516,7 +2478,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].then[{number}].changes[{number}].rule [engine:attack prohibition on the affected object]",
       "semantic_fragments": [
@@ -2544,7 +2506,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
       "semantic_fragments": [
@@ -2571,7 +2533,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -2598,7 +2560,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2625,7 +2587,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2648,7 +2610,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2671,7 +2633,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -2694,7 +2656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
       "semantic_fragments": [
@@ -2717,7 +2679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
       "semantic_fragments": [
@@ -2740,7 +2702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2763,7 +2725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2786,7 +2748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2812,7 +2774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2835,7 +2797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -2858,7 +2820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2881,7 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].event.spells.ownedby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -2904,7 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
       "semantic_fragments": [
@@ -2927,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -2950,7 +2912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2997,7 +2959,6 @@
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::reducespeed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no reduction of speed]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
@@ -3010,9 +2971,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 16,
-      "complete_unlock_count": 15,
-      "score": 16624,
+      "blocked_count": 15,
+      "complete_unlock_count": 14,
+      "score": 15523,
       "blocked_cards": [
         {
           "name": "Afterburner Expert",
@@ -3047,11 +3008,6 @@
         {
           "name": "Momentum Breaker",
           "oracle_id": "087d2e42-c69f-4cd2-b2e3-e0b64ac2893b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oviya, Automech Artisan",
-          "oracle_id": "b01649b8-b0b5-4cf6-aea7-291f3407859e",
           "remaining_blocker_count": 0
         },
         {
@@ -3123,10 +3079,6 @@
         {
           "name": "Momentum Breaker",
           "oracle_id": "087d2e42-c69f-4cd2-b2e3-e0b64ac2893b"
-        },
-        {
-          "name": "Oviya, Automech Artisan",
-          "oracle_id": "b01649b8-b0b5-4cf6-aea7-291f3407859e"
         },
         {
           "name": "Pit Automaton",

@@ -8,8 +8,8 @@
   },
   "card_count": 210,
   "status_counts": {
-    "parsed": 176,
-    "unsupported": 34
+    "parsed": 182,
+    "unsupported": 28
   },
   "cards": [
     {
@@ -25,15 +25,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::draftrule at [engine:no conspiracy in the command zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "ability::draftrule at abilities[{number}] [engine:draft rule]",
@@ -172,15 +163,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::unique at [engine:no conspiracy in the command zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
           "semantic_fragments": [
             "ability:activated"
@@ -231,20 +213,9 @@
     {
       "name": "Brago's Favor",
       "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brago's Representative",
@@ -563,20 +534,9 @@
     {
       "name": "Double Stroke",
       "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Drakestown Forgotten",
@@ -867,20 +827,9 @@
     {
       "name": "Immediate Action",
       "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Infectious Horror",
@@ -899,20 +848,9 @@
     {
       "name": "Iterative Analysis",
       "oracle_id": "79172853-240c-4924-8b20-edf469946df4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jetting Glasskite",
@@ -1097,11 +1035,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
           "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1245,15 +1182,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::unique at [engine:no conspiracy in the command zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
@@ -1439,38 +1367,16 @@
     {
       "name": "Secret Summoning",
       "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Secrets of Paradise",
       "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
-          "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Selvala's Charge",
@@ -1499,15 +1405,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::triggered at [engine:no conspiracy in the command zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
@@ -1826,11 +1723,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "hidden agenda",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
           "semantic_fragments": [
-            "keyword:agenda",
-            "keyword:hidden"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1974,15 +1870,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::conditional at [engine:no conspiracy in the command zone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
           "semantic_fragments": [
             "ability:activated"
@@ -2017,91 +1904,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "hidden agenda",
-      "semantic_fragments": [
-        "keyword:agenda",
-        "keyword:hidden"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 8815,
-      "blocked_cards": [
-        {
-          "name": "Brago's Favor",
-          "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d"
-        },
-        {
-          "name": "Double Stroke",
-          "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619"
-        },
-        {
-          "name": "Immediate Action",
-          "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3"
-        },
-        {
-          "name": "Iterative Analysis",
-          "oracle_id": "79172853-240c-4924-8b20-edf469946df4"
-        },
-        {
-          "name": "Muzzio's Preparations",
-          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
-        },
-        {
-          "name": "Secret Summoning",
-          "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c"
-        },
-        {
-          "name": "Secrets of Paradise",
-          "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1"
-        },
-        {
-          "name": "Unexpected Potential",
-          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brago's Favor",
-          "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d"
-        },
-        {
-          "name": "Double Stroke",
-          "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619"
-        },
-        {
-          "name": "Immediate Action",
-          "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3"
-        },
-        {
-          "name": "Iterative Analysis",
-          "oracle_id": "79172853-240c-4924-8b20-edf469946df4"
-        },
-        {
-          "name": "Muzzio's Preparations",
-          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
-        },
-        {
-          "name": "Secret Summoning",
-          "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c"
-        },
-        {
-          "name": "Secrets of Paradise",
-          "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1"
-        },
-        {
-          "name": "Unexpected Potential",
-          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::draftrule at abilities[{number}] [engine:draft rule]",
       "semantic_fragments": [
@@ -2110,11 +1912,11 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 12,
-      "complete_unlock_count": 5,
+      "complete_unlock_count": 6,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 6195,
+      "score": 7195,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2167,6 +1969,10 @@
       ],
       "unlocked_cards": [
         {
+          "name": "Advantageous Proclamation",
+          "oracle_id": "86373537-7424-416a-8d89-cc38f6538458"
+        },
+        {
           "name": "Canal Dredger",
           "oracle_id": "bb6bda0d-ddb8-47fa-be07-bbcd73a52830"
         },
@@ -2185,6 +1991,42 @@
         {
           "name": "Whispergear Sneak",
           "oracle_id": "e40daee2-f9e6-489f-b3dd-274e5a6b8604"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 2195,
+      "blocked_cards": [
+        {
+          "name": "Backup Plan",
+          "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833"
+        },
+        {
+          "name": "Power Play",
+          "oracle_id": "15710c57-369a-442b-b7ea-175f3d9d164d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Backup Plan",
+          "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833"
+        },
+        {
+          "name": "Power Play",
+          "oracle_id": "15710c57-369a-442b-b7ea-175f3d9d164d"
         }
       ]
     },
@@ -2263,6 +2105,118 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Unexpected Potential",
+          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Unexpected Potential",
+          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Worldknit",
+          "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Worldknit",
+          "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Sentinel Dispatch",
+          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sentinel Dispatch",
+          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Muzzio's Preparations",
+          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Muzzio's Preparations",
+          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
         "ability:activated"
@@ -2289,7 +2243,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2320,7 +2274,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -2348,61 +2302,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::unique at [engine:no conspiracy in the command zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Backup Plan",
-          "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833"
-        },
-        {
-          "name": "Power Play",
-          "oracle_id": "15710c57-369a-442b-b7ea-175f3d9d164d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Backup Plan",
-          "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833"
-        },
-        {
-          "name": "Power Play",
-          "oracle_id": "15710c57-369a-442b-b7ea-175f3d9d164d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
       "semantic_fragments": [
@@ -2429,76 +2329,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::conditional at [engine:no conspiracy in the command zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Worldknit",
-          "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::draftrule at [engine:no conspiracy in the command zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Advantageous Proclamation",
-          "oracle_id": "86373537-7424-416a-8d89-cc38f6538458"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::triggered at [engine:no conspiracy in the command zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
       "semantic_fragments": [
@@ -2524,30 +2355,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Worldknit",
-          "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2570,7 +2378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2596,30 +2404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2642,7 +2427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -2665,7 +2450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -2688,7 +2473,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -2711,7 +2496,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -2734,7 +2519,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2757,7 +2542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2780,7 +2565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2806,7 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2829,7 +2614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
       "semantic_fragments": [
@@ -2852,7 +2637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -2882,13 +2667,10 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::conditional at [engine:no conspiracy in the command zone]",
-        "ability::draftrule at [engine:no conspiracy in the command zone]",
         "ability::draftrule at abilities[{number}] [engine:draft rule]",
         "ability::draftrule at abilities[{number}].ability [engine:draft rule]",
-        "ability::triggered at [engine:no conspiracy in the command zone]",
-        "ability::unique at [engine:no conspiracy in the command zone]",
         "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
+        "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
         "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
@@ -2896,6 +2678,7 @@
         "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
         "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
+        "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
         "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
@@ -2909,9 +2692,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 25,
-      "complete_unlock_count": 22,
-      "score": 24524,
+      "blocked_count": 27,
+      "complete_unlock_count": 24,
+      "score": 26722,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2994,6 +2777,11 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "Muzzio's Preparations",
+          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Paliano, the High City",
           "oracle_id": "cf682012-de36-4ab4-ad94-c3c0fd7bce3f",
           "remaining_blocker_count": 0
@@ -3026,6 +2814,11 @@
         {
           "name": "Tyrant's Choice",
           "oracle_id": "ee7d2c2f-e32f-4be6-82ac-ff1e32055376",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Unexpected Potential",
+          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1",
           "remaining_blocker_count": 0
         },
         {
@@ -3101,6 +2894,10 @@
           "oracle_id": "412fbf73-a471-42ad-83fe-14f19e4e9595"
         },
         {
+          "name": "Muzzio's Preparations",
+          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
+        },
+        {
           "name": "Paliano, the High City",
           "oracle_id": "cf682012-de36-4ab4-ad94-c3c0fd7bce3f"
         },
@@ -3121,6 +2918,10 @@
           "oracle_id": "ee7d2c2f-e32f-4be6-82ac-ff1e32055376"
         },
         {
+          "name": "Unexpected Potential",
+          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
+        },
+        {
           "name": "Whispergear Sneak",
           "oracle_id": "e40daee2-f9e6-489f-b3dd-274e5a6b8604"
         },
@@ -3132,97 +2933,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "keyword:agenda",
-        "keyword:hidden"
-      ],
-      "ability_clauses": [
-        "hidden agenda"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8801,
-      "blocked_cards": [
-        {
-          "name": "Brago's Favor",
-          "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Double Stroke",
-          "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Immediate Action",
-          "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Iterative Analysis",
-          "oracle_id": "79172853-240c-4924-8b20-edf469946df4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Muzzio's Preparations",
-          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Secret Summoning",
-          "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Secrets of Paradise",
-          "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Unexpected Potential",
-          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brago's Favor",
-          "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d"
-        },
-        {
-          "name": "Double Stroke",
-          "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619"
-        },
-        {
-          "name": "Immediate Action",
-          "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3"
-        },
-        {
-          "name": "Iterative Analysis",
-          "oracle_id": "79172853-240c-4924-8b20-edf469946df4"
-        },
-        {
-          "name": "Muzzio's Preparations",
-          "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4"
-        },
-        {
-          "name": "Secret Summoning",
-          "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c"
-        },
-        {
-          "name": "Secrets of Paradise",
-          "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1"
-        },
-        {
-          "name": "Unexpected Potential",
-          "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3258,7 +2968,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"
@@ -3283,7 +2993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

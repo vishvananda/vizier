@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 163,
-    "unsupported": 17
+    "parsed": 165,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -297,26 +297,9 @@
     {
       "name": "Channel Harm",
       "oracle_id": "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "EffectSpec::CreateToken",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Citadel Siege",
@@ -398,19 +381,9 @@
     {
       "name": "Dark Deal",
       "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Defiant Ogre",
@@ -1654,69 +1627,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dark Deal",
-          "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dark Deal",
-          "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Channel Harm",
-          "oracle_id": "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Channel Harm",
-          "oracle_id": "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
         "ability:activated"
@@ -1743,7 +1653,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -1771,7 +1681,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].then[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -1799,7 +1709,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1827,7 +1737,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:bolster within a sequence]",
       "semantic_fragments": [
@@ -1855,7 +1765,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::enchant at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -1886,7 +1796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::add at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
       "semantic_fragments": [
@@ -1917,7 +1827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -1949,7 +1859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:host of an attachment that no ability of the face states]",
       "semantic_fragments": [
@@ -1976,7 +1886,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of the cards that an earlier instruction moved]",
       "semantic_fragments": [
@@ -2003,7 +1913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2026,7 +1936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.affected.objects [engine:host of an attachment that no ability of the face states]",
       "semantic_fragments": [
@@ -2049,7 +1959,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -2072,7 +1982,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2095,7 +2005,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2118,7 +2028,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2141,7 +2051,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2164,7 +2074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.body.instructions[{number}].operation [engine:a prepared library action with this count or chooser]",
       "semantic_fragments": [
@@ -2190,7 +2100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2223,7 +2133,6 @@
         "ability::enchant at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:effect on the subtypes of this source]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
         "objectset::one at abilities[{number}].ability.affected.objects [engine:host of an attachment that no ability of the face states]",
         "objectset::one at abilities[{number}].affected.objects [engine:host of an attachment that no ability of the face states]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
@@ -2242,9 +2151,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 12,
-      "score": 13519,
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12418,
       "blocked_cards": [
         {
           "name": "Abzan Advantage",
@@ -2269,11 +2178,6 @@
         {
           "name": "Cloudform",
           "oracle_id": "2b9384a0-db2d-49e2-b121-6b81a0d77722",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dark Deal",
-          "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128",
           "remaining_blocker_count": 0
         },
         {
@@ -2344,10 +2248,6 @@
           "oracle_id": "2b9384a0-db2d-49e2-b121-6b81a0d77722"
         },
         {
-          "name": "Dark Deal",
-          "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128"
-        },
-        {
           "name": "Lightform",
           "oracle_id": "f2df375c-3741-409f-91d1-21bf632b2e1d"
         },
@@ -2375,39 +2275,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "EffectSpec::CreateToken",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Channel Harm",
-          "oracle_id": "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Channel Harm",
-          "oracle_id": "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2439,7 +2306,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -2470,7 +2337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
