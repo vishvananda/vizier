@@ -54,6 +54,10 @@ pub(in crate::oracle_node) fn lower(
             )])
         }
         ir::CostPart::Energy(..) => Some(vec![cost::lower_energy(lowering, part)?]),
+        // "Removing six +1/+1 counters from among creatures you control."
+        ir::CostPart::RemoveCounters { removals } if cost::removes_from_chosen(removals) => {
+            Some(vec![cost::chosen_removal(lowering, part, removals)?])
+        }
         ir::CostPart::ExiledToGraveyard(set) => {
             Some(vec![cost::exiled_to_graveyard(lowering, part, set)?])
         }
