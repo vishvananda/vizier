@@ -49,10 +49,41 @@ pub(super) fn lower(
     let player = lowering.field("decider", |lowering| {
         players::lower_player(lowering, scope, decider)
     })?;
+    let before = scope.card_sets.marks();
     if !run_chosen(lowering, scope, (decider, player), (&options, false))? {
         return Err(refuse(lowering, IMPOSSIBLE));
     }
+    if let Some(objects) = moved_by_each(&options) {
+        super::card_sets::moved_by_each_branch(scope, before, objects);
+    }
     Ok(())
+}
+
+/// The chosen cards that every option moves: "put the chosen cards onto the
+/// battlefield or into your hand". They leave whichever option is taken, so a
+/// later instruction knows the rest (rule 608.2c).
+fn moved_by_each<'a>(options: &[&'a ir::Program]) -> Option<&'a ir::ObjectSet> {
+    let moved = |option: &'a ir::Program| {
+        let [
+            ir::Instruction::Effect {
+                operation: ir::Operation::Move { objects, .. },
+                ..
+            },
+        ] = option.instructions.as_slice()
+        else {
+            return None;
+        };
+        if let ir::ObjectSet::Selected(result) = objects {
+            Some((result.0, objects))
+        } else {
+            None
+        }
+    };
+    let (first, rest) = options.split_first()?;
+    let (result, objects) = moved(first)?;
+    rest.iter()
+        .all(|option| moved(option).is_some_and(|(other, _)| other == result))
+        .then_some(objects)
 }
 
 /// The named player chooses one of the instruction lists and does it. A choice

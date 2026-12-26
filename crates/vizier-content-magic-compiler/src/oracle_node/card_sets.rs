@@ -191,6 +191,11 @@ impl CardSets {
         }
     }
 
+    /// What the branches before this point left unknown.
+    pub(super) fn marks(&self) -> (Option<usize>, Option<usize>) {
+        (self.branch, self.choice_branch)
+    }
+
     /// A register of a nested block is not defined after it. A move in that
     /// block leaves the rest unknown for the instructions after the block;
     /// the other branch, at the same depth, still knows it.
@@ -1685,6 +1690,18 @@ pub(super) fn chose_from(scope: &mut Scope, objects: &ir::ObjectSet, count: &ir:
 /// Forget the set that an earlier instruction read, before a move reads one.
 pub(super) fn begin_move(scope: &mut Scope) {
     scope.card_sets.read = None;
+}
+
+/// Every branch of one choice moved `objects`, so the cards have left
+/// whichever branch ran: record the move after the choice, in place of the
+/// doubt that each branch left since `before`.
+pub(super) fn moved_by_each_branch(
+    scope: &mut Scope,
+    before: (Option<usize>, Option<usize>),
+    objects: &ir::ObjectSet,
+) {
+    (scope.card_sets.branch, scope.card_sets.choice_branch) = before;
+    moved(scope, objects);
 }
 
 /// Record what a lowered move took from a set.
