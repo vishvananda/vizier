@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.a-player-concedes-at-the-copy-question-of-their-artifact";
+case = "The copy question of a returning artifact leaves with its player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "multiplayer", "concession", "boundary:recipient-root-order", "persistence:layers53-a_player_concedes_at_the_copy_question_of_their_artifact"];
+covers = ["800.4a", "707.5"];
+
+state {
+  player C { life = 20; }
+  card oracle "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9" as $vaults { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar; }
+  zone C.graveyard bottom_to_top { card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+}
+
+actions {
+  A cast $vaults hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  C concede;
+}

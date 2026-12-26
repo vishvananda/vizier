@@ -5,7 +5,9 @@ use super::{answer, inspect, next};
 use crate::game::in_flight::InFlightAction;
 use crate::game::in_flight::InFlightSubject;
 use crate::game::{EngineFault, MagicEngine};
-use crate::state::{CauseRef, EvaluationRequest, GameInt, ProgramEvaluation};
+use crate::state::{
+    CauseRef, EntryIntegerInstruction, EvaluationRequest, GameInt, ProgramEvaluation,
+};
 
 #[derive(Default)]
 pub(in crate::game) struct EntryHistory {
@@ -196,18 +198,12 @@ pub(in crate::game::resolution_evaluation) fn continue_to_entry(
     Ok(())
 }
 
-pub(in crate::game) fn history(
+/// The answers that the waiting request holds, in the order of its questions.
+pub(super) fn answered_in(
     view: &MagicEngine,
-    cursor: &InFlightAction,
+    request: &EntryIntegerInstruction,
 ) -> Result<EntryHistory, EngineFault> {
-    let Some(EvaluationRequest::EntryInteger(request)) = cursor
-        .evaluation
-        .as_ref()
-        .and_then(|evaluation| evaluation.requests.front())
-    else {
-        return Err(EngineFault::InvalidInFlightCursor);
-    };
-    let mut answers = Vec::new();
+    let mut integers = Vec::new();
     for object in &request.answered {
         let mut value = None;
         inspect(&request.mutations, &mut |operand| {
@@ -219,18 +215,39 @@ pub(in crate::game) fn history(
             }
             Ok(())
         })?;
-        answers.push(value.ok_or(EngineFault::InvalidInFlightCursor)?);
+        integers.push(value.ok_or(EngineFault::InvalidInFlightCursor)?);
     }
-    let defenders = request
-        .defenders
-        .iter()
-        .map(|(_, target)| target.clone())
-        .collect::<Vec<_>>();
-    let values = request
-        .values
-        .iter()
-        .flat_map(|(_, values)| values.clone())
-        .collect::<Vec<_>>();
+    Ok(EntryHistory {
+        integers,
+        defenders: request
+            .defenders
+            .iter()
+            .map(|(_, target)| target.clone())
+            .collect(),
+        values: request
+            .values
+            .iter()
+            .flat_map(|(_, values)| values.clone())
+            .collect(),
+    })
+}
+
+pub(in crate::game) fn history(
+    view: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Result<EntryHistory, EngineFault> {
+    let Some(EvaluationRequest::EntryInteger(request)) = cursor
+        .evaluation
+        .as_ref()
+        .and_then(|evaluation| evaluation.requests.front())
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    let EntryHistory {
+        integers: answers,
+        defenders,
+        values,
+    } = answered_in(view, request)?;
     let entry_answers = &cursor
         .evaluation
         .as_ref()

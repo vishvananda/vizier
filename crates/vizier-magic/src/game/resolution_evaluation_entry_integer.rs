@@ -16,6 +16,8 @@ pub(in crate::game) mod operand;
 use operand::{EntryOperand, EntryOperandRef};
 #[path = "resolution_evaluation_entry_defender.rs"]
 mod defender;
+#[path = "resolution_evaluation_entry_departed.rs"]
+pub(super) mod departed;
 #[path = "resolution_evaluation_entry_host.rs"]
 mod host;
 #[path = "resolution_evaluation_entry_values.rs"]

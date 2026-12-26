@@ -292,6 +292,33 @@ pub(in crate::game) fn current(
     })
 }
 
+/// Take what left with the player out of a waiting devour entry (rules 800.4a
+/// and 800.4b): their entrants with what was answered for them, and their
+/// permanents out of the other answers. Whether an object was taken out.
+pub(super) fn remove_departed(
+    engine: &MagicEngine,
+    request: &mut EntryDevourInstruction,
+    leaving: PlayerId,
+) -> Result<bool, EngineFault> {
+    let entrants = choices(engine, &request.entry)?;
+    let DevourEntry::Effects { mutations, .. } = &mut request.entry else {
+        // Its controller resolves it, so their departure ends the resolution.
+        return Ok(false);
+    };
+    let gone = super::entry_integer::departed::departed(engine, mutations, leaving)?;
+    super::entry_integer::departed::retain(mutations, &gone);
+    let mut entrants = entrants.iter();
+    request.answers.retain(|_| {
+        entrants
+            .next()
+            .is_some_and(|choice| !gone.contains(&choice.entrant))
+    });
+    for answer in &mut request.answers {
+        answer.retain(|object| engine.owner(*object) != Some(leaving));
+    }
+    Ok(!gone.is_empty())
+}
+
 fn next(
     engine: &MagicEngine,
     request: &EntryDevourInstruction,
