@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets53.founding_the_third_path_takes_the_target_after_a_checkpoint";
+case = "A spell that the chapter casts takes its target after a restore, when the opponent passed last";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "sets53", "boundary:recipient-root-order", "persistence:sets53-founding-the-third-path-takes-the-target-after-a-checkpoint"];
+covers = ["608.2g", "601.2c"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "0eff910a-712d-4652-8b3b-9eddf63eb891" as $saga { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $saga hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $spell;
+  checkpoint;
+  A choose for $spell choice 0 = B;
+  A pass priority; B pass priority;
+}
