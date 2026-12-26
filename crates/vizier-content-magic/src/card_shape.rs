@@ -227,6 +227,15 @@ pub(crate) fn is_source_entry_trigger(trigger: &TriggerDefinition) -> bool {
     is_source_entry_trigger_with_condition(trigger, None)
 }
 
+/// Whether the event is the entry of the source, with or without an
+/// intervening "if" (rule 603.4), which is tested apart from the event.
+pub(crate) fn is_conditional_source_entry_trigger(trigger: &TriggerDefinition) -> bool {
+    let mut event = trigger.clone();
+    event.intervening_condition = None;
+    event.condition_program = None;
+    is_source_entry_trigger(&event)
+}
+
 pub(crate) fn is_source_entry_trigger_with_condition(
     trigger: &TriggerDefinition,
     intervening_condition: Option<crate::TriggerConditionDefinition>,
