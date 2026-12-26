@@ -8,6 +8,8 @@ use vizier_rules::{
 /// Build a simultaneous prefix move between caller-supplied regions. The caller admits
 /// nonnegative constants or binds the variable parameter; `twice` doubles that
 /// parameter with checked arithmetic. Selection remains bounded by the IR limit.
+/// `asks_number` names the player on the selection, so that the rules that
+/// replace the number of cards are asked.
 /// # Panics
 /// Panics if a constant is outside the unsigned 16-bit count domain.
 #[must_use]
@@ -16,9 +18,8 @@ pub fn program(
     twice: bool,
     validate_target: bool,
     regions: [RegionKind; 2],
+    asks_number: bool,
 ) -> Program {
-    // A move from a library to a graveyard is a mill (rule 701.17a).
-    let mill = regions == [RegionKind::Library, RegionKind::Graveyard];
     let count_value = match amount {
         crate::IntegerOperand::Constant(value) => u16::try_from(value).expect("admitted count"),
         crate::IntegerOperand::Parameter => vizier_rules::MAXIMUM_BOUNDED_ITEMS,
@@ -73,12 +74,12 @@ pub fn program(
         [library, graveyard],
         target,
         scalar,
-        if mill {
+        if asks_number {
             vizier_rules::MAXIMUM_BOUNDED_ITEMS
         } else {
             count_value
         },
-        mill.then_some(target),
+        asks_number.then_some(target),
         |value_type| Register::new(indices.next().expect("register index"), value_type),
     ));
     operations.push(Operation::Return);

@@ -10,7 +10,7 @@ pub(crate) fn counted_moves_keep_constant_and_variable_operands_and_caller_regio
         IntegerOperand::Parameter,
     ] {
         for twice in [false, true] {
-            let program = super::top_region_move::program(amount, twice, true, regions);
+            let program = super::top_region_move::program(amount, twice, true, regions, false);
             assert_eq!(
                 program.parameters.len(),
                 if amount == IntegerOperand::Parameter {

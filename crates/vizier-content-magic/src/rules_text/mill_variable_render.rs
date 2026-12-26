@@ -29,6 +29,7 @@ pub(super) fn render(
                     vizier_rules::RegionKind::Library,
                     vizier_rules::RegionKind::Graveyard,
                 ],
+                true,
             );
             expected == *program
         })

@@ -125,6 +125,7 @@ fn mill_player_program(
             vizier_rules::RegionKind::Library,
             vizier_rules::RegionKind::Graveyard,
         ],
+        true,
     );
     program.kind = kind;
     program

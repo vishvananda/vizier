@@ -9,6 +9,7 @@ pub fn program() -> Program {
         false,
         false,
         [RegionKind::Library, RegionKind::Exile],
+        false,
     );
     program.kind = ProgramKind::TriggerResolution;
     // Exile is shared; the captured player owns only the source library.
