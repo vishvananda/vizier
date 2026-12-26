@@ -703,3 +703,14 @@ fn hexproof_from_a_chosen_color_is_a_choice_of_five_bodies() {
     let becomes = "{1}, Discard a card: Until end of turn, this creature becomes the color of your choice and gains hexproof from that color.";
     assert!(compiles("Creature — Turtle", becomes).is_err());
 }
+
+#[test]
+fn an_entry_choice_of_profiles_adds_the_card_types_of_the_face() {
+    let plasma = "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 \
+                  creature with flying, or a 1/6 creature with defender.";
+    compiles("Creature — Elemental Shapeshifter", plasma).unwrap();
+    let clay = "As this creature enters, it becomes your choice of a 3/3 artifact creature, \
+                a 2/2 artifact creature with flying, or a 1/6 artifact creature with defender.";
+    let refusal = compiles("Creature — Shapeshifter", clay).unwrap_err();
+    assert!(refusal.contains("card type the face lacks"), "{refusal}");
+}
