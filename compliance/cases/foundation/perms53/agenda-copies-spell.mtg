@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.perms53.agenda_copies_spell";
+case = "Double Stroke copies the spell with the chosen name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["702.106d", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e25ab152-e166-44df-8f92-668bab0e9619" as $favor { owner = A; zone = command; agenda = ["Shock"]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $favor ability printed 1;
+  A cast $shock targeting B;
+  A choose for $favor choice 0 = true;
+  A choose for $favor choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

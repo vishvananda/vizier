@@ -1528,10 +1528,32 @@ pub(super) enum EntryChoice {
     CreatureTypeAndColor,
 }
 
+fn hidden_agenda(ability: &ir::Ability) -> bool {
+    let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
+        ability.as_ref()
+    } else {
+        ability
+    };
+    matches!(
+        ability,
+        ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::HiddenAgenda,
+            ..
+        }
+    )
+}
+
 /// A linked ability can read a unique choice made by this permanent's
 /// own entry replacement (rule 607.2d). Other kinds of choices, including
 /// choices made during resolution, never bind this selector.
 pub(super) fn entry_value(abilities: &[ir::Ability]) -> Option<EntryChoice> {
+    // Rule 702.106a: the hidden agenda of a conspiracy chooses a card name as
+    // it is put into the command zone, the zone that its abilities are in.
+    if abilities.iter().any(hidden_agenda) {
+        return Some(EntryChoice::Single(EntryValueKind::CardName(
+            crate::NameRestriction::Any,
+        )));
+    }
     let mut choices = abilities.iter().filter_map(|ability| {
         let mut ability = ability;
         while let ir::Ability::WithPresentation { ability: inner, .. } = ability {

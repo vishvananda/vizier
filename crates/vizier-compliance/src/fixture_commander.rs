@@ -6,7 +6,7 @@ use vizier_content_magic::CardDeckRestriction;
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 use vizier_magic::state::{
     ATTRACTION_LIGHTS, DesignationOccurrenceId, DesignationState, Duration, MagicStateRecord,
-    RuleTag, RulesSource, Timestamp, TypedValue,
+    ObjectState, RuleTag, RulesSource, Timestamp, TypedValue,
 };
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
@@ -119,4 +119,29 @@ pub(super) fn light_attractions(
             });
     }
     Ok(())
+}
+
+/// Rule 702.106a: a conspiracy with hidden agenda starts face down in the
+/// command zone, with its secretly chosen name.
+pub(super) fn hide_agenda(
+    object: &mut ObjectState,
+    names: &[String],
+    pack: &vizier_magic::CardPack,
+) -> Result<(), ComplianceError> {
+    let [name] = names else {
+        if names.is_empty() {
+            return Ok(());
+        }
+        return Err(ComplianceError::unsupported(
+            "a conspiracy with two chosen names",
+        ));
+    };
+    let name = pack
+        .catalog()
+        .registries
+        .card_names
+        .id_for(name)
+        .ok_or_else(|| ComplianceError::invalid("the pack has no card of the chosen name"))?;
+    vizier_magic::state::agenda::hide(object, name)
+        .ok_or_else(|| ComplianceError::invalid("a hidden agenda belongs to a physical card"))
 }

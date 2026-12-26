@@ -112,6 +112,7 @@ impl MagicEngine {
         let mut facts = self.rules_query().object_knowledge(viewer, object);
         if self.looks_at_face_down(viewer, object)
             || crate::game::mode_chooser::shown_card(self, viewer) == Some(object)
+            || crate::game::hidden_agenda::owns_hidden(self, viewer, object)
         {
             facts.0 |= KnowledgeMask::ALL.0;
         }

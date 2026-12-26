@@ -114,6 +114,14 @@ pub(in crate::game) fn collect_emblems(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     for id in crate::game::triggers::step_sources::command_zone(query) {
+        // A face-up card of the command zone is a source of its own, with
+        // the permanents; only an emblem is observed here.
+        if !query
+            .object(id)
+            .is_some_and(|object| matches!(object.role, ObjectRole::Emblem { .. }))
+        {
+            continue;
+        }
         let (controller, definition) = crate::game::variant_deck::command_source(query, id)
             .ok_or(EngineFault::AbilityDefinition)?;
         let face = query

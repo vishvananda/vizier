@@ -312,6 +312,7 @@ impl MagicEngine {
         drop(span_mana);
         self.project_activated_ability_actions(viewer, projection, builder, query);
         super::morph::project_turn_up_actions(self, viewer, projection, builder);
+        super::morph::project_agenda_actions(self, viewer, projection, builder);
         super::restriction_ignore::project(self, viewer, projection, builder);
         self.project_special_action_offers(viewer, builder);
     }

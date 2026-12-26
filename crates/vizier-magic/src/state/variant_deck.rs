@@ -78,7 +78,9 @@ pub(crate) fn is_face_up(
     catalog: &DefinitionCatalog,
     object: &ObjectState,
 ) -> bool {
+    // Rule 315.5b: a face-down conspiracy has no abilities.
     matches!(object.role, ObjectRole::ZoneCard)
+        && !super::agenda::is_hidden(object)
         && state
             .instances
             .get(object.game)

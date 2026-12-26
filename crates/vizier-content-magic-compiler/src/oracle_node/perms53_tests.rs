@@ -218,3 +218,24 @@ fn a_conspiracy_has_abilities_of_the_command_zone() {
     // The zone has no observer of an activated ability.
     assert!(!compiles("{T}: Draw a card."));
 }
+
+/// Rule 702.106: a hidden agenda names one card, which the other abilities of
+/// its card read. Double agenda names two, which no ability reads yet.
+#[test]
+fn a_hidden_agenda_names_one_card_of_the_command_zone() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let compiles = |text| {
+        let source = super::tests::probe_source("Conspiracy", text);
+        grammar.compile_with_path(&source, &rules).1.is_ok()
+    };
+    assert!(compiles(
+        "Hidden agenda\nCreatures you control with the chosen name have haste."
+    ));
+    assert!(!compiles(
+        "Creatures you control with the chosen name have haste."
+    ));
+    assert!(!compiles(
+        "Double agenda\nCreatures you control with the chosen name have haste."
+    ));
+}

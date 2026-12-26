@@ -503,6 +503,7 @@ mod hand_discard_player_view_tests;
 mod hand_mana_source_tests;
 mod hand_reset;
 mod hand_size;
+mod hidden_agenda;
 #[cfg(test)]
 mod history_disclosure_tests;
 mod impending;

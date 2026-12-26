@@ -465,6 +465,7 @@ fn parse_object(statement: &Statement) -> Result<proto::ObjectDescriptor, Compli
             "damage" => object.damage = single_integer(values, field)?,
             "counters" => object.counters = parse_counters(values, field)?,
             "lights" => object.attraction_lights = parse_lights(values, field)?,
+            "agenda" => object.agenda = string_list(values, field)?,
             "controlled_since" => object.controlled_since = controlled_since(values, field)?,
             "face" => {
                 scalar_text(values, field)?

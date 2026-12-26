@@ -23,6 +23,7 @@ fn parse_keyword_flags(clause: &str, keywords: &[String]) -> Option<Vec<String>>
 
 const RULES_KEYWORDS: &[&str] = &[
     "Aftermath",
+    "Hidden agenda",
     "Annihilator",
     "Ascend",
     "Assist",
@@ -236,6 +237,7 @@ const KEYWORD_ABILITIES: &[&str] = &[
     "Undaunted",
     "Improvise",
     "Aftermath",
+    "Hidden agenda",
     "Embalm",
     "Eternalize",
     "Afflict",

@@ -47,6 +47,10 @@ pub(in crate::game) fn conspiracy(
     pack: &crate::CardPack,
     object: &ObjectState,
 ) -> Option<CardDefId> {
+    // Rule 315.5b: the abilities of a face-down conspiracy do nothing.
+    if crate::state::agenda::is_hidden(object) {
+        return None;
+    }
     let definition = object.representation.card_like()?.card_definition()?;
     crate::state::variant_deck::is_conspiracy(pack.catalog(), pack.catalog().card(definition)?)
         .then_some(definition)

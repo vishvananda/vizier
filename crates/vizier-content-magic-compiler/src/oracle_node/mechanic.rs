@@ -271,9 +271,15 @@ pub(super) fn declared(
             return gap(lowering, ability, "starting intensity that is no constant");
         }
         // Rule 702.106: a conspiracy starts face down in the command zone
-        // with a secretly chosen card name. The engine builds no such start.
-        ir::Mechanic::HiddenAgenda | ir::Mechanic::DoubleAgenda => {
-            return gap(lowering, ability, "no conspiracy in the command zone");
+        // with a secretly chosen card name.
+        ir::Mechanic::HiddenAgenda => {
+            return Ok(NodeAbility::Keyword(NodeKeyword {
+                name: "Hidden agenda",
+            }));
+        }
+        // Rule 702.106f: two names, one of which a cast of the other finds.
+        ir::Mechanic::DoubleAgenda => {
+            return gap(lowering, ability, "no conspiracy with two chosen names");
         }
         ir::Mechanic::BeamMeUp => {
             return super::beam_me_up::lower(lowering, ability, parameters);

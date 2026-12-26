@@ -312,6 +312,9 @@ message ObjectDescriptor {
   optional bool unlimited_copies = 23;
   // Format setup: the lit numbers of the printing of an Attraction card.
   repeated uint32 attraction_lights = 24;
+  // Format setup: the card names that the hidden agenda of a conspiracy
+  // secretly chose (rule 702.106a). The card starts face down.
+  repeated string agenda = 135;
 }
 
 message DefinitionRef {

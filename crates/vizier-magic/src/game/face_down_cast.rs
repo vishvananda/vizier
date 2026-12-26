@@ -207,6 +207,9 @@ pub(super) fn register_face_down_profile(
         .register_face_down_values(FACE_DOWN_EXILED_CARD, exiled_card.clone())
         .expect("unique face-down exile profile");
     rules
+        .register_face_down_values(crate::state::agenda::HIDDEN_AGENDA, exiled_card.clone())
+        .expect("unique hidden agenda profile");
+    rules
         .register_face_down_values(super::foretell::FORETELL_FACE_DOWN, exiled_card.clone())
         .expect("unique foretold exile profile");
     let Some(creature) = pack.catalog().registries.card_types.id_for("Creature") else {

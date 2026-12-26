@@ -681,6 +681,8 @@ impl MagicEngine {
                     super::plot::execute(self, meta, *activation)
                 } else if super::suspend::is_suspend_action(self, *activation) {
                     super::suspend::begin(self, meta, *activation)
+                } else if super::hidden_agenda::is_action(self, *activation) {
+                    super::hidden_agenda::turn_face_up(self, meta, activation.source)
                 } else if super::manifest::is_face_up_action(self, *activation) {
                     super::manifest::turn_face_up(self, meta, activation.source)
                 } else if super::morph::is_morph_action(self, *activation) {

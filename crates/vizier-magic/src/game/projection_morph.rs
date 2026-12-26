@@ -33,6 +33,28 @@ pub(super) fn project_hand_action(
     offer.ability_definition = Some(ability.id);
 }
 
+/// Rule 116.2j: the offer to turn a face-down conspiracy face up.
+pub(super) fn project_agenda_actions(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+    projection: &mut ViewerProjection,
+    builder: &mut OfferBuilder,
+) {
+    for &object in engine.objects_in(engine.location(ZoneKind::Command, None)) {
+        if !crate::game::hidden_agenda::owns_hidden(engine, viewer, object) {
+            continue;
+        }
+        builder.push(
+            VisibleActionKind::ActivateAbility,
+            Some(projection.handle(object)),
+            "Turn face up",
+        );
+        if let Some(offer) = builder.offers.last_mut() {
+            offer.ability_ordinal = Some(0);
+        }
+    }
+}
+
 pub(super) fn project_turn_up_actions(
     engine: &MagicEngine,
     viewer: PlayerId,

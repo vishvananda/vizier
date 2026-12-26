@@ -734,6 +734,19 @@ fn offer_source_facts(
     back_playable.extend(&command_casts);
     // An ability that names the command zone is activated from there.
     ability_sources.extend(&command_casts);
+    // Rule 116.2j: the viewer turns up a face-down conspiracy of theirs.
+    ability_sources.extend(
+        graph
+            .zones
+            .iter()
+            .flat_map(|zone| &zone.cards)
+            .filter(|card| {
+                card.owner == view.viewer
+                    && card.representation.face_down_rule()
+                        == Some(crate::state::agenda::HIDDEN_AGENDA)
+            })
+            .map(|card| card.handle.0),
+    );
     for zone in &graph.zones {
         if graph.locations.regions.iter().any(|region| {
             region.handle == zone.location.region

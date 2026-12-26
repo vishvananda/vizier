@@ -1392,7 +1392,16 @@ impl Closure<'_> {
                 object.keyword_counter_stamps.as_deref(),
                 |stamp| namespaces.history.timestamp(*stamp),
             )?,
-            designations: self.designations(&object.designations, &mut namespaces.history)?,
+            // Rule 702.106a: the chosen name of a hidden agenda is secret, so
+            // a row that does not show the card states no choice of it.
+            designations: self.designations(
+                if crate::state::agenda::is_hidden(object) && !visibility.definition_visible {
+                    &[]
+                } else {
+                    &object.designations
+                },
+                &mut namespaces.history,
+            )?,
             references: self.references(object, namespaces)?,
             foretold_at: if card.face.face_down == Some(crate::game::foretell::FORETELL_FACE_DOWN) {
                 if region.kind != crate::state::ZoneKind::Exile {

@@ -74,6 +74,7 @@ impl SemanticOpaqueFaceDown {
                 crate::game::cloak::CLOAK_FACE_DOWN,
                 crate::game::manifest::CYBERMAN_FACE_DOWN,
                 crate::game::foretell::FORETELL_FACE_DOWN,
+                crate::state::agenda::HIDDEN_AGENDA,
             ]
             .contains(&self.rule)
                 && self.cast_method.is_none()
@@ -87,6 +88,12 @@ impl SemanticOpaqueFaceDown {
     pub fn permits_card(&self, pack: &CardPack, card: CardDefId) -> bool {
         if !self.supported_public_profile() {
             return false;
+        }
+        // Only a conspiracy is put into the command zone with a hidden agenda.
+        if self.rule == crate::state::agenda::HIDDEN_AGENDA {
+            return pack.catalog().card(card).is_some_and(|card| {
+                crate::state::variant_deck::is_conspiracy(pack.catalog(), card)
+            });
         }
         if [
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,

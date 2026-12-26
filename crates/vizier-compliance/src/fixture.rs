@@ -713,6 +713,7 @@ fn apply_objects(
             .get_mut(id)
             .ok_or_else(|| ComplianceError::fault("fixture object disappeared"))?;
         face::apply(object, descriptor.face.as_ref(), pack)?;
+        commander::hide_agenda(object, &descriptor.agenda, pack)?;
         object.entered_location_at = Timestamp(1);
         object.role = role(descriptor, players)?;
         for counter in &descriptor.counters {
