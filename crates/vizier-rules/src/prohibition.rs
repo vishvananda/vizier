@@ -650,6 +650,9 @@ pub enum LiveRule {
     /// It attacks the player that the effect captured, its second capture,
     /// if able (rule 508.1d).
     AttacksCapturedPlayerIfAble,
+    /// The player that the effect captured, its second capture, can target
+    /// it as though it didn't have shroud (rule 702.18).
+    ShroudIgnoredByCapturedPlayer,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -804,6 +807,7 @@ impl LiveRule {
             Self::CantAttackController => 14,
             Self::CantAttackControllerOrPlaneswalkers => 15,
             Self::AttacksCapturedPlayerIfAble => 16,
+            Self::ShroudIgnoredByCapturedPlayer => 17,
         }
     }
 
@@ -827,6 +831,7 @@ impl LiveRule {
             14 => Some(Self::CantAttackController),
             15 => Some(Self::CantAttackControllerOrPlaneswalkers),
             16 => Some(Self::AttacksCapturedPlayerIfAble),
+            17 => Some(Self::ShroudIgnoredByCapturedPlayer),
             _ => None,
         }
     }

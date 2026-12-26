@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules53.willow_target_player";
+case = "The player that Autumn Willow names can target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["targeting", "persistence:rules53-willow-target-player", "boundary:recipient-root-order"];
+covers = ["702.18a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "c8c868f8-19a5-4cc5-b769-aa382f7b97ad" as $willow { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $strike { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $willow ability printed 2 targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $strike choosing { target_group 1 = [$willow]; };
+}

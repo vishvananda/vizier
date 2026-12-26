@@ -229,6 +229,18 @@ pub(super) fn rule_effect(
     {
         return live::create_block_restriction(lowering, scope, operation, effect, blockers);
     }
+    // One permanent, and one player who can target it (rule 702.18a).
+    if let ir::RuleChange::TargetableDespite {
+        sources: ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(player)),
+        keyword: ir::TargetingKeyword::Shroud,
+    } = rule
+        && matches!(
+            effect.affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::One(..))
+        )
+    {
+        return live::create_ignored_shroud(lowering, scope, operation, effect, player);
+    }
     if let Some(blockers) = prohibition::described_blockers(&change) {
         return prohibition::create_block(lowering, scope, operation, effect, blockers);
     }

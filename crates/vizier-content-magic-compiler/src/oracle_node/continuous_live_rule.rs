@@ -232,6 +232,21 @@ pub(super) fn create_attack_requirement(
     state(lowering, scope, operation, effect, stated, second)
 }
 
+/// "This creature can be the target of spells and abilities controlled by
+/// that player as though it didn't have shroud": the effect captures the
+/// player (rules 702.18a and 608.2h).
+pub(super) fn create_ignored_shroud(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    player: &ir::PlayerRef,
+) -> Lowered<()> {
+    let stated = Stated::Rule(LiveRule::ShroudIgnoredByCapturedPlayer);
+    let second = Second::Player(player);
+    state(lowering, scope, operation, effect, stated, second)
+}
+
 /// "Target creature blocks it this turn if able": the effect captures the
 /// attacker too (rules 509.1c and 608.2h).
 pub(in crate::oracle_node) fn create_block_requirement(
@@ -333,7 +348,7 @@ enum Second<'a> {
     Blockers(&'a ir::ObjectFilter),
     /// The amount of a tax, already in a register.
     Amount(Register),
-    /// The player that the permanent attacks.
+    /// The player that the permanent attacks, or who can target it.
     Player(&'a ir::PlayerRef),
     /// One permanent, already in a register, that the description leaves out.
     Except(Register),
@@ -364,6 +379,7 @@ fn state(
                         | LiveRule::CantAttackController
                         | LiveRule::CantAttackControllerOrPlaneswalkers
                         | LiveRule::AttacksCapturedPlayerIfAble
+                        | LiveRule::ShroudIgnoredByCapturedPlayer
                 )
             ) =>
         {

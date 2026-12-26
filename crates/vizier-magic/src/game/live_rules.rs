@@ -298,6 +298,24 @@ pub(super) fn attacked_players<'a>(
     })
 }
 
+/// The players who can target `object` as though it didn't have shroud, each
+/// the one that its effect captured (rule 702.18a).
+pub(super) fn shroud_ignoring_players<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+) -> impl Iterator<Item = PlayerId> {
+    binding_acts(engine.into(), object, None, |act| {
+        matches!(
+            act,
+            ProhibitedAct::Live(LiveRule::ShroudIgnoredByCapturedPlayer, _)
+        )
+    })
+    .filter_map(|(_, effect)| match effect.captured.get(1) {
+        Some(TypedValue::Player(player)) => Some(*player),
+        Some(_) | None => None,
+    })
+}
+
 /// Each active requirement that `blocker` block `attacker`, the creature
 /// that its effect captured (rule 509.1c).
 pub(super) fn pair_requirements<'a>(

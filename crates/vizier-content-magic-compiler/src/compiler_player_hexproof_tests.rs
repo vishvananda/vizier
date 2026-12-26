@@ -83,6 +83,8 @@ pub(crate) fn a_rule_that_ignores_the_hexproof_of_opponents_compiles() {
         "{{1}}, {{T}}: Until end of turn, your opponents and creatures your opponents control with hexproof {spells}"
     );
     assert!(compile("Land", &resolved).is_ok());
+    let shroud = "{G}: Until end of turn, Generic Light can be the target of spells and abilities controlled by target player as though it didn't have shroud.";
+    assert!(compile("Creature — Elemental", shroud).is_ok());
     for text in [
         "Creatures your opponents control with shroud can be the targets of spells and abilities you control as though they didn't have shroud.",
         "Creatures your opponents control with hexproof can be the targets of spells and abilities your opponents control as though they didn't have hexproof.",

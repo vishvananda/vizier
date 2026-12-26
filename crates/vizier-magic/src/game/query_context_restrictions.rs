@@ -386,9 +386,13 @@ impl RulesQuery<'_> {
         if keywords
             .id_for("Shroud")
             .is_some_and(|id| current.keywords.contains(&id))
-            && self
-                .object(target)
-                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+            && !context
+                .source_controller
+                .or_else(|| self.source_controller_for_targeting(source))
+                .is_some_and(|player| {
+                    crate::game::live_rules::shroud_ignoring_players(*self, target)
+                        .any(|ignoring| ignoring == player)
+                })
         {
             return true;
         }
