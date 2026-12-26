@@ -1778,15 +1778,15 @@ impl Emitter {
             && self.remember_move(result)
     }
 
-    /// Replace a remembered batch with the result-bearing move of the same
-    /// cards to the same region (rules 608.2c and 608.2h). Returns the
-    /// arrivals and their destination region.
     /// Whether the operation belongs to an earlier move that now reports its
     /// arrivals, and not to the instruction that asked for them.
     pub(super) fn reads_earlier_batch(&self, operation: &Operation) -> bool {
         self.batch_reads.contains(operation)
     }
 
+    /// Replace a remembered batch with the result-bearing move of the same
+    /// cards to the same region (rules 608.2c and 608.2h). Returns the
+    /// arrivals and their destination region.
     pub(super) fn bind_batch_arrivals(&mut self, result: u32) -> Option<(Register, Register)> {
         let offset = *self.pending_moves.get(&result)?;
         let index = self.prelude_end + offset;

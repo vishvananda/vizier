@@ -59,9 +59,14 @@ pub(super) fn plan(
         let crate::state::TargetRef::Object(source) = relocation.target else {
             return Ok(None);
         };
-        if engine.state.objects().get(*source).is_none_or(|object| {
-            object.location != engine.location(ZoneKind::Hand, Some(relocation.controller))
-        }) {
+        // The card can come from any zone. A permanent is not put onto the
+        // battlefield again (rule 508.4).
+        if engine
+            .state
+            .objects()
+            .get(*source)
+            .is_none_or(|object| object.location == engine.location(ZoneKind::Battlefield, None))
+        {
             return Ok(None);
         }
     }
