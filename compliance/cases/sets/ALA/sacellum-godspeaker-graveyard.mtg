@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALA.sacellum-godspeaker-graveyard";
+case = "Sacellum Godspeaker cannot reveal a creature card in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sacellum Godspeaker"];
+covers = ["701.20a", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "891e9a08-35ec-422f-87a8-1f3f5c705699" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $drake { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $truck { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $grave { owner = A; zone = graveyard; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 1; sacrifice = $grave; };
+}

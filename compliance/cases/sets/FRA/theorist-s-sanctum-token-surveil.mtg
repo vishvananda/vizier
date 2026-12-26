@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.theorist-s-sanctum-token-surveil";
+case = "The Jace token made by empower uses its first ability and surveils one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Theorist's Sanctum"];
+covers = ["701.25a", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "37513bd8-7303-4ac6-a7a7-224184faf758" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $created_token_1 ability printed 1;
+  A choose for $created_token_1 choice 0 = $top;
+}

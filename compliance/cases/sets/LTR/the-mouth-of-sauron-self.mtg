@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTR.the-mouth-of-sauron-self";
+case = "A may target itself and counts the five instant and sorcery cards in its own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The Mouth of Sauron"];
+covers = ["701.17a", "701.47a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "49e3396a-a125-4cca-b02a-4a96102bcb16" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old2 { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $old3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $m3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority; B pass priority;
+}

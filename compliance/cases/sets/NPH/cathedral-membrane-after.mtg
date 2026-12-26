@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NPH.cathedral-membrane-after";
+case = "The Wall that dies from damage in combat hits only the creature it blocked, and one destroyed after combat hits nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Cathedral Membrane"];
+covers = ["603.10a", "506.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0297eeb2-47ec-4f9a-b1ad-4e7286994f00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0297eeb2-47ec-4f9a-b1ad-4e7286994f00" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $wolves { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$wolves, $mem] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $mem, $second -> $wolves];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $murder targeting $card;
+}

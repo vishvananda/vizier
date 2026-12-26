@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLB.nalfeshnee";
+case = "A Shock cast from exile is copied with a new target and a Tremor cast from hand is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nalfeshnee"];
+covers = ["603.2", "707.10", "707.10c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "97a85a3e-258e-49b7-8ebe-7efee808da7a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93637599-d9b4-4f7e-a5c0-5a92656e941e" as $yas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $obs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $yas ability printed 1;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $obs;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $tremor;
+}

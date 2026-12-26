@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.disciple-of-the-ring-sorcery-cost";
+case = "A sorcery card in the same place pays the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Disciple of the Ring"];
+covers = ["601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f06209e6-475e-47e0-b84c-3ec1215633a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $i1 { owner = A; zone = graveyard; }
+  card oracle "0c3bf4e1-d91e-4dd3-a800-e40971222c71" as $s1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; exile = $i1; };
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; exile = $s1; };
+}

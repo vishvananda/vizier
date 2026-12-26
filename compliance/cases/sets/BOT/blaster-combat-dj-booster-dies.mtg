@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BOT.blaster-combat-dj-booster-dies";
+case = "The destroyed Morale Booster moves its three modular counters to an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Blaster, Combat DJ // Blaster, Morale Booster"];
+covers = ["702.43a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "59c2af34-a2e5-4c67-af2d-a782e41a8e1e" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $break { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A cast $break targeting $card;
+  A choose for $card choice 0 = $bird;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+}

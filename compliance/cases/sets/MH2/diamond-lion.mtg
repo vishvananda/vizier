@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.diamond-lion";
+case = "Diamond Lion discards the hand and is sacrificed for three blue mana that pays a flashback cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Diamond Lion"];
+covers = ["605.1a", "602.5", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7ea9bb3b-76e9-4150-9e4f-1cd3abfe8ad7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $tt { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 producing blue;
+  A cast $tt;
+}

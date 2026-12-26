@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.molten-slagheap-colorless";
+case = "Molten Slagheap taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Molten Slagheap"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

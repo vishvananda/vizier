@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2X2.disciple-of-the-ring-own-graveyard";
+case = "The own instant card pays the cost in the same state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Disciple of the Ring"];
+covers = ["118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "f06209e6-475e-47e0-b84c-3ec1215633a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $i1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; exile = $i1; };
+}

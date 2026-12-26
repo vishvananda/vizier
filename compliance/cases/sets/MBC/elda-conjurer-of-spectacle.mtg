@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MBC.elda-conjurer-of-spectacle";
+case = "Only the first nonlegendary creature spell of the turn gets demonstrate, after an artifact spell and a legendary creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Elda, Conjurer of Spectacle"];
+covers = ["702.144a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7c39639e-c611-46ee-beda-aef466170ba2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bauble;
+  A cast $dog;
+  A cast $bear hold;
+  A pass priority; B pass priority;
+  A choose for $bear choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $mem;
+}

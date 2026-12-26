@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.thunderous-velocipede-theirs";
+case = "A creature of the opponent enters with no additional counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Thunderous Velocipede"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 3 };
+  card oracle "899007b5-6a07-4491-9104-bb537106b07d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $foe { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $foe;
+  B pass priority;
+  A cast $raise;
+}

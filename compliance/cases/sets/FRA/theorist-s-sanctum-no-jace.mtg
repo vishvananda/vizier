@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.theorist-s-sanctum-no-jace";
+case = "With no Jace of its controller Theorist's Sanctum enters tapped although the opponent has one and one lies in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Theorist's Sanctum"];
+covers = ["614.1c", "701.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "37513bd8-7303-4ac6-a7a7-224184faf758" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $grave { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 1;
+}

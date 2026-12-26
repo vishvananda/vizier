@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.reed-richards-smartest-man";
+case = "The first draw of a Divination becomes four cards, its second draw and a later draw give one card each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Reed Richards, Smartest Man"];
+covers = ["614.1a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "51f55021-04e0-49bf-8f1f-de2a578c95fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divi { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8; }
+}
+
+actions {
+  A cast $divi;
+  A cast $mists;
+}

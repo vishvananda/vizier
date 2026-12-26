@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.KHM.reidane-god-of-the-worthy-tax";
+case = "Only a noncreature spell of the opponent with mana value four or greater costs two more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Reidane, God of the Worthy // Valkmira, Protector's Shield"];
+covers = ["601.2f", "202.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { blue: 1, red: 4, colorless: 10 };
+  card oracle "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $bfault { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $afault { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  B cast $div;
+  B cast $dragon;
+  B cast $bfault choosing { variable x = 2; };
+  B pass priority;
+  A cast $afault choosing { variable x = 2; };
+}

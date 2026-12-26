@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLU.duskmantle-seer";
+case = "Nothing happens in the upkeep of the opponent; in the upkeep of the controller both players reveal, lose life equal to their own card and take it without drawing it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Duskmantle Seer"];
+covers = ["503.1a", "603.2", "701.20a", "119.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8d9c7e2-8ae7-4e1c-9859-bb3b85a48117" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

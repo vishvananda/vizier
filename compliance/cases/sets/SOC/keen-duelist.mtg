@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.keen-duelist";
+case = "Nothing happens in the upkeep of B, and in the upkeep of A each player loses the mana value of the card of the other and takes the own card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Keen Duelist"];
+covers = ["503.1a", "701.20a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b8602f19-6fc2-43c4-b0c4-2cd11d5dbda2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bdraw; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

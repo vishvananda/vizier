@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BOT.blaster-combat-dj";
+case = "Cast for its mana cost Blaster is a three by three and later nontoken artifact creatures and Vehicles enter with one more counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Blaster, Combat DJ // Blaster, Morale Booster"];
+covers = ["702.43a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "59c2af34-a2e5-4c67-af2d-a782e41a8e1e" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $toy { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $truck { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "b9043dcd-234f-4144-80db-1cb903c009ea" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $toy;
+  A cast $truck;
+  A cast $bear;
+  A activate $mine ability printed 1;
+  A cast $ring;
+}

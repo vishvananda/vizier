@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WAR.commence-the-endgame";
+case = "A Counterspell resolves against Commence the Endgame without countering it: A draws two and amasses three, the three cards in hand, into a new Zombie Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Commence the Endgame"];
+covers = ["701.47a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { blue: 2 };
+  card oracle "fedb1947-9fa5-4655-8d02-b370fa63dd16" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o3 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l4 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $cs targeting $card;
+}

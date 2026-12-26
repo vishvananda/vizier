@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOT.blaster-combat-dj-converted";
+case = "Cast converted for one, a red and a green Blaster enters as Morale Booster with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Blaster, Combat DJ // Blaster, Morale Booster"];
+covers = ["702.162a", "702.43a", "712.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "59c2af34-a2e5-4c67-af2d-a782e41a8e1e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+}

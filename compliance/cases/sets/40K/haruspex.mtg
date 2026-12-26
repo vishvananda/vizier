@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.haruspex";
+case = "Each other creature that dies, of either player, gives one counter, and a destroyed artifact gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Haruspex"];
+covers = ["603.6c", "603.10a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2309436e-3442-46d7-8ffc-9dc4a2314ae9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $k2 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $k3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $mine;
+  A cast $k2 targeting $theirs;
+  A cast $k3 targeting $ring;
+}

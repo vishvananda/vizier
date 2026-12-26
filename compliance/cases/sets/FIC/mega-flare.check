@@ -1,0 +1,17 @@
+legal;
+$first.damage = 3;
+$other.zone = B.graveyard;
+$mine.damage = 1;
+$golem.damage = 1;
+$created_token_1.power = 6;
+$created_token_1.toughness = 6;
+$created_token_1.damage = 0;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Dragon"];
+$created_token_1.controller = A;
+$created_token_2.zone = absent;
+$card.zone = A.graveyard;
+$second.zone = A.graveyard;
+A.life = 19;
+B.life = 19;
+stack.objects = [];

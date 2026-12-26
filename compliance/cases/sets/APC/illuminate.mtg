@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.APC.illuminate";
+case = "Both kickers with X three: 3 damage to the creature and 3 to its controller, and the caster draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Illuminate"];
+covers = ["702.33a", "601.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 8 };
+  mana B = {};
+  card oracle "f944c245-08ff-41a8-bdfc-7d21a6a63eae" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l4 { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l5 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; choice 1 = true; variable x = 3; target_group 1 = [$theirs]; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.40K.haruspex-one";
+case = "Removing one counter adds one red mana that casts Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Haruspex"];
+covers = ["107.3a", "605.3a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2309436e-3442-46d7-8ffc-9dc4a2314ae9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing red;
+  A choose for $card choice 0 = 1;
+  A cast $spell targeting B;
+}

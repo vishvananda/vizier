@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.rosheen-roaring-prophet-reveal-grave";
+case = "A card with X in the graveyard cannot be revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Rosheen, Roaring Prophet"];
+covers = ["701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3108a4fe-b18a-4d02-9545-b19812454362" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $dev { owner = A; zone = hand; }
+  card oracle "3428287b-cfd5-45bc-b5f9-1e3f5a425a68" as $spring { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 1; sacrifice = $old; };
+}

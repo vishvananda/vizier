@@ -1,6 +1,6 @@
 {
  "key": "engine/player/the-second-free-cast-of-ripple-stops-the-player-view",
- "cards": 5,
+ "cards": 6,
  "rows": [
   {
    "key": "engine/player/the-second-free-cast-of-ripple-stops-the-player-view",
@@ -85,6 +85,23 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 5: Graph(InvalidObservation); native stage: Some((ResolutionAbility(EntityId { slot: 11, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 7, generation: 1 }], chosen: [] }, [])); context: None",
    "check_sha": "e83f7e4c7ea5c29e",
    "mtg_sha": "67654d22726047d2",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/the-second-free-cast-of-ripple-stops-the-player-view",
+   "kind": "engine",
+   "card": "b2bd40a1-1857-4f4c-aed6-d4e224ac0ef7",
+   "name": "Thrumming Stone",
+   "case": "set.2X2.thrumming-stone-two",
+   "task": "B1125",
+   "kit": "B36",
+   "catalog_hash": "32f8fd2614a78bbee9a519b81ccb580430441ca4ebef4a30a60bf03abc923a09",
+   "boundary": "player",
+   "rule": "702.60a",
+   "note": "Ripple lets the player cast any number of the revealed cards with the same name. With two Shocks among the four, native passes but the player view stops with ENGINE FAULT PlayerView export Graph(InvalidObservation) at the choice of the card after A choose for $shock choice 0 = true. The cases with one such card pass.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 5: Graph(InvalidObservation); native stage: Some((ResolutionAbility(EntityId { slot: 8, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 4, generation: 1 }], chosen: [] }, [])); context: None",
+   "check_sha": "60b3e81df41b5f4d",
+   "mtg_sha": "c19e810ff7ba85e3",
    "state": "open"
   }
  ],

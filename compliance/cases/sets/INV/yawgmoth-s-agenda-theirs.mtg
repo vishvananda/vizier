@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.INV.yawgmoth-s-agenda-theirs";
+case = "B cannot cast a card from its graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Yawgmoth's Agenda"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "72177c93-ed1f-47bd-99a6-ad229a292d46" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $new { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $ashock targeting B;
+  B cast $old targeting A;
+}

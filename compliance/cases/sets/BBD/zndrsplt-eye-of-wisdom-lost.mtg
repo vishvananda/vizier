@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BBD.zndrsplt-eye-of-wisdom-lost";
+case = "The opponent wins one flip and loses one, and Zndrsplt draws only for the won one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Zndrsplt, Eye of Wisdom"];
+seed = 1;
+covers = ["705.2", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "502849a6-8e65-40f3-b348-a41c4f939768" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81674138-08d0-4126-9e6d-27f6e7dd2403" as $swindler { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81674138-08d0-4126-9e6d-27f6e7dd2403" as $swindler_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; }
+}
+
+actions {
+  B activate $swindler ability printed 1;
+  B choose for $swindler choice 0 = true;
+  B activate $swindler_2 ability printed 1;
+  B choose for $swindler_2 choice 0 = true;
+  B attack [] at A;
+}

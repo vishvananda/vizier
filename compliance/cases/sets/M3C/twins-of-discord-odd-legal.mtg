@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M3C.twins-of-discord-odd-legal";
+case = "With odd chosen the creatures with mana value two and zero block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Twins of Discord"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4a8f2104-57ec-4b23-9857-f26afa5cbcfe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$dog] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  B block [$bear -> $dog, $mem -> $dog];
+  A assign combat_damage from $dog = [$bear: 2, $mem: 1];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH2.chance-encounter-lost";
+case = "One won and one lost flip give exactly one luck counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:MH2", "Chance Encounter"];
+covers = ["705.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8bd33b5c-0777-41ef-9e17-fb30ce69ec25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"luck": 2}; }
+  card oracle "81674138-08d0-4126-9e6d-27f6e7dd2403" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81674138-08d0-4126-9e6d-27f6e7dd2403" as $sw2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sw ability printed 1;
+  A choose for $sw choice 0 = true;
+  A pass priority; B pass priority;
+  A activate $sw2 ability printed 1;
+  A choose for $sw2 choice 0 = true;
+  A pass priority; B pass priority;
+}

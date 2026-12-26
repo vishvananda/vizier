@@ -1,0 +1,15 @@
+legal;
+turn.number = 3;
+turn.active_player = A;
+turn.step = draw;
+A.cards_drawn = 5;
+B.cards_drawn = 0;
+$b4.zone = B.hand;
+$b3.zone = B.library;
+$a12.zone = A.hand;
+$a4.zone = A.hand;
+$a3.zone = A.library;
+$a2.zone = A.library;
+$m1.zone = B.graveyard;
+$m2.zone = B.graveyard;
+$m3.zone = B.hand;

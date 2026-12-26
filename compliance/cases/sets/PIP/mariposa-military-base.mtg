@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.mariposa-military-base";
+case = "Mariposa Military Base played tapped gives its controller two rad counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Mariposa Military Base"];
+covers = ["614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f1e03d99-024a-430b-9342-ffd2268bd103" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+}

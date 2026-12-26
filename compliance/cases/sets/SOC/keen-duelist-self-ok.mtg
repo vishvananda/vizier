@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.keen-duelist-self-ok";
+case = "A targets its opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Keen Duelist"];
+covers = ["503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b8602f19-6fc2-43c4-b0c4-2cd11d5dbda2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = B;
+}

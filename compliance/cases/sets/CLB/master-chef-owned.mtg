@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.master-chef-owned";
+case = "A commander that the opponent owns gives nothing to creatures of its controller, unlike the own commander that enters later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Master Chef"];
+covers = ["903.3", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9eab87ff-82a0-4655-b6ea-00b27e882449" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $cmd { owner = B; controller = A; zone = battlefield; commander = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cef73cb5-88c2-43cd-8648-1baca085b8a4" as $rik { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $bear;
+  A cast $rik;
+}

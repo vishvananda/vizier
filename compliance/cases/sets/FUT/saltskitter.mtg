@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FUT.saltskitter";
+case = "It stays when it enters, leaves when another creature enters, and is back as a new object at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Saltskitter"];
+covers = ["603.2", "603.7", "400.7", "513.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "831e9f71-9664-4dbb-94f5-935d7cf95d77" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $card;
+  A cast $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

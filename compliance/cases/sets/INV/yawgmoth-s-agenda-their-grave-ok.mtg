@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.INV.yawgmoth-s-agenda-their-grave-ok";
+case = "A casts its own card from its graveyard and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Yawgmoth's Agenda"];
+covers = ["601.3", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "72177c93-ed1f-47bd-99a6-ad229a292d46" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $mine targeting B;
+}

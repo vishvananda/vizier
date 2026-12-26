@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ODY.impulsive-maneuvers-double-win";
+case = "A creature with double strike that won its flip doubles only its first combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Impulsive Maneuvers"];
+seed = 1;
+covers = ["702.4b", "614.2", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39a9323d-dddc-42ac-929d-3f4fa7c87567" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $billy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$billy] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B block [];
+}

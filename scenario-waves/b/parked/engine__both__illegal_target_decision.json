@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_target_decision",
- "cards": 2,
+ "cards": 1,
  "rows": [
   {
    "key": "engine/both/illegal_target_decision",
@@ -18,28 +18,11 @@
    "check_sha": "c9911890bb17b324",
    "mtg_sha": "799106e1ad8b206b",
    "state": "open"
-  },
-  {
-   "key": "engine/both/illegal_target_decision",
-   "kind": "engine",
-   "card": "891c6ca5-d238-4ac2-8df4-c6dc9a807562",
-   "name": "Mega Flare",
-   "case": "set.FIC.mega-flare",
-   "task": "B709",
-   "kit": "B19",
-   "catalog_hash": "7aed2f8102f7a276ded739291f40fc47abf60f63aa9d8d31e171c9a6c19f9e2f",
-   "boundary": "both",
-   "rule": "601.2c",
-   "note": "Up to one target creature per opponent is legal, also none. Every cast of Mega Flare is refused with illegal_target_decision: one opposing creature, kicked or not, and an empty target list.",
-   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
-   "check_sha": "c5b01c7894d8dfe4",
-   "mtg_sha": "9075b03fe310d327",
-   "state": "open"
   }
  ],
  "smallest": {
-  "case": "set.FIC.mega-flare",
-  "mtg": "compliance = 5;\nid = \"set.FIC.mega-flare\";\ncase = \"Mega Flare uses the greatest power of its caster's creatures, and kicked it first creates a flying 6/6 Dragon\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FIC\", \"Mega Flare\"];\ncovers = [\"702.33a\", \"608.2c\", \"608.2h\", \"111.4\", \"702.9b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 6, colorless: 8 };\n  mana B = {  };\n  card oracle \"891c6ca5-d238-4ac2-8df4-c6dc9a807562\" as $card { owner = A; zone = hand; }\n  card oracle \"891c6ca5-d238-4ac2-8df4-c6dc9a807562\" as $second { owner = A; zone = hand; }\n  card oracle \"ed743b88-0866-4f88-9f30-d49d2cf36b99\" as $fault { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7cfb32af-ac59-4459-ac9e-2762488e9180\" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card choosing { choice 0 = false; target_group 1 = [$first]; };\n  A cast $second choosing { choice 0 = true; target_group 1 = [$other]; };\n  A cast $fault choosing { variable x = 1; };\n}\n",
-  "check": "legal;\n$first.damage = 3;\n$other.zone = B.graveyard;\n$mine.damage = 1;\n$golem.damage = 1;\n$created_token_1.power = 6;\n$created_token_1.toughness = 6;\n$created_token_1.damage = 0;\n$created_token_1.colors = [red];\n$created_token_1.subtypes = [\"Dragon\"];\n$created_token_1.controller = A;\n$created_token_2.zone = absent;\n$card.zone = A.graveyard;\n$second.zone = A.graveyard;\nA.life = 19;\nB.life = 19;\nstack.objects = [];\n"
+  "case": "set.PLS.pollen-remedy",
+  "mtg": "compliance = 5;\nid = \"set.PLS.pollen-remedy\";\ncase = \"Pollen Remedy divides three points of prevention, and kicked with a sacrificed land six points\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:PLS\", \"Pollen Remedy\"];\ncovers = [\"702.33a\", \"615.7\", \"601.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 2, red: 5 };\n  mana B = {  };\n  card oracle \"ff52f955-98de-4f12-9ec7-f1d73e3edae9\" as $card { owner = A; zone = hand; }\n  card oracle \"ff52f955-98de-4f12-9ec7-f1d73e3edae9\" as $second { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $b1 { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $b2 { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $b3 { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $b4 { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $b5 { owner = A; zone = hand; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card choosing { choice 0 = false; target_group 1 = [$mine, A]; divisions 1 = [2, 1]; };\n  A cast $b1 targeting $mine;\n  A cast $b2 targeting A;\n  A cast $second choosing { choice 0 = true; sacrifice = $land; target_group 1 = [$theirs, B]; divisions 1 = [2, 4]; };\n  A cast $b3 targeting $theirs;\n  A cast $b4 targeting B;\n  A cast $b5 targeting B;\n}\n",
+  "check": "legal;\n$mine.damage = 1;\nA.life = 18;\n$theirs.damage = 1;\nB.life = 18;\n$land.zone = A.graveyard;\n$card.zone = A.graveyard;\n$second.zone = A.graveyard;\nstack.objects = [];\n"
  }
 }

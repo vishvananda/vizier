@@ -1,0 +1,5 @@
+legal;
+$card.tapped = true;
+$second.tapped = true;
+battlefield.objects = [$card, $second, $created_token_1];
+$created_token_1.counter["loyalty"] = 4;

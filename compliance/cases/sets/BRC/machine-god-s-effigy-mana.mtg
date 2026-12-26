@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRC.machine-god-s-effigy-mana";
+case = "As a copy of Grizzly Bears the Effigy is no creature and has the blue mana ability, which pays for Unsummon at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Machine God's Effigy"];
+covers = ["707.2", "707.9b", "302.6", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "64ebdd6f-acde-4aab-a86b-2798bad5f70c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A cast $u targeting $bear;
+}

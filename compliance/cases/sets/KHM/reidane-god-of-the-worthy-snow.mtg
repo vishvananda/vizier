@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.KHM.reidane-god-of-the-worthy-snow";
+case = "A snow land of the opponent enters tapped while a nonsnow land of the opponent and a snow land of the controller enter untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Reidane, God of the Worthy // Valkmira, Protector's Shield"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $asnow { owner = A; zone = hand; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $bsnow { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bplain { owner = B; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $asnow;
+  A pass priority;
+  B activate $scout1 ability printed 1;
+  B choose for $scout1 choice 0 = true;
+  B choose for $scout1 choice 0 = $bsnow;
+  A pass priority;
+  B activate $scout2 ability printed 1;
+  B choose for $scout2 choice 0 = true;
+  B choose for $scout2 choice 0 = $bplain;
+}

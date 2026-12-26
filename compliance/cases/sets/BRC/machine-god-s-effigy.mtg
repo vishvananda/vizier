@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRC.machine-god-s-effigy";
+case = "The Effigy enters as a noncreature artifact copy of an opposing Prodigal Sorcerer and uses the copied ability at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Machine God's Effigy"];
+covers = ["707.2", "707.9", "614.1c", "208.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "64ebdd6f-acde-4aab-a86b-2798bad5f70c" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sorc;
+  A activate $card ability printed 2 choosing { target_group 1 = [B]; };
+}

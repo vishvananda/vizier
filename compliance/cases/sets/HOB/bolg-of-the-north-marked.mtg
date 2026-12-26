@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOB.bolg-of-the-north-marked";
+case = "Damage that the target has already counts, so 5 damage on a 4 toughness creature with 2 damage is 3 excess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Bolg of the North"];
+covers = ["120.4a", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "88522a0f-5377-4522-97f4-4148bef954af" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $angel;
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $angel;
+  A pass priority; B pass priority;
+}

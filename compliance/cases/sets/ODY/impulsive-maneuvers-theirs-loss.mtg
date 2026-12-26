@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.impulsive-maneuvers-theirs-loss";
+case = "An attacking creature of the opponent that loses the flip deals no damage to its blocker and still takes damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Impulsive Maneuvers"];
+seed = 10;
+covers = ["603.2", "614.2", "615.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39a9323d-dddc-42ac-929d-3f4fa7c87567" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A block [$wall -> $bear];
+}

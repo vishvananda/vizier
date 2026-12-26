@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FRA.the-theorist-jace-beleren-token";
+case = "Jace's plus one creates a one one blue Illusion creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "The Theorist, Jace Beleren"];
+covers = ["606.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "89a6e876-0b00-4671-9652-766fd7ef9bf2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

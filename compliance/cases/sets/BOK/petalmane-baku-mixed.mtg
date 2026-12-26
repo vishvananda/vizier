@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOK.petalmane-baku-mixed";
+case = "The mana of one activation cannot be of two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Petalmane Baku"];
+covers = ["105.4", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "f73f8eca-55fe-418f-a244-29ef82cfc47c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"ki": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2 producing green white;
+}

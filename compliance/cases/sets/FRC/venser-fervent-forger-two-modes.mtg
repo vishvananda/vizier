@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRC.venser-fervent-forger-two-modes";
+case = "Only one mode can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Venser, Fervent Forger"];
+covers = ["700.2","700.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {red: 3, colorless: 4};
+  mana B = {red: 1};
+  card oracle "9b1ae6d8-0cf3-4a67-9241-37f4bc5ddbdd" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $mine targeting B hold;
+  A cast $card;
+  A choose for $card choice 0 = [1, 2];
+}
