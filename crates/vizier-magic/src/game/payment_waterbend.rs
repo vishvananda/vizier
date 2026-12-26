@@ -104,12 +104,15 @@ pub(in crate::game) fn form_help(
     if casting_cost(engine, subject).is_some() {
         return 0;
     }
-    let Some(amount) = casting_cost_with(engine, subject, Some(choices)) else {
+    let Some(amount) = casting_cost_with(engine, subject, Some(choices))
+        .or_else(|| announced_activation(engine, subject, choices))
+    else {
         return 0;
     };
     let makers: std::collections::BTreeSet<_> = engine
         .payment_mana_candidates(player, subject, false)
         .into_iter()
+        .filter(|activation| !is_waterbend(*activation))
         .map(|activation| activation.source)
         .collect();
     let count = helpers(engine, player)
@@ -117,6 +120,55 @@ pub(in crate::game) fn form_help(
         .filter(|helper| !makers.contains(&helper.source))
         .count();
     amount.min(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+/// The waterbend of an activation whose X is not recorded yet: the cost that
+/// `choices` announce. `maximum` reads X from the payment cursor, so before
+/// payment it gives the helpers no amount to pay (rule 701.67a).
+fn announced_activation(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+) -> Option<u32> {
+    let recorded = engine.in_flight.as_ref().is_some_and(|cursor| {
+        cursor.subject == subject
+            && matches!(
+                cursor.stage,
+                super::super::in_flight::InFlightStage::Payment(_)
+            )
+    });
+    if recorded || choices.variables.is_empty() {
+        return None;
+    }
+    let InFlightSubject::ActivatedAbility(activation) = subject else {
+        return None;
+    };
+    activation_amount(engine, activation, &choices.variables)
+}
+
+/// The generic mana of the waterbend cost of an activation.
+fn activation_amount(
+    engine: &MagicEngine,
+    activation: super::super::AbilityActivation,
+    variables: &std::collections::BTreeMap<crate::state::VariableId, crate::state::GameInt>,
+) -> Option<u32> {
+    let ability = engine
+        .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?;
+    if ability.activation.as_ref()?.dynamic_mana_cost
+        != Some(vizier_content_magic::ActivationManaCost::Waterbend)
+    {
+        return None;
+    }
+    engine
+        .locked_activation_mana_cost_for_source(activation.source, ability, variables)?
+        .into_iter()
+        .try_fold(0_u32, |total, requirement| {
+            if let crate::state::ManaRequirement::Generic(amount) = requirement {
+                total.checked_add(u32::try_from(amount.get()).ok()?)
+            } else {
+                Some(total)
+            }
+        })
 }
 
 /// The requirements that remain when helpers pay `help` generic mana.
@@ -174,6 +226,17 @@ pub(in crate::game) fn finalize(payment: &mut super::super::mana::ManaPayment, e
     }
 }
 
+/// Whether `maximum` reads the X of this activation from the payment cursor:
+/// its helpers pay up to the X that the cursor records (rule 701.67a). The
+/// cursor stays in place while such a payment is read.
+pub(in crate::game) fn reads_cursor(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    ability
+        .activation
+        .as_ref()
+        .and_then(|cost| cost.dynamic_mana_cost)
+        == Some(vizier_content_magic::ActivationManaCost::Waterbend)
+}
+
 pub(in crate::game) fn maximum(engine: &MagicEngine, subject: InFlightSubject) -> Option<u32> {
     if engine
         .in_flight
@@ -190,13 +253,6 @@ pub(in crate::game) fn maximum(engine: &MagicEngine, subject: InFlightSubject) -
     let InFlightSubject::ActivatedAbility(activation) = subject else {
         return None;
     };
-    let ability = engine
-        .effective_activated_ability_definition(activation.source, activation.ability_ordinal)?;
-    if ability.activation.as_ref()?.dynamic_mana_cost
-        != Some(vizier_content_magic::ActivationManaCost::Waterbend)
-    {
-        return None;
-    }
     let variables = engine
         .in_flight
         .as_ref()
@@ -207,16 +263,7 @@ pub(in crate::game) fn maximum(engine: &MagicEngine, subject: InFlightSubject) -
             _ => None,
         })
         .unwrap_or_default();
-    engine
-        .locked_activation_mana_cost_for_source(activation.source, ability, &variables)?
-        .into_iter()
-        .try_fold(0_u32, |total, requirement| {
-            if let crate::state::ManaRequirement::Generic(amount) = requirement {
-                total.checked_add(u32::try_from(amount.get()).ok()?)
-            } else {
-                Some(total)
-            }
-        })
+    activation_amount(engine, activation, &variables)
 }
 
 pub(in crate::game) fn bound_units(pool: &[ManaUnit], available: &mut [i64], maximum: u32) {
