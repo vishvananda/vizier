@@ -60,6 +60,7 @@ impl CardPack {
             Self::graveyard_cast_index(&catalog, Some(parent)),
             Self::graveyard_entry_index(&catalog, Some(parent)),
             Self::graveyard_watch_index(&catalog, Some(parent)),
+            Self::exile_index(&catalog, Some(parent)),
         );
         Ok(Self::assemble(
             catalog,

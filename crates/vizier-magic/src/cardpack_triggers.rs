@@ -77,6 +77,18 @@ pub(crate) fn graveyard_zone_observer(ability: &AbilityDefinition) -> bool {
         || graveyard_mill_observer(ability)
 }
 
+/// Whether the ability functions only in exile and waits there for a zone
+/// change or a cast (rules 113.6b and 702.62a). Haunt has its own sources.
+fn exile_observer(ability: &AbilityDefinition) -> bool {
+    ability.active_zones.zones == [AbilityZone::Exile]
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            (trigger.observes(TriggerEventKind::ZoneChange)
+                || trigger.observes(TriggerEventKind::SpellCast))
+                && trigger.observation_condition
+                    != Some(vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies)
+        })
+}
+
 fn graveyard_cast_observer(ability: &AbilityDefinition) -> bool {
     ability.active_zones.zones.contains(&AbilityZone::Graveyard)
         && ability
@@ -155,6 +167,17 @@ impl CardPack {
             catalog,
             parent.map(|pack| (&pack.graveyard_watch_triggers, pack.catalog.faces.len())),
             graveyard_watch_observer,
+        )
+    }
+
+    pub(super) fn exile_index(
+        catalog: &DefinitionCatalog,
+        parent: Option<&Self>,
+    ) -> GraveyardTriggers {
+        graveyard_index(
+            catalog,
+            parent.map(|pack| (&pack.exile_triggers, pack.catalog.faces.len())),
+            exile_observer,
         )
     }
 
