@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gram56.kaervek_s_purge_deals_no_damage_for_a_creature_that_was_exiled";
+case = "Kaervek's Purge deals no damage when Leyline of the Void exiles the destroyed creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:gram56"];
+covers = ["614.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  card oracle "daa86c76-aacb-4244-9639-81f758c634b2" as $purge { owner = A; zone = hand; }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $ley { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  A cast $purge choosing { variable x = 2; target_group 1 = [$theirs]; };
+}
