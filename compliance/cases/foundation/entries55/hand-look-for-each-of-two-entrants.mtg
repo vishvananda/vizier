@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.entries55.hand_look_for_each_of_two_entrants";
+case = "Two returned Spyglasses each look at a hand and each forbid their own name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "choice", "persistence:entries55-hand_look_for_each_of_two_entrants"];
+covers = ["614.12a", "701.20e", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 4};
+  mana B = {colorless: 2};
+  card oracle "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9" as $vaults { owner = A; zone = hand; }
+  card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $first { owner = A; zone = graveyard; }
+  card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $second { owner = A; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $vaults hold;
+  A pass priority;
+  B pass priority;
+  A choose for $vaults choice 0 = B;
+  A choose for $vaults choice 0 = "Grizzly Bears";
+  A choose for $vaults choice 0 = B;
+  checkpoint;
+  A choose for $vaults choice 0 = "Mind Stone";
+  A pass priority;
+  B activate $stone ability printed 2;
+}

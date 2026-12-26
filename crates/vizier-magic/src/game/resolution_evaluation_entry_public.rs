@@ -233,10 +233,11 @@ pub(super) fn answered_in(
     })
 }
 
-pub(in crate::game) fn history(
+/// The waiting request and the answers that it holds.
+fn recorded_answers<'a>(
     view: &MagicEngine,
-    cursor: &InFlightAction,
-) -> Result<EntryHistory, EngineFault> {
+    cursor: &'a InFlightAction,
+) -> Result<(&'a EntryIntegerInstruction, EntryHistory), EngineFault> {
     let Some(EvaluationRequest::EntryInteger(request)) = cursor
         .evaluation
         .as_ref()
@@ -244,11 +245,41 @@ pub(in crate::game) fn history(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    let EntryHistory {
-        integers: answers,
-        defenders,
-        values,
-    } = answered_in(view, request)?;
+    Ok((request, answered_in(view, request)?))
+}
+
+/// The evaluation of a waiting entry, read again from the current state with
+/// the recorded answers. An event committed inside the question changes the
+/// identities that the evaluation reserves.
+pub(in crate::game) fn reread(
+    view: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let (request, answers) = recorded_answers(view, cursor)?;
+    // A recorded request holds what the program replay cannot derive.
+    if request.recorded.is_some() {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let entry_answers = &cursor
+        .evaluation
+        .as_ref()
+        .ok_or(EngineFault::InvalidInFlightCursor)?
+        .entry_copy_answers;
+    rebuild_values(
+        view,
+        cursor.subject,
+        &answers.integers,
+        &answers.values,
+        &answers.defenders,
+        entry_answers,
+    )
+}
+
+pub(in crate::game) fn history(
+    view: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Result<EntryHistory, EngineFault> {
+    let (request, answers) = recorded_answers(view, cursor)?;
     let entry_answers = &cursor
         .evaluation
         .as_ref()
@@ -259,9 +290,9 @@ pub(in crate::game) fn history(
         let recovered = rebuild_values(
             view,
             cursor.subject,
-            &answers,
-            &values,
-            &defenders,
+            &answers.integers,
+            &answers.values,
+            &answers.defenders,
             entry_answers,
         )?;
         // A rebuild that starts past completed effects does not compute the
@@ -275,9 +306,5 @@ pub(in crate::game) fn history(
             return Err(EngineFault::InvalidInFlightCursor);
         }
     }
-    Ok(EntryHistory {
-        integers: answers,
-        values,
-        defenders,
-    })
+    Ok(answers)
 }
