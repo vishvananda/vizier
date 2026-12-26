@@ -1,7 +1,8 @@
 //! Whether a player has protection from a source (rules 702.16b, 702.16c,
 //! 702.16e and 702.16k). Targeting, Auras on players and damage ask here.
 //!
-//! Work: one pass over the abilities of the battlefield permanents.
+//! Work: one pass over the abilities of the battlefield permanents for each
+//! player that is asked about; a damage batch keeps the result.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -13,7 +14,15 @@ use crate::game::EngineFault;
 use crate::game::evaluator::RuntimeQueries as _;
 use crate::state::{ObjectQuality, ObjectReference, ObjectRole, ZoneKind};
 
-impl RulesQuery<'_> {
+/// The protection of one player, read once and then asked for each source.
+pub(in crate::game) struct PlayerProtections<'a> {
+    player: PlayerId,
+    everything: bool,
+    /// Each permanent that gives the player protection, and the quality.
+    grants: Vec<(ObjectId, &'a PlayerProtectionQuality)>,
+}
+
+impl<'a> RulesQuery<'a> {
     /// `controller` is the controller of a spell or ability that targets.
     /// Without it the source answers, by its owner if it has no controller.
     pub(in crate::game) fn player_protected_from(
@@ -22,56 +31,84 @@ impl RulesQuery<'_> {
         source: &ObjectReference,
         controller: Option<PlayerId>,
     ) -> Result<bool, EngineFault> {
-        if crate::game::rule_query_effect::player_has_rule(
-            *self,
+        self.protects_from(&self.player_protections(player)?, source, controller)
+    }
+
+    /// Work: one pass over the abilities of the battlefield permanents.
+    pub(in crate::game) fn player_protections(
+        &self,
+        player: PlayerId,
+    ) -> Result<PlayerProtections<'a>, EngineFault> {
+        let mut protections = PlayerProtections {
             player,
-            crate::game::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
-        ) {
-            return Ok(true);
+            everything: crate::game::rule_query_effect::player_has_rule(
+                *self,
+                player,
+                crate::game::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
+            ),
+            grants: Vec::new(),
+        };
+        if protections.everything {
+            return Ok(protections);
         }
         let battlefield = self.location(ZoneKind::Battlefield, None);
         for bearer in self.battlefield_ability_sources(battlefield) {
-            if self.bearer_protects(*bearer, player, source, controller)? {
+            self.read_bearer(*bearer, &mut protections)?;
+        }
+        Ok(protections)
+    }
+
+    /// Work: one test for each grant of the player until one matches.
+    pub(in crate::game) fn protects_from(
+        &self,
+        protections: &PlayerProtections<'a>,
+        source: &ObjectReference,
+        controller: Option<PlayerId>,
+    ) -> Result<bool, EngineFault> {
+        if protections.everything {
+            return Ok(true);
+        }
+        for (bearer, quality) in &protections.grants {
+            let player = protections.player;
+            if self.has_protected_quality(quality, *bearer, player, source, controller)? {
                 return Ok(true);
             }
         }
         Ok(false)
     }
 
-    fn bearer_protects(
+    fn read_bearer(
         &self,
         bearer: ObjectId,
-        player: PlayerId,
-        source: &ObjectReference,
-        controller: Option<PlayerId>,
-    ) -> Result<bool, EngineFault> {
+        protections: &mut PlayerProtections<'a>,
+    ) -> Result<(), EngineFault> {
         let present = self.object(bearer).is_some_and(|object| {
             matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
         });
         if !present {
-            return Ok(false);
+            return Ok(());
         }
         let characteristics = self
             .current_characteristics_shared(bearer)
             .map_err(|_| EngineFault::Characteristics)?;
-        if characteristics.controller != Some(player) {
-            return Ok(false);
+        if characteristics.controller != Some(protections.player) {
+            return Ok(());
         }
+        let pack: &'a crate::CardPack = self.pack;
         for ability in characteristics
             .abilities
             .iter()
-            .filter_map(|ability| self.pack.catalog().ability(*ability))
+            .filter_map(|ability| pack.catalog().ability(*ability))
         {
-            for (_, restriction) in self.pack.ability_static_restrictions(ability) {
+            for (_, restriction) in pack.ability_static_restrictions(ability) {
                 if let StaticRestriction::ControllerHasProtection(quality) = restriction
                     && self.static_guard_holds(bearer, ability.programs.condition)?
-                    && self.has_protected_quality(quality, bearer, player, source, controller)?
                 {
-                    return Ok(true);
+                    protections.grants.push((bearer, &**quality));
                 }
             }
         }
-        Ok(false)
+        Ok(())
     }
 
     fn has_protected_quality(

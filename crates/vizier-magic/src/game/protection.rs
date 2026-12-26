@@ -2,6 +2,8 @@
 #[path = "protection_quality_tests.rs"]
 pub(super) mod tests;
 
+use std::collections::{BTreeMap, btree_map::Entry};
+
 use vizier_content_magic::{
     ColorSet, KeptAttachments, RegionCardType, RuleOperand, Supertype, TokenDefinition,
 };
@@ -544,8 +546,6 @@ fn token_quality_holds(
     })
 }
 
-/// Combines the atoms of a quality. Color atoms read `colors`, the colors
-/// that the fixed color qualities read of this source.
 /// Whether an Aura token has the quality that the bearer chose. A bearer
 /// without a recorded choice matches nothing.
 fn token_has_chosen(
@@ -575,6 +575,8 @@ fn token_has_chosen(
     })
 }
 
+/// Combines the atoms of a quality. Color atoms read `colors`, the colors
+/// that the fixed color qualities read of this source.
 fn quality_holds(
     predicate: &ObjectPredicate,
     colors: ColorSet,
@@ -800,6 +802,8 @@ pub(super) fn prevent_damage(
     state: &MagicState,
     mut damage: DamageEvent,
 ) -> Result<Option<DamageEvent>, EngineFault> {
+    // Each damaged player is read once for the batch.
+    let mut players = BTreeMap::new();
     for assignment in &mut damage.assignments {
         let unpreventable = super::damage_prevention_prohibition::holds_for(
             &query,
@@ -826,8 +830,13 @@ pub(super) fn prevent_damage(
                             )?
                     }
                     DamageRecipient::Player { game, player, .. } => {
-                        game == query.address().game
-                            && query.player_protected_from(player, &assignment.source, None)?
+                        game == query.address().game && {
+                            let protections = match players.entry(player) {
+                                Entry::Occupied(known) => known.into_mut(),
+                                Entry::Vacant(new) => new.insert(query.player_protections(player)?),
+                            };
+                            query.protects_from(protections, &assignment.source, None)?
+                        }
                     }
                 };
             if prevented {

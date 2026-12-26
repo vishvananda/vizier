@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules53.player_protection_permanent_cannot_be_targeted";
+case = "A permanent of the controller cannot be targeted by a Salamander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16a", "702.16b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "9abdd53a-aa62-447b-9525-02a2227cc44b" as $gor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8910f79a-66c9-41b3-b55a-e3e651ae6f26" as $mut { owner = B; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $mut;
+  B choose for $mut choice 0 = [$goblin];
+}

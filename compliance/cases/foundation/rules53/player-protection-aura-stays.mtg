@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.player_protection_aura_stays";
+case = "An Aura stays on a player who gets no protection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16c", "704.5m"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $curse { owner = B; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $curse targeting A;
+  B pass priority;
+  A cast $other;
+}

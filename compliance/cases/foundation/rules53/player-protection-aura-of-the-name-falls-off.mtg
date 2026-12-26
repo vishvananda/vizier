@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.player_protection_aura_of_the_name_falls_off";
+case = "An Aura of the chosen name leaves the protected player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16c", "704.5m", "607.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $curse { owner = B; zone = hand; }
+  card oracle "14cefb15-d833-4c70-80c9-f2d34b6c846b" as $halo { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $curse targeting A;
+  B pass priority;
+  A cast $halo;
+  A choose for $halo choice 0 = "Curse of Death's Hold";
+}
