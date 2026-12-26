@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.emrakul_cannot_be_countered_and_gives_an_extra_turn";
+case = "Casting Emrakul gives an extra turn and a counterspell does not counter it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["702.16a", "101.2", "500.7", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "900ca697-ad38-4b2b-bc74-2ff7eb6ea951" as $emrakul { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  mana A = { colorless: 15 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $emrakul hold;
+  A pass priority;
+  B cast $counter targeting $emrakul;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.emrakul_that_dies_shuffles_the_graveyard_into_the_library";
+case = "Emrakul put into a graveyard makes its owner shuffle the graveyard into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["603.6c", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "900ca697-ad38-4b2b-bc74-2ff7eb6ea951" as $emrakul { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $day { owner = A; zone = hand; }
+  mana A = { white: 4, red: 2, colorless: 4 };
+}
+
+actions {
+  A cast $day;
+}
