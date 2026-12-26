@@ -6,7 +6,16 @@
     "347"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.SLD.wernog-rider-s-chaplain",
+    "set.SLD.wernog-rider-s-chaplain-both",
+    "set.SLD.wernog-rider-s-chaplain-dies",
+    "set.SLD.wernog-rider-s-chaplain-leaves",
+    "set.SLD.wernog-rider-s-chaplain-neither"
+  ]
 }

@@ -147,6 +147,8 @@ foundation.combat3.green_spell_can_target	changes:OnStack	weak	Allowed cast only
 foundation.combat3.landwalk_permission	changes:BlockedAsThoughLacking	yes	The block would be refused.
 foundation.combat3.own_ability_can_target	changes:BeTargeted	weak	Own ability may target; no targeting is refused.
 foundation.combat3.own_ability_can_target	changes:OnStack	weak	Allowed activation only; nothing on the stack is restricted.
+foundation.combat3.plain_exert_permission	changes:MayExert	yes	The choice for $twins exists only with the permission.
+foundation.combat3.plain_exert_permission	event:Exerts	yes	$twins.power = 5 needs the trigger for the exerted creature
 foundation.combat3.shadow_permission	changes:BlocksDespite	yes	The block of a creature with shadow would be refused.
 foundation.combat_hit_amount.pair	operation:CreateTokens	yes	Three Treasure tokens would not exist.
 foundation.combat_hit_amount.saproling_power	event:Combat	yes	The three Saproling tokens would not be created.
@@ -370,6 +372,7 @@ foundation.events.state_trigger_waits_once	event:State	yes	$croc.zone = A.gravey
 foundation.events.targeted_by_your_own_spell	event:BecomesTarget	yes	A.cards_drawn = 1 would change; opponent's spell must not count.
 foundation.events34.a_commander_reduces_a_flashback_cost	ability:Modified	yes	Nine mana pay the cost only with the reduction.
 foundation.events34.a_commander_reduces_a_flashback_cost	keyword:Flashback	yes	The cast from the graveyard, and $visions.zone = exile
+foundation.events34.a_renowned_creature_draws_a_card	keyword:Renown	yes	$blade.counter["+1/+1"] = 1 and $top.zone = A.hand
 foundation.events34.an_explore_observer_chooses_its_target	event:Explores	yes	$prey.zone = B.graveyard needs the explore trigger
 foundation.events34.clash_won	event:WinsClash	yes	$mine.zone = A.hand needs the trigger for the won clash
 foundation.events34.lifelink_gain_is_doubled	event:GainLife	yes	A.life = 22 needs the doubled gain
@@ -394,6 +397,7 @@ foundation.fixed_token_owners.departing_food	operation:CreateTokens	yes	battlefi
 foundation.fixed_token_owners.second_draw	operation:CreateTokens	yes	Two Rat tokens would not exist.
 foundation.fixed_token_owners.source_departs	event:LeavesBattlefield	yes	Beast token needs the leaves-battlefield trigger.
 foundation.fixed_token_owners.source_taps	event:BecomesTapped	yes	Soldier token needs the becomes-tapped trigger.
+foundation.flow53.an_assimilated_card_enters_as_an_artifact	action:Assimilate	yes	$dead.zone = battlefield as an artifact creature
 foundation.flow53.bioshift_moves_a_chosen_number_of_counters	operation:MoveCounters	yes	$from.power = 3 and $to.power = 4
 foundation.flow53.contest_of_claws_discovers_the_excess	action:Discover	yes	$hit.zone = battlefield
 foundation.flow53.daring_discovery_discovers_after_the_block_ban	action:Discover	yes	$hit.zone = battlefield
@@ -627,6 +631,7 @@ foundation.second_effect.stolen_creature	changes:SetController	yes	A attacking w
 foundation.self_cost_condition.creature_died	rule:ReduceCost	yes	Bone Picker cannot be cast with one black mana without reduction
 foundation.sequence_decisions.explore_twice_keeps_the_card	action:Explore	yes	$jade.counter["+1/+1"] = 2 needs both explores.
 foundation.sequences.hand_size_before_draw	operation:BindValue	yes	Two cards drawn into hand need the bound count.
+foundation.sets53.offering_rejects_other_creature	ability:Offering	weak	The cast is illegal in the end step without offering too.
 foundation.shared_effect.trigger_pump	changes:BeBlocked	weak	No block is attempted, so B.life = 18 either way
 foundation.shared_filters.nontoken_sacrifice_skips_token_player	operation:Sacrifice	yes	$corpse.zone = A.graveyard needs the sacrifice
 foundation.shared_filters.returned_entrant_deals_damage	abilities:Lifelink	yes	A.life = 25 needs lifelink on the returned entrant's damage
@@ -654,6 +659,7 @@ foundation.source_combat_counter.unblocked	event:Damage	yes	$subject would get n
 foundation.source_count_after_placement.blink	operation:Move to Exile	yes	$source.counter["lore"] = absent needs exile to reset the object
 foundation.source_trigger_alternatives.entry_and_death_surveil	operation:Surveil	yes	$first and $second reach graveyard only by surveil
 foundation.source_trigger_alternatives.entry_and_leave_food	operation:CreateTokens	yes	The two Food tokens would not exist.
+foundation.specialize.kept_after_death	abilities:HexproofFrom	weak	Murder is neither an artifact nor an enchantment.
 foundation.spell_cost.source_leaves	changes:SpellCost	yes	One colorless mana remains only with the reduction.
 foundation.spell_limit.curse_controller	changes:LimitPerTurn	weak	No second spell of the cursed player is refused.
 foundation.spell_limit.law_leaves	action:CastSpell	weak	Only casting after the limit leaves; an absent limit passes too.

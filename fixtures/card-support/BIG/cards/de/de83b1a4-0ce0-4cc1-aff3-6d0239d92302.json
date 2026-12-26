@@ -8,7 +8,15 @@
     "75"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.event_triggers.one_trigger_for_each_player"
+  ],
+  "set_cases": [
+    "set.BIG.hostile-investigator",
+    "set.BIG.hostile-investigator-once",
+    "set.BIG.hostile-investigator-opponent",
+    "set.BIG.hostile-investigator-self"
+  ]
 }

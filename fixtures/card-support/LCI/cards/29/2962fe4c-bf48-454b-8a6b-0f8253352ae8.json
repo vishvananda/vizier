@@ -6,7 +6,16 @@
     "213"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.LCI.spelunking",
+    "set.LCI.spelunking-decline",
+    "set.LCI.spelunking-no-land",
+    "set.LCI.spelunking-opponent",
+    "set.LCI.spelunking-other-land"
+  ]
 }

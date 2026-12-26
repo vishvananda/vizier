@@ -6,7 +6,21 @@
     "176"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MOC.cataclysmic-gearhulk",
+    "set.MOC.cataclysmic-gearhulk-both",
+    "set.MOC.cataclysmic-gearhulk-creature-as-enchantment",
+    "set.MOC.cataclysmic-gearhulk-land",
+    "set.MOC.cataclysmic-gearhulk-theirs",
+    "set.MOC.cataclysmic-gearhulk-too-few",
+    "set.MOC.cataclysmic-gearhulk-two-creatures",
+    "set.MOC.cataclysmic-gearhulk-two-enchantments",
+    "set.MOC.cataclysmic-gearhulk-two-walkers",
+    "set.MOC.cataclysmic-gearhulk-vigilance"
+  ]
 }

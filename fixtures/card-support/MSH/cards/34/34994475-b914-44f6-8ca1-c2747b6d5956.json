@@ -7,7 +7,22 @@
     "415"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.MSH.mole-man-moloid-master",
+    "set.MSH.mole-man-moloid-master-attack",
+    "set.MSH.mole-man-moloid-master-attack-no-mill",
+    "set.MSH.mole-man-moloid-master-nonland",
+    "set.MSH.mole-man-moloid-master-nonland-after",
+    "set.MSH.mole-man-moloid-master-nonland-grave",
+    "set.MSH.mole-man-moloid-master-opponent-grave",
+    "set.MSH.mole-man-moloid-master-opponent-hand",
+    "set.MSH.mole-man-moloid-master-own-grave",
+    "set.MSH.mole-man-moloid-master-their-grave",
+    "set.MSH.mole-man-moloid-master-their-land"
+  ]
 }

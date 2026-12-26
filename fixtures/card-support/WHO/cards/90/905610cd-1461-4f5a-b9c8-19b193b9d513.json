@@ -11,7 +11,17 @@
     "1137"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source",
+    "foundation.effects.each_player_shuffles_hand_graveyard_then_draws"
+  ],
+  "set_cases": [
+    "set.WHO.missy",
+    "set.WHO.missy-another",
+    "set.WHO.missy-draw",
+    "set.WHO.missy-end-step",
+    "set.WHO.missy-own-creature",
+    "set.WHO.missy-three"
+  ]
 }

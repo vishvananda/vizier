@@ -6,7 +6,15 @@
     "69"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.ECC.slithermuse",
+    "set.ECC.slithermuse-bounce",
+    "set.ECC.slithermuse-equal",
+    "set.ECC.slithermuse-stays"
+  ]
 }

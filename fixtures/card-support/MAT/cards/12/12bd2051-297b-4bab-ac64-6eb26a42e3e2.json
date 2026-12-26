@@ -10,7 +10,19 @@
     "216"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.MAT.nahiri-s-resolve",
+    "set.MAT.nahiri-s-resolve-choose-one",
+    "set.MAT.nahiri-s-resolve-enchantment",
+    "set.MAT.nahiri-s-resolve-land",
+    "set.MAT.nahiri-s-resolve-later",
+    "set.MAT.nahiri-s-resolve-none",
+    "set.MAT.nahiri-s-resolve-their-creature",
+    "set.MAT.nahiri-s-resolve-token"
+  ]
 }

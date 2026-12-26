@@ -6,7 +6,22 @@
     "2084"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.SLD.dr-eggman",
+    "set.SLD.dr-eggman-construct",
+    "set.SLD.dr-eggman-decline",
+    "set.SLD.dr-eggman-drawn",
+    "set.SLD.dr-eggman-flying",
+    "set.SLD.dr-eggman-flying-blocked",
+    "set.SLD.dr-eggman-own",
+    "set.SLD.dr-eggman-robot",
+    "set.SLD.dr-eggman-three",
+    "set.SLD.dr-eggman-vehicle",
+    "set.SLD.dr-eggman-wrong"
+  ]
 }

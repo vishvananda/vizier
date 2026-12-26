@@ -8,7 +8,17 @@
     "38"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.ONC.neyali-suns-vanguard",
+    "set.ONC.neyali-suns-vanguard-later",
+    "set.ONC.neyali-suns-vanguard-no-attack",
+    "set.ONC.neyali-suns-vanguard-nontoken",
+    "set.ONC.neyali-suns-vanguard-opponent",
+    "set.ONC.neyali-suns-vanguard-this-turn"
+  ]
 }

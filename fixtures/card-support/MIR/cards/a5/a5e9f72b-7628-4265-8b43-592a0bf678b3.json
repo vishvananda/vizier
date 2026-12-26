@@ -6,7 +6,16 @@
     "112"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_pair_regeneration_restriction",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MIR.catacomb-dragon",
+    "set.MIR.catacomb-dragon-flies",
+    "set.MIR.catacomb-dragon-ground-block",
+    "set.MIR.catacomb-dragon-later",
+    "set.MIR.catacomb-dragon-mixed"
+  ]
 }

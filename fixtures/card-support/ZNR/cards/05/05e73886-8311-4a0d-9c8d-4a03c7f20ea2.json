@@ -6,7 +6,16 @@
     "74"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.ZNR.roost-of-drakes",
+    "set.ZNR.roost-of-drakes-cast",
+    "set.ZNR.roost-of-drakes-caster",
+    "set.ZNR.roost-of-drakes-kind",
+    "set.ZNR.roost-of-drakes-unkicked"
+  ]
 }

@@ -10,7 +10,20 @@
     "220"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.FIC.celes-rune-knight",
+    "set.FIC.celes-rune-knight-escaped",
+    "set.FIC.celes-rune-knight-from-hand",
+    "set.FIC.celes-rune-knight-noncreature",
+    "set.FIC.celes-rune-knight-none",
+    "set.FIC.celes-rune-knight-returned",
+    "set.FIC.celes-rune-knight-self",
+    "set.FIC.celes-rune-knight-theirs",
+    "set.FIC.celes-rune-knight-two"
+  ]
 }

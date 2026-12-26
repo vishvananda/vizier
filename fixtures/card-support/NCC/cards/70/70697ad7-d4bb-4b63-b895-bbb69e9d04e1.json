@@ -7,7 +7,19 @@
     "108"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.NCC.phabine-boss-s-confidant",
+    "set.NCC.phabine-boss-s-confidant-lands",
+    "set.NCC.phabine-boss-s-confidant-nonlands",
+    "set.NCC.phabine-boss-s-confidant-nontoken",
+    "set.NCC.phabine-boss-s-confidant-nontokenlegal",
+    "set.NCC.phabine-boss-s-confidant-opponent",
+    "set.NCC.phabine-boss-s-confidant-opponentlegal",
+    "set.NCC.phabine-boss-s-confidant-turn"
+  ]
 }

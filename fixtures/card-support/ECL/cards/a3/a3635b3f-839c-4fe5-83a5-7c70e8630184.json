@@ -9,7 +9,19 @@
     "396"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.ECL.moonshadow",
+    "set.ECL.moonshadow-batch",
+    "set.ECL.moonshadow-discard",
+    "set.ECL.moonshadow-no-counter",
+    "set.ECL.moonshadow-not-mine",
+    "set.ECL.moonshadow-one-blocker",
+    "set.ECL.moonshadow-token",
+    "set.ECL.moonshadow-two-blockers"
+  ]
 }

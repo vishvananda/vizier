@@ -6,7 +6,14 @@
     "213"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.cruel-administrator",
+    "set.TLA.cruel-administrator-no-raid",
+    "set.TLA.cruel-administrator-raid"
+  ]
 }

@@ -6,7 +6,21 @@
     "464"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.FIC.campsite-cuisine",
+    "set.FIC.campsite-cuisine-decline",
+    "set.FIC.campsite-cuisine-ended",
+    "set.FIC.campsite-cuisine-enters",
+    "set.FIC.campsite-cuisine-fewer",
+    "set.FIC.campsite-cuisine-idle",
+    "set.FIC.campsite-cuisine-nonfood",
+    "set.FIC.campsite-cuisine-one",
+    "set.FIC.campsite-cuisine-theirs",
+    "set.FIC.campsite-cuisine-two"
+  ]
 }

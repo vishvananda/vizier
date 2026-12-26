@@ -7,7 +7,20 @@
     "53"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.ONC.roar-of-resistance",
+    "set.ONC.roar-of-resistance-declined",
+    "set.ONC.roar-of-resistance-end",
+    "set.ONC.roar-of-resistance-nontoken",
+    "set.ONC.roar-of-resistance-nontoken-partner",
+    "set.ONC.roar-of-resistance-planeswalker",
+    "set.ONC.roar-of-resistance-theirs",
+    "set.ONC.roar-of-resistance-theirs-partner",
+    "set.ONC.roar-of-resistance-third"
+  ]
 }

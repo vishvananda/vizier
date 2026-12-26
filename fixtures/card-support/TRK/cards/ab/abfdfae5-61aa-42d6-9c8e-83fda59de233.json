@@ -6,7 +6,17 @@
     "132"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.source_trigger_alternatives.entry_and_death_surveil"
+  ],
+  "set_cases": [
+    "set.TRK.tell-me-what-you-see",
+    "set.TRK.tell-me-what-you-see-accept",
+    "set.TRK.tell-me-what-you-see-dilemma",
+    "set.TRK.tell-me-what-you-see-self",
+    "set.TRK.tell-me-what-you-see-stay",
+    "set.TRK.tell-me-what-you-see-target"
+  ]
 }

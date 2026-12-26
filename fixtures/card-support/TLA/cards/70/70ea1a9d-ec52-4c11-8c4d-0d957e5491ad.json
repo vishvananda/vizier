@@ -7,7 +7,16 @@
     "368"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.TLA.suki-courageous-rescuer",
+    "set.TLA.suki-courageous-rescuer-bounce",
+    "set.TLA.suki-courageous-rescuer-self",
+    "set.TLA.suki-courageous-rescuer-their-bear",
+    "set.TLA.suki-courageous-rescuer-their-turn"
+  ]
 }

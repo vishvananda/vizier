@@ -6,7 +6,18 @@
     "91"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.CSP.magmatic-core",
+    "set.CSP.magmatic-core-artifact",
+    "set.CSP.magmatic-core-none",
+    "set.CSP.magmatic-core-one",
+    "set.CSP.magmatic-core-player",
+    "set.CSP.magmatic-core-toomuch",
+    "set.CSP.magmatic-core-unpaid"
+  ]
 }

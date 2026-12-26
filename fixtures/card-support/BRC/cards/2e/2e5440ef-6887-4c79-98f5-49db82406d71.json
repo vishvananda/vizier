@@ -7,7 +7,15 @@
     "41"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.exile_links.phase_out_chosen_set"
+  ],
+  "set_cases": [
+    "set.BRC.disciple-of-caelus-nin",
+    "set.BRC.disciple-of-caelus-nin-none",
+    "set.BRC.disciple-of-caelus-nin-six",
+    "set.BRC.disciple-of-caelus-nin-theirs"
+  ]
 }

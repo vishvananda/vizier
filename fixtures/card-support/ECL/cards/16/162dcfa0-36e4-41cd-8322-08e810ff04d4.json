@@ -6,7 +6,14 @@
     "31"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "set_cases": [
+    "set.ECL.reluctant-dounguard",
+    "set.ECL.reluctant-dounguard-each",
+    "set.ECL.reluctant-dounguard-enters"
+  ]
 }

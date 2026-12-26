@@ -6,7 +6,18 @@
     "20"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.MKM.karlov-watchdog",
+    "set.MKM.karlov-watchdog-ends",
+    "set.MKM.karlov-watchdog-face-up-my-turn",
+    "set.MKM.karlov-watchdog-no-dog",
+    "set.MKM.karlov-watchdog-own",
+    "set.MKM.karlov-watchdog-their-turn",
+    "set.MKM.karlov-watchdog-two"
+  ]
 }
