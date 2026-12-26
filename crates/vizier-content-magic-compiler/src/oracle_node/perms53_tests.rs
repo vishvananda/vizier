@@ -428,3 +428,15 @@ fn an_offered_cast_can_cost_the_suspend_cost() {
          rather than its mana cost. Activate only as a sorcery.",
     );
 }
+
+#[test]
+fn an_offered_cast_of_a_copy_can_cost_generic_mana() {
+    lowers(
+        "Artifact \u{2014} Book",
+        "{T}: Exile target instant or sorcery card from a graveyard. Roll a d20. Activate only as \
+         a sorcery.\n1\u{2014}9 | Copy that card. You may cast the copy.\n10\u{2014}19 | Copy \
+         that card. You may cast the copy by paying {1} rather than paying its mana cost.\n20 | \
+         Copy each card exiled with this artifact. You may cast any number of the copies without \
+         paying their mana costs.",
+    );
+}

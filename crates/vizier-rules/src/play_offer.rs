@@ -55,33 +55,69 @@ impl OfferedPart {
 
 /// The parts of an alternative cost of an offered cast. All of them are paid.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct OfferedParts(u8);
+pub struct OfferedParts {
+    /// One bit for each kind of [`OfferedPart`].
+    kinds: u8,
+    /// The generic mana of the price (rule 107.4b); zero asks none.
+    generic: u8,
+}
 
 impl OfferedParts {
     /// Each kind of part, in the order of payment.
     const KINDS: [OfferedPart; 2] = [OfferedPart::DiscardCard, OfferedPart::SuspendCost];
+    /// Above each set of kinds.
+    const KIND_SETS: i64 = 4;
+    /// Above each value of [`Self::code`].
+    const END: i64 = Self::KIND_SETS * 256;
 
-    pub const NONE: Self = Self(0);
+    pub const NONE: Self = Self {
+        kinds: 0,
+        generic: 0,
+    };
 
     #[must_use]
     pub const fn with(self, part: OfferedPart) -> Self {
-        Self(self.0 | part.bit())
+        Self {
+            kinds: self.kinds | part.bit(),
+            ..self
+        }
+    }
+
+    /// The same parts and this much generic mana.
+    #[must_use]
+    pub const fn with_generic(self, generic: u8) -> Self {
+        Self { generic, ..self }
+    }
+
+    #[must_use]
+    pub const fn generic(self) -> u8 {
+        self.generic
     }
 
     #[must_use]
     pub const fn has(self, part: OfferedPart) -> bool {
-        self.0 & part.bit() != 0
+        self.kinds & part.bit() != 0
     }
 
     #[must_use]
     pub const fn is_empty(self) -> bool {
-        self.0 == 0
+        self.kinds == 0 && self.generic == 0
     }
 
     pub fn iter(self) -> impl Iterator<Item = OfferedPart> {
-        Self::KINDS
-            .into_iter()
-            .filter(move |part| self.0 & part.bit() != 0)
+        Self::KINDS.into_iter().filter(move |&part| self.has(part))
+    }
+
+    const fn code(self) -> i64 {
+        self.kinds as i64 + Self::KIND_SETS * self.generic as i64
+    }
+
+    /// The parts of a code below [`Self::END`].
+    const fn from_code(code: i64) -> Self {
+        Self {
+            kinds: (code % Self::KIND_SETS).to_le_bytes()[0],
+            generic: (code / Self::KIND_SETS).to_le_bytes()[0],
+        }
     }
 }
 
@@ -103,7 +139,7 @@ impl OfferTerms {
     /// The place of the parts of an alternative cost, above the terms.
     const PARTS: i64 = 2 * Self::MANDATORY;
     /// Above each set of parts.
-    const END: i64 = 4 * Self::PARTS;
+    const END: i64 = OfferedParts::END * Self::PARTS;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -118,15 +154,14 @@ impl OfferTerms {
             })
             | (if self.terms.life { Self::LIFE } else { 0 })
             | (if self.mandatory { Self::MANDATORY } else { 0 })
-            | (self.parts.0 as i64 * Self::PARTS)
+            | (self.parts.code() * Self::PARTS)
     }
 
     /// The terms of a code. An unknown bit gives no terms.
     #[must_use]
     #[expect(
-        clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "the first test bounds the parts and the number of copies"
+        reason = "the first test bounds the number of copies"
     )]
     pub const fn from_code(code: i64) -> Option<Self> {
         if code < 0
@@ -140,7 +175,7 @@ impl OfferTerms {
             lands: code & Self::LANDS != 0,
             one_per_owner: code & Self::ONE_PER_OWNER != 0,
             mandatory: code & Self::MANDATORY != 0,
-            parts: OfferedParts(((code % Self::END) / Self::PARTS) as u8),
+            parts: OfferedParts::from_code(code / Self::PARTS),
             copies: ((code % Self::ONE_PER_OWNER) / Self::COPIES) as u8,
             terms: PlayTerms {
                 free: code & Self::PAID == 0,

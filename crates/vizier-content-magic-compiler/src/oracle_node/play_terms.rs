@@ -185,6 +185,10 @@ impl Read<'_> {
             self.alternate = None;
             self.terms.free = true;
             parts = parts.with(OfferedPart::SuspendCost);
+        } else if let Some(generic) = self.alternate.and_then(generic_mana) {
+            self.alternate = None;
+            self.terms.free = true;
+            parts = parts.with_generic(generic);
         }
         parts
     }
@@ -202,6 +206,23 @@ fn discard_a_card(cost: &ir::Operand) -> bool {
             random: false,
         }]
     )
+}
+
+/// "... by paying {1}".
+fn generic_mana(cost: &ir::Operand) -> Option<u8> {
+    let ir::Operand::Cost(cost) = cost else {
+        return None;
+    };
+    let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice() else {
+        return None;
+    };
+    let [ir::ManaSymbol::Generic(amount)] = symbols.as_slice() else {
+        return None;
+    };
+    // Only {1} is read. The grammar reads "exile up to one target card. If
+    // you do" as a cost that may be declined, so the one card with another
+    // price (Blue Mage's Cane) would ask a question that it does not print.
+    u8::try_from(*amount).ok().filter(|&amount| amount == 1)
 }
 
 fn suspend_cost(cost: &ir::Operand) -> bool {
