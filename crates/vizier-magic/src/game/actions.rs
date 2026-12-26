@@ -1132,6 +1132,23 @@ impl MagicEngine {
         )
     }
 
+    /// Moves the witnesses of a construction. The graph states where each
+    /// object stands, so no replacement effect of the rebuilt state may move
+    /// it elsewhere (a card in a graveyard beside Rest in Peace stays there).
+    pub(super) fn construction_batch(
+        &self,
+        requests: &[ZoneChangeRequest],
+    ) -> Result<crate::state::ZoneChangeBatch, crate::state::ZoneChangeError> {
+        crate::state::record_zone_changes(
+            &self.state,
+            &ZoneChangeContext {
+                catalog: self.pack.catalog(),
+                characteristic_rules: &self.characteristic_rules,
+            },
+            requests,
+        )
+    }
+
     #[cfg(test)]
     pub(super) fn legal_target_groups(&self, object: ObjectId) -> Vec<PendingTargetGroup> {
         self.legal_target_groups_for_subject(super::in_flight::InFlightSubject::Cast(object))

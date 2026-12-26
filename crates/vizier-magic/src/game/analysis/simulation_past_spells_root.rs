@@ -271,7 +271,7 @@ pub(super) fn retire(
     // This local semantic setup invokes their canonical zone-change owner; it
     // does not invent a resolving counterspell or its historical payment.
     let batch = engine
-        .zone_batch(&requests)
+        .construction_batch(&requests)
         .map_err(|_| SimulationError::Construction)?;
     for row in &observation.past_spells {
         let old = past[&row.handle];

@@ -77,7 +77,7 @@ pub(super) fn place(
         )
     });
     let batch = engine
-        .zone_batch(&requests)
+        .construction_batch(&requests)
         .map_err(|_| SimulationError::Construction)?;
     let exiled = [
         batch.transitions[0].successors[0].object.id,

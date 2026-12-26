@@ -37,7 +37,7 @@ pub(super) fn place(
     .with_counters(placement.counters)
     .with_restoration();
     let mut batch = engine
-        .zone_batch(&[request])
+        .construction_batch(&[request])
         .map_err(|_| SimulationError::Construction)?;
     batch.transitions[0].successors[0]
         .object

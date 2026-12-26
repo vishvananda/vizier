@@ -307,7 +307,7 @@ fn place_all(
     let mut successors = BTreeMap::new();
     if !requests.is_empty() {
         let batch = engine
-            .zone_batch(&requests)
+            .construction_batch(&requests)
             .map_err(|_| SimulationError::Construction)?;
         for transition in &batch.transitions {
             successors.insert(transition.old_object, transition.successors[0].object.id);

@@ -390,7 +390,7 @@ fn stand_cards<'a>(
             continue;
         }
         let mut batch = engine
-            .zone_batch(&[ZoneChangeRequest::move_to(
+            .construction_batch(&[ZoneChangeRequest::move_to(
                 placed,
                 engine.state.active_game_id(),
                 away.location,
@@ -579,7 +579,7 @@ fn retire_cards<'a>(
         };
         let engine = setup.engine();
         let mut batch = engine
-            .zone_batch(&[ZoneChangeRequest::move_to(
+            .construction_batch(&[ZoneChangeRequest::move_to(
                 moving,
                 engine.state.active_game_id(),
                 back.location,
@@ -768,7 +768,7 @@ fn retire_independent(
     let card = &standing.cards[index];
     let engine = setup.engine();
     let mut batch = engine
-        .zone_batch(&[ZoneChangeRequest::retire(card.object)])
+        .construction_batch(&[ZoneChangeRequest::retire(card.object)])
         .map_err(|_| SimulationError::Construction)?;
     let transition = &mut batch.transitions[0];
     retain_as_recorded(
@@ -1036,7 +1036,7 @@ fn indirect_departure(
         engine.location(ZoneKind::Exile, None)
     };
     let mut batch = engine
-        .zone_batch(&[ZoneChangeRequest::move_to(
+        .construction_batch(&[ZoneChangeRequest::move_to(
             card.object,
             engine.state.active_game_id(),
             intermediate,

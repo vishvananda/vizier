@@ -452,7 +452,7 @@ pub(super) fn retain_ability(
     }
     let batch = setup
         .engine()
-        .zone_batch(&[ZoneChangeRequest::retire(object)])
+        .construction_batch(&[ZoneChangeRequest::retire(object)])
         .map_err(|_| SimulationError::Construction)?;
     binder
         .abilities

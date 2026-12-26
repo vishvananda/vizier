@@ -411,8 +411,23 @@ pub fn propose_zone_changes(
     let requests = replacement::replace_source_leaving_battlefield(state, context, requests)?;
     let mut requests = graveyard_exile::replace_requests(state, context, &requests)?;
     super::attraction::keep_in_command_zone(state, context.catalog, requests.to_mut());
+    record_zone_changes(state, context, &requests)
+}
+
+/// Builds the batch that moves each object exactly as asked. No replacement
+/// effect applies: this is for the construction of a state that already
+/// exists, not for an event of the game.
+///
+/// # Errors
+///
+/// As [`propose_zone_changes`].
+pub(crate) fn record_zone_changes(
+    state: &MagicState,
+    context: &ZoneChangeContext<'_>,
+    requests: &[ZoneChangeRequest],
+) -> Result<ZoneChangeBatch, ZoneChangeError> {
     let vizier_engine::transition::ZoneChangePlan { game, transitions } =
-        vizier_engine::transition::propose_zone_changes(state, context, &requests)?;
+        vizier_engine::transition::propose_zone_changes(state, context, requests)?;
     let relations = relation_transitions(state, &transitions);
     let records = record_transitions(state, &transitions)?;
     Ok(ZoneChangeBatch {

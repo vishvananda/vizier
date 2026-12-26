@@ -68,7 +68,7 @@ pub(super) fn restore(
             cast_event: engine.state.next_event,
         }));
         let batch = engine
-            .zone_batch(&[ZoneChangeRequest::move_to(
+            .construction_batch(&[ZoneChangeRequest::move_to(
                 witness,
                 engine.state.active_game_id(),
                 engine.location(ZoneKind::Stack, None),
@@ -99,7 +99,7 @@ pub(super) fn restore(
         }
         let batch = setup
             .engine()
-            .zone_batch(&[ZoneChangeRequest::retire(spell)])
+            .construction_batch(&[ZoneChangeRequest::retire(spell)])
             .map_err(|_| SimulationError::Construction)?;
         setup
             .stage(vec![MagicEventKind::ObjectsMerged {

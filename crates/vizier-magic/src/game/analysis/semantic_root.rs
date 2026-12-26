@@ -1374,7 +1374,7 @@ fn deal_hands(
         })
         .collect::<Vec<_>>();
     let batch = engine
-        .zone_batch(&requests)
+        .construction_batch(&requests)
         .map_err(|_| SimulationError::Construction)?;
     setup
         .stage(vec![MagicEventKind::ZoneChanged(batch)])
