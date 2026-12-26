@@ -76,6 +76,8 @@ pub(super) fn step(
 pub(in crate::game) struct Roll {
     pub(in crate::game) events: Vec<MagicEventKind>,
     pub(in crate::game) total: i64,
+    /// The lowest result that the roll keeps.
+    low: i64,
     odd: usize,
     different: usize,
 }
@@ -137,6 +139,7 @@ pub(in crate::game) fn draw(
     Ok(Roll {
         events,
         total,
+        low,
         odd,
         different,
     })
@@ -157,6 +160,7 @@ pub(super) fn several(
     let Roll {
         events: rolled,
         total,
+        low,
         odd,
         different,
     } = draw(view, player, sides, dice)?;
