@@ -27,6 +27,8 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
         | TriggerCapture::ActivatedStackAbility
         | TriggerCapture::PaidCounterAmount
         | TriggerCapture::SpellManaSpent
+        | TriggerCapture::SpellColorsSpent
+        | TriggerCapture::SpellColoredManaSpent
         | TriggerCapture::ConspirePaid
         | TriggerCapture::SourceCastFromHand
         | TriggerCapture::SourceZoneChangeSuccessor
@@ -88,6 +90,8 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, Artifa
             ))
         }
         18 => Ok(crate::TriggerCapture::SpellManaSpent),
+        114 => Ok(crate::TriggerCapture::SpellColorsSpent),
+        115 => Ok(crate::TriggerCapture::SpellColoredManaSpent),
         8 => Ok(crate::TriggerCapture::GiftRecipient),
         9 => Ok(crate::TriggerCapture::ExploitedBySource),
         10 => Ok(crate::TriggerCapture::TimesKicked),

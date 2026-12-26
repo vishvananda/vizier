@@ -191,6 +191,8 @@ fn capture_cost(value: TriggerCapture, add: &mut impl FnMut(DefinitionRow)) {
         | TriggerCapture::DefendingPlayer
         | TriggerCapture::GiftRecipient
         | TriggerCapture::SpellManaSpent
+        | TriggerCapture::SpellColorsSpent
+        | TriggerCapture::SpellColoredManaSpent
         | TriggerCapture::PriorSpellsCastThisTurn
         | TriggerCapture::PriorQualifiedCasts(_)
         | TriggerCapture::ConspirePaid

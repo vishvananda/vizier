@@ -428,6 +428,8 @@ pub struct Lowering<'a> {
     pub(super) event_group: Option<super::event_members::Members>,
     /// A program of that body read them.
     pub(super) event_members_read: bool,
+    /// Which number of the payment of the observed spell the ability reads.
+    pub(super) spell_measure: Option<crate::TriggerCapture>,
     /// The triggered ability names the other player of its event.
     pub(super) names_other_player: bool,
     /// The ability being lowered is the body of a trigger that another

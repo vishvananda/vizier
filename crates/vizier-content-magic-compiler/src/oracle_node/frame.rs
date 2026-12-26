@@ -610,7 +610,11 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         ir::Ability::Triggered { .. } => {
             let first = super::command_card::first_upkeep(lowering, ability);
             let ability = first.as_ref().unwrap_or(ability);
-            lowering.or_by_role(|lowering, by_role| lower_triggered(lowering, ability, by_role))
+            lowering.or_by_role(|lowering, by_role| {
+                captures::with_spell_measure(lowering, |lowering| {
+                    lower_triggered(lowering, ability, by_role)
+                })
+            })
         }
         ir::Ability::Static { .. } => lower_static(lowering, ability),
         ir::Ability::PayToIgnore {

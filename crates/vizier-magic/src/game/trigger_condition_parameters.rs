@@ -47,7 +47,7 @@ pub(super) fn for_program(
     // checks of an intervening "if" read it. A source that left is read as it
     // last existed (rules 603.4 and 608.2h). The program names the source if it
     // reads it, then the controller, then the payment.
-    if trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
+    if matches!(trigger.captures.as_slice(), [capture] if capture.is_spell_payment())
         && trigger.subject != vizier_content_magic::TriggerSubject::AttachedObject
         && source_controller_payment(&program.parameters)
     {
@@ -215,7 +215,7 @@ pub(super) fn for_program(
         [object, amount]
             if object.value_type == ValueType::Object
                 && amount.value_type == ValueType::Int
-                && trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent] =>
+                && matches!(trigger.captures.as_slice(), [capture] if capture.is_spell_payment()) =>
         {
             let [
                 crate::state::TypedValue::Object(_),

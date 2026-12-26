@@ -197,7 +197,11 @@ pub fn stores_player_on_request(
     match event {
         // A cast keeps the mana spent for an "if" beside its caster.
         TriggerEventKind::SpellCast => {
-            any && matches!(captures, [] | [TriggerCapture::SpellManaSpent])
+            any && match captures {
+                [] => true,
+                [capture] => capture.is_spell_payment(),
+                [_, _, ..] => false,
+            }
         }
         TriggerEventKind::SpellCopied
         | TriggerEventKind::DrawCard
@@ -306,7 +310,8 @@ fn listed_event_values(
         // Numbers of a cast are counts.
         TriggerEventKind::SpellCast => match captures {
             [TriggerCapture::SpellCaster] => PLAYER,
-            [] | [TriggerCapture::SpellManaSpent] => OBJECT,
+            [] => OBJECT,
+            [capture] if capture.is_spell_payment() => OBJECT,
             _ => NONE,
         },
         // The active player, then counts, then an attached permanent.

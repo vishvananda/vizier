@@ -37,6 +37,8 @@ pub(in crate::game) fn capture(
             | TriggerCapture::PaidCounterAmount
             | TriggerCapture::SourceCastFromHand
             | TriggerCapture::SpellManaSpent
+            | TriggerCapture::SpellColorsSpent
+            | TriggerCapture::SpellColoredManaSpent
             | TriggerCapture::PriorSpellsCastThisTurn
             | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::DamageRecipientObject

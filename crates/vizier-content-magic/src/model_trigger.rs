@@ -997,6 +997,10 @@ pub enum TriggerCapture {
     PriorQualifiedCasts(PriorCasts),
     /// Total actual mana paid for the observed spell, including colorless mana.
     SpellManaSpent,
+    /// The number of colors of mana spent to cast the observed spell.
+    SpellColorsSpent,
+    /// The colored mana spent to cast the observed spell.
+    SpellColoredManaSpent,
     /// The casting election for this ability, with its repeatable printed cost.
     ReplicatePayments(crate::ReplicateCost<crate::CostExprId>),
     /// Instance-local optional tap-two casting payment (CR 702.78).

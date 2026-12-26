@@ -20,6 +20,16 @@ impl ZoneChangeReasonFilter {
 }
 
 impl TriggerCapture {
+    /// Whether the value is a number that the payment of the observed spell
+    /// gives.
+    #[must_use]
+    pub const fn is_spell_payment(self) -> bool {
+        matches!(
+            self,
+            Self::SpellManaSpent | Self::SpellColorsSpent | Self::SpellColoredManaSpent
+        )
+    }
+
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
@@ -38,6 +48,8 @@ impl TriggerCapture {
             Self::PriorQualifiedCasts(PriorCasts { by_you: false, .. }) => 35,
             Self::PriorQualifiedCasts(PriorCasts { by_you: true, .. }) => 36,
             Self::SpellManaSpent => 18,
+            Self::SpellColorsSpent => 114,
+            Self::SpellColoredManaSpent => 115,
             Self::GiftRecipient => 8,
             Self::ExploitedBySource => 9,
             Self::TimesKicked => 10,

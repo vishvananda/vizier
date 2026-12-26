@@ -344,7 +344,7 @@ pub(super) fn bind_event_captures(
                 NodeCapability::Binding("triggering spell payment"),
             ));
         }
-        trigger.captures = Some(vec![crate::TriggerCapture::SpellManaSpent]);
+        trigger.captures = Some(vec![spell_capture(lowering)]);
     }
     Ok(())
 }
@@ -353,6 +353,25 @@ pub(super) fn bind_event_captures(
 fn read_cast_spell(body: &NodeBody) -> Option<vizier_rules::Register> {
     body.event_spell
         .filter(|spell| body.program.parameters.contains(spell))
+}
+
+/// Lower one triggered ability with a number of the payment of its spell of
+/// its own, which an ability that it holds does not share.
+pub(super) fn with_spell_measure<T>(
+    lowering: &mut Lowering,
+    lower: impl FnOnce(&mut Lowering) -> T,
+) -> T {
+    let outer = lowering.spell_measure.take();
+    let lowered = lower(lowering);
+    lowering.spell_measure = outer;
+    lowered
+}
+
+/// The capture of the number of the payment that the ability reads.
+fn spell_capture(lowering: &Lowering) -> crate::TriggerCapture {
+    lowering
+        .spell_measure
+        .unwrap_or(crate::TriggerCapture::SpellManaSpent)
 }
 
 /// An intervening "if" that reads the mana spent on the triggering spell
@@ -385,7 +404,7 @@ pub(super) fn condition_payment(
         .count();
     let reads_event = players != 1 || vizier_content_magic::reads_event_values(condition);
     let free = trigger.captures.as_ref().is_none_or(|captures| {
-        captures.is_empty() || captures.as_slice() == [crate::TriggerCapture::SpellManaSpent]
+        captures.is_empty() || captures.as_slice() == [spell_capture(lowering)]
     });
     let other_number = body.program.parameters.iter().any(|parameter| {
         parameter.value_type == vizier_rules::ValueType::Int
@@ -400,7 +419,7 @@ pub(super) fn condition_payment(
             ),
         ));
     }
-    trigger.captures = Some(vec![crate::TriggerCapture::SpellManaSpent]);
+    trigger.captures = Some(vec![spell_capture(lowering)]);
     // With that capture the engine gives each untagged object the source, so
     // the spell of the cast is named by its role.
     if let Some(spell) = read_cast_spell(body) {

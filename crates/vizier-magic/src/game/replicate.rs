@@ -380,6 +380,8 @@ pub(in crate::game) fn exile_count(
             | TriggerCapture::PriorSpellsCastThisTurn
             | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::SpellManaSpent
+            | TriggerCapture::SpellColorsSpent
+            | TriggerCapture::SpellColoredManaSpent
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::StepAttachedObject
             | TriggerCapture::BattlefieldEntryActor
