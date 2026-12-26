@@ -716,3 +716,11 @@ fn a_creature_takes_the_damage_of_its_controller_and_their_permanents() {
         "All damage that would be dealt to you and other permanents you control is dealt to this creature instead.",
     );
 }
+
+#[test]
+fn a_count_of_deaths_leaves_out_the_chosen_target() {
+    accepts(
+        "Instant",
+        "Destroy target creature. If another creature died this turn, draw a card.",
+    );
+}

@@ -257,7 +257,8 @@ fn emit(
                 zone: false,
                 exile: false,
                 names: false,
-                computed: false,
+                // The program counts, so it can give the chosen target.
+                computed: true,
                 arrivals: false,
                 stack: false,
                 on_stack: false,
