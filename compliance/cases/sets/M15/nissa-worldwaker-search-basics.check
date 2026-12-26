@@ -1,0 +1,17 @@
+legal;
+$forest.zone = battlefield;
+$forest.tapped = false;
+$forest.power = 4;
+$forest.toughness = 4;
+$forest.card_types = ["Land", "Creature"];
+$forest.subtypes = ["Forest", "Elemental"];
+$wastes.zone = battlefield;
+$wastes.power = 4;
+$wastes.card_types = ["Land", "Creature"];
+$wastes.subtypes = ["Elemental"];
+$plains.zone = A.library;
+$trop.zone = A.library;
+$bears.zone = A.library;
+$old.card_types = ["Land"];
+A.library.identity_epoch = 1;
+$card.counter["loyalty"] = 1;

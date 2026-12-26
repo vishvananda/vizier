@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 2;
+$other.zone = A.graveyard;
+$plains.zone = battlefield;
+$plains.tapped = true;
+$plains.controller = A;
+$dual.zone = A.library;
+$libbear.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

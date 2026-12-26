@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDM.encroaching-dragonstorm-others-stay";
+case = "A Bear of A and a Dragon of the opponent enter and Encroaching Dragonstorm stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Encroaching Dragonstorm"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = { colorless: 4 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  card oracle "1e95c273-7fec-4f8d-8be9-e21ad4b93717" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $newbear { owner = A; zone = hand; }
+  card oracle "36282c29-a44b-4156-9441-03aa4bf386a8" as $gateway { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c2b10ba-1930-4da8-9570-c89b2e239e3e" as $palladia { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest];
+  A cast $newbear;
+  A pass priority;
+  B activate $gateway ability printed 1;
+  B choose for $gateway choice 0 = true;
+  B choose for $gateway choice 0 = [$palladia];
+}

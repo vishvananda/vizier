@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTC.bilbo-birthday-celebrant-gain-of-one";
+case = "Bilbo makes a life gain of one into a gain of two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Bilbo, Birthday Celebrant"];
+covers = ["614.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5789520c-e4b2-44b2-b756-3f6b468dc55b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+}

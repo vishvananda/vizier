@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.alpine-guide-graveyard";
+case = "A Mountain in the graveyard is not in the library and is not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Alpine Guide"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "55b12241-2495-45e6-b618-3746d5521291" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gym { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $vol; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $for; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $gym;
+}

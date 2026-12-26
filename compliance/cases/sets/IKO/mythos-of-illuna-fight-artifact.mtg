@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.IKO.mythos-of-illuna-fight-artifact";
+case = "The token cannot fight a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Mythos of Illuna"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, green: 1 };
+  mana B = {};
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A choose for $created_token_1 choice 0 = $ring;
+}

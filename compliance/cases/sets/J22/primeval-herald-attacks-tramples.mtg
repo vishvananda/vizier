@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J22.primeval-herald-attacks-tramples";
+case = "The attack of Primeval Herald finds a basic land, and it tramples over a 1/1 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Primeval Herald"];
+covers = ["508.1m", "702.19b", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+  }
+  card oracle "495348d7-bc11-4209-8b0f-72db2e6c6993" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mountain;
+  B block [$memnite -> $card];
+  A assign combat_damage from $card = [$memnite: 1, B: 2];
+}

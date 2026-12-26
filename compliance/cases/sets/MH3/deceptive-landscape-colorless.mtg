@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.deceptive-landscape-colorless";
+case = "Deceptive Landscape taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Deceptive Landscape"];
+covers = ["605.1a", "605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1831fe12-dbe0-437f-8fc8-f01bbb701fe1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

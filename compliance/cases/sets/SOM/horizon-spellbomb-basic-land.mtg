@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOM.horizon-spellbomb-basic-land";
+case = "Horizon Spellbomb is sacrificed, its controller pays G and draws, and then the search finds a basic land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Horizon Spellbomb"];
+covers = ["602.2b", "603.6c", "608.2d", "121.1", "701.23a", "701.20a", "701.24a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "12080ea9-0800-4601-b553-6711dd9f9806" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gl { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $basic;
+}

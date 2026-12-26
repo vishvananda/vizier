@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2X2.green-sun-s-zenith-below";
+case = "With X 4 a creature card of mana value three can be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Green Sun's Zenith"];
+covers = ["107.3a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0d96b60b-a060-48ee-bb83-93f1c4a10669" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $over; card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+  A choose for $card choice 0 = $under;
+}

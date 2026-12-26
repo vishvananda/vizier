@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.ordeal-of-nylea-two-counters";
+case = "With only two counters after the attack the Ordeal stays and nothing is searched";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ordeal of Nylea"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5fff2bf4-9e26-4815-9bf6-672ed7e55b96" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $f2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+}

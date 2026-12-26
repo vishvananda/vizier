@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.FIC.barret-avalanche-leader-tokens";
+case = "Barret makes one Rebel token for an Equipment of A only, and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Barret, Avalanche Leader"];
+covers = ["603.2", "111.1", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "83f776d9-f3b6-40c2-8008-1ace4d110825" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $eq { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $theirs { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bp { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $eq;
+  A cast $jar;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A choose for $card choice 1 = $card;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs;
+  B attack [$t] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $t];
+}

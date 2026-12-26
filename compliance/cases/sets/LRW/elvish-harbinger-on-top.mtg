@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LRW.elvish-harbinger-on-top";
+case = "Elvish Harbinger finds an Elf card, shuffles and puts it on top, where the next draw takes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Elvish Harbinger"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2, blue: 1};
+  mana B = {};
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $ge { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $elf;
+  A cast $mists;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EOE.biotech-specialist-other-sacrifices";
+case = "A sacrificed land and an artifact sacrificed by the opponent do nothing, and only the artifact of the controller deals two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Biotech Specialist"];
+covers = ["603.2", "701.21a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78de77ef-c325-4342-869f-042921229577" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $waste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $waste ability printed 2 targeting $foe;
+  A activate $mine ability printed 1 producing red;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $theirs ability printed 1 producing red;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.convergence-of-dominion";
+case = "With your commander the abilities of creature and noncreature cards in your graveyard cost two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Convergence of Dominion"];
+covers = ["601.2f", "602.2b", "118.7a", "903.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 2};
+  mana B = {};
+  card oracle "655aece2-f33a-46e0-8f80-112ae8a457fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $boss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "23820b45-2f3a-4b6e-99ea-d84caccb7e37" as $m { owner = A; zone = graveyard; }
+  card oracle "9f4093a6-83f1-4c1d-8b03-8fe15647fb11" as $f { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $m ability printed 1;
+  A activate $f ability printed 3;
+}

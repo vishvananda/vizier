@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WWK.eye-of-ugin-eldrazi-cheaper";
+case = "Colorless Eldrazi creature and artifact spells cost two less, a green Eldrazi costs full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Eye of Ugin"];
+covers = ["601.2f", "118.7a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10d13ff6-c4d0-4753-8939-a8a90f0e92bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $big { owner = A; zone = hand; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; zone = hand; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $green { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $green;
+  A cast $big;
+}

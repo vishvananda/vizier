@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LRW.merrow-harbinger-takes-none";
+case = "A player who searches with Merrow Harbinger may take nothing although a Merfolk card is in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Merrow Harbinger"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "035ee753-232f-4ba2-afbf-8d1eb162e6f8" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $gm { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "d02befcb-3e2c-4cfe-a913-9bb648e5bb2c" as $will; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [];
+}

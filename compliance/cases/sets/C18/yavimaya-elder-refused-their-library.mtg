@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C18.yavimaya-elder-refused-their-library";
+case = "With Yavimaya Elder a basic land in the library of the opponent cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Yavimaya Elder"];
+covers = ["701.23a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7fd4c452-07f2-492c-9c78-d1c6362d9eec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $one; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $three; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs; }
+}
+
+actions {
+  A cast $zap targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$theirs];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.formidable-speaker-pick-artifact-creature";
+case = "Formidable Speaker discards a card and puts an artifact creature card from the library into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Formidable Speaker"];
+covers = ["603.6a", "701.9a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5bd06f9e-9a42-455d-ad26-24bc04e51c7c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $pitch { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $relic; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $find; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $pitch;
+  A choose for $card choice 0 = [$find];
+}

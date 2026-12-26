@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDM.encroaching-dragonstorm-nonbasic-refused";
+case = "The search of Encroaching Dragonstorm may not take a nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Encroaching Dragonstorm"];
+covers = ["701.23a", "205.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  card oracle "1e95c273-7fec-4f8d-8be9-e21ad4b93717" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gyforest { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest, $tropical];
+}

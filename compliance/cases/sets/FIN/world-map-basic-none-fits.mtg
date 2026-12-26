@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.world-map-basic-none-fits";
+case = "World Map finds nothing in a library in which no card fits and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "World Map"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "51d4f95e-aad2-4e5f-9f15-a68bbdf9ab3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.verdant-catacombs-finds-forest";
+case = "Verdant Catacombs may find a Forest card instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Verdant Catacombs"];
+covers = ["701.23a", "205.3i", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67d60b24-d429-4ded-90d9-06e49f28c396" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $first; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pln; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wst; card oracle "d9a10971-f32b-4978-952d-fed0a5bc9e36" as $verge; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $theirs; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $second;
+}

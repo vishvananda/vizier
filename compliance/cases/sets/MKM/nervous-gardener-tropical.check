@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.power = 2;
+$card.colors = [green];
+$trop.zone = A.hand;
+$wastes.zone = A.library;
+$bear.zone = A.library;
+$desert.zone = A.library;
+$gyf.zone = A.graveyard;
+$forest.tapped = true;
+A.mana[0].amount = absent;
+A.library.identity_epoch = 1;

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FUT.edge-of-autumn-cycling-artifact-refused";
+case = "The cycling cost of Edge of Autumn asks for a land, so Sol Ring cannot be sacrificed for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Edge of Autumn"];
+covers = ["702.29a", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42d86827-6459-42fc-86b6-6eb055604c36" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw;
+  }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $ring; };
+}

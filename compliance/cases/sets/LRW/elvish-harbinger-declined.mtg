@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LRW.elvish-harbinger-declined";
+case = "The controller of Elvish Harbinger may decline the search, and the library is not shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Elvish Harbinger"];
+covers = ["603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

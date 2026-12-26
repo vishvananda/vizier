@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KTK.seek-the-horizon-one";
+case = "Seek the Horizon may find one basic land card although three would be allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Seek the Horizon"];
+covers = ["701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7537b482-7626-4b65-8b67-53b99baf1872" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snowforest;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$mountain];
+}

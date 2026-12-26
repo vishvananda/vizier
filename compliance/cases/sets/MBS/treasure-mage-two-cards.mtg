@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBS.treasure-mage-two-cards";
+case = "Treasure Mage may not take two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Treasure Mage"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0848bb49-5758-41d6-a3e8-0c62e1768f52" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $dragon; card oracle "a82d855c-50c8-43f2-99ba-a84fe84539c5" as $rings; card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $spare; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$dragon, $spare];
+}

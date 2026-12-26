@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C18.yavimaya-elder-no-search";
+case = "The controller of Yavimaya Elder that draws with it may decline the search, so there is no shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Yavimaya Elder"];
+covers = ["603.5", "602.2b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "7fd4c452-07f2-492c-9c78-d1c6362d9eec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $one; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

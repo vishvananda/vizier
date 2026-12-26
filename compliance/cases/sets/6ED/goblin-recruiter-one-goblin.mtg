@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.6ED.goblin-recruiter-one-goblin";
+case = "Goblin Recruiter takes one Goblin card of three, and it is on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Goblin Recruiter"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "792e1072-00bf-4f63-b956-5f20cdf09f11" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raiders; card oracle "61ff247e-a119-4f35-af62-2645d6762bba" as $star; card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $tarfire; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$piker];
+  A cast $mists;
+}

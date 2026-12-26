@@ -1,0 +1,9 @@
+legal;
+$mem.zone = A.hand;
+$second.zone = A.graveyard;
+$f.zone = A.library;
+A.cards_drawn = 1;
+$card.tapped = true;
+$card.counter["+1/+1"] = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

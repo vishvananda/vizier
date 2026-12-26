@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.stoneforge-mystic-finds-none";
+case = "A player who searches with Stoneforge Mystic may take nothing although an Equipment card is in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Stoneforge Mystic"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "358789f9-7d87-411d-919e-d597da665cbd" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [];
+}

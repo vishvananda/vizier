@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.mardu-monument-three-warriors";
+case = "Mardu Monument is sacrificed for three red 1/1 Warrior creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Mardu Monument"];
+covers = ["602.2b", "111.4", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5f662383-1684-4bd3-be05-e696d301e26c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

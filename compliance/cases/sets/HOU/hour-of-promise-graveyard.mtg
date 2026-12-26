@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOU.hour-of-promise-graveyard";
+case = "Hour of Promise cannot take a land card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Hour of Promise"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "51ff3e53-90bb-41bf-80e4-bb3fd51d574a" as $card { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $bluffs;
+    card oracle "5ece7d03-9ee7-4953-a06e-9d8e41874903" as $grounds;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bluffs, $dead];
+}

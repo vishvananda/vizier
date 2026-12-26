@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WWK.selective-memory-land-refused";
+case = "Selective Memory cannot exile a Forest, which is a land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Selective Memory"];
+covers = ["701.23a", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3cfb4977-5b6d-4220-9c54-70920b3087ed" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$wood];
+}

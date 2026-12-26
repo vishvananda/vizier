@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BNG.plea-for-guidance-graveyard";
+case = "Plea for Guidance cannot take an enchantment card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Plea for Guidance"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "358cfcf3-8ad0-4877-a59a-76ee269169fb" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura;
+    card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $colossus;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$aura, $dead];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.maelstrom-of-the-spirit-dragon-colorless";
+case = "The first ability taps Maelstrom for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Maelstrom of the Spirit Dragon"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MB2.hunting-cheetah-pick-dual";
+case = "Hunting Cheetah puts a nonbasic Forest card from the library into the hand after it damages the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Hunting Cheetah"];
+covers = ["120.3a", "701.23a", "701.24a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "057e1cfc-d528-49e1-a386-9fb1edc1d135" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $hill; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $land; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dead { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$land];
+}

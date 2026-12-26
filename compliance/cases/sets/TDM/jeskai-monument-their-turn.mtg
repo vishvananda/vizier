@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDM.jeskai-monument-their-turn";
+case = "A cannot activate the monument in the turn of the opponent, because the ability is only for the time of a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Jeskai Monument"];
+covers = ["602.2b", "111.4", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0b2b7d04-73f3-43f6-86e0-fa00cbbc6469" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+}

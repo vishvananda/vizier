@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.convergence-of-dominion-their-commander";
+case = "The commander of the opponent under your control gives no reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Convergence of Dominion"];
+covers = ["903.3", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1};
+  mana B = {};
+  card oracle "655aece2-f33a-46e0-8f80-112ae8a457fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $boss { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "23820b45-2f3a-4b6e-99ea-d84caccb7e37" as $m { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $m ability printed 1;
+}

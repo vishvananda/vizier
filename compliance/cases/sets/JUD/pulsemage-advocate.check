@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$g1.zone = B.hand;
+$g2.zone = B.hand;
+$g3.zone = B.hand;
+$g4.zone = B.graveyard;
+$g5.zone = B.graveyard;
+$dead.zone = battlefield;
+$dead.controller = A;
+$spell.zone = A.graveyard;
+stack.objects = [];

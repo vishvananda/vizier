@@ -1,24 +1,7 @@
 {
  "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
- "cards": 4,
+ "cards": 3,
  "rows": [
-  {
-   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
-   "kind": "engine",
-   "card": "d6c008c7-6c87-4677-ba0e-6d95f10d10bc",
-   "name": "Sages of the Anima",
-   "case": "set.ARB.sages-of-the-anima-twice",
-   "task": "B975",
-   "kit": "B30",
-   "catalog_hash": "dfb54a11e51e9320a85bf7676f2e7e2497f048794db3c9cbbc233763a5022d59",
-   "boundary": "both",
-   "rule": "121.2",
-   "note": "Each draw is replaced by itself (ruling): after the first reveal puts Forest on the bottom, the second reveal shows Wastes, Sol Ring and Mountain, and the player orders these three on the bottom. The engine instead asks again for the order of the cards of the first reveal and refuses the three cards; the player view faults with Graph(IncompleteKnowledge).",
-   "observed": "native: expected legal; adapter returned category 1; object-group answer is outside the pending choice\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 12, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 12, generation: 1 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: true, candidates: [E",
-   "check_sha": "dafb1abd7c4781d7",
-   "mtg_sha": "ae7d6b12433cc0e6",
-   "state": "open"
-  },
   {
    "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
    "kind": "engine",

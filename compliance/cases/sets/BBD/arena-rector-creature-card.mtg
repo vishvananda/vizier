@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BBD.arena-rector-creature-card";
+case = "Arena Rector may not find a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Arena Rector"];
+covers = ["701.23a", "306.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "6a23963c-21dc-4d21-8d28-5abad7f859a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $buried { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $libbear;
+}

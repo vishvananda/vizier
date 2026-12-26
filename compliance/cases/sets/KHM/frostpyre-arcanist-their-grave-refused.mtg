@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.frostpyre-arcanist-their-grave-refused";
+case = "A card name in the opponent's graveyard does not count for the search of Frostpyre Arcanist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Frostpyre Arcanist"];
+covers = ["701.23a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "6bdb251b-51fe-46cc-8b40-540d081c9419" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $murder;
+}

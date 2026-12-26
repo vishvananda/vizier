@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALA.naya-panorama-refuses-nonbasic";
+case = "Naya Panorama cannot take a nonbasic land with a right land type with its search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Naya Panorama"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "71e28800-c42c-48c0-95e5-0296be54a4e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f1; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $dual;
+}

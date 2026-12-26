@@ -1,24 +1,7 @@
 {
  "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
-   "kind": "lowering",
-   "card": "5c3cbb08-cbe1-42f5-9ac7-e558b85648bb",
-   "name": "Wesley Crusher, Starfleet Cadet",
-   "case": "set.TRK.wesley-crusher-starfleet-cadet",
-   "task": "B949",
-   "kit": "B29",
-   "catalog_hash": "c34f16b76f5ead1761f5010c77c459f17e56530964f2cd86c8c81506b0224418",
-   "boundary": "both",
-   "rule": "118.12a",
-   "note": "The first mode (counter target noncreature spell unless its controller pays {2}) chosen in the enters trigger must resolve: the opponent is asked to pay, declines, and the Shock is countered. Both boundaries stop when the trigger resolves with ENGINE FAULT unsupported_trigger_effect, also when B pays (modes 1 and 4). Modes 2 and 4 resolve correctly.",
-   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
-   "check_sha": "348a82a392687546",
-   "mtg_sha": "f2d60148a7fba8d4",
-   "state": "open"
-  },
   {
    "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
    "kind": "lowering",

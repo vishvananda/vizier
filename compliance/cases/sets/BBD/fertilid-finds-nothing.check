@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 1;
+$card.toughness = 1;
+$plains.zone = B.library;
+$dual.zone = B.library;
+$bear.zone = B.library;
+$mine.zone = A.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+stack.objects = [];

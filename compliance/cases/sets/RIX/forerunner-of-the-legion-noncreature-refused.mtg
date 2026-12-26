@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.RIX.forerunner-of-the-legion-noncreature-refused";
+case = "The target of Forerunner of the Legion must be a creature, not a Sol Ring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Forerunner of the Legion"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, black: 1, colorless: 5 };
+  mana B = { colorless: 4 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest;
+  }
+  card oracle "439537ca-53c1-47cb-9174-5872c3c46288" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "36282c29-a44b-4156-9441-03aa4bf386a8" as $gateway { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cab2bc93-f38b-4301-ac42-05765615586b" as $edgar { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $newbear { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $newbear;
+  A pass priority;
+  B activate $gateway ability printed 1;
+  B choose for $gateway choice 0 = true;
+  B choose for $gateway choice 0 = [$edgar];
+  A cast $vamp;
+  A choose for $card choice 0 = $ring;
+}

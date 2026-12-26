@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.frostpyre-arcanist-their-giant-refused";
+case = "A Giant of the opponent does not reduce the cost of Frostpyre Arcanist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Frostpyre Arcanist"];
+covers = ["601.2f", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "6bdb251b-51fe-46cc-8b40-540d081c9419" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit; }
+}
+
+actions {
+  A cast $card;
+}

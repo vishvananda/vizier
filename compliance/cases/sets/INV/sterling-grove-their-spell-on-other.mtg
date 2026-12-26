@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.INV.sterling-grove-their-spell-on-other";
+case = "The opponent cannot target another enchantment of the Grove's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Sterling Grove"];
+covers = ["702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2c275a85-5a15-46cd-a6e7-add63f9b853d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $dis targeting $seal;
+}

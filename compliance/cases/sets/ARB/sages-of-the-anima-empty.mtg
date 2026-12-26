@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARB.sages-of-the-anima-empty";
+case = "With an empty library the replaced draw does not make A lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Sages of the Anima"];
+covers = ["614.11", "704.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "d6c008c7-6c87-4677-ba0e-6d95f10d10bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A cast $shock targeting B;
+}

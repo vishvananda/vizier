@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SLD.stoneforge-mystic-puts-axe";
+case = "Stoneforge Mystic taps and puts an Equipment card from hand onto the battlefield, unattached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Stoneforge Mystic"];
+covers = ["602.2b", "301.5b", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "358789f9-7d87-411d-919e-d597da665cbd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$axe];
+}

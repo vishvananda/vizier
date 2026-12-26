@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMU.karn-living-legacy-plus";
+case = "The plus ability makes one tapped Powerstone token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Karn, Living Legacy"];
+covers = ["606.2", "111.10i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "09ab1278-811f-4b97-bd34-7493d6e081e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

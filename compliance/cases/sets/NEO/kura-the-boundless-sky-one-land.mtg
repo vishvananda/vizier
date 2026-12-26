@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NEO.kura-the-boundless-sky-one-land";
+case = "Kura's search may take one land card although three are allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kura, the Boundless Sky"];
+covers = ["701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "6426e73a-7e11-48ab-ac5c-15647c6cf9ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lbear;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$wastes];
+}

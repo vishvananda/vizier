@@ -1,0 +1,7 @@
+legal;
+$card.tapped = true;
+$forest.zone = A.library;
+$island.zone = A.library;
+battlefield.objects = [$card];
+A.mana[0].amount = absent;
+A.library.identity_epoch = 1;

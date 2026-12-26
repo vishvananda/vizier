@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.urza-s-cave-refuses-their-library";
+case = "Urza's Cave cannot take a land card in the library of the opponent with its search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Urza's Cave"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler; }
+  zone B.library bottom_to_top { card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bfill; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $theirs;
+}

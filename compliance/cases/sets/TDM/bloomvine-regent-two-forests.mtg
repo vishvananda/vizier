@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.bloomvine-regent-two-forests";
+case = "Of three basic Forest cards two are found, one enters tapped and one goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Bloomvine Regent // Claim Territory"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b" as $claim { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $claim choosing { mode_group 1 = [mode 2]; };
+  A choose for $claim choice 0 = [$f1, $f2];
+  A choose for $claim choice 0 = $f1;
+}

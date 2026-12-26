@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.escape-tunnel-refuses-nonbasic";
+case = "Escape Tunnel cannot take a nonbasic land with land types with its search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Escape Tunnel"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0056fc91-4398-471c-b561-7ff99750ac8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $dual;
+}

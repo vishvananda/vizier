@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRC.contaminated-landscape-cycling";
+case = "Contaminated Landscape is cycled from the hand for its three colors and A draws the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Contaminated Landscape"];
+covers = ["702.29a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1 };
+  mana B = {};
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

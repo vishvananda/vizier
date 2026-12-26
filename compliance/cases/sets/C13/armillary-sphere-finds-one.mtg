@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C13.armillary-sphere-finds-one";
+case = "Armillary Sphere may find only one basic land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Armillary Sphere"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3963140c-da67-43e6-9514-fe9dc0a43c4d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $first; card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; card oracle "d9a10971-f32b-4978-952d-fed0a5bc9e36" as $verge; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = [$third];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.wesley-crusher-starfleet-cadet-creature-spell-partner";
+case = "From the same stack the other modes are legal and the creature spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Wesley Crusher, Starfleet Cadet"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {blue: 2, colorless: 2};
+  mana B = {green: 1, colorless: 1};
+  card oracle "5c3cbb08-cbe1-42f5-9ac7-e558b85648bb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [2, 3];
+  A choose for $card choice 0 = $bear;
+  A choose for $card choice 1 = $card;
+}

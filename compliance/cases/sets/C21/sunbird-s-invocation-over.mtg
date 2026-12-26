@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C21.sunbird-s-invocation-over";
+case = "A revealed card with mana value four cannot be cast off a three mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Sunbird's Invocation"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "10d482fd-e034-4187-b148-51fe15885360" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $h1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; }
+}
+
+actions {
+  A cast $h1;
+  A choose for $card choice 0 = $giant;
+}

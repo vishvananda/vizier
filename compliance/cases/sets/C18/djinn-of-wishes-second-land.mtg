@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C18.djinn-of-wishes-second-land";
+case = "A land that is revealed after A has played a land may not be played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Djinn of Wishes"];
+covers = ["608.2g", "305.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a34c3012-f787-4998-93c7-89c4decaa1ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"wish": 3}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $played { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $top;
+}

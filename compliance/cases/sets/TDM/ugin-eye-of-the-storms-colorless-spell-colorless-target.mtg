@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.ugin-eye-of-the-storms-colorless-spell-colorless-target";
+case = "The spell trigger of Ugin cannot exile a colorless permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Ugin, Eye of the Storms"];
+covers = ["115.1", "105.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { colorless: 2 };
+  card oracle "5c58353a-fd60-4528-bf0d-669626cda0b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $contortion { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $contortion targeting $golem;
+  A cast $mem;
+  A choose for $card choice 0 = [$ring];
+}

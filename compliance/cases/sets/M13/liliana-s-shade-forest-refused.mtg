@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M13.liliana-s-shade-forest-refused";
+case = "The search of Liliana's Shade may not take a Forest card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Liliana's Shade"];
+covers = ["701.23a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 3, colorless: 2};
+  mana B = {};
+  card oracle "44f87b6e-0cc8-4088-8a94-8272b6b26869" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $gs { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $chasm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $forest;
+}

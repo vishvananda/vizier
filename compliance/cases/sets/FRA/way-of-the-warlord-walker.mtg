@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.way-of-the-warlord-walker";
+case = "The first target of the granted ability may be a planeswalker, and the player target may be the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Way of the Warlord"];
+covers = ["120.3c", "115.1", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10721d62-dc68-43b4-bfa2-dcb8cf8ea980" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $jace ability printed 4 choosing { target_group 1 = [$foe]; target_group 2 = [A]; };
+}

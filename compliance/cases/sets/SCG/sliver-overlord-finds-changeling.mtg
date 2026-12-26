@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SCG.sliver-overlord-finds-changeling";
+case = "A noncreature card with changeling is a Sliver card and can be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Sliver Overlord"];
+covers = ["702.73a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "762d864b-69bc-43ac-af2f-e18186010169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $core;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLC.nissa-who-shakes-the-world-graveyard-card";
+case = "The search of Nissa, Who Shakes the World cannot take a fitting card from the graveyard of the searcher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Nissa, Who Shakes the World"];
+covers = ["701.23a", "400.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt;
+    card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $fbear;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gyfit { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$gyfit];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFC.solemn-simulacrum-no-basic";
+case = "The search of Solemn Simulacrum finds nothing in a library without a basic land card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Solemn Simulacrum"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical;
+  }
+  card oracle "00c0543c-2a1f-4425-8283-4062d74a1637" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

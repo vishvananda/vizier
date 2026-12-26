@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLC.nissa-who-shakes-the-world-forest-mana";
+case = "A Forest that Nissa's controller taps for mana adds one more green mana, enough for a two mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Nissa, Who Shakes the World"];
+covers = ["106.12a", "605.1b", "605.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "7b139231-dcd2-4b03-bcf2-fcb040617b69" as $sshock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.lumbering-worldwagon-nothing";
+case = "A library without a basic land card gives nothing and is still shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Lumbering Worldwagon"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7e60a641-1f2d-45ff-b3f2-d389be938b22" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

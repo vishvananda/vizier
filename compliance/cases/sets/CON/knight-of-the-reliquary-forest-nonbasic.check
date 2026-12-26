@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$card.power = 5;
+$card.toughness = 5;
+$bf.zone = A.graveyard;
+$bp.zone = battlefield;
+$tundra.zone = battlefield;
+$tundra.tapped = false;
+$isle.zone = A.library;
+$bear.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

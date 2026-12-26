@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH3.urza-s-cave-finds-each";
+case = "Urza's Cave finds a Desert, Dryad Arbor, a basic Forest and puts each onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Urza's Cave"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9 };
+  mana B = {};
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $f1; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $critter; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+}
+
+actions {
+  A activate $s1 ability printed 2;
+  A choose for $s1 choice 0 = $f1;
+  A activate $s2 ability printed 2;
+  A choose for $s2 choice 0 = $f2;
+  A activate $s3 ability printed 2;
+  A choose for $s3 choice 0 = $f3;
+}

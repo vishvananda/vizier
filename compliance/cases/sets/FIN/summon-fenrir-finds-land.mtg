@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.summon-fenrir-finds-land";
+case = "Chapter I puts a basic land card onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Fenrir"];
+covers = ["714.3a", "701.23a", "701.24a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3509171e-8d7d-4e9e-97a1-58e6c7d225ed" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+}

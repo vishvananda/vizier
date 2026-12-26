@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.asmodeus-the-archfiend-empty";
+case = "With an empty library the replaced draws do not make the player lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Asmodeus the Archfiend"];
+covers = ["614.6", "704.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "1e4032f6-9741-4845-9325-781c9e489172" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $div;
+  A cast $shock targeting B;
+}

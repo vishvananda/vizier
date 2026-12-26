@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.starfield-shepherd-zero-drop";
+case = "The search finds a creature card with mana value zero, below the limit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Starfield Shepherd"];
+covers = ["202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "42fa99ab-d35f-4439-ab00-fe99bad626ac" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $pl; card oracle "02418479-9455-417f-a6a1-004356faff37" as $tun; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $for; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $mem;
+}

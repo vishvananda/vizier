@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WWK.eye-of-ugin-core-one-forest";
+case = "A colorless Eldrazi artifact of {3} is cast with one Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Eye of Ugin"];
+covers = ["601.2f", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10d13ff6-c4d0-4753-8939-a8a90f0e92bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}
