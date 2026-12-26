@@ -587,6 +587,10 @@ tagged_kinds! {
         /// The player's speed (rule 702.179).
         Speed = 7,
         LibrarySize = 8,
+        /// The cards that the resolving spell or ability can make the player
+        /// discard from their hand: all of them, or none while a rule keeps
+        /// it from causing the discard (rule 101.2).
+        CardsThatMayBeDiscarded = 9,
     }
 }
 

@@ -2028,6 +2028,13 @@ impl RuntimeQueries for RulesQuery<'_> {
             PlayerMeasure::DamageTaken => RuntimeQueries::player_damage_this_turn(self, player),
             PlayerMeasure::CardsDrawn => RuntimeQueries::player_cards_drawn_this_turn(self, player),
             PlayerMeasure::Speed => RuntimeQueries::player_speed(self, player),
+            PlayerMeasure::CardsThatMayBeDiscarded => {
+                if crate::game::forbidden_change::can_discard(*self, player) {
+                    RuntimeQueries::player_hand_size(self, player)
+                } else {
+                    self.player(player).map(|_| 0)
+                }
+            }
             PlayerMeasure::LibrarySize => {
                 self.player(player)?;
                 self.region_object_count(self.location(ZoneKind::Library, Some(player)))

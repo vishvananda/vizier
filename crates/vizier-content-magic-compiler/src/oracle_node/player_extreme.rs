@@ -37,7 +37,8 @@ fn recorded(measure: PlayerMeasure) -> bool {
         | PlayerMeasure::HandSize
         | PlayerMeasure::GraveyardSize
         | PlayerMeasure::Speed
-        | PlayerMeasure::LibrarySize => false,
+        | PlayerMeasure::LibrarySize
+        | PlayerMeasure::CardsThatMayBeDiscarded => false,
     }
 }
 
@@ -92,6 +93,27 @@ pub(super) fn among(
     let (reference, visited) =
         lowering.field("players", |lowering| visited(lowering, scope, expr, set))?;
     over(lowering, scope, expr, member, reference, visited, reduction)
+}
+
+/// The most cards that one player would discard, if the resolving spell or
+/// ability made each player discard their hand now.
+pub(super) fn greatest_discard(scope: &mut Scope) -> Register {
+    let reference = scope.controller();
+    let visited = scope.emitter.constant(i64::from(PlayerScope::All.tag()));
+    let measure = scope
+        .emitter
+        .constant(i64::from(PlayerMeasure::CardsThatMayBeDiscarded.tag()));
+    let maximum = scope
+        .emitter
+        .constant(i64::from(ObjectReduction::Maximum.tag()));
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::PlayerExtreme,
+        inputs: vec![reference, visited, measure, maximum],
+    });
+    out
 }
 
 /// "The number of poison counters your opponents have": the counters of one

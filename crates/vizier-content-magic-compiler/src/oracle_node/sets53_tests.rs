@@ -331,12 +331,11 @@ fn the_greatest_discard_is_read_before_every_hand_is_discarded() {
     );
 }
 
-/// `hands::read_greatest_hand` reads hand sizes before the discards and relies
-/// on every one of them happening. When this sentence lowers, that reader must
-/// read the cards that were really discarded.
+/// The draw by the greatest number of cards discarded counts only the hands
+/// that the discard can take, so a rule that keeps one lowers beside it.
 #[test]
-fn no_effect_stops_a_discard_yet() {
-    refuses(
+fn an_effect_can_stop_a_discard() {
+    accepts(
         "Enchantment",
         "Spells and abilities your opponents control can't cause you to discard cards.",
     );
