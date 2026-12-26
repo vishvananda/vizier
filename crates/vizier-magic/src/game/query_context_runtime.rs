@@ -339,6 +339,19 @@ impl RuntimeQueries for RulesQuery<'_> {
         })
     }
 
+    fn object_can_host(
+        &self,
+        host: &ObjectReference,
+        attachment: &ObjectReference,
+    ) -> Option<bool> {
+        Some(match (host, attachment) {
+            (ObjectReference::Live(host), ObjectReference::Live(attachment)) => {
+                self.can_host(*host, *attachment)
+            }
+            (ObjectReference::LastKnown(_), _) | (_, ObjectReference::LastKnown(_)) => false,
+        })
+    }
+
     fn immediate_successor_in_region(
         &self,
         reference: &ObjectReference,

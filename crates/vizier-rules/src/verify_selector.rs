@@ -165,7 +165,7 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::ObjectSet, ValueType::Region, ValueType::Player],
             ValueType::ObjectSet,
         ),
-        SelectorKind::ObjectSetUnion => (
+        SelectorKind::ObjectSetUnion | SelectorKind::ObjectsInSetAbleToHost => (
             &[ValueType::ObjectSet, ValueType::ObjectSet],
             ValueType::ObjectSet,
         ),

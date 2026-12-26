@@ -167,6 +167,13 @@ pub(in crate::game) trait RuntimeQueries {
     fn aura_can_attach(&self, _aura: &ObjectReference, _target: &ObjectReference) -> Option<bool> {
         None
     }
+    fn object_can_host(
+        &self,
+        _host: &ObjectReference,
+        _attachment: &ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
     fn resolving_source_counter_count(&self, _counter: i64) -> Option<i64> {
         None
     }

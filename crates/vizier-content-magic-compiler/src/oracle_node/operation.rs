@@ -37,6 +37,7 @@ mod top_card;
 use damage::deal_damage;
 pub(super) use damage::{deals_damage, unpreventable_branches};
 mod attach;
+mod attach_host;
 mod mill;
 pub(super) mod players_do;
 mod protected_damage;

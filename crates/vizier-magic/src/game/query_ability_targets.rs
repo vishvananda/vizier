@@ -149,6 +149,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn aura_can_attach(&self, aura: &ObjectReference, target: &ObjectReference) -> Option<bool> {
         RuntimeQueries::aura_can_attach(&self.query, aura, target)
     }
+    fn object_can_host(
+        &self,
+        host: &ObjectReference,
+        attachment: &ObjectReference,
+    ) -> Option<bool> {
+        RuntimeQueries::object_can_host(&self.query, host, attachment)
+    }
     fn ability_action_untaken(&self, ability: vizier_content_magic::AbilityDefId) -> Option<bool> {
         Some(!crate::game::trigger_once_each_turn::action_taken(
             self.query,

@@ -154,6 +154,10 @@ pub enum SelectorKind {
     ObjectsInSetSharingCreatureTypeWithAttachedObject,
     /// Nontargeting choices to which this Aura can legally attach.
     ObjectsInSetEnchantableByObject,
+    /// The members of the first set that every member of the second set can
+    /// be attached to (rules 301.5c, 303.4c and 701.3a). None for no
+    /// attachment.
+    ObjectsInSetAbleToHost,
     ObjectsEnchantableByObject,
     /// Form a set from two captured references, retaining equal references once.
     ObjectsFromPair,
@@ -365,6 +369,7 @@ impl SelectorKind {
             Self::TopObjectsThroughMatch => 241,
             Self::TopObjectsThroughManaValue => 242,
             Self::SpentManaSources => 252,
+            Self::ObjectsInSetAbleToHost => 225,
         }
     }
 
@@ -463,6 +468,7 @@ impl SelectorKind {
             241 => Some(Self::TopObjectsThroughMatch),
             242 => Some(Self::TopObjectsThroughManaValue),
             252 => Some(Self::SpentManaSources),
+            225 => Some(Self::ObjectsInSetAbleToHost),
             _ => None,
         }
     }
