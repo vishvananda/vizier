@@ -1217,6 +1217,15 @@ fn connive(
                 target,
             ),
         )
+    } else if lowering.replaced_actor
+        && matches!(object, ir::ObjectRef::EventSubject)
+        && matches!(subject.as_ref(), ir::ObjectRef::EventSubject)
+    {
+        // A replaced connive is of a creature that "you" control.
+        (
+            objects::lower_object(lowering, scope, object)?,
+            scope.controller(),
+        )
     } else {
         // The event's creature has no operand here: a target value of one
         // that left would skip the draw and the discard (rule 701.50b).

@@ -14,6 +14,7 @@ use crate::{StaticRestriction, StaticRestrictionError};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReplacedAction {
     Explore,
+    Connive,
 }
 
 impl ReplacedAction {
@@ -21,12 +22,14 @@ impl ReplacedAction {
     pub const fn operand(self) -> i64 {
         match self {
             Self::Explore => 0,
+            Self::Connive => 1,
         }
     }
 
     const fn from_operand(value: i64) -> Option<Self> {
         match value {
             0 => Some(Self::Explore),
+            1 => Some(Self::Connive),
             _ => None,
         }
     }

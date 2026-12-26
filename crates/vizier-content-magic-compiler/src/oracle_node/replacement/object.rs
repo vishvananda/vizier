@@ -8,12 +8,12 @@ pub(super) fn lower(
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
     if let ir::ReplacementEvent::Object {
-        event: ir::ReplacedObjectEvent::Explores,
+        event: replaced,
         objects,
     } = event
+        && let Some(action) = replaced_action(*replaced)
     {
-        let explore = vizier_content_magic::ReplacedAction::Explore;
-        return super::action::lower(lowering, explore, event, objects, body);
+        return super::action::lower(lowering, action, event, objects, body);
     }
     if let Some(counter) = untap_counter_guard(event) {
         return untap_replacement(lowering, event, body, counter);
@@ -76,6 +76,20 @@ pub(super) fn lower(
         additional_costs: Vec::new(),
         event_body: None,
     }))
+}
+
+/// The keyword action that a body can replace.
+fn replaced_action(event: ir::ReplacedObjectEvent) -> Option<vizier_content_magic::ReplacedAction> {
+    match event {
+        ir::ReplacedObjectEvent::Explores => Some(vizier_content_magic::ReplacedAction::Explore),
+        ir::ReplacedObjectEvent::Connives => Some(vizier_content_magic::ReplacedAction::Connive),
+        ir::ReplacedObjectEvent::Destroyed
+        | ir::ReplacedObjectEvent::LeavesBattlefield
+        | ir::ReplacedObjectEvent::UntapsInUntapStep
+        | ir::ReplacedObjectEvent::Adapts
+        | ir::ReplacedObjectEvent::BecomesTapped
+        | ir::ReplacedObjectEvent::AssignsCombatDamage => None,
+    }
 }
 
 /// "If this creature would be destroyed, regenerate it" (rules 614.1a and

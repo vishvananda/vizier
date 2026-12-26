@@ -85,5 +85,12 @@ fn repeats(action: ReplacedAction, instruction: &ir::Instruction) -> bool {
                 times: None,
             }
         ),
+        ReplacedAction::Connive => matches!(
+            taken,
+            ir::KeywordAction::Connive {
+                object: ir::ObjectRef::EventSubject,
+                ..
+            }
+        ),
     }
 }

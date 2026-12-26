@@ -16,11 +16,13 @@ fn compiles(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> 
 /// Rule 614.1a. Only an action of any creature of yours has a body in its
 /// place.
 #[test]
-fn a_replaced_exploration_is_of_your_creatures() {
+fn a_replaced_action_is_of_your_creatures() {
     for text in [
         "If a creature you control would explore, instead it explores, then it explores again.",
         "If a creature you control would explore, instead you scry 1, then that creature \
          explores.",
+        "If a creature you control would connive, instead you draw a card, then that creature \
+         connives.",
     ] {
         compiles("Enchantment", text).unwrap();
     }
