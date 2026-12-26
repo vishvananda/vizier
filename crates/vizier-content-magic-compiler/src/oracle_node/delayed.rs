@@ -267,10 +267,16 @@ fn schedule_pair(
     lowering.field("body", |lowering| {
         super::body::lower_program(lowering, &mut later, body)
     })?;
-    scope.scheduled = Some(Box::new(super::group::scheduled_part(
+    let tokens = std::mem::take(&mut later.tokens);
+    let mut part = super::group::scheduled_part(
         crate::TriggerStep::EndOfCombat,
         later.emitter.finish(ProgramKind::TriggerResolution),
-    )));
+    );
+    // The body creates its tokens from its own definitions.
+    if let super::frame::NodeAbility::Triggered(child) = &mut part.ability {
+        child.body.tokens = tokens;
+    }
+    scope.scheduled = Some(Box::new(part));
     scope.emitter.parameter(ValueType::Object);
     scope.ability();
     if !scope
