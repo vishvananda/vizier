@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules53.bargain_token_angel";
+case = "Angel of Jubilation forbids a creature token as the bargain sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2h", "701.21a", "702.166"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $ang { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "10d33e95-3e5d-447e-ba4a-acd3c33b4045" as $torch { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $raise;
+  A cast $torch hold choosing { target_group 1 = [$foe]; choice 0 = true; sacrifice = $created_token_1; };
+}

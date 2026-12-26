@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.emerge_cost_control";
+case = "A creature is sacrificed for an emerge cast when no rule forbids it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2h", "701.21a", "702.119a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "1e21e57e-3bc9-41a8-9746-57b583a5ad63" as $em { owner = A; zone = hand; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $fod { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $em choosing { mode_group 1 = [mode 2]; sacrifice = $fod; };
+}
