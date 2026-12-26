@@ -38,9 +38,6 @@ pub(super) fn exchange(
         ir::ExchangeKind::Zones(one, other) if until.is_none() => {
             return zones(lowering, scope, operation, (one, first), (other, second));
         }
-        ir::ExchangeKind::Ante | ir::ExchangeKind::LifeTotals | ir::ExchangeKind::Zones(..) => {
-            "an exchange that ends"
-        }
         ir::ExchangeKind::LifeWithPower if until.is_none() => {
             return life_with_stat(
                 lowering,
@@ -48,16 +45,18 @@ pub(super) fn exchange(
                 operation,
                 first,
                 second,
-                ir::Property::Power,
+                &ir::Property::Power,
             );
         }
         ir::ExchangeKind::LifeWithToughness if until.is_none() => {
             let stat = ir::Property::Toughness;
-            return life_with_stat(lowering, scope, operation, first, second, stat);
+            return life_with_stat(lowering, scope, operation, first, second, &stat);
         }
-        ir::ExchangeKind::LifeWithPower | ir::ExchangeKind::LifeWithToughness => {
-            "an exchange that ends"
-        }
+        ir::ExchangeKind::Ante
+        | ir::ExchangeKind::LifeTotals
+        | ir::ExchangeKind::Zones(..)
+        | ir::ExchangeKind::LifeWithPower
+        | ir::ExchangeKind::LifeWithToughness => "an exchange that ends",
         // Two permanents use the keyword action. The other forms name a
         // spell or two sets.
         ir::ExchangeKind::Control => "exchanging control of a spell or of sets",
@@ -111,7 +110,7 @@ fn life_with_stat(
     operation: &ir::Operation,
     first: &ir::Operand,
     second: &ir::Operand,
-    stat: ir::Property,
+    stat: &ir::Property,
 ) -> Lowered<()> {
     let (
         ir::Operand::Players(ir::PlayerSet::One(player)),

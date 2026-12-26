@@ -110,7 +110,15 @@ fn child(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodePart> {
                 NodeCapability::Engine("gifted ability of more than one part"),
             ));
         }
-        node => group::part(node, PartRole::Printed),
+        node @ (NodeAbility::Spell(_)
+        | NodeAbility::Activated(_)
+        | NodeAbility::Triggered(_)
+        | NodeAbility::Keyword(_)
+        | NodeAbility::Prototype
+        | NodeAbility::DeckRule(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Static(_)
+        | NodeAbility::Replacement(_)) => group::part(node, PartRole::Printed),
     };
     // The linked ability is not the keyword of a face.
     part.effects.clear();

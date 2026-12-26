@@ -229,7 +229,7 @@ enum Access {
     Types(u32),
     CastSubtype(&'static str),
     Other(Program),
-    Permission(play_permission::StaticPermission),
+    Permission(Box<play_permission::StaticPermission>),
 }
 
 /// Lower every change once. Preserve separate rights until the face binds
@@ -318,6 +318,7 @@ pub(super) fn player_rules(
         }
         if let Access::Permission(permission) = access {
             separate = true;
+            let permission = *permission;
             let mut node = restriction(permission.program);
             if let NodeAbility::Static(ability) = &mut node {
                 ability.additional_costs = permission.added;
@@ -630,7 +631,8 @@ fn change(
             ir::PlayerSet::One(ir::PlayerRef::AbilityController)
         )
     {
-        return play_permission::special_action(lowering, rule).map(Access::Permission);
+        return play_permission::special_action(lowering, rule)
+            .map(|permission| Access::Permission(Box::new(permission)));
     }
     if !matches!(
         rule,
@@ -728,7 +730,8 @@ fn change(
             return Ok(Access::Types(types));
         }
     }
-    play_permission::lower(lowering, rule, false).map(Access::Permission)
+    play_permission::lower(lowering, rule, false)
+        .map(|permission| Access::Permission(Box::new(permission)))
 }
 
 fn top(lowering: &mut Lowering, cards: &ir::ObjectSet) -> Lowered<()> {

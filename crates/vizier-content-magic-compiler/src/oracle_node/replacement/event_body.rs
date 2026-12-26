@@ -206,12 +206,12 @@ pub(super) fn next_draw(
     // names the controller of the ability has no lowering.
     if protected != ProtectedPlayers::Controller {
         let mut performer = AsPerformer::default();
-        let mut performed = ir::Program { instructions: rest };
-        performed.walk_mut(&mut performer);
+        let mut steps = ir::Program { instructions: rest };
+        steps.walk_mut(&mut performer);
         if performer.names_controller {
             return Ok(false);
         }
-        rest = performed.instructions;
+        rest = steps.instructions;
     }
     // The body can name the one target that the ability announced. The
     // effect keeps it.

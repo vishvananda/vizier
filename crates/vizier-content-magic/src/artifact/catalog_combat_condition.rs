@@ -81,8 +81,8 @@ pub(super) fn permits(
                     StaticOperation::CantBlock,
                     PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(_)
                     | PermanentSetQuantifier::AttachedObjectHasColor(_),
-                ) => condition.predicate == PermanentSetPredicate::default(),
-                (
+                )
+                | (
                     StaticOperation::CantBeBlockedByBlockerPowerAtLeast {
                         minimum_power: i64::MIN,
                     },

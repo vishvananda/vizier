@@ -282,11 +282,10 @@ fn attackers_beside(
             if matches!(source.as_ref(), ir::ObjectRef::Source))
     };
     let host = is_host(including) && lowering.host_type() == Some(crate::PermanentType::Creature);
-    if !host
-        && !(matches!(including, ir::ObjectRef::Source)
-            && !all_attackers(attackers)
-            && !names_source(attackers))
-    {
+    let source = matches!(including, ir::ObjectRef::Source)
+        && !all_attackers(attackers)
+        && !names_source(attackers);
+    if !host && !source {
         return None;
     }
     let counted = u16::try_from(minimum_attackers(count)?).ok()?;
