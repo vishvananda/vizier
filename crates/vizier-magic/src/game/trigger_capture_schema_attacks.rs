@@ -177,7 +177,8 @@ pub(super) fn matches(
         | TriggerSubject::SourceAttackingAlone
         | TriggerSubject::SourceWithTwoOtherAttackers
         | TriggerSubject::CombatAttacker
-        | TriggerSubject::CombatBlocker => {
+        | TriggerSubject::CombatBlocker
+        | TriggerSubject::AttachedAttacker => {
             if matches!(
                 trigger.captures.as_slice(),
                 [vizier_content_magic::TriggerCapture::DefendingPlayer

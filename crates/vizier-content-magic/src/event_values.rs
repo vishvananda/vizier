@@ -359,6 +359,7 @@ fn listed_event_values(
             | TriggerSubject::PlayerAttacksSourceController
             | TriggerSubject::CombatAttacker
             | TriggerSubject::CombatBlocker
+            | TriggerSubject::AttachedAttacker
             | TriggerSubject::TargetedPlayer => NONE,
         },
         TriggerEventKind::LandPlayed => PLAYER,
@@ -554,6 +555,7 @@ fn damage_values(
         | TriggerSubject::PlayerAttacksSourceController
         | TriggerSubject::CombatAttacker
         | TriggerSubject::CombatBlocker
+        | TriggerSubject::AttachedAttacker
         | TriggerSubject::TargetedPlayer => NONE,
     }
 }

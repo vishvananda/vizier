@@ -60,7 +60,11 @@ pub(super) fn observe_pair(
                 .contains(&vizier_content_magic::AbilityZone::Battlefield)
                 || !ability.traits.contains(&AbilityTrait::UsesAttachedObject)
                 || trigger.condition_program.is_some()
-                || trigger.subject != TriggerSubject::AttachedObject
+                // "Becomes blocked by" observes only the pair in which the
+                // attached creature is the attacker (rule 509.3d).
+                || !(trigger.subject == TriggerSubject::AttachedObject
+                    || (trigger.subject == TriggerSubject::AttachedAttacker
+                        && observation.role == TriggerSubject::CombatAttacker))
                 || trigger.exclude_source
                 || !trigger.object_filter.as_ref().is_none_or(|predicate| {
                     predicate_matches(
@@ -132,7 +136,7 @@ fn controller_matches(
 pub(super) fn observe_declaration(
     engine: &MagicEngine,
     combatant: ObjectId,
-    event: vizier_content_magic::TriggerEventKind,
+    (event, opponents): (vizier_content_magic::TriggerEventKind, &[ObjectId]),
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
@@ -150,7 +154,19 @@ pub(super) fn observe_declaration(
             if trigger.subject != TriggerSubject::AttachedObject
                 || trigger.controller_scope != TriggerControllerScope::Any
                 || !ability.traits.contains(&AbilityTrait::UsesAttachedObject)
-                || trigger.object_filter.is_some()
+                // "Becomes blocked by one or more colorless creatures"
+                // tests the blockers, once for the attacker (rule 509.3d).
+                || !trigger.object_filter.as_ref().is_none_or(|predicate| {
+                    opponents.iter().any(|opponent| {
+                        predicate_matches(
+                            query,
+                            predicate,
+                            controller,
+                            None,
+                            &TargetRef::Object(*opponent),
+                        )
+                    })
+                })
                 || trigger.exclude_source
                 || !trigger.captures.is_empty()
                 || !ability

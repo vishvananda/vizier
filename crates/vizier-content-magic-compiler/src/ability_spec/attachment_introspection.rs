@@ -8,6 +8,7 @@ impl AbilitySpec {
                 || matches!(
                     trigger.subject,
                     crate::TriggerSubject::AttachedObject
+                        | crate::TriggerSubject::AttachedAttacker
                         | crate::TriggerSubject::AttachedObjectMatching
                         | crate::TriggerSubject::DamageRecipientAttachedObject
                         | crate::TriggerSubject::AttachedObjectCombatDamage

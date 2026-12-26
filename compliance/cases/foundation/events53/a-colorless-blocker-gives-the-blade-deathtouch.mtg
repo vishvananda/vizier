@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events53.a_colorless_blocker_gives_the_blade_deathtouch";
+case = "A colorless blocker gives the equipped creature deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["509.3d", "702.2b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl3 { owner = B; } }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "cf7ca005-410d-40c8-aae4-89f41f81848b" as $blade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "645571f1-a775-4834-8b79-8852d38c9587" as $soldier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $blade ability printed 3 targeting $mine;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$soldier -> $mine];
+}

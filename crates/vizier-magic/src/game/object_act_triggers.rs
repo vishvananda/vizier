@@ -259,7 +259,8 @@ fn matches(
         | TriggerSubject::AttacksAttachedOrSourcePlayer
         | TriggerSubject::PlayerAttacksSourceController
         | TriggerSubject::CombatAttacker
-        | TriggerSubject::CombatBlocker => {
+        | TriggerSubject::CombatBlocker
+        | TriggerSubject::AttachedAttacker => {
             return Err(EngineFault::TriggerConditionProgramUnhandled);
         }
     };

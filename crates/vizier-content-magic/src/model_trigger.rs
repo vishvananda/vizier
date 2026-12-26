@@ -829,6 +829,10 @@ pub enum TriggerSubject {
     PlayerAttacksSourceController,
     CombatAttacker,
     CombatBlocker,
+    /// The creature that this source is attached to, as the attacker of a
+    /// block pair: one trigger for each creature that blocks it (rule
+    /// 509.3d).
+    AttachedAttacker,
     /// Each player that a spell or ability newly chooses as a target and that
     /// the controller scope admits (rule 603.2). It stores that spell or
     /// ability.
@@ -861,6 +865,7 @@ impl TriggerSubject {
             Self::SourceCombatDamage => 10,
             Self::TokenCreatedBySource => 9,
             Self::AttachedObject => 3,
+            Self::AttachedAttacker => 62,
             Self::DamageRecipientAttachedObject => 23,
             Self::AttachedObjectCombatDamage => 24,
             Self::AttachedObjectMatching => 25,

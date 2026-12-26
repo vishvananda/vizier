@@ -267,8 +267,10 @@ pub(super) fn valid_trigger_subject(
             && (matches!(
                 trigger.subject,
                 crate::TriggerSubject::CombatAttacker | crate::TriggerSubject::CombatBlocker
-            ) || (trigger.subject == crate::TriggerSubject::AttachedObject
-                && ability.traits.contains(&AbilityTrait::UsesAttachedObject))))
+            ) || (matches!(
+                trigger.subject,
+                crate::TriggerSubject::AttachedObject | crate::TriggerSubject::AttachedAttacker
+            ) && ability.traits.contains(&AbilityTrait::UsesAttachedObject))))
         || (trigger.observes(crate::TriggerEventKind::AbilityActivated)
             && trigger.subject == crate::TriggerSubject::Source)
         || (trigger.observes(crate::TriggerEventKind::AbilityActivated)

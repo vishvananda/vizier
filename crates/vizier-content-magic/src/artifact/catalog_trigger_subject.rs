@@ -47,6 +47,7 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
         },
         40 => TriggerSubject::SimultaneousMatching,
         42 => TriggerSubject::TargetedPlayer,
+        62 => TriggerSubject::AttachedAttacker,
         _ => return None,
     })
 }
@@ -104,6 +105,7 @@ pub(super) mod tests {
             (fixed(39), 39),
             (TriggerSubject::SimultaneousMatching, 40),
             (TriggerSubject::TargetedPlayer, 42),
+            (TriggerSubject::AttachedAttacker, 62),
         ] {
             assert_eq!(tag(subject), expected);
             assert_eq!(from_tag(expected), Some(subject));

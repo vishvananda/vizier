@@ -640,3 +640,26 @@ fn an_act_of_this_turn_or_the_turn_before_is_read() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn an_equipped_creature_becoming_blocked_by_a_creature_is_read() {
+    for text in [
+        "Whenever equipped creature becomes blocked by a creature, you may draw two cards.",
+        "Whenever equipped creature becomes blocked by one or more colorless creatures, it \
+         gains deathtouch until end of turn. (Any amount of damage it deals to a creature is \
+         enough to destroy it.)",
+    ] {
+        assert_eq!(
+            refusals("Artifact — Equipment", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // A creature is attached to nothing, so it has no equipped creature.
+    let unattached = refusals(
+        "Creature — Dragon",
+        "Whenever equipped creature becomes blocked by one or more colorless creatures, you \
+         draw a card.",
+    );
+    assert!(!unattached.is_empty());
+}

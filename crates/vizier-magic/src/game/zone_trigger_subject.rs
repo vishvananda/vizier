@@ -62,6 +62,7 @@ pub(super) fn matches(
         | TriggerSubject::AttackerAgainstController
         | TriggerSubject::CombatAttacker
         | TriggerSubject::CombatBlocker
+        | TriggerSubject::AttachedAttacker
         | TriggerSubject::LoneAttacker
         | TriggerSubject::SourceWithGreaterPowerAttacker
         | TriggerSubject::SourceAttackingMostLifePlayer

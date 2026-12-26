@@ -323,7 +323,7 @@ fn declaration_triggers(
     super::combat_attached_triggers::observe_declaration(
         engine,
         source,
-        event,
+        (event, opponents),
         caused_by,
         &mut observed,
     )?;

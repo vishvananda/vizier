@@ -685,10 +685,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
     {
         let mut pair = spec(kind, subject);
         pair.object_filter = Some(predicate);
-        return Ok(NodeTrigger::single(
-            pair,
-            subject != TriggerSubject::AttachedObject,
-        ));
+        let attached = matches!(
+            subject,
+            TriggerSubject::AttachedObject | TriggerSubject::AttachedAttacker
+        );
+        return Ok(NodeTrigger::single(pair, !attached));
     }
     match event {
         ir::EventSpec::WithOtherObject {
@@ -1079,7 +1080,11 @@ fn grouped_combat_pair(
     if !lowering.battlefield_only() {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("combat observer zone")));
     }
-    if !is_source(objects) {
+    // "Equipped creature becomes blocked by one or more colorless creatures".
+    let attached = matches!(relation, ir::PairEvent::BecomesBlockedBy)
+        && lowering.host_type() == Some(PermanentType::Creature)
+        && is_attached_host(objects);
+    if !attached && !is_source(objects) {
         return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
     }
     let kind = match relation {
@@ -1108,9 +1113,14 @@ fn grouped_combat_pair(
             return Err(lowering.field("others", |lowering| refuse_subject(lowering, others)));
         }
     }
-    let mut grouped = spec(kind, TriggerSubject::Source);
+    let subject = if attached {
+        TriggerSubject::AttachedObject
+    } else {
+        TriggerSubject::Source
+    };
+    let mut grouped = spec(kind, subject);
     grouped.object_filter = Some(predicate);
-    Ok(NodeTrigger::single(grouped, true))
+    Ok(NodeTrigger::single(grouped, !attached))
 }
 
 /// "A permanent you control transforms into a creature". The source would need

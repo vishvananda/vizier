@@ -339,7 +339,7 @@ pub(super) fn observe_declared_attackers(
         super::combat_attached_triggers::observe_declaration(
             engine,
             *attacker,
-            TriggerEventKind::AttackersDeclared,
+            (TriggerEventKind::AttackersDeclared, &[]),
             caused_by,
             &mut observed,
         )?;

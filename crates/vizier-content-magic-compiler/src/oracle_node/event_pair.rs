@@ -45,13 +45,21 @@ pub(crate) fn observation(
     } else {
         let (attached, filter, blocks) = block_pair(parent, other)?;
         // The collector of an attached creature tells "blocks" from both
-        // directions by the event kind; it has no "becomes blocked by" one.
+        // directions by the event kind, and "becomes blocked by" by the
+        // subject.
         if attached {
-            return (attached_creature && blocks).then_some((
-                TriggerEventKind::CreatureBlocks,
-                TriggerSubject::AttachedObject,
-                filter,
-            ));
+            let (kind, subject) = if blocks {
+                (
+                    TriggerEventKind::CreatureBlocks,
+                    TriggerSubject::AttachedObject,
+                )
+            } else {
+                (
+                    TriggerEventKind::CombatBlock,
+                    TriggerSubject::AttachedAttacker,
+                )
+            };
+            return attached_creature.then_some((kind, subject, filter));
         }
         let subject = if blocks {
             TriggerSubject::CombatBlocker
@@ -234,7 +242,10 @@ pub(super) fn opposite(subject: TriggerSubject, role: &ir::BlockRole) -> bool {
     matches!(
         (subject, role),
         (_, ir::BlockRole::Other)
-            | (TriggerSubject::CombatAttacker, ir::BlockRole::Blocker)
+            | (
+                TriggerSubject::CombatAttacker | TriggerSubject::AttachedAttacker,
+                ir::BlockRole::Blocker
+            )
             | (TriggerSubject::CombatBlocker, ir::BlockRole::Attacker)
     )
 }
