@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.play_permissions.face_down_cast_from_exile";
+case = "A morph card that is cast face down from exile enters the battlefield face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permissions"];
+covers = ["400.7", "702.37c", "708.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a7d8c99c-cd44-4bad-82e6-7c7cff9bd89f" as $resolve { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "05221ba6-53fd-4f45-b8b4-493724f75963" as $morph;
+  }
+}
+
+actions {
+  A cast $resolve;
+  A activate $morph ability printed 1;
+}

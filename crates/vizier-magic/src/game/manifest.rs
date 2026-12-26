@@ -205,13 +205,18 @@ fn plan_entry(
             before,
             after,
         });
-        requests.push(ZoneChangeRequest::move_to(
-            object,
-            engine.address().game,
-            battlefield,
-            RegionPlacement::Top,
-            super::actions::permanent(controller, engine.next_timestamp(), tapped),
-        ));
+        // A card that leaves exile turns face up unless its move says how it
+        // arrives.
+        requests.push(
+            ZoneChangeRequest::move_to(
+                object,
+                engine.address().game,
+                battlefield,
+                RegionPlacement::Top,
+                super::actions::permanent(controller, engine.next_timestamp(), tapped),
+            )
+            .with_face_down(Some(rule)),
+        );
     }
     Ok(())
 }

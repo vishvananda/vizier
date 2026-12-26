@@ -379,7 +379,8 @@ pub(super) fn stack_entry(
         super::query::location(state, ZoneKind::Stack, None),
         RegionPlacement::Top,
         role,
-    );
+    )
+    .with_face_down(Some(face_down_tag));
     Ok((reveal_profile, request))
 }
 
