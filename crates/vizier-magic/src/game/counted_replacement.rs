@@ -155,7 +155,8 @@ const fn rank(change: CountChange) -> u8 {
         CountChange::Plus(_)
         | CountChange::AlsoFixed(_)
         | CountChange::Computed { .. }
-        | CountChange::Becomes(_) => 1,
+        | CountChange::Becomes(_)
+        | CountChange::KindsOfSource => 1,
         CountChange::Also => 2,
         CountChange::Instead => 3,
         CountChange::Times(_) => 4,
@@ -175,7 +176,8 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
         | CountChange::Each
-        | CountChange::Becomes(_) => Some(amount),
+        | CountChange::Becomes(_)
+        | CountChange::KindsOfSource => Some(amount),
         // Gathering replaces this by the number that it reads.
         CountChange::Computed { .. } => None,
     }
@@ -276,7 +278,8 @@ fn stated_change(
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
         | CountChange::Each
-        | CountChange::Becomes(_) => return Ok(change),
+        | CountChange::Becomes(_)
+        | CountChange::KindsOfSource => return Ok(change),
     };
     let body = rule_ability(query, source, program)?
         .programs
@@ -318,7 +321,8 @@ fn entry_forms(
             | CountChange::AlsoFixed(_)
             | CountChange::Instead
             | CountChange::Each
-            | CountChange::Computed { .. } => None,
+            | CountChange::Computed { .. }
+            | CountChange::KindsOfSource => None,
         })
         .collect();
     let mut applied = true;
@@ -373,6 +377,35 @@ fn record_form(
     .ok_or(EngineFault::ProgramEvaluation)
 }
 
+/// The counters that an entry rule states, by kind and number: its own kind,
+/// or one of each kind on its permanent.
+fn entry_counts(query: RulesQuery<'_>, rule: &Applicable) -> Vec<(CounterKindId, u32)> {
+    match rule.change {
+        CountChange::Plus(number) => rule
+            .counter
+            .filter(|_| number > 0)
+            .map(|kind| (kind, number))
+            .into_iter()
+            .collect(),
+        CountChange::KindsOfSource => query.object(rule.source).map_or_else(Vec::new, |source| {
+            source
+                .counters
+                .iter()
+                .filter(|(_, held)| held.get() > 0)
+                .map(|(kind, _)| (*kind, 1))
+                .collect()
+        }),
+        CountChange::Times(_)
+        | CountChange::Half
+        | CountChange::Also
+        | CountChange::AlsoFixed(_)
+        | CountChange::Instead
+        | CountChange::Each
+        | CountChange::Computed { .. }
+        | CountChange::Becomes(_) => Vec::new(),
+    }
+}
+
 /// The counters that entry rules add to a permanent that enters. Each rule
 /// previews the permanent once.
 fn entry_additions(
@@ -383,21 +416,26 @@ fn entry_additions(
 ) -> Result<(), EngineFault> {
     let mut added = Vec::new();
     for rule in &rules.rules {
-        let (CountEvent::Entry, Some(kind), CountChange::Plus(number)) =
-            (rule.event, rule.counter, rule.change)
-        else {
+        if rule.event != CountEvent::Entry
+            || !stands(query, rule.by, rule.controller, Some(controller))
+        {
             continue;
-        };
-        if number == 0 || !stands(query, rule.by, rule.controller, Some(controller)) {
+        }
+        let stated = entry_counts(query, rule);
+        if stated.is_empty() {
             continue;
         }
         let gets = query.with_prospective_created_permanent(object, |preview, id| {
-            Ok(satisfies(preview, rule, id)?
-                && super::forbidden_change::can_receive(preview, id, kind))
+            if !satisfies(preview, rule, id)? {
+                return Ok(Vec::new());
+            }
+            Ok(stated
+                .iter()
+                .copied()
+                .filter(|(kind, _)| super::forbidden_change::can_receive(preview, id, *kind))
+                .collect::<Vec<_>>())
         })?;
-        if gets {
-            added.push((kind, number));
-        }
+        added.extend(gets);
     }
     for (kind, number) in added {
         let held = object.counters.get(&kind).map_or(0, |held| held.get());
@@ -872,7 +910,7 @@ fn apply_token_rule(
             batches.extend(added(total));
         }
         // A token rule computes no number and states no form.
-        CountChange::Computed { .. } | CountChange::Becomes(_) => {
+        CountChange::Computed { .. } | CountChange::Becomes(_) | CountChange::KindsOfSource => {
             return Err(EngineFault::AbilityDefinition);
         }
     }
@@ -1359,7 +1397,8 @@ const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
         CountChange::Plus(_)
         | CountChange::AlsoFixed(_)
         | CountChange::Computed { .. }
-        | CountChange::Becomes(_) => ReplacementChoiceKind::CountIncreased,
+        | CountChange::Becomes(_)
+        | CountChange::KindsOfSource => ReplacementChoiceKind::CountIncreased,
         CountChange::Half => ReplacementChoiceKind::CountHalved,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens
