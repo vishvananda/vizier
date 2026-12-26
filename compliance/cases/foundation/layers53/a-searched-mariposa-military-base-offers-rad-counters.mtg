@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.a-searched-mariposa-military-base-offers-rad-counters";
+case = "A land that a search puts onto the battlefield makes its offer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-a-searched-mariposa-military-base-offers-rad-counters"];
+covers = ["614.1c", "614.12a", "122.1i"];
+
+state {
+  zone A.library bottom_to_top { card oracle "f1e03d99-024a-430b-9342-ffd2268bd103" as $land; }
+  card oracle "28b46183-c62f-47b1-9fee-3ba148202cab" as $rotation { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $rotation choosing { sacrifice = $forest; };
+  A choose for $rotation choice 0 = [$land];
+  checkpoint;
+  A choose for $rotation choice 0 = [2];
+}

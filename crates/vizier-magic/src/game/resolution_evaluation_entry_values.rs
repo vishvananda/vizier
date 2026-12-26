@@ -58,6 +58,8 @@ pub(in crate::game) fn settle_offers(
     super::host::settle(view, mutations)?;
     let mut reveals = Vec::new();
     let mut sacrifices = Vec::new();
+    let mut payments = crate::game::entry_object_payment::ObjectPayments::default();
+    let mut counters = Vec::new();
     let mut first = None;
     let face_down = turned_face_down(mutations);
     super::visit(mutations, &mut |mut operand| {
@@ -86,6 +88,30 @@ pub(in crate::game) fn settle_offers(
             settlement.sacrifices.retain(|id| !sacrifices.contains(id));
         }
         sacrifices.extend_from_slice(&settlement.sacrifices);
+        // A card leaves a hand or exile for one entry only (rule 614.13b).
+        if settlement
+            .payments
+            .discards
+            .iter()
+            .any(|card| payments.discards.contains(card))
+            || settlement
+                .payments
+                .unexiled
+                .iter()
+                .any(|card| payments.unexiled.contains(card))
+        {
+            settlement.to_graveyard = true;
+            settlement.payments = Default::default();
+        }
+        payments
+            .discards
+            .extend_from_slice(&settlement.payments.discards);
+        payments
+            .unexiled
+            .extend_from_slice(&settlement.payments.unexiled);
+        if !settlement.player_counters.is_empty() {
+            counters.push((player, std::mem::take(&mut settlement.player_counters)));
+        }
         operand.apply_entry_changes(view, &settlement)?;
         if !settlement.reveals.is_empty() {
             first.get_or_insert(object);
@@ -97,9 +123,16 @@ pub(in crate::game) fn settle_offers(
         let events = crate::game::entry_payment::reveal_events(view, entrant, &reveals)?;
         mutations.insert(0, ResolutionMutation::Events(events));
     }
-    if !sacrifices.is_empty() {
-        let requests = crate::game::entry_payment::sacrifice_requests(view, &sacrifices)?;
+    let requests = crate::game::entry_payment::payment_requests(view, &sacrifices, &payments)?;
+    if !requests.is_empty() {
         mutations.insert(0, ResolutionMutation::ZoneChanges(requests));
+    }
+    let mut events = Vec::new();
+    for (player, counters) in counters {
+        crate::game::entry_payment::counter_events(view, player, &counters, &mut events)?;
+    }
+    if !events.is_empty() {
+        mutations.push(ResolutionMutation::Events(events));
     }
     Ok(())
 }
@@ -186,7 +219,7 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
             };
             let reserved_life = amount_of(&payments, player);
             let needs_answer = declarations.iter().any(|choice| {
-                !crate::game::entry_payment::skips(view, player, object, *choice, reserved_life)
+                !crate::game::entry_payment::skips(view, player, object, choice, reserved_life)
             });
             if needs_answer {
                 found = Some(Choice {
@@ -251,7 +284,7 @@ pub(super) fn stage(
     let chosen = declarations
         .iter()
         .take_while(|choice| {
-            crate::game::entry_payment::skips(view, player, object, **choice, reserved_life)
+            crate::game::entry_payment::skips(view, player, object, choice, reserved_life)
         })
         .map(|_| None)
         .collect::<Vec<_>>();

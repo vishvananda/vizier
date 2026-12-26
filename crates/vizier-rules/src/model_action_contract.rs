@@ -990,6 +990,21 @@ pub(super) const fn entry_payment_contract() -> ActionContract {
     }
 }
 
+/// An offer to pay with objects, made as a permanent enters: the objects, the
+/// act, the count with zero for any number, and whether a payer who does not
+/// pay puts the card into the graveyard.
+pub(super) const fn entry_objects_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::ObjectSet,
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Bool,
+        ],
+        ..entry_payment_contract()
+    }
+}
+
 pub(super) const fn entry_decision_contract(kind: ActionKind) -> ActionContract {
     ActionContract {
         inputs: if matches!(kind, ActionKind::ChooseEntryValue) {

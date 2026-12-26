@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.layers53.mariposa-military-base-declined-gives-no-rad-counter";
+case = "Declining leaves the land untapped with no new rad counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-mariposa-military-base-declined-gives-no-rad-counter"];
+covers = ["614.1c", "614.12a", "122.1i"];
+
+state {
+  player A { counters = {"rad": 1}; }
+  card oracle "f1e03d99-024a-430b-9342-ffd2268bd103" as $land { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  checkpoint;
+  A choose for $land choice 0 = [1];
+}

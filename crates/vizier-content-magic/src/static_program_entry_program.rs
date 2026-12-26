@@ -38,6 +38,63 @@ pub enum EntryCost {
         untapped: bool,
         subtype: Option<String>,
     },
+    /// An offer that costs nothing: "you may have this land enter tapped".
+    Free,
+    /// Choose objects and act on them as the permanent enters.
+    Objects(Box<EntryObjects>),
+}
+
+/// The objects that a payment names and what happens to them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EntryObjects {
+    pub act: EntryAct,
+    /// The predicate of the objects, with its operands.
+    pub predicate: ObjectPredicate,
+    pub inputs: Vec<EntryInput>,
+    /// How many objects the payment names. `None` is any number but none.
+    pub count: Option<u8>,
+    /// A payer who does not pay puts the card into its owner's graveyard
+    /// instead (CR 614.1a).
+    pub otherwise_graveyard: bool,
+}
+
+/// What a payment does with its objects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryAct {
+    /// Discard cards from hand (CR 701.9a).
+    Discard,
+    /// Reveal cards from hand (CR 701.20a).
+    Reveal,
+    /// Choose a permanent the payer controls or reveal a card from hand
+    /// (CR 701.4a).
+    Behold,
+    /// Put exiled cards into their owners' graveyards.
+    ExiledToGraveyard,
+}
+
+impl EntryAct {
+    /// The number that states this act in a program.
+    #[must_use]
+    pub const fn code(self) -> i64 {
+        match self {
+            Self::Discard => 0,
+            Self::Reveal => 1,
+            Self::Behold => 2,
+            Self::ExiledToGraveyard => 3,
+        }
+    }
+
+    fn from_code(code: i64) -> Result<Self, StaticProgramError> {
+        [
+            Self::Discard,
+            Self::Reveal,
+            Self::Behold,
+            Self::ExiledToGraveyard,
+        ]
+        .into_iter()
+        .find(|act| act.code() == code)
+        .ok_or(StaticProgramError)
+    }
 }
 
 /// An operand of the predicate of a state condition.
@@ -71,6 +128,16 @@ pub enum EntryChange {
         counter: CounterKind,
         count: u32,
     },
+    /// Counters on the controller as the permanent enters.
+    PlayerCounters {
+        counter: CounterKind,
+        count: u32,
+    },
+    /// One counter for each object that the offer at this position named.
+    CountersPerPaid {
+        counter: CounterKind,
+        offer: usize,
+    },
     If {
         test: EntryTest,
         then: Vec<EntryChange>,
@@ -99,6 +166,9 @@ impl EntryProgram {
             }) = question
             {
                 names.push(subtype);
+            }
+            if let EntryQuestion::Offer(EntryCost::Objects(objects)) = question {
+                names.extend(subtype_operands(&objects.inputs));
             }
         }
         condition_names(&self.changes, &mut names);
@@ -132,17 +202,21 @@ fn condition_names<'a>(changes: &'a [EntryChange], names: &mut Vec<&'a str>) {
             continue;
         };
         if let EntryTest::Permanents { inputs, .. } = test {
-            names.extend(inputs.iter().filter_map(|input| {
-                if let EntryInput::Subtype(name) = input {
-                    Some(name.as_str())
-                } else {
-                    None
-                }
-            }));
+            names.extend(subtype_operands(inputs));
         }
         condition_names(then, names);
         condition_names(otherwise, names);
     }
+}
+
+fn subtype_operands(inputs: &[EntryInput]) -> impl Iterator<Item = &str> {
+    inputs.iter().filter_map(|input| {
+        if let EntryInput::Subtype(name) = input {
+            Some(name.as_str())
+        } else {
+            None
+        }
+    })
 }
 
 /// Decodes an entry program that makes at least one offer.
@@ -156,7 +230,7 @@ pub fn decode_entry_program(program: &Program) -> Result<Option<EntryProgram>, S
         matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::ElectEntryCost,
+                kind: ActionKind::ElectEntryCost | ActionKind::ElectEntryObjects,
                 ..
             }
         )
@@ -203,11 +277,14 @@ pub fn decode_entry_program(program: &Program) -> Result<Option<EntryProgram>, S
 enum Value {
     Incoming,
     Controller,
+    ControllerTarget,
     Int(i64),
     Bool(bool),
     Subtype(String),
     Domain(EntryValueKind),
     Battlefield,
+    /// The hand of the controller or the whole exile zone.
+    OtherZone,
     Permanents,
     Matching(ObjectPredicate, Vec<EntryInput>),
     Count(ObjectPredicate, Vec<EntryInput>),
@@ -306,7 +383,9 @@ impl Reader {
                     | Value::Bool(_)
                     | Value::Subtype(_)
                     | Value::Domain(_)
+                    | Value::ControllerTarget
                     | Value::Battlefield
+                    | Value::OtherZone
                     | Value::Permanents
                     | Value::Matching(..)
                     | Value::Count(..) => return Err(StaticProgramError),
@@ -334,6 +413,10 @@ impl Reader {
             (*out, Value::Subtype(value.clone()))
         } else if let Operation::ConstEntryValueDomain { out, value } = operation {
             (*out, Value::Domain(*value))
+        } else if let Operation::AsTarget { out, input } = operation
+            && matches!(self.value(*input)?, Value::Controller)
+        {
+            (*out, Value::ControllerTarget)
         } else if let Operation::LoadCapture {
             out,
             capture_tag: ENTRY_OFFER_CAPTURE,
@@ -362,6 +445,23 @@ impl Reader {
         {
             return Ok((*out, Value::Battlefield));
         }
+        if let Operation::ResolveRegion {
+            out,
+            kind: RegionKind::Exile,
+            owner: None,
+        } = operation
+        {
+            return Ok((*out, Value::OtherZone));
+        }
+        if let Operation::ResolveRegion {
+            out,
+            kind: RegionKind::Hand,
+            owner: Some(owner),
+        } = operation
+            && matches!(self.value(*owner)?, Value::Controller)
+        {
+            return Ok((*out, Value::OtherZone));
+        }
         if let Operation::Select {
             out,
             selector: SelectorKind::ObjectsInRegion,
@@ -369,7 +469,7 @@ impl Reader {
             ..
         } = operation
             && let [region] = inputs.as_slice()
-            && matches!(self.value(*region)?, Value::Battlefield)
+            && matches!(self.value(*region)?, Value::Battlefield | Value::OtherZone)
         {
             return Ok((*out, Value::Permanents));
         }
@@ -423,10 +523,12 @@ impl Reader {
             Value::Controller => Ok(EntryInput::Controller),
             Value::Subtype(name) => Ok(EntryInput::Subtype(name.clone())),
             Value::Incoming
+            | Value::ControllerTarget
             | Value::Int(_)
             | Value::Bool(_)
             | Value::Domain(_)
             | Value::Battlefield
+            | Value::OtherZone
             | Value::Permanents
             | Value::Matching(..)
             | Value::Count(..)
@@ -449,6 +551,7 @@ impl Reader {
         if kind == ActionKind::ElectEntryCost && suspends && outer {
             let cost = match values.as_slice() {
                 [Value::Int(code)] if *code < 0 => sacrifice(*code)?,
+                [Value::Int(0)] => EntryCost::Free,
                 [Value::Int(amount)] => EntryCost::Life(
                     u32::try_from(*amount)
                         .ok()
@@ -461,9 +564,28 @@ impl Reader {
                 }
                 [..] => return Err(StaticProgramError),
             };
-            self.questions.push(EntryQuestion::Offer(cost));
-            self.unread = Some(self.offers);
-            self.offers += 1;
+            self.offer(cost);
+            return Ok(None);
+        }
+        if kind == ActionKind::ElectEntryObjects && suspends && outer {
+            let [
+                Value::Matching(predicate, inputs),
+                Value::Int(act),
+                Value::Int(count),
+                Value::Bool(otherwise_graveyard),
+            ] = values.as_slice()
+            else {
+                return Err(StaticProgramError);
+            };
+            // Zero states any number.
+            let count = u8::try_from(*count).map_err(|_| StaticProgramError)?;
+            self.offer(EntryCost::Objects(Box::new(EntryObjects {
+                act: EntryAct::from_code(*act)?,
+                predicate: predicate.clone(),
+                inputs: inputs.clone(),
+                count: (count > 0).then_some(count),
+                otherwise_graveyard: *otherwise_graveyard,
+            })));
             return Ok(None);
         }
         if kind == ActionKind::ChooseEntryValue && suspends && outer {
@@ -481,14 +603,52 @@ impl Reader {
         }
         if kind == ActionKind::PutEntryCounters
             && !suspends
-            && let [Value::Incoming, Value::Int(counter), Value::Int(count)] = values.as_slice()
+            && let [target, Value::Int(counter), Value::Int(count)] = values.as_slice()
         {
             let counter = CounterKind::from_runtime_tag(*counter).ok_or(StaticProgramError)?;
-            let count = u32::try_from(*count)
-                .ok()
-                .filter(|count| *count > 0)
-                .ok_or(StaticProgramError)?;
-            return Ok(Some(EntryChange::Counters { counter, count }));
+            return self.counters(target, counter, *count).map(Some);
+        }
+        Err(StaticProgramError)
+    }
+
+    fn offer(&mut self, cost: EntryCost) {
+        self.questions.push(EntryQuestion::Offer(cost));
+        self.unread = Some(self.offers);
+        self.offers += 1;
+    }
+
+    /// Counters on the entrant or on its controller. A negative count states
+    /// one counter for each object of the offer at that place, counted from
+    /// one.
+    fn counters(
+        &self,
+        target: &Value,
+        counter: CounterKind,
+        count: i64,
+    ) -> Result<EntryChange, StaticProgramError> {
+        if let Value::Incoming = target
+            && count < 0
+        {
+            let offer = usize::try_from(-(count + 1)).map_err(|_| StaticProgramError)?;
+            let counted = self
+                .questions
+                .iter()
+                .filter(|question| matches!(question, EntryQuestion::Offer(_)))
+                .nth(offer);
+            if !matches!(counted, Some(EntryQuestion::Offer(EntryCost::Objects(_)))) {
+                return Err(StaticProgramError);
+            }
+            return Ok(EntryChange::CountersPerPaid { counter, offer });
+        }
+        let count = u32::try_from(count)
+            .ok()
+            .filter(|count| *count > 0)
+            .ok_or(StaticProgramError)?;
+        if let Value::Incoming = target {
+            return Ok(EntryChange::Counters { counter, count });
+        }
+        if let Value::ControllerTarget = target {
+            return Ok(EntryChange::PlayerCounters { counter, count });
         }
         Err(StaticProgramError)
     }

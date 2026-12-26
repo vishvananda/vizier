@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.layers53.theorists-sanctum-beholds-no-opposing-jace";
+case = "A Jace of the opponent cannot be beheld";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order"];
+covers = ["614.1c", "614.12a", "701.4a"];
+
+state {
+  card oracle "37513bd8-7303-4ac6-a7a7-224184faf758" as $land { owner = A; controller = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+}

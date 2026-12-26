@@ -19,12 +19,13 @@ use action_contract::{
     combat_target_payment_contract, copy_decision_contract, counter_payment_contract,
     define_entry_characteristics_option_contract, discard_hand_contract,
     each_player_damage_payment_contract, entry_counter_choice_contract, entry_decision_contract,
-    entry_integer_decision_contract, entry_payment_contract, life_paid_mana_permission_contract,
-    move_hands_to_libraries_contract, object_integer_decision_contract, object_owner_contract,
-    object_set_zone_change_contract, optional_player_int_contract, ordered_zone_contract,
-    prevention_contract, public_decision_contract, reassign_spell_target_contract,
-    retarget_stack_object_contract, simple_action_contract, tap_target_for_mana_value_contract,
-    tapped_contract, target_player_mana_contract, unpreventable_creature_damage_contract,
+    entry_integer_decision_contract, entry_objects_contract, entry_payment_contract,
+    life_paid_mana_permission_contract, move_hands_to_libraries_contract,
+    object_integer_decision_contract, object_owner_contract, object_set_zone_change_contract,
+    optional_player_int_contract, ordered_zone_contract, prevention_contract,
+    public_decision_contract, reassign_spell_target_contract, retarget_stack_object_contract,
+    simple_action_contract, tap_target_for_mana_value_contract, tapped_contract,
+    target_player_mana_contract, unpreventable_creature_damage_contract,
 };
 #[path = "backup_action_contract.rs"]
 mod backup_action_contract;
@@ -1230,6 +1231,7 @@ tagged_kinds! {
         /// A resolving spell shuffles itself into its owner's library.
         ShuffleResolvingSpellIntoLibrary = 313 => crate::resolving_spell_exit::contract(kind),
         ElectEntryCost = 314 => entry_payment_contract(),
+        ElectEntryObjects = 1000 => entry_objects_contract(),
         /// Players each choose objects of theirs; one later instruction acts
         /// on all chosen objects together (rule 608.2e).
         PlayersObjectSelection = 316 => crate::players_selection_contract::contract(),

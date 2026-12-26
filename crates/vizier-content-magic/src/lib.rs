@@ -601,15 +601,15 @@ pub use static_program::object_protection::{
     protection_quality_is_supported, protection_quality_is_supported_with_source,
 };
 pub use static_program::{
-    CardTypeChangeMode, DefinedChoice, DevourQuality, EntryChange, EntryCharacteristicsChoice,
-    EntryCharacteristicsOption, EntryCopyChanges, EntryCopyCondition, EntryCopyCounter,
-    EntryCopyPool, EntryCopyZone, EntryCost, EntryExiledCards, EntryInput, EntryProducer,
-    EntryProgram, EntryQuestion, EntryReader, EntryTest, KeptAttachments, MAXIMUM_ENTRY_SACRIFICES,
-    StaticOperation, StaticProgramError, StoredIntegerChoice, decode_entry_characteristics,
-    decode_entry_life_payment, decode_entry_program, decode_entry_stored_integer,
-    decode_object_stored_integer, decode_static_global_keyword_removal, decode_static_operation,
-    decode_static_operations, entry_sacrifice_code, is_entry_event_program,
-    is_entry_operation_program,
+    CardTypeChangeMode, DefinedChoice, DevourQuality, EntryAct, EntryChange,
+    EntryCharacteristicsChoice, EntryCharacteristicsOption, EntryCopyChanges, EntryCopyCondition,
+    EntryCopyCounter, EntryCopyPool, EntryCopyZone, EntryCost, EntryExiledCards, EntryInput,
+    EntryObjects, EntryProducer, EntryProgram, EntryQuestion, EntryReader, EntryTest,
+    KeptAttachments, MAXIMUM_ENTRY_SACRIFICES, StaticOperation, StaticProgramError,
+    StoredIntegerChoice, decode_entry_characteristics, decode_entry_life_payment,
+    decode_entry_program, decode_entry_stored_integer, decode_object_stored_integer,
+    decode_static_global_keyword_removal, decode_static_operation, decode_static_operations,
+    entry_sacrifice_code, is_entry_event_program, is_entry_operation_program,
 };
 pub use static_prohibition::{
     MatchingBlockers, MatchingOperand, blocker_predicate_is_supported,

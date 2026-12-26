@@ -93,6 +93,10 @@ pub(super) fn render_program(program: &crate::EntryProgram) -> Vec<RulesTextToke
                 "you sacrifice {} or else it goes to its owner's graveyard",
                 sacrificed(*count, *untapped, subtype.as_deref())
             ),
+            crate::EntryQuestion::Offer(crate::EntryCost::Free) => {
+                "you may take this offer".to_owned()
+            }
+            crate::EntryQuestion::Offer(crate::EntryCost::Objects(objects)) => paid_with(objects),
             crate::EntryQuestion::Choice(kind) => format!("choose {}", domain(*kind)),
         })
         .collect::<Vec<_>>();
@@ -107,6 +111,53 @@ pub(super) fn render_program(program: &crate::EntryProgram) -> Vec<RulesTextToke
         output.text(".");
     }
     output.tokens
+}
+
+/// "you may discard 1 land card".
+fn paid_with(objects: &crate::EntryObjects) -> String {
+    let number = objects
+        .count
+        .map_or_else(|| "any number of".to_owned(), |count| count.to_string());
+    let kind = described(&objects.predicate, &objects.inputs);
+    let noun = if objects.count == Some(1) {
+        "card"
+    } else {
+        "cards"
+    };
+    let what = match objects.act {
+        crate::EntryAct::Discard => format!("discard {number} {kind} {noun}"),
+        crate::EntryAct::Reveal => format!("reveal {number} {kind} {noun} from your hand"),
+        crate::EntryAct::Behold => format!("behold {number} {kind}"),
+        crate::EntryAct::ExiledToGraveyard => {
+            format!("put {number} {kind} {noun} from exile into their owners' graveyards")
+        }
+    };
+    if objects.otherwise_graveyard {
+        format!("you may {what} or else it goes to its owner's graveyard")
+    } else {
+        format!("you may {what}")
+    }
+}
+
+/// The words for the objects of a payment.
+fn described(predicate: &vizier_rules::ObjectPredicate, inputs: &[crate::EntryInput]) -> String {
+    if let vizier_rules::ObjectPredicate::CardTypes(mask) = predicate {
+        return crate::RegionCardType::ALL
+            .into_iter()
+            .filter(|kind| kind.runtime_bit() & mask != 0)
+            .map(|kind| kind.oracle_name().to_ascii_lowercase())
+            .collect::<Vec<_>>()
+            .join(" or ");
+    }
+    if let vizier_rules::ObjectPredicate::Subtype(input) = predicate
+        && let Some(crate::EntryInput::Subtype(name)) = inputs.get(usize::from(*input))
+    {
+        return name.clone();
+    }
+    if let vizier_rules::ObjectPredicate::OwnedByOpponentOf(_) = predicate {
+        return "opponent-owned".to_owned();
+    }
+    "matching".to_owned()
 }
 
 #[derive(Default)]
@@ -131,6 +182,16 @@ fn render_change(
             output.text(&format!("it enters with {count} "));
             output.tokens.push(RulesTextToken::Counter(*counter));
             output.text(if *count == 1 { " on it" } else { "s on it" });
+        }
+        crate::EntryChange::PlayerCounters { counter, count } => {
+            output.text(&format!("you get {count} "));
+            output.tokens.push(RulesTextToken::Counter(*counter));
+            output.text(if *count == 1 { "" } else { "s" });
+        }
+        crate::EntryChange::CountersPerPaid { counter, .. } => {
+            output.text("it enters with a ");
+            output.tokens.push(RulesTextToken::Counter(*counter));
+            output.text(" on it for each card named this way");
         }
         crate::EntryChange::If {
             test,
@@ -172,7 +233,12 @@ fn tested(offers: &[&crate::EntryCost], test: &crate::EntryTest) -> String {
             Some(crate::EntryCost::Reveal(subtypes)) => {
                 format!("you revealed {} card this way", a_or_an(subtypes))
             }
-            Some(crate::EntryCost::Sacrifice { .. }) | None => "you did".to_owned(),
+            Some(
+                crate::EntryCost::Sacrifice { .. }
+                | crate::EntryCost::Free
+                | crate::EntryCost::Objects(_),
+            )
+            | None => "you did".to_owned(),
         },
         crate::EntryTest::Permanents {
             inputs,

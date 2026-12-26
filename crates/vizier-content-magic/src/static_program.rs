@@ -105,8 +105,8 @@ pub use entry_copy::{
     EntryCopyChanges, EntryCopyCondition, EntryCopyCounter, EntryCopyPool, EntryCopyZone,
 };
 pub use entry_program::{
-    EntryChange, EntryCost, EntryInput, EntryProgram, EntryQuestion, EntryTest,
-    MAXIMUM_ENTRY_SACRIFICES, decode_entry_program, entry_sacrifice_code,
+    EntryAct, EntryChange, EntryCost, EntryInput, EntryObjects, EntryProgram, EntryQuestion,
+    EntryTest, MAXIMUM_ENTRY_SACRIFICES, decode_entry_program, entry_sacrifice_code,
 };
 use helpers::{basic_land_type, granted_keyword, protection_color};
 pub use stored_integer::{

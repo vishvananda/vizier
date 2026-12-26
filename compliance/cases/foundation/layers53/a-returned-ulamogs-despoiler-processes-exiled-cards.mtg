@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.a-returned-ulamogs-despoiler-processes-exiled-cards";
+case = "A Despoiler returned by a spell processes exiled cards as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-a-returned-ulamogs-despoiler-processes-exiled-cards"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; controller = A; zone = hand; }
+  card oracle "e0457123-7ba1-44fa-8e0d-6f1f17534b29" as $despoiler { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $zombify targeting $despoiler;
+  checkpoint;
+  A choose for $zombify choice 0 = [2, 3];
+}

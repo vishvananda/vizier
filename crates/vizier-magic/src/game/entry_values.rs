@@ -106,7 +106,7 @@ pub(super) fn current_kind(
     engine: &MagicEngine,
     in_flight: &InFlightAction,
 ) -> Option<EntryValueKind> {
-    current_choice(engine, in_flight).and_then(EntryValueChoice::kind)
+    current_choice(engine, in_flight).and_then(|choice| choice.kind())
 }
 
 fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<EntryValueChoice> {
@@ -114,7 +114,7 @@ fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<En
         return None;
     };
     let (_, choices) = pending_declarations(engine, in_flight, progress)?;
-    choices.get(progress.chosen.len()).copied()
+    choices.get(progress.chosen.len()).cloned()
 }
 
 /// The life the continuation's player offered for earlier entrants.
@@ -134,7 +134,7 @@ pub(super) fn current_payment(
         engine,
         in_flight.decision_player,
         in_flight.subject.object(),
-        payment,
+        payment.clone(),
         reserved_life(engine, in_flight).ok()?,
     );
     Some((payment, options))
@@ -547,15 +547,15 @@ pub(super) fn resume(
     let Some((_, choices)) = pending_declarations(engine, in_flight, progress) else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
-    let Some(choice) = choices.get(progress.chosen.len()).copied() else {
+    let Some(choice) = choices.get(progress.chosen.len()).cloned() else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
-    let answer = match choice {
+    let answer = match choice.clone() {
         EntryValueChoice::Payment(payment) => payment_answer(engine, in_flight, payment, &command),
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
         EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
-            value_answer(engine, in_flight, progress, choice, &command)
+            value_answer(engine, in_flight, progress, choice.clone(), &command)
         }
     };
     let Some((decision, revision, answer)) = answer else {
@@ -621,7 +621,7 @@ pub(super) fn advance(
             engine,
             in_flight.decision_player,
             in_flight.subject.object(),
-            *choice,
+            choice,
             reserved,
         )
     }) {
@@ -749,7 +749,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
     let choice = current_choice(engine, in_flight)?;
     if matches!(choice, EntryValueChoice::Payment(_)) {
         let (payment, options) = current_payment(engine, in_flight)?;
-        let (picks, modes) = super::entry_payment::modes(payment, options);
+        let (minimum, maximum, modes) = super::entry_payment::modes(&payment, options);
         return Some(MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
             budget: None,
@@ -758,8 +758,8 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             authority,
             spell: in_flight.subject.object(),
             expected_revision: in_flight.decision_revision,
-            minimum: picks,
-            maximum: picks,
+            minimum,
+            maximum,
             modes,
         }));
     }
@@ -972,7 +972,7 @@ pub(super) fn stored_values(
         if let EntryValueChoice::Payment(payment) = choice {
             if let Some(value) = value {
                 let mut record =
-                    super::entry_payment::accepted(engine, *payment, payment_slot, value);
+                    super::entry_payment::accepted(engine, payment.clone(), payment_slot, value);
                 record.id = DesignationOccurrenceId(next_id);
                 designations.push(record);
                 next_id = next_id

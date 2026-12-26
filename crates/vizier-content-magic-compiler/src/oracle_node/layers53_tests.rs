@@ -494,3 +494,65 @@ fn a_rule_and_a_counted_change_of_a_group_are_two_contributions() {
                     and gets +X/+0, where X is the number of other Skeletons you control.";
     compiles("Enchantment", swarming).unwrap();
 }
+
+#[test]
+fn an_entry_offer_takes_a_payment_with_objects() {
+    use vizier_content_magic::{EntryAct, EntryCost, EntryQuestion, decode_entry_program};
+
+    let acts = |type_line: &str, text: &str| {
+        let card = compiles(type_line, text).unwrap();
+        card.abilities
+            .iter()
+            .filter_map(|ability| decode_entry_program(&ability.program).ok().flatten())
+            .flat_map(|program| program.questions)
+            .map(|question| match question {
+                EntryQuestion::Offer(EntryCost::Objects(objects)) => {
+                    Some((objects.act, objects.count, objects.otherwise_graveyard))
+                }
+                EntryQuestion::Offer(
+                    EntryCost::Free
+                    | EntryCost::Life(_)
+                    | EntryCost::Reveal(_)
+                    | EntryCost::Sacrifice { .. },
+                )
+                | EntryQuestion::Choice(_) => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let discard = "If this artifact would enter, you may discard a land card instead. \
+                   If you do, put this artifact onto the battlefield. If you don't, \
+                   put it into its owner's graveyard.";
+    assert_eq!(
+        acts("Artifact", discard),
+        [Some((EntryAct::Discard, Some(1), true))]
+    );
+    let behold = "({T}: Add {U}.)\nAs this land enters, you may behold a Jace. If you \
+                  don't, this land enters tapped. (To behold a Jace, choose a Jace you \
+                  control or reveal a Jace card from your hand.)\n{2}{U}, {T}: Empower \
+                  Jace 2.";
+    assert_eq!(
+        acts("Land — Island", behold),
+        [Some((EntryAct::Behold, Some(1), false))]
+    );
+    let reveal = "As this creature enters, you may reveal any number of other artifact \
+                  cards from your hand. This creature enters with a +1/+1 counter on it \
+                  for each card revealed this way.";
+    assert_eq!(
+        acts("Artifact Creature — Construct", reveal),
+        [Some((EntryAct::Reveal, None, false))]
+    );
+    let exiled = "As this creature enters, you may put two cards your opponents own \
+                  from exile into their owners' graveyards. If you do, this creature \
+                  enters with four +1/+1 counters on it.";
+    assert_eq!(
+        acts("Creature — Eldrazi Processor", exiled),
+        [Some((EntryAct::ExiledToGraveyard, Some(2), false))]
+    );
+    let free = "You may have this land enter tapped. If you do, you get two rad counters.";
+    assert_eq!(acts("Land", free), [None]);
+    // A sacrifice is not a payment that this offer can name.
+    let sacrifice = "If this artifact would enter, you may sacrifice a creature \
+                     instead. If you do, put this artifact onto the battlefield. \
+                     If you don't, put it into its owner's graveyard.";
+    assert!(compiles("Artifact", sacrifice).is_err());
+}

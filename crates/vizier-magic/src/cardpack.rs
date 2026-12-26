@@ -24,7 +24,7 @@ use vizier_rules::{Program, Ruleset, RulesetError, VerificationReport};
 
 pub type Definition = CardDefinition;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) enum EntryValueChoice {
     Value(EntryValueKind),
     DifferentBasicLandType,
@@ -38,9 +38,13 @@ pub(crate) enum EntryValueChoice {
 }
 
 /// What an entry offer asks of the permanent's controller.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) enum EntryPayment {
     Life(u32),
+    /// An offer that costs nothing.
+    Free,
+    /// Name objects and act on them.
+    Objects(std::sync::Arc<vizier_content_magic::EntryObjects>),
     /// Reveal one hand card with any of these subtypes. A subtype that no
     /// card of the pack has is absent.
     Reveal([Option<vizier_content_magic::SubtypeId>; 2]),
@@ -62,9 +66,9 @@ pub(crate) enum SacrificedLands {
 
 impl EntryValueChoice {
     /// The value domain of a choice; an offer of a payment has none.
-    pub(crate) fn kind(self) -> Option<EntryValueKind> {
+    pub(crate) fn kind(&self) -> Option<EntryValueKind> {
         match self {
-            Self::Value(kind) => Some(kind),
+            Self::Value(kind) => Some(*kind),
             Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
             Self::Payment(_) | Self::CopySource | Self::CopyHost => None,
         }
@@ -1083,6 +1087,10 @@ impl CardPack {
     pub(crate) fn entry_payment(&self, cost: &EntryCost) -> EntryPayment {
         match cost {
             EntryCost::Life(amount) => EntryPayment::Life(*amount),
+            EntryCost::Free => EntryPayment::Free,
+            EntryCost::Objects(objects) => {
+                EntryPayment::Objects(std::sync::Arc::new((**objects).clone()))
+            }
             EntryCost::Sacrifice {
                 count,
                 untapped,

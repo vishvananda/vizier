@@ -17,6 +17,9 @@ use vizier_rules::{
     SelectorKind, ValueType,
 };
 
+#[path = "entry_payment_cost.rs"]
+mod payment_cost;
+
 use super::super::context::{Lowered, Lowering, NodeCapability, PathStep};
 use super::super::vocabulary;
 use super::{
@@ -91,6 +94,26 @@ fn payment(instruction: &ir::Instruction) -> Option<Offer<'_>> {
     }
 }
 
+/// Whether the body says only that a payer who does not pay puts the card
+/// into its owner's graveyard: "If you do, put it onto the battlefield. If you
+/// don't, put it into its owner's graveyard."
+fn graveyard_otherwise(body: &ir::Program, result: u32) -> bool {
+    matches!(body.instructions.as_slice(), [
+        _,
+        ir::Instruction::If {
+            condition: ir::Condition::PaymentChosen(chosen),
+            then,
+            otherwise,
+        },
+    ] if chosen.0 == result
+        && then.instructions.is_empty()
+        && matches!(otherwise.instructions.as_slice(), [instruction]
+            if matches!(
+                modification(instruction),
+                Some(ir::EventChange::SetDestination(ir::Destination::OwnersGraveyard))
+            )))
+}
+
 /// What one side of a guard does.
 type Arm<'a> = dyn Fn(&mut Steps, &mut Lowering) -> Lowered<()> + 'a;
 
@@ -115,12 +138,10 @@ pub(super) fn lower(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
         answers: Vec::new(),
         keyword: None,
     };
-    if let Some(offer) = body
-        .instructions
-        .first()
-        .and_then(payment)
-        .filter(|offer| !offer.optional)
-    {
+    if let Some(offer) = body.instructions.first().and_then(payment).filter(|offer| {
+        !offer.optional
+            || (payment_cost::names_objects(offer.cost) && graveyard_otherwise(body, offer.result))
+    }) {
         lowering.at(PathStep::Field("instructions"), |lowering| {
             steps.compulsory(lowering, body, &offer)
         })?;
@@ -217,20 +238,14 @@ impl Steps {
                 ),
             )
         };
-        let graveyard_otherwise = matches!(body.instructions.as_slice(), [
-            _,
-            ir::Instruction::If {
-                condition: ir::Condition::PaymentChosen(result),
-                then,
-                otherwise,
-            },
-        ] if result.0 == offer.result
-            && then.instructions.is_empty()
-            && matches!(otherwise.instructions.as_slice(), [instruction]
-                if matches!(
-                    modification(instruction),
-                    Some(ir::EventChange::SetDestination(ir::Destination::OwnersGraveyard))
-                )));
+        let graveyard_otherwise = graveyard_otherwise(body, offer.result);
+        if graveyard_otherwise
+            && matches!(offer.player, ir::PlayerRef::AbilityController)
+            && self.object_payment(lowering, offer, true)?.is_some()
+        {
+            self.answer(offer);
+            return Ok(());
+        }
         let sacrifice = if let [
             ir::CostPart::Sacrifice {
                 objects:
@@ -292,6 +307,13 @@ impl Steps {
                 NodeCapability::Engine("no entry offer to a player but the controller"),
             ));
         }
+        if self.free_offer(lowering, offer)? {
+            return Ok(());
+        }
+        if self.object_payment(lowering, offer, false)?.is_some() {
+            self.answer(offer);
+            return Ok(());
+        }
         let inputs = match offer.cost.parts.as_slice() {
             [ir::CostPart::Life(ir::Expr::Constant(amount))]
                 if u32::try_from(*amount).is_ok_and(|amount| amount > 0) =>
@@ -333,13 +355,19 @@ impl Steps {
             }
         };
         self.question(ActionKind::ElectEntryCost, inputs);
+        self.answer(offer);
+        Ok(())
+    }
+
+    /// The register of the answer to the question that was just asked.
+    fn answer(&mut self, offer: &Offer<'_>) -> Register {
         let out = self.register(ValueType::Bool);
         self.operations.push(Operation::LoadCapture {
             out,
             capture_tag: ENTRY_OFFER_CAPTURE,
         });
         self.answers.push((offer.result, out));
-        Ok(())
+        out
     }
 
     fn subtype(&mut self, name: &str) -> Register {
@@ -398,6 +426,9 @@ impl Steps {
                 &|steps, lowering| steps.arm(lowering, "then", then),
                 &|steps, lowering| steps.arm(lowering, "otherwise", otherwise),
             );
+        }
+        if self.other_counters(lowering, instruction)? {
+            return Ok(());
         }
         Err(lowering.refuse(
             "Instruction",

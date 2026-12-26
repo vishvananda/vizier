@@ -144,7 +144,7 @@ pub(in crate::game) fn validate_answers(
                     engine,
                     player,
                     object,
-                    *payment,
+                    payment.clone(),
                     reserved_life,
                     ordinal.get(),
                 ),
@@ -196,7 +196,7 @@ pub(in crate::game) fn validate_answers(
             }
             (EntryValueKind::Color, Some(TypedValue::Color(_))) => true,
             (EntryValueKind::BasicLandType, Some(TypedValue::BasicLandType(land_type))) => {
-                super::basic_land_type_exclusion(*choice, previous)
+                super::basic_land_type_exclusion(choice.clone(), previous)
                     .is_ok_and(|excluded| excluded != Some(*land_type))
             }
             (EntryValueKind::CreatureType, Some(TypedValue::CreatureType(value))) => {

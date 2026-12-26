@@ -40,22 +40,8 @@ pub(super) fn entry_events(
         super::entry_payment::settle(engine, player, object, &abilities, &mut designations)?;
     // The sacrifices are over before the land moves: what follows reads the
     // game after them.
-    let sacrificed = if offers.sacrifices.is_empty() {
-        None
-    } else {
-        let requests = super::entry_payment::sacrifice_requests(engine, &offers.sacrifices)?;
-        let batch = engine
-            .zone_batch(&requests)
-            .map_err(|_| EngineFault::ZoneChange)?;
-        let mut after = engine.clone();
-        crate::state::apply_zone_change_batch_in_event(&mut after.state, &batch)
-            .map_err(|_| EngineFault::ZoneChange)?;
-        Some((batch, after))
-    };
-    let (sacrificed, engine) = match &sacrificed {
-        Some((batch, after)) => (Some(batch), after),
-        None => (None, engine),
-    };
+    let paid = super::entry_payment::pay(engine, player, object, &offers)?;
+    let engine = paid.after.as_deref().unwrap_or(engine);
     let timestamp = Timestamp(engine.state.next_timestamp.0.saturating_add(1));
     let Some(mut request) = super::zone_move::plan_land_entry(
         engine.rules_query(),
@@ -117,22 +103,11 @@ pub(super) fn entry_events(
     after
         .record(TurnUsageKind::LandPlay, 1_i64.into())
         .map_err(|_| EngineFault::LandCountOverflow)?;
-    let reveals = offers
-        .reveals
-        .iter()
-        .map(|card| (player, *card))
-        .collect::<Vec<_>>();
-    let mut events: Vec<_> = sacrificed
-        .cloned()
-        .map(MagicEventKind::ZoneChanged)
-        .into_iter()
-        .collect();
-    events.extend(super::entry_payment::reveal_events(
-        engine, object, &reveals,
-    )?);
+    let mut events = paid.events;
     if offers.life > 0 {
         super::trigger_effect::push_life_change(engine, &mut events, player, -offers.life)?;
     }
+    super::entry_payment::counter_events(engine, player, &offers.player_counters, &mut events)?;
     // A play under a grant with a count of uses takes one of them, before the
     // move replaces the card that the grant names (rule 400.7).
     events.extend(super::play_grant::spend(

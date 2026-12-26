@@ -263,7 +263,7 @@ pub(super) fn plan_target_batch<'a>(
     Ok(())
 }
 
-fn change_player(
+pub(super) fn change_player(
     engine: RulesQuery<'_>,
     player: vizier_core::PlayerId,
     counter_kind: i64,

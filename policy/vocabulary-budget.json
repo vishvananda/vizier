@@ -1352,6 +1352,15 @@
         "A roll of two dice whose roller chooses one result reads that result and the other one.",
         "NumberRangeOptions offers every integer between two bounds and would admit a number that no die showed."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ElectEntryObjects",
+      "operation": "Offer a payment with objects as a permanent enters: discard, reveal, behold or move exiled cards (rules 614.1c, 614.12a).",
+      "consumers": [
+        "\"You may discard a land card instead\", \"you may behold a Jace\", \"reveal any number of artifact cards\" and \"put two cards your opponents own from exile into their owners' graveyards\" as a permanent enters (`entry_payment_cost.rs`).",
+        "ElectEntryCost takes a subtype or one number and cannot hold the objects of a predicate, and an additional cost is paid while a spell is cast."
+      ]
     }
   ]
 }

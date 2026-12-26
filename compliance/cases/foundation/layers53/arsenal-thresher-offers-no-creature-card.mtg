@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.arsenal-thresher-offers-no-creature-card";
+case = "Arsenal Thresher offers only artifact cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-arsenal-thresher-offers-no-creature-card"];
+covers = ["614.1c", "614.12a", "701.20a"];
+
+state {
+  card oracle "76bdc626-f51b-420a-ac5c-5ab33772fabe" as $thresher { owner = A; controller = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $thresher;
+  checkpoint;
+  A choose for $thresher choice 0 = [4];
+}

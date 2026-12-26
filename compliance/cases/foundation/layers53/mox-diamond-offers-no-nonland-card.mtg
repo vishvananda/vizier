@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.mox-diamond-offers-no-nonland-card";
+case = "Mox Diamond offers no card that is not a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-mox-diamond-offers-no-nonland-card"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  card oracle "f3c5978a-70fa-431f-933b-b954bd0db0ea" as $mox { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $mox;
+  checkpoint;
+  A choose for $mox choice 0 = [3];
+}

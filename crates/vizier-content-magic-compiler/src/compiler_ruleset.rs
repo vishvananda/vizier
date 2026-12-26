@@ -116,6 +116,7 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::ChooseTappedState),
         Capability::CoreAction(ActionKind::ChooseEntryValue),
         Capability::CoreAction(ActionKind::ElectEntryCost),
+        Capability::CoreAction(ActionKind::ElectEntryObjects),
         Capability::CoreAction(ActionKind::ChooseEntryCopy),
         Capability::CoreAction(ActionKind::DefineEntryCharacteristicsOption),
         Capability::CoreAction(ActionKind::ChooseEntryCharacteristics),

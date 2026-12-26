@@ -408,15 +408,17 @@ impl MagicEngine {
             Ok(offers) => offers,
             Err(error) => return faulted(error),
         };
-        let reveals = offers
-            .reveals
-            .iter()
-            .map(|card| (controller, *card))
-            .collect::<Vec<_>>();
-        let revealed = match super::entry_payment::reveal_events(entry_view, object, &reveals) {
-            Ok(events) => events,
+        // A card whose entry asks for a payment that was not made goes to
+        // its owner's graveyard (CR 614.1a).
+        if offers.to_graveyard {
+            return self.commit_entry_to_owner_graveyard(meta, object, Vec::new());
+        }
+        // The payment is over before the permanent moves.
+        let paid = match super::entry_payment::pay(entry_view, controller, object, &offers) {
+            Ok(paid) => paid,
             Err(error) => return faulted(error),
         };
+        let entry_view = paid.after.as_deref().unwrap_or(entry_view);
         let life_payment = if offers.life > 0 {
             Some(life_payment.unwrap_or(0).saturating_add(offers.life))
         } else {
@@ -481,7 +483,7 @@ impl MagicEngine {
             .then(|| start_resolving(self, object))
             .into_iter()
             .collect::<Vec<_>>();
-        mutations.extend(revealed);
+        mutations.extend(paid.events);
         mutations.push(MagicEventKind::ZoneChanged(batch));
         if let Some(target) = attachment {
             match entry_attachment(entry_view, successor_id, &target) {
@@ -519,6 +521,14 @@ impl MagicEngine {
                 -payment,
             )
         {
+            return faulted(error);
+        }
+        if let Err(error) = super::entry_payment::counter_events(
+            entry_view,
+            controller,
+            &offers.player_counters,
+            &mut mutations,
+        ) {
             return faulted(error);
         }
         if face_down {
