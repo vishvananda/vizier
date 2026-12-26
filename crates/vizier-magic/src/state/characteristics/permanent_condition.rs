@@ -679,6 +679,7 @@ pub(crate) fn entry_choice<'a>(
         EntryValueKind::AnchorWords { .. } | EntryValueKind::Parity => {
             crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION
         }
+        EntryValueKind::OtherCreature => crate::state::CHOSEN_OBJECT_DESIGNATION,
         // The choice gives control and records no value.
         EntryValueKind::ControllingOpponent => return None,
     };

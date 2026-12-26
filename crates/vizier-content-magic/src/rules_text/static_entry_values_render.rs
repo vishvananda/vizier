@@ -43,6 +43,11 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::Parity => {
                 return Err(RulesTextErrorKind::InvalidProgramShape("one parity choice"));
             }
+            crate::EntryValueKind::OtherCreature => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one chosen creature",
+                ));
+            }
             // The two words of one choice are one entry question.
             crate::EntryValueKind::AnchorWords { .. } => {
                 return Err(RulesTextErrorKind::InvalidProgramShape(
@@ -73,6 +78,7 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::CardName(restriction) => restriction.printed().to_owned(),
             crate::EntryValueKind::ControllingOpponent => "an opponent of your choice".to_owned(),
             crate::EntryValueKind::Parity => "odd or even".to_owned(),
+            crate::EntryValueKind::OtherCreature => "another creature you control".to_owned(),
         })
         .collect::<Vec<_>>();
     let Some((last, leading)) = terms.split_last() else {

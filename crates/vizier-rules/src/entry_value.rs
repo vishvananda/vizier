@@ -33,6 +33,9 @@ pub enum EntryValueKind {
     /// "Odd or even" (rule 107.2): the quality of a mana value. Zero is
     /// even.
     Parity,
+    /// "Another creature you control": an object, which abilities linked to
+    /// this choice name as the chosen creature (rule 607.2d).
+    OtherCreature,
 }
 
 /// The words of a printed choice among types or colors.
@@ -277,7 +280,8 @@ impl EntryValueKind {
             | Self::Player
             | Self::CardName(_)
             | Self::ControllingOpponent
-            | Self::Parity => None,
+            | Self::Parity
+            | Self::OtherCreature => None,
         }
     }
 
@@ -302,7 +306,8 @@ impl EntryValueKind {
             | Self::ColorExceptGreen
             | Self::AnchorWords { .. }
             | Self::Player
-            | Self::ControllingOpponent => false,
+            | Self::ControllingOpponent
+            | Self::OtherCreature => false,
         }
     }
 
@@ -326,7 +331,8 @@ impl EntryValueKind {
             | Self::Player
             | Self::CardName(_)
             | Self::ControllingOpponent
-            | Self::Parity => self,
+            | Self::Parity
+            | Self::OtherCreature => self,
         }
     }
 
@@ -357,6 +363,7 @@ impl EntryValueKind {
             Self::CardName(restriction) => NAME_TAG + restriction.index(),
             Self::ControllingOpponent => 252,
             Self::Parity => 253,
+            Self::OtherCreature => 254,
         }
     }
 
@@ -376,6 +383,7 @@ impl EntryValueKind {
             11 => Some(Self::Player),
             252 => Some(Self::ControllingOpponent),
             253 => Some(Self::Parity),
+            254 => Some(Self::OtherCreature),
             NAME_TAG..=248 => Some(Self::CardName(
                 NameRestriction::ALL[(tag - NAME_TAG) as usize],
             )),
@@ -391,7 +399,7 @@ impl EntryValueKind {
             }
             LIST_TAG..=15 => Some(Self::Listed(ListedTypes::ALL[(tag - LIST_TAG) as usize])),
             SECOND_LIST_TAG => Some(Self::Listed(ListedTypes::BlackOrRed)),
-            0 | 250 | 251 | 254.. => None,
+            0 | 250 | 251 | 255.. => None,
         }
     }
 }

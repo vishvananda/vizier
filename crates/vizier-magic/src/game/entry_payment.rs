@@ -272,6 +272,10 @@ pub(super) fn skips(
         | EntryValueChoice::CopySource
         | EntryValueChoice::CopyHost
         | EntryValueChoice::Profile(_) => false,
+        // With no other creature, nothing is chosen.
+        EntryValueChoice::Value(vizier_content_magic::EntryValueKind::OtherCreature) => {
+            super::entry_values::other_creatures(engine, entrant, player).is_empty()
+        }
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             matches!(
                 choice.kind(),

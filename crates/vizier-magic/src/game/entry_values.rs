@@ -297,6 +297,35 @@ fn value_answer(
                 decision_revision,
                 groups,
             },
+            EntryValueKind::OtherCreature,
+        ) => {
+            let group = creature_group(engine, in_flight);
+            match groups.as_slice() {
+                [selection]
+                    if selection.group_id == group.id
+                        && selection.divisions.is_empty()
+                        && matches!(selection.targets.as_slice(), [target]
+                            if group.legal_targets.contains(target)) =>
+                {
+                    if let [Target::Object(object)] = selection.targets.as_slice() {
+                        Some((
+                            *decision_id,
+                            *decision_revision,
+                            TypedValue::Object(ObjectReference::Live(*object)),
+                        ))
+                    } else {
+                        None
+                    }
+                }
+                [] | [_, ..] => None,
+            }
+        }
+        (
+            MagicCommand::ChooseTargets {
+                decision_id,
+                decision_revision,
+                groups,
+            },
             EntryValueKind::Opponent | EntryValueKind::ControllingOpponent,
         ) => super::player_choice::selected_player(groups)
             .filter(|player| opponents(engine, in_flight.decision_player).contains(player))
@@ -462,6 +491,9 @@ pub(super) fn copy_source_group(
             copy_candidates(engine, in_flight).map(|candidates| copy_group(&candidates))
         }
         EntryValueChoice::CopyHost => host_group(engine, in_flight),
+        EntryValueChoice::Value(EntryValueKind::OtherCreature) => {
+            Some(creature_group(engine, in_flight))
+        }
         EntryValueChoice::Value(_)
         | EntryValueChoice::DifferentBasicLandType
         | EntryValueChoice::Payment(_)
@@ -575,6 +607,37 @@ pub(super) fn answered_controller(
         Some(*player)
     } else {
         None
+    }
+}
+
+/// The other creatures the player controls, one of which the entering
+/// permanent chooses (rule 614.12a).
+pub(super) fn other_creatures(
+    engine: &MagicEngine,
+    entrant: ObjectId,
+    player: PlayerId,
+) -> Vec<ObjectId> {
+    engine
+        .objects_in(engine.location(crate::state::ZoneKind::Battlefield, None))
+        .iter()
+        .copied()
+        .filter(|object| {
+            *object != entrant
+                && engine.controller(*object) == Some(player)
+                && engine.is_current_creature(*object)
+        })
+        .collect()
+}
+
+fn creature_group(engine: &MagicEngine, in_flight: &InFlightAction) -> PendingTargetGroup {
+    let candidates = other_creatures(
+        engine,
+        in_flight.subject.object(),
+        in_flight.decision_player,
+    );
+    PendingTargetGroup {
+        minimum: 1,
+        ..copy_group(&candidates)
     }
 }
 
@@ -906,6 +969,14 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
     }
     let kind = choice.kind()?;
     Some(match kind {
+        EntryValueKind::OtherCreature => MagicOutcome::Suspended(PendingTargetDecision {
+            id: in_flight.decision,
+            player: in_flight.decision_player,
+            authority,
+            spell: in_flight.subject.object(),
+            expected_revision: in_flight.decision_revision,
+            groups: vec![creature_group(engine, in_flight)],
+        }),
         EntryValueKind::Opponent | EntryValueKind::ControllingOpponent => {
             MagicOutcome::Suspended(PendingTargetDecision {
                 id: in_flight.decision,
@@ -1036,7 +1107,8 @@ impl MagicEngine {
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::CardName(_)
             | EntryValueKind::ControllingOpponent
-            | EntryValueKind::Parity => None,
+            | EntryValueKind::Parity
+            | EntryValueKind::OtherCreature => None,
         }
     }
 }
@@ -1104,7 +1176,8 @@ pub(super) fn stored_values(
         mut card_type_slot,
         mut word_slot,
         mut name_slot,
-    ) = (0, 0, 0, 0, 0, 0, 0);
+        mut object_slot,
+    ) = (0, 0, 0, 0, 0, 0, 0, 0);
     let mut payment_slot = 0;
     for (choice, value) in choices.iter().zip(chosen) {
         // The commit reads the copy, its host and its profile from the answer
@@ -1167,6 +1240,9 @@ pub(super) fn stored_values(
                 ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes,
             ) => (CHOSEN_CARD_TYPE_DESIGNATION, &mut card_type_slot),
             EntryValueKind::CardName(_) => (CHOSEN_CARD_NAME_DESIGNATION, &mut name_slot),
+            EntryValueKind::OtherCreature => {
+                (crate::state::CHOSEN_OBJECT_DESIGNATION, &mut object_slot)
+            }
             EntryValueKind::BasicLandType | EntryValueKind::Listed(ListedTypes::IslandOrSwamp) => {
                 (CHOSEN_BASIC_LAND_TYPE_DESIGNATION, &mut land_type_slot)
             }

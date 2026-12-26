@@ -412,6 +412,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::CounterableCount
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject
+        | QueryKind::ChosenObject
         | QueryKind::ImmediateSuccessorInRegion
         | QueryKind::GrantingObject
         | QueryKind::TargetObject

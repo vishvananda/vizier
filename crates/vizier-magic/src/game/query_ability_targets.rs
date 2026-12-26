@@ -177,6 +177,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::attached_object(&self.query, source)
     }
 
+    fn chosen_object(
+        &self,
+        source: &ObjectReference,
+    ) -> crate::game::evaluator::RuntimeLookup<ObjectReference> {
+        RuntimeQueries::chosen_object(&self.query, source)
+    }
+
     fn immediate_successor_in_region(
         &self,
         reference: &ObjectReference,

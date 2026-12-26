@@ -96,3 +96,10 @@ fn odd_or_even_is_chosen_as_the_permanent_enters_and_read_as_a_mana_value() {
     let text = "This creature has protection from each mana value of the chosen quality.";
     assert!(compiles("Creature — Human Soldier", text).is_err());
 }
+
+#[test]
+fn a_creature_chosen_as_the_permanent_enters_is_the_chosen_creature_of_its_ability() {
+    let text = "As this creature enters, choose another creature you control.\n\
+                Sacrifice this creature: The chosen creature gains indestructible until end of turn.";
+    compiles("Creature — Human Soldier", text).unwrap();
+}

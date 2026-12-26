@@ -699,7 +699,8 @@ fn chosen_word(
             | crate::EntryValueKind::Listed(_)
             | crate::EntryValueKind::CardName(_)
             | crate::EntryValueKind::ControllingOpponent
-            | crate::EntryValueKind::Parity,
+            | crate::EntryValueKind::Parity
+            | crate::EntryValueKind::OtherCreature,
         )
         | None => None,
     };
