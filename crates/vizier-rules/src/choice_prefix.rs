@@ -573,6 +573,9 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
         let (level, index, operation) = before[order];
         // The state after the effects does not give this value again.
         if !read_only(operation)
+            // A card that the offer played has left the library, so the top
+            // cards are other cards at the next pause (rule 608.2g).
+            || offers_plays(choice) && reads_library_top(operation)
             || reads_state(operation)
                 && last_change.is_some_and(|last| order < last)
                 && !(reads_same_player(program, operation)
@@ -1199,6 +1202,28 @@ const STAGED_ACTIONS: [ActionKind; 25] = [
     // `restarts_from_the_start` limits where it can wait.
     ActionKind::ChooseDamageSource,
 ];
+
+/// Whether the operation is an offer to play cards, which can pause again
+/// after each play.
+const fn offers_plays(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::OfferPlays,
+            ..
+        }
+    )
+}
+
+const fn reads_library_top(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::Select {
+            selector: SelectorKind::TopObjectsInRegion,
+            ..
+        }
+    )
+}
 
 /// An action whose pause is rebuilt by running the program from its start,
 /// so no earlier instruction can have changed the game.

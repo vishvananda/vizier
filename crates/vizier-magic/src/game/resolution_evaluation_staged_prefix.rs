@@ -452,7 +452,10 @@ pub(super) fn reach(
         .iter()
         .map(|(index, _)| *index)
         .chain([position.at]);
-    let from_start = !position.in_loop()
+    // A position that records a value takes it from the record.
+    let records = staged_choice(program, &position).is_some_and(|staged| !staged.kept.is_empty());
+    let from_start = !records
+        && !position.in_loop()
         && blocks
             .iter()
             .zip(next)
