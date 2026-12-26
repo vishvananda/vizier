@@ -70,3 +70,15 @@ fn a_permanent_offers_the_reveal_of_the_first_draw() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_delayed_return_of_the_event_card_stands_beside_another_effect() {
+    assert_eq!(
+        refusals(
+            "Creature — Gargoyle",
+            "When this creature dies, return it to the battlefield under its owner's control at \
+             the beginning of the next end step and you skip your next draw step.",
+        ),
+        Vec::<String>::new()
+    );
+}

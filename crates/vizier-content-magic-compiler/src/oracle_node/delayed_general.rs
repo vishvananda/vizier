@@ -303,11 +303,9 @@ pub(super) fn lower(
     let mut program = later.emitter.finish(ProgramKind::TriggerResolution);
     let beside_source = reference.and_then(Reference::beside_source);
     if names_card {
-        // The recipient of this schedule accepts one capture and no other
-        // operation before the registration, which ends the program.
-        let linear = scope.emitter.body_is_empty()
-            && scope.emitter.has_no_captures()
-            && (scope.extent == super::super::bindings::Extent::Whole || scope.final_step);
+        // A branch can hold the capture and the registration only as the
+        // last step of the resolution.
+        let linear = scope.extent != super::super::bindings::Extent::Branch || scope.final_step;
         let bound = !unbound_facts
             && continuous.is_empty()
             && tokens.is_empty()

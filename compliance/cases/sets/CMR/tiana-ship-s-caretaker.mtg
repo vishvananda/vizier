@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.CMR.tiana-ship-s-caretaker";
+case = "An Aura and an Equipment destroyed together with Tiana are offered one by one and only the accepted one returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Tiana, Ship's Caretaker"];
+covers = ["603.6c", "603.10a", "603.3b", "608.2d", "603.7"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } }
+  mana A = { white: 3, colorless: 5; };
+  mana B = {};
+  card oracle "80f8fb4c-cc6d-4b41-abb3-471dc96d4b2a" as $tiana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae19dce5-c9fc-4fbe-99b5-dc6a12124a68" as $akr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pac targeting $bear;
+  A cast $akr hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tiana choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $tiana choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $tiana choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

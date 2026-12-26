@@ -107,12 +107,7 @@ fn a_committed_return_is_before_the_selection_that_reads_it() {
 
 #[test]
 fn a_move_that_the_next_instruction_cannot_see_refuses() {
-    for text in [
-        // The zone test would not see the earlier destruction.
-        "When this creature dies, destroy target creature, then return this card to its owner's hand.",
-        // The schedule is not the last instruction of its creator.
-        "When this creature dies, return it to its owner's hand at the beginning of the next end step and you skip your next draw step.",
-    ] {
-        assert!(compile(text).is_none(), "{text}");
-    }
+    // The zone test would not see the earlier destruction.
+    let text = "When this creature dies, destroy target creature, then return this card to its owner's hand.";
+    assert!(compile(text).is_none(), "{text}");
 }
