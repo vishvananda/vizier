@@ -99,7 +99,11 @@ pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
                     }))
             || ((trigger.captures.as_slice() == [crate::TriggerCapture::ActivatedObject]
                 || (trigger.captures.as_slice() == [crate::TriggerCapture::ActivatedStackAbility]
-                    && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::NonMana))
+                    && matches!(
+                        trigger.activation_kind_filter,
+                        crate::TriggerActivationKindFilter::NonMana
+                            | crate::TriggerActivationKindFilter::Loyalty
+                    )))
                 && trigger.event == crate::TriggerEventKind::AbilityActivated
                 && ability
                     .programs

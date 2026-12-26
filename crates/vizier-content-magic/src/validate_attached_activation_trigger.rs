@@ -15,8 +15,18 @@ pub(super) fn valid(
     event == TriggerEventKind::AbilityActivated
         && subject == TriggerSubject::AttachedObject
         && (is_mana_ability
+            // A body that reads no object of the event stores none, so the
+            // observer only compares the source with the attached permanent.
+            || (captures.is_empty()
+                && activation_cost_filter != TriggerActivationCostFilter::DoesNotTapSource)
             || (uses_attached_object
-                && activation_cost_filter == TriggerActivationCostFilter::TapsSource
-                && activation_kind_filter == TriggerActivationKindFilter::NonMana
+                && matches!(
+                    activation_cost_filter,
+                    TriggerActivationCostFilter::Any | TriggerActivationCostFilter::TapsSource
+                )
+                && matches!(
+                    activation_kind_filter,
+                    TriggerActivationKindFilter::NonMana | TriggerActivationKindFilter::Loyalty
+                )
                 && captures == [TriggerCapture::ActivatedStackAbility]))
 }

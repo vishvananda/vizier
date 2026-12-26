@@ -1741,10 +1741,25 @@ pub(super) fn binds_host_departure(frame: Frame) -> bool {
     )
 }
 
+/// Whether the observer can store the activated ability for a copy: your own
+/// activations, or those of the permanent that the source is attached to,
+/// whoever controls it.
+fn observes_a_copied_ability(trigger: &trigger::NodeTrigger) -> bool {
+    trigger.spec.controller_scope == crate::TriggerControllerScope::SourceController
+        || trigger.spec.subject == crate::TriggerSubject::AttachedObject
+}
+
 fn captures_activated_ability(trigger: &trigger::NodeTrigger, body: &NodeBody) -> bool {
     body.activated_stack_read
-        && trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::NonMana
-        && trigger.spec.subject == crate::TriggerSubject::Any
+        && matches!(
+            trigger.spec.activation_kind_filter,
+            crate::TriggerActivationKindFilter::NonMana
+                | crate::TriggerActivationKindFilter::Loyalty
+        )
+        && matches!(
+            trigger.spec.subject,
+            crate::TriggerSubject::Any | crate::TriggerSubject::AttachedObject
+        )
         && trigger.spec.additional_events.is_empty()
         && trigger.spec.observation_condition.is_none()
         && trigger.spec.intervening_condition.is_none()
@@ -1917,7 +1932,9 @@ fn bind_stack_capture(
     if trigger.spec.event == TriggerEventKind::AbilityActivated
         && body.activated_stack_read
         && trigger.spec.activation_kind_filter != crate::TriggerActivationKindFilter::Mana
-        && trigger.spec.controller_scope == crate::TriggerControllerScope::SourceController
+        && observes_a_copied_ability(trigger)
+        && body.program
+            != vizier_content_magic::attached_trigger_programs::counter_activated_ability()
     {
         if !captures_activated_ability(trigger, body) {
             return Err(lowering.refuse(
@@ -1931,6 +1948,7 @@ fn bind_stack_capture(
     if trigger.spec.event == TriggerEventKind::AbilityActivated
         && trigger.spec.subject == crate::TriggerSubject::AttachedObject
         && body.activated_stack_read
+        && trigger.captures.is_none()
     {
         if trigger.spec.controller_scope != crate::TriggerControllerScope::Any
             || trigger.spec.activation_cost_filter != crate::TriggerActivationCostFilter::TapsSource

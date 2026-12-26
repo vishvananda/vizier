@@ -193,11 +193,11 @@ impl Role {
                 Self::ActivatedStackAbility
             }
             (E::AbilityActivated, S::AttachedObject)
-                if spec.controller_scope == crate::TriggerControllerScope::Any
-                    && spec.activation_cost_filter
-                        == crate::TriggerActivationCostFilter::TapsSource
-                    && spec.activation_kind_filter
-                        == crate::TriggerActivationKindFilter::NonMana =>
+                if matches!(
+                    spec.activation_kind_filter,
+                    crate::TriggerActivationKindFilter::NonMana
+                        | crate::TriggerActivationKindFilter::Loyalty
+                ) =>
             {
                 Self::AttachedActivatedStackAbility
             }

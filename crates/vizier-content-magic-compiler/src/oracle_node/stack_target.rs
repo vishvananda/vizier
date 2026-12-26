@@ -448,7 +448,11 @@ pub(super) fn copy_on_stack(
         return Ok(());
     }
     if matches!(object, ir::ObjectRef::EventStackObject)
-        && scope.subject_role == super::event_subject::Role::ActivatedStackAbility
+        && matches!(
+            scope.subject_role,
+            super::event_subject::Role::ActivatedStackAbility
+                | super::event_subject::Role::AttachedActivatedStackAbility
+        )
         && scope.extent == Extent::Whole
         && !scope.bindings.announces()
         // The branch of a resolution payment is a block with nothing before it.

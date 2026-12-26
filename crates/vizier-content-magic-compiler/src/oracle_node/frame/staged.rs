@@ -415,7 +415,10 @@ pub(super) fn subject_role(
         || role == Role::TargetedPlayer
         // A condition that the observer itself holds leaves the event's
         // object named: the cast spell, or the activated ability.
-        || matches!(role, Role::CastSpell | Role::ActivatedStackAbility)
+        || matches!(
+            role,
+            Role::CastSpell | Role::ActivatedStackAbility | Role::AttachedActivatedStackAbility
+        )
             && trigger.spec.intervening_condition.is_none()
     {
         role

@@ -31,14 +31,14 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
             )
         })
     })?;
-    if attached_tapped_nonmana(lowering, abilities) {
+    if let Some((kind, cost)) = attached_ability(lowering, abilities) {
         let mut spec = trigger::spec(
             TriggerEventKind::AbilityActivated,
             TriggerSubject::AttachedObject,
         );
         spec.controller_scope = controller_scope;
-        spec.activation_kind_filter = TriggerActivationKindFilter::NonMana;
-        spec.activation_cost_filter = crate::TriggerActivationCostFilter::TapsSource;
+        spec.activation_kind_filter = kind;
+        spec.activation_cost_filter = cost;
         return Ok(NodeTrigger::single(spec, true));
     }
     if let Some((kind, source)) = permanent_ability(abilities) {
@@ -271,41 +271,56 @@ fn activation_gap(filter: &ir::ObjectFilter) -> &'static str {
     }
 }
 
-/// An activated ability of the attached creature, restricted to a tap-symbol
-/// cost and excluding mana abilities. Every conjunct must be present once.
-fn attached_tapped_nonmana(lowering: &Lowering, filter: &ir::ObjectFilter) -> bool {
-    if lowering.host_type() != Some(crate::PermanentType::Creature) {
-        return false;
-    }
-    let ir::ObjectFilter::AllOf(parts) = filter else {
-        return false;
-    };
-    if parts.len() != 3 {
-        return false;
-    }
+/// "An ability of enchanted creature" or "of equipped planeswalker": an
+/// ability of the permanent that the source is attached to, with the kinds
+/// that the observer reads. `None` is another description.
+///
+/// Work: one visit of each word, with one level of nesting for the words that
+/// an intervening "if" adds.
+fn attached_ability(
+    lowering: &Lowering,
+    filter: &ir::ObjectFilter,
+) -> Option<(
+    TriggerActivationKindFilter,
+    crate::TriggerActivationCostFilter,
+)> {
+    use ir::ObjectFilter as F;
+    lowering.host_type()?;
+    let mut attached = false;
     let mut tap = false;
     let mut nonmana = false;
-    let mut attached = false;
-    for part in parts {
-        if matches!(
-            part,
-            ir::ObjectFilter::OnStack(ir::StackTrait::TapSymbolInCost)
-        ) && !tap
-        {
+    let mut loyalty = false;
+    for part in conjuncts(filter).iter().flat_map(conjuncts) {
+        if matches!(part, F::OnStack(ir::StackTrait::TapSymbolInCost)) && !tap {
             tap = true;
-        } else if matches!(part, ir::ObjectFilter::Not(inner) if matches!(inner.as_ref(), ir::ObjectFilter::OnStack(ir::StackTrait::Mana)))
-            && !nonmana
+        } else if matches!(part, F::Not(inner)
+            if matches!(inner.as_ref(), F::OnStack(ir::StackTrait::Mana)))
         {
             nonmana = true;
-        } else if matches!(part, ir::ObjectFilter::AbilityOf(inner) if trigger::is_attached_host(inner))
+        } else if matches!(part, F::OnStack(ir::StackTrait::Loyalty)) && !loyalty {
+            loyalty = true;
+        } else if matches!(part, F::AbilityOf(inner) if trigger::is_attached_host(inner))
             && !attached
         {
             attached = true;
         } else {
-            return false;
+            return None;
         }
     }
-    tap && nonmana && attached
+    // A loyalty ability is no mana ability (rule 605.1a).
+    let kind = if loyalty {
+        TriggerActivationKindFilter::Loyalty
+    } else if nonmana {
+        TriggerActivationKindFilter::NonMana
+    } else {
+        TriggerActivationKindFilter::Any
+    };
+    let cost = if tap {
+        crate::TriggerActivationCostFilter::TapsSource
+    } else {
+        crate::TriggerActivationCostFilter::Any
+    };
+    attached.then_some((kind, cost))
 }
 
 /// Rule 106.12. The observed activation must be a mana ability that
@@ -465,14 +480,39 @@ mod tests {
             lowered.spec.activation_kind_filter,
             TriggerActivationKindFilter::NonMana
         );
-        for index in 0..3 {
+        let without = |index| {
             let mut missing = value.clone();
             missing["Activated"]["abilities"]["args"]
                 .as_array_mut()
                 .unwrap()
                 .remove(index);
-            assert!(lower(&mut lowering, &parse(missing)).is_err());
-        }
+            parse(missing)
+        };
+        let any_cost = lower(&mut lowering, &without(0)).unwrap().spec;
+        assert_eq!(any_cost.subject, TriggerSubject::AttachedObject);
+        assert_eq!(
+            (
+                any_cost.activation_cost_filter,
+                any_cost.activation_kind_filter
+            ),
+            (
+                crate::TriggerActivationCostFilter::Any,
+                TriggerActivationKindFilter::NonMana
+            )
+        );
+        let any_kind = lower(&mut lowering, &without(1)).unwrap().spec;
+        assert_eq!(any_kind.subject, TriggerSubject::AttachedObject);
+        assert_eq!(
+            (
+                any_kind.activation_cost_filter,
+                any_kind.activation_kind_filter
+            ),
+            (
+                crate::TriggerActivationCostFilter::TapsSource,
+                TriggerActivationKindFilter::Any
+            )
+        );
+        assert!(lower(&mut lowering, &without(2)).is_err());
         let mut wrong = value.clone();
         wrong["Activated"]["abilities"]["args"][2]["args"]["args"]["args"] =
             serde_json::json!({"kind":"EventSubject"});
@@ -564,8 +604,17 @@ mod tests {
             result.spec.activation_kind_filter,
             TriggerActivationKindFilter::NonMana
         );
+        let mut loyalty = value.clone();
+        loyalty["Activated"]["abilities"]["args"][0]["args"] = "Loyalty".into();
+        let node: ir::EventSpec = serde_json::from_value(loyalty).unwrap();
+        let result = lower(&mut lowering, &node).unwrap();
+        assert_eq!(result.spec.subject, TriggerSubject::AttachedObject);
+        assert_eq!(
+            result.spec.activation_kind_filter,
+            TriggerActivationKindFilter::Loyalty
+        );
         let mut wrong = value;
-        wrong["Activated"]["abilities"]["args"][0]["args"] = "Loyalty".into();
+        wrong["Activated"]["abilities"]["args"][0]["args"] = "Spell".into();
         let node: ir::EventSpec = serde_json::from_value(wrong).unwrap();
         assert!(lower(&mut lowering, &node).is_err());
     }

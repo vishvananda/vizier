@@ -319,3 +319,24 @@ fn the_card_exiled_face_down_is_cast_or_put_into_the_hand() {
                     with mana value 2 or less. If you don't, put that card into your hand.";
     assert!(compile(discover).is_some());
 }
+
+/// An activation observer reads the abilities of the permanent that the
+/// source is attached to, with or without a copy (rules 606.3 and 707.10). A
+/// copy behind a resolution payment is still refused.
+#[test]
+fn an_ability_of_the_attached_permanent_is_observed() {
+    for (type_line, text) in [
+        (
+            "Artifact — Equipment",
+            "Whenever an ability of equipped creature is activated, if it isn't a mana ability, copy that ability. You may choose new targets for the copy.\nEquip {3}",
+        ),
+        (
+            "Enchantment — Aura",
+            "Enchant planeswalker\nEnchanted planeswalker has \"[+1]: Create three 1/1 white Soldier creature tokens.\"\nWhenever you activate a loyalty ability of enchanted planeswalker, creatures you control get +2/+2 and gain vigilance until end of turn.",
+        ),
+    ] {
+        assert!(compiled(type_line, text).is_some(), "{text}");
+    }
+    let paid = "Equipped creature has haste.\nWhenever an ability of equipped creature is activated, if it isn't a mana ability, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy.\nEquip {2}";
+    assert!(compiled("Artifact — Equipment", paid).is_none());
+}
