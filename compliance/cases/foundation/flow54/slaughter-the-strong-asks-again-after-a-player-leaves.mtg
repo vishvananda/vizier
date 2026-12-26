@@ -33,6 +33,6 @@ actions {
   A cast $spell;
   A choose for $spell choice 0 = [$giant, $b1, $b2];
   B concede;
-  A choose for $spell choice 0 = [$b1, $giant];
+  A choose for $spell choice 0 = [$b1, $b2];
   C choose for $spell choice 0 = [$cgiant];
 }
