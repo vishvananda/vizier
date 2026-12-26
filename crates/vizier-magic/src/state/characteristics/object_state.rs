@@ -76,6 +76,7 @@ pub(crate) fn recorded_object_state(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::AttackingAlone
         | ObjectStateFact::Kicked
         | ObjectStateFact::KickedTwice
@@ -189,7 +190,8 @@ pub(crate) fn settled_object_state(
         | ObjectStateFact::HasDealtDamage
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
-        | ObjectStateFact::MilledThisTurn => {
+        | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => {
             turn_object_state(state, record, &ObjectReference::Live(object), fact)
         }
         ObjectStateFact::Commander
@@ -305,6 +307,7 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::EnteredThisTurn => {}
         ObjectStateFact::Commander
         | ObjectStateFact::Enchanted
@@ -379,6 +382,9 @@ pub(crate) fn turn_object_state(
             turn_record::put_into_graveyard_from_battlefield(facts, flow, turn, reference)
         }
         ObjectStateFact::MilledThisTurn => turn_record::milled(facts, flow, turn, reference),
+        ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => {
+            turn_record::put_into_graveyard_from_library(facts, flow, turn, reference)
+        }
         // Last known information keeps the time of the entry (rule 608.2h).
         ObjectStateFact::EnteredThisTurn => entered_this_turn(state, record),
         ObjectStateFact::Commander

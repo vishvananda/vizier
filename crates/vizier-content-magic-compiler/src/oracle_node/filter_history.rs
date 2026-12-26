@@ -27,10 +27,10 @@ pub(super) fn arrival(
         match from {
             None => Ok(ObjectStateFact::PutIntoGraveyardThisTurn),
             Some(Z::Battlefield) => Ok(ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn),
+            Some(Z::Library) => Ok(ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn),
             Some(
                 Z::Graveyard
                 | Z::Hand
-                | Z::Library
                 | Z::Exile
                 | Z::Stack
                 | Z::Command

@@ -302,7 +302,7 @@ fn permitted(
             "no permission of a card filters that card",
         ));
     }
-    let (predicate, words) = predicate(lowering, rule, conjuncts)?;
+    let (predicate, words) = predicate(lowering, rule, conjuncts, zone == PlayZone::Graveyard)?;
     if let Some(predicate) = &predicate {
         if actions == PlayActions::Lands && !lands_only(predicate) {
             return Err(refuse(
@@ -500,7 +500,7 @@ fn entry_of(
     if conjuncts.is_empty() {
         return Ok(entry);
     }
-    let (named, _) = predicate(lowering, rule, conjuncts)?;
+    let (named, _) = predicate(lowering, rule, conjuncts, false)?;
     let Some(named) = named else {
         return Ok(entry);
     };
@@ -719,11 +719,13 @@ fn conjoin<'a>(
 }
 
 /// The shared object predicate over the conjunction, and the subtype words it
-/// reads. It may read only characteristics that a card has while it is played.
+/// reads. It may read only characteristics that a card has while it is played,
+/// and with `arrivals` how each graveyard card arrived this turn (CR 400.7).
 pub(in crate::oracle_node) fn predicate(
     lowering: &mut Lowering,
     rule: &ir::PlayerRule,
     conjuncts: Vec<&ir::ObjectFilter>,
+    arrivals: bool,
 ) -> Lowered<(Option<ObjectPredicate>, Vec<String>)> {
     if conjuncts.is_empty() {
         return Ok((None, Vec::new()));
@@ -745,7 +747,7 @@ pub(in crate::oracle_node) fn predicate(
                 names: false,
                 card_subtypes: true,
                 computed: false,
-                arrivals: false,
+                arrivals,
                 stack: false,
                 on_stack: false,
                 spell_or_permanent: false,

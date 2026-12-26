@@ -1135,6 +1135,7 @@ fn reads_arrival(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
                 | ObjectStateFact::MilledThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         )
     ) || matches!(predicate, ObjectPredicate::ActedWith { .. })
         || predicate.children().iter().any(reads_arrival)
