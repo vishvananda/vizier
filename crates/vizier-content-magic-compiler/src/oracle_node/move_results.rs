@@ -595,6 +595,12 @@ pub(super) fn matching(
     ))
 }
 
+/// Some of the cards that a noted mill put into public zones.
+pub(super) fn milled_matching(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    matches!(objects, ir::ObjectSet::Matching { objects, .. }
+        if milled_record(scope, objects).is_some())
+}
+
 /// "Cards milled this way" also names the record of a mill that no choice
 /// selected from.
 fn milled_record(scope: &Scope, objects: &ir::ObjectSet) -> Option<u32> {

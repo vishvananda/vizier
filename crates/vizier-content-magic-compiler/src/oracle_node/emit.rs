@@ -112,6 +112,8 @@ pub struct Emitter {
     /// Each operation that another one took the place of, with what took it,
     /// in the order of the changes.
     replaced: Vec<(Operation, Vec<Operation>)>,
+    /// The operations that replaced a remembered batch move.
+    batch_reads: Vec<Operation>,
 }
 
 impl Emitter {
@@ -1779,6 +1781,12 @@ impl Emitter {
     /// Replace a remembered batch with the result-bearing move of the same
     /// cards to the same region (rules 608.2c and 608.2h). Returns the
     /// arrivals and their destination region.
+    /// Whether the operation belongs to an earlier move that now reports its
+    /// arrivals, and not to the instruction that asked for them.
+    pub(super) fn reads_earlier_batch(&self, operation: &Operation) -> bool {
+        self.batch_reads.contains(operation)
+    }
+
     pub(super) fn bind_batch_arrivals(&mut self, result: u32) -> Option<(Register, Register)> {
         let offset = *self.pending_moves.get(&result)?;
         let index = self.prelude_end + offset;
@@ -1788,6 +1796,7 @@ impl Emitter {
         let added = replacement.len() - 1;
         self.replaced
             .push((self.operations[index].clone(), replacement.clone()));
+        self.batch_reads.extend(replacement.iter().cloned());
         self.operations.splice(index..=index, replacement);
         self.pending_moves.remove(&result);
         for position in self

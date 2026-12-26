@@ -127,6 +127,7 @@ pub(super) fn battlefield(
         })());
     }
     if objects::exile_arrivals(source).is_none()
+        && !super::move_results::milled_matching(scope, source)
         && !matches!(
             source,
             ir::ObjectSet::Zone {

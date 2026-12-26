@@ -268,9 +268,11 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         }
         return;
     };
-    let Some(mut emitted) = scope.emitter.emitted_since(mark) else {
+    let Some(emitted) = scope.emitter.emitted_since(mark) else {
         return;
     };
+    // The arrivals of an earlier move can first be read here.
+    let mut emitted = emitted.filter(|made| !scope.emitter.reads_earlier_batch(made));
     let made = if matches!(did, Did::Always) {
         emitted.last()
     } else {
