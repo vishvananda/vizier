@@ -98,7 +98,10 @@ pub(super) fn register(
         Some("delayed trigger for each player")
     } else if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
         Some("delayed trigger of a mode")
-    } else if !matches!(boundary.step, ScheduleStep::End | ScheduleStep::Upkeep) {
+    } else if !matches!(
+        boundary.step,
+        ScheduleStep::End | ScheduleStep::Upkeep | ScheduleStep::EndOfCombat
+    ) {
         Some("delayed trigger of arrivals at this step")
     } else if scope.extent == Extent::Branch {
         Some("delayed trigger of arrivals in a branch")
