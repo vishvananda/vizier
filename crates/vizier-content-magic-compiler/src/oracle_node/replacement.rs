@@ -2023,6 +2023,19 @@ pub fn create(
     duration: &ir::Duration,
     body: &ir::Program,
 ) -> Lowered<()> {
+    // "1 or more damage" is every damage event, because a source that would
+    // deal no damage deals none (rule 120.8).
+    let event = if let ir::ReplacementEvent::Measured {
+        event: inner,
+        comparison: ir::Comparison::GreaterOrEqual,
+        amount: ir::Expr::Constant(1),
+    } = event
+        && matches!(inner.as_ref(), ir::ReplacementEvent::Damage(_))
+    {
+        inner.as_ref()
+    } else {
+        event
+    };
     if let Some((result, _)) = scope.arrival_grant.as_ref() {
         return arrival_departure::lower(lowering, scope, *result, event, limit, duration, body);
     }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entries53.equal_treatment_makes_each_damage_two";
+case = "Damage from a spell dealt after the effect is made is two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["614.1a", "611.2a"];
+
+state {
+  mana A = { red: 3, white: 2 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "beef71f4-f607-4718-9fde-98e8d7871ce9" as $equal { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land;
+  }
+}
+
+actions {
+  A cast $first targeting B;
+  A cast $equal;
+  A cast $second targeting B;
+}
