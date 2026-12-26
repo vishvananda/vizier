@@ -1,5 +1,7 @@
 //! A trigger condition that tests its source with the shared predicate.
-use vizier_rules::{Operation, Program, ProgramKind, QueryKind, Register, ValueType};
+use vizier_rules::{
+    Operation, Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
+};
 
 /// Whether the condition reads the characteristics or the identity of its
 /// source parameter, or reads the permanent that the source enchants.
@@ -20,8 +22,15 @@ fn reads_object(operations: &[Operation], source: Register) -> bool {
         Operation::SelectMatching { inputs, .. } | Operation::CountMoves { inputs, .. } => {
             inputs.contains(&source)
         }
-        // Last known information also answers the numbers and the counters.
-        Operation::Query {
+        // Last known information also answers the numbers and the counters,
+        // and keeps the record of the cards that the object exiled (rule
+        // 607.2a).
+        Operation::Select {
+            selector: SelectorKind::ObjectsExiledWithObject,
+            inputs,
+            ..
+        }
+        | Operation::Query {
             kind:
                 QueryKind::ObjectPower
                 | QueryKind::ObjectToughness
