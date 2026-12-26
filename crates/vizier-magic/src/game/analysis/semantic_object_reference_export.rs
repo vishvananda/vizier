@@ -22,6 +22,7 @@ impl Closure<'_> {
             | InherentAbilityKind::TakeInitiative(_)
             | InherentAbilityKind::VentureIntoUndercity
             | InherentAbilityKind::Radiation
+            | InherentAbilityKind::Planeswalking
                 if subject.is_none() =>
             {
                 None
@@ -30,7 +31,8 @@ impl Closure<'_> {
             | InherentAbilityKind::MonarchDraw
             | InherentAbilityKind::TakeInitiative(_)
             | InherentAbilityKind::VentureIntoUndercity
-            | InherentAbilityKind::Radiation => {
+            | InherentAbilityKind::Radiation
+            | InherentAbilityKind::Planeswalking => {
                 return Err(SimulationError::InvalidObservation);
             }
         };

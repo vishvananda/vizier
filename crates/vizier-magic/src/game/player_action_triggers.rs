@@ -78,6 +78,7 @@ pub(super) fn collect(
         MagicEventKind::KeywordActionPerformed { action, .. } => matches!(
             *action,
             PerformedKeywordAction::ChaosEnsues
+                | PerformedKeywordAction::RollPlanarDie
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::GiveGift
                 | PerformedKeywordAction::Discover
@@ -285,6 +286,15 @@ fn performed(
                     (PlayerAction::DeclineCumulativeUpkeep, None)
                 }
                 PerformedKeywordAction::ChaosEnsues => (PlayerAction::ChaosEnsues, None),
+                // Rule 901.9d: a roll of the planar die is a die roll with
+                // no number.
+                PerformedKeywordAction::RollPlanarDie => {
+                    performed.push(Performed::new(*player, PlayerAction::RollPlanarDie));
+                    if *amount == super::planar_die::BLANK {
+                        performed.push(Performed::new(*player, PlayerAction::RollPlanarBlank));
+                    }
+                    (PlayerAction::RollDie, None)
+                }
                 PerformedKeywordAction::Counter => (PlayerAction::CounterSpell, None),
                 PerformedKeywordAction::GiveGift => (PlayerAction::GiveGift, None),
                 PerformedKeywordAction::Discover => (PlayerAction::Discover, count),
@@ -733,7 +743,9 @@ fn matches(
                     | PlayerAction::ChaosEnsues
                     | PlayerAction::CounterSpell
                     | PlayerAction::GiveGift
-                    | PlayerAction::Discover,
+                    | PlayerAction::Discover
+                    | PlayerAction::RollPlanarDie
+                    | PlayerAction::RollPlanarBlank,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

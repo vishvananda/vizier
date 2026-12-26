@@ -222,3 +222,19 @@ fn a_rule_skips_the_extra_turns_of_the_named_players() {
     let yours = "If you would begin an extra turn, skip that turn instead.";
     assert!(compiles("Enchantment", yours).is_err());
 }
+
+/// An effect rolls the planar die and a trigger observes the roll or a blank
+/// roll; a replacement of the roll has no program.
+#[test]
+fn the_planar_die_is_rolled_and_observed() {
+    for text in [
+        "{T}: Roll the planar die.",
+        "Whenever you roll the planar die, draw a card.",
+        "Whenever you roll a blank on the planar die, draw a card.",
+    ] {
+        compiles("Artifact", text).unwrap();
+    }
+    let replaced = "If you would roll one or more planar dice, instead roll that \
+                    many planar dice plus one and ignore one.";
+    assert!(compiles("Artifact", replaced).is_err());
+}

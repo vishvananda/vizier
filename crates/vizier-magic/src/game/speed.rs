@@ -235,6 +235,9 @@ pub(super) fn resolve(
         InherentAbilityKind::Radiation => {
             return super::radiation::resolve(engine, meta, object, ability);
         }
+        InherentAbilityKind::Planeswalking => {
+            return super::planar_die::resolve(engine, meta, object, ability);
+        }
     };
     let result = (|| {
         let report = engine
@@ -298,6 +301,7 @@ pub(super) fn visible_text(kind: InherentAbilityKind) -> Vec<crate::VisibleRules
         }
         InherentAbilityKind::VentureIntoUndercity => "Venture into Undercity.",
         InherentAbilityKind::Radiation => super::radiation::RULES_TEXT,
+        InherentAbilityKind::Planeswalking => super::planar_die::RULES_TEXT,
         InherentAbilityKind::IncreaseSpeed => {
             "Whenever one or more opponents lose life during your turn, if your speed is less than 4, increase your speed by 1. This ability triggers only once each turn."
         }

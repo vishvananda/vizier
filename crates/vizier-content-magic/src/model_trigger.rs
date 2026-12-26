@@ -276,6 +276,10 @@ pub enum PlayerAction {
     /// A player played a card by a permission that a resolution gave, which
     /// the delayed ability of that permission observes (rule 603.7).
     UsePlayPermission,
+    /// A player rolled the planar die (CR 901.9).
+    RollPlanarDie,
+    /// A player rolled a blank face of the planar die (CR 901.3a).
+    RollPlanarBlank,
 }
 
 impl PlayerAction {
@@ -320,7 +324,9 @@ impl PlayerAction {
             | Self::ChaosEnsues
             | Self::CounterSpell
             | Self::GiveGift
-            | Self::UsePlayPermission => false,
+            | Self::UsePlayPermission
+            | Self::RollPlanarDie
+            | Self::RollPlanarBlank => false,
         }
     }
 
@@ -372,6 +378,8 @@ impl PlayerAction {
             Self::GiveGift => 54,
             Self::Discover => 55,
             Self::UsePlayPermission => 115,
+            Self::RollPlanarDie => 135,
+            Self::RollPlanarBlank => 136,
         }
     }
 
@@ -415,6 +423,8 @@ impl PlayerAction {
             54 => Some(Self::GiveGift),
             55 => Some(Self::Discover),
             115 => Some(Self::UsePlayPermission),
+            135 => Some(Self::RollPlanarDie),
+            136 => Some(Self::RollPlanarBlank),
             _ => None,
         }
     }

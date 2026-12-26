@@ -1696,6 +1696,13 @@ fn inherent_events(
         event,
         &inherent,
     )?);
+    inherent.extend(super::planar_die::after_event(
+        state,
+        context.pack,
+        context.rules,
+        event,
+        &inherent,
+    )?);
     Ok(inherent)
 }
 

@@ -115,6 +115,9 @@ pub(super) fn lower(
         ir::PlayerEvent::PlaneswalksAway => PlayerAction::PlaneswalkAway,
         // Rule 311.7.
         ir::PlayerEvent::ChaosEnsues => PlayerAction::ChaosEnsues,
+        // Rules 901.3a and 901.9: a roll of the planar die, or of a blank.
+        ir::PlayerEvent::RollsPlanarDie => PlayerAction::RollPlanarDie,
+        ir::PlayerEvent::RollsPlanarBlank => PlayerAction::RollPlanarBlank,
         ir::PlayerEvent::GivesGift => PlayerAction::GiveGift,
         // Rule 701.57: the event amount is the number of the discover.
         ir::PlayerEvent::Discovers => PlayerAction::Discover,
@@ -152,7 +155,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::DrawsCard
         | ir::PlayerEvent::Seeks
         | ir::PlayerEvent::VisitsAttraction
-        | ir::PlayerEvent::RollsPlanarDie
         | ir::PlayerEvent::Conjures
         | ir::PlayerEvent::ConjuresOther
         | ir::PlayerEvent::Investigates
@@ -168,7 +170,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::SelectsModeAtRandom
         | ir::PlayerEvent::FlipsCoins
         | ir::PlayerEvent::Forages
-        | ir::PlayerEvent::RollsPlanarBlank
         | ir::PlayerEvent::Foretells
         | ir::PlayerEvent::PaysLife
         | ir::PlayerEvent::TurnsFaceUp
@@ -321,7 +322,8 @@ PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
 PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
 PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural |
 PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpell |
-PlayerAction::GiveGift | PlayerAction::Discover, None) => Some(None),
+PlayerAction::GiveGift | PlayerAction::Discover | PlayerAction::RollPlanarDie |
+PlayerAction::RollPlanarBlank, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -361,7 +363,9 @@ PlayerAction::GiveGift | PlayerAction::Discover, None) => Some(None),
             | PlayerAction::CounterSpell
             | PlayerAction::UsePlayPermission
             | PlayerAction::GiveGift
-            | PlayerAction::Discover,
+            | PlayerAction::Discover
+            | PlayerAction::RollPlanarDie
+            | PlayerAction::RollPlanarBlank,
             _,
         ) => None,
     };

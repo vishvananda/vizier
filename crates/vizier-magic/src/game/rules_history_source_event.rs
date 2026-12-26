@@ -78,6 +78,7 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Crew
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
+            | PerformedKeywordAction::RollPlanarDie
             | PerformedKeywordAction::ChaosEnsues
             | PerformedKeywordAction::GiveGift
             | PerformedKeywordAction::Discover

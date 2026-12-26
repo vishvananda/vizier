@@ -13,6 +13,7 @@ pub(super) fn hash(kind: InherentAbilityKind, mut word: impl FnMut(u64)) {
         }
         InherentAbilityKind::VentureIntoUndercity => 5,
         InherentAbilityKind::Radiation => 6,
+        InherentAbilityKind::Planeswalking => 86,
     };
     word(tag);
 }

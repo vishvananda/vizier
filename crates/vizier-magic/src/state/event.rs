@@ -303,6 +303,9 @@ pub enum PerformedKeywordAction {
     /// CR 601.3: the player played the card `object`, which a delayed ability
     /// of the permission watches.
     UsePlayPermission,
+    /// CR 901.9: a roll of the planar die. The amount is the face: 0 blank,
+    /// 1 the Planeswalker symbol, 2 the chaos symbol.
+    RollPlanarDie,
 }
 
 impl PerformedKeywordAction {
@@ -334,6 +337,7 @@ impl PerformedKeywordAction {
             Self::LoseNoncreatureToOpponent => 24,
             Self::LoseCreatureSpellToOpponent => 25,
             Self::UsePlayPermission => 83,
+            Self::RollPlanarDie => 105,
         }
     }
 
@@ -365,6 +369,7 @@ impl PerformedKeywordAction {
             24 => Some(Self::LoseNoncreatureToOpponent),
             25 => Some(Self::LoseCreatureSpellToOpponent),
             83 => Some(Self::UsePlayPermission),
+            105 => Some(Self::RollPlanarDie),
             _ => None,
         }
     }

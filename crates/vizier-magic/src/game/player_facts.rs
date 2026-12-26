@@ -497,6 +497,7 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Crew
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
+            | PerformedKeywordAction::RollPlanarDie
             | PerformedKeywordAction::ChaosEnsues
             | PerformedKeywordAction::GiveGift
             | PerformedKeywordAction::Discover

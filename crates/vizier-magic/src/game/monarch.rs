@@ -282,7 +282,8 @@ pub(super) fn resolve(
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::TakeInitiative(_)
         | InherentAbilityKind::VentureIntoUndercity
-        | InherentAbilityKind::Radiation => {
+        | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking => {
             return super::command::faulted(EngineFault::ProgramEvaluation);
         }
     }

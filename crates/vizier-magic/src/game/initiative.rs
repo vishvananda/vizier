@@ -21,7 +21,8 @@ pub(super) fn program(
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::MonarchTransfer
-        | InherentAbilityKind::Radiation => return Err(EngineFault::AbilityProgram),
+        | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking => return Err(EngineFault::AbilityProgram),
     };
     query
         .pack
@@ -41,7 +42,8 @@ pub(super) fn effect_player(ability: &InherentAbilityState) -> PlayerId {
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::MonarchTransfer
         | InherentAbilityKind::VentureIntoUndercity
-        | InherentAbilityKind::Radiation => ability.controller,
+        | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking => ability.controller,
     }
 }
 

@@ -25,6 +25,8 @@ pub enum InherentAbilityKind {
     VentureIntoUndercity,
     /// The inherent ability of rad counters (CR 728.1).
     Radiation,
+    /// The planeswalking ability of a Planechase game (CR 901.8).
+    Planeswalking,
 }
 
 impl InherentAbilityKind {
@@ -35,7 +37,8 @@ impl InherentAbilityKind {
             | Self::MonarchDraw
             | Self::TakeInitiative(_)
             | Self::VentureIntoUndercity
-            | Self::Radiation => false,
+            | Self::Radiation
+            | Self::Planeswalking => false,
             Self::MonarchTransfer => true,
         }
     }
@@ -104,6 +107,7 @@ pub(super) fn hash_ability<H: super::hash_key::StateHasher>(
         }
         InherentAbilityKind::VentureIntoUndercity => hash.tag(5),
         InherentAbilityKind::Radiation => hash.tag(6),
+        InherentAbilityKind::Planeswalking => hash.tag(86),
     }
     hash.event(ability.created_by);
 }
@@ -131,6 +135,7 @@ pub(super) fn hash_origin<H: super::hash_key::StateHasher>(
         }
         PendingTriggerOrigin::Inherent(InherentAbilityKind::VentureIntoUndercity) => hash.tag(6),
         PendingTriggerOrigin::Inherent(InherentAbilityKind::Radiation) => hash.tag(7),
+        PendingTriggerOrigin::Inherent(InherentAbilityKind::Planeswalking) => hash.tag(87),
     }
 }
 

@@ -960,6 +960,10 @@ pub(in crate::game) enum ProgramEffect {
         calls: Vec<bool>,
         until_loss: bool,
     },
+    /// Roll the planar die (rule 901.9).
+    RollPlanarDie {
+        player: PlayerId,
+    },
     /// Roll one die and capture the result (rule 706).
     RollDie {
         player: PlayerId,

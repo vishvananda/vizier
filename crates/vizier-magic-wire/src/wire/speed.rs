@@ -46,6 +46,7 @@ pub(super) const fn encode_kind(kind: InherentAbilityKind) -> i32 {
         InherentAbilityKind::TakeInitiative(_) => 4,
         InherentAbilityKind::VentureIntoUndercity => 5,
         InherentAbilityKind::Radiation => 6,
+        InherentAbilityKind::Planeswalking => 86,
     }
 }
 pub(super) fn encode_kind_player(kind: InherentAbilityKind) -> Option<core::PlayerId> {
@@ -55,7 +56,8 @@ pub(super) fn encode_kind_player(kind: InherentAbilityKind) -> Option<core::Play
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::MonarchTransfer
         | InherentAbilityKind::VentureIntoUndercity
-        | InherentAbilityKind::Radiation => None,
+        | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking => None,
     }
 }
 #[cfg(test)]
@@ -73,6 +75,7 @@ pub(super) fn decode_kind_player(
         (4, Some(player)) => Ok(InherentAbilityKind::TakeInitiative(decode_player(player))),
         (5, None) => Ok(InherentAbilityKind::VentureIntoUndercity),
         (6, None) => Ok(InherentAbilityKind::Radiation),
+        (86, None) => Ok(InherentAbilityKind::Planeswalking),
         _ => Err(WireError::new(
             WireErrorKind::InvalidDomain,
             "inherent_ability.kind",

@@ -430,6 +430,8 @@ pub fn lower_keyword(
         // ensues.
         ir::KeywordAction::Planeswalk => planar_action(lowering, scope, actor, PLANESWALK),
         ir::KeywordAction::ChaosEnsues => planar_action(lowering, scope, actor, CHAOS),
+        // Rule 901.9: an effect rolls the planar die.
+        ir::KeywordAction::RollPlanarDie => planar_action(lowering, scope, actor, ROLL),
         // Rule 725.1 and 725.3: the monarch is a designation of one player,
         // taken from the player who has it.
         ir::KeywordAction::BecomeMonarch => {
@@ -653,7 +655,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::DoubleUnspentMana
         | ir::KeywordAction::DrawGame
         | ir::KeywordAction::ShuffleGraveyard
-        | ir::KeywordAction::RollPlanarDie
         | ir::KeywordAction::VisitAttractions
         | ir::KeywordAction::TakeExtraTurnAfterNext
         | ir::KeywordAction::TakeExtraTurnSkippingUntap
@@ -1944,6 +1945,7 @@ pub(super) fn controller_acts(
 /// The numbers of `ActionKind::PlanarAction`.
 const PLANESWALK: i64 = 1;
 const CHAOS: i64 = 2;
+const ROLL: i64 = 3;
 
 fn planar_action(
     lowering: &mut Lowering,

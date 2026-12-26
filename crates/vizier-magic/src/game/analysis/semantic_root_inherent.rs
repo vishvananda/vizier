@@ -31,6 +31,7 @@ pub(super) fn pending(
         | InherentAbilityKind::TakeInitiative(_)
         | InherentAbilityKind::VentureIntoUndercity
         | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking
             if announcement.subject.is_none() =>
         {
             Vec::new()
@@ -39,7 +40,8 @@ pub(super) fn pending(
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::TakeInitiative(_)
         | InherentAbilityKind::VentureIntoUndercity
-        | InherentAbilityKind::Radiation => {
+        | InherentAbilityKind::Radiation
+        | InherentAbilityKind::Planeswalking => {
             return Err(SimulationError::InvalidObservation);
         }
     };
@@ -52,7 +54,8 @@ pub(super) fn pending(
         | crate::state::InherentAbilityKind::VentureIntoUndercity
         | crate::state::InherentAbilityKind::MonarchDraw
         | crate::state::InherentAbilityKind::MonarchTransfer
-        | crate::state::InherentAbilityKind::Radiation => announcement.controller,
+        | crate::state::InherentAbilityKind::Radiation
+        | crate::state::InherentAbilityKind::Planeswalking => announcement.controller,
     };
     if engine.player(recipient).is_none() {
         return Err(SimulationError::InvalidObservation);

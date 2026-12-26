@@ -235,6 +235,8 @@ pub(in crate::game) use modal::{all_modal_targets_illegal, mode_choices};
 pub(in crate::game) mod called_coins;
 #[path = "resolution_evaluation_die.rs"]
 pub(in crate::game) mod die;
+#[path = "resolution_evaluation_planar.rs"]
+mod planar;
 pub(in crate::game) use die::extra_dice;
 #[path = "resolution_evaluation_library_mill.rs"]
 pub(in crate::game) mod library_mill;
@@ -661,8 +663,10 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     if vizier_rules::choice_prefix::random_discard_follows_change(program) {
         return true;
     }
-    // A die or coin result exists only after it is committed.
+    // A die or coin result exists only after it is committed. A planar action
+    // can roll the planar die.
     if [
+        ActionKind::PlanarAction,
         ActionKind::RollDie,
         ActionKind::RollDice,
         ActionKind::FlipCoins,
@@ -1673,6 +1677,9 @@ fn stage_public_action(
 ) -> Result<Option<Step>, EngineFault> {
     if let [super::evaluator::ProgramEffect::RollDie { player, sides }] = effects {
         return die::step(view, object, evaluation, cause, (*player, *sides)).map(Some);
+    }
+    if let [super::evaluator::ProgramEffect::RollPlanarDie { player }] = effects {
+        return planar::step(view, object, cause, *player).map(Some);
     }
     if let [
         super::evaluator::ProgramEffect::RollDice {

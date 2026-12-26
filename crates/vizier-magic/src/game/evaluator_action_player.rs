@@ -63,8 +63,8 @@ fn open_attraction(
     Ok(())
 }
 
-/// Rules 311.7 and 701.31: the number 1 planeswalks and the number 2 makes
-/// chaos ensue.
+/// Rules 311.7, 701.31 and 901.9: the number 1 planeswalks, the number 2
+/// makes chaos ensue and the number 3 rolls the planar die.
 fn planar_action(
     inputs: &[Register],
     registers: &RegisterFile,
@@ -74,13 +74,19 @@ fn planar_action(
     let [player, action] = inputs else {
         return Err(refused);
     };
-    let chaos = match super::int_value(registers, action.index)? {
+    let action = super::int_value(registers, action.index)?;
+    let player = super::player_value(registers, player.index)?;
+    let chaos = match action {
         1 => false,
         2 => true,
+        3 => {
+            effects.push(ProgramEffect::RollPlanarDie { player });
+            return Ok(());
+        }
         _ => return Err(refused),
     };
     effects.push(ProgramEffect::CoreAction(super::CoreActionEffect::Planar {
-        player: super::player_value(registers, player.index)?,
+        player,
         chaos,
     }));
     Ok(())

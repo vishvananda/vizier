@@ -352,6 +352,17 @@ fn turn_face_up(query: RulesQuery<'_>, card: ObjectId) -> ZoneChangeRequest {
     )
 }
 
+/// Whether the game is a Planechase game: it has a face-up plane or
+/// phenomenon (rules 901.5 and 901.10).
+pub(in crate::game) fn planechase(query: RulesQuery<'_>) -> bool {
+    face_up_planes(query).next().is_some()
+}
+
+/// Rule 311.7: chaos ensues for the planar controller with a face-up card.
+pub(in crate::game) fn chaos_can_ensue(query: RulesQuery<'_>, player: PlayerId) -> bool {
+    planar_controller(query) == Some(player) && planechase(query)
+}
+
 /// Performs a planeswalk or makes chaos ensue for `player`.
 pub(in crate::game) fn planar_action(
     query: RulesQuery<'_>,
@@ -360,7 +371,7 @@ pub(in crate::game) fn planar_action(
     (mutations, requests): (&mut Vec<MagicEventKind>, &mut Vec<ZoneChangeRequest>),
 ) -> Result<(), EngineFault> {
     if chaos {
-        if planar_controller(query) == Some(player) && face_up_planes(query).next().is_some() {
+        if chaos_can_ensue(query, player) {
             mutations.push(MagicEventKind::KeywordActionPerformed {
                 game: query.address().game,
                 player,
