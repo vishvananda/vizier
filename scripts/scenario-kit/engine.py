@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import threading
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ from mtg_compliance.messages import ExpectedResult  # noqa: E402
 BYTES = 64 * 1024 * 1024
 ADAPTER, PACK = HERE / "bin/vizier-compliance-adapter", HERE / "wave.vzc"
 BOUNDARIES = ("native", "player-view")
+LIMIT = 60  # seconds for one case
 
 
 class Adapter:
@@ -51,6 +53,10 @@ class Adapter:
             self.start()
         self.n += 1
         data = source.encode() if isinstance(source, str) else source
+        # A case that never ends is a fault of the engine, not a reason to wait.
+        late, process = [], self.process
+        guard = threading.Timer(LIMIT, lambda: (late.append(True), process.kill()))
+        guard.start()
         try:
             protocol.write_case(self.process.stdin, self.n, (boundary.encode() + b"\n" if boundary else b"") + data)
             frame = protocol.read_result(self.process.stdout, 1024, BYTES)
@@ -58,7 +64,9 @@ class Adapter:
             self.process.kill()
             self.process.wait()
             self.process = None
-            return 4, f"adapter stopped: {error}".encode()
+            return 4, (f"adapter stopped: no answer in {LIMIT} seconds" if late else f"adapter stopped: {error}").encode()
+        finally:
+            guard.cancel()
         return frame.result_code, frame.payload
 
     def close(self):
