@@ -301,15 +301,8 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn object_cast_origin(&self, object: &ObjectReference) -> Option<Option<CastOriginRead>> {
-        let ObjectReference::Live(object) = object else {
-            return None;
-        };
-        let role = &self.object(*object)?.role;
-        // A card in a zone was not cast. An entry condition reads one.
-        if matches!(role, ObjectRole::ZoneCard) {
-            return Some(None);
-        }
-        crate::game::cast_record::spell_origin(*self, role)
+        let object = self.reference_object(object)?;
+        crate::game::cast_record::object_origin(*self, object)
     }
 
     fn death_arrivals_of_creatures_damaged_by_source(

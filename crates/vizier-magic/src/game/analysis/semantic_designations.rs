@@ -149,12 +149,18 @@ pub(super) fn validate(
             TypedValue::CardType(_) => value.kind == crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
             TypedValue::CardName(_) => value.kind == crate::state::CHOSEN_CARD_NAME_DESIGNATION,
             TypedValue::Integer(level) => {
-                (value.kind == crate::state::CAST_COSTS_DESIGNATION
-                    && crate::game::cast_costs::valid_record(level.get())
+                (value.kind == crate::state::CAST_ORIGIN_DESIGNATION
+                    && crate::game::cast_record::valid_origin(level.get())
                     && value.slot == 0
                     && value.duration == Duration::Permanent
                     && value.source
-                        == crate::state::RulesSource::Rule(crate::game::cast_costs::RULE))
+                        == crate::state::RulesSource::Rule(crate::game::cast_record::ORIGIN_RULE))
+                    || (value.kind == crate::state::CAST_COSTS_DESIGNATION
+                        && crate::game::cast_costs::valid_record(level.get())
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::cast_costs::RULE))
                     || (value.kind == crate::state::KICKER_DESIGNATION
                         && u32::try_from(level.get()).is_ok()
                         && value.slot == 0

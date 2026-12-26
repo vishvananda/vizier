@@ -687,3 +687,24 @@ fn a_later_slot_of_any_targets_takes_its_part_of_the_damage() {
         "Flying\nWhenever Node Probe attacks, it deals 4 damage to any target and 3 damage to each of up to two other targets.",
     );
 }
+
+#[test]
+fn a_permanent_answers_how_it_was_cast() {
+    accepts(
+        "Legendary Planeswalker — Venser",
+        "Each nontoken creature you control that wasn't cast from your hand enters with two additional +1/+1 counters on it.",
+    );
+    accepts(
+        "Legendary Creature",
+        "Node Probe has haste and ward {10} as long as it was cast.",
+    );
+    accepts(
+        "Legendary Creature",
+        "Whenever Node Probe or another creature you control enters, if you cast it from anywhere other than your hand, it gets +2/+0 and gains haste until end of turn.",
+    );
+    // No rule holds the set of the players who cast.
+    refuses(
+        "Enchantment",
+        "Creatures played by your opponents enter tapped.",
+    );
+}

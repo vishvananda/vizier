@@ -11,11 +11,14 @@ use vizier_content_magic::{
 use vizier_core::PlayerId;
 use vizier_rules::CastZone;
 
+use super::EngineFault;
 use super::evaluator::{CastOriginRead, StackTargets};
 use super::query::RulesQuery;
 use crate::state::{
-    CastMethod, ObjectLocation, ObjectReference, ObjectRole, RegionScope, RuleTag, SpectacleCost,
-    SpellState, StackChoices, TargetRef, ZoneKind,
+    CAST_ORIGIN_DESIGNATION, CastMethod, DesignationOccurrenceId, DesignationState, Duration,
+    GameInt, ObjectLocation, ObjectReference, ObjectRole, ObjectState, RegionScope, RuleTag,
+    RulesSource, SpectacleCost, SpellState, StackChoices, TargetRef, Timestamp, TypedValue,
+    ZoneKind,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -119,6 +122,122 @@ pub(in crate::game) fn spell_origin(
         return Some(None);
     }
     origin_read(query, spell.cast_from, spell.controller).map(Some)
+}
+
+/// The kind of source that the record of a cast has.
+pub(crate) const ORIGIN_RULE: RuleTag = RuleTag(400_705);
+
+/// The zones that the record of a cast names, in the order of their numbers.
+const ORIGIN_ZONES: [CastZone; 5] = [
+    CastZone::Any,
+    CastZone::Hand,
+    CastZone::Graveyard,
+    CastZone::Exile,
+    CastZone::Library,
+];
+
+/// Players that the record can name. A seat number is small.
+const SEATS: i64 = 1 << 16;
+
+/// The record that a permanent keeps of its cast (rule 400.7d): the zone,
+/// the caster and the player whose zone it was, as one number.
+fn origin_value(cast: CastOriginRead) -> Option<i64> {
+    let zone = ORIGIN_ZONES.iter().position(|zone| *zone == cast.zone)?;
+    let caster = i64::from(cast.caster.0);
+    let owner = cast.owner.map_or(0, |owner| i64::from(owner.0) + 1);
+    (caster < SEATS && owner < SEATS)
+        .then(|| i64::try_from(zone).ok())?
+        .map(|zone| zone + 1 + 8 * caster + 8 * SEATS * owner)
+}
+
+fn origin_of(value: i64) -> Option<CastOriginRead> {
+    if value <= 0 {
+        return None;
+    }
+    let zone = *ORIGIN_ZONES.get(usize::try_from(value % 8 - 1).ok()?)?;
+    let caster = PlayerId(u32::try_from(value / 8 % SEATS).ok()?);
+    let owner = value / (8 * SEATS);
+    if owner > SEATS {
+        return None;
+    }
+    let owner = if owner == 0 {
+        None
+    } else {
+        Some(PlayerId(u32::try_from(owner - 1).ok()?))
+    };
+    Some(CastOriginRead {
+        zone,
+        owner,
+        caster,
+    })
+}
+
+/// Whether `value` is a record that this module makes.
+pub(crate) fn valid_origin(value: i64) -> bool {
+    origin_of(value).is_some()
+}
+
+/// The record that the permanent of `spell` enters with. A copy of a spell
+/// was not cast (rule 707.10).
+pub(super) fn entry(
+    query: RulesQuery<'_>,
+    spell: &ObjectState,
+    created_at: Timestamp,
+    designations: &mut Vec<DesignationState>,
+) -> Result<(), EngineFault> {
+    let Some(value) = spell_origin(query, &spell.role)
+        .flatten()
+        .and_then(origin_value)
+    else {
+        return Ok(());
+    };
+    let id = designations
+        .iter()
+        .map(|designation| designation.id.0)
+        .max()
+        .unwrap_or(0)
+        .checked_add(1)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    designations.push(DesignationState {
+        id: DesignationOccurrenceId(id),
+        kind: CAST_ORIGIN_DESIGNATION,
+        slot: 0,
+        value: TypedValue::Integer(GameInt::new(value)),
+        source: RulesSource::Rule(ORIGIN_RULE),
+        created_at,
+        duration: Duration::Permanent,
+    });
+    Ok(())
+}
+
+/// How an object was cast, as a predicate reads it: a spell states it, the
+/// permanent that it became keeps it (rule 400.7d), and a card in a zone was
+/// not cast. `Some(None)` was not cast and `None` has no such fact. The work
+/// is linear in the designations of one object.
+#[expect(
+    clippy::option_option,
+    reason = "no record differs from an object without the fact"
+)]
+pub(in crate::game) fn object_origin(
+    query: RulesQuery<'_>,
+    object: &ObjectState,
+) -> Option<Option<CastOriginRead>> {
+    match &object.role {
+        ObjectRole::Spell(_) => spell_origin(query, &object.role),
+        ObjectRole::ZoneCard => Some(None),
+        ObjectRole::Permanent(_) => Some(object.designations.iter().find_map(|designation| {
+            if designation.kind == CAST_ORIGIN_DESIGNATION
+                && let TypedValue::Integer(value) = designation.value
+            {
+                origin_of(value.get())
+            } else {
+                None
+            }
+        })),
+        ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => None,
+    }
 }
 
 /// The permanents and players that the chosen targets name. A target that

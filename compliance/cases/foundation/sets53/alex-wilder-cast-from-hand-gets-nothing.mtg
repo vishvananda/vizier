@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.sets53.alex_wilder_cast_from_hand_gets_nothing";
+case = "Alex Wilder cast from hand gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["603.4"];
+
+state {
+  card oracle "f3031397-c2d5-40c6-8eca-88faed00a5ea" as $alex { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A cast $alex;
+}

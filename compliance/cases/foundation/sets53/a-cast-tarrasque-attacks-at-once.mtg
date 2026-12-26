@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.a_cast_tarrasque_attacks_at_once";
+case = "The Tarrasque that was cast has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["400.7d", "702.10b", "611.3a"];
+
+state {
+  card oracle "bfd66214-e576-4a7e-8559-4e4e51d56b98" as $t { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 9 };
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A cast $t;
+  A attack [$t] at B hold;
+  A choose for $t choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

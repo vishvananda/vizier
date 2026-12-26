@@ -517,6 +517,8 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::CardName(_)
+        // A permanent keeps the record of its spell (rule 400.7d).
+        | ObjectPredicate::CastFrom { .. }
         // No layer changes the card that represents an object.
         | ObjectPredicate::CardProperty(_) => true,
         // A static guard computes no comparison bound and makes no choice.
@@ -525,12 +527,11 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardNameInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
-        // A guard reads permanents, which have no targets and no cast record.
+        // A guard reads permanents, which have no targets.
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
-        | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility

@@ -586,7 +586,11 @@ impl MagicEngine {
         designations.extend(super::exile_record::entries_of(spell).cloned());
         let created = self.state.next_timestamp;
         super::kicker_record::entry(spell, created, designations)?;
-        super::cast_costs::entry(spell, created, designations)
+        super::cast_costs::entry(spell, created, designations)?;
+        if self.pack.records_cast_origins() {
+            super::cast_record::entry(self.rules_query(), spell, created, designations)?;
+        }
+        Ok(())
     }
 
     /// The move of the permanent to the battlefield, with what it enters with.

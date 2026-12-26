@@ -290,8 +290,10 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::Modified
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::ManaSpentFrom { .. }
-        // Last known information keeps the card that represented the object.
+        // Last known information keeps the card that represented the object,
+        // and the record of the spell that it was (rule 400.7d).
         | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::Attacking
         | ObjectPredicate::Tapped
         // The history follows an object that left.
@@ -320,8 +322,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
         | ObjectPredicate::OnStack(_)
-        | ObjectPredicate::AbilityOf(_)
-        | ObjectPredicate::CastFrom { .. } => Some("last known stack record"),
+        | ObjectPredicate::AbilityOf(_) => Some("last known stack record"),
         ObjectPredicate::ConvokedSource(_) => Some("convoke record of a departed object"),
         ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::DamagedPlayerThisTurn(_) => {
             Some("damage record of a departed object")

@@ -164,9 +164,6 @@ pub(super) fn cast(
     by: Option<&ir::PlayerSet>,
     from: Option<&ir::ZoneScope>,
 ) -> Lowered<ObjectPredicate> {
-    if !inputs.reads.stack {
-        return refuse(lowering, filter, "cast record of a permanent or a card");
-    }
     // A reader that admits only the source controller's spells already states
     // "you cast".
     let you = inputs.reads.caster_is_controller;

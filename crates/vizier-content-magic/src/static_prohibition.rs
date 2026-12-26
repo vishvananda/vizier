@@ -112,6 +112,15 @@ pub fn related_predicate_is_supported(
     {
         return matches!(held(*input), Some(RuleOperand::You));
     }
+    // A spell states how it is cast, and its permanent keeps that.
+    if let ObjectPredicate::CastFrom { owner, by, .. } = predicate {
+        let you = |input| matches!(held(input), Some(RuleOperand::You));
+        return by.is_none_or(you)
+            && match owner {
+                CastZoneOwner::Any | CastZoneOwner::Caster => true,
+                CastZoneOwner::Player(input) => you(*input),
+            };
+    }
     if let ObjectPredicate::SameObject(input) = predicate {
         return matches!(held(*input), Some(RuleOperand::Source));
     }

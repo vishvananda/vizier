@@ -111,6 +111,26 @@ fn asks_combat(predicate: &ObjectPredicate) -> bool {
     ) || predicate.children().iter().any(asks_combat)
 }
 
+/// Whether the operation tests how an object was cast.
+fn asks_cast_origin(operation: &Operation) -> bool {
+    let predicate = if let Operation::SelectMatching { predicate, .. }
+    | Operation::SelectEntering { predicate, .. } = operation
+    {
+        predicate
+    } else if let Operation::EmitProhibition {
+        predicate: Some(predicate),
+        ..
+    } = operation
+    {
+        predicate
+    } else {
+        return false;
+    };
+    let mut asks = false;
+    predicate.visit(&mut |node| asks |= matches!(node, ObjectPredicate::CastFrom { .. }));
+    asks
+}
+
 /// Whether the program reads the creatures that convoked a spell: a test of
 /// each candidate, or the count of them.
 fn asks_convokers(operations: &[Operation]) -> bool {
@@ -274,11 +294,15 @@ const CONVOKE_RECORDS: u8 = 1 << 2;
 const CONTROL_LOSS_WATCHERS: u8 = 1 << 3;
 /// An ability that works only in a graveyard states a count rule.
 const GRAVEYARD_COUNT_RULES: u8 = 1 << 4;
+/// A program asks an object how it was cast, so a permanent keeps that of its
+/// spell (rule 400.7d).
+const CAST_ORIGINS: u8 = 1 << 5;
 const MORE: u8 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
     | CONTROL_LOSS_WATCHERS
-    | GRAVEYARD_COUNT_RULES;
+    | GRAVEYARD_COUNT_RULES
+    | CAST_ORIGINS;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -524,6 +548,7 @@ impl ReleaseFlags {
             }),
         );
         self.set_more(CONVOKE_RECORDS, asks_convokers(operations));
+        self.set_more(CAST_ORIGINS, any_operation(operations, &asks_cast_origin));
         self.set(
             CASTING_SOURCE_RECORDS,
             any_operation(operations, &asks_mana_sources),
@@ -655,6 +680,12 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn records_convokers(self) -> bool {
         self.more & CONVOKE_RECORDS != 0
+    }
+
+    /// Whether a permanent keeps how its spell was cast.
+    #[must_use]
+    pub const fn records_cast_origins(self) -> bool {
+        self.more & CAST_ORIGINS != 0
     }
 
     /// Refuses a player action or a flag that this version does not know. Each

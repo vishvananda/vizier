@@ -38,6 +38,8 @@ pub const MANA_HASTE_DESIGNATION: DesignationKindId = DesignationKindId(42);
 pub const KICKER_DESIGNATION: DesignationKindId = DesignationKindId(37);
 /// The optional costs paid for the spell that this permanent was (CR 400.7d).
 pub const CAST_COSTS_DESIGNATION: DesignationKindId = DesignationKindId(63);
+/// How the spell that became the permanent was cast (rule 400.7d).
+pub const CAST_ORIGIN_DESIGNATION: DesignationKindId = DesignationKindId(903_059);
 /// The value of X of the spell that became the permanent (rule 107.3m).
 pub const CAST_X_DESIGNATION: DesignationKindId = DesignationKindId(107_013);
 pub const RENOWNED_DESIGNATION: DesignationKindId = DesignationKindId(20);
