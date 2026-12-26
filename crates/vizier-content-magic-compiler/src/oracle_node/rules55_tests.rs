@@ -64,3 +64,11 @@ fn reinforce_x_puts_the_announced_number_of_counters() {
         "Creatures you control get +2/+2 until end of turn.\nReinforce X\u{2014}{X}{W}{W} ({X}{W}{W}, Discard this card: Put X +1/+1 counters on target creature.)",
     );
 }
+
+#[test]
+fn counters_leave_a_source_that_the_same_cost_exiles() {
+    lowers(
+        "Artifact",
+        "{T}, Remove X time counters from this artifact and exile it: Return each nonland permanent card with mana value X from your graveyard to the battlefield. Activate only as a sorcery.",
+    );
+}
