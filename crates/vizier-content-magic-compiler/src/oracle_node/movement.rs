@@ -941,6 +941,11 @@ pub(super) fn lower_set_or_object(
             conditional::lower(lowering, scope, objects, clauses)
         });
     }
+    if let Some(host) = attached::described_host(destination) {
+        return lowering.field("destination", |lowering| {
+            attached::to_described(lowering, scope, objects, host)
+        });
+    }
     if let Some(host) = attached::host(destination) {
         return lowering.field("destination", |lowering| {
             attached::lower(lowering, scope, objects, host)

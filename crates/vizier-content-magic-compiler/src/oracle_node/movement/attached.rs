@@ -16,6 +16,62 @@ use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::objects::Objects;
 
+/// The description of the hosts that an arrival leaves to a choice, when being
+/// attached to one of them is the whole entry state, and whether the cards
+/// enter under their owner's control.
+pub(super) fn described_host(
+    destination: &ir::MovementDestination,
+) -> Option<(&ir::ObjectFilter, bool)> {
+    let ir::MovementDestination::Battlefield {
+        controller,
+        arrival,
+    } = destination
+    else {
+        return None;
+    };
+    let [ir::BattlefieldState::AttachedToChosen(filter)] = arrival.states.as_slice() else {
+        return None;
+    };
+    if arrival.controller.is_some() || arrival.tapped || !arrival.counters.is_empty() {
+        return None;
+    }
+    Some((filter, super::arrival::under_owner(controller)?))
+}
+
+/// The hosts are the permanents of the description as the cards enter.
+pub(super) fn to_described(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: Objects,
+    (filter, owners_control): (&ir::ObjectFilter, bool),
+) -> Lowered<()> {
+    let described = ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: filter.clone(),
+    };
+    let (hosts, _) =
+        super::super::objects::lower_objects(lowering, scope, &described)?.into_set(scope);
+    let (set, bound) = objects.into_set(scope);
+    scope.emitter.require(Capability::StateQuery);
+    let owners = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: owners,
+        value: owners_control,
+    });
+    scope.emitter.require(Capability::ZoneMoveProposal);
+    scope
+        .emitter
+        .require(Capability::CoreAction(ActionKind::AttachedEntryAmongSet));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: ActionKind::AttachedEntryAmongSet,
+        inputs: vec![set, hosts, owners],
+        continuation_slot: None,
+        item_bound: bound,
+    });
+    Ok(())
+}
+
 /// The permanent that an arrival names, when being attached to it is the whole
 /// entry state.
 pub(super) fn host(destination: &ir::MovementDestination) -> Option<(&ir::ObjectRef, bool)> {

@@ -315,6 +315,8 @@ pub(in crate::game) enum CoreActionEffect {
         /// `None` is a host that the program could not name.
         host: Option<ObjectReference>,
         owners_control: bool,
+        /// Each card takes one permanent of this set and not `host`.
+        among: Option<Vec<ObjectReference>>,
     },
     /// The resolving spell moves itself to this zone now.
     MoveResolvingSpell {

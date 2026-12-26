@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.nomad_mythmaker_leaves_an_aura_that_enchants_no_creature";
+case = "An Aura that can enchant none of your creatures stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals"];
+covers = ["303.4i", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "591ce7dc-8407-43ed-acfc-e3d8fd547125" as $nomad { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $aura { owner = A; zone = graveyard; }
+  mana A = { white: 3, black: 1, colorless: 6 };
+}
+
+actions {
+  A activate $nomad ability printed 1 hold choosing { target_group 1 = [$aura]; };
+  A pass priority;
+  B pass priority;
+}

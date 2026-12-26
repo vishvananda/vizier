@@ -145,6 +145,13 @@ impl CanonicalEncode for ZoneChangeRequest {
             hash.bytes(b"vizier.zone-mutation.entry-host.v1");
             hash.value(host);
         }
+        if let Some(hosts) = &self.entry_host_among {
+            hash.bytes(b"vizier.zone-mutation.entry-host-among.v1");
+            hash_len(hash, hosts.len());
+            for host in hosts {
+                hash.value(host);
+            }
+        }
         if let Some(host) = self.exiled_with {
             hash.bytes(b"vizier.zone-mutation.exiled-with.v1");
             hash.value(&host);

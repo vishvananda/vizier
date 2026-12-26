@@ -1378,6 +1378,15 @@
         "\"You may discard a land card instead\", \"you may behold a Jace\", \"reveal any number of artifact cards\" and \"put two cards your opponents own from exile into their owners' graveyards\" as a permanent enters (`entry_payment_cost.rs`).",
         "ElectEntryCost takes a subtype or one number and cannot hold the objects of a predicate, and an additional cost is paid while a spell is cast."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "AttachedEntryAmongSet",
+      "operation": "Put a card onto the battlefield attached to one permanent of a described set, chosen as the card enters (rules 301.5e, 303.4f and 303.4i).",
+      "consumers": [
+        "\"Onto the battlefield attached to a creature you control\" and \"attached to that token\" with several tokens (`movement/attached.rs`).",
+        "AttachedEntry names one permanent before the move, and a choice made first could offer a creature that the card cannot be attached to."
+      ]
     }
   ]
 }

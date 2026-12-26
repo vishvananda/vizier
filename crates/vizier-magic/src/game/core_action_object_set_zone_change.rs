@@ -160,6 +160,7 @@ pub(super) fn plan_conditional(
 pub(super) struct AttachedEntry<'a> {
     pub(super) host: Option<&'a ObjectReference>,
     pub(super) owners_control: bool,
+    pub(super) among: Option<&'a [ObjectReference]>,
 }
 
 /// One batch of entries, each attached to the host where that is legal. A
@@ -195,6 +196,22 @@ pub(super) fn plan_attached(
             battlefield,
             controller,
         )?);
+    }
+    if let Some(among) = entry.among {
+        // The entry asks for each host before the batch moves.
+        let hosts = among
+            .iter()
+            .filter_map(|host| match host {
+                ObjectReference::Live(host) => Some(*host),
+                ObjectReference::LastKnown(_) => None,
+            })
+            .collect::<Vec<_>>();
+        sink.requests
+            .extend(requests.into_iter().map(|mut request| {
+                request.entry_host_among = Some(hosts.clone());
+                request
+            }));
+        return Ok(());
     }
     let host = match entry.host {
         Some(ObjectReference::Live(host)) => query

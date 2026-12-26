@@ -107,6 +107,10 @@ pub struct ZoneChangeRequest {
     /// The object or player that an Aura enters attached to when no spell
     /// targets it (CR 303.4f). The commit attaches the arrival.
     pub entry_host: Option<super::TargetRef>,
+    /// The permanents that an Aura or Equipment can enter attached to, when
+    /// the effect describes them and names none. Its controller chooses as it
+    /// enters (rules 301.5e and 303.4f).
+    pub entry_host_among: Option<Vec<ObjectId>>,
     /// The object whose record takes the card that this exile makes, when a
     /// cost or a replacement of that object exiles (rule 607.2a). A resolving
     /// instruction needs no mark: its commit names the source.
@@ -153,6 +157,7 @@ impl ZoneChangeRequest {
             graveyard_cast_grant: None,
             used_rule: None,
             entry_host: None,
+            entry_host_among: None,
             exiled_with: None,
             exile_body: None,
             restoration: false,
@@ -278,6 +283,7 @@ impl ZoneChangeRequest {
             graveyard_cast_grant: None,
             used_rule: None,
             entry_host: None,
+            entry_host_among: None,
         }
     }
 }

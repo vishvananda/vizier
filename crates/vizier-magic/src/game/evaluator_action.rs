@@ -266,8 +266,8 @@ pub(super) fn evaluate(
     if kind == ActionKind::MoveResolvingSpell {
         return relocation::move_resolving_spell(inputs, registers, effects);
     }
-    if kind == ActionKind::AttachedEntry {
-        return relocation::attached_entry(inputs, registers, item_bound, effects, false);
+    if let Some(result) = relocation::attached(kind, inputs, registers, item_bound, effects) {
+        return result;
     }
     if kind == ActionKind::ReturnCardTransformed {
         return relocation::transformed(inputs, registers, effects);

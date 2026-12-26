@@ -1808,6 +1808,12 @@ message PendingZoneChange {
   PendingGraveyardCastGrant graveyard_cast_grant = 16;
   // The host that an entering Aura was given without a target (CR 303.4f).
   vizier.mtg.v2.Target entry_host = 17;
+  // The permanents that an effect describes as hosts for this entry. An
+  // empty set leaves none, so presence is meaningful.
+  PendingEntryHosts entry_host_among = 120;
+}
+message PendingEntryHosts {
+  repeated vizier.core.v1.ObjectId object = 1;
 }
 message PendingGraveyardCastGrant {
   vizier.core.v1.ObjectId source = 1;

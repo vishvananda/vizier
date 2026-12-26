@@ -1322,6 +1322,9 @@ tagged_kinds! {
         /// Put a set of cards onto the battlefield together, attached to one
         /// permanent (rules 301.5e, 303.4h and 303.4i).
         AttachedEntry = 913 => effect_action_contract::contract(kind),
+        /// As `AttachedEntry`, but each card is attached to one permanent of a
+        /// set, which its controller chooses as it enters (rule 303.4f).
+        AttachedEntryAmongSet = 1001 => effect_action_contract::contract(kind),
         /// Move the resolving spell now, in place of its move to the graveyard
         /// (rule 608.2n). The operand is a `SpellExitZone` tag.
         MoveResolvingSpell = 914 => effect_action_contract::contract(kind),

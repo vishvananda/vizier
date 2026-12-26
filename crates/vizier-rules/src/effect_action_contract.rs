@@ -279,6 +279,17 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             base_work: 4,
             per_item_work: 4,
         },
+        // The cards, the permanents that each can be attached to, and whether
+        // each enters under its owner's control.
+        ActionKind::AttachedEntryAmongSet => ActionContract {
+            inputs: &[ValueType::ObjectSet, ValueType::ObjectSet, ValueType::Bool],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 4,
+            per_item_work: 4,
+        },
         // The cards and whether each enters under its owner's control. Each
         // further group is a subset of the cards: alone, those that enter
         // tapped; followed by a counter kind and number, those that enter with

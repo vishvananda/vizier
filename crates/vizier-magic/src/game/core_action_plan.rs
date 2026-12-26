@@ -551,11 +551,13 @@ fn plan_worded_entry(
         objects,
         host,
         owners_control,
+        among,
     } = action
     {
         let entry = object_set_zone_change::AttachedEntry {
             host: host.as_ref(),
             owners_control: *owners_control,
+            among: among.as_deref(),
         };
         object_set_zone_change::plan_attached(query, source, objects, &entry, sink)?;
     } else if let CoreActionEffect::ReturnWithCounters {

@@ -2,6 +2,8 @@
 //! Every host is chosen before the batch moves, so an Aura cannot choose
 //! something that enters with it. An answer is stored where a defender answer
 //! is: both name the player or object that one entrant is given as it enters.
+//! An effect can also describe the hosts for an Aura or Equipment card
+//! ("attached to a creature you control").
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::BTreeSet;
@@ -143,6 +145,10 @@ fn moved_controller(view: &MagicEngine, request: &ZoneChangeRequest) -> Option<P
     // A resolving Aura spell attaches to its target.
     if matches!(object.role, ObjectRole::Spell(_) | ObjectRole::Permanent(_)) {
         return None;
+    }
+    // The effect describes the hosts: an Equipment takes one too.
+    if request.entry_host_among.is_some() {
+        return Some(permanent.base_controller);
     }
     let possible = copy.as_ref().map_or_else(
         || may_be_aura(view, object) || face.is_some_and(|face| view.pack.is_aura_face(face)),

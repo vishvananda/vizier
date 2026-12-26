@@ -151,12 +151,18 @@ fn cards_enter_attached_to_the_source() {
     }
 }
 
-/// A host that the player chooses as the card enters is another choice.
+/// The player chooses the host as the card enters (rule 303.4f), so the card
+/// is not attached to the source.
 #[test]
-fn a_chosen_host_refuses() {
+fn a_card_enters_attached_to_a_chosen_host() {
     let text = "Return target Aura card from your graveyard to the battlefield attached to a \
                 creature you control.";
-    assert!(!refusals("Sorcery", text).is_empty(), "{text}");
+    let card = compiled("Sorcery", text);
+    assert_eq!(
+        actions(&card, ActionKind::AttachedEntryAmongSet),
+        1,
+        "{text}"
+    );
 }
 
 /// A conditional move in the last instruction runs where its branch runs

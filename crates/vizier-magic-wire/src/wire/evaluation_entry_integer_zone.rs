@@ -79,6 +79,12 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             .map(encode_designation)
             .collect(),
         entry_host: value.entry_host.as_ref().map(super::super::encode_target),
+        entry_host_among: value
+            .entry_host_among
+            .as_ref()
+            .map(|hosts| private::PendingEntryHosts {
+                object: hosts.iter().copied().map(encode_object_id).collect(),
+            }),
     }
 }
 
@@ -165,6 +171,16 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
         entry_host: value
             .entry_host
             .map(super::super::decode_target)
+            .transpose()?,
+        entry_host_among: value
+            .entry_host_among
+            .map(|hosts| {
+                hosts
+                    .object
+                    .into_iter()
+                    .map(decode_object_id)
+                    .collect::<Result<Vec<_>, _>>()
+            })
             .transpose()?,
         // A pending request is an entry. Only an exile carries a record mark,
         // and only the move of a resolved spell arms epic.

@@ -624,3 +624,20 @@ fn damage_to_you_or_a_permanent_has_its_amount() {
                   creature.";
     compiles("Enchantment", equity).unwrap();
 }
+
+#[test]
+fn a_card_enters_attached_to_a_described_permanent() {
+    let yours = "{W}, {T}: Put target Aura card from a graveyard onto the battlefield \
+                 under your control attached to a creature you control.";
+    compiles("Creature — Human Nomad Cleric", yours).unwrap();
+    // A reflexive ability cannot read the tokens of its first ability.
+    let token = "At the beginning of your upkeep, create a 2/1 white and black Inkling \
+                 creature token with flying. When you do, return up to one target Aura or \
+                 Equipment card from your graveyard to the battlefield attached to that \
+                 token.";
+    let refusal = compiles("Enchantment", token).unwrap_err();
+    assert!(
+        refusal.contains("no record of the created tokens"),
+        "{refusal}"
+    );
+}

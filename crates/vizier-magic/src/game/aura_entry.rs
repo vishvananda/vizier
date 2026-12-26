@@ -42,7 +42,33 @@ pub(super) fn hosts(
     let mut preview = engine.state.clone();
     crate::state::apply_zone_change_batch_in_event(&mut preview, &batch)
         .map_err(|_| EngineFault::ZoneChange)?;
-    preview_hosts(engine.query_environment(), &preview, aura)
+    let Some(among) = &request.entry_host_among else {
+        return preview_hosts(engine.query_environment(), &preview, aura);
+    };
+    named_hosts(engine.query_environment(), &preview, aura, among)
+}
+
+/// The permanents of `among` that an entering Aura or Equipment can be attached
+/// to, or `None` when it enters with no host: an Equipment with no such
+/// permanent (rule 301.5e) and any other permanent. An Aura with none stays
+/// where it is (rule 303.4i). One attachment test for each permanent.
+fn named_hosts(
+    queries: RulesEnvironment<'_>,
+    preview: &MagicState,
+    entering: ObjectId,
+    among: &[ObjectId],
+) -> Result<Option<Vec<Target>>, EngineFault> {
+    if let Some(mut hosts) = preview_hosts(queries, preview, entering)? {
+        hosts.retain(|host| matches!(host, Target::Object(host) if among.contains(host)));
+        return Ok(Some(hosts));
+    }
+    let query = queries.query(preview);
+    let hosts = among
+        .iter()
+        .filter(|&&host| query.can_attach_equipment(entering, host))
+        .map(|&host| Target::Object(host))
+        .collect::<Vec<_>>();
+    Ok((!hosts.is_empty()).then_some(hosts))
 }
 
 /// The hosts of a card that returns without a resolution, or `None` for no

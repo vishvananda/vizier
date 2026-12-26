@@ -35,6 +35,21 @@ fn countered_set(
     Ok(())
 }
 
+/// The two attached entries of a set of cards.
+pub(super) fn attached(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Option<Result<(), EvaluationError>> {
+    if kind == ActionKind::AttachedEntryAmongSet {
+        return Some(attached_entry_among(inputs, registers, item_bound, effects));
+    }
+    (kind == ActionKind::AttachedEntry)
+        .then(|| attached_entry(inputs, registers, item_bound, effects, false))
+}
+
 /// A set of cards that enters the battlefield together, attached to one
 /// permanent.
 pub(in crate::game) fn attached_entry(
@@ -64,6 +79,36 @@ pub(in crate::game) fn attached_entry(
             Some(object_value(registers, host.index)?.clone())
         },
         owners_control: bool_value(registers, owners_control.index)?,
+        among: None,
+    }));
+    Ok(())
+}
+
+/// A set of cards that enters together, each attached to one permanent of a
+/// set.
+fn attached_entry_among(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects, hosts, owners_control] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::AttachedEntryAmongSet,
+        ));
+    };
+    let objects = object_set_value(registers, objects.index)?;
+    if objects.len() > usize::from(item_bound) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: objects.len(),
+            maximum: item_bound,
+        });
+    }
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::AttachedEntry {
+        objects: objects.to_vec(),
+        host: None,
+        owners_control: bool_value(registers, owners_control.index)?,
+        among: Some(object_set_value(registers, hosts.index)?.to_vec()),
     }));
     Ok(())
 }

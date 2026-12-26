@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.one_last_job_attaches_an_aura_to_the_creature_that_it_returned";
+case = "The creature that an earlier mode of One Last Job returned can take the Aura of the last mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals"];
+covers = ["303.4f", "608.2c", "700.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $gear { owner = A; zone = graveyard; }
+  card oracle "55cba59c-932c-4295-87dc-9179fbdfbd53" as $job { owner = A; zone = hand; }
+  mana A = { white: 3, black: 1, colorless: 6 };
+}
+
+actions {
+  A cast $job choosing { mode_group 1 = [mode 1, mode 3]; target_group 1 = [$dead]; target_group 2 = [$gear]; };
+}
