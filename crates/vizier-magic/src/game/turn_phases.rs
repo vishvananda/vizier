@@ -123,16 +123,17 @@ fn skips_combat(turn: &mut TurnMachineState, active: Option<PlayerId>) -> bool {
     skipped
 }
 
-/// The phase that starts when the current one ends. `normal` follows in the
+/// The phase that starts when the current one ends, and whether it holds only
+/// an upkeep step. `normal` follows in the
 /// printed turn order. Each pass uses one added phase or the saved printed
 /// phase, so the loop runs at most the number of added phases plus two times.
 fn next_phase(
     turn: &mut TurnMachineState,
     mut normal: PhaseKind,
     active: Option<PlayerId>,
-) -> PhaseKind {
+) -> (PhaseKind, bool) {
     if turn.schedule.is_none() {
-        return normal;
+        return (normal, false);
     }
     loop {
         let extra = turn
@@ -143,7 +144,7 @@ fn next_phase(
             turn.schedule_mut().resume_phase.get_or_insert(normal);
             if grant.phase != PhaseKind::Combat || !skips_combat(turn, active) {
                 turn.normalize_schedule();
-                return grant.phase;
+                return (grant.phase, grant.upkeep_only);
             }
         } else {
             let next = turn
@@ -153,7 +154,7 @@ fn next_phase(
                 .unwrap_or(normal);
             if next != PhaseKind::Combat || !skips_combat(turn, active) {
                 turn.normalize_schedule();
-                return next;
+                return (next, false);
             }
             normal = PhaseKind::PostcombatMain;
         }
@@ -164,7 +165,7 @@ fn next_phase(
 /// first (CR 500.8).
 pub(in crate::game) fn add_phases(
     turn: &mut TurnMachineState,
-    phases: AddedPhaseSet,
+    (phases, count): (AddedPhaseSet, u32),
     source: &ObjectReference,
     created_at: Timestamp,
 ) -> Result<(), EngineFault> {
@@ -188,13 +189,22 @@ pub(in crate::game) fn add_phases(
         // The entry stands for an end step; `leave_end_step` takes it.
         AddedPhaseSet::End if turn.step == Some(StepKind::End) => &[PhaseKind::Ending],
         AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain | AddedPhaseSet::End => &[],
+        AddedPhaseSet::Upkeep => &[PhaseKind::Beginning],
     };
-    for phase in added {
-        turn.schedule_mut().extra_phases.push_front(PhaseGrant {
-            phase: *phase,
-            source: source.clone(),
-            created_at,
-        });
+    // The schedule is bounded state; a larger count faults.
+    let total = added.len().saturating_mul(count as usize);
+    if total.saturating_add(turn.extra_phases_len()) > crate::state::MAXIMUM_STATE_ITEMS {
+        return Err(EngineFault::TurnOverflow);
+    }
+    for _ in 0..count {
+        for phase in added {
+            turn.schedule_mut().extra_phases.push_front(PhaseGrant {
+                phase: *phase,
+                upkeep_only: phases == AddedPhaseSet::Upkeep,
+                source: source.clone(),
+                created_at,
+            });
+        }
     }
     Ok(())
 }
@@ -281,12 +291,20 @@ impl MagicEngine {
             take_skip(&mut schedule.pending_skips, player, TurnSkipPart::DrawStep);
             scheduled.normalize_schedule();
         }
-        let next = next_phase(&mut scheduled, normal, active);
+        let (next, upkeep_only) = next_phase(&mut scheduled, normal, active);
+        // The draw step of a beginning phase that holds only an upkeep step
+        // does not occur; the upkeep step takes this skip when it ends.
+        if upkeep_only && let Some(player) = active {
+            if let Err(error) = add_skips(&mut scheduled, player, TurnSkipPart::DrawStep, 1) {
+                return faulted(error);
+            }
+        }
         let (step, rule) = match next {
             PhaseKind::PrecombatMain => (None, RuleTag(13)),
             PhaseKind::Combat => (Some(StepKind::BeginningOfCombat), RuleTag(20)),
             PhaseKind::PostcombatMain => (None, RuleTag(23)),
             PhaseKind::Ending => (Some(StepKind::End), RuleTag(24)),
+            PhaseKind::Beginning if upkeep_only => (Some(StepKind::Upkeep), RuleTag(25)),
             PhaseKind::Beginning => return faulted(EngineFault::UnsupportedTurnBoundary),
         };
         let defenders = if next == PhaseKind::Combat {
@@ -300,10 +318,13 @@ impl MagicEngine {
         } else {
             Vec::new()
         };
-        let after_turn = match with_part(&scheduled, next, step) {
+        let mut after_turn = match with_part(&scheduled, next, step) {
             Ok(value) => value,
             Err(code) => return faulted(code),
         };
+        if step == Some(StepKind::Upkeep) {
+            after_turn.record_upkeep_start(self.state.next_timestamp);
+        }
         let mut mutations = Vec::new();
         if before_turn.step == Some(StepKind::Upkeep)
             && let Some(player) = active
@@ -320,8 +341,8 @@ impl MagicEngine {
                 before: self.active_flow().combat.clone().map(Box::new),
                 after: None,
             });
-        } else if next == PhaseKind::Ending {
-            // "Until your next end step" ends as that step begins.
+        } else if matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
+            // "Until your next end step" or upkeep ends as that step begins.
             self.append_duration_expirations(&self.state, &transition, &mut mutations);
         }
         if next == PhaseKind::PrecombatMain

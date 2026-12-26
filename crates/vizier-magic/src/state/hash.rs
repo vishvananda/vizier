@@ -550,6 +550,10 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
             hash_phase(hash, phase.phase);
             hash_object_reference(hash, &phase.source);
             hash.provenance_timestamp(phase.created_at);
+            // Written only when set, so that other states keep their hash.
+            if phase.upkeep_only {
+                hash.tag(1);
+            }
         }
         // Written only when present, so that other states keep their hash.
         if schedule.resume_phase.is_some() || !schedule.pending_skips.is_empty() {

@@ -105,6 +105,7 @@ mod game_records;
 mod game_relations;
 mod graph_validation;
 mod object_marker_index;
+pub(crate) use graph_validation::MAXIMUM_STATE_ITEMS;
 pub(crate) use graph_validation::object::{role_matches_zone, validate_copiable_shape};
 pub(crate) use graph_validation::relation::relation_endpoints_match;
 pub(crate) use graph_validation::validate_designations as validate_designation_graph;

@@ -57,6 +57,9 @@ pub enum AddedPhaseSet {
     CombatAfterMain,
     /// One end step after this step, if it is an end step (CR 500.9).
     End,
+    /// Upkeep steps that "you get": each is a beginning phase after this
+    /// phase that holds only the upkeep step (CR 500.10).
+    Upkeep,
 }
 
 impl AddedPhaseSet {
@@ -67,6 +70,7 @@ impl AddedPhaseSet {
             Self::CombatAndMain => 2,
             Self::CombatAfterMain => 3,
             Self::End => 4,
+            Self::Upkeep => 5,
         }
     }
 
@@ -77,6 +81,7 @@ impl AddedPhaseSet {
             2 => Some(Self::CombatAndMain),
             3 => Some(Self::CombatAfterMain),
             4 => Some(Self::End),
+            5 => Some(Self::Upkeep),
             _ => None,
         }
     }
@@ -119,7 +124,7 @@ pub(crate) const fn sweep_stack() -> ActionContract {
     game_contract(&[ValueType::ObjectSet, ValueType::Bool])
 }
 
-/// `AddedPhaseSet` tag.
+/// `AddedPhaseSet` tag and how many times the set is added.
 pub(crate) const fn add_phases() -> ActionContract {
-    game_contract(&[ValueType::Int])
+    game_contract(&[ValueType::Int, ValueType::Int])
 }

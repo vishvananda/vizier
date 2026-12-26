@@ -106,11 +106,13 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                     .map(|grant| {
                         let PhaseGrant {
                             phase,
+                            upkeep_only,
                             source,
                             created_at,
                         } = grant;
                         Ok(PhaseGrant {
                             phase: *phase,
+                            upkeep_only: *upkeep_only,
                             source: mapper.reference(source)?,
                             created_at: mapper.timestamp(created_at)?,
                         })

@@ -12,6 +12,7 @@ use super::bindings::{Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::keyword_action::{controller_acts, single_actor};
 use super::operation::apply;
+use super::values;
 
 /// An ability whose one instruction is time travel uses the spell's program.
 pub(super) fn sole_time_travel(program: &ir::Program, triggered: bool) -> Option<super::NodeBody> {
@@ -242,6 +243,7 @@ pub(super) fn add_phases(
             AddedPhaseSet::CombatAndMain
         }
         (AddedPhases::End, Some(TurnPartAnchor::AfterCurrentStep)) => AddedPhaseSet::End,
+        (AddedPhases::Upkeep, Some(TurnPartAnchor::AfterCurrentPhase)) => AddedPhaseSet::Upkeep,
         (AddedPhases::Beginning | AddedPhases::Upkeep | AddedPhases::End, _) => {
             return Err(lowering.refuse(
                 "Operation",
@@ -266,6 +268,16 @@ pub(super) fn add_phases(
             ));
         }
     };
+    // "You get that many additional upkeep steps": the number is read as
+    // the ability resolves (rule 608.2h).
+    if added == AddedPhaseSet::Upkeep {
+        let count = lowering.field("count", |lowering| {
+            values::nonnegative(lowering, scope, count)
+        })?;
+        let added = scope.emitter.constant(i64::from(added.tag()));
+        apply(scope, ActionKind::AddTurnPhases, vec![added, count], 1);
+        return Ok(());
+    }
     let count = if let ir::Expr::Constant(count) = count
         && (1..=MAXIMUM_ADDED_PHASES).contains(count)
     {
@@ -279,7 +291,8 @@ pub(super) fn add_phases(
     };
     for _ in 0..count {
         let added = scope.emitter.constant(i64::from(added.tag()));
-        apply(scope, ActionKind::AddTurnPhases, vec![added], 1);
+        let once = scope.emitter.constant(1);
+        apply(scope, ActionKind::AddTurnPhases, vec![added, once], 1);
     }
     Ok(())
 }
@@ -305,6 +318,7 @@ fn additional_phase(
         }
     };
     let phases = scope.emitter.constant(i64::from(phases.tag()));
-    apply(scope, ActionKind::AddTurnPhases, vec![phases], 1);
+    let once = scope.emitter.constant(1);
+    apply(scope, ActionKind::AddTurnPhases, vec![phases, once], 1);
     Ok(())
 }

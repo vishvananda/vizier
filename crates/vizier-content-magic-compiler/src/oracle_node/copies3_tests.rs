@@ -180,14 +180,6 @@ fn combat_phases_are_added_after_the_current_phase() {
         "After this main phase, there are two additional combat phases.",
     );
     assert!(runs(&card, ActionKind::AddTurnPhases));
-    // The engine adds no step.
-    assert!(
-        !refusals(
-            "Creature — Ogre",
-            "Whenever this creature deals combat damage to a player, you get that many additional upkeep steps after this phase.",
-        )
-        .is_empty()
-    );
 }
 
 /// Rule 205.1a: "it loses all other card types" sets the card types of a

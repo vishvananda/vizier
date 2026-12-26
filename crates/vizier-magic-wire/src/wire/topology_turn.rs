@@ -326,10 +326,12 @@ pub(crate) fn decode_turn_grant(value: wire::TurnGrant) -> Result<TurnGrant, Wir
 pub(crate) fn encode_phase_grant(value: &PhaseGrant) -> wire::PhaseGrant {
     let PhaseGrant {
         phase,
+        upkeep_only,
         source,
         created_at,
     } = value;
     wire::PhaseGrant {
+        upkeep_only: *upkeep_only,
         phase: encode_phase(*phase),
         source: Some(encode_reference(source)),
         created_at: created_at.0,
@@ -338,6 +340,7 @@ pub(crate) fn encode_phase_grant(value: &PhaseGrant) -> wire::PhaseGrant {
 pub(crate) fn decode_phase_grant(value: wire::PhaseGrant) -> Result<PhaseGrant, WireError> {
     Ok(PhaseGrant {
         phase: decode_phase(value.phase)?,
+        upkeep_only: value.upkeep_only,
         source: decode_reference(required(value.source, "phase_grant.source")?)?,
         created_at: Timestamp(value.created_at),
     })

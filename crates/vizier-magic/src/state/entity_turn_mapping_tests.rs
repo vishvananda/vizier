@@ -77,6 +77,7 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
             ]
             .into(),
             extra_phases: [PhaseGrant {
+                upkeep_only: false,
                 phase: PhaseKind::Combat,
                 source: 6,
                 created_at: 7,

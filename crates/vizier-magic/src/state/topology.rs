@@ -635,6 +635,8 @@ pub struct TurnSkip {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PhaseGrant<R = ObjectReference, T = Timestamp> {
     pub phase: PhaseKind,
+    /// A beginning phase that holds only its upkeep step (CR 500.10).
+    pub upkeep_only: bool,
     pub source: R,
     pub created_at: T,
 }
