@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.entries53.cone_of_cold_rule_ends_at_the_next_turn";
+case = "A creature entering on the caster's next turn is untapped after a 20";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 37;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["611.2a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "56fd0752-9fb0-4c05-90e5-c3b268b57c6f" as $cone { owner = A; zone = hand; }
+  card oracle "1d5e32b1-1a2d-4b3d-80f2-f8c688b90587" as $cheetah { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $cone;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $cheetah;
+  B payment auto;
+}
