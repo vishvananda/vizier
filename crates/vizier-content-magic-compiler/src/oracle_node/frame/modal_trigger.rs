@@ -62,7 +62,8 @@ pub(super) fn bind(
             ..
         }
     );
-    if reads_event(ability, source_subject || observed.is_some(), holds_player) {
+    let holds_subject = source_subject || observed.is_some() || super::observes_cast(frame);
+    if reads_event(ability, holds_subject, holds_player) {
         return Err(refuse_event_value(lowering, ability));
     }
     // An entry or a departure stores its object as a capture, which the
@@ -182,7 +183,7 @@ fn reads_event(ability: &ir::Ability, holds_subject: bool, holds_player: bool) -
 
 struct EventRead {
     /// The subject of each event is the source of the ability, or the frame
-    /// binds the permanent of the event.
+    /// binds the permanent or the cast spell of the event.
     holds_subject: bool,
     /// The ability stores the player of its event.
     holds_player: bool,

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.judith-gives-the-spell-deathtouch";
+case = "Two damage of the instant with deathtouch destroys a creature with more toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "modal", "trigger", "Judith, Carnage Connoisseur"];
+covers = ["601.2b", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "e86c965b-ac10-4fff-b682-dddd6d9747c6" as $judith { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "e86c965b-ac10-4fff-b682-dddd6d9747c6" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting $other;
+  A choose for $judith choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
