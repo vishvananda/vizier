@@ -115,6 +115,7 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
             mana_cost: Some(cost_id),
             dynamic_mana_cost: None,
             variable_mana_cost_counter: None,
+            variable_mana_cost_value: None,
             taps_source: false,
             untaps_source: false,
             source_disposition: ActivationSourceDisposition::Sacrifice,

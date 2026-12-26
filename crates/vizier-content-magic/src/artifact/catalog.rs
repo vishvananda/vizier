@@ -713,7 +713,14 @@ fn encode_ability(
             encode_id(encoder, *cost);
             Ok(())
         })?;
+        if let Some(value) = activation.variable_mana_cost_value {
+            encoder.u8(3);
+            encode_id(encoder, value.program);
+            encoder.u16(value.register);
+            encoder.bool(activation.taps_source);
+        }
         match activation.variable_mana_cost_counter {
+            _ if activation.variable_mana_cost_value.is_some() => {}
             Some(counter) => {
                 encoder.u8(2);
                 encoder.u8(counter_kind_tag(counter));
@@ -893,10 +900,18 @@ fn decode_ability(
             .option(|decoder| {
                 let mana_cost = decoder.option(decode_id)?;
                 let activation_marker = decoder.u8()?;
+                let mut variable_mana_cost_value = None;
                 let (variable_mana_cost_counter, taps_source) = match activation_marker {
                     0 => (None, false),
                     1 => (None, true),
                     2 => (Some(decode_counter_kind(decoder.u8()?)?), decoder.bool()?),
+                    3 => {
+                        variable_mana_cost_value = Some(crate::StaticContributionValue {
+                            program: decode_id(decoder)?,
+                            register: decoder.u16()?,
+                        });
+                        (None, decoder.bool()?)
+                    }
                     tag => return Err(unknown("activation marker", tag)),
                 };
                 let source_disposition = match decoder.u8()? {
@@ -936,6 +951,7 @@ fn decode_ability(
                     mana_cost,
                     dynamic_mana_cost,
                     variable_mana_cost_counter,
+                    variable_mana_cost_value,
                     taps_source,
                     untaps_source: flags & (1 << 5) != 0,
                     source_disposition,

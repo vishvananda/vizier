@@ -713,6 +713,7 @@ impl CatalogBuilder {
                     trigger.intervening_condition = Some(TriggerConditionDefinition::Program(id));
                 }
                 programs::push_cost_adjustment(&mut self.catalog, ability, &mut shape.activation)?;
+                programs::push_stated_x(&mut self.catalog, ability, &mut shape.activation)?;
                 if let Some(predicate) = &ability.activation_mana_colors_among {
                     let predicate = target_predicate(self.catalog.registries(), predicate)?;
                     shape
@@ -1056,6 +1057,7 @@ fn ability_program_count(ability: &CompiledAbility) -> usize {
         .filter(|(index, mode)| *index != 0 || mode.program != ability.program)
         .count()
         + usize::from(ability.activation_cost_adjustment.is_some())
+        + usize::from(programs::stated_x(ability).is_some())
         + usize::from(ability.static_value.is_some())
         + programs::static_selector_bound_count(ability)
         + usize::from(ability.payment_preparation_program.is_some())
@@ -1904,6 +1906,7 @@ fn activation_definition(
                 mana_cost,
                 dynamic_mana_cost: activation.dynamic_mana_cost,
                 variable_mana_cost_counter: activation.variable_mana_cost_counter,
+                variable_mana_cost_value: None,
                 taps_source: activation.taps_source,
                 untaps_source: activation.untaps_source,
                 source_disposition: activation.source_disposition,

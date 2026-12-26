@@ -1234,6 +1234,9 @@ pub struct ActivationDefinition {
     pub mana_cost: Option<CostExprId>,
     pub dynamic_mana_cost: Option<ActivationManaCost>,
     pub variable_mana_cost_counter: Option<CounterKind>,
+    /// "X is ...": the number that this program states is the only X that
+    /// the ability can announce (rule 107.3c).
+    pub variable_mana_cost_value: Option<StaticContributionValue>,
     pub taps_source: bool,
     pub untaps_source: bool,
     pub source_disposition: ActivationSourceDisposition,

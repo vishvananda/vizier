@@ -52,6 +52,36 @@ pub(super) fn push_optional_program(
         .transpose()
 }
 
+/// Push the program that states the X of an activation and name it there.
+pub(super) fn push_stated_x(
+    catalog: &mut CatalogAssembler,
+    ability: &CompiledAbility,
+    activation: &mut Option<vizier_content_magic::ActivationDefinition>,
+) -> Result<(), CatalogError> {
+    let Some(value) = stated_x(ability) else {
+        return Ok(());
+    };
+    let activation = activation.as_mut().ok_or(CatalogError::InvalidReference)?;
+    let program = catalog.next_program_id()?;
+    catalog.push_program(value.program.clone());
+    activation.variable_mana_cost_value = Some(vizier_content_magic::StaticContributionValue {
+        program,
+        register: value.register,
+    });
+    Ok(())
+}
+
+/// The program that states the X of an activation.
+pub(super) fn stated_x(
+    ability: &CompiledAbility,
+) -> Option<&vizier_content_magic::StaticContributionValue<Program>> {
+    ability
+        .spec
+        .activation
+        .as_ref()
+        .and_then(|activation| activation.variable_mana_cost_value.as_ref())
+}
+
 /// Push the program that counts an ability's own cost change and name it on
 /// the activation. Only an activated ability can carry one.
 pub(super) fn push_cost_adjustment(

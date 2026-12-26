@@ -945,6 +945,9 @@ impl MagicEngine {
             .ok_or(EngineFault::AbilityDefinition)?;
             return Ok(self.fixed_variable_range(player, subject, value));
         }
+        if let Some(range) = self.stated_variable_range(player, subject)? {
+            return Ok(range);
+        }
         if self
             .ability_for_subject(subject)
             .is_some_and(graveyard_defined_x)
@@ -1082,6 +1085,64 @@ impl MagicEngine {
             minimum: CheckedI64::new(minimum),
             maximum: CheckedI64::new(low),
         }))
+    }
+
+    /// The one X that the text of an activation states (rule 107.3c), when
+    /// it states one.
+    fn stated_variable_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<Option<Option<PendingVariable>>, EngineFault> {
+        let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject else {
+            return Ok(None);
+        };
+        let Some(stated) = self
+            .ability_for_subject(subject)
+            .and_then(|ability| ability.activation.as_ref())
+            .and_then(|definition| definition.variable_mana_cost_value)
+        else {
+            return Ok(None);
+        };
+        let source = crate::state::ObjectReference::Live(activation.source);
+        // With no exiled card to read, X has no value and cannot be paid.
+        if self.reads_missing_exiled_card(stated.program, &source) {
+            return Ok(Some(None));
+        }
+        let value = super::condition_program::count(
+            self.rules_query(),
+            stated.program,
+            stated.register,
+            &source,
+            player,
+        )?;
+        Ok(Some(self.fixed_variable_range(player, subject, value)))
+    }
+
+    /// Whether `program` reads a number of the one card exiled with `source`
+    /// and there is none. The sum over no card is zero (rule 107.2), but "the
+    /// mana value of the exiled card" is then no number at all.
+    fn reads_missing_exiled_card(
+        &self,
+        program: vizier_content_magic::ProgramId,
+        source: &crate::state::ObjectReference,
+    ) -> bool {
+        use vizier_rules::{Operation, SelectorKind};
+        self.pack.catalog().program(program).is_some_and(|program| {
+            let operations = &program.operations;
+            operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    Operation::Select {
+                        selector: SelectorKind::ObjectsExiledWithObject,
+                        ..
+                    }
+                )
+            }) && operations.iter().any(|operation| {
+                matches!(operation, Operation::AggregateObjects { maximum: 1, .. })
+            })
+        }) && super::evaluator::RuntimeQueries::cards_exiled_with(&self.rules_query(), source)
+            .is_none_or(|cards| cards.is_empty())
     }
 
     /// The values of X that the text defines as the cost of a target spell.

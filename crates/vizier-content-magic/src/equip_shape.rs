@@ -133,6 +133,7 @@ fn equip_cost(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
         mana_cost: activation.mana_cost,
         dynamic_mana_cost: None,
         variable_mana_cost_counter: None,
+        variable_mana_cost_value: None,
         taps_source: false,
         untaps_source: false,
         source_disposition: ActivationSourceDisposition::None,

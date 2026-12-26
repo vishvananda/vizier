@@ -264,3 +264,16 @@ fn a_cost_takes_one_object_of_the_announced_mana_value() {
         NodeCapability::Engine("computed bound in a filter that the engine evaluates alone"),
     );
 }
+
+#[test]
+fn a_stated_x_is_the_only_x_of_an_activation() {
+    lowers(
+        "Artifact",
+        "{X}, {T}: Draw a card. X is the number of cards in your hand.",
+    );
+    refuses(
+        "Artifact",
+        "{X}, {T}: Draw a card. X is the number of cards in an opponent's hand.",
+        NodeCapability::Engine("a bound on the X of an activation"),
+    );
+}

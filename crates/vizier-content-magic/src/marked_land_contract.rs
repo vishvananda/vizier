@@ -212,6 +212,7 @@ fn ordinary_mark_activation(activation: &ActivationDefinition) -> bool {
     matches!(activation, ActivationDefinition {
         loyalty_cost: None,
         mana_cost: _, dynamic_mana_cost: None, variable_mana_cost_counter: None,
+        variable_mana_cost_value: None,
         taps_source: _, untaps_source: false, source_disposition: ActivationSourceDisposition::None,
         source_counter_cost: None, is_mana_ability: false, notes_mana_kind_slot: None,
         mana_kind_choices, mana_spend_restrictions, timing, conditions,

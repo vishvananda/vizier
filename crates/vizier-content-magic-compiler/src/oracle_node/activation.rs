@@ -28,6 +28,9 @@ pub struct NodeActivation {
     /// One generic mana per counter on the source. This is a computed
     /// cost, with no X to announce or bind in the body.
     pub variable_mana_cost_counter: Option<crate::CounterKind>,
+    /// "X is ...": the number that this program states.
+    pub variable_mana_cost_value:
+        Option<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>,
     /// `{T}`: tap the source (rule 107.5).
     pub taps_source: bool,
     /// `{Q}`: untap the source (rule 107.6).
@@ -220,8 +223,13 @@ pub(super) fn with_variable_mana(
     });
     let printed_limits = limits;
     let counter_x = counter_defined_x(lowering, limits);
+    let stated_x = counter_x
+        .is_none()
+        .then(|| super::activation_stated_x::lower(lowering, limits))
+        .flatten();
     let mut normalized_limits = limits.clone();
     if counter_x.is_some()
+        || stated_x.is_some()
         || allow_x
             && matches!(
                 limits.modifiers.as_slice(),
@@ -288,6 +296,9 @@ pub(super) fn with_variable_mana(
             ));
         }
         cost.variable_mana_cost_counter = Some(counter);
+    }
+    if let Some(value) = stated_x {
+        super::activation_stated_x::attach(lowering, printed_limits, &mut cost, value, ordinary)?;
     }
     if x_mana.is_some() {
         // The restriction names the one X of the mana cost.
@@ -631,6 +642,7 @@ pub(super) fn empty() -> NodeActivation {
         mana_cost: None,
         dynamic_mana_cost: None,
         variable_mana_cost_counter: None,
+        variable_mana_cost_value: None,
         taps_source: false,
         untaps_source: false,
         source_disposition: ActivationSourceDisposition::None,

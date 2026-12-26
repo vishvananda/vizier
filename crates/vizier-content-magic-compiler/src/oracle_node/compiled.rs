@@ -1398,6 +1398,7 @@ fn activation_spec(
         mana_cost,
         dynamic_mana_cost,
         variable_mana_cost_counter,
+        variable_mana_cost_value,
         taps_source,
         untaps_source,
         source_disposition,
@@ -1442,6 +1443,7 @@ fn activation_spec(
     };
     spec.dynamic_mana_cost = dynamic_mana_cost;
     spec.variable_mana_cost_counter = variable_mana_cost_counter;
+    spec.variable_mana_cost_value = variable_mana_cost_value;
     spec.loyalty_cost = loyalty_cost;
     spec.source_counter_cost = source_counter_cost;
     spec.untaps_source = untaps_source;

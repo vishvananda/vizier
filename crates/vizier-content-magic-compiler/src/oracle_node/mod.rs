@@ -14,6 +14,7 @@ mod activation_cost;
 #[cfg(test)]
 mod activation_modifier_tests;
 mod activation_scope;
+mod activation_stated_x;
 #[cfg(test)]
 mod acts34_receipt_tests;
 #[cfg(test)]

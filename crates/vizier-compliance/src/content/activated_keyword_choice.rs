@@ -56,6 +56,7 @@ pub(super) fn ast(
             mana_cost: Some(mana_cost),
             dynamic_mana_cost: None,
             variable_mana_cost_counter: None,
+            variable_mana_cost_value: None,
             taps_source,
             untaps_source: false,
             active_zones: None,

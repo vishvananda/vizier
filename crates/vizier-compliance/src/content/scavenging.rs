@@ -56,6 +56,7 @@ pub(super) fn activated(
                 mana_cost: None,
                 dynamic_mana_cost: None,
                 variable_mana_cost_counter: None,
+                variable_mana_cost_value: None,
                 taps_source: false,
                 untaps_source: false,
                 active_zones: None,

@@ -13,6 +13,7 @@ fn any_color_mana_ability(mana_cost: Option<CostExprId>) -> AbilityDefinition {
         mana_cost,
         dynamic_mana_cost: None,
         variable_mana_cost_counter: None,
+        variable_mana_cost_value: None,
         taps_source: false,
         untaps_source: false,
         source_disposition: ActivationSourceDisposition::None,

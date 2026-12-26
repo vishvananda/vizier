@@ -33,12 +33,18 @@ fn valid_cost_adjustment(
     activation: &crate::ActivationDefinition,
     catalog: &crate::DefinitionCatalog,
 ) -> bool {
-    activation.cost_adjustment.is_none_or(|adjustment| {
-        adjustment.per > 0
-            && catalog
-                .program(adjustment.program)
-                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
-    })
+    let value = activation.variable_mana_cost_value.is_none_or(|value| {
+        catalog
+            .program(value.program)
+            .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
+    });
+    value
+        && activation.cost_adjustment.is_none_or(|adjustment| {
+            adjustment.per > 0
+                && catalog.program(adjustment.program).is_some_and(|program| {
+                    program.kind == vizier_rules::ProgramKind::TriggerCondition
+                })
+        })
 }
 
 pub(super) fn valid_condition_references(
