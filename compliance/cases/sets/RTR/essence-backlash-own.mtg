@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RTR.essence-backlash-own";
+case = "Countering an own creature spell deals its power of two to its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Essence Backlash"];
+covers = ["701.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f51ed0b4-c144-458e-b97c-618b9e1cf25d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear hold;
+  A cast $card targeting $bear;
+}

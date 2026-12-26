@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M19.detection-tower-later";
+case = "a creature with hexproof that enters after the activation can be targeted too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Detection Tower"];
+covers = ["611.2c", "702.11e"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1, red: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "93695c16-c441-492d-af12-b57df9739846" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $hermit { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  B cast $hermit;
+  B pass priority;
+  A cast $shock targeting $hermit;
+}

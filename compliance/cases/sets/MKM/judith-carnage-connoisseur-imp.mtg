@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKM.judith-carnage-connoisseur-imp";
+case = "The Imp token deals two damage to each opponent when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Judith, Carnage Connoisseur"];
+covers = ["111.4", "603.6c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "e86c965b-ac10-4fff-b682-dddd6d9747c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $s1 targeting B hold;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A activate $seal ability printed 1 targeting $created_token_1;
+}

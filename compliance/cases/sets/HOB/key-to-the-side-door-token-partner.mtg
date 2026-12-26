@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOB.key-to-the-side-door-token-partner";
+case = "With the legendary Lady of the Mountain on the battlefield the card of the same name can be discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Key to the Side-Door"];
+covers = ["118.3", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "76c036df-44f5-4021-b7fc-656147351341" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $hl { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $hl2 { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $hl hold;
+  A cast $major hold targeting $hl;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $uns targeting $created_token_1;
+  A activate $card ability printed 2 choosing { discard = $hl2; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.5DN.all-suns-dawn-none";
+case = "All Suns' Dawn may be cast with no target at all";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "All Suns' Dawn"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a97d9a72-2e47-491b-b1db-9829a9abbbd7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $white { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+}

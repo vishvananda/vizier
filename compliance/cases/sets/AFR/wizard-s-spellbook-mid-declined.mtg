@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.wizard-s-spellbook-mid-declined";
+case = "On a roll from 10 to 19 the player may leave the copy uncast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["set:AFR", "Wizard's Spellbook"];
+covers = ["706.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "740fe41a-16bb-4c97-a03c-f678f15a0a0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $spell;
+  A cancel decision;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOM.heliod-the-radiant-dawn-life";
+case = "The Phyrexian symbol can be paid with two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Heliod, the Radiant Dawn // Heliod, the Warped Eclipse"];
+covers = ["107.4f", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "c27c6ba9-8d72-4101-b3a5-1e8d81755568" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

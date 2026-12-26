@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.nahiri-the-lithomancer-commander";
+case = "Nahiri is a commander and is cast from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Nahiri, the Lithomancer"];
+covers = ["903.3", "903.8", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a554aa2c-d947-4fc6-929d-d5891f467615" as $card { owner = A; zone = command; commander = A;  }
+}
+
+actions {
+  A cast $card;
+}

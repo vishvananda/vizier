@@ -1,0 +1,16 @@
+legal;
+$theirs.controller = A;
+$mine.controller = B;
+$scout.controller = B;
+$mine.tapped = false;
+$scout.tapped = true;
+$theirs.tapped = true;
+$land.zone = battlefield;
+$land.controller = B;
+$myring.controller = A;
+$myring.tapped = true;
+$theirring.controller = B;
+$theirring.tapped = true;
+B.life = 15;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

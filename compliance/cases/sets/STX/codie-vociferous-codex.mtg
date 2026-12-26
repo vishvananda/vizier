@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.STX.codie-vociferous-codex";
+case = "Codie makes five mana, and the next spell exiles down to an instant with lesser mana value that is cast free while the other cards go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Codie, Vociferous Codex"];
+covers = ["605.1a", "603.7a", "601.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67a9357c-4713-4e01-a60d-532bf0dd80b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A payment activate $w1;
+  A payment activate $w2;
+  A payment activate $w3;
+  A payment activate $w4;
+  A payment commit;
+  A cast $axe targeting B;
+  A cast $shock targeting B;
+  A cast $mists;
+}

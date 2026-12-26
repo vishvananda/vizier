@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMC.jared-carthalion-low3";
+case = "Minus three is refused with two loyalty counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jared Carthalion"];
+covers = ["606.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f9485c76-122d-4faf-9194-b84ed9c41378" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+  card oracle "fe348f31-4530-4c59-9ee2-6839eab973da" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $none { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = []; };
+}

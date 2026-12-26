@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.endless-ranks-of-hydra";
+case = "With two opponents two Villain tokens are made, and when the commander enters later the card is paid back from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Endless Ranks of HYDRA"];
+covers = ["111.2", "603.2", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { black: 2, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2fb76cdf-438b-48f5-aceb-db637381d052" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; commander = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $cmd;
+  A payment auto;
+}

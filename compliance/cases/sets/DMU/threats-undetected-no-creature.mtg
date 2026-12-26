@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMU.threats-undetected-no-creature";
+case = "With no creature card in the library nothing is found and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Threats Undetected"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "24108160-e72b-4451-b1b1-b2b3ac3ede85" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+}

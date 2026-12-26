@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMC.jared-carthalion-return-five";
+case = "Minus six returns an all-color card, draws a card and makes two Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jared Carthalion"];
+covers = ["606.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f9485c76-122d-4faf-9194-b84ed9c41378" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "f9485c76-122d-4faf-9194-b84ed9c41378" as $five { owner = A; zone = graveyard;  }
+  card oracle "fe348f31-4530-4c59-9ee2-6839eab973da" as $gold { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = A; zone = graveyard;  }
+  card oracle "fe348f31-4530-4c59-9ee2-6839eab973da" as $foreign { owner = B; zone = graveyard;  }
+  card oracle "fe348f31-4530-4c59-9ee2-6839eab973da" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $five;
+}

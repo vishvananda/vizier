@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.kaya-bane-of-the-dead-ability";
+case = "An ability of the controller can target a creature of the opponent with hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Kaya, Bane of the Dead"];
+covers = ["702.11b", "609.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "29d58aa4-9a7e-4052-9b0d-fc282f1be40e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $t;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMC.jared-carthalion-commander";
+case = "Jared is a commander and is cast from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jared Carthalion"];
+covers = ["903.3", "903.8", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "f9485c76-122d-4faf-9194-b84ed9c41378" as $card { owner = A; zone = command; commander = A;  }
+}
+
+actions {
+  A cast $card;
+}

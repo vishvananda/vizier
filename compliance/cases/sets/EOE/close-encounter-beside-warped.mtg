@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EOE.close-encounter-beside-warped";
+case = "With the opponent's warped card in exile the caster chooses an own creature instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Close Encounter"];
+covers = ["702.185b", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "032fdd08-2ea7-442e-8162-0a8e5a585253" as $card { owner = A; zone = hand; }
+  card oracle "c71d3775-0c71-4e37-979d-35e319f357f0" as $warp { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $warp choosing { mode_group 1 = [mode 2]; };
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card choosing { sacrifice = $bear; target_group 1 = [$crab]; };
+}

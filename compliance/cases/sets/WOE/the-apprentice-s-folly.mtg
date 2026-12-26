@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.the-apprentice-s-folly";
+case = "Chapter one makes a hasty nonlegendary Reflection copy that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "The Apprentice's Folly"];
+covers = ["714.3a", "707.2", "707.9b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f45542a0-0d49-4b56-9c3e-663ff8d0529a" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dog;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

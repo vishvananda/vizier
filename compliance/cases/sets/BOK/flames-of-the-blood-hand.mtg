@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BOK.flames-of-the-blood-hand";
+case = "The four damage is not prevented by a shield, the target player gains no life this turn, and the other player still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Flames of the Blood Hand"];
+covers = ["120.3a", "615.12", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = { white: 3, colorless: 0 };
+  card oracle "4e9df979-c1c2-4de1-944e-c5e2d782e66e" as $card { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $passage { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold targeting B;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $blessing;
+  A pass priority;
+  B cast $passage;
+}

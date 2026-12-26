@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PC2.primal-plasma";
+case = "Chosen as a 2/2 with flying, it takes no damage from Tremor while a creature without flying does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Primal Plasma"];
+covers = ["614.1c", "702.9a", "208.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, colorless: 3, red: 1 };
+  card oracle "540c5225-845e-4498-baae-0fbb836c1f38" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $tremor;
+}

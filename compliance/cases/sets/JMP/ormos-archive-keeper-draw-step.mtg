@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.ormos-archive-keeper-draw-step";
+case = "The draw of the draw step from an empty library puts five counters on Ormos and nobody loses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Ormos, Archive Keeper"];
+covers = ["614.6", "504.1", "704.5b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

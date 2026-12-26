@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.UNF.slight-malfunction-ring-partner";
+case = "A creature is a legal target of the damage of the die mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Slight Malfunction"];
+covers = ["115.1", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d1f36c19-ef39-4204-b126-8ea051bde0d2" as $card { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = [$mem];
+  A pass priority; B pass priority;
+}

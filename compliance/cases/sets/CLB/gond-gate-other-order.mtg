@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.gond-gate-other-order";
+case = "A Gate enters tapped if its controller applies the effect of Gond Gate first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gond Gate"];
+covers = ["614.1c", "106.7", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4306938b-c0db-4e63-a4fb-61628e5ff41f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $rak { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A play $rak;
+  A choose for $rak choice 0 = 2;
+}

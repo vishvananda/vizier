@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DIS.kill-suit-cultist-stays-home";
+case = "An attack without the Cultist that is able to attack is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Kill-Suit Cultist"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "52ddf96d-3d6a-439c-b486-d806cbc32d77" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

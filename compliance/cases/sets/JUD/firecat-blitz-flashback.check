@@ -1,0 +1,8 @@
+legal;
+$card.zone = exile;
+$m1.zone = A.graveyard;
+$m2.zone = A.graveyard;
+$m3.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_2.zone = battlefield;
+battlefield.objects = [$m3, $created_token_1, $created_token_2];

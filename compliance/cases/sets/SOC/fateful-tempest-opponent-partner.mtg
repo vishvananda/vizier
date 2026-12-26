@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.fateful-tempest-opponent-partner";
+case = "The opponent can cast an instant of their own at the same moment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Fateful Tempest"];
+covers = ["117.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "9d2f02f7-adcd-4d23-a051-ebca70f22ba5" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $first; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 2;
+  A pass priority;
+  B cast $mine targeting A;
+}

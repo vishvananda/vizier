@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/all-to-one-place-is-read-as-a-split-between-two",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/all-to-one-place-is-read-as-a-split-between-two",
+   "kind": "grammar",
+   "card": "0221330a-3e7a-40aa-9c78-85c88a4c1a53",
+   "name": "Green Sun's Twilight",
+   "case": "set.ONE.green-sun-s-twilight-split",
+   "task": "B1146",
+   "kit": "B37",
+   "catalog_hash": "06b4ec1fdfe6bc572e926db5442f5e0273bd34cfc83384cba6945ecd04e9c369",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Printed: with X 5 or more the chosen cards go onto the battlefield or into your hand, all the same way (ruling 2023-02-04: not one of each). The AST has ChooseObjects AnyNumber over the chosen cards for the battlefield and moves the rest to the hand, so the engine accepts creature to the battlefield and land to hand. Expected refused.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "caaff7721ade5fe9",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ONE.green-sun-s-twilight-split",
+  "mtg": "compliance = 5;\nid = \"set.ONE.green-sun-s-twilight-split\";\ncase = \"With X of 5 Green Sun's Twilight cannot put the chosen creature onto the battlefield and the chosen land into the hand\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ONE\", \"Green Sun's Twilight\"];\ncovers = [\"608.2c\", \"107.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 5 };\n  mana B = {};\n  card oracle \"0221330a-3e7a-40aa-9c78-85c88a4c1a53\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top {\n    card oracle \"f90fe86c-5cca-483b-93c2-6e856fa01c88\" as $myr;\n    card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab;\n    card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock;\n    card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $forest;\n    card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear;\n  }\n}\n\nactions {\n  A cast $card choosing { variable x = 5; };\n  A choose for $card choice 0 = [$bear, $forest];\n  A choose for $card choice 0 = [$bear];\n}\n",
+  "check": "illegal;\n"
+ }
+}

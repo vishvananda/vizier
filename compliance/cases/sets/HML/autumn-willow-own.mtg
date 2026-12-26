@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HML.autumn-willow-own";
+case = "Autumn Willow has shroud, so its controller cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Autumn Willow"];
+covers = ["702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "c8c868f8-19a5-4cc5-b769-aa382f7b97ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card;
+}

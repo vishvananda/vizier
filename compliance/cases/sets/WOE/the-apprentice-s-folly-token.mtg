@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.the-apprentice-s-folly-token";
+case = "A token creature cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "The Apprentice's Folly"];
+covers = ["111.1", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f45542a0-0d49-4b56-9c3e-663ff8d0529a" as $card { owner = A; zone = hand; }
+  card oracle "f45542a0-0d49-4b56-9c3e-663ff8d0529a" as $second { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dog;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $created_token_1;
+}

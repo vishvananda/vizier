@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.gond-gate-opponent-enters";
+case = "A Gate of the opponent still enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gond Gate"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4306938b-c0db-4e63-a4fb-61628e5ff41f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $rak { owner = B; zone = hand; }
+}
+
+actions {
+  B play $rak;
+  B pass priority;
+  A activate $card ability printed 2;
+}

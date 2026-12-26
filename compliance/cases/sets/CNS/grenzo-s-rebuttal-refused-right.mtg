@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CNS.grenzo-s-rebuttal-refused-right";
+case = "A player cannot choose a permanent of a player who is not on their left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Grenzo's Rebuttal"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "afcfcb74-ee64-4528-8498-2e8109ad5142" as $card { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $cart { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bart { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $cart;
+}

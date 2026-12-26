@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.heliod-the-radiant-dawn-theirflash";
+case = "The opponent does not get the permission";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Heliod, the Radiant Dawn // Heliod, the Warped Eclipse"];
+covers = ["109.5", "117.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "c27c6ba9-8d72-4101-b3a5-1e8d81755568" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bear;
+}

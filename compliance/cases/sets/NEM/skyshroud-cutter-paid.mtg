@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEM.skyshroud-cutter-paid";
+case = "Paying the mana cost gives no player life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Skyshroud Cutter"];
+covers = ["118.9"];
+
+state {
+  mana B = {};
+  mana A = { green: 1, colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  card oracle "fbd71691-d0fd-4842-913b-fe6096d509a3" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

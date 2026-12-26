@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.yenna-redtooth-regent-mine";
+case = "The enchantment of A in the same state is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Yenna, Redtooth Regent"];
+covers = ["601.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "0adede77-5181-4190-8066-4797cefe0189" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $mine;
+}

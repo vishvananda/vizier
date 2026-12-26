@@ -1,0 +1,13 @@
+legal;
+$mem.zone = battlefield;
+$crab.zone = B.graveyard;
+A.life = 20;
+B.life = 18;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Imp"];
+battlefield.objects = [$card, $mem, $created_token_1];
+stack.objects = [];

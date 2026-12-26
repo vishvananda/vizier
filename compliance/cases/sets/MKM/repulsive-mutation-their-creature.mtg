@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.repulsive-mutation-their-creature";
+case = "A creature of the opponent is no first target of Repulsive Mutation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Repulsive Mutation"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "611bfaa6-b098-48d9-9e49-1e7dc8687f15" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $sheep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$theirs]; target_group 2 = []; };
+}

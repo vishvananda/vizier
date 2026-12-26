@@ -1,0 +1,16 @@
+legal;
+$angel.zone = battlefield;
+$bear.zone = battlefield;
+$mem.zone = battlefield;
+$angel.counter["finality"] = 1;
+$bear.counter["finality"] = 1;
+$mem.counter["finality"] = 1;
+$card.counter["finality"] = absent;
+$angel.subtypes = ["Angel", "Vampire"];
+$bear.subtypes = ["Bear", "Vampire"];
+$mem.subtypes = ["Construct", "Vampire"];
+$shock.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$created_token_1.zone = absent;
+$created_token_6.zone = absent;
+A.mana[0].amount = absent;

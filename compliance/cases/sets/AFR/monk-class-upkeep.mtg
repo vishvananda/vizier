@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.AFR.monk-class-upkeep";
+case = "At level three the top card is exiled and can be cast after another spell, for one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Monk Class"];
+covers = ["716.2a", "603.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "65b28ec7-1099-4f9d-8d57-2ffd8a5b0e91" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bb; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A activate $card ability printed 4;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $gem;
+  A cast $top;
+}

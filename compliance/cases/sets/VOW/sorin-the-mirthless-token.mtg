@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.VOW.sorin-the-mirthless-token";
+case = "The minus two ability makes a black Vampire with flying and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Sorin the Mirthless"];
+covers = ["606.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbffaf9f-40e7-4113-a037-533b733cebce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

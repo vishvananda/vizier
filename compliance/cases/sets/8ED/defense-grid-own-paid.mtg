@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.8ED.defense-grid-own-paid";
+case = "The controller pays three more for a spell on the turn of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Defense Grid"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "22ba474e-f6e6-450d-a4cf-0739f0b51079" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $mine targeting B;
+}

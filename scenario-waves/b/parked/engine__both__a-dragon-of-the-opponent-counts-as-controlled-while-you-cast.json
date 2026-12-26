@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+ "cards": 3,
+ "rows": [
+  {
+   "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+   "kind": "engine",
+   "card": "fbf27d1b-2b2a-49f3-abcd-20a6c79c44ee",
+   "name": "Foul-Tongue Invocation",
+   "case": "set.DTK.foul-tongue-invocation-neither",
+   "task": "B1144",
+   "kit": "B37",
+   "catalog_hash": "55c97c38285a3b25683ff96ce5c2d49b436e313dd796b335beccd3be33fdd27b",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "'If you revealed a Dragon card or controlled a Dragon as you cast this spell' is about the caster only. With no reveal and a Dragon controlled by the opponent only, A must gain nothing; the engine gives A 4 life. Near forms that work: a Dragon card only held in hand and not revealed (no life), reveal or own Dragon (4 life). Script: A cast with variable x = 0, B holds Chardalyn Dragon and a Grizzly Bears and sacrifices the Bears.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=24); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=24); ",
+   "check_sha": "995e7eb71f051436",
+   "mtg_sha": "823353cacbfc4bf8",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+   "kind": "engine",
+   "card": "843af5d3-447e-40e4-a562-f5a7ed09ca3e",
+   "name": "Draconic Roar",
+   "case": "set.JMP.draconic-roar-opponent-dragon",
+   "task": "B1146",
+   "kit": "B37",
+   "catalog_hash": "e9c5612761fe46b15cf2d2896d7e2e644b499208e4b51743cf313f589df221ee",
+   "boundary": "both",
+   "rule": "109.5",
+   "note": "Draconic Roar says 'you controlled a Dragon'. Only B controls a Dragon (Chardalyn Dragon), nothing is revealed, A casts on B's creature: by the rules the creature takes 3 and B stays at 20. The engine deals 3 to B as well: the AsCast Controlled filter has a shared battlefield scope without 'controlled by you'. Near cases pass: own Dragon, revealed Dragon, both, no Dragon at all.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=17); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=17); ",
+   "check_sha": "cb5559787aeb1122",
+   "mtg_sha": "716af6960f644cc8",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+   "kind": "engine",
+   "card": "1fb3b5a3-ca4b-4cbf-ab58-71c960f3efd0",
+   "name": "Silumgar's Scorn",
+   "case": "set.DTK.silumgar-s-scorn-opponent-dragon",
+   "task": "B1146",
+   "kit": "B37",
+   "catalog_hash": "eb16e466d5b858253ae3b571e3de17907782685731bdb0fdfb9573a15e4c5995",
+   "boundary": "both",
+   "rule": "109.5",
+   "note": "Scorn says 'you controlled a Dragon'. Only B controls a Dragon and nothing is revealed: by the rules B is asked to pay {1}, pays, and Shock resolves (A at 18, B pool empty). The engine counters Shock outright: AsCast Controlled has no 'controlled by you'. The line 'B payment auto;' after the Scorn cast was removed because nothing is asked (it stopped with 'payment action has no pending payment'); put it back before the passes after the repair.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "7534b7d2a4773c50",
+   "mtg_sha": "b4327f17750cfbf9",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.JMP.draconic-roar-opponent-dragon",
+  "mtg": "compliance = 5;\nid = \"set.JMP.draconic-roar-opponent-dragon\";\ncase = \"A Dragon that only the opponent controls adds nothing\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:JMP\", \"Draconic Roar\"];\ncovers = [\"109.5\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"843af5d3-447e-40e4-a562-f5a7ed09ca3e\" as $card { owner = A; zone = hand; }\n  card oracle \"0bf1f2c1-2148-4302-a6e7-d509a005a85f\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card choosing { variable x = 0; target_group 1 = [$crab]; };\n}\n",
+  "check": "legal;\n$crab.damage = 3;\nB.life = 20;\nA.life = 20;\n$card.zone = A.graveyard;\n$theirs.damage = 0;\nstack.objects = [];\n"
+ }
+}

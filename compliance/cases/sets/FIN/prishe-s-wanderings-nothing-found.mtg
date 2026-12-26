@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.prishe-s-wanderings-nothing-found";
+case = "A search that finds no card still shuffles and still gives the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Prishe's Wanderings"];
+covers = ["701.23b", "603.12a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "bc92988c-d628-45ea-8606-516a1211cef3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A cast $card;
+  A choose for $created_ability_1 choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

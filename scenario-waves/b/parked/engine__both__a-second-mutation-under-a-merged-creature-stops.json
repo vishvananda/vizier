@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
+   "kind": "engine",
+   "card": "e1efd99f-d918-4cd1-b85f-b90b106c3c88",
+   "name": "Porcuparrot",
+   "case": "set.IKO.porcuparrot-twice",
+   "task": "B1139",
+   "kit": "B37",
+   "catalog_hash": "429a9a998b07fed6ceafa5cb9a6adbdad04460f15e3af10dd779ca48d9bc68ae",
+   "boundary": "both",
+   "rule": "702.140e",
+   "note": "Porcuparrot mutated onto a Bear, then Parcelbeast mutated UNDER the merged creature, then Porcuparrot tap ability: it must deal 2. The player view faults right after the second merge (export Graph(IncompleteKnowledge), recipient graph battlefield), also with no activation at all; native faults with engine fault: event_apply on activating printed 2 (target a creature or a player). Near cases that work: one mutation over or under; second mutation OVER (then the tap ability is printed 1 and X=2 kills the bear); X=1 killing a creature.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
+   "check_sha": "b328bf6c44823627",
+   "mtg_sha": "f9c554f468c27030",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.IKO.porcuparrot-twice",
+  "mtg": "compliance = 5;\nid = \"set.IKO.porcuparrot-twice\";\ncase = \"After a second mutation it deals two damage, enough to destroy a creature\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:IKO\", \"Porcuparrot\"];\ncovers = [\"702.140e\", \"602.2b\", \"704.5g\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 2, green: 1, blue: 1 };\n  mana B = {};\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e1efd99f-d918-4cd1-b85f-b90b106c3c88\" as $card { owner = A; zone = hand; }\n  card oracle \"de83b309-ac31-4a57-95e6-ccd3659e6c1f\" as $parcel { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $card choice 0 = 1;\n  A cast $parcel choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $parcel choice 0 = 2;\n  A activate $host ability printed 2 targeting $theirs;\n}\n",
+  "check": "legal;\n$theirs.zone = B.graveyard;\n$host.tapped = true;\nB.life = 20;\n"
+ }
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIC.vivi-s-persistence-enters";
+case = "The commander entering lets the caster pay two and return the card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Vivi's Persistence"];
+covers = ["603.6a", "903.3", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fd4a1f4b-674d-41f3-a9a6-c2b65bf5c1ab" as $card { owner = A; zone = graveyard;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $cmd;
+  A payment auto;
+}

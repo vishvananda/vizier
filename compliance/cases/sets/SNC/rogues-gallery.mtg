@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SNC.rogues-gallery";
+case = "Rogues' Gallery returns one card of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rogues' Gallery"];
+covers = ["115.1", "115.3", "400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $white { owner = A; zone = graveyard; }
+  card oracle "e0172cad-8b93-4d1a-b442-5eced3212b17" as $blue { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = A; zone = graveyard; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $red { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$white, $blue, $black, $red, $green]; };
+}

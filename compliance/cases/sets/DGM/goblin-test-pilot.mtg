@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DGM.goblin-test-pilot";
+case = "the Pilot taps and deals two damage to the opponent, who is chosen at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Goblin Test Pilot"];
+seed = 24;
+covers = ["115.1", "120.3a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4760bb87-56e9-47eb-b5ec-6fa4dd19156e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

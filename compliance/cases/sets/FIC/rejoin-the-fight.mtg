@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIC.rejoin-the-fight";
+case = "Three cards are milled, then each opponent in turn picks a different creature card of the caster, also a just milled one, and both return under the control of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Rejoin the Fight"];
+covers = ["701.17a", "101.4", "608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  card oracle "d22ea32b-2128-4dcc-8b1c-c4c52f0b2f45" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_bear { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g_giant { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b_dead { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $deep; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $m_wurm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m_forest; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $m_ring; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $m_wurm;
+  C choose for $card choice 0 = $g_bear;
+}

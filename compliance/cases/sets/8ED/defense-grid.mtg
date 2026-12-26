@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.8ED.defense-grid";
+case = "On the turn of its controller a spell costs no more, the spell of the other player costs three more, and an ability costs no more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Defense Grid"];
+covers = ["601.2f", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1, colorless: 3 };
+  card oracle "22ba474e-f6e6-450d-a4cf-0739f0b51079" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mine hold targeting B;
+  A pass priority;
+  B activate $seal ability printed 1 hold targeting A;
+  B cast $theirs targeting A;
+}

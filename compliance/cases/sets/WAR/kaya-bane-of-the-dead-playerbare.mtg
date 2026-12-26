@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.kaya-bane-of-the-dead-playerbare";
+case = "Without Kaya the opponent with hexproof cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Kaya, Bane of the Dead"];
+covers = ["702.11c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "29d58aa4-9a7e-4052-9b0d-fc282f1be40e" as $card { owner = A; zone = hand; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $teyo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

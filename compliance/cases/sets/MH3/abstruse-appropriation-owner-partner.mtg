@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.abstruse-appropriation-owner-partner";
+case = "The owner casts another copy from the hand at the same moment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Abstruse Appropriation"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "61a23402-3244-4b5e-9134-98e1f82eda65" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $bear;
+  B cast $mine;
+}

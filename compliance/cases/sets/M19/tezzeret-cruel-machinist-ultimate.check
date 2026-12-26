@@ -1,0 +1,17 @@
+legal;
+$card.counter["loyalty"] = 2;
+$bear.zone = battlefield;
+$forest.zone = battlefield;
+$shock.zone = battlefield;
+$bear.face_down = true;
+$shock.face_down = true;
+$bear.power = 5;
+$forest.power = 5;
+$forest.toughness = 5;
+$shock.toughness = 5;
+$forest.card_types = ["Artifact", "Creature"];
+$shock.card_types = ["Artifact", "Creature"];
+$forest.subtypes = [];
+$keep.zone = A.hand;
+$gy.zone = A.graveyard;
+$bhand.zone = B.hand;

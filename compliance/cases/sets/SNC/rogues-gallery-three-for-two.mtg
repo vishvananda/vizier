@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SNC.rogues-gallery-three-for-two";
+case = "Three cards with only the colors green and white between them are one target too many";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Rogues' Gallery"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $white { owner = A; zone = graveyard; }
+  card oracle "d4dd6edf-1e9e-46fa-92b5-5df9aa0e4338" as $frodo { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$green, $white, $frodo]; };
+}

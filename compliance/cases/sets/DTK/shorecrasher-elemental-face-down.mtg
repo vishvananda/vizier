@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DTK.shorecrasher-elemental-face-down";
+case = "Cast face down for three generic mana the card is a 2/2 creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Shorecrasher Elemental"];
+covers = ["702.37a", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "5eb0d8dc-be4b-4a20-b480-f70514ffb299" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.shilgengar-sire-of-famine-big";
+case = "a creature with toughness five that is no Angel gives only one Blood token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Shilgengar, Sire of Famine"];
+covers = ["608.2c", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "71ac4d8c-5b58-4ea8-996b-f0289717c4bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $dog; };
+}

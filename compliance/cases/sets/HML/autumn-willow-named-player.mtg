@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HML.autumn-willow-named-player";
+case = "The named player B can target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Autumn Willow"];
+covers = ["702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+  card oracle "c8c868f8-19a5-4cc5-b769-aa382f7b97ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  A pass priority;
+  B cast $shock targeting $card;
+}

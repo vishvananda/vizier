@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.wizard-s-spellbook-middle";
+case = "A roll from 10 to 19 lets the player cast the copy of an instant from the graveyard of the opponent for one generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 22;
+tags = ["set:AFR", "Wizard's Spellbook"];
+covers = ["706.2", "707.12", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "740fe41a-16bb-4c97-a03c-f678f15a0a0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $spell;
+  A choose for $card choice 0 = 1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+}
