@@ -22,7 +22,9 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::Payment;
 use super::objects::Objects;
 use super::play_condition;
-use super::{body, filter, move_results, paid, play_grant, play_terms, players, zone_groups};
+use super::{
+    body, filter, move_results, objects, paid, play_grant, play_terms, players, zone_groups,
+};
 
 /// "You may cast ...": the offer asks, so the instruction needs no separate
 /// question.
@@ -403,9 +405,20 @@ fn read(
         players::lower_player(lowering, scope, caster)
     })?;
     let mut conditions = Vec::new();
-    let cards = lowering.field("cards", |lowering| {
+    let mut cards = lowering.field("cards", |lowering| {
         offered_cards(lowering, scope, caster, cards, &mut conditions)
     })?;
+    // A card has its counters where it is, and the spell has none, so this
+    // condition selects the cards before the offer (rule 122.2).
+    let (counted, conditions): (Vec<_>, Vec<_>) = conditions
+        .into_iter()
+        .partition(|condition| matches!(condition, ir::ObjectFilter::Counters { .. }));
+    for condition in counted {
+        cards = lowering.field("cards", |lowering| {
+            let filter = filter::lower_performed(lowering, scope, condition)?;
+            objects::select_matching(lowering, scope, cards, MAXIMUM_BOUNDED_ITEMS, filter)
+        })?;
+    }
     let mut spell = SpellCondition::default();
     for condition in conditions {
         let lowered = lowering.field("cards", |lowering| {

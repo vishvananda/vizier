@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "foundation:5", "trigger"];
-covers = ["603.4", "607.2a", "608.2h"];
+covers = ["603.4", "607.2q", "608.2h"];
 
 state {
   turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
