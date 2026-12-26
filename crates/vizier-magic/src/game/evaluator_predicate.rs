@@ -51,6 +51,8 @@ pub(in crate::game) enum ChosenQuality {
     BasicLandType(BasicLandType),
     CardType(RegionCardType),
     CardName(vizier_content_magic::CardNameId),
+    /// A mana value with this remainder by two.
+    ManaValueParity(i64),
 }
 
 pub(in crate::game) const fn chosen_color(color: Color) -> ManaColor {
@@ -71,6 +73,13 @@ pub(in crate::game) fn chosen_quality(
     kind: EntryValueKind,
 ) -> Option<ChosenQuality> {
     let value = crate::state::characteristics::entry_choice(state, object, kind)?;
+    if kind == EntryValueKind::Parity
+        && let TypedValue::Integer(word) = value
+    {
+        return Some(ChosenQuality::ManaValueParity(
+            word.get() - crate::state::CHOSEN_EVEN_WORD,
+        ));
+    }
     if let TypedValue::Color(color) = value {
         return Some(ChosenQuality::Color(chosen_color(*color)));
     }
@@ -845,6 +854,9 @@ impl Context<'_> {
             }
             // Rule 201.2: the object has this name among its names.
             ChosenQuality::CardName(name) => queries.object_has_card_name(object, name),
+            ChosenQuality::ManaValueParity(remainder) => queries
+                .object_mana_value(object)
+                .map(|value| value.rem_euclid(2) == remainder),
         }
         .ok_or(EvaluationError::MissingPredicateQuery)
     }

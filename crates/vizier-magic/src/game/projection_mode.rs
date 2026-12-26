@@ -405,6 +405,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                     | vizier_content_magic::EntryValueKind::Listed(_)
                     | vizier_content_magic::EntryValueKind::Player
                     | vizier_content_magic::EntryValueKind::ControllingOpponent
+                    | vizier_content_magic::EntryValueKind::Parity
                     | vizier_content_magic::EntryValueKind::CardName(_) => "Choose a type",
                 },
                 false,
@@ -450,6 +451,17 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                 .map(|(id, word)| (id, word.printed().to_owned()))
                 .collect(),
             "Choose an anchor word",
+            false,
+        ),
+        vizier_content_magic::EntryValueKind::Parity => (
+            1,
+            1,
+            vec![crate::state::ModeId(1), crate::state::ModeId(2)],
+            [(1, "Odd"), (2, "Even")]
+                .into_iter()
+                .map(|(id, word)| (id, word.to_owned()))
+                .collect(),
+            "Choose odd or even",
             false,
         ),
         vizier_content_magic::EntryValueKind::BasicLandType

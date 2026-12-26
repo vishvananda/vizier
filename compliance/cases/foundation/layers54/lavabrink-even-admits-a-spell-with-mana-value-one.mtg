@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers54.lavabrink_even_admits_a_spell_with_mana_value_one";
+case = "Lavabrink Venturer with even chosen can be the target of a spell with mana value 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation"];
+covers = ["614.12a", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ea66ffa3-d084-434f-91a6-fdff49806285" as $venturer { owner = A; zone = hand; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $venturer hold;
+  A pass priority;
+  B pass priority;
+  A choose for $venturer choice 0 = 2;
+  A pass priority;
+  B cast $swords targeting $venturer;
+}

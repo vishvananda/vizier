@@ -25,6 +25,10 @@ pub const CHOSEN_CARD_TYPE_DESIGNATION: DesignationKindId = DesignationKindId(33
 pub const CHOSEN_CARD_NAME_DESIGNATION: DesignationKindId = DesignationKindId(8);
 /// The anchor word a permanent's controller chose, as its tag.
 pub const CHOSEN_ANCHOR_WORD_DESIGNATION: DesignationKindId = DesignationKindId(60);
+/// The words "even" and "odd" of a chosen quality are stored as anchor words
+/// are, with tags that no anchor word has. Each is this value plus the
+/// remainder of a number of that parity.
+pub const CHOSEN_EVEN_WORD: i64 = 100;
 pub const BLOCKED_SINCE_UPKEEP_DESIGNATION: DesignationKindId = DesignationKindId(9);
 pub const BLOCKED_THIS_TURN_DESIGNATION: DesignationKindId = DesignationKindId(10);
 pub const SUSPECTED_DESIGNATION: DesignationKindId = DesignationKindId(22);

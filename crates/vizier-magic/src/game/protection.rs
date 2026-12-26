@@ -636,6 +636,8 @@ fn token_has_chosen(
             .region_card_type_id(card_type)
             .is_some_and(|id| token.type_line.card_types.contains(&id)),
         Some(ChosenQuality::CardName(name)) => token.name == name,
+        // A token that copies no card has mana value 0 (rule 202.3).
+        Some(ChosenQuality::ManaValueParity(remainder)) => remainder == 0,
     })
 }
 

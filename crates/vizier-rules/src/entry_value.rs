@@ -30,6 +30,9 @@ pub enum EntryValueKind {
     /// The opponent under whose control the permanent enters (rule 614.12a).
     /// The player who would control it chooses as it enters.
     ControllingOpponent,
+    /// "Odd or even" (rule 107.2): the quality of a mana value. Zero is
+    /// even.
+    Parity,
 }
 
 /// The words of a printed choice among types or colors.
@@ -273,7 +276,8 @@ impl EntryValueKind {
             | Self::Listed(_)
             | Self::Player
             | Self::CardName(_)
-            | Self::ControllingOpponent => None,
+            | Self::ControllingOpponent
+            | Self::Parity => None,
         }
     }
 
@@ -288,7 +292,8 @@ impl EntryValueKind {
             | Self::CreatureType
             | Self::CardType
             | Self::Listed(_)
-            | Self::CardName(_) => true,
+            | Self::CardName(_)
+            | Self::Parity => true,
             Self::Opponent
             | Self::ColorExceptWhite
             | Self::ColorExceptBlue
@@ -320,7 +325,8 @@ impl EntryValueKind {
             | Self::AnchorWords { .. }
             | Self::Player
             | Self::CardName(_)
-            | Self::ControllingOpponent => self,
+            | Self::ControllingOpponent
+            | Self::Parity => self,
         }
     }
 
@@ -350,6 +356,7 @@ impl EntryValueKind {
             }
             Self::CardName(restriction) => NAME_TAG + restriction.index(),
             Self::ControllingOpponent => 252,
+            Self::Parity => 253,
         }
     }
 
@@ -368,6 +375,7 @@ impl EntryValueKind {
             10 => Some(Self::CardType),
             11 => Some(Self::Player),
             252 => Some(Self::ControllingOpponent),
+            253 => Some(Self::Parity),
             NAME_TAG..=248 => Some(Self::CardName(
                 NameRestriction::ALL[(tag - NAME_TAG) as usize],
             )),
@@ -383,7 +391,7 @@ impl EntryValueKind {
             }
             LIST_TAG..=15 => Some(Self::Listed(ListedTypes::ALL[(tag - LIST_TAG) as usize])),
             SECOND_LIST_TAG => Some(Self::Listed(ListedTypes::BlackOrRed)),
-            0 | 250 | 251 | 253.. => None,
+            0 | 250 | 251 | 254.. => None,
         }
     }
 }

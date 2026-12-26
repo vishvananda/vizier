@@ -363,6 +363,14 @@ fn value_answer(
         ) => anchor_answer(first, second, modes)
             .map(|value| (*decision_id, *decision_revision, value)),
         (
+            MagicCommand::ChooseModes {
+                decision_id,
+                decision_revision,
+                modes,
+            },
+            EntryValueKind::Parity,
+        ) => parity_answer(modes).map(|value| (*decision_id, *decision_revision, value)),
+        (
             MagicCommand::ChooseTargets {
                 decision_id,
                 decision_revision,
@@ -938,18 +946,20 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
                 &engine.participating_players(),
             )],
         }),
-        EntryValueKind::AnchorWords { .. } => MagicOutcome::SuspendedModes(PendingModeDecision {
-            allow_repetition: false,
-            budget: None,
-            id: in_flight.decision,
-            player: in_flight.decision_player,
-            authority,
-            spell: in_flight.subject.object(),
-            expected_revision: in_flight.decision_revision,
-            minimum: 1,
-            maximum: 1,
-            modes: vec![ModeId(1), ModeId(2)],
-        }),
+        EntryValueKind::AnchorWords { .. } | EntryValueKind::Parity => {
+            MagicOutcome::SuspendedModes(PendingModeDecision {
+                allow_repetition: false,
+                budget: None,
+                id: in_flight.decision,
+                player: in_flight.decision_player,
+                authority,
+                spell: in_flight.subject.object(),
+                expected_revision: in_flight.decision_revision,
+                minimum: 1,
+                maximum: 1,
+                modes: vec![ModeId(1), ModeId(2)],
+            })
+        }
         EntryValueKind::CreatureType => creature_type::pending(engine, in_flight, authority),
         EntryValueKind::CardType => card_type::pending(engine, in_flight, authority),
         EntryValueKind::Listed(list) => listed_type::pending(engine, in_flight, authority, list),
@@ -1025,9 +1035,24 @@ impl MagicEngine {
             | EntryValueKind::Listed(ListedTypes::Tribes)
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::CardName(_)
-            | EntryValueKind::ControllingOpponent => None,
+            | EntryValueKind::ControllingOpponent
+            | EntryValueKind::Parity => None,
         }
     }
+}
+
+/// Mode 1 is "odd" and mode 2 is "even", the printed order.
+fn parity_answer(modes: &[ModeId]) -> Option<TypedValue> {
+    let remainder = if modes == [ModeId(1)] {
+        1
+    } else if modes == [ModeId(2)] {
+        0
+    } else {
+        return None;
+    };
+    Some(TypedValue::Integer(crate::state::GameInt::new(
+        crate::state::CHOSEN_EVEN_WORD + remainder,
+    )))
 }
 
 /// Mode 1 is the first printed word and mode 2 the second.
@@ -1121,7 +1146,7 @@ pub(super) fn stored_values(
             | EntryValueKind::ControllingOpponent => {
                 (CHOSEN_PLAYER_DESIGNATION, &mut opponent_slot)
             }
-            EntryValueKind::AnchorWords { .. } => {
+            EntryValueKind::AnchorWords { .. } | EntryValueKind::Parity => {
                 (crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION, &mut word_slot)
             }
             EntryValueKind::Color

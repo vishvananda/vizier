@@ -644,7 +644,8 @@ fn readable(
             | EntryValueKind::Player
             | EntryValueKind::Listed(_)
             | EntryValueKind::AnchorWords { .. }
-            | EntryValueKind::ControllingOpponent => return Err(UNSUPPORTED),
+            | EntryValueKind::ControllingOpponent
+            | EntryValueKind::Parity => return Err(UNSUPPORTED),
         },
         ObjectPredicate::State(fact) => {
             if !fact.settled() {
