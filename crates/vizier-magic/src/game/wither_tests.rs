@@ -217,7 +217,8 @@ pub(super) fn wither_uses_last_known_source_and_keeps_noncreature_damage_ordinar
     let ObjectRole::Permanent(permanent) = &target.role else {
         panic!("permanent");
     };
-    assert_eq!(permanent.damage.marked.get(), 2);
+    // Only a creature has marked damage (rule 120.3e).
+    assert_eq!(permanent.damage.marked.get(), 0);
 }
 
 pub(super) fn wither_and_infect_share_creature_counters_and_preserve_poison() {
