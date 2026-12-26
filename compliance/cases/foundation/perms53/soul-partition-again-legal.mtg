@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.perms53.soul_partition_again";
+case = "Without a further cast the exiled card stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Soul Partition"];
+covers = ["400.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, black: 3, colorless: 1 };
+  mana B = { red: 2, colorless: 8 };
+  card oracle "2cfd5c18-47d0-4549-aacc-2428db21df2f" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c551ba63-2a74-439d-8996-d566e2efbd5f" as $wander { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $giant;
+  B cast $giant;
+  B pass priority;
+  A cast $wander targeting $giant;
+}
