@@ -265,6 +265,10 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
                 hash_permanent_types(hash, permanent_types);
             }
             Cost::Extension(Extension::ExileTopCardOfYourGraveyard) => hash.tag(40),
+            Cost::Extension(Extension::ExileTopTypedCardOfYourGraveyard(card_type)) => {
+                hash.tag(147);
+                hash.bytes(card_type.oracle_name().as_bytes());
+            }
             Cost::Extension(Extension::SacrificeGrantingObject) => hash.tag(60),
             Cost::Extension(Extension::UnattachGrantingObject) => hash.tag(61),
             Cost::Extension(Extension::PutOpponentExiledCardIntoGraveyard) => hash.tag(58),

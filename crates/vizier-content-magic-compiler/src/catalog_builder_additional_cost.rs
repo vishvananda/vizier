@@ -252,6 +252,11 @@ pub(crate) fn lower_costs(
                 crate::AdditionalCostExtension::ExileTopCardOfYourGraveyard,
             ) => Ok(AdditionalCostDefinition::ExileTopCardOfYourGraveyard),
             AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::ExileTopTypedCardOfYourGraveyard(card_type),
+            ) => Ok(AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(
+                super::registry_id(&registries.card_types, card_type.oracle_name())?,
+            )),
+            AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::SacrificeGrantingObject,
             ) => Ok(AdditionalCostDefinition::SacrificeGrantingObject),
             AdditionalCostSpec::Extension(

@@ -16,6 +16,15 @@ impl MagicEngine {
         let (card_types, your_other) = match cost {
             Cost::CollectEvidence(_) => (&[][..], None),
             Cost::ExileCardsFromSingleGraveyard { card_types, .. } => (card_types.as_slice(), None),
+            Cost::ExileTopTypedCardOfYourGraveyard(card_type) => {
+                let [ObjectReference::Live(object)] = printed_objects else {
+                    return None;
+                };
+                if self.graveyard_top_of_type(player, *card_type) != Some(*object) {
+                    return None;
+                }
+                (std::slice::from_ref(card_type), None)
+            }
             Cost::ExileTopCardOfYourGraveyard => {
                 let [ObjectReference::Live(object)] = printed_objects else {
                     return None;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules55.top_typed_graveyard_lower_card";
+case = "The creature card under another creature card is not the top creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.3", "404.2", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9f820f1e-3cd1-4a3e-8d00-194c8a80b296" as $tog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $high; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; }
+}
+
+actions {
+  A activate $tog ability printed 1 choosing { exile = $low; };
+}

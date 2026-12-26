@@ -144,6 +144,7 @@ impl MagicEngine {
                 | AdditionalCostDefinition::ReturnPermanentsToHand { .. }
                 | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                 | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+                | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
                 | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }),
             ] => {
                 zone_moves::append(

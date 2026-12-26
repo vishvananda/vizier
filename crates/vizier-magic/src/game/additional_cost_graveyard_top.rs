@@ -1,3 +1,5 @@
+use vizier_content_magic::CardTypeId;
+
 use super::{MagicEngine, ObjectId, PlayerId, ZoneKind};
 
 impl MagicEngine {
@@ -5,6 +7,20 @@ impl MagicEngine {
         self.objects_in(self.location(ZoneKind::Graveyard, Some(player)))
             .last()
             .copied()
+    }
+
+    /// The card of this type that the player put there last (rule 404.2). One
+    /// walk down the graveyard that stops at the first such card.
+    pub(super) fn graveyard_top_of_type(
+        &self,
+        player: PlayerId,
+        card_type: CardTypeId,
+    ) -> Option<ObjectId> {
+        self.objects_in(self.location(ZoneKind::Graveyard, Some(player)))
+            .iter()
+            .rev()
+            .copied()
+            .find(|object| self.exile_graveyard_object_matches(*object, &[card_type], None, None))
     }
 }
 

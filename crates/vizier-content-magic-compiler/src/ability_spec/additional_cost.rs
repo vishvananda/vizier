@@ -81,6 +81,8 @@ pub enum AdditionalCostExtension {
         permanent_types: Vec<crate::PermanentType>,
     },
     ExileTopCardOfYourGraveyard,
+    /// Exile the top card of this type in the payer's graveyard.
+    ExileTopTypedCardOfYourGraveyard(crate::PermanentType),
     SacrificeGrantingObject,
     UnattachGrantingObject,
     PutOpponentExiledCardIntoGraveyard,

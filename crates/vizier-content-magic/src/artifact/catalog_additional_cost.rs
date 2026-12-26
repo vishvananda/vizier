@@ -251,6 +251,11 @@ pub(super) fn encode(
             encoder.u8(42);
             Ok(())
         }
+        AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
+            encoder.u8(147);
+            super::values::encode_id(encoder, *card_type);
+            Ok(())
+        }
         // A fixed life cost keeps its published bytes; any other expression,
         // such as a chosen X, carries the whole typed number under its own tag.
         AdditionalCostDefinition::GainLife { recipient, amount } => {
@@ -561,6 +566,9 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
             card_types: super::values::decode_ids(decoder)?,
         },
         42 => AdditionalCostDefinition::ExileTopCardOfYourGraveyard,
+        147 => AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(
+            super::values::decode_id(decoder)?,
+        ),
         60 => AdditionalCostDefinition::SacrificeGrantingObject,
         61 => AdditionalCostDefinition::UnattachGrantingObject,
         58 => AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard,
