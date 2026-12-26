@@ -775,18 +775,31 @@ fn emit(
     if let Some(body) = used {
         inputs.push(super::play_grant_use::lower(lowering, scope, rule, body)?);
     }
-    scope.emitter.push(Operation::EmitPlayPermission {
-        permission: PlayPermission {
-            zone,
-            cards: PlayPermissionCards::Granted,
-            actions,
-            frequency,
-            window,
-            terms,
-        },
-        predicate,
-        inputs,
-    });
+    // A milled card is found in the public zone that it went to (rule
+    // 701.17c), and a replacement can exile it, so the grant covers it there
+    // too. A card is in one zone, so it is offered once. The graveyard that
+    // the grammar names as the origin of "that card" is where the mill states
+    // it goes; no printed permission for a milled card names that zone.
+    let replaced = matches!(source, Source::Milled(_))
+        && stated_zone.is_none()
+        && frequency == PlayFrequency::Unlimited;
+    for zone in [Some(zone), replaced.then_some(PlayZone::Exile)]
+        .into_iter()
+        .flatten()
+    {
+        scope.emitter.push(Operation::EmitPlayPermission {
+            permission: PlayPermission {
+                zone,
+                cards: PlayPermissionCards::Granted,
+                actions,
+                frequency,
+                window,
+                terms,
+            },
+            predicate: predicate.clone(),
+            inputs: inputs.clone(),
+        });
+    }
     Ok(())
 }
 
