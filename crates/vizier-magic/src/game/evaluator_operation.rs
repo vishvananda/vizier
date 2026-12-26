@@ -1,12 +1,13 @@
 //! Leaf operations shared by draining and resumable evaluation.
 
 use super::{
-    EvaluationError, EvaluationState, ObjectReference, Operation, PredicateInput, ProgramEffect,
-    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, ability_value, action,
-    constant, evaluate_capture, evaluate_integer_operation, evaluate_native, evaluate_proposal,
-    evaluate_query, evaluate_resolve_region, evaluate_result_proposal, evaluate_select,
-    evaluate_select_matching, has_invalid_register, int_value, is_runtime_query, object_set_value,
-    object_value, payment, player_value, require, subtype_value, target_reference,
+    CoreActionEffect, EvaluationError, EvaluationState, ObjectReference, Operation, PredicateInput,
+    ProgramEffect, RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, ability_value,
+    action, constant, evaluate_capture, evaluate_integer_operation, evaluate_native,
+    evaluate_proposal, evaluate_query, evaluate_resolve_region, evaluate_result_proposal,
+    evaluate_select, evaluate_select_matching, has_invalid_register, int_value, is_runtime_query,
+    object_set_value, object_value, payment, player_value, require, subtype_value,
+    target_reference,
 };
 use crate::game::spell_change::{Requested, Subject};
 use vizier_rules::{GrantCost, NextSpell, PlayPermissionCards, Register, SpellChange, ValueType};
@@ -104,6 +105,9 @@ pub(super) fn evaluate_operation(
                 if lost && let Some(ProgramEffect::CreateDamageEffect(request)) = effects.last_mut()
                 {
                     request.rider_target = None;
+                }
+                if *kind == vizier_rules::ActionKind::ReorderRegionTop {
+                    count_scry(queries, effects)?;
                 }
             } else if *kind == vizier_rules::ActionKind::BindLibrarySelection {
                 // A skipped search finds no objects (rule 609.3).
@@ -671,4 +675,27 @@ fn undefined_host(
         if kind == vizier_rules::ActionKind::AttachedEntry
             && state.invalid_registers.contains(&host.index)
             && !has_invalid_register(&[*objects, *owners], &state.invalid_registers))
+}
+
+/// A scry is a look whose other cards stay in the library (rule 701.22a). The
+/// rules that replace its number apply before the cards are seen.
+fn count_scry(
+    queries: &dyn RuntimeQueries,
+    effects: &mut [ProgramEffect],
+) -> Result<(), EvaluationError> {
+    if let Some(ProgramEffect::CoreAction(CoreActionEffect::ReorderRegionTop {
+        player,
+        region,
+        count,
+        destination: Some(destination),
+    })) = effects.last_mut()
+        && destination == region
+    {
+        let number = queries
+            .scried_number(*player, i64::from(*count))
+            .unwrap_or(i64::from(*count));
+        *count = u16::try_from(number.min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)))
+            .map_err(|_| EvaluationError::InvalidActionCount(number))?;
+    }
+    Ok(())
 }

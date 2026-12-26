@@ -49,8 +49,10 @@ pub(super) fn destination(
             .get(usize::from(register.index))
             .and_then(Option::as_ref)
     };
+    let Some(&EvaluationValue::Int(stated)) = value(*count) else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
     if value(*player) != Some(&EvaluationValue::Player(request.player))
-        || value(*count) != Some(&EvaluationValue::Int(request.count))
         || value(*source)
             != Some(&EvaluationValue::Region(
                 engine.location(ZoneKind::Library, Some(request.player)),
@@ -60,12 +62,20 @@ pub(super) fn destination(
     }
     match value(*destination) {
         Some(EvaluationValue::Region(region))
-            if *region == engine.location(ZoneKind::Library, Some(request.player)) =>
+            if *region == engine.location(ZoneKind::Library, Some(request.player))
+                && request.count
+                    == crate::game::counted_replacement::scried_number(
+                        engine.rules_query(),
+                        request.player,
+                        stated,
+                    )?
+                    .min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)) =>
         {
             Ok(None)
         }
         Some(EvaluationValue::Region(region))
-            if *region == engine.location(ZoneKind::Graveyard, Some(request.player)) =>
+            if *region == engine.location(ZoneKind::Graveyard, Some(request.player))
+                && request.count == stated =>
         {
             Ok(Some(*region))
         }

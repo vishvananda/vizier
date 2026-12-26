@@ -569,6 +569,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         crate::game::counted_replacement::milled_number(*self, player, count).ok()
     }
 
+    fn scried_number(&self, player: PlayerId, count: i64) -> Option<i64> {
+        crate::game::counted_replacement::scried_number(*self, player, count).ok()
+    }
+
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
         self.optional_location(region_zone(kind), owner)
     }
