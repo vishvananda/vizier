@@ -295,22 +295,22 @@ const EXCESS_DAMAGE_WATCHERS: u32 = 1 << 31;
 
 // Flags for which `bits` has no more place.
 /// A static rule says that damage can't be prevented.
-const PREVENTION_PROHIBITIONS: u8 = 1;
+const PREVENTION_PROHIBITIONS: u16 = 1;
 /// A face holds the trigger of epic (rule 702.50a).
-const EPIC_SPELLS: u8 = 1 << 1;
+const EPIC_SPELLS: u16 = 1 << 1;
 /// A program reads which creatures convoked a spell.
-const CONVOKE_RECORDS: u8 = 1 << 2;
+const CONVOKE_RECORDS: u16 = 1 << 2;
 /// A permanent has a printed ability that triggers as its controller loses it.
-const CONTROL_LOSS_WATCHERS: u8 = 1 << 3;
+const CONTROL_LOSS_WATCHERS: u16 = 1 << 3;
 /// An ability that works only in a graveyard states a count rule.
-const GRAVEYARD_COUNT_RULES: u8 = 1 << 4;
+const GRAVEYARD_COUNT_RULES: u16 = 1 << 4;
 /// A program asks an object how it was cast, so a permanent keeps that of its
 /// spell (rule 400.7d).
-const CAST_ORIGINS: u8 = 1 << 5;
+const CAST_ORIGINS: u16 = 1 << 5;
 /// A spell asks what produced the mana that pays it, so each unit notes its
 /// producer.
-const MANA_PRODUCERS: u8 = 1 << 6;
-const MORE: u8 = PREVENTION_PROHIBITIONS
+const MANA_PRODUCERS: u16 = 1 << 6;
+const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
     | CONTROL_LOSS_WATCHERS
@@ -326,7 +326,7 @@ pub struct ReleaseFlags {
     /// The smallest spell limit of any program.
     minimum_spell_limit: Option<u16>,
     /// The flags of `MORE`.
-    more: u8,
+    more: u16,
 }
 
 impl ReleaseFlags {
@@ -668,7 +668,7 @@ impl ReleaseFlags {
     }
 
     /// The same for a flag of `MORE`.
-    fn set_more(&mut self, bit: u8, on: bool) {
+    fn set_more(&mut self, bit: u16, on: bool) {
         if on {
             self.more |= bit;
         }
@@ -689,7 +689,7 @@ impl ReleaseFlags {
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, u8) {
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, u16) {
         (
             self.bits,
             self.player_actions,
@@ -729,7 +729,7 @@ impl ReleaseFlags {
         bits: u32,
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
-        more: u8,
+        more: u16,
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)

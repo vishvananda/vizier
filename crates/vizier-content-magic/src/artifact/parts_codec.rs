@@ -115,12 +115,21 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
         flags,
     })
 }
+/// The flags of `ReleaseFlags::more` that the first byte holds.
+const FIRST_FLAGS: u16 = 0x3F;
+
 fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
     let (bits, player_actions, minimum_spell_limit, more) = value.parts();
     encoder.u32(bits);
     encoder.u32(player_actions);
-    // Bit 0 says that a spell limit follows. The other bits are flags.
-    encoder.u8(u8::from(minimum_spell_limit.is_some()) | more << 1);
+    // Bit 0 says that a spell limit follows, and bit 7 that a second byte of
+    // flags follows. The first byte holds the first six flags.
+    let [first, _] = (more & FIRST_FLAGS).to_le_bytes();
+    let [second, _] = (more >> 6).to_le_bytes();
+    encoder.u8(u8::from(minimum_spell_limit.is_some()) | first << 1 | u8::from(second != 0) << 7);
+    if second != 0 {
+        encoder.u8(second);
+    }
     if let Some(limit) = minimum_spell_limit {
         encoder.u16(limit);
     }
@@ -129,12 +138,21 @@ fn decode_flags(decoder: &mut Decoder<'_>) -> Result<ReleaseFlags, PartsError> {
     let bits = decoder.u32()?;
     let player_actions = decoder.u32()?;
     let rest = decoder.u8()?;
+    let second = if rest & 0x80 == 0 {
+        0
+    } else {
+        match decoder.u8()? {
+            0 => return Err(PartsError::InvalidFormat),
+            second => second,
+        }
+    };
+    let more = u16::from(rest >> 1) & FIRST_FLAGS | u16::from(second) << 6;
     let minimum_spell_limit = if rest & 1 == 1 {
         Some(decoder.u16()?)
     } else {
         None
     };
-    ReleaseFlags::from_parts(bits, player_actions, minimum_spell_limit, rest >> 1)
+    ReleaseFlags::from_parts(bits, player_actions, minimum_spell_limit, more)
         .ok_or(PartsError::InvalidFormat)
 }
 pub(super) fn shard(entries: &[IndexEntry]) -> Result<Vec<u8>, PartsError> {
@@ -178,4 +196,35 @@ pub(super) fn decode_shard(
         }
     }
     Ok(entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_flag_beside_the_first_word_keeps_its_place() {
+        let known = (0..16)
+            .map(|place| 1_u16 << place)
+            .filter(|bit| ReleaseFlags::from_parts(0, 0, None, *bit).is_some());
+        let mut count = 0;
+        for bit in known {
+            count += 1;
+            for limit in [None, Some(3)] {
+                let value = ReleaseFlags::from_parts(0, 0, limit, bit).unwrap();
+                let mut encoder = Encoder::default();
+                flags(&mut encoder, value);
+                let bytes = encoder.finish();
+                let wide = usize::from(bit > FIRST_FLAGS);
+                assert_eq!(bytes.len(), 9 + wide + 2 * usize::from(limit.is_some()));
+                let mut decoder = Decoder::new(&bytes).unwrap();
+                assert_eq!(decode_flags(&mut decoder).unwrap(), value);
+                decoder.finish().unwrap();
+            }
+        }
+        assert!(count > 6);
+        // A second byte without a flag is not the form that the encoder makes.
+        let mut decoder = Decoder::new(&[0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0]).unwrap();
+        assert!(decode_flags(&mut decoder).is_err());
+    }
 }
