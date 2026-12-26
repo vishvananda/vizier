@@ -33,6 +33,7 @@ state {
 actions {
   A cast $spawn;
   A choose for $spawn choice 0 = [$b1];
+  A choose for $spawn choice 1 = [];
   A pass priority;
   B pass priority;
   C pass priority;

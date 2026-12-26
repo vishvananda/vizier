@@ -1545,7 +1545,7 @@ fn lower_target(
     } else if (minimum, maximum) == (1, 1) && scope.bindings.division.is_some() {
         let (_, players) = legal_targets(scope, position, maximum);
         scope.bindings.player_group = Some((target.slot.0, players));
-    } else if (minimum, maximum) == (1, 1) && !singleton_groups {
+    } else if (minimum, maximum) == (1, 1) && !singleton_groups && !per_player(chooser) {
         let shape = (value_type, &predicate, permanent);
         announce_single_target(scope, target, position, minimum, shape);
     } else {

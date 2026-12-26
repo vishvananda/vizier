@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.grammar_032.thievery_takes_one_from_each_opponent";
+case = "Blatant Thievery takes a permanent of each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "targeting"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A {}
+  player B {}
+  player C {}
+  card oracle "8bb51dd2-cc62-48ea-ae8e-52351073a8c9" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { target_group 65538 = [$b1]; target_group 65539 = [$c1]; };
+}
