@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.invasion-of-dominaria-own-siege-is-attacked";
+case = "The controller of a Siege attacks it and removes defense counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "battle"];
+covers = ["310.9b", "310.4c"];
+
+state {
+  mana A = { red: 1, white: 1, colorless: 2 };
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $siege;
+  A attack [$bears] at $siege;
+}

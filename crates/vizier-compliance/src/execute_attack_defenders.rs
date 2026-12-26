@@ -16,11 +16,22 @@ impl Driver {
         let default = self.attack_defender(engine, default)?;
         let player = match &default {
             DefenderRef::Player(player) => *player,
-            DefenderRef::Planeswalker(ObjectReference::Live(object)) => engine
-                .current_characteristics(*object)
-                .ok()
-                .and_then(|current| current.controller)
-                .ok_or_else(|| ComplianceError::fault("attack defender has no controller"))?,
+            DefenderRef::Planeswalker(ObjectReference::Live(object)) => {
+                let controller = engine
+                    .current_characteristics(*object)
+                    .ok()
+                    .and_then(|current| current.controller)
+                    .ok_or_else(|| ComplianceError::fault("attack defender has no controller"))?;
+                // A Siege is attacked at its own controller's side too (rule
+                // 310.9b). Each such attacker names the permanent below, so
+                // the declaration only needs a defending player.
+                crate::fixture_projection::rules_view(engine, controller)
+                    .combat
+                    .as_ref()
+                    .filter(|combat| !combat.defenders.contains(&controller))
+                    .and_then(|combat| combat.defenders.first().copied())
+                    .unwrap_or(controller)
+            }
             DefenderRef::Planeswalker(ObjectReference::LastKnown(_)) | DefenderRef::Battle(_) => {
                 return Err(ComplianceError::fault("unsupported attack defender"));
             }
