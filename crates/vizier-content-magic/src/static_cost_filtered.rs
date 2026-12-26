@@ -148,8 +148,9 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool
         | ObjectPredicate::Tapped => true,
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Keyword(tag) => GrantedKeyword::from_runtime_tag(*tag).is_some(),
-        ObjectPredicate::State(_)
-        | ObjectPredicate::OwnedBy(_)
+        // A permanent keeps the commander designation (rule 903.3).
+        ObjectPredicate::State(fact) => *fact == ObjectStateFact::Commander,
+        ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
