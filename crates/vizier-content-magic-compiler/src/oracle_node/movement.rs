@@ -17,6 +17,7 @@ const TYPE: &str = "MovementDestination";
 
 pub(super) mod arrival;
 mod attached;
+pub(in crate::oracle_node) use attached::{attaches, offered};
 mod conditional;
 pub(super) mod face_down;
 pub(super) mod library;

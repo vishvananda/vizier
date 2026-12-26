@@ -267,6 +267,39 @@ fn preview_hosts(
     Ok(Some(result))
 }
 
+/// The cards of a set that would enter the battlefield attached to `host`,
+/// each under its owner's control. A host that left has none.
+///
+/// Work: one preview of the batch and one test for each card.
+pub(super) fn attachable(
+    query: RulesQuery<'_>,
+    cards: &[ObjectReference],
+    host: &ObjectReference,
+) -> Result<Vec<ObjectReference>, EngineFault> {
+    let ObjectReference::Live(host) = *host else {
+        return Ok(Vec::new());
+    };
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    let mut requests = Vec::with_capacity(cards.len());
+    for card in cards {
+        let ObjectReference::Live(card) = *card else {
+            continue;
+        };
+        let owner = query.owner(card).ok_or(EngineFault::SpellOwner)?;
+        requests.extend(crate::game::zone_move::plan(
+            query,
+            &TargetRef::Object(card),
+            battlefield,
+            owner,
+        )?);
+    }
+    Ok(entering_attached(query, requests, Some(host))?
+        .into_iter()
+        .filter(|request| request.entry_host.is_some())
+        .map(|request| ObjectReference::Live(request.object))
+        .collect())
+}
+
 /// The requests of one batch of entries that attach to `host`, each with the
 /// host where the attachment is legal. An Aura that cannot enchant it stays
 /// where it is (rule 303.4i). Any other permanent that cannot be attached to

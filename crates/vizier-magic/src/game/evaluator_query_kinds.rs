@@ -147,6 +147,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::PlayersAreOpponents
             | QueryKind::SamePlayer
             | QueryKind::StackCopiesOfCards
+            | QueryKind::AttachableToHost
             | QueryKind::SpellObjectTarget
             | QueryKind::OpponentsAtLeast
             | QueryKind::TargetIsSnow

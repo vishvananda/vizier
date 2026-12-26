@@ -540,6 +540,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerInSet, 253),
         (QueryKind::PlayerLifeMayBecome, 154),
         (QueryKind::StackCopiesOfCards, 251),
+        (QueryKind::AttachableToHost, 198),
         (QueryKind::PlayerSeatedAfter, 160),
         (QueryKind::GrantingObject, 230),
         (QueryKind::ObjectColorMask, 122),

@@ -312,6 +312,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn conjured_since(&self, mark: i64) -> Option<Vec<ObjectReference>> {
         RuntimeQueries::conjured_since(&self.query, mark)
     }
+    fn attachable_cards(
+        &self,
+        cards: &[ObjectReference],
+        host: &ObjectReference,
+    ) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::attachable_cards(&self.query, cards, host)
+    }
     fn stack_copies_of(&self, cards: &[ObjectReference]) -> Option<usize> {
         RuntimeQueries::stack_copies_of(&self.query, cards)
     }

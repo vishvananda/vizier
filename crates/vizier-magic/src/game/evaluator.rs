@@ -940,6 +940,29 @@ fn evaluate_integer_operation(
     Ok(())
 }
 
+/// The cards of a set that would enter attached to a permanent (rule
+/// 303.4i).
+fn attachable_to_host(
+    queries: &dyn RuntimeQueries,
+    out: Register,
+    [cards, hosts]: [Register; 2],
+    registers: &mut RegisterFile,
+) -> Result<(), EvaluationError> {
+    let cards = object_set_value(registers, cards.index)?;
+    let attachable = match object_set_value(registers, hosts.index)?.first() {
+        Some(host) => {
+            queries
+                .attachable_cards(cards, host)
+                .ok_or(EvaluationError::MissingStateQuery(
+                    QueryKind::AttachableToHost,
+                ))?
+        }
+        None => Vec::new(),
+    };
+    registers.insert(out.index, RuntimeValue::ObjectSet(attachable));
+    Ok(())
+}
+
 fn evaluate_runtime_query(
     queries: &dyn RuntimeQueries,
     out: vizier_rules::Register,
@@ -1152,6 +1175,9 @@ fn evaluate_runtime_query(
             let count = i64::try_from(count).map_err(|_| EvaluationError::IntegerOverflow)?;
             registers.insert(out.index, RuntimeValue::Int(count));
             Ok(())
+        }
+        (QueryKind::AttachableToHost, [cards, hosts]) => {
+            attachable_to_host(queries, out, [*cards, *hosts], registers)
         }
         (QueryKind::SpellObjectTarget, [spell]) => {
             let mut targets = queries

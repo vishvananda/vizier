@@ -91,6 +91,11 @@ pub(super) fn host(destination: &ir::MovementDestination) -> Option<(&ir::Object
     Some((host, super::arrival::under_owner(controller)?))
 }
 
+/// Whether the arrival names the permanent that the cards are attached to.
+pub(in crate::oracle_node) fn attaches(destination: &ir::MovementDestination) -> bool {
+    host(destination).is_some()
+}
+
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -110,7 +115,10 @@ pub(super) fn lower(
     }
     if !matches!(
         host,
-        ir::ObjectRef::Source | ir::ObjectRef::Target { .. } | ir::ObjectRef::EventSubject
+        ir::ObjectRef::Source
+            | ir::ObjectRef::Target { .. }
+            | ir::ObjectRef::EventSubject
+            | ir::ObjectRef::Result { .. }
     ) {
         return Err(lowering.refuse(
             "ObjectRef",
@@ -192,6 +200,32 @@ fn target_object(scope: &mut Scope, target: Register) -> Register {
         inputs: vec![target],
     });
     object
+}
+
+/// "Put an Aura card from your hand onto the battlefield attached to it":
+/// only a card that can be attached is offered, so the move that is chosen is
+/// made (rule 303.4i). `None` when the arrival names no host.
+pub(in crate::oracle_node) fn offered(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    destination: &ir::MovementDestination,
+    cards: Register,
+) -> Option<Lowered<Register>> {
+    let (host, _) = host(destination)?;
+    // The host is read as a set, which is empty when the permanent left
+    // before this resolution could name it (rule 303.4i).
+    let host = ir::ObjectSet::One(host.clone());
+    Some(
+        super::super::objects::counted_set(lowering, scope, &host).map(|host| {
+            let out = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.push(Operation::Query {
+                out,
+                kind: QueryKind::AttachableToHost,
+                inputs: vec![cards, host],
+            });
+            out
+        }),
+    )
 }
 
 fn apply(scope: &mut Scope, inputs: [Register; 3], bound: u16) {

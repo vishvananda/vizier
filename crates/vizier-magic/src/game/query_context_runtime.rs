@@ -156,6 +156,14 @@ impl RuntimeQueries for RulesQuery<'_> {
         )
     }
 
+    fn attachable_cards(
+        &self,
+        cards: &[ObjectReference],
+        host: &ObjectReference,
+    ) -> Option<Vec<ObjectReference>> {
+        crate::game::aura_entry::attachable(*self, cards, host).ok()
+    }
+
     /// Work: one visit of each card and of each object on the stack.
     fn stack_copies_of(&self, cards: &[ObjectReference]) -> Option<usize> {
         let cards = cards
