@@ -98,6 +98,7 @@ impl RulesQuery<'_> {
                     &ObjectQuality {
                         predicate: quality.clone(),
                         operands: operands.clone(),
+                        you: None,
                     },
                     Some(bearer),
                     colors,
