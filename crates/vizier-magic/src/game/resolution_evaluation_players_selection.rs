@@ -367,7 +367,6 @@ fn walk(
             || picked.len() > maximum
             || !picked.is_subset(&domain)
             || !described(request, answer)
-            || !passes(query, request, answer)
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -389,27 +388,20 @@ pub(in crate::game) fn next_choice(
     Ok(walk(engine.rules_query(), object, front(evaluation)?)?.next)
 }
 
-/// Whether the whole answer of one player meets the stated condition. Such a
-/// player need not take anything.
-fn passes(
-    query: RulesQuery<'_>,
-    request: &PlayersObjectSelectionInstruction,
-    objects: &[ObjectId],
-) -> bool {
-    request
-        .test
-        .as_ref()
-        .is_none_or(|test| set_test::meets(query, test, false, request.candidates.len(), objects))
-}
-
 /// Whether an answer meets what is asked of the whole set of one player (rule
-/// 608.2d). The caller checks count and candidates.
+/// 608.2d). The caller checks count and candidates. A condition on the state of
+/// the objects is tested here, when the answer is given, and never for a kept
+/// answer: a later change does not undo a legal choice.
 pub(super) fn answer_meets_condition(
     engine: &MagicEngine,
     request: &PlayersObjectSelectionInstruction,
     objects: &[ObjectId],
 ) -> bool {
-    described(request, objects) && passes(engine.rules_query(), request, objects)
+    described(request, objects)
+        && request.test.as_ref().is_none_or(|test| {
+            let offered = request.candidates.len();
+            set_test::meets(engine.rules_query(), test, false, offered, objects)
+        })
 }
 
 /// Whether each object stands for a description of its own.
@@ -679,9 +671,10 @@ fn surviving(
     let mut prior = Vec::with_capacity(remembered.len());
     while let Some((player, choice)) = next_choice(view, object, &evaluation)? {
         let request = front(&evaluation)?;
-        let Some(objects) = remembered.remove(&player).filter(|objects| {
-            accepts(request, &choice, objects) && passes(view.rules_query(), request, objects)
-        }) else {
+        let Some(objects) = remembered
+            .remove(&player)
+            .filter(|objects| accepts(request, &choice, objects))
+        else {
             break;
         };
         record(&mut evaluation, player, &choice, &objects)?;
