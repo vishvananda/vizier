@@ -1537,6 +1537,13 @@
       "ruleset_hash": "9a5b5616e97dbf5ae056b1c7820202ee486839607a8a25a9008973b876fd26ad"
     },
     {
+      "oracle_id": "622fbc01-9099-4b6c-b2ce-e41247fc7355",
+      "structured_import_hash": "926d67f1b803c95c007621d4982b8dce9a9867d35da8c70255921944e9509b10",
+      "catalog_hash": "7da07005dc6a30f7caedd1b9aa70832a49db9199a67f60418db8126912bbed51",
+      "semantic_catalog_hash": "ac5d476b4fceaf70e38e5a8acc1a74f166436cab268276101900308e84adc754",
+      "ruleset_hash": "fa0b3fc13c68ebc4e88f74dd1d2dc70616bd9cdb05320345c33c5ca6e9d3d378"
+    },
+    {
       "oracle_id": "6257c2fd-005f-41e3-8a72-af76df1eb134",
       "structured_import_hash": "d635bc9fe70c9c5ed3d6a3a3ab1cbf1db148370c7a3543c812c5c2afdda83d7b",
       "catalog_hash": "4bf0bf2dd83c93ae7bc8dafebc434184cbf8203638dd41c309d207f68084c444",
@@ -4283,6 +4290,27 @@
           "start": 171,
           "end": 181,
           "text": "Mayhem {2}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "622fbc01-9099-4b6c-b2ce-e41247fc7355",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.mayhem",
+        "carrier_hash": "7da07005dc6a30f7caedd1b9aa70832a49db9199a67f60418db8126912bbed51",
+        "location": "permission.mayhem",
+        "span": {
+          "start": 122,
+          "end": 138,
+          "text": "Mayhem {3}{B}{B}"
         }
       },
       {

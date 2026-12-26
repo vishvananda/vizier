@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 19
+    "parsed": 250,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -101,33 +101,9 @@
     {
       "name": "Auspicious Starrix",
       "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.stop.count [engine:times that a creature mutated]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::exileuntilmatches at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that a scan matched without an arrival record]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Avian Oddity",
@@ -875,28 +851,9 @@
     {
       "name": "Huntmaster Liger",
       "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:times that a creature mutated]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:times that a creature mutated]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Illuna, Apex of Wishes",
@@ -929,28 +886,9 @@
     {
       "name": "Insatiable Hemophage",
       "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.value [engine:times that a creature mutated]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Inspired Ultimatum",
@@ -1472,19 +1410,9 @@
     {
       "name": "Porcuparrot",
       "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.amount [engine:times that a creature mutated]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pouncing Shoreshark",
@@ -2378,34 +2306,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.amount [engine:times that a creature mutated]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Porcuparrot",
-          "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Porcuparrot",
-          "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:lethal damage measured by power]",
       "semantic_fragments": [
         "ability:activated",
@@ -2437,7 +2337,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].changes[{number}].grantkeyword.protection.filter.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2460,7 +2360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2483,7 +2383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -2509,30 +2409,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Insatiable Hemophage",
-          "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -2555,7 +2432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2578,99 +2455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:times that a creature mutated]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Huntmaster Liger",
-          "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:times that a creature mutated]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Huntmaster Liger",
-          "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.stop.count [engine:times that a creature mutated]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Auspicious Starrix",
-          "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.value [engine:times that a creature mutated]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Insatiable Hemophage",
-          "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -2693,7 +2478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::mutate at abilities[{number}].intervening_if.filter [engine:printed cost of a permanent or spell]",
       "semantic_fragments": [
@@ -2716,7 +2501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -2739,7 +2524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
       "semantic_fragments": [
@@ -2762,7 +2547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2785,7 +2570,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2808,7 +2593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2831,35 +2616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::exileuntilmatches at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that a scan matched without an arrival record]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Auspicious Starrix",
-          "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2882,7 +2639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.affected [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2908,7 +2665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2934,7 +2691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2960,7 +2717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2983,7 +2740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -3011,7 +2768,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3037,7 +2794,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
       "semantic_fragments": [
@@ -3065,7 +2822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]",
       "semantic_fragments": [
@@ -3093,7 +2850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of a draw by its cause]",
       "semantic_fragments": [
@@ -3121,7 +2878,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::drawcausedby at abilities[{number}].event [engine:no replacement of a draw by its cause]",
       "semantic_fragments": [
@@ -3149,7 +2906,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -3182,14 +2939,8 @@
         "comparison::sameparity at abilities[{number}].changes[{number}].grantkeyword.protection.filter.test [engine:object predicate for odd or even]",
         "condition::allof at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:condition that combines tests of different moments]",
         "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
-        "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
-        "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.amount [engine:times that a creature mutated]",
-        "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:times that a creature mutated]",
-        "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:times that a creature mutated]",
-        "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.stop.count [engine:times that a creature mutated]",
-        "expr::timesmutated at abilities[{number}].body.instructions[{number}].operation.value [engine:times that a creature mutated]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:one batch of this action over several players]",
         "keywordfamily::mutate at abilities[{number}].intervening_if.filter [engine:printed cost of a permanent or spell]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
@@ -3203,29 +2954,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 8,
-      "score": 9321,
+      "blocked_count": 9,
+      "complete_unlock_count": 5,
+      "score": 5915,
       "blocked_cards": [
-        {
-          "name": "Auspicious Starrix",
-          "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Emergent Ultimatum",
           "oracle_id": "0eecdfb3-3b05-4051-a660-060ff6df80ef",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Huntmaster Liger",
-          "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Insatiable Hemophage",
-          "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Lavabrink Venturer",
@@ -3245,11 +2981,6 @@
         {
           "name": "Pollywog Symbiote",
           "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Porcuparrot",
-          "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88",
           "remaining_blocker_count": 0
         },
         {
@@ -3275,24 +3006,12 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Huntmaster Liger",
-          "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9"
-        },
-        {
-          "name": "Insatiable Hemophage",
-          "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b"
-        },
-        {
           "name": "Mythos of Nethroi",
           "oracle_id": "16da72a3-d980-4dd8-99f2-8191cce00978"
         },
         {
           "name": "Pollywog Symbiote",
           "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240"
-        },
-        {
-          "name": "Porcuparrot",
-          "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88"
         },
         {
           "name": "Shark Typhoon",
@@ -3459,38 +3178,6 @@
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectset::exileuntilmatches at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that a scan matched without an arrival record]",
-        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Auspicious Starrix",
-          "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Lukka, Coppercoat Outcast",
-          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -3513,6 +3200,32 @@
         {
           "name": "Lavabrink Venturer",
           "oracle_id": "ea66ffa3-d084-434f-91a6-fdff49806285",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Lukka, Coppercoat Outcast",
+          "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b",
           "remaining_blocker_count": 1
         }
       ],

@@ -1005,6 +1005,13 @@
       "ruleset_hash": "dcb9d41dfc6892922a97e59f9968647f49d7de19982f8310215ea13ec7fd2aee"
     },
     {
+      "oracle_id": "3ec7ae18-b203-49bd-95f9-ad5482459a23",
+      "structured_import_hash": "796f9c0b815b681622704c006784c11097c69f4d63de35b446ce7d7def27bb81",
+      "catalog_hash": "8fa266d0c153cda44bfe22852caf42d0548f9a9b33cd5c76933b9ae3560fa162",
+      "semantic_catalog_hash": "be5e5cb99f0ed73341bf8eaacded766407ca7d93aaffc6d9bdb4d53f9dbd8385",
+      "ruleset_hash": "d34a2203a2004233a1f71144ec9ad29b4d6e0f9cf5dcf4f541eedf000517cfda"
+    },
+    {
       "oracle_id": "3ef7e4c3-f87b-442d-8680-39673ede07e3",
       "structured_import_hash": "b1f0afa3dc694e85e76a9521359e56b156be892e86e7e3b7a047a548c84c546a",
       "catalog_hash": "8ee805d332cbf6cf89c654fc5b30f31578ab00ef0fb3b13b6e920a352e4cbd22",
@@ -3224,6 +3231,13 @@
       "ruleset_hash": "33b0769bfb55e7bcc0d441e31bfffd8ef6ea3adb29d0cc5e0b4632d64a03a30b"
     },
     {
+      "oracle_id": "cc21b29f-2d1a-4769-9b65-f92bd2ca1cc8",
+      "structured_import_hash": "699d7eac85a87a03a26f66c29b5d3cc292948701502def8f85169cf0fda86ed0",
+      "catalog_hash": "f89a05cf0722ab297e3c740a18543e442f10f75b75bf9b9de49dcc5e151ec990",
+      "semantic_catalog_hash": "248fddacf051001af3fb15bfbbe005d35d4da6a32311a62c015972fc258d918c",
+      "ruleset_hash": "64bf867082b44fdbb333b821916566312ef708e76d6f7d4d57c2d7cc2324df28"
+    },
+    {
       "oracle_id": "ccd248ec-1029-47cd-b6b4-876505efd9dd",
       "structured_import_hash": "8a40b10ddfe6bdabdbdd3450de2259ba67aae6746b6e519b46b73678ccb08cd3",
       "catalog_hash": "80bc395e6f38c65e4748fd86e5453f863887f5f2ac98e42a640ef3546a1e4906",
@@ -4836,6 +4850,27 @@
           "start": 201,
           "end": 220,
           "text": "Choose a Background"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "cc21b29f-2d1a-4769-9b65-f92bd2ca1cc8",
+          "binding": {
+            "kind": "frame",
+            "card": 1,
+            "face": 1,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.escape.mana-exile",
+        "carrier_hash": "f89a05cf0722ab297e3c740a18543e442f10f75b75bf9b9de49dcc5e151ec990",
+        "location": "cost.escape",
+        "span": {
+          "start": 228,
+          "end": 291,
+          "text": "Escape—{3}{B}{B}, Exile five other cards from your graveyard."
         }
       },
       {

@@ -1431,16 +1431,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
+          "ability_clause": "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:token that enters blocking]",
           "semantic_fragments": [
             "ability:activated",
-            "action:create-token",
-            "proposal:create-token",
             "proposal:zone-move"
           ],
           "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken",
             "ProposalKind::ZoneMove"
           ],
           "provisional_route": "A"
@@ -3072,36 +3068,6 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mirror Match",
-          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
         "ability:activated"
@@ -3123,7 +3089,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].power.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3146,7 +3112,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].toughness.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3169,7 +3135,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3195,7 +3161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -3216,6 +3182,32 @@
         {
           "name": "Angel of Serenity",
           "oracle_id": "f4ce6078-8c7b-4f68-b324-13130c63a983"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:token that enters blocking]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Mirror Match",
+          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599"
         }
       ],
       "unlocked_cards": []
@@ -3389,39 +3381,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-        "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:token that enters blocking]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Mirror Match",
-          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mirror Match",
-          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:untap",
         "timing:untap-step"
       ],
@@ -3451,6 +3410,32 @@
       ]
     },
     {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Mirror Match",
+          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
@@ -3470,6 +3455,31 @@
         {
           "name": "Seal of the Guildpact",
           "oracle_id": "9a2d60bc-3024-4a1b-ad74-81645fd227c4",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:zone-move"
+      ],
+      "ability_clauses": [
+        "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:token that enters blocking]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Mirror Match",
+          "oracle_id": "1f0883f8-89c9-4620-9837-72a2909e0599",
           "remaining_blocker_count": 1
         }
       ],

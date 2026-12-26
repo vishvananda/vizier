@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 19
+    "parsed": 253,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1660,19 +1660,9 @@
     {
       "name": "Stronghold Arena",
       "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sulfurous Springs",
@@ -2279,34 +2269,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stronghold Arena",
-          "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stronghold Arena",
-          "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
         "ability:activated"
@@ -2333,7 +2295,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].chapters[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2361,7 +2323,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2392,7 +2354,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].chapters[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2420,7 +2382,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2448,7 +2410,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: ability",
       "semantic_fragments": [
@@ -2476,7 +2438,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.destination.controller [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2504,7 +2466,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:nested decision]",
       "semantic_fragments": [
@@ -2532,7 +2494,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -2560,7 +2522,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -2583,7 +2545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].spells.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
@@ -2606,7 +2568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2629,7 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -2652,7 +2614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2675,7 +2637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2698,7 +2660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -2721,7 +2683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2747,7 +2709,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:order of the objects of one player in a loop]",
       "semantic_fragments": [
@@ -2770,7 +2732,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2793,7 +2755,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2830,7 +2792,6 @@
         "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
         "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
         "expr::objectproperty at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
@@ -2851,9 +2812,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17822,
+      "blocked_count": 17,
+      "complete_unlock_count": 15,
+      "score": 16721,
       "blocked_cards": [
         {
           "name": "Anointed Peacekeeper",
@@ -2919,11 +2880,6 @@
           "name": "Stenn, Paranoid Partisan",
           "oracle_id": "03d2d7dd-54b6-469e-8b1c-c48db8cc0925",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Stronghold Arena",
-          "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Thran Portal",
@@ -2994,10 +2950,6 @@
         {
           "name": "Sol'Kanar the Tainted",
           "oracle_id": "4efcdefc-e49d-4bce-8581-69037bb48c0a"
-        },
-        {
-          "name": "Stronghold Arena",
-          "oracle_id": "7dabd64c-8d0b-4e56-b6be-5651c9e985c5"
         },
         {
           "name": "Thran Portal",

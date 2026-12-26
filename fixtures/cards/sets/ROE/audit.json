@@ -8,8 +8,8 @@
   },
   "card_count": 233,
   "status_counts": {
-    "parsed": 223,
-    "unsupported": 10
+    "parsed": 224,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -441,19 +441,9 @@
     {
       "name": "Emrakul, the Aeons Torn",
       "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enatu Golem",
@@ -1987,34 +1977,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
         "ability:activated"
@@ -2036,7 +1998,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
       "semantic_fragments": [
@@ -2074,14 +2036,13 @@
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
         "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
         "playerrule::mustattack at abilities[{number}].body.instructions[{number}].operation [engine:no attack requirement of a player rule]",
-        "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]",
-        "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]"
+        "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9910,
+      "blocked_count": 8,
+      "complete_unlock_count": 8,
+      "score": 8809,
       "blocked_cards": [
         {
           "name": "Baneful Omen",
@@ -2091,11 +2052,6 @@
         {
           "name": "Echo Mage",
           "oracle_id": "fb98f6b7-5986-4c5d-98fc-e5c4106f48bf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951",
           "remaining_blocker_count": 0
         },
         {
@@ -2137,10 +2093,6 @@
         {
           "name": "Echo Mage",
           "oracle_id": "fb98f6b7-5986-4c5d-98fc-e5c4106f48bf"
-        },
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
         },
         {
           "name": "Gideon Jura",

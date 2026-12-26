@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 167,
-    "unsupported": 13
+    "parsed": 169,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -394,26 +394,9 @@
     {
       "name": "Flash Foliage",
       "oracle_id": "ee79b00d-9b2a-454d-a20c-edb073ef69cf",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Freewind Equenaut",
@@ -901,19 +884,9 @@
     {
       "name": "Rain of Gore",
       "oracle_id": "d12b4b66-9453-4494-9547-c737f48277ed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::player at abilities[{number}] [engine:no replacement of this life gain for these players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rakdos Augermage",
@@ -1640,41 +1613,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flash Foliage",
-          "oracle_id": "ee79b00d-9b2a-454d-a20c-edb073ef69cf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flash Foliage",
-          "oracle_id": "ee79b00d-9b2a-454d-a20c-edb073ef69cf"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:choice of several cards outside the game]",
       "semantic_fragments": [
         "ability:activated"
@@ -1701,7 +1639,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1729,35 +1667,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this life gain for these players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rain of Gore",
-          "oracle_id": "d12b4b66-9453-4494-9547-c737f48277ed"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rain of Gore",
-          "oracle_id": "d12b4b66-9453-4494-9547-c737f48277ed"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -1788,7 +1698,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.ability [engine:a forecast cost beyond mana and the reveal]",
       "semantic_fragments": [
@@ -1816,7 +1726,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::statewithplayer at abilities[{number}].event [engine:state trigger that captures a player]",
       "semantic_fragments": [
@@ -1839,7 +1749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -1865,7 +1775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
       "semantic_fragments": [
@@ -1891,7 +1801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
       "semantic_fragments": [
@@ -1917,7 +1827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
@@ -1943,7 +1853,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -1966,7 +1876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1989,7 +1899,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2015,7 +1925,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2041,7 +1951,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2078,14 +1988,13 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:choice of several cards outside the game]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
-        "replacementevent::player at abilities[{number}] [engine:no replacement of this life gain for these players]"
+        "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6709,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5608,
       "blocked_cards": [
         {
           "name": "Bronze Bombshell",
@@ -2100,11 +2009,6 @@
         {
           "name": "Odds // Ends",
           "oracle_id": "82922f3a-a444-49cf-b136-f30a3c85f791",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rain of Gore",
-          "oracle_id": "d12b4b66-9453-4494-9547-c737f48277ed",
           "remaining_blocker_count": 0
         },
         {
@@ -2137,10 +2041,6 @@
           "oracle_id": "82922f3a-a444-49cf-b136-f30a3c85f791"
         },
         {
-          "name": "Rain of Gore",
-          "oracle_id": "d12b4b66-9453-4494-9547-c737f48277ed"
-        },
-        {
           "name": "Research // Development",
           "oracle_id": "fa38394b-6ac4-460c-ae3a-54d50037715b"
         },
@@ -2158,24 +2058,16 @@
       ],
       "ability_clauses": [
         "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
-        "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
         "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]"
       ],
       "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken",
-        "ProposalKind::ZoneMove"
+        "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3303,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "Flash Foliage",
-          "oracle_id": "ee79b00d-9b2a-454d-a20c-edb073ef69cf",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Ignorant Bliss",
           "oracle_id": "9cf12838-64fe-49c9-9181-e0f6118c0bf6",
@@ -2188,10 +2080,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Flash Foliage",
-          "oracle_id": "ee79b00d-9b2a-454d-a20c-edb073ef69cf"
-        },
         {
           "name": "Ignorant Bliss",
           "oracle_id": "9cf12838-64fe-49c9-9181-e0f6118c0bf6"

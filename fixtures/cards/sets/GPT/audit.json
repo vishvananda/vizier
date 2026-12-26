@@ -99,15 +99,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1288,6 +1279,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].toughness [engine:measure of the cards of an earlier move without an arrival record]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Bioplasm",
+          "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Bioplasm",
+          "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.destination [engine:blocking entry]",
       "semantic_fragments": [
         "ability:activated"
@@ -1314,7 +1333,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -1342,7 +1361,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
       "semantic_fragments": [
@@ -1373,7 +1392,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -1406,7 +1425,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition that the host selector cannot hold]",
       "semantic_fragments": [
@@ -1429,53 +1448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].toughness [engine:measure of the cards of an earlier move without an arrival record]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bioplasm",
-          "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bioplasm",
-          "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -1498,7 +1471,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].intervening_if.filter.allof[{number}] [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -1524,7 +1497,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}] [engine:a tap or untap choice beside another target]",
       "semantic_fragments": [
@@ -1564,7 +1537,6 @@
       "ability_clauses": [
         "ability::conditional at abilities[{number}] [engine:condition that the host selector cannot hold]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].toughness [engine:measure of the cards of an earlier move without an arrival record]",
-        "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.destination [engine:blocking entry]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:the source as an object in this frame]"
@@ -1573,7 +1545,7 @@
       "provisional_route": "B",
       "blocked_count": 5,
       "complete_unlock_count": 3,
-      "score": 3506,
+      "score": 3505,
       "blocked_cards": [
         {
           "name": "Aetherplasm",

@@ -752,7 +752,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
+          "ability_clause": "objectfilter::any at abilities[{number}].keyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -761,7 +761,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
+          "ability_clause": "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3933,7 +3933,7 @@
     {
       "rank": 43,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
+      "normalized_template": "objectfilter::any at abilities[{number}].keyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3955,6 +3955,29 @@
     },
     {
       "rank": 44,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the World Anew",
+          "oracle_id": "33300e69-29f6-41e4-92ab-82d8b018b217"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3980,7 +4003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -4003,7 +4026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4026,7 +4049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4049,7 +4072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -4072,7 +4095,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]",
       "semantic_fragments": [
@@ -4098,7 +4121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.ability.body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -4124,7 +4147,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -4147,7 +4170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4170,29 +4193,6 @@
         {
           "name": "Wheel of Potential",
           "oracle_id": "95a7db5d-26f6-4192-9dc7-4342f7e0e9c5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the World Anew",
-          "oracle_id": "33300e69-29f6-41e4-92ab-82d8b018b217"
         }
       ],
       "unlocked_cards": []
@@ -4226,6 +4226,7 @@
         "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
         "expr::manaspent at abilities[{number}].ability.intervening_if.left [engine:casting payment outside a frame of one ability]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
+        "objectfilter::any at abilities[{number}].keyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::anyof at abilities[{number}].abilities [engine:rule over abilities that no permanent predicate describes]",
         "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
@@ -4241,7 +4242,6 @@
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:spending rule for one kind of mana]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:flash timing of a permission]",
-        "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
         "spellcostmodifier::reduce at abilities[{number}].limits.modifiers [engine:no cost program states this generic activation cost change]",
         "subtype::aura at abilities[{number}].ability [engine:affinity that tests each permanent with a predicate]",
         "zonescope::players at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]"
