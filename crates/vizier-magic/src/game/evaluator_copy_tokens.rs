@@ -1,8 +1,9 @@
 //! The counted source-reference form of the canonical token-copy proposal.
 use super::{
-    EvaluationError, ProgramEffect, Register, RegisterFile, bool_value, int_value, object_value,
-    player_value, token_definition_value,
+    EvaluationError, ProgramEffect, Register, RegisterFile, bool_value, int_value,
+    object_set_value, object_value, player_value, token_definition_value,
 };
+use vizier_rules::ValueType;
 pub(super) fn evaluate(
     inputs: &[Register],
     registers: &RegisterFile,
@@ -27,14 +28,28 @@ pub(super) fn evaluate(
         .ok()
         .filter(|n| *n <= vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         .ok_or(EvaluationError::InvalidTokenCount(amount))?;
-    effects.push(ProgramEffect::CopyObjectTokens {
-        copied: object_value(registers, source.index)?.clone(),
-        definition: token_definition_value(registers, definition.index)?,
-        controller: player_value(registers, player.index)?,
-        count,
-        tapped: flag(0)?,
-        attacking: flag(1)?,
-    });
+    // A set of sources is one proposal, so all its tokens enter in one
+    // event. The work is linear in the members.
+    let sources = if source.value_type == ValueType::ObjectSet {
+        object_set_value(registers, source.index)?
+    } else {
+        std::slice::from_ref(object_value(registers, source.index)?)
+    };
+    let definition = token_definition_value(registers, definition.index)?;
+    let controller = player_value(registers, player.index)?;
+    let (tapped, attacking) = (flag(0)?, flag(1)?);
+    effects.extend(
+        sources
+            .iter()
+            .map(|copied| ProgramEffect::CopyObjectTokens {
+                copied: copied.clone(),
+                definition,
+                controller,
+                count,
+                tapped,
+                attacking,
+            }),
+    );
     Ok(())
 }
 #[cfg(test)]
