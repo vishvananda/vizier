@@ -326,6 +326,7 @@ pub(crate) use source_counter::kind_id_from_runtime_tag as counter_kind_from_run
 mod any_player_sacrifice_damage;
 mod batch_optional_payments;
 pub use batch_optional_payments::{BatchOptionalPaymentAnswer, BatchPaymentElection};
+mod action_replacement;
 mod blitz;
 mod blitz_recipient;
 #[cfg(test)]

@@ -850,12 +850,17 @@ fn finish_recipient_root(
         resolved_reference(&bindings, &snapshots, named)
     })?;
     if waiting.is_some() {
-        engine
+        let cursor = engine
             .in_flight
             .as_mut()
-            .and_then(|cursor| cursor.evaluation.as_mut())
+            .ok_or(SimulationError::InvalidObservation)?;
+        cursor
+            .evaluation
+            .as_mut()
             .ok_or(SimulationError::InvalidObservation)?
             .caller = waiting;
+        // The pause commits to the resolution that waits for it.
+        cursor.refresh_hash();
     }
     validate_visible_library_positions(&engine, graph, hypothesis, completion, &bindings)?;
     library_cast_sources::validate(&engine, graph, completion, &bindings)?;

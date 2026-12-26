@@ -316,7 +316,8 @@ fn restriction_place(
         | R::ControllerIgnoresOpponentsCreatureHexproof
         | R::CountRule(_)
         // The engine asks the guard of the ability that states it.
-        | R::ReplaceGameLossWithBody => on_ability(effects.is_empty()),
+        | R::ReplaceGameLossWithBody
+        | R::ReplaceActionWithBody { .. } => on_ability(effects.is_empty()),
         R::DoesNotUntapDuringControllersUntapStep { subject } => on_ability(matches!(
             (subject, effects),
             (

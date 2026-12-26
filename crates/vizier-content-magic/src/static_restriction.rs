@@ -468,6 +468,13 @@ pub enum StaticRestriction {
     /// "If you would lose the game, instead ...": the event body of the
     /// ability runs in place of the loss (rule 614.1a).
     ReplaceGameLossWithBody,
+    /// "If a creature you control would explore, instead ...": the event body
+    /// of the ability runs in place of the action (rule 614.1a). `alone` says
+    /// that the body is only that action again.
+    ReplaceActionWithBody {
+        action: crate::ReplacedAction,
+        alone: bool,
+    },
     PlayersCantGainLife,
     ReplaceLifeGainWithDraw,
     RedirectUnblockedCombatDamageToSource,
@@ -698,6 +705,9 @@ pub fn decode_static_restriction(
     }
     if let Some(restriction) = decode_empty_restriction(&program.operations) {
         return Ok(restriction);
+    }
+    if let Some(restriction) = crate::static_action_rule::restriction(&program.operations) {
+        return restriction;
     }
     if let Some(restriction) = crate::static_additional_vote::restriction(&program.operations) {
         return restriction;

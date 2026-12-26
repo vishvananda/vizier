@@ -322,6 +322,9 @@ pub struct Lowering<'a> {
     /// The body being lowered follows the prevention of damage to objects,
     /// so "that creature" is a value of the prevention.
     pub(super) replaced_recipient: bool,
+    /// The body is in place of an action of this object, which "that
+    /// creature" names also after it left.
+    pub(super) replaced_actor: bool,
     /// The body being lowered runs in place of an event. It has no ability of
     /// its own that could choose objects before the program.
     pub(super) event_body: bool,

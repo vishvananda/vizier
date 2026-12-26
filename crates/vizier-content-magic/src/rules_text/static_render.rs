@@ -1664,6 +1664,7 @@ fn render_evasion_restriction(
         | StaticRestriction::CantLoseForLifeTotal
         // Its sentence is the printed one; no words come from the restriction.
         | StaticRestriction::ReplaceGameLossWithBody
+        | StaticRestriction::ReplaceActionWithBody { .. }
         | StaticRestriction::PlayersCantGainLife
         | StaticRestriction::ReplaceLifeGainWithDraw) => player_rule::render(&player),
         StaticRestriction::RedirectUnblockedCombatDamageToSource => Ok(vec![

@@ -669,6 +669,13 @@ fn triggered_parameters(
             ValueType::Ability => Some(RuntimeValue::Ability(definition.id)),
             ValueType::Definition => definitions.next().map(RuntimeValue::TokenDefinition),
             ValueType::Target
+                if let Some(actor) = crate::game::action_replacement::replaced_actor(
+                    engine, definition, captured,
+                ) =>
+            {
+                Some(RuntimeValue::Target(actor))
+            }
+            ValueType::Target
                 if source_object_parameter == Some(*parameter)
                     || super::super::trigger_parameter_role::is_controlled_source(
                         program, *parameter,

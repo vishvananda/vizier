@@ -436,6 +436,7 @@ impl MagicEngine {
                     | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ReplaceGameLossWithBody
+                | StaticRestriction::ReplaceActionWithBody { .. }
                     | StaticRestriction::PlayersCantGainLife
                     | StaticRestriction::OpponentsMustChooseFlagbearer
                     | StaticRestriction::DamageRule(_)
@@ -726,6 +727,7 @@ impl MagicEngine {
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ReplaceGameLossWithBody
+                | StaticRestriction::ReplaceActionWithBody { .. }
                 | StaticRestriction::PlayersCantGainLife
                 | StaticRestriction::OpponentsMustChooseFlagbearer
                 | StaticRestriction::DamageRule(_)

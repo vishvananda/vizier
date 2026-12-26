@@ -1133,6 +1133,7 @@ impl MagicEngine {
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
                 | StaticRestriction::ReplaceGameLossWithBody
+                | StaticRestriction::ReplaceActionWithBody { .. }
                 | StaticRestriction::PlayersCantGainLife
                 | StaticRestriction::ReplaceLifeGainWithDraw
                 | StaticRestriction::RedirectUnblockedCombatDamageToSource
