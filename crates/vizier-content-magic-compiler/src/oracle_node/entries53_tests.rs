@@ -478,3 +478,12 @@ fn a_next_damage_that_destroys_instead_is_read() {
                 target creature this turn, destroy that creature instead.";
     compiles("Creature — Goblin Berserker", text).unwrap();
 }
+
+/// A cancelled life gain of a player that a damage spell names, for the turn.
+#[test]
+fn a_life_gain_that_becomes_nothing_this_turn_is_read() {
+    let text = "Node Probe deals 4 damage to target player or planeswalker. The damage \
+                can't be prevented. If that player or that planeswalker's controller \
+                would gain life this turn, that player gains no life instead.";
+    compiles("Sorcery", text).unwrap();
+}
