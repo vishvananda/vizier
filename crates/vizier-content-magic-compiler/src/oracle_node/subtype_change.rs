@@ -45,8 +45,6 @@ fn names(types: &[mtg_types::SubType]) -> Option<Vec<&'static str>> {
             vocabulary::permanent_subtype_name(ty).filter(|name| {
                 vizier_content_magic::is_creature_subtype(name)
                     || vizier_content_magic::noncreature_subtype_card_type(name).is_some()
-                    // A permanent can become an Aura (rule 303.4).
-                    || *name == "Aura"
             })
         })
         .collect::<Option<Vec<_>>>()?;
@@ -69,6 +67,11 @@ fn literal(edit: &ir::SubtypeEdit) -> Option<Edit> {
                 lands.push(land);
             }
             (!lands.is_empty()).then_some(Edit::Land(lands))
+        }
+        // A permanent can become an Aura (rule 303.4). No engine part
+        // takes the subtype away or mixes it with others.
+        E::Add(types) if matches!(types.as_slice(), [mtg_types::SubType::Aura]) => {
+            Some(Edit::Added(vec!["Aura"]))
         }
         E::Add(types) => {
             let names = names(types)?;

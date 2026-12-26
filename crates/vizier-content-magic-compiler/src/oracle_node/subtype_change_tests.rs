@@ -60,6 +60,10 @@ fn an_edit_names_creature_artifact_or_land_types_only() {
         edit(&ir::SubtypeEdit::Add(vec![SubType::Swamp])),
         Some(Edit::Added(names)) if names == ["Swamp"]
     ));
+    assert!(matches!(
+        edit(&ir::SubtypeEdit::Add(vec![SubType::Aura])),
+        Some(Edit::Added(names)) if names == ["Aura"]
+    ));
     for value in [
         ir::SubtypeEdit::Replace(ir::SubtypeReplacement::Creature(Vec::new())),
         ir::SubtypeEdit::Clear(SubtypeDomain::Creature),
@@ -77,7 +81,6 @@ fn an_edit_names_creature_artifact_or_land_types_only() {
     }
     for value in [
         ir::SubtypeEdit::Add(Vec::new()),
-        ir::SubtypeEdit::Add(vec![SubType::Aura]),
         ir::SubtypeEdit::Add(vec![SubType::Knight, SubType::Saga]),
         ir::SubtypeEdit::Remove(vec![SubType::Aura]),
         ir::SubtypeEdit::Clear(SubtypeDomain::Enchantment),
