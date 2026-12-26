@@ -171,3 +171,12 @@ fn that_many_counts_the_cards_of_a_shuffled_graveyard() {
          many cards.",
     );
 }
+
+#[test]
+fn this_way_counts_the_discards_of_each_player_who_keeps_some() {
+    verified(
+        "When you set this scheme in motion, each opponent who has more than five cards in \
+         hand discards cards equal to the difference. Then if fewer than three cards were \
+         discarded this way, you draw three cards.",
+    );
+}

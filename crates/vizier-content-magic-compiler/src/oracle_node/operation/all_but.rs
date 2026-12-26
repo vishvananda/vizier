@@ -67,13 +67,19 @@ pub(in crate::oracle_node) fn each(
     binding: u32,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
-    let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
+    let [ir::Instruction::Effect { operation, result }] = body.instructions.as_slice() else {
         return None;
     };
     let (ir::PlayerSet::One(ir::PlayerRef::Bound(visited)), kept, keep) = read(operation)? else {
         return None;
     };
-    (visited.0 == binding).then(|| keep_and_remove(lowering, scope, operation, domain, kept, keep))
+    (visited.0 == binding).then(|| {
+        let mark = scope.emitter.mark();
+        keep_and_remove(lowering, scope, operation, domain, kept, keep)?;
+        // A later "discarded this way" counts the cards of all players.
+        super::super::performed::note(scope, result.0, operation, mark);
+        Ok(())
+    })
 }
 
 fn keep_and_remove(

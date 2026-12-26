@@ -89,6 +89,7 @@ fn moves(operation: &ir::Operation) -> bool {
             | ir::Operation::Surveil { .. }
             | ir::Operation::Discard { .. }
             | ir::Operation::DiscardObjects { .. }
+            | ir::Operation::DiscardAllBut { .. }
             | ir::Operation::DrawThenDiscard { .. }
             | ir::Operation::Draw { .. }
             | ir::Operation::Destroy { .. }
@@ -121,7 +122,10 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         Some((vizier_rules::PERFORMED_LIFE_GAIN_CAPTURE, false))
     } else if matches!(operation, ir::Operation::Draw { .. }) {
         Some((vizier_rules::PERFORMED_DRAWS_CAPTURE, false))
-    } else if matches!(operation, ir::Operation::Discard { .. }) {
+    } else if matches!(
+        operation,
+        ir::Operation::Discard { .. } | ir::Operation::DiscardAllBut { .. }
+    ) {
         Some((vizier_rules::DISCARDED_COUNT_CAPTURE, false))
     } else if matches!(
         operation,
