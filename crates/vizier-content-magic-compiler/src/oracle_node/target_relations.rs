@@ -85,13 +85,7 @@ fn stated(constraint: &ir::SelectionConstraint, base: u16) -> Result<Stated<'_>,
             comparison: ir::Comparison::LessOrEqual,
             amount,
         } => {
-            let total = if let ir::Property::Power = property {
-                TargetTotal::Power
-            } else if let ir::Property::Toughness = property {
-                TargetTotal::Toughness
-            } else if let ir::Property::ManaValue = property {
-                TargetTotal::ManaValue
-            } else {
+            let Some(total) = total_of(property) else {
                 return Err("a total of this property over chosen targets");
             };
             return Ok(Stated::Total(total, amount));
@@ -300,6 +294,9 @@ fn earlier_member(
         };
         return Some((None, relation));
     }
+    if permanent_target && let Some(relation) = at_most_earlier(member, &single) {
+        return Some((None, relation));
+    }
     if let ir::ObjectFilter::ControlledBy(players) = member {
         let target_group = seat(players)?;
         let relation = TargetRelation::ControlledByTargetPlayer { target_group };
@@ -339,6 +336,53 @@ fn listed_types(member: &ir::ObjectFilter) -> Option<(u16, u8)> {
         mask |= 1 << kind as u8;
     }
     (mask != 0).then_some((slot.0, mask))
+}
+
+/// The number of an object that a group can total or bound.
+fn total_of(property: &ir::Property) -> Option<TargetTotal> {
+    if let ir::Property::Power = property {
+        Some(TargetTotal::Power)
+    } else if let ir::Property::Toughness = property {
+        Some(TargetTotal::Toughness)
+    } else if let ir::Property::ManaValue = property {
+        Some(TargetTotal::ManaValue)
+    } else {
+        None
+    }
+}
+
+/// "With equal or lesser mana value": a number that is no greater than the
+/// same number of the one target of an earlier slot.
+fn at_most_earlier(
+    member: &ir::ObjectFilter,
+    single: impl Fn(u16) -> Option<u16>,
+) -> Option<TargetRelation<TargetSpecPredicateInput>> {
+    let ir::ObjectFilter::Property { property, test } = member else {
+        return None;
+    };
+    let ir::NumberTest::Compare {
+        comparison: ir::Comparison::LessOrEqual,
+        value,
+    } = test
+    else {
+        return None;
+    };
+    let ir::Expr::ObjectProperty {
+        object: ir::ObjectRef::Target { slot, index: 0 },
+        property: compared,
+        information: ir::Information::CurrentOrLastKnown,
+    } = value
+    else {
+        return None;
+    };
+    let number = total_of(property)?;
+    if total_of(compared) != Some(number) {
+        return None;
+    }
+    Some(TargetRelation::AtMostTargets {
+        target_group: single(slot.0)?,
+        number,
+    })
 }
 
 /// `predicate` with the relation inside what states a count.

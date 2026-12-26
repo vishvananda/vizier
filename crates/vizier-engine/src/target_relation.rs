@@ -24,6 +24,23 @@ pub enum TargetGroupRule {
     /// The members also give a value to each target that the group can
     /// choose.
     ControlledByChosenOf(u32),
+    /// The value of each chosen target is no greater than that of what the
+    /// group of this id chose. The members also give a value to each target
+    /// that the group can choose.
+    AtMostChosenOf(u32),
+}
+
+impl TargetGroupRule {
+    /// The other group whose answer the rule reads.
+    #[must_use]
+    pub const fn named_group(self) -> Option<u32> {
+        match self {
+            Self::OtherThanGroup(group)
+            | Self::ControlledByChosenOf(group)
+            | Self::AtMostChosenOf(group) => Some(group),
+            Self::Distinct | Self::Shared | Self::OnePerKey | Self::TotalAtMost(_) => None,
+        }
+    }
 }
 
 /// One relation of a target group, with the values of each candidate.
@@ -38,11 +55,8 @@ impl<T: Ord> TargetGroupRelation<T> {
     /// Whether the chosen targets hold the relation.
     #[must_use]
     pub fn holds(&self, chosen: &[T]) -> bool {
-        // Both read another group's answer: the caller checks them.
-        if matches!(
-            self.rule,
-            TargetGroupRule::OtherThanGroup(_) | TargetGroupRule::ControlledByChosenOf(_)
-        ) {
+        // Each reads another group's answer: the caller checks it.
+        if self.rule.named_group().is_some() {
             return true;
         }
         let members: BTreeMap<&T, &[i64]> = self
@@ -87,7 +101,9 @@ pub fn satisfies(rule: TargetGroupRule, chosen: &[&[i64]]) -> bool {
             }
             !common.is_empty()
         }
-        TargetGroupRule::OtherThanGroup(_) | TargetGroupRule::ControlledByChosenOf(_) => true,
+        TargetGroupRule::OtherThanGroup(_)
+        | TargetGroupRule::ControlledByChosenOf(_)
+        | TargetGroupRule::AtMostChosenOf(_) => true,
         TargetGroupRule::OnePerKey => matching(chosen) == chosen.len(),
         TargetGroupRule::TotalAtMost(limit) => {
             chosen
@@ -129,7 +145,9 @@ pub fn can_satisfy(rule: TargetGroupRule, candidates: &[&[i64]], minimum: usize)
             }
             counts.values().any(|count| *count >= minimum)
         }
-        TargetGroupRule::OtherThanGroup(_) | TargetGroupRule::ControlledByChosenOf(_) => true,
+        TargetGroupRule::OtherThanGroup(_)
+        | TargetGroupRule::ControlledByChosenOf(_)
+        | TargetGroupRule::AtMostChosenOf(_) => true,
         TargetGroupRule::OnePerKey => matching(candidates) >= minimum,
         TargetGroupRule::TotalAtMost(limit) => {
             let mut values = candidates
@@ -210,6 +228,27 @@ pub fn answer_holds<T: Ord>(groups: &[AnsweredGroup<'_, T>]) -> bool {
                     values
                         .get(target)
                         .is_some_and(|held| held.iter().any(|value| named.contains(value)))
+                })
+            }
+            TargetGroupRule::AtMostChosenOf(other) => {
+                let values: BTreeMap<&T, &[i64]> = relation
+                    .members
+                    .iter()
+                    .map(|(member, values)| (member, values.as_slice()))
+                    .collect();
+                let bound = groups
+                    .iter()
+                    .filter(|(id, _, _)| *id == other)
+                    .flat_map(|(_, _, earlier)| earlier.iter())
+                    .filter_map(|target| values.get(target).copied())
+                    .flatten()
+                    .copied()
+                    .max();
+                chosen.iter().all(|target| {
+                    values
+                        .get(target)
+                        .and_then(|held| held.first().copied())
+                        .is_some_and(|held| bound.is_some_and(|bound| held <= bound))
                 })
             }
             TargetGroupRule::Distinct

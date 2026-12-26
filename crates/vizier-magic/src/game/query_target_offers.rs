@@ -82,6 +82,9 @@ impl ModeSpan {
             TargetGroupRule::ControlledByChosenOf(local) => {
                 TargetGroupRule::ControlledByChosenOf(local.saturating_add(first))
             }
+            TargetGroupRule::AtMostChosenOf(local) => {
+                TargetGroupRule::AtMostChosenOf(local.saturating_add(first))
+            }
             TargetGroupRule::Distinct
             | TargetGroupRule::Shared
             | TargetGroupRule::OnePerKey
@@ -731,7 +734,8 @@ fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u
         | TargetRelation::TotalAtMost { .. }
         | TargetRelation::ControlledByTargetPlayer { .. }
         | TargetRelation::SharesTypeWithTargets { .. }
-        | TargetRelation::AttachedToTargets { .. } => None,
+        | TargetRelation::AttachedToTargets { .. }
+        | TargetRelation::AtMostTargets { .. } => None,
     }
 }
 
@@ -827,18 +831,23 @@ fn too_few_others(groups: &[PendingTargetGroup], position: usize, others: &[u16]
 }
 
 /// "Target creature that player controls": the earlier slot can name only a
-/// player for whom this slot has a candidate.
+/// player for whom this slot has a candidate. The same holds for a number
+/// that bounds this slot: it can name only a target that some candidate fits.
 fn remove_without_seat(groups: &mut [PendingTargetGroup], position: usize, others: &[u16]) {
-    let Some(relation) = groups[position].relations.iter().find(|relation| {
-        matches!(
-            relation.rule,
-            vizier_engine::target_relation::TargetGroupRule::ControlledByChosenOf(_)
-        )
-    }) else {
-        return;
-    };
-    let vizier_engine::target_relation::TargetGroupRule::ControlledByChosenOf(named) =
-        relation.rule
+    use vizier_engine::target_relation::TargetGroupRule as Rule;
+    let Some((relation, named, at_most)) =
+        groups[position]
+            .relations
+            .iter()
+            .find_map(|relation| match relation.rule {
+                Rule::ControlledByChosenOf(named) => Some((relation, named, false)),
+                Rule::AtMostChosenOf(named) => Some((relation, named, true)),
+                Rule::Distinct
+                | Rule::Shared
+                | Rule::OnePerKey
+                | Rule::TotalAtMost(_)
+                | Rule::OtherThanGroup(_) => None,
+            })
     else {
         return;
     };
@@ -866,10 +875,14 @@ fn remove_without_seat(groups: &mut [PendingTargetGroup], position: usize, other
     {
         earlier.legal_targets.retain(|target| {
             let itself = usize::from(excluded && candidates.contains(target));
-            held.get(target)
-                .into_iter()
-                .flatten()
-                .any(|value| of_value.get(value).copied().unwrap_or(0) > itself)
+            held.get(target).into_iter().flatten().any(|value| {
+                let fitting = if at_most {
+                    of_value.range(..=*value).map(|(_, count)| *count).sum()
+                } else {
+                    of_value.get(value).copied().unwrap_or(0)
+                };
+                fitting > itself
+            })
         });
     }
 }

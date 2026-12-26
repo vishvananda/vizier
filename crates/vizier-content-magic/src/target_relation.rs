@@ -68,6 +68,12 @@ pub enum TargetRelation<I> {
     /// Each takes a color of its own: "up to one card of each color". A
     /// colorless object takes none.
     OneOfEachColor,
+    /// "With equal or lesser mana value": the number of each is no greater
+    /// than that of the target of the named earlier group.
+    AtMostTargets {
+        target_group: u16,
+        number: TargetTotal,
+    },
 }
 
 impl<I> TargetRelation<I> {
@@ -100,6 +106,7 @@ impl<I> TargetRelation<I> {
             Self::SharesTypeWithTargets { .. } => 35,
             Self::AttachedToTargets { .. } => 15,
             Self::OneOfEachColor => 16,
+            Self::AtMostTargets { .. } => 55,
         }
     }
 
@@ -145,7 +152,8 @@ impl<I> TargetRelation<I> {
             | Self::ControlledByTargetPlayer { .. }
             | Self::SharesTypeWithTargets { .. }
             | Self::AttachedToTargets { .. }
-            | Self::OneOfEachColor => None,
+            | Self::OneOfEachColor
+            | Self::AtMostTargets { .. } => None,
         }
     }
 
@@ -194,6 +202,13 @@ impl<I> TargetRelation<I> {
             },
             Self::AttachedToTargets { target_group } => TargetRelation::AttachedToTargets {
                 target_group: *target_group,
+            },
+            Self::AtMostTargets {
+                target_group,
+                number,
+            } => TargetRelation::AtMostTargets {
+                target_group: *target_group,
+                number: *number,
             },
         })
     }

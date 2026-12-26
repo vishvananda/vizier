@@ -180,6 +180,10 @@ fn hash_relation(hash: &mut CanonicalHasher, relation: &crate::game::TargetGroup
             hash.tag(6);
             hash.u32(group);
         }
+        TargetGroupRule::AtMostChosenOf(group) => {
+            hash.tag(26);
+            hash.u32(group);
+        }
     }
     hash.u64(relation.members.len().try_into().expect("member count"));
     for (target, values) in &relation.members {

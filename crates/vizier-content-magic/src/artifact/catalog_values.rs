@@ -971,6 +971,13 @@ fn encode_target_relation(
                 encoder.u8(*listed);
             }
         }
+        Relation::AtMostTargets {
+            target_group,
+            number,
+        } => {
+            encoder.u32(u32::from(*target_group));
+            encoder.u8(number.tag());
+        }
         Relation::ExactCount(input) => {
             encode_target_inputs(encoder, std::slice::from_ref(input))?;
         }
@@ -1043,6 +1050,16 @@ fn decode_target_relation(
             target_group: u16::try_from(decoder.u32()?)
                 .map_err(|_| ArtifactError::InvalidReference)?,
         }),
+        55 => {
+            let target_group =
+                u16::try_from(decoder.u32()?).map_err(|_| ArtifactError::InvalidReference)?;
+            let tag = decoder.u8()?;
+            Ok(Relation::AtMostTargets {
+                target_group,
+                number: crate::TargetTotal::from_tag(tag)
+                    .ok_or_else(|| unknown("target_total", tag))?,
+            })
+        }
         tag => Err(unknown("target_relation", tag)),
     }
 }

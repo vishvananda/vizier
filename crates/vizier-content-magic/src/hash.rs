@@ -1281,6 +1281,13 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
                         hash.tag(*listed);
                     }
                 }
+                crate::TargetRelation::AtMostTargets {
+                    target_group,
+                    number,
+                } => {
+                    hash.u32(u32::from(*target_group));
+                    hash.tag(number.tag());
+                }
                 crate::TargetRelation::ExactCount(input) => {
                     hash_target_inputs(hash, std::slice::from_ref(input));
                 }
