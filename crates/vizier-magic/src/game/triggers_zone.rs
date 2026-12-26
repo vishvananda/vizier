@@ -109,7 +109,7 @@ fn watching_effects(
 
 /// Whether the batch casts a spell that a card in a graveyard can observe.
 fn graveyard_casts_possible(query: RulesQuery<'_>, batch: &ZoneChangeBatch) -> bool {
-    !query.pack.graveyard_cast_triggers.is_empty()
+    (!query.pack.graveyard_cast_triggers.is_empty() || !query.pack.exile_triggers.is_empty())
         && batch
             .transitions
             .iter()
@@ -211,6 +211,7 @@ pub(super) fn collect_in_flow(
     let mut sources = departure_limits.before.sources(query, batch)?;
     emblem_sources(query, &mut sources)?;
     graveyard_zone_sources(query, batch, &mut sources)?;
+    sources.extend(exile_card_sources(query)?);
     let mut delayed = watching_effects(query);
     #[cfg(any(test, feature = "runtime-profiling"))]
     crate::state::profile::record_delayed_trigger_scan(query.effects().count(), delayed.len());
@@ -798,7 +799,7 @@ fn collect_catalog_triggers(
         rules.apply(query, output, casts, causes);
     }
     if observation::is_spell_cast(observed_zone_change)
-        && !query.pack.graveyard_cast_triggers.is_empty()
+        && (!query.pack.graveyard_cast_triggers.is_empty() || !query.pack.exile_triggers.is_empty())
     {
         let casts = output.len();
         collect_graveyard_cast_triggers(
@@ -811,6 +812,42 @@ fn collect_catalog_triggers(
         rules.apply(query, output, casts, causes);
     }
     Ok(())
+}
+
+/// The face-up cards in exile that wait there for an event, each under its
+/// owner's control (rules 108.4a and 406.3). The work is linear in the exiled
+/// cards, and only for a pack that has such a card.
+fn exile_card_sources(
+    query: RulesQuery<'_>,
+) -> Result<Vec<observation::TriggerSource>, EngineFault> {
+    let index = &query.pack.exile_triggers;
+    let mut sources = Vec::new();
+    if index.is_empty() {
+        return Ok(sources);
+    }
+    let Some(exile) = query.optional_location(crate::state::ZoneKind::Exile, None) else {
+        return Ok(sources);
+    };
+    for &id in query.objects_in(exile) {
+        let Some(abilities) = query
+            .object(id)
+            .and_then(|object| object.representation.card_like())
+            .filter(|card| card.face.face_down.is_none())
+            .and_then(|card| index.get(&card.face.face))
+        else {
+            continue;
+        };
+        sources.push(observation::TriggerSource {
+            address: query.address(),
+            reference: ObjectReference::Live(id),
+            old_object: id,
+            abilities: abilities.clone(),
+            controller: query.owner(id).ok_or(EngineFault::TriggerPlayer)?,
+            last_known: false,
+            stack_source: false,
+        });
+    }
+    Ok(sources)
 }
 
 // CR 113.6m and 108.4a. A card that moves itself out of the graveyard
@@ -852,6 +889,17 @@ fn collect_graveyard_cast_triggers(
                 designations,
             )?;
         }
+    }
+    for source in exile_card_sources(query)? {
+        collect_cast_triggers(
+            query,
+            &source,
+            AbilityZone::Exile,
+            observed,
+            caused_by,
+            output,
+            designations,
+        )?;
     }
     Ok(())
 }

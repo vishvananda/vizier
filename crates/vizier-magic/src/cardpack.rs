@@ -156,6 +156,7 @@ pub struct CardPack {
     match_content: Option<(ReleaseRoot, ClosureHash)>,
     pub(crate) graveyard_cast_triggers: triggers::GraveyardTriggers,
     pub(crate) graveyard_entry_triggers: triggers::GraveyardTriggers,
+    pub(crate) exile_triggers: triggers::GraveyardTriggers,
     pub(crate) graveyard_watch_triggers: triggers::GraveyardTriggers,
     canonical_hash: Hash256,
     core_types: CoreCardTypes,
@@ -446,6 +447,7 @@ impl CardPack {
             Self::graveyard_cast_index(&catalog, None),
             Self::graveyard_entry_index(&catalog, None),
             Self::graveyard_watch_index(&catalog, None),
+            Self::exile_index(&catalog, None),
         );
         Self::assemble(
             catalog,
@@ -465,7 +467,13 @@ impl CardPack {
         reports: CatalogTable<VerificationReport>,
         static_restrictions: CatalogTable<Option<StaticRestriction>>,
         flags: ReleaseFlags,
-        (graveyard_cast_triggers, graveyard_entry_triggers, graveyard_watch_triggers): (
+        (
+            graveyard_cast_triggers,
+            graveyard_entry_triggers,
+            graveyard_watch_triggers,
+            exile_triggers,
+        ): (
+            triggers::GraveyardTriggers,
             triggers::GraveyardTriggers,
             triggers::GraveyardTriggers,
             triggers::GraveyardTriggers,
@@ -493,6 +501,7 @@ impl CardPack {
             graveyard_cast_triggers,
             graveyard_entry_triggers,
             graveyard_watch_triggers,
+            exile_triggers,
             catalog: Arc::new(catalog),
             ruleset: Arc::new(ruleset),
             program_verification: Arc::new(reports),
