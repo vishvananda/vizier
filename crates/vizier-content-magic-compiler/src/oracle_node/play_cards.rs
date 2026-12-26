@@ -644,6 +644,8 @@ fn offered_cards<'a>(
     } = cards
         // The record names its cards, so its filter selects from them.
         && !super::exile_record::names(cards)
+        // "The cards exiled this way" name the cards, not the spell.
+        && !matches!(condition, ir::ObjectFilter::InSet(..))
     {
         if let ir::ZoneScope::Players {
             zone: ir::EventZone::Hand,

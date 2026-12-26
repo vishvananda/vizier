@@ -340,3 +340,11 @@ fn an_ability_of_the_attached_permanent_is_observed() {
     let paid = "Equipped creature has haste.\nWhenever an ability of equipped creature is activated, if it isn't a mana ability, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy.\nEquip {2}";
     assert!(compiled("Artifact — Equipment", paid).is_none());
 }
+
+/// "Cast up to two sorcery spells from among them": the exiled cards are the
+/// offer, and the other words describe the spell (rule 608.2g).
+#[test]
+fn a_cast_offers_the_cards_that_were_exiled_this_way() {
+    let text = "Exile the top six cards of your library. You may cast up to two sorcery spells with mana value 3 or less from among them without paying their mana costs. Put the exiled cards not cast this way on the bottom of your library in a random order.";
+    assert!(compiled("Sorcery", text).is_some());
+}
