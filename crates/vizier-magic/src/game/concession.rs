@@ -100,6 +100,7 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
         && !rebuildable_committed_choice(engine, opening)
         && !departing_uncommitted_action(engine, meta.player)
         && !asked_as_a_card_returns(engine, meta.player)
+        && !departing_spell_question(engine, meta.player)
     {
         return rejected(CommandRejection::DecisionPending);
     }
@@ -218,6 +219,23 @@ fn asked_as_a_card_returns(engine: &MagicEngine, player: vizier_core::PlayerId) 
             cursor.subject,
             super::in_flight::InFlightSubject::ReturnEntry(_)
         ) && cursor.decision_player == player
+    })
+}
+
+/// The number that a resolving permanent spell asks for as it would enter.
+/// The spell leaves with its controller, so nothing of it happens (rule
+/// 800.4a).
+fn departing_spell_question(engine: &MagicEngine, player: vizier_core::PlayerId) -> bool {
+    engine.in_flight.as_ref().is_some_and(|cursor| {
+        let super::in_flight::InFlightSubject::ResolutionSpell(object) = cursor.subject else {
+            return false;
+        };
+        cursor.evaluation.is_none()
+            && matches!(
+                cursor.stage,
+                super::in_flight::InFlightStage::Variables { .. }
+            )
+            && engine.rules_query().controller(object) == Some(player)
     })
 }
 
