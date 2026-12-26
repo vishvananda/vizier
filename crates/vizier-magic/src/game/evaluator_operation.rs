@@ -644,6 +644,8 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
         | vizier_rules::PERFORMED_DAMAGE_CAPTURE
         | vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE
         | vizier_rules::PERFORMED_LIFE_GAIN_CAPTURE
+        | vizier_rules::PERFORMED_COUNTERS_PUT_CAPTURE
+        | vizier_rules::PERFORMED_COUNTERS_TAKEN_CAPTURE
         | vizier_rules::PERFORMED_DRAWS_CAPTURE
         | vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE
         | vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => Some(RuntimeValue::Int(0)),

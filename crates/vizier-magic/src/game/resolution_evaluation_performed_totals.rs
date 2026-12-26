@@ -39,6 +39,7 @@ pub(super) fn observe(
     let regions = &engine.active_game().regions;
     let kind = |region| regions.get(region).map(|region| region.kind);
     let (mut shelved, mut held) = (0_i64, 0_i64);
+    let (mut counters, mut uncountered) = (0_i64, 0_i64);
     let mut entered = Vec::new();
     let mut damaged = Vec::new();
     let mut countered = Vec::new();
@@ -71,7 +72,11 @@ pub(super) fn observe(
         } = &event.kind
         {
             if after.get() > before.get() {
+                counters = add(counters, add(after.get(), before.get().saturating_neg())?)?;
                 countered.push(ObjectReference::Live(*object));
+            } else {
+                let taken = add(before.get(), after.get().saturating_neg())?;
+                uncountered = add(uncountered, taken)?;
             }
         } else if let MagicEventKind::LifeChanged { before, after, .. } = &event.kind {
             let change = add(after.get(), before.get().saturating_neg())?;
@@ -183,6 +188,8 @@ pub(super) fn observe(
             vizier_rules::PERFORMED_DRAWS_CAPTURE => drawn,
             vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE => shelved,
             vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => held,
+            vizier_rules::PERFORMED_COUNTERS_PUT_CAPTURE => counters,
+            vizier_rules::PERFORMED_COUNTERS_TAKEN_CAPTURE => uncountered,
             tag @ (vizier_rules::PERFORMED_ENTRIES_CAPTURE
             | vizier_rules::PERFORMED_DAMAGED_CAPTURE
             | vizier_rules::PERFORMED_COUNTERED_CAPTURE) => {
