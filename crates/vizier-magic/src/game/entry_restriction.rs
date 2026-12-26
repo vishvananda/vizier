@@ -442,6 +442,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::PlayLand(_)
         | ProhibitedAct::Crew
         | ProhibitedAct::BlockByAffected
+        | ProhibitedAct::DragsAttackers
         | ProhibitedAct::UntapStep
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::LiftActivationLimit(..)

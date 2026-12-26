@@ -326,6 +326,7 @@ pub(crate) fn restriction(
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
         | ProhibitedAct::BlockByAffected
+        | ProhibitedAct::DragsAttackers
         | ProhibitedAct::RequireBlockBy { .. }
         | ProhibitedAct::ByPlayer(_)
         | ProhibitedAct::BeTargeted(_)

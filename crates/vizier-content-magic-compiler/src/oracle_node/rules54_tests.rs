@@ -159,3 +159,16 @@ fn a_payment_or_another_fact_gives_one_effect() {
          if you control another Dinosaur, you gain 3 life.",
     );
 }
+
+#[test]
+fn an_attacker_can_bring_other_creatures_into_the_attack() {
+    accepted(
+        "Creature \u{2014} Lizard",
+        "If this creature attacks, all creatures you control attack if able.",
+    );
+    accepted(
+        "Enchantment",
+        "If a creature an opponent controls attacks, all creatures that opponent controls attack \
+         if able.",
+    );
+}

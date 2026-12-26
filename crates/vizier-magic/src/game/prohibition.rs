@@ -117,6 +117,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::BeTargeted(_)
         | ProhibitedAct::RequireBlockBy { .. }
         | ProhibitedAct::BlockByAffected
+        | ProhibitedAct::DragsAttackers
         | ProhibitedAct::UntapStep
         | ProhibitedAct::EntersUntapped
         | ProhibitedAct::EntersUntappedUnderOpponent
@@ -598,6 +599,7 @@ fn cast_forbidden(
         | ProhibitedAct::BeTargeted(_)
         | ProhibitedAct::RequireBlockBy { .. }
         | ProhibitedAct::BlockByAffected
+        | ProhibitedAct::DragsAttackers
         | ProhibitedAct::UntapStep
         | ProhibitedAct::EntersUntapped
         | ProhibitedAct::EntersUntappedUnderOpponent
