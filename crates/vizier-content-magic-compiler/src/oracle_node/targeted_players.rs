@@ -24,6 +24,17 @@ pub(super) fn is_group(scope: &Scope, players: &ir::PlayerSet) -> bool {
     )
 }
 
+/// Whether `players` are those who pass a printed test: "each player who
+/// can't". They are no fixed group of the game, so they are gathered too.
+pub(super) fn is_tested(players: &ir::PlayerSet) -> bool {
+    matches!(players, ir::PlayerSet::Matching { .. })
+        || matches!(
+            players,
+            ir::PlayerSet::Intersection(parts)
+                if parts.iter().any(|part| matches!(part, ir::PlayerSet::Matching { .. }))
+        )
+}
+
 /// The register of the legal players of the group `players`.
 pub(super) fn gather(
     lowering: &mut Lowering,
@@ -125,7 +136,8 @@ fn gathered_controlled(
     Ok(objects::Objects::Set(out, maximum))
 }
 
-/// Each player of the group discards `count` cards of their choice.
+/// Each player of the group, or each tested player, discards `count` cards
+/// of their choice.
 pub(super) fn discard(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -142,7 +154,7 @@ pub(super) fn discard(
         return Err(lowering.refuse(
             "PlayerSet",
             players,
-            NodeCapability::Engine("discard by a group of targets beside a wait"),
+            NodeCapability::Engine("discard by a gathered set of players beside a wait"),
         ));
     }
     let Some(cards) = receipt::gathered_set(scope, GATHERED_DISCARDS_CAPTURE, ValueType::ObjectSet)

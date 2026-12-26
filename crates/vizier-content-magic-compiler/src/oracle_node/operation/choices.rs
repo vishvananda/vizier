@@ -522,7 +522,8 @@ pub(super) fn discard(
             NodeCapability::Engine("group discard beside another instruction"),
         ));
     }
-    if super::super::targeted_players::is_group(scope, players)
+    if (super::super::targeted_players::is_group(scope, players)
+        || super::super::targeted_players::is_tested(players))
         && !random
         && let ir::Expr::Constant(n) = amount
         && let Some(count) = u16::try_from(*n)

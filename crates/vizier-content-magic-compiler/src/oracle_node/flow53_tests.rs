@@ -371,3 +371,22 @@ fn a_later_instruction_reads_each_players_own_discard() {
     let found = compile("Sorcery", text).expect_err(text);
     assert!(found.contains("decision within a sequence"), "{found}");
 }
+
+/// "Each player who can't discards a card": the players who sacrificed
+/// nothing discard together (rules 101.4 and 608.2c). A random discard by
+/// those players stays refused.
+#[test]
+fn players_who_did_not_sacrifice_discard() {
+    for text in [
+        "Each player sacrifices a creature or planeswalker of their choice. Each player who \
+         can't discards a card.",
+        "Each opponent sacrifices a creature of their choice. Then each opponent who didn't \
+         sacrifice a creature discards two cards.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Each opponent sacrifices a creature of their choice. Each opponent who can't \
+                discards a card at random.";
+    let found = compile("Sorcery", text).expect_err(text);
+    assert!(found.contains("several players"), "{found}");
+}
