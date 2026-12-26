@@ -11,6 +11,7 @@ use super::target_division::{divided_bounds, division};
 use super::target_groups::{self, Shape};
 use super::target_relations as relations;
 use oracle_ir_grammar::model::mtg_types::CardType;
+use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
 
 use super::filter::{self, CardZone, Filter, Input};
 use crate::{
@@ -1066,13 +1067,31 @@ fn computed_maximum<'count>(count: &'count ir::Count, scope: &Scope) -> Option<&
     (!printed && !source_counters).then_some(value)
 }
 
+/// Whether the body names a target player after the first by its place.
+pub(super) fn names_members(program: &ir::Program) -> bool {
+    struct Named(bool);
+    impl Visitor for Named {
+        fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
+            self.0 |= matches!(player, ir::PlayerRef::Target { index, .. } if *index > 0);
+            !self.0
+        }
+    }
+    let mut named = Named(false);
+    program.walk(&mut named);
+    named.0
+}
+
 /// A fixed pair has two indexed player parameters in the same group.
-/// Legality is checked against the same target predicate for each index.
+/// Legality is checked against the same target predicate for each index. The
+/// body of a trigger that only reads the players together keeps its group.
 fn fixed_player_pair(scope: &mut Scope, target: &ir::TargetSpec) -> Option<TargetSpec> {
-    if !matches!(
+    let paired = matches!(
         scope.resolution,
         super::bindings::Resolution::Activated | super::bindings::Resolution::Spell
-    ) || target.slot.0 != 0
+    ) || scope.resolution == super::bindings::Resolution::Triggered
+        && scope.bindings.names_members;
+    if !paired
+        || target.slot.0 != 0
         || !matches!(target.kind, ir::TargetKind::Player)
         || !matches!(target.players, Some(ir::PlayerSet::All))
         || !matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(2)))

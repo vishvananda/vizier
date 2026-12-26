@@ -837,3 +837,11 @@ fn the_one_card_taken_from_a_library_keeps_its_mana_value() {
          hand. If you do, you lose life equal to its mana value.",
     );
 }
+
+#[test]
+fn a_triggered_ability_can_name_each_player_of_a_fixed_pair() {
+    accepts(
+        "Enchantment",
+        "At the beginning of your upkeep, you may have two target players exchange life totals.",
+    );
+}

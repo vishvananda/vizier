@@ -1482,6 +1482,8 @@ pub struct Bindings {
     /// Exact permanent type, if the first slot requires just one type.
     pub(super) first_target_type: Option<crate::PermanentType>,
     pub(super) active_player_target: bool,
+    /// The body names a target player after the first by its place.
+    pub(super) names_members: bool,
     slot_sizes: BTreeMap<u16, u16>,
     /// The object set of each slot that announces a group of targets, and
     /// the group's maximum.

@@ -2851,6 +2851,7 @@ fn announce_targets(
     announcement: &ir::Announcement,
     program: &ir::Program,
 ) -> Lowered<Vec<crate::TargetSpec>> {
+    scope.bindings.names_members = targets::names_members(program);
     lowering.field("announcement", |lowering| {
         let variable_x = scope.variable_x;
         targets::lower_announcement_with_object_groups(
