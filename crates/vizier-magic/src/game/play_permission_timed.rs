@@ -10,7 +10,7 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{StaticPlayPermission, contributed_play_permissions};
+use vizier_content_magic::{FaceDefId, StaticPlayPermission, contributed_play_permissions};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{PlayFrequency, PlayPermissionCards, PlayZone};
 
@@ -123,6 +123,67 @@ pub(super) fn records(engine: &MagicEngine, player: PlayerId, card: ObjectId) ->
             })
             && recorded(engine, player, card, source)
     })
+}
+
+/// A rule of a player that waives the mana cost of a cast (rule 118.9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) enum FreeRule {
+    /// The rule has no use limit.
+    Lasting,
+    /// The cast is the one use of the rule.
+    Once(EffectId),
+}
+
+/// The rule of `player` that lets them cast `face` of the exiled `card`
+/// without paying its mana cost. A cast that an instruction offers takes the
+/// terms of that offer only, so no rule waives its cost.
+pub(in crate::game) fn free_rule(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+) -> Option<FreeRule> {
+    if crate::game::resolution_evaluation::draw_cast::instruction(engine).is_some() {
+        return None;
+    }
+    let found = rows(engine, player, card, PlayZone::Exile, |row, cards| {
+        row.permission.cards == cards && row.permission.terms.free && row.permission.spells()
+    });
+    let mut limited = Vec::new();
+    for permission in &found {
+        if !super::accepts(
+            &engine.pack,
+            Some((engine.rules_query(), card)),
+            face,
+            &std::collections::BTreeMap::new(),
+            &permission.row,
+            &permission.substitutions,
+        ) {
+            continue;
+        }
+        match permission.limited {
+            Some(effect) => limited.push(effect),
+            None => return Some(FreeRule::Lasting),
+        }
+    }
+    used(&limited).map(FreeRule::Once)
+}
+
+/// Whether a rule waives the mana cost of the cast of `card`, of the face
+/// that the player announces.
+pub(in crate::game) fn waives(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
+    // Only the effects of this game can hold such a rule.
+    if crate::game::player_rule_effect::play_permissions(engine.rules_query(), player)
+        .next()
+        .is_none()
+    {
+        return false;
+    }
+    let back = engine.in_flight.as_ref().is_some_and(|cursor| {
+        cursor.subject == crate::game::in_flight::InFlightSubject::CastBack(card)
+    });
+    super::announced_face(engine, card, back)
+        .is_some_and(|face| free_rule(engine, player, card, face).is_some())
 }
 
 /// The limited rule that the play of `card` uses: the oldest, where no

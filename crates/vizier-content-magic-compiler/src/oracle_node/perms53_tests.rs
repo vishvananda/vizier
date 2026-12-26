@@ -322,13 +322,6 @@ fn a_resolution_gives_one_use_of_a_zone_permission_for_the_turn() {
     ] {
         lowers("Creature \u{2014} Human", text);
     }
-    // The receipt of one use does not cover a cast without the mana cost.
-    refuses(
-        "Creature \u{2014} Human",
-        "{T}: Until end of turn, you may cast a creature spell from among cards exiled with \
-         this creature without paying its mana cost.",
-        NodeCapability::Engine("election to cast without paying the mana cost"),
-    );
 }
 
 #[test]

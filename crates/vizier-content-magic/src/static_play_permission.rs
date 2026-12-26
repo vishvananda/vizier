@@ -102,7 +102,8 @@ pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPla
 /// Whether a resolution can give this permission to a player for a time: every
 /// card of their graveyard, each top card of their library, or each card of
 /// the exile record of the source, that the filter accepts, with at most one
-/// use and without a cost term (rules 601.3 and 611.2c).
+/// use. The one cost term is a free cast from an exile record (rules 601.3,
+/// 118.9 and 611.2c).
 pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool {
     !rows.is_empty()
         && rows.iter().all(|row| {
@@ -114,6 +115,7 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                 }
                 (PlayPermissionCards::ExiledWith, PlayZone::Exile) => {
                     PlayTerms {
+                        free: false,
                         mana: GrantMana::Normal,
                         ..permission.terms
                     } == PlayTerms::NORMAL

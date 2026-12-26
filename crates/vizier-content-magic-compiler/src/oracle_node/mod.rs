@@ -1371,6 +1371,8 @@ mod live_conditions_tests;
 #[cfg(test)]
 mod perms53_tests;
 #[cfg(test)]
+mod perms55_tests;
+#[cfg(test)]
 mod player_condition_tests;
 #[cfg(test)]
 mod player_facts_tests;
