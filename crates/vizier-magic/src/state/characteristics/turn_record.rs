@@ -18,7 +18,8 @@ use vizier_core::PlayerId;
 use vizier_rules::HistoryZone;
 
 use crate::state::{
-    FlowId, HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, ObjectReference, TurnId,
+    FlowId, Happening, HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan,
+    ObjectReference, TurnId,
 };
 
 /// The index of one version of one history, for one turn of one flow. It is a
@@ -40,6 +41,7 @@ struct Index {
     damaged_players: BTreeSet<(ObjectReference, PlayerId)>,
     buried: BTreeSet<ObjectReference>,
     buried_from_battlefield: BTreeSet<ObjectReference>,
+    milled: BTreeSet<ObjectReference>,
 }
 
 impl Index {
@@ -51,6 +53,7 @@ impl Index {
         let mut ever_dealers = BTreeSet::new();
         let mut buried = BTreeSet::new();
         let mut buried_from_battlefield = BTreeSet::new();
+        let mut milled = BTreeSet::new();
         for fact in facts.iter() {
             if let HistoryFactKind::DamagedThisGame { source, .. } = &fact.kind
                 && fact.flow == flow
@@ -79,6 +82,13 @@ impl Index {
                     }
                 }
             }
+            if let HistoryFactKind::Happened {
+                object,
+                happening: Happening::Milled,
+            } = &fact.kind
+            {
+                milled.insert(object.clone());
+            }
             // The arrival names the new object; the departure of a move
             // names the old one.
             if let HistoryFactKind::Moved {
@@ -106,6 +116,7 @@ impl Index {
             ever_dealers,
             buried,
             buried_from_battlefield,
+            milled,
         }
     }
 
@@ -203,6 +214,16 @@ pub(super) fn put_into_graveyard(
     object: &ObjectReference,
 ) -> bool {
     read(facts, flow, turn, |index| index.buried.contains(object))
+}
+
+/// Whether a mill put the card `object` where it is, in this turn.
+pub(super) fn milled(
+    facts: &Arc<Vec<HistoryFact>>,
+    flow: FlowId,
+    turn: TurnId,
+    object: &ObjectReference,
+) -> bool {
+    read(facts, flow, turn, |index| index.milled.contains(object))
 }
 
 /// Whether the graveyard card `object` was put there from the battlefield in

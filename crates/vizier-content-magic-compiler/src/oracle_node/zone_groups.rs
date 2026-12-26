@@ -668,6 +668,7 @@ fn card_atom(atom: &ObjectPredicate) -> bool {
                     | ObjectStateFact::Suspended
                     | ObjectStateFact::PutIntoGraveyardThisTurn
                     | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+                    | ObjectStateFact::MilledThisTurn
             )
     )
 }

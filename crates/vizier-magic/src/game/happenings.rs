@@ -1,6 +1,7 @@
 //! What happened to one object this turn, for an ability that triggers the
 //! first time each turn (rule 603.2). The record is a fact of the turn
-//! history, kept once however often, and only for a pack that asks.
+//! history, kept once however often, and only for a pack that asks. A card
+//! that a mill moved to a public zone keeps a fact too (rule 701.17c).
 //!
 //! Work for each committed event: one classification of the event, then one
 //! scan of the facts for each object it names.
@@ -13,7 +14,8 @@ use super::query::RulesQuery;
 use super::turn_history::GameObservations;
 use crate::state::{
     CounterKindId, Happening, HistoryFactKind, HistoryObservation, HistoryObservationKind,
-    MagicEventKind, MagicState, ObjectReference, ObjectRole,
+    MagicEventKind, MagicState, ObjectReference, ObjectRole, ZoneChangeBatch, ZoneKind,
+    ZoneMoveReason,
 };
 
 pub(super) fn observe(
@@ -67,6 +69,51 @@ pub(super) fn observe(
             (game, attacker, Happening::AttackedPlayer(player)),
             facts,
         )?;
+    }
+    if let MagicEventKind::ZoneChanged(changes) = event {
+        milled(state, pack, rules, changes, facts)?;
+    }
+    Ok(())
+}
+
+/// The cards that a mill put into a graveyard, or into exile when a
+/// replacement sent them there. A hidden zone takes no record.
+fn milled(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    changes: &ZoneChangeBatch,
+    facts: &mut GameObservations,
+) -> Result<(), EngineFault> {
+    let arrivals = changes
+        .transitions
+        .iter()
+        .filter(|transition| transition.reason == ZoneMoveReason::Mill)
+        .flat_map(|transition| &transition.successors);
+    for successor in arrivals {
+        let Some(context) = state.active_or_enclosing_flow(changes.game) else {
+            return Ok(());
+        };
+        let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        let public = query
+            .active_game()
+            .regions
+            .get(successor.to.location.region)
+            .is_some_and(|region| matches!(region.kind, ZoneKind::Graveyard | ZoneKind::Exile));
+        if public && query.object(successor.object.id).is_some() {
+            facts.push(
+                changes.game,
+                HistoryObservation {
+                    flow: context.address().flow,
+                    turn: context.flow().turn.turn,
+                    kind: HistoryObservationKind::Happened {
+                        object: ObjectReference::Live(successor.object.id),
+                        happening: Happening::Milled,
+                    },
+                },
+            );
+        }
     }
     Ok(())
 }

@@ -723,3 +723,25 @@ fn a_mill_by_each_player_is_told_from_a_mill_by_all() {
         assert_eq!(trigger.spec.zone_change_reason, reason, "{event:?}");
     }
 }
+
+#[test]
+fn a_card_that_was_milled_this_turn_is_selected() {
+    for kind in ["creature", "land"] {
+        let text = format!(
+            "{{T}}: Put target {kind} card in a graveyard that was milled this turn onto the \
+             battlefield under your control."
+        );
+        assert_eq!(
+            refusals("Artifact Creature — Mutant", &text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // A play permission reads the face of a card and no fact of the turn.
+    let permitted = refusals(
+        "Artifact Creature — Mutant",
+        "Once during each of your turns, you may cast a spell from among cards in your graveyard \
+         that were milled this turn.",
+    );
+    assert!(!permitted.is_empty());
+}
