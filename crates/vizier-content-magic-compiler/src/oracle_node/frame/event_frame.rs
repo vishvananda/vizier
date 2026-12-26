@@ -288,7 +288,7 @@ fn trigger_event_player(
         && targets_of_the_attacked(announcement)
     {
         EventPlayer::Defender(None)
-    } else if unconditional && whole_declaration(trigger) {
+    } else if whole_declaration(trigger) {
         EventPlayer::CaptureOnRead
     } else if single
         && spec.event == TriggerEventKind::AttackersDeclared
