@@ -359,6 +359,7 @@ mod cost_power_up;
 mod cost_query_regions;
 mod cost_raid;
 mod cost_spell_filter;
+mod cost_stack_sources;
 mod cost_tapped_target;
 #[cfg(test)]
 mod counter_duration_tests;

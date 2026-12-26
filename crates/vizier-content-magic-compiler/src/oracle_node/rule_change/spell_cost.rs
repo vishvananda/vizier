@@ -385,10 +385,24 @@ fn filtered_adjustment(
                 | [crate::AbilityZone::Battlefield, crate::AbilityZone::Command]
         )
     ) && count.is_none();
+    // A spell states a rule about itself while it is on the stack (rule
+    // 113.6b).
     if !matches!(
         lowering.zones.as_deref(),
-        None | Some([crate::AbilityZone::Battlefield])
+        None | Some([crate::AbilityZone::Battlefield | crate::AbilityZone::Stack])
     ) && !command_and_battlefield
+    {
+        return Err(refuse(lowering, modifier));
+    }
+    // From the stack, the engine reads only "spells that target it".
+    if matches!(lowering.zones.as_deref(), Some([crate::AbilityZone::Stack]))
+        && !matches!(
+            spells,
+            ir::ObjectFilter::TargetsAny(recipients) if matches!(
+                recipients.as_ref(),
+                ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Source))
+            )
+        )
     {
         return Err(refuse(lowering, modifier));
     }

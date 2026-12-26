@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules53.torch_other_target";
+case = "The Torch taxes no spell that targets another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["costs", "boundary:recipient-root-order"];
+covers = ["113.6b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 1, blue: 2 };
+  mana B = { red: 1 };
+  card oracle "c629feae-084c-452f-9c09-4b9716331498" as $torch { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $torch hold choosing { target_group 1 = [B]; variable x = 1; };
+  A pass priority;
+  B cast $shock hold choosing { target_group 1 = [A]; };
+  B pass priority;
+  A cast $cs hold choosing { target_group 1 = [$shock]; };
+}

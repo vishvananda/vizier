@@ -69,7 +69,9 @@ pub(super) fn matches(
     // The targets are chosen before the total cost is determined (rules
     // 601.2c and 601.2f). The card is still in the zone that it is cast from.
     let query = engine.rules_query();
-    spell.targets = Some(super::cast_record::stack_targets(query, choices));
+    let mut targets = super::cast_record::stack_targets(query, choices);
+    super::cost_stack_sources::add_targeted_source(engine, filter.source, choices, &mut targets);
+    spell.targets = Some(targets);
     spell.origin = caster
         .zip(query.object(object))
         .and_then(|(caster, state)| super::cast_record::origin_read(query, state.location, caster));
