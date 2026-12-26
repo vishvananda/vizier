@@ -329,6 +329,17 @@ fn counters_of_the_source_change_with_the_replaced_damage() {
             Some(plus_one(false, DamageCounterCount::EachSource(1)))
         ))
     );
+    // "A source" makes the damage of each source an event of its own.
+    assert_eq!(
+        counter_rule(
+            "If a source would deal damage to you, prevent that damage and put a +1/+1 \
+             counter on this creature."
+        ),
+        Some((
+            DamageChange::PreventAll,
+            Some(plus_one(false, DamageCounterCount::EachSource(1)))
+        ))
+    );
     // Damage that cannot be prevented puts no counter, so a body counts what
     // the effect prevented (rule 615.12).
     assert_eq!(
