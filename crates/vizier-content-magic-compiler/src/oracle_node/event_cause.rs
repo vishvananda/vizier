@@ -11,10 +11,10 @@ use crate::TriggerObservationCondition;
 /// The event without its cause, and the cause, where an observer of the event
 /// reads it. Every other caused event keeps its wrapper and its refusal.
 ///
-/// A caused shuffle stays refused: the grammar gives "a spell or ability
-/// causes a player to shuffle" and "causes its controller to shuffle" one
-/// tree, so the second text would fire on a shuffle that another player's
-/// spell forces.
+/// A library is shuffled during a game only by a spell or ability (rule
+/// 701.24), so "a spell or ability causes a player to shuffle" is each
+/// shuffle. "Causes its controller to shuffle" stays refused: its observer
+/// would compare the player with the controller of the cause.
 pub(super) fn split(event: &ir::EventSpec) -> (&ir::EventSpec, Option<&ir::ObjectFilter>) {
     let ir::EventSpec::Caused {
         cause,
@@ -32,8 +32,19 @@ pub(super) fn split(event: &ir::EventSpec) -> (&ir::EventSpec, Option<&ir::Objec
                 ..
             }
     );
+    let every_shuffle = matches!(
+        inner.as_ref(),
+        ir::EventSpec::Player {
+            event: ir::PlayerEvent::Shuffles,
+            players: ir::PlayerSet::All,
+            objects: None,
+            ..
+        }
+    ) && matches!(cause, ir::ObjectFilter::Any);
     if read {
         (inner, Some(cause))
+    } else if every_shuffle {
+        (inner, None)
     } else {
         (event, None)
     }
