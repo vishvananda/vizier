@@ -162,7 +162,11 @@ fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
         }
         SpellFrequency::FirstEachTurn => false,
     };
-    read && zone && frequency && standing.players != ProhibitedPlayers::EnchantedPlayer
+    let named = !matches!(
+        standing.players,
+        ProhibitedPlayers::EnchantedPlayer | ProhibitedPlayers::DefendingPlayer
+    );
+    read && zone && frequency && named
 }
 
 /// The engine counts the spells of a turn only before a spell is cast, so a

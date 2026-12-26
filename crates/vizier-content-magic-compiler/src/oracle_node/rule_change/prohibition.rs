@@ -21,7 +21,7 @@ use crate::oracle_node::{chosen_filter, filter, vocabulary};
 
 const TYPE: &str = "PlayerRule";
 
-fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
+pub(super) fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
     lowering.refuse(TYPE, rule, NodeCapability::Engine(gap))
 }
 

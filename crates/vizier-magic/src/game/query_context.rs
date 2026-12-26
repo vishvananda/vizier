@@ -702,6 +702,12 @@ impl<'a> RulesQuery<'a> {
         self.object(host).map(|_| host)
     }
 
+    /// The player that `source` attacks now.
+    pub(in crate::game) fn defending_player(&self, source: ObjectId) -> Option<PlayerId> {
+        self.object(source)?;
+        crate::state::defending_player_for_attacker(self.state, source)
+    }
+
     pub(in crate::game) fn attached_player(&self, source: ObjectId) -> Option<PlayerId> {
         self.object(source)?;
         self.context.relations().find_map(|(_, relation)| {

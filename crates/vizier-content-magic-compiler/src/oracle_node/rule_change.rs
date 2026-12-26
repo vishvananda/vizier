@@ -36,6 +36,7 @@ use crate::{
 mod activation_allowance;
 mod attack_ban;
 mod attack_charge;
+mod cast_ban;
 mod evasion;
 mod keyword_cast_cost;
 pub(super) mod player_combat;
@@ -2778,6 +2779,12 @@ pub(super) fn player_static(
     if matches!(rule, ir::PlayerRule::LifeTotalLocked)
         && battlefield
         && let Some(program) = prohibition::life_total_lock(players)
+    {
+        return Ok(program);
+    }
+    if let ir::PlayerRule::Prohibit(action) = rule
+        && battlefield
+        && let Some(program) = cast_ban::program(lowering, players, rule, action)?
     {
         return Ok(program);
     }
