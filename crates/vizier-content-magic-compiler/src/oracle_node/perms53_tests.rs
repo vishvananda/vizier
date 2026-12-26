@@ -317,8 +317,8 @@ fn a_resolution_gives_one_use_of_a_zone_permission_for_the_turn() {
          only once each turn.",
         "{T}, Pay 2 life: Until end of turn, you may cast a creature spell from among cards \
          exiled with this creature.",
-        "Whenever this creature attacks, until end of turn, you may play a card exiled with \
-         this creature.",
+        "Whenever Node Probe attacks, until end of turn, you may play a card exiled with Node \
+         Probe.",
     ] {
         lowers("Creature \u{2014} Human", text);
     }
