@@ -322,6 +322,10 @@ fn permitted(
     if read.terms.free {
         return Err(gap(lowering, rule, play_terms::FREE));
     }
+    // The tags of a static permission have no code for this rule.
+    if read.terms.mana == GrantMana::ColorlessAsAnyColor {
+        return Err(gap(lowering, rule, play_terms::MANA));
+    }
     // Only a cast from exile under a record's permission reads a mana term.
     if read.terms.mana != GrantMana::Normal
         && !matches!(

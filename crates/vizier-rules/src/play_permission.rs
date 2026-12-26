@@ -89,6 +89,8 @@ pub enum GrantMana {
     Normal,
     AnyColor,
     AnyType,
+    /// Colorless mana can be spent as each color; other mana keeps its own.
+    ColorlessAsAnyColor,
 }
 
 impl PlayTerms {
@@ -106,15 +108,19 @@ impl PlayTerms {
 
     /// A small code: the mana term, with three more for a free cast, six more
     /// for a spell that is exiled, twelve for each entry term and 72 for a
-    /// price in life.
+    /// price in life. Colorless mana as any color has 144 more; no term has
+    /// it together with a price in life.
     #[must_use]
     pub const fn code(self) -> u8 {
+        if matches!(self.mana, GrantMana::ColorlessAsAnyColor) {
+            return 2 * Self::MANA_CODES + self.mana_price_code();
+        }
         self.mana_price_code() + if self.life { Self::MANA_CODES } else { 0 }
     }
 
     const fn mana_price_code(self) -> u8 {
         let mana = match self.mana {
-            GrantMana::Normal => 0,
+            GrantMana::Normal | GrantMana::ColorlessAsAnyColor => 0,
             GrantMana::AnyColor => 1,
             GrantMana::AnyType => 2,
         };
@@ -132,12 +138,17 @@ impl PlayTerms {
     /// Refuses every unknown code.
     #[must_use]
     pub const fn from_code(code: u8) -> Option<Self> {
-        if code >= 2 * Self::MANA_CODES {
+        if code >= 3 * Self::MANA_CODES {
             return None;
         }
-        let life = code >= Self::MANA_CODES;
+        let colorless = code >= 2 * Self::MANA_CODES;
+        let life = !colorless && code >= Self::MANA_CODES;
         let code = code % Self::MANA_CODES;
+        if colorless && !code.is_multiple_of(3) {
+            return None;
+        }
         let mana = match code % 3 {
+            0 if colorless => GrantMana::ColorlessAsAnyColor,
             0 => GrantMana::Normal,
             1 => GrantMana::AnyColor,
             _ => GrantMana::AnyType,
@@ -337,6 +348,11 @@ impl PlayPermission {
     /// entry term. A term changes casts, not land plays.
     #[must_use]
     pub const fn is_supported(self) -> bool {
+        if matches!(self.terms.mana, GrantMana::ColorlessAsAnyColor)
+            && self.cards_tag() != Self::COLORLESS_GRANT
+        {
+            return false;
+        }
         let keeps_mana =
             !self.terms.free && !self.terms.life && matches!(self.terms.mana, GrantMana::Normal);
         let zone = match self.cards {
@@ -457,11 +473,27 @@ impl PlayPermission {
         ]
     }
 
+    const COLORLESS_GRANT: u8 = 250;
+
     /// The cards and the terms in one tag. A permission without terms and a
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
     const fn cards_tag(self) -> u8 {
         let code = self.terms.mana_price_code();
+        // Only a granted permission with no other term spends colorless mana
+        // as any color.
+        if matches!(self.terms.mana, GrantMana::ColorlessAsAnyColor) {
+            return match self.cards {
+                PlayPermissionCards::Granted if code == 0 && !self.terms.life => {
+                    Self::COLORLESS_GRANT
+                }
+                PlayPermissionCards::OwnCard
+                | PlayPermissionCards::ZoneCards
+                | PlayPermissionCards::Granted
+                | PlayPermissionCards::ExiledWith
+                | PlayPermissionCards::Marked(_) => 0,
+            };
+        }
         match self.cards {
             PlayPermissionCards::OwnCard if code == 0 => 1,
             PlayPermissionCards::ZoneCards if code == 0 => 2,
@@ -491,6 +523,7 @@ impl PlayPermission {
             1 => (PlayPermissionCards::OwnCard, 0),
             2 => (PlayPermissionCards::ZoneCards, 0),
             3..=14 => (PlayPermissionCards::Granted, cards - 3),
+            Self::COLORLESS_GRANT => (PlayPermissionCards::Granted, 2 * PlayTerms::MANA_CODES),
             232..=243 => (PlayPermissionCards::ExiledWith, cards - 232),
             244..=246 => (PlayPermissionCards::Marked(ExileMark::Owned), cards - 244),
             247..=249 => (
@@ -507,7 +540,7 @@ impl PlayPermission {
             ),
             0 | 15 | 244.. => return None,
         };
-        if code >= PlayTerms::MANA_CODES {
+        if code >= PlayTerms::MANA_CODES && tags[1] != Self::COLORLESS_GRANT {
             return None;
         }
         let Some(mut terms) = PlayTerms::from_code(code) else {

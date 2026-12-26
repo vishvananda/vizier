@@ -114,11 +114,10 @@ pub(super) fn read<'a>(
             None => GrantMana::Normal,
             Some(ir::SpendAs::AnyColor) => GrantMana::AnyColor,
             Some(ir::SpendAs::AnyType) => GrantMana::AnyType,
-            Some(
-                ir::SpendAs::ColorlessAsAnyColor
-                | ir::SpendAs::SnowAsAnyColor
-                | ir::SpendAs::ColorAsAnyColor(_),
-            ) => return Err("spending rule for one kind of mana"),
+            Some(ir::SpendAs::ColorlessAsAnyColor) => GrantMana::ColorlessAsAnyColor,
+            Some(ir::SpendAs::SnowAsAnyColor | ir::SpendAs::ColorAsAnyColor(_)) => {
+                return Err("spending rule for one kind of mana");
+            }
         };
         read.terms.exiles = *into_exile;
         read.condition = condition.as_ref();

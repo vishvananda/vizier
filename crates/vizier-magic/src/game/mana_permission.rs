@@ -302,12 +302,13 @@ fn substitute_color_words<'a>(
 
 /// The spending term of a granted permission to cast (rule 609.4b).
 fn allow_granted(permissions: &mut ManaSpendPermissions, term: vizier_rules::GrantMana) {
-    let as_colorless = match term {
+    let (only, as_colorless) = match term {
         vizier_rules::GrantMana::Normal => return,
-        vizier_rules::GrantMana::AnyColor => false,
-        vizier_rules::GrantMana::AnyType => true,
+        vizier_rules::GrantMana::AnyColor => (None, false),
+        vizier_rules::GrantMana::AnyType => (None, true),
+        vizier_rules::GrantMana::ColorlessAsAnyColor => (Some(ManaKind::Colorless), false),
     };
-    allow_any(permissions, None, as_colorless);
+    allow_any(permissions, only, as_colorless);
 }
 
 fn spend_as_permissions(

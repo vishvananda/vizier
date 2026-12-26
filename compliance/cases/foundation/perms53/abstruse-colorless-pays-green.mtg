@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.perms53.abstruse_colorless_pays_green";
+case = "Colorless mana pays the green symbol of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["609.4b", "406.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, black: 1, colorless: 4 };
+  card oracle "61a23402-3244-4b5e-9134-98e1f82eda65" as $ap { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ap targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A cast $bear hold;
+  A pass priority;
+  B pass priority;
+}
