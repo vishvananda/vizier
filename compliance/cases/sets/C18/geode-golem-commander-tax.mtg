@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.C18.geode-golem-commander-tax";
+case = "Geode Golem's free cast of a commander still costs the commander tax";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Geode Golem"];
+covers = ["903.8", "608.2g"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "aaed2f39-6d5d-4880-a7c4-5a045399dab3" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; zone = command; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; zone = command; commander = B; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { white: 1, red: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2; }
+}
+
+actions {
+  A cast $commander;
+  A cast $shock targeting $commander;
+  A choose for $commander choice 0 = [$commander];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$golem] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $golem];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $golem = [$blocker: 2, B: 3];
+  A choose for $golem choice 0 = $commander;
+  A pass priority;
+  B pass priority;
+}
