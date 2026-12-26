@@ -19,7 +19,8 @@ use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::filter::{self, Input, Reads};
 use crate::oracle_node::{
-    NodeStatic, continuous, frame::NodeBody, target_bound, tokens, vocabulary,
+    NodeStatic, continuous, frame::NodeBody, group, group::PartRole, target_bound, tokens,
+    vocabulary,
 };
 
 pub(super) fn lower(
@@ -130,13 +131,66 @@ pub(super) fn entry(
     objects: &ir::ObjectFilter,
     body: &ir::Program,
 ) -> Option<Lowered<NodeAbility>> {
-    let [instruction] = body.instructions.as_slice() else {
+    if let [instruction] = body.instructions.as_slice()
+        && let Some(ir::EventChange::AddCounters { kind, amount }) = modification(instruction)
+    {
+        return Some(entry_rule(lowering, objects, kind, amount));
+    }
+    entry_rules_by_property(lowering, objects, body)
+}
+
+/// "... if its mana value is 4 or less. Otherwise, ...": one rule for each
+/// number, over the objects with that property. `None` is another body.
+fn entry_rules_by_property(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    body: &ir::Program,
+) -> Option<Lowered<NodeAbility>> {
+    let cases = body
+        .instructions
+        .iter()
+        .map(|instruction| {
+            let ir::Instruction::If {
+                condition:
+                    ir::Condition::ObjectMatches {
+                        object: ir::ObjectRef::EventSubject,
+                        filter,
+                    },
+                then,
+                otherwise,
+            } = instruction
+            else {
+                return None;
+            };
+            let [change] = then.instructions.as_slice() else {
+                return None;
+            };
+            let ir::EventChange::AddCounters { kind, amount } = modification(change)? else {
+                return None;
+            };
+            otherwise
+                .instructions
+                .is_empty()
+                .then_some((filter, kind, amount))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    if cases.len() < 2 {
         return None;
-    };
-    let ir::EventChange::AddCounters { kind, amount } = modification(instruction)? else {
-        return None;
-    };
-    Some(entry_rule(lowering, objects, kind, amount))
+    }
+    let mut parts = Vec::with_capacity(cases.len());
+    for (filter, kind, amount) in cases {
+        let mut described = match objects {
+            ir::ObjectFilter::AllOf(parts) => parts.clone(),
+            other => vec![other.clone()],
+        };
+        described.push(filter.clone());
+        let described = ir::ObjectFilter::AllOf(described);
+        match entry_rule(lowering, &described, kind, amount) {
+            Ok(rule) => parts.push(group::part(rule, PartRole::Printed)),
+            Err(refusal) => return Some(Err(refusal)),
+        }
+    }
+    Some(Ok(group::printed_parts(parts)))
 }
 
 fn entry_rule(

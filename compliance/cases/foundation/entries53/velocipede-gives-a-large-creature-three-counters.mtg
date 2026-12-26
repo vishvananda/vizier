@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entries53.velocipede_gives_a_large_creature_three_counters";
+case = "A creature with mana value over four enters with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zones"];
+covers = ["614.1c", "614.12", "202.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "899007b5-6a07-4491-9104-bb537106b07d" as $velo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $dog { owner = A; controller = A; zone = hand; }
+  mana A = { white: 1, colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  A cast $dog;
+}
