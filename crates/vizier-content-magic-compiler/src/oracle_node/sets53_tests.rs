@@ -845,3 +845,11 @@ fn a_triggered_ability_can_name_each_player_of_a_fixed_pair() {
         "At the beginning of your upkeep, you may have two target players exchange life totals.",
     );
 }
+
+#[test]
+fn a_granted_ability_keeps_its_own_affected_objects() {
+    accepts(
+        "Creature — Rat",
+        "This creature has \"Creatures you control get +1/+1 for each other Rat you control.\"",
+    );
+}

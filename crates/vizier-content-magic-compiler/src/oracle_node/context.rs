@@ -311,6 +311,10 @@ pub struct Lowering<'a> {
     /// The frame's payment is made by instructions of its program, not by a
     /// payment stage before it.
     pub(super) payment_in_program: bool,
+    /// The changes being lowered affect their source alone, so a test of the
+    /// affected object is a test of the source. A nested ability has its own
+    /// affected object.
+    pub(super) affected_is_source: bool,
     /// An instruction of an enclosing list follows the current one.
     pub(super) follows: bool,
     /// The current instruction is followed only by instructions that cannot

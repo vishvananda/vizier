@@ -541,6 +541,15 @@ pub(super) fn lower_room(
 
 /// Lower one ability frame and the nodes beneath it.
 pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    // A granted, quoted or token ability does not inherit the affected object
+    // of the changes that hold it.
+    let outer = std::mem::take(&mut lowering.affected_is_source);
+    let lowered = ability_frame(lowering, ability);
+    lowering.affected_is_source = outer;
+    lowered
+}
+
+fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
     match ability {
         // Labels and reminder text are presentation. The ability beneath them
         // has the meaning.
