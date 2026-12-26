@@ -638,3 +638,15 @@ fn a_search_limit_can_count_the_players_who_pass_a_test() {
         "{T}, Exile this artifact: Search your library for up to X basic land cards, where X is the number of players who control at least two more lands than you. Put those cards onto the battlefield, then shuffle.",
     );
 }
+
+#[test]
+fn one_sentence_about_lands_and_spells_takes_one_printed_line() {
+    accepts(
+        "Enchantment",
+        "Skip your draw step.\nYou may play lands and cast spells from the top of your library.\nYou can't play lands or cast spells from your hand.",
+    );
+    accepts(
+        "Enchantment",
+        "You can't cast more than one spell each turn.\nYou may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere, exile it instead.",
+    );
+}

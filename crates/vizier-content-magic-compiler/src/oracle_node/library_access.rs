@@ -467,7 +467,7 @@ impl NodeGroup {
 /// The rules of one sentence. Play permissions share one program. Other rules
 /// keep a program each, which only a rule without a use limit can do: the
 /// engine counts uses for one ability.
-fn one_ability(parts: Vec<NodePart>) -> Option<NodeAbility> {
+pub(super) fn one_ability(parts: Vec<NodePart>) -> Option<NodeAbility> {
     if let Some(types) = disjoint_types(&parts) {
         return Some(restriction(playable(false, types)));
     }

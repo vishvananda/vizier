@@ -525,6 +525,7 @@ mod player_loop_tests;
 mod player_loops2_tests;
 #[cfg(test)]
 mod player_loops_tests;
+mod player_rule_lines;
 #[cfg(test)]
 mod player_rules_tests;
 #[cfg(test)]

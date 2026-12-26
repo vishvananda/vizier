@@ -188,7 +188,9 @@ pub(super) fn bind_class(
         found = true;
         let displays = split(std::mem::take(&mut line.display.tokens));
         if displays.len() != group.parts.len() {
-            return Err(FaceRefusal::PrintedLine);
+            group
+                .join_rules_by_sentence(displays.len())
+                .ok_or(FaceRefusal::PrintedLine)?;
         }
         let mut rows = Vec::with_capacity(displays.len());
         let mut current = 1_u32;
@@ -310,13 +312,15 @@ pub(super) fn bind_player_rules(lines: &mut [NodeLine], name: &str) -> Result<()
             continue;
         }
         let displays = split(std::mem::take(&mut line.display.tokens));
+        // A sentence about the top card can head the group. Else the
+        // rules are joined sentence by sentence below.
         if displays.len() == 2 && group.parts.len() > 2 {
-            group
-                .split_visibility_line(&display::plain_text(&displays[0], name))
-                .ok_or(FaceRefusal::PrintedLine)?;
+            group.split_visibility_line(&display::plain_text(&displays[0], name));
         }
         if displays.len() != group.parts.len() {
-            return Err(FaceRefusal::PrintedLine);
+            group
+                .join_rules_by_sentence(displays.len())
+                .ok_or(FaceRefusal::PrintedLine)?;
         }
         let mut rows = Vec::with_capacity(displays.len());
         for (offset, (part, display)) in std::mem::take(&mut group.parts)

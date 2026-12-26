@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets53.yawgmoths_agenda_allows_one_spell_in_a_turn";
+case = "A second spell in the turn cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "play-permission"];
+covers = ["101.2"];
+
+state {
+  mana A = { black: 4, red: 5 };
+  card oracle "72177c93-ed1f-47bd-99a6-ad229a292d46" as $agenda { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $old { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $past { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A cast $past choosing { target_group 1 = [B]; };
+  A cast $held choosing { target_group 1 = [B]; };
+}
