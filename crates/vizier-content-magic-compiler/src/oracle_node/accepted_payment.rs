@@ -955,7 +955,12 @@ fn prepare<'c, 'a>(
             act,
         } => {
             let candidates = candidates(lowering, scope, objects)?;
-            let needed = scope.emitter.constant(i64::from(count.unwrap_or(1)));
+            // "Up to" targets can be none, and the payer can still choose to
+            // pay (CR 118.12).
+            let group = matches!(objects, ir::ObjectSet::Targets(slot)
+                if scope.bindings.group(slot.0).is_some());
+            let least = count.unwrap_or(u16::from(!group));
+            let needed = scope.emitter.constant(i64::from(least));
             Prepared {
                 offered: Some(at_least(scope, candidates, needed)),
                 hidden: None,
