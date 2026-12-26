@@ -418,3 +418,19 @@ fn a_cast_in_a_player_loop_runs_pass_by_pass() {
     let found = compile("Sorcery", text).expect_err(text);
     assert!(found.contains("inside a player loop"), "{found}");
 }
+
+/// One of the printed pairs is chosen as the instruction resolves (rule
+/// 608.2d). The pair for an enchanted creature has its own owner, which
+/// runs an activated ability only.
+#[test]
+fn a_printed_pair_of_power_and_toughness_is_a_resolution_choice() {
+    let text = "{1}: This creature gets +1/-1 or -1/+1 until end of turn.";
+    compile("Creature — Shapeshifter", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "When this creature is turned face up, target creature gets +2/-2 or -2/+2 until \
+                end of turn.";
+    compile("Creature — Illusion", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "Enchant creature\nWhen this Aura enters, enchanted creature gets +1/-1 or -1/+1 \
+                until end of turn.";
+    let found = compile("Enchantment — Aura", text).expect_err(text);
+    assert!(found.contains("printed pairs"), "{found}");
+}

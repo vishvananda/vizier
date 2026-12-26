@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.flow53.multiform_wonder_pays_energy_for_a_pair";
+case = "Multiform Wonder pays one energy and gets -2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2d", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9849c743-9492-4a1b-83bf-1be54614b85f" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+  A activate $s ability printed 3;
+  A choose for $s choice 0 = 2;
+}

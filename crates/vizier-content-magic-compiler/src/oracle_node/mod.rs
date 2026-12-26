@@ -90,6 +90,7 @@ mod choose_objects_tests;
 pub(crate) mod chosen;
 pub(crate) mod chosen_color;
 mod chosen_filter;
+mod chosen_pair;
 #[cfg(test)]
 mod chosen_self_tests;
 #[cfg(test)]

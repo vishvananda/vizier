@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow53.shaper_parasite_gives_its_target_a_pair";
+case = "Shaper Parasite turned face up gives the named pair to its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "persistence:flow53-shaper_parasite_gives_its_target_a_pair"];
+covers = ["608.2d", "708.8", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 6 };
+  card oracle "0f5da28f-b97c-45d5-87d4-b8ba8638ca8f" as $s { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $s ability printed 1;
+  checkpoint;
+  A activate $s ability printed 1;
+  A choose for $s choice 0 = $b;
+  A pass priority;
+  B pass priority;
+  A choose for $s choice 0 = 2;
+}

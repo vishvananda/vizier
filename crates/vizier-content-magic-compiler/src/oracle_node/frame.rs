@@ -2575,6 +2575,8 @@ fn lower_frame(
     announcement: &ir::Announcement,
     program: &ir::Program,
 ) -> Lowered<NodeBody> {
+    let chosen = super::chosen_pair::rewritten(program);
+    let program = chosen.as_ref().unwrap_or(program);
     lowering.or_pay_in_program(|lowering| {
         lower_frame_once(
             lowering,
