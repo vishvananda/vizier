@@ -396,6 +396,7 @@ fn perform(
         | StaticOperation::ModifyPowerToughness { .. }
         | StaticOperation::ModifyPowerToughnessBySourceCounters { .. }
         | StaticOperation::ModifyPowerToughnessByOpponentCounters { .. }
+        | StaticOperation::ModifyPowerToughnessByOwnCounters { .. }
         | StaticOperation::ModifyConstantPowerToughness { .. }
         | StaticOperation::ModifyCapturedPowerToughness { .. }
         | StaticOperation::SetConstantBasePowerToughness { .. }

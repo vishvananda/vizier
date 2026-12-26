@@ -53,6 +53,8 @@ pub enum ContributionKind {
     GrantSnowLandTypeLandwalk,
     SetBaseToughness,
     ModifyPowerToughnessByOpponentCounters,
+    /// Each affected object's own counters of one kind scale the modifier.
+    ModifyPowerToughnessByOwnCounters,
     SetColorSet,
     Toxic,
     GrantActivatedAbilitiesFromLandCardsInGraveyards,
@@ -115,7 +117,7 @@ pub enum ContributionKind {
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 63] = [
+    pub const ALL: [Self; 64] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -153,6 +155,7 @@ impl ContributionKind {
         Self::GrantSnowLandTypeLandwalk,
         Self::SetBaseToughness,
         Self::ModifyPowerToughnessByOpponentCounters,
+        Self::ModifyPowerToughnessByOwnCounters,
         Self::SetColorSet,
         Self::Toxic,
         Self::GrantActivatedAbilitiesFromLandCardsInGraveyards,
@@ -221,6 +224,7 @@ impl ContributionKind {
             Self::GrantSnowLandTypeLandwalk => 32,
             Self::SetBaseToughness => 33,
             Self::ModifyPowerToughnessByOpponentCounters => 34,
+            Self::ModifyPowerToughnessByOwnCounters => 162,
             Self::SetColorSet => 35,
             Self::Toxic => 39,
             Self::GrantActivatedAbilitiesFromLandCardsInGraveyards => 36,
@@ -290,6 +294,7 @@ impl ContributionKind {
             32 => Some(Self::GrantSnowLandTypeLandwalk),
             33 => Some(Self::SetBaseToughness),
             34 => Some(Self::ModifyPowerToughnessByOpponentCounters),
+            162 => Some(Self::ModifyPowerToughnessByOwnCounters),
             35 => Some(Self::SetColorSet),
             39 => Some(Self::Toxic),
             36 => Some(Self::GrantActivatedAbilitiesFromLandCardsInGraveyards),
@@ -330,6 +335,7 @@ impl ContributionKind {
             | Self::SourceChosenSubtype => &[ValueType::Int, ValueType::Int],
             Self::ModifyPowerToughnessBySourceCounters
             | Self::ModifyPowerToughnessByOpponentCounters
+            | Self::ModifyPowerToughnessByOwnCounters
             | Self::Animate
             | Self::ChangeCardTypes
             | Self::AddManaOnTap => &[ValueType::Int, ValueType::Int, ValueType::Int],

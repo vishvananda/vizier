@@ -109,6 +109,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::ModifyPowerToughness { .. }
             | StaticOperation::ModifyPowerToughnessBySourceCounters { .. }
             | StaticOperation::ModifyPowerToughnessByOpponentCounters { .. }
+            | StaticOperation::ModifyPowerToughnessByOwnCounters { .. }
             | StaticOperation::DefinePowerToughness { .. }
             // Applied in layer 7a, before the effects of the other layers.
             | StaticOperation::DefinePowerToughnessByValue { .. }

@@ -648,6 +648,12 @@ pub enum StaticOperation {
         power: i64,
         toughness: i64,
     },
+    /// "+X/+Y for each counter on it", of each affected object (rule 613.4c).
+    ModifyPowerToughnessByOwnCounters {
+        counter: CounterKind,
+        power: i64,
+        toughness: i64,
+    },
     ModifyPowerToughnessByOpponentCounters {
         counter: CounterKind,
         power: i64,

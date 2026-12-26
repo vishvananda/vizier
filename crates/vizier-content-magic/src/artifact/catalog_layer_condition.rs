@@ -34,6 +34,7 @@ pub(super) fn permits(
             | StaticOperation::ModifyPowerToughnessByCount { .. }
             | StaticOperation::ModifyPowerToughnessBySourceCounters { .. }
             | StaticOperation::ModifyPowerToughnessByOpponentCounters { .. }
+            | StaticOperation::ModifyPowerToughnessByOwnCounters { .. }
             | StaticOperation::ModifyPowerToughnessByOtherControlledSubtype { .. }
             | StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(_)
             | StaticOperation::ModifyAttachedPowerToughnessSnowLands

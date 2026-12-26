@@ -134,7 +134,8 @@ pub(super) use untap::{
 mod programs;
 pub(super) use programs::{
     lower_conditional_static_effects, static_power_toughness_by_counter_program,
-    static_power_toughness_program, supplemental_conditional_static_effects,
+    static_power_toughness_by_own_counter_program, static_power_toughness_program,
+    supplemental_conditional_static_effects,
 };
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
