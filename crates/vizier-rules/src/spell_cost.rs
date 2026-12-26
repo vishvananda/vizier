@@ -8,6 +8,8 @@ pub enum SpellCostPayer {
     Any,
     SourceController,
     Opponent,
+    /// A player whose turn it is not: "except during its controller's turn".
+    Nonactive,
 }
 
 impl SpellCostPayer {
@@ -18,6 +20,7 @@ impl SpellCostPayer {
             Self::Any => 0,
             Self::SourceController => 1,
             Self::Opponent => 2,
+            Self::Nonactive => 3,
         }
     }
 
@@ -28,6 +31,7 @@ impl SpellCostPayer {
             Self::Any => 1,
             Self::SourceController => 2,
             Self::Opponent => 3,
+            Self::Nonactive => 4,
         }
     }
 
@@ -37,6 +41,7 @@ impl SpellCostPayer {
             1 => Some(Self::Any),
             2 => Some(Self::SourceController),
             3 => Some(Self::Opponent),
+            4 => Some(Self::Nonactive),
             _ => None,
         }
     }

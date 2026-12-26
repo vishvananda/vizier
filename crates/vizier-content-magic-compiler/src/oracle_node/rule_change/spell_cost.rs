@@ -206,6 +206,7 @@ pub(in crate::oracle_node) fn caster(players: &ir::PlayerSet) -> Option<SpellCos
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController) => {
             Some(SpellCostPayer::Opponent)
         }
+        ir::PlayerSet::OthersThan(ir::PlayerRef::Active) => Some(SpellCostPayer::Nonactive),
         ir::PlayerSet::One(..)
         | ir::PlayerSet::OpponentsOf(..)
         | ir::PlayerSet::OthersThan(..)

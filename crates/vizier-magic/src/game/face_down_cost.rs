@@ -190,6 +190,7 @@ fn matched(
                         .rules_query()
                         .players_are_opponents(controller, caster)
                 }),
+                SpellCostPayer::Nonactive => engine.active_player() != Some(caster),
             };
             (pays && engine.spell_types_match(spell.type_line(), card_types) != exclude)
                 .then_some((generic, true))

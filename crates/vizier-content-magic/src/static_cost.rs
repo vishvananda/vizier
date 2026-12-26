@@ -537,6 +537,7 @@ fn decode_filtered_spell(
                 0 => SpellCostPayer::Any,
                 1 => SpellCostPayer::SourceController,
                 2 => SpellCostPayer::Opponent,
+                3 => SpellCostPayer::Nonactive,
                 _ => return Err(StaticCostModifierError),
             };
             let card_types = u8::try_from(b.unsigned_abs()).map_err(|_| StaticCostModifierError)?;

@@ -1005,6 +1005,9 @@ impl MagicEngine {
                     .is_some_and(|(player, controller)| {
                         self.rules_query().players_are_opponents(controller, player)
                     }),
+                SpellCostPayer::Nonactive => {
+                    caster.is_some_and(|player| self.active_player() != Some(player))
+                }
             };
             return applies
                 && self.spell_types_match(&characteristics.type_line, card_types) != exclude;
