@@ -306,7 +306,7 @@ fn listed_event_values(
         // Numbers of a cast are counts.
         TriggerEventKind::SpellCast => match captures {
             [TriggerCapture::SpellCaster] => PLAYER,
-            [] => OBJECT,
+            [] | [TriggerCapture::SpellManaSpent] => OBJECT,
             _ => NONE,
         },
         // The active player, then counts, then an attached permanent.

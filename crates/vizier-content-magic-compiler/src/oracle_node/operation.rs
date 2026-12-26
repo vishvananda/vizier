@@ -1174,7 +1174,8 @@ pub(super) fn single_object_action(
             && scope.emitter.body_is_empty()
             && scope.cast_spell.is_none();
         let observed = if first {
-            scope.emitter.parameter(ValueType::Object)
+            // The frame reads which input takes the spell.
+            super::stack_target::observed_spell(scope)
         } else if scope.subject_role == super::event_subject::Role::OwnCast {
             // An earlier read, such as the X, bound the spell as the source.
             super::stack_target::observed_spell(scope)

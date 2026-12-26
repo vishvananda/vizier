@@ -318,6 +318,16 @@ pub(super) fn bind_event_captures(
         ));
     }
     if let Some(payment) = body.spell_payment {
+        // The engine gives each object of such a program the source.
+        if read_cast_spell(body).is_some() {
+            return Err(lowering.refuse(
+                TYPE,
+                ability,
+                NodeCapability::Engine(
+                    "the mana spent on a triggering spell beside another value of the event",
+                ),
+            ));
+        }
         if body.event_player.is_some()
             || event_subject::Role::of(trigger) != event_subject::Role::CastSpell
             || !body
@@ -339,6 +349,12 @@ pub(super) fn bind_event_captures(
     Ok(())
 }
 
+/// The input of the body that takes the spell of the cast, if it has one.
+fn read_cast_spell(body: &NodeBody) -> Option<vizier_rules::Register> {
+    body.event_spell
+        .filter(|spell| body.program.parameters.contains(spell))
+}
+
 /// An intervening "if" that reads the mana spent on the triggering spell
 /// needs the trigger to keep that number. The number is then the one integer
 /// of the trigger, so the body may read no other.
@@ -346,7 +362,7 @@ pub(super) fn condition_spell_payment(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     trigger: &mut trigger::NodeTrigger,
-    body: &NodeBody,
+    body: &mut NodeBody,
     condition: Option<&vizier_rules::Program>,
 ) -> Lowered<()> {
     let Some(condition) = condition.filter(|program| {
@@ -385,6 +401,22 @@ pub(super) fn condition_spell_payment(
         ));
     }
     trigger.captures = Some(vec![crate::TriggerCapture::SpellManaSpent]);
+    // With that capture the engine gives each untagged object the source, so
+    // the spell of the cast is named by its role.
+    if let Some(spell) = read_cast_spell(body) {
+        vizier_content_magic::tag_event_parameter(
+            &mut body.program,
+            vizier_content_magic::EventRole::Object,
+            spell,
+        );
+        if let Some(player) = body.event_player {
+            vizier_content_magic::tag_event_parameter(
+                &mut body.program,
+                vizier_content_magic::EventRole::Player,
+                player,
+            );
+        }
+    }
     Ok(())
 }
 

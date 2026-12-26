@@ -113,6 +113,7 @@ pub(super) fn finish(
     (bound, spell): (Bound, bool),
     body: &mut NodeBody,
 ) -> Lowered<()> {
+    body.event_spell = bound.cast;
     // The body runs for the ability without its targets. A spell does so;
     // the body of a triggered ability with targets would ask for them again.
     let names_target = body

@@ -369,6 +369,8 @@ pub struct NodeBody {
     /// The observed player has a parameter separate from the controller.
     pub event_player: Option<vizier_rules::Register>,
     pub(super) cast_spell: Option<vizier_rules::Register>,
+    /// The spell of a cast trigger, however the body reads it.
+    pub(super) event_spell: Option<vizier_rules::Register>,
     pub(super) spell_payment: Option<vizier_rules::Register>,
     pub(crate) times_kicked: Option<vizier_rules::Register>,
     pub(super) turn_start_untapped_lands: Option<vizier_rules::Register>,
@@ -413,6 +415,7 @@ impl NodeBody {
             payment_capture: None,
             event_player: None,
             cast_spell: None,
+            event_spell: None,
             spell_payment: None,
             times_kicked: None,
             turn_start_untapped_lands: None,
@@ -1177,7 +1180,13 @@ fn lower_triggered(
     if named.is_some() {
         trigger.captures = named;
     }
-    captures::condition_spell_payment(lowering, ability, &mut trigger, &body, condition.as_ref())?;
+    captures::condition_spell_payment(
+        lowering,
+        ability,
+        &mut trigger,
+        &mut body,
+        condition.as_ref(),
+    )?;
     captures::check_damage_watch_condition(lowering, ability, &trigger, condition.as_ref())?;
     frame.finish_trigger(lowering, ability, &mut body.program)?;
     captures::entry_damage(lowering, ability, &mut trigger, &body, conditional)?;
@@ -2807,6 +2816,7 @@ fn lower_frame_once(
             || (scope.pair_object.is_some()
                 && scope.pair == Some(crate::TriggerSubject::AttachedObject)),
         cast_spell: scope.cast_spell,
+        event_spell: None,
         spell_payment: scope.spell_payment,
         times_kicked: scope.times_kicked,
         turn_start_untapped_lands: scope.turn_start_untapped_lands,

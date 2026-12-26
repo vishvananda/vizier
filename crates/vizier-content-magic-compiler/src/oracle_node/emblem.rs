@@ -283,6 +283,7 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
         // "Return that card" and "it gains haste" read the event's object.
         event_successor_read: body.event_successor_read,
         cast_spell: body.cast_spell,
+        event_spell: body.event_spell,
         payment: body.payment.clone(),
         ..NodeBody::from_program(body.program.clone())
     };
