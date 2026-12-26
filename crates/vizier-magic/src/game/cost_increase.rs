@@ -735,7 +735,8 @@ impl MagicEngine {
         if !self.pack.has_static_cost_modifiers() {
             return Vec::new();
         }
-        let command_sources = self.command_static_cost_sources();
+        let mut command_sources = self.command_static_cost_sources();
+        command_sources.extend(super::cost_stack_sources::sources(self));
         if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
             return command_sources;
         }
@@ -769,12 +770,14 @@ impl MagicEngine {
             matches!(object.role, ObjectRole::ZoneCard)
                 && object.location == self.location(crate::state::ZoneKind::Command, None)
         });
+        let on_stack = super::cost_stack_sources::is_on_stack(self, source);
         let has_modifier = |ability: &vizier_content_magic::AbilityDefinition| {
             (!in_command_zone
                 || ability
                     .active_zones
                     .zones
                     .contains(&vizier_content_magic::AbilityZone::Command))
+                && super::cost_stack_sources::functions(ability, on_stack)
                 && ability
                     .programs
                     .continuous
