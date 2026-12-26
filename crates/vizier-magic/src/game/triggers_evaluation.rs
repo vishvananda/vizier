@@ -8,6 +8,7 @@ use crate::game::EngineFault;
 use crate::game::evaluator::sequence::{Chunk, Mode, Stop};
 use crate::game::evaluator::{ProgramEffect, RuntimeValue, evaluate_verified};
 use crate::game::query::{AbilityTargetQueries, RulesQuery};
+use crate::game::resolve::{GroupReads, group_input};
 use crate::game::trigger_event_values;
 use crate::state::{
     ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, StackChoices, TargetRef,
@@ -586,6 +587,7 @@ fn triggered_parameters(
             == vizier_content_magic::ZoneChangeReasonFilter::ExploitedBySource
             && trigger.captures.is_empty()
     }) && *program != vizier_content_magic::exploit::return_smaller_program();
+    let mut own = GroupReads::new(program, definition, &ability.choices);
     program
         .parameters
         .iter()
@@ -594,6 +596,11 @@ fn triggered_parameters(
                 if trigger_event_values::by_role(program, *parameter, captured) =>
             {
                 trigger_event_values::value(engine, program, ability, *parameter)
+            }
+            ValueType::Player | ValueType::Target if let Some(target) = own.next(*parameter) => {
+                // The flat order still moves past this target.
+                targets.next();
+                group_input(parameter.value_type, target, ability.controller)
             }
             ValueType::Player => {
                 let player = if super::super::trigger_parameter_role::is_validated_target(
@@ -782,10 +789,17 @@ fn activated_parameters(
         .then(|| crate::game::query::attached_object_for_reference(engine, &ability.source))
         .flatten();
     let source_object_parameter = source_object_parameter(program, || false);
+    let mut own = GroupReads::new(program, definition, &ability.choices);
     program
         .parameters
         .iter()
         .map(|parameter| match parameter.value_type {
+            ValueType::Player | ValueType::Target
+                if !linked_pair && let Some(target) = own.next(*parameter) =>
+            {
+                targets.next();
+                group_input(parameter.value_type, target, ability.controller)
+            }
             ValueType::Player if linked_pair => {
                 engine.player(ability.controller)?;
                 Some(RuntimeValue::Player(ability.controller))

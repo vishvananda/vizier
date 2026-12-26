@@ -56,12 +56,7 @@ fn spell_program_inputs_inner(
             ValueType::Player | ValueType::Target if let Some(target) = own.next(*parameter) => {
                 // The flat order still moves past this target.
                 targets.next();
-                match (parameter.value_type, target) {
-                    (ValueType::Target, target) => target.map(RuntimeValue::Target),
-                    (_, Some(TargetRef::Player(player))) => Some(RuntimeValue::Player(player)),
-                    (_, Some(TargetRef::Object(_) | TargetRef::Team(_))) => None,
-                    (_, None) => Some(RuntimeValue::Player(controller)),
-                }
+                group_input(parameter.value_type, target, controller)
             }
             ValueType::Player
                 if !super::trigger_parameter_role::is_validated_target(program, *parameter)
@@ -130,10 +125,27 @@ fn reads_player_group(
     })
 }
 
+/// The input of a parameter that reads its own target group. A player
+/// parameter whose group has no other target is the controller.
+pub(super) fn group_input(
+    value_type: ValueType,
+    target: Option<TargetRef>,
+    controller: PlayerId,
+) -> Option<RuntimeValue> {
+    if value_type == ValueType::Target {
+        return target.map(RuntimeValue::Target);
+    }
+    match target {
+        Some(TargetRef::Player(player)) => Some(RuntimeValue::Player(player)),
+        Some(TargetRef::Object(_) | TargetRef::Team(_)) => None,
+        None => Some(RuntimeValue::Player(controller)),
+    }
+}
+
 /// A group of targets binds no parameter, so a parameter of a later slot
 /// reads the group that validates it (rule 601.2c). An ability whose groups
 /// each have one target reads them in order.
-struct GroupReads<'a> {
+pub(super) struct GroupReads<'a> {
     program: &'a vizier_rules::Program,
     choices: &'a StackChoices,
     grouped: bool,
@@ -141,7 +153,7 @@ struct GroupReads<'a> {
 }
 
 impl<'a> GroupReads<'a> {
-    fn new(
+    pub(super) fn new(
         program: &'a vizier_rules::Program,
         ability: &vizier_content_magic::AbilityDefinition,
         choices: &'a StackChoices,
@@ -163,7 +175,7 @@ impl<'a> GroupReads<'a> {
         clippy::option_option,
         reason = "no group, a group without another target, or a target"
     )]
-    fn next(&mut self, parameter: vizier_rules::Register) -> Option<Option<TargetRef>> {
+    pub(super) fn next(&mut self, parameter: vizier_rules::Register) -> Option<Option<TargetRef>> {
         if !self.grouped {
             return None;
         }
