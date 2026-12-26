@@ -24,20 +24,24 @@ fn a_player_manifests_the_top_card_of_another_library() {
 }
 
 fn face_down_entry_inputs(card: &crate::CompiledCard) -> Option<usize> {
-    card.abilities.iter().find_map(|ability| {
-        ability
-            .program
-            .operations
-            .iter()
-            .find_map(|operation| match operation {
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::ManifestCards,
-                    inputs,
-                    ..
-                } => Some(inputs.len()),
-                _ => None,
-            })
-    })
+    fn find(operations: &[vizier_rules::Operation]) -> Option<usize> {
+        operations.iter().find_map(|operation| {
+            if let vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ManifestCards,
+                inputs,
+                ..
+            } = operation
+            {
+                return Some(inputs.len());
+            }
+            vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .find_map(find)
+        })
+    }
+    card.abilities
+        .iter()
+        .find_map(|ability| find(&ability.program.operations))
 }
 
 #[test]
