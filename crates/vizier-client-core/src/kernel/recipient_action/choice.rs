@@ -458,7 +458,9 @@ impl Choice<'_> {
                                 && g.divisions
                                     .iter()
                                     .try_fold(0_i64, |sum, part| sum.checked_add(*part))
-                                    == Some(total) => {}
+                                    .is_some_and(|sum| {
+                                        sum == total || offered.division_at_most && sum < total
+                                    }) => {}
                         None if g.divisions.is_empty() => {}
                         _ => return Err(INVALID),
                     }

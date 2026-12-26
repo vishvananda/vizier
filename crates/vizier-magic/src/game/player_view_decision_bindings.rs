@@ -1141,6 +1141,7 @@ fn validate_targets(
                     })
                     .collect::<Result<Vec<_>, PlayerViewError>>()?
             || visible.division_total != group.division_total
+            || visible.division_at_most != group.division_at_most
         {
             return Err(Wrong("decision.targets.options"));
         }

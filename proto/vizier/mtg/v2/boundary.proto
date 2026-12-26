@@ -586,6 +586,8 @@ message TargetGroupRequest {
   repeated ViewerTarget candidates = 7;
   string prompt = 8;
   optional sint64 division_total = 9;
+  // The shares may add up to less than division_total.
+  bool division_at_most = 187;
   repeated ViewerTargetPartition candidate_partitions = 10;
   repeated ViewerTargetRelation relations = 11;
 }

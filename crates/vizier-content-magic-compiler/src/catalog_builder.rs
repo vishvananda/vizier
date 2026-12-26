@@ -1540,7 +1540,16 @@ fn announcement_traits(ability: &CompiledAbility) -> impl Iterator<Item = Abilit
         .is_some_and(|choice| choice.extension.distinct_players);
     [
         distinct.then_some(AbilityTrait::ModesTargetDifferentPlayers),
-        divides_a_count(&ability.program).then_some(AbilityTrait::DistributesCountAmongTargets),
+        divides(
+            &ability.program,
+            vizier_content_magic::COUNTED_DIVISION_TOTAL,
+        )
+        .then_some(AbilityTrait::DistributesCountAmongTargets),
+        divides(
+            &ability.program,
+            vizier_content_magic::COUNTED_DIVISION_AT_MOST,
+        )
+        .then_some(AbilityTrait::DistributesUpToCountAmongTargets),
         ability.x_not_zero.then_some(AbilityTrait::XNotZero),
         ability
             .chosen_cost_objects
@@ -1552,7 +1561,7 @@ fn announcement_traits(ability: &CompiledAbility) -> impl Iterator<Item = Abilit
 
 /// Whether a division of the program states that its total was counted as
 /// the ability was announced.
-fn divides_a_count(program: &vizier_rules::Program) -> bool {
+fn divides(program: &vizier_rules::Program, counted: i64) -> bool {
     use vizier_rules::Operation;
     fn totals(operations: &[Operation], out: &mut Vec<vizier_rules::Register>) {
         for operation in operations {
@@ -1590,7 +1599,7 @@ fn divides_a_count(program: &vizier_rules::Program) -> bool {
     totals(&program.operations, &mut divided);
     program.operations.iter().any(|operation| {
         matches!(operation, Operation::ConstInt { out, value }
-            if *value == vizier_content_magic::COUNTED_DIVISION_TOTAL && divided.contains(out))
+            if *value == counted && divided.contains(out))
     })
 }
 

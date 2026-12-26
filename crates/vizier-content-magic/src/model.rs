@@ -756,6 +756,8 @@ pub enum AbilityTrait {
     /// It is the computed bound of the group that it is divided among, and
     /// the announced shares record it (rule 601.2d).
     DistributesCountAmongTargets,
+    /// The same, and the shares need not add up to the counted number.
+    DistributesUpToCountAmongTargets,
     /// Each chosen mode targets a player that no other chosen mode targets
     /// (rule 700.2).
     ModesTargetDifferentPlayers,

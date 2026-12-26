@@ -33,6 +33,7 @@ pub(super) fn check_player_choice_purposes() {
                 kind: Some(proto::target::Kind::Player(2)),
             }],
             division_total: None,
+            division_at_most: false,
         }],
         announcement: Some(announcement),
         ability_ordinal: None,

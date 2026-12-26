@@ -703,3 +703,11 @@ pub mod combat_pair_keyword;
 /// The total that a program states for a division of a number that the game
 /// counted as the ability was announced: the announced shares hold it.
 pub const COUNTED_DIVISION_TOTAL: i64 = -1;
+/// The counted number of a division that need not give all of it: "distribute
+/// up to that many +1/+1 counters".
+pub const COUNTED_DIVISION_AT_MOST: i64 = -2;
+/// Whether the announcement, and not the program, states the number divided.
+#[must_use]
+pub const fn counted_division(total: i64) -> bool {
+    total == COUNTED_DIVISION_TOTAL || total == COUNTED_DIVISION_AT_MOST
+}

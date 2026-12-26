@@ -208,7 +208,19 @@ impl VisibleTargetDecision {
             let mut expanded = vec![Vec::new()];
             for (group, selected) in self.groups.iter().zip(selection) {
                 let allocations = match group.division_total {
-                    Some(total) => positive_allocations(total, selected.targets.len(), limit),
+                    Some(total) => {
+                        let count = selected.targets.len();
+                        let least = if group.division_at_most {
+                            i64::try_from(count).unwrap_or(i64::MAX).min(total)
+                        } else {
+                            total
+                        };
+                        (least..=total)
+                            .rev()
+                            .flat_map(|sum| positive_allocations(sum, count, limit))
+                            .take(limit.saturating_add(1))
+                            .collect()
+                    }
                     None => vec![Vec::new()],
                 };
                 let mut next = Vec::new();

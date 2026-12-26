@@ -34,4 +34,6 @@ pub struct TargetGroupRequest {
     pub prompt: String,
     /// If present, divide this total into positive shares for the chosen recipients.
     pub division_total: Option<i64>,
+    /// The shares may add up to less than `division_total`.
+    pub division_at_most: bool,
 }

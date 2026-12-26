@@ -64,6 +64,15 @@ impl Division {
     }
 }
 
+/// The number that is divided, and whether the shares may add up to less.
+pub(super) fn stated_total(total: &ir::Expr) -> (&ir::Expr, bool) {
+    if let ir::Expr::DistributionUpTo(number) = total {
+        (number, true)
+    } else {
+        (total, false)
+    }
+}
+
 /// The bounds of a divided group. Each chosen target receives at least one
 /// (rule 601.2d), so a total also bounds the number of targets.
 pub(super) fn divided_bounds(count: &ir::Count, total: &ir::Expr) -> Option<(u16, u16)> {
@@ -132,6 +141,7 @@ pub(super) fn division(
     total: &ir::Expr,
     permanent: bool,
 ) -> Lowered<Division> {
+    let (total, at_most) = stated_total(total);
     // Outside a spell or an entry trigger, the announcement divides a
     // printed total: it reads no X of another object.
     let counted = counted_total(&target.count, total);
@@ -148,11 +158,18 @@ pub(super) fn division(
             NodeCapability::Engine("a division over targets of a later slot or another object");
         return Err(lowering.refuse("TargetSpec", target, gap));
     }
+    // Only a number that the game counts has a form that need not be used up.
+    if at_most && !counted {
+        let gap = NodeCapability::Engine("a division of up to a printed or announced number");
+        return Err(lowering.refuse("TargetSpec", target, gap));
+    }
     let ability = scope.ability();
     let total = if counted {
-        scope
-            .emitter
-            .constant(vizier_content_magic::COUNTED_DIVISION_TOTAL)
+        scope.emitter.constant(if at_most {
+            vizier_content_magic::COUNTED_DIVISION_AT_MOST
+        } else {
+            vizier_content_magic::COUNTED_DIVISION_TOTAL
+        })
     } else {
         super::values::lower_int(lowering, scope, total)?
     };

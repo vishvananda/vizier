@@ -204,10 +204,9 @@ pub(super) fn restore(
         | InFlightStage::Payment(_) => return Err(Error::InvalidObservation),
     };
     if targets.groups.iter().any(|group| {
-        group.division_total
-            != division
-                .filter(|(id, _)| *id == group.id)
-                .map(|(_, total)| total)
+        let shared = division.filter(|(id, _)| *id == group.id);
+        group.division_total != shared.map(|(_, total)| total)
+            || group.division_at_most != (shared.is_some() && engine.divides_at_most(subject))
     }) {
         return Err(Error::InvalidObservation);
     }

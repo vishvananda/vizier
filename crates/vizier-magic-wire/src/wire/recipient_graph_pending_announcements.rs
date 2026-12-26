@@ -142,6 +142,7 @@ pub(super) fn encode_pending_targets(
                         })
                         .collect::<Wired<_>>()?,
                     division_total: group.division_total,
+                    division_at_most: group.division_at_most,
                 })
             })
             .collect::<Wired<_>>()?,
@@ -437,6 +438,7 @@ pub(super) fn semantic_pending_targets(
                         })
                         .collect::<Wired<_>>()?,
                     division_total: group.division_total,
+                    division_at_most: group.division_at_most,
                 })
             })
             .collect::<Wired<_>>()?,
