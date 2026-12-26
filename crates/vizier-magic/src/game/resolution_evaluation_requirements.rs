@@ -2,7 +2,8 @@
 
 use vizier_rules::{
     ActionInvocation, ActionKind, Operation, Program, ProgramAction, ProgramInvocations,
-    ProposalKind, RandomHandProcedureKind, ResourceSequenceMode, SelectorKind, inspect_invocations,
+    ProposalKind, RandomHandProcedureKind, Register, ResourceSequenceMode, SelectorKind, ValueType,
+    inspect_invocations,
 };
 
 pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
@@ -140,20 +141,43 @@ pub(super) fn reads_performed_counts(program: &Program) -> bool {
 }
 
 /// Whether an instruction puts an object onto the battlefield attacking what
-/// its controller chooses. Work is linear in the program.
+/// its controller chooses. A token that attacks a stated player or one of that
+/// player's planeswalkers asks too (rule 508.4). Work is linear in the program.
 pub(super) fn asks_attacked(program: &Program) -> bool {
-    fn holds(operation: &Operation) -> bool {
-        matches!(
+    fn holds(operation: &Operation, sides: &mut Vec<Register>) -> bool {
+        if matches!(
             operation,
             Operation::ApplyAction {
                 kind: ActionKind::PutAttackingWithChoice,
                 ..
             }
-        ) || vizier_rules::register_flow::blocks(operation)
+        ) {
+            return true;
+        }
+        if let Operation::ConstBool { out, value: true } = operation {
+            sides.push(*out);
+        }
+        // A sixth input after a stated player says whether that player's
+        // planeswalkers serve too.
+        if let Operation::ProposeEvent {
+            kind: ProposalKind::CreateToken,
+            inputs,
+        } = operation
+            && inputs.len() == 6
+            && inputs[4].value_type == ValueType::Player
+            && sides.contains(&inputs[5])
+        {
+            return true;
+        }
+        vizier_rules::register_flow::blocks(operation)
             .into_iter()
-            .any(|block| block.iter().any(holds))
+            .any(|block| block.iter().any(|operation| holds(operation, sides)))
     }
-    program.operations.iter().any(holds)
+    let mut sides = Vec::new();
+    program
+        .operations
+        .iter()
+        .any(|operation| holds(operation, &mut sides))
 }
 
 pub(super) fn requires_evaluator(invocations: &ProgramInvocations) -> bool {
