@@ -87,7 +87,9 @@ pub(in crate::game) fn initial(
                             object,
                             controller: spell.controller,
                             copy: copy.cloned().map(Box::new),
-                            designations: state.designations.clone(),
+                            // The records of the spell join the permanent as
+                            // it enters, not in the question.
+                            designations: Vec::new(),
                         },
                         answers: Vec::new(),
                     }));
