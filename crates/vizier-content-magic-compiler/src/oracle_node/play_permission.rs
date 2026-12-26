@@ -89,8 +89,11 @@ pub(super) fn lower(
     {
         stated.effects.clear();
     }
-    let read = play_terms::read(terms.as_deref(), cast_effects.as_deref())
+    let mut read = play_terms::read(terms.as_deref(), cast_effects.as_deref())
         .map_err(|name| gap(lowering, rule, name))?;
+    // A price in life is a term of the cast; only a permission for the top of
+    // a library can have it.
+    read.price_in_life();
     let stated = Stated {
         cards,
         origins: Some(&origins.0),

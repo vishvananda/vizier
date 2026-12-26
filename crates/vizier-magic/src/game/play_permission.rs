@@ -548,6 +548,41 @@ pub(super) fn cast_grants(
     grants
 }
 
+/// Whether each permission that lets `player` cast `face` of the top card of
+/// their library prices the spell in life (rules 118.9 and 119.4). A price in
+/// life applies when no permission keeps the mana cost.
+pub(super) fn priced_in_life(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+) -> bool {
+    if super::library_top_permission::type_permission_allows(engine, player, card, face) {
+        return false;
+    }
+    let mut permissions = live(
+        engine,
+        player,
+        card,
+        PlayZone::LibraryTop,
+        PlayPermission::spells,
+    )
+    .into_iter()
+    .filter(|permission| {
+        accepts(
+            &engine.pack,
+            Some((engine.rules_query(), card)),
+            face,
+            &std::collections::BTreeMap::new(),
+            &permission.row,
+            &permission.substitutions,
+        )
+    })
+    .peekable();
+    permissions.peek().is_some()
+        && permissions.all(|permission| permission.row.permission.terms.life)
+}
+
 /// The mana that a cast by `ability`'s permission pays instead of the mana
 /// cost (rule 118.9).
 fn priced(pack: &CardPack, ability: AbilityDefId) -> Option<[u8; 7]> {
