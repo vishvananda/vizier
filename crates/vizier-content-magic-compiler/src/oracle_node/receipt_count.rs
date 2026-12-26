@@ -180,6 +180,22 @@ pub(in crate::oracle_node) fn tapped_set(scope: &mut Scope, result: u32) -> Opti
     .then(|| departed(scope, result))?
 }
 
+/// "Choose up to that many creatures tapped this way": the permanents that
+/// the tap or untap of `result` turned, without those that were tapped or
+/// untapped before it.
+pub(in crate::oracle_node) fn turned_set(scope: &mut Scope, result: u32) -> Option<Register> {
+    let receipt = scope.receipts.get(&result)?;
+    let Did::Tap { tapped, .. } = receipt.did else {
+        return None;
+    };
+    let made = receipt.made.clone();
+    if !scope.emitter.current_block().contains(&made) && !scope.emitter.in_program(&made) {
+        return None;
+    }
+    let (reads, turned) = super::turned_by_tap(scope, &made, tapped)?;
+    scope.emitter.insert_before(&made, reads).then_some(turned)
+}
+
 /// Whether the instruction of `result` is a destruction.
 fn destroys(scope: &Scope, result: u32) -> bool {
     matches!(

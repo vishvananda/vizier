@@ -623,6 +623,14 @@ fn select_set(
             )
         });
     }
+    if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::Before,
+    } = printed
+        && let Some(turned) = super::receipt::turned_set(scope, result.0)
+    {
+        return Ok(turned);
+    }
     if let Some(cards) = card_choice::domain(printed) {
         return card_choice::candidates(lowering, scope, cards);
     }
