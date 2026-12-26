@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.tidal-pays-life";
+case = "Tidal Control counters a red spell for two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Tidal Control"];
+covers = ["601.2b", "602.2b", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "855e200e-5375-4aac-b1f7-5113162e7e14" as $tidal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  B pass priority;
+  A activate $tidal ability printed 2 targeting $spell;
+}

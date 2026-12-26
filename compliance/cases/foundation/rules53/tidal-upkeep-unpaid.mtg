@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.tidal-upkeep-unpaid";
+case = "Tidal Control is sacrificed when its cumulative upkeep cannot be paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Tidal Control"];
+covers = ["702.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "855e200e-5375-4aac-b1f7-5113162e7e14" as $tidal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A payment cancel;
+}
