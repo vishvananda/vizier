@@ -259,6 +259,12 @@ pub enum StaticOperation {
         counter: crate::CounterKind,
         count: u32,
     },
+    /// The same counters where the replacement program counts them as the
+    /// permanent turns face up.
+    TurnedFaceUpCountersByCount {
+        counter: crate::CounterKind,
+        register: u16,
+    },
     EntersPrepared,
     InitializeDayAsEnters,
     EntersTapped,

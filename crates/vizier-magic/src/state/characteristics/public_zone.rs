@@ -280,6 +280,7 @@ fn perform(
         | StaticOperation::EntersExilingCards { .. }
         | StaticOperation::EntersReading { .. }
         | StaticOperation::TurnedFaceUpCounters { .. }
+        | StaticOperation::TurnedFaceUpCountersByCount { .. }
         | StaticOperation::EntersPrepared
         | StaticOperation::InitializeDayAsEnters
         | StaticOperation::EntersTapped

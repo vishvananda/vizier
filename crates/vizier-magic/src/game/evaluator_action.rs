@@ -186,6 +186,17 @@ fn bounded_player_draws(
     Ok(())
 }
 
+/// The actions that another reader of the program carries out: the spell
+/// finisher reads the exit (rule 608.2n), and the entry and face-up collectors
+/// read the number and act themselves (rules 614.1c and 614.1e).
+fn read_from_the_program(kind: ActionKind) -> bool {
+    kind.is_resolving_spell_exit()
+        || matches!(
+            kind,
+            ActionKind::PutEntryCounters | ActionKind::PutTurnedFaceUpCounters
+        )
+}
+
 pub(super) fn evaluate(
     kind: ActionKind,
     inputs: &[Register],
@@ -195,13 +206,7 @@ pub(super) fn evaluate(
     item_bound: u16,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    // The spell finisher reads the exit from the program (CR 608.2n).
-    if kind.is_resolving_spell_exit() {
-        return Ok(());
-    }
-    // The entry counter collector reads the number from a count program and
-    // places the counters itself (rule 614.1c).
-    if kind == ActionKind::PutEntryCounters {
+    if read_from_the_program(kind) {
         return Ok(());
     }
     if kind == ActionKind::BoundedPlayerDraws {
