@@ -19,9 +19,6 @@ pub(super) struct Vote {
     pub domain: VoteDomain,
     pub stage: voting_choices::Stage,
     zone: Option<RegionKind>,
-    /// The loop binding whose players chose the highest (`true`) or the
-    /// lowest number, while that loop lowers.
-    known: Option<(u32, bool)>,
 }
 
 /// Whether the ballot of this program is over numbers.
@@ -30,16 +27,6 @@ pub(super) fn chooses_numbers(scope: &Scope) -> bool {
         scope.vote.as_deref().map(|vote| &vote.domain),
         Some(VoteDomain::Number { .. })
     )
-}
-
-pub(super) fn known_extreme(scope: &Scope) -> Option<(u32, bool)> {
-    scope.vote.as_deref().and_then(|vote| vote.known)
-}
-
-pub(super) fn know_extreme(scope: &mut Scope, known: Option<(u32, bool)>) {
-    if let Some(vote) = scope.vote.as_deref_mut() {
-        vote.known = known;
-    }
 }
 
 pub(crate) fn controller_ordered_ballot(instruction: &ir::Instruction) -> Option<&Ballot> {
@@ -326,7 +313,6 @@ fn conduct<T: serde::Serialize>(
         domain,
         stage: voting_choices::Stage::Open,
         zone: selection.map(|s| s.region),
-        known: None,
     }));
     Ok(())
 }
@@ -622,7 +608,6 @@ fn vote_counts_are_bound_to_the_declared_options() {
         domain: VoteDomain::Named(vec!["time".into(), "money".into()]),
         zone: None,
         stage: voting_choices::Stage::Open,
-        known: None,
     }));
     assert!(tally(&mut lowering, &mut scope, &word("other"), None).is_err());
     let result = tally(&mut lowering, &mut scope, &word("MONEY"), None).unwrap();

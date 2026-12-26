@@ -84,14 +84,15 @@ fn a_secret_number_is_a_hidden_ballot_over_numbers() {
         ),
         Ok(numbers)
     );
-    // Only the loop over those with the highest or the lowest number knows
-    // the number of each of its players.
+    // A choice after another instruction stays refused.
     assert!(
-        ballot(
-            "Each player hides at least one item, then all players reveal them simultaneously. \
-             Each player loses life equal to the number of items they revealed. The player who \
-             revealed the fewest items then loses half their life, rounded up. If two or more \
-             players are tied for fewest, each loses half their life, rounded up."
+        typed_ballot(
+            "Creature",
+            "At the beginning of your upkeep, exile the top three cards of your library. Each \
+             opponent secretly chooses a number 0 or greater. Then those numbers are revealed. \
+             Choose an opponent with the highest number. Node Probe deals that much damage to \
+             them, then they may cast a spell from among those cards without paying its mana \
+             cost. You put a card from among them that wasn't cast this way into your hand."
         )
         .is_err()
     );

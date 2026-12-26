@@ -2,14 +2,13 @@
 //! The choice is one hidden ballot over numbers (rule 101.4). Its captures
 //! are the highest and the lowest number and who chose each of them.
 use super::bindings::Scope;
-use super::context::{Lowered, Lowering};
 use super::voting;
 use ir::{PlayerRef, PlayerSet};
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CaptureKind, CaptureSpec, MAXIMUM_CHOSEN_NUMBER, Operation, QueryKind, Register,
-    VOTE_FIRST_COUNT_CAPTURE, VOTE_FIRST_VOTERS_CAPTURE, VOTE_SECOND_COUNT_CAPTURE,
-    VOTE_SECOND_VOTERS_CAPTURE, ValueType, VoteDomain,
+    Capability, CaptureKind, CaptureSpec, MAXIMUM_CHOSEN_NUMBER, Operation, QueryKind, Register,
+    TALLIED_PLAYERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE, VOTE_FIRST_VOTERS_CAPTURE,
+    VOTE_SECOND_COUNT_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE, ValueType, VoteDomain,
 };
 
 /// The printed range of a number. A number with no upper bound is offered up
@@ -176,8 +175,8 @@ pub(super) fn aggregate(
     Some(load(scope, tag, ValueType::Int))
 }
 
-/// The number that a member of a loop chose. The loop over those who chose
-/// the highest or the lowest number knows it: it is that number.
+/// The number that the member of a loop chose: the list of the voters holds
+/// each of them once for each unit of their number.
 pub(super) fn of_member(
     scope: &mut Scope,
     player: &PlayerRef,
@@ -186,51 +185,17 @@ pub(super) fn of_member(
     let PlayerRef::Bound(binding) = player else {
         return None;
     };
-    let (member, highest) = voting::known_extreme(scope)?;
-    if member != binding.0 || !matches!(number, ir::PlayerNumber::ChosenNumber) {
+    if !voting::chooses_numbers(scope) || !matches!(number, ir::PlayerNumber::ChosenNumber) {
         return None;
     }
-    let tag = if highest {
-        VOTE_FIRST_COUNT_CAPTURE
-    } else {
-        VOTE_SECOND_COUNT_CAPTURE
-    };
-    Some(load(scope, tag, ValueType::Int))
-}
-
-/// A loop over those who chose an extreme number: each visit knows the number
-/// of its player. `None` is another loop.
-pub(super) fn extreme_loop(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    instruction: &ir::Instruction,
-) -> Option<Lowered<()>> {
-    if !voting::chooses_numbers(scope) {
-        return None;
-    }
-    let ir::Instruction::ForEachPlayer {
-        players: PlayerSet::Matching {
-            binding: tested,
-            condition,
-        },
-        binding,
-        ..
-    } = instruction
-    else {
-        return None;
-    };
-    let ir::Condition::ChoseExtreme {
-        player: PlayerRef::Bound(named),
-        highest,
-    } = condition.as_ref()
-    else {
-        return None;
-    };
-    if named.0 != tested.0 {
-        return None;
-    }
-    voting::know_extreme(scope, Some((binding.0, *highest)));
-    let lowered = super::player_loop::lower(lowering, scope, instruction);
-    voting::know_extreme(scope, None);
-    Some(lowered)
+    let (_, member) = scope.loop_player.filter(|(bound, _)| *bound == binding.0)?;
+    let tally = load(scope, TALLIED_PLAYERS_CAPTURE, ValueType::PlayerSet);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::PlayerCount,
+        inputs: vec![member, tally],
+    });
+    Some(out)
 }
