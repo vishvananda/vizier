@@ -602,3 +602,11 @@ fn a_spell_can_cost_more_when_it_targets_a_quality() {
         "This spell costs {3} more to cast if it targets a creature.\nExile target nonland permanent.",
     );
 }
+
+#[test]
+fn a_player_can_be_kept_from_attacking_you_and_your_permanents() {
+    lowers(
+        "Sorcery",
+        "Until your next turn, target opponent can't attack you or permanents you control.",
+    );
+}

@@ -373,24 +373,34 @@ pub(super) fn prohibits_pair<'a>(
     })
 }
 
-/// Whether a live rule forbids this creature to attack `defender`, or a
-/// planeswalker of that player (rule 508.1c). A battle is neither.
+/// Whether a live rule forbids this creature to attack `defender`, a
+/// planeswalker of that player or a battle that the rule's player controls
+/// (rule 508.1c).
 pub(super) fn prohibits_defender<'a>(
     engine: impl Into<RulesQuery<'a>>,
     attacker: ObjectId,
     defender: PlayerId,
     target: &DefenderRef,
 ) -> bool {
-    let planeswalker = match target {
-        DefenderRef::Player(_) => false,
-        DefenderRef::Planeswalker(_) => true,
-        DefenderRef::Battle(_) => return false,
+    let engine = engine.into();
+    let (planeswalker, battle) = match target {
+        DefenderRef::Player(_) => (false, None),
+        DefenderRef::Planeswalker(_) => (true, None),
+        DefenderRef::Battle(ObjectReference::Live(object)) => {
+            (false, Some(engine.controller(*object)))
+        }
+        DefenderRef::Battle(ObjectReference::LastKnown(_)) => return false,
     };
     requirements(engine, attacker, move |rule| {
-        rule == LiveRule::CantAttackControllerOrPlaneswalkers
-            || (!planeswalker && rule == LiveRule::CantAttackController)
+        rule == LiveRule::CantAttackControllerOrPermanents
+            || (battle.is_none()
+                && (rule == LiveRule::CantAttackControllerOrPlaneswalkers
+                    || (!planeswalker && rule == LiveRule::CantAttackController)))
     })
-    .any(|(_, controller)| controller == Some(defender))
+    .any(|(_, controller)| match battle {
+        Some(owner) => controller.is_some() && controller == owner,
+        None => controller == Some(defender),
+    })
 }
 
 /// The cost that the combat taxes of resolved effects add to one
