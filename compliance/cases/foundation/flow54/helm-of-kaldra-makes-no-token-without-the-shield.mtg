@@ -1,0 +1,26 @@
+compliance = 5;
+id = "flow54.helm-of-kaldra-makes-no-token-without-the-shield";
+case = "Without the Shield of Kaldra no token is created and nothing moves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Helm of Kaldra", "Sword of Kaldra", "Grizzly Bears", "boundary:recipient-root-order"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "38a3c87f-006e-4fc2-8c67-77b5bbb0471f" as $helm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "35f63c60-b0a1-459d-bf51-a8549fb06930" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A activate $helm ability printed 2;
+}

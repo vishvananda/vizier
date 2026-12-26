@@ -18,6 +18,8 @@ use crate::state::{ObjectReference, TargetRef};
 #[cfg(test)]
 #[path = "evaluator_selection_attached_lki_tests.rs"]
 pub(super) mod attached_lki_tests;
+#[path = "evaluator_selection_attachment_hosts.rs"]
+mod attachment_hosts;
 #[path = "evaluator_selection_card_names.rs"]
 mod card_names;
 #[path = "evaluator_selection_library_tops.rs"]
@@ -164,6 +166,9 @@ pub(super) fn evaluate(
 
     if let (SelectorKind::ObjectsInSetEnchantableByObject, [objects, aura]) = (selector, inputs) {
         return evaluate_enchantable_objects(queries, *objects, *aura, maximum, registers);
+    }
+    if let (SelectorKind::ObjectsInSetAbleToHost, [hosts, attachments]) = (selector, inputs) {
+        return attachment_hosts::select(queries, *hosts, *attachments, maximum, registers);
     }
     if let Some(kind) = fixed_options(selector, inputs) {
         return Ok(RuntimeValue::DecisionOptions(kind));

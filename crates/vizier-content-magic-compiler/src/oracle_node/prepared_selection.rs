@@ -52,6 +52,44 @@ fn chosen_set(
     Ok(())
 }
 
+/// "Attach them to a creature you choose": the step names the hosts, and only
+/// a host that can take each attachment is offered. `None` for another action.
+fn attachment_host(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    steps: &[ir::SelectionStep],
+    action: &ir::Operation,
+) -> Option<Lowered<()>> {
+    let [
+        ir::SelectionStep {
+            binding,
+            chooser: ir::SelectionChooser::Players(chooser),
+            constraints,
+            count: ir::Count::Exactly(ir::Expr::Constant(1)),
+            objects,
+        },
+    ] = steps
+    else {
+        return None;
+    };
+    let ir::Operation::AttachEach {
+        actor,
+        attachments,
+        count: None,
+        hosts: ir::Recipients::Objects(ir::ObjectSet::Prepared(prepared)),
+        each_host: false,
+    } = action
+    else {
+        return None;
+    };
+    let same = serde_json::to_value(chooser).ok() == serde_json::to_value(actor).ok();
+    (constraints.is_empty() && prepared.0 == binding.0 && same).then(|| {
+        lowering.field("action", |lowering| {
+            super::attach_host::attach(lowering, scope, actor, attachments, objects, action)
+        })
+    })
+}
+
 pub(super) fn inspect_selection(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -202,6 +240,9 @@ pub(super) fn inspect_selection(
             .all(|step| matches!(step.chooser, ir::SelectionChooser::Chance))
     {
         return super::super::chance::lower(lowering, scope, steps, action);
+    }
+    if let Some(result) = attachment_host(lowering, scope, steps, action) {
+        return result;
     }
     if let [step] = steps
         && let ir::SelectionChooser::Players(ir::PlayerSet::One(player)) = &step.chooser

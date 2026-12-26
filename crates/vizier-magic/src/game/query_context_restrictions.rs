@@ -191,6 +191,31 @@ impl RulesQuery<'_> {
         .is_ok_and(|legal| legal)
     }
 
+    /// Whether `attachment` can be attached to the permanent `host`: an Aura
+    /// by its enchant ability, an Equipment or a Fortification by the type of
+    /// the host (rules 301.5c, 301.6 and 303.4c).
+    pub(in crate::game) fn can_host(
+        &self,
+        host: vizier_core::ObjectId,
+        attachment: vizier_core::ObjectId,
+    ) -> bool {
+        let (Ok(attached), Ok(holder)) = (
+            self.current_characteristics_shared(attachment),
+            self.current_characteristics_shared(host),
+        ) else {
+            return false;
+        };
+        let aura = self.pack.catalog().registries.subtypes.id_for("Aura");
+        if aura.is_some_and(|aura| attached.type_line.subtypes.contains(&aura)) {
+            return self.can_attach_aura(attachment, host);
+        }
+        crate::game::equipment_attachment::legal_type_relationship(
+            self.pack,
+            &attached.type_line,
+            &holder.type_line,
+        ) && self.can_attach_equipment(attachment, host)
+    }
+
     pub(in crate::game) fn prevent_protected_damage(
         &self,
         damage: crate::state::DamageEvent,
