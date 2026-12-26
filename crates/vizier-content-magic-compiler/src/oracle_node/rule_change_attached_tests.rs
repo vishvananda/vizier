@@ -436,3 +436,19 @@ fn controller_change_restriction_binds_the_effect_controller() {
     let everyone = ir::RuleChange::CantGainControl(ir::PlayerSet::All);
     assert!(lower(&mut Lowering::default(), &everyone).is_err());
 }
+
+#[test]
+fn a_resolved_effect_that_assigns_damage_as_unblocked_compiles() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let input = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000cb92",
+        "name": "Damage Witness", "layout": "normal", "mana_cost": "{2}",
+        "type_line": "Instant",
+        "oracle_text": "You may have creatures you control assign their combat damage this turn \
+                        as though they weren't blocked."
+    }))
+    .unwrap();
+    let (_, card) = grammar.compile_with_path(&input, &rules);
+    assert!(card.is_ok(), "{card:?}");
+}

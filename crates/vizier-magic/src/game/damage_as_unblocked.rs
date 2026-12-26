@@ -23,6 +23,16 @@ impl MagicEngine {
             .flatten()
     }
 
+    /// A rule makes this attacker assign its damage as though no creature
+    /// blocked it, so it has no blockers to assign to.
+    pub(super) fn assigns_as_unblocked(&self, source: ObjectId) -> bool {
+        super::live_rules::binds(
+            self,
+            source,
+            vizier_rules::LiveRule::AssignsDamageAsUnblocked,
+        )
+    }
+
     pub(super) fn may_assign_combat_damage_as_unblocked(&self, source: ObjectId) -> bool {
         self.static_restrictions(source)
             .is_some_and(|restrictions| {

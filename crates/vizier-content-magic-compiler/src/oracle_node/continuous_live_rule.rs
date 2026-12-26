@@ -380,6 +380,7 @@ fn state(
                         | LiveRule::CantAttackControllerOrPlaneswalkers
                         | LiveRule::AttacksCapturedPlayerIfAble
                         | LiveRule::ShroudIgnoredByCapturedPlayer
+                        | LiveRule::AssignsDamageAsUnblocked
                 )
             ) =>
         {

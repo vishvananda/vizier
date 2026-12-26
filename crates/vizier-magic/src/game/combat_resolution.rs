@@ -134,6 +134,9 @@ impl MagicEngine {
                 }
                 _ => Vec::new(),
             };
+            if redirectors.len() <= 1 && self.assigns_as_unblocked(attacker.attacker) {
+                continue;
+            }
             if redirectors.len() > 1 {
                 let DefenderRef::Player(defender) = attacker
                     .current_defender
@@ -354,9 +357,15 @@ impl MagicEngine {
                 assignments.push((*chosen).clone());
                 continue;
             }
-            let blockers = blockers_for_attacker(combat, attacker.attacker);
+            let as_unblocked = self.assigns_as_unblocked(attacker.attacker);
+            let blockers = if as_unblocked {
+                Vec::new()
+            } else {
+                blockers_for_attacker(combat, attacker.attacker)
+            };
             if blockers.is_empty() {
                 if matches!(attacker.block_status, BlockStatus::Unblocked)
+                    || as_unblocked
                     || self.object_has_keyword(attacker.attacker, "Trample")
                 {
                     let Some(defender) = attacker.current_defender.clone() else {

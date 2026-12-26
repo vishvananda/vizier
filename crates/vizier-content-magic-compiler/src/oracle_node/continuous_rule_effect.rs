@@ -114,6 +114,14 @@ pub(super) fn joins_contributions(lowering: &mut Lowering, rule: &ir::RuleChange
         })
 }
 
+/// "Assigns its combat damage as though it weren't blocked", with no choice.
+fn assigns_as_unblocked(rule: &ir::RuleChange) -> bool {
+    matches!(
+        rule,
+        ir::RuleChange::CombatDamage(ir::CombatDamageRule::AsUnblocked { optional: false })
+    )
+}
+
 /// The rules that a contribution states for one captured object, but that a
 /// described set keeps as a live rule (rule 611.2c).
 fn live_contribution(rule: &ir::RuleChange) -> Option<LiveRule> {
@@ -122,6 +130,8 @@ fn live_contribution(rule: &ir::RuleChange) -> Option<LiveRule> {
         ir::RuleChange::CombatDamage(ir::CombatDamageRule::UseToughness)
     ) {
         Some(LiveRule::AssignsDamageByToughness)
+    } else if assigns_as_unblocked(rule) {
+        Some(LiveRule::AssignsDamageAsUnblocked)
     } else if matches!(
         rule,
         ir::RuleChange::Prohibit(ir::ObjectAction::BeBlocked(ir::ObjectFilter::Any))
@@ -240,6 +250,15 @@ pub(super) fn rule_effect(
         )
     {
         return live::create_ignored_shroud(lowering, scope, operation, effect, player);
+    }
+    if assigns_as_unblocked(rule)
+        && matches!(
+            effect.affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::One(..))
+        )
+    {
+        let stated = Stated::Rule(LiveRule::AssignsDamageAsUnblocked);
+        return live::create(lowering, scope, operation, effect, stated);
     }
     if let Some(blockers) = prohibition::described_blockers(&change) {
         return prohibition::create_block(lowering, scope, operation, effect, blockers);

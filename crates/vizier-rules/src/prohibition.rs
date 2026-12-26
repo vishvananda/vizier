@@ -653,6 +653,9 @@ pub enum LiveRule {
     /// The player that the effect captured, its second capture, can target
     /// it as though it didn't have shroud (rule 702.18).
     ShroudIgnoredByCapturedPlayer,
+    /// It assigns its combat damage as though it weren't blocked (rule
+    /// 510.1c). The player does not choose.
+    AssignsDamageAsUnblocked,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -808,6 +811,7 @@ impl LiveRule {
             Self::CantAttackControllerOrPlaneswalkers => 15,
             Self::AttacksCapturedPlayerIfAble => 16,
             Self::ShroudIgnoredByCapturedPlayer => 17,
+            Self::AssignsDamageAsUnblocked => 18,
         }
     }
 
@@ -832,6 +836,7 @@ impl LiveRule {
             15 => Some(Self::CantAttackControllerOrPlaneswalkers),
             16 => Some(Self::AttacksCapturedPlayerIfAble),
             17 => Some(Self::ShroudIgnoredByCapturedPlayer),
+            18 => Some(Self::AssignsDamageAsUnblocked),
             _ => None,
         }
     }
