@@ -267,6 +267,7 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::UnattachGrantingObject
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::EachOtherPlayerGainsLife(1..)
+            | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
             | AdditionalCostDefinition::GainLife {
                 recipient: crate::TargetPredicate::OpponentPlayer,
                 amount: crate::NumberExpr::Constant(1..=65_535),

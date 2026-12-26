@@ -259,26 +259,47 @@ pub(super) fn exiled_to_graveyard(
     part: &ir::CostPart,
     set: &ir::ObjectSet,
 ) -> Lowered<AdditionalCostSpec> {
-    let opponents = matches!(
-        set,
-        ir::ObjectSet::Zone {
-            scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
-            kind: ir::ObjectKind::Card,
-            filter: ir::ObjectFilter::OwnedBy(ir::PlayerSet::OpponentsOf(
-                ir::PlayerRef::AbilityController
-            )),
-        }
-    );
-    if !opponents {
-        return Err(lowering.refuse(
+    let pool = if let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
+        kind: ir::ObjectKind::Card,
+        filter,
+    } = set
+    {
+        exiled_pool(filter)
+    } else {
+        None
+    };
+    pool.map(AdditionalCostSpec::Extension).ok_or_else(|| {
+        lowering.refuse(
             "CostPart",
             part,
             NodeCapability::Engine("a cost that moves an exiled card of another pool"),
-        ));
+        )
+    })
+}
+
+/// The exiled cards that the payer chooses from: the cards that opponents
+/// own, or the cards that are exiled with the source (rule 607.2a).
+fn exiled_pool(filter: &ir::ObjectFilter) -> Option<AdditionalCostExtension> {
+    let with_source = |filter: &ir::ObjectFilter| {
+        matches!(filter, ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source))
+    };
+    if matches!(
+        filter,
+        ir::ObjectFilter::OwnedBy(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+    ) {
+        return Some(AdditionalCostExtension::PutOpponentExiledCardIntoGraveyard);
     }
-    Ok(AdditionalCostSpec::Extension(
-        AdditionalCostExtension::PutOpponentExiledCardIntoGraveyard,
-    ))
+    if with_source(filter) {
+        return Some(AdditionalCostExtension::PutExiledWithSourceIntoGraveyard { creature: false });
+    }
+    if let ir::ObjectFilter::AllOf(parts) = filter
+        && let [ir::ObjectFilter::CardType(CardType::Creature), source] = parts.as_slice()
+        && with_source(source)
+    {
+        return Some(AdditionalCostExtension::PutExiledWithSourceIntoGraveyard { creature: true });
+    }
+    None
 }
 
 /// Exile one matching card from the activating player's graveyard (rules 118.3, 602.2b).

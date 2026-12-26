@@ -99,6 +99,7 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         Cost::ExileTopCardOfYourGraveyard => objects(1, CostListAct::Graveyard),
         // A list reads its pools from the payer's zones; exile is shared.
         Cost::PutOpponentExiledCardIntoGraveyard
+        | Cost::PutExiledWithSourceIntoGraveyard { .. }
         | Cost::RevealCardsFromHand { .. }
         | Cost::SacrificeGrantingObject
         | Cost::UnattachGrantingObject

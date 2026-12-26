@@ -185,11 +185,29 @@ impl MagicEngine {
                     );
                 }
             }
+            [AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature }] => {
+                // A quote can hold no choice yet.
+                if !printed_objects.is_empty() {
+                    let allowed = super::exiled::with_source(self, subject.object(), *creature);
+                    let (request, last_known) = super::exiled::plan(
+                        self,
+                        |object| allowed.contains(&object),
+                        printed_objects,
+                        preceding_zone_changes,
+                    )?;
+                    requests.push(vec![request]);
+                    locked_choices.ordered_objects[0] = ObjectReference::LastKnown(last_known);
+                }
+            }
             [AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard] => {
                 // A quote can hold no choice yet.
                 if !printed_objects.is_empty() {
-                    let (request, last_known) =
-                        super::exiled::plan(self, player, printed_objects, preceding_zone_changes)?;
+                    let (request, last_known) = super::exiled::plan(
+                        self,
+                        |object| super::exiled::matches(self, player, object),
+                        printed_objects,
+                        preceding_zone_changes,
+                    )?;
                     requests.push(vec![request]);
                     locked_choices.ordered_objects[0] = ObjectReference::LastKnown(last_known);
                 }

@@ -55,6 +55,7 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::ExileCardsFromSingleGraveyard { .. }
         | Cost::ExileTopCardOfYourGraveyard
         | Cost::PutOpponentExiledCardIntoGraveyard
+        | Cost::PutExiledWithSourceIntoGraveyard { .. }
         | Cost::RevealCardsFromHand { .. }
         | Cost::SacrificeGrantingObject
         | Cost::UnattachGrantingObject

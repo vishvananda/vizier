@@ -1,11 +1,13 @@
-//! "Put a card an opponent owns from exile into that player's graveyard" as a
-//! cost (rules 118.3 and 601.2h). Exile is shared and public, so one pass over
-//! it finds the cards, and the payer chooses one.
+//! "Put a card from exile into its owner's graveyard" as a cost (rules 118.3
+//! and 601.2h): a card that an opponent owns, or a card that is exiled with
+//! the source. The payer chooses one.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_core::{ObjectId, PlayerId};
 
 use super::super::MagicEngine;
+use super::super::evaluator::RuntimeQueries;
+use super::super::query::object_card_has_type;
 use crate::state::{
     LastKnownId, ObjectReference, ObjectRole, RegionPlacement, ZoneChangeRequest, ZoneKind,
 };
@@ -35,18 +37,40 @@ pub(in crate::game) fn candidates(engine: &MagicEngine, player: PlayerId) -> Vec
         .collect()
 }
 
+/// The cards that are exiled with `source`, the creature cards alone when
+/// `creature` (rule 607.2a). Work is one read of the record of the source.
+pub(in crate::game) fn with_source(
+    engine: &MagicEngine,
+    source: ObjectId,
+    creature: bool,
+) -> Vec<ObjectId> {
+    let query = engine.rules_query();
+    RuntimeQueries::cards_exiled_with(&query, &ObjectReference::Live(source))
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|card| {
+            let ObjectReference::Live(object) = card else {
+                return None;
+            };
+            let creature_card =
+                !creature || object_card_has_type(engine, object, engine.pack.creature_type());
+            creature_card.then_some(object)
+        })
+        .collect()
+}
+
 /// The move of the one chosen card to its owner's graveyard, with the record
 /// that the stack object keeps.
 pub(in crate::game) fn plan(
     engine: &MagicEngine,
-    player: PlayerId,
+    allowed: impl Fn(ObjectId) -> bool,
     objects: &[ObjectReference],
     preceding_zone_changes: usize,
 ) -> Option<(ZoneChangeRequest, LastKnownId)> {
     let [ObjectReference::Live(object)] = objects else {
         return None;
     };
-    if !matches(engine, player, *object) {
+    if !allowed(*object) {
         return None;
     }
     let owner = engine.owner(*object)?;

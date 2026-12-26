@@ -287,6 +287,11 @@ pub enum AdditionalCostDefinition {
     /// Put one card that an opponent owns from exile into that player's
     /// graveyard (rules 118.3 and 601.2h).
     PutOpponentExiledCardIntoGraveyard,
+    /// "Put a card exiled with this into its owner's graveyard", a creature
+    /// card when `creature` (rules 118.3 and 607.2a).
+    PutExiledWithSourceIntoGraveyard {
+        creature: bool,
+    },
 
     TapPermanent(TargetPredicate),
     TapPermanentCount {
@@ -377,6 +382,7 @@ impl AdditionalCostDefinition {
             | Self::SacrificeGrantingObject
             | Self::UnattachGrantingObject
             | Self::PutOpponentExiledCardIntoGraveyard
+            | Self::PutExiledWithSourceIntoGraveyard { .. }
             | Self::TapPermanent(_)
             | Self::TapCreaturesTotalPower { .. }
             | Self::DiscardLastCardDrawnThisTurn

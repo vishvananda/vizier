@@ -90,7 +90,8 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard => "Exile",
-        AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => "Put into graveyard",
+        AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+        | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => "Put into graveyard",
         AdditionalCostDefinition::PutHandCardOnLibraryTop => "Put on library",
         AdditionalCostDefinition::ReturnUnblockedAttacker
         | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker

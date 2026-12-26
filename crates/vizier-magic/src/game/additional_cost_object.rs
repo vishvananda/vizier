@@ -105,6 +105,9 @@ impl MagicEngine {
                 None,
                 Some((player, exclude_source.then_some(subject.object()))),
             ),
+            AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature } => {
+                super::exiled::with_source(self, subject.object(), *creature).contains(&object)
+            }
             AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
                 super::exiled::matches(self, player, object)
             }
