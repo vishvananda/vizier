@@ -1430,6 +1430,16 @@ fn duration(
             ..
         }) if named.0 == result
     );
-    (while_exiled || matches!(duration, ir::Duration::Indefinite))
+    // "It remains exiled" can name the exile only by its act. The cards are
+    // then the arrivals of that move.
+    let earlier_exile = matches!(source, Source::Arrived { .. })
+        && matches!(
+            duration,
+            ir::Duration::WhileExiled(ir::ObjectRef::Earlier {
+                what: ir::EarlierObjects::Exiled,
+                by: None,
+            })
+        );
+    (while_exiled || earlier_exile || matches!(duration, ir::Duration::Indefinite))
         .then_some(DurationKind::Permanent)
 }
