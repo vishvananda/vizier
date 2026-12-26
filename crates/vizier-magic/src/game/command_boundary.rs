@@ -438,7 +438,15 @@ pub(super) fn stage_with_controller_change_watch(
         event,
         transaction.validates_indexes(),
     )?;
-    let snapshot = triggers::snapshot_controller_changes(transaction.state(), context.queries);
+    let snapshot = triggers::snapshot_controller_changes(
+        transaction.state(),
+        context.queries,
+        crate::game::control_continuity::may_move_control(
+            control_snapshot.as_ref(),
+            context.rules,
+            &event.kind,
+        ),
+    );
     let suspend_snapshot =
         crate::game::suspend_control::snapshot(transaction.state(), context.pack, context.rules)?;
     // Both histories read the damage source before applying the event.

@@ -74,6 +74,12 @@ impl CardPack {
         self.flags.tracks_casting_mana()
     }
 
+    /// Whether a permanent has a printed ability that triggers as its
+    /// controller loses it.
+    pub(crate) fn watches_control_loss(&self) -> bool {
+        self.flags.watches_control_loss()
+    }
+
     /// Whether a program reads which creatures convoked a spell.
     pub(crate) fn records_convokers(&self) -> bool {
         self.flags.records_convokers()

@@ -48,10 +48,10 @@ fn plan(
     // during cleanup. Only preview the unscheduled path while a control
     // watcher is live, using the same reducer and trigger collector as commit.
     let watches_control = scheduled.observed.is_empty()
-        && engine.rules_query().effects().any(|(_, effect)| {
+        && (engine.rules_query().effects().any(|(_, effect)| {
             matches!(&effect.kind, EffectKind::DelayedTrigger(trigger)
                 if trigger.event_kind == super::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE)
-        });
+        }) || super::triggers::has_printed_watcher(&engine.rules_query())?);
     // A trigger can wait here only after an effect ended the turn (724.1f).
     let waiting = !engine.active_flow().pending_triggers.is_empty();
     if scheduled.observed.is_empty() && !watches_control && !waiting {

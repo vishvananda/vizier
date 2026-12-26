@@ -193,6 +193,17 @@ const CASTING_SOURCE_RECORDS: u32 = 1 << 29;
 const GRAVEYARD_CARD_RULES: u32 = 1 << 30;
 const EXCESS_DAMAGE_WATCHERS: u32 = 1 << 31;
 
+// Flags for which `bits` has no more place.
+/// A static rule says that damage can't be prevented.
+const PREVENTION_PROHIBITIONS: u8 = 1;
+/// A face holds the trigger of epic (rule 702.50a).
+const EPIC_SPELLS: u8 = 1 << 1;
+/// A program reads which creatures convoked a spell.
+const CONVOKE_RECORDS: u8 = 1 << 2;
+/// A permanent has a printed ability that triggers as its controller loses it.
+const CONTROL_LOSS_WATCHERS: u8 = 1 << 3;
+const MORE: u8 = PREVENTION_PROHIBITIONS | EPIC_SPELLS | CONVOKE_RECORDS | CONTROL_LOSS_WATCHERS;
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
     bits: u32,
@@ -200,12 +211,8 @@ pub struct ReleaseFlags {
     player_actions: u32,
     /// The smallest spell limit of any program.
     minimum_spell_limit: Option<u16>,
-    /// A static rule says that damage can't be prevented.
-    prevention_prohibitions: bool,
-    /// A face holds the trigger of epic (rule 702.50a).
-    epic_spells: bool,
-    /// A program reads which creatures convoked a spell.
-    convoke_records: bool,
+    /// The flags of `MORE`.
+    more: u8,
 }
 
 impl ReleaseFlags {
@@ -305,15 +312,18 @@ impl ReleaseFlags {
                 )
             }),
         );
-        self.prevention_prohibitions |= any_operation(operations, &|operation| {
-            matches!(
-                operation,
-                Operation::EmitProhibition {
-                    act: vizier_rules::ProhibitedAct::DamageUnpreventable { .. },
-                    ..
-                }
-            )
-        });
+        self.set_more(
+            PREVENTION_PROHIBITIONS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::EmitProhibition {
+                        act: vizier_rules::ProhibitedAct::DamageUnpreventable { .. },
+                        ..
+                    }
+                )
+            }),
+        );
         self.set(
             OTHERS_LIFE_GAIN_RULES,
             any_operation(operations, &|operation| {
@@ -436,7 +446,7 @@ impl ReleaseFlags {
                 )
             }),
         );
-        self.convoke_records |= asks_convokers(operations);
+        self.set_more(CONVOKE_RECORDS, asks_convokers(operations));
         self.set(
             CASTING_SOURCE_RECORDS,
             any_operation(operations, &asks_mana_sources),
@@ -449,6 +459,11 @@ impl ReleaseFlags {
 
     fn add_ability(&mut self, catalog: &DefinitionCatalog, ability: &AbilityDefinition) {
         if let Some(trigger) = ability.trigger.as_ref() {
+            self.set_more(
+                CONTROL_LOSS_WATCHERS,
+                trigger.observes(TriggerEventKind::ControllerChanged)
+                    && trigger.from_zone == Some(crate::AbilityZone::Battlefield),
+            );
             for event in std::iter::once(&trigger.event).chain(&trigger.additional_events) {
                 if trigger.observation_condition
                     == Some(crate::TriggerObservationCondition::FirstForObjectThisTurn)
@@ -485,7 +500,10 @@ impl ReleaseFlags {
                 trigger.observes(TriggerEventKind::StateTrigger),
             );
         }
-        self.epic_spells |= crate::cipher_program::is_epic_trigger(catalog, ability);
+        self.set_more(
+            EPIC_SPELLS,
+            crate::cipher_program::is_epic_trigger(catalog, ability),
+        );
         self.set(MOVES, targets_read_arrival(ability));
         self.set(DEPARTURE_OBSERVERS, observes_departure(ability));
         self.set(TRIGGER_RULES, ability.trigger_rule.is_some());
@@ -510,6 +528,13 @@ impl ReleaseFlags {
         }
     }
 
+    /// The same for a flag of `MORE`.
+    fn set_more(&mut self, bit: u8, on: bool) {
+        if on {
+            self.more |= bit;
+        }
+    }
+
     const fn has(self, bit: u32) -> bool {
         self.bits & bit != 0
     }
@@ -518,41 +543,42 @@ impl ReleaseFlags {
     #[must_use]
     pub fn includes(self, other: Self) -> bool {
         self.bits & other.bits == other.bits
-            && (self.prevention_prohibitions || !other.prevention_prohibitions)
-            && (self.epic_spells || !other.epic_spells)
-            && (self.convoke_records || !other.convoke_records)
+            && self.more & other.more == other.more
             && self.player_actions & other.player_actions == other.player_actions
             && other
                 .minimum_spell_limit
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, [bool; 3]) {
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, u8) {
         (
             self.bits,
             self.player_actions,
             self.minimum_spell_limit,
-            [
-                self.prevention_prohibitions,
-                self.epic_spells,
-                self.convoke_records,
-            ],
+            self.more,
         )
+    }
+
+    /// Whether a permanent has a printed ability that triggers as its
+    /// controller loses it.
+    #[must_use]
+    pub const fn watches_control_loss(self) -> bool {
+        self.more & CONTROL_LOSS_WATCHERS != 0
     }
 
     /// Whether a program reads which creatures convoked a spell.
     #[must_use]
     pub const fn records_convokers(self) -> bool {
-        self.convoke_records
+        self.more & CONVOKE_RECORDS != 0
     }
 
-    /// Refuses a player action that this version does not know. Each of the 32
-    /// bits names a flag, so no value of `bits` is unknown.
+    /// Refuses a player action or a flag that this version does not know. Each
+    /// of the 32 bits names a flag, so no value of `bits` is unknown.
     pub(crate) fn from_parts(
         bits: u32,
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
-        [prevention_prohibitions, epic_spells, convoke_records]: [bool; 3],
+        more: u8,
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
@@ -561,20 +587,18 @@ impl ReleaseFlags {
                 OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
                 |mask, action| mask | (1 << action.tag()),
             );
-        (player_actions & !known_actions == 0).then_some(Self {
+        (player_actions & !known_actions == 0 && more & !MORE == 0).then_some(Self {
             bits,
             player_actions,
             minimum_spell_limit,
-            prevention_prohibitions,
-            epic_spells,
-            convoke_records,
+            more,
         })
     }
 
     /// Whether a spell of this pack can stop its caster from casting.
     #[must_use]
     pub const fn has_epic_spells(self) -> bool {
-        self.epic_spells
+        self.more & EPIC_SPELLS != 0
     }
 
     #[must_use]
@@ -779,7 +803,7 @@ impl ReleaseFlags {
     /// prevented, which each damage event then asks the live rules for.
     #[must_use]
     pub const fn forbids_damage_prevention(self) -> bool {
-        self.prevention_prohibitions
+        self.more & PREVENTION_PROHIBITIONS != 0
     }
 
     /// Whether a static rule gives spells a triggered ability, which each
@@ -975,7 +999,7 @@ mod tests {
                 let bit = 1 << action.tag();
                 assert_eq!(taken & bit, 0, "{action:?}");
                 taken |= bit;
-                let flags = ReleaseFlags::from_parts(0, bit, None, [false; 3]).unwrap();
+                let flags = ReleaseFlags::from_parts(0, bit, None, 0).unwrap();
                 assert!(flags.watches_player_action(action));
             } else {
                 let every = ReleaseFlags {
@@ -985,6 +1009,6 @@ mod tests {
                 assert!(!every.watches_player_action(action), "{action:?}");
             }
         }
-        assert!(ReleaseFlags::from_parts(0, taken, None, [false; 3]).is_some());
+        assert!(ReleaseFlags::from_parts(0, taken, None, 0).is_some());
     }
 }

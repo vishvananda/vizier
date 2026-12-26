@@ -897,7 +897,12 @@ fn matches_event(
                         | vizier_content_magic::TriggerCapture::BlockPairMembers => false,
                     })
         }
-        TriggerEventKind::ControllerChanged => false,
+        // The printed words of a permanent keep no value of the event.
+        TriggerEventKind::ControllerChanged => {
+            trigger.from_zone == Some(vizier_content_magic::AbilityZone::Battlefield)
+                && trigger.subject == TriggerSubject::Source
+                && values.is_empty()
+        }
         TriggerEventKind::BecomesUntapped if trigger.subject == TriggerSubject::Source => {
             trigger.subject == TriggerSubject::Source
                 && trigger.controller_scope

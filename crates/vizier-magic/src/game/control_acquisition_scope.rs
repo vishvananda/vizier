@@ -21,6 +21,16 @@ pub(in crate::game) enum Before {
     DerivedControllers(Snapshot),
 }
 
+impl Before {
+    /// An explicit record with no earlier controller holds only new objects.
+    pub(in crate::game) fn may_move_control(&self) -> bool {
+        match self {
+            Self::Explicit(explicit) => explicit.values().any(Option::is_some),
+            Self::BaseControllers { .. } | Self::DerivedControllers(_) => true,
+        }
+    }
+}
+
 pub(in crate::game) fn before(
     state: &MagicState,
     pack: &CardPack,
@@ -180,7 +190,10 @@ fn control_or_grant(operation: CharacteristicEffectOperation) -> bool {
     )
 }
 
-fn introduces_control_effect(effect: &EffectState, rules: &CharacteristicRules) -> bool {
+pub(in crate::game) fn introduces_control_effect(
+    effect: &EffectState,
+    rules: &CharacteristicRules,
+) -> bool {
     let EffectKind::Continuous(continuous) = &effect.kind else {
         return false;
     };

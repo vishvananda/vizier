@@ -405,8 +405,13 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
     } else {
         !has_zone_pattern
             // The zone of the source of an observed activation.
-            || (trigger.event == crate::TriggerEventKind::AbilityActivated
-                && trigger.additional_events.is_empty()
+            // And the printed words of a permanent that watches its own
+            // loss of control, which a delayed ability does not have.
+            || (matches!(
+                trigger.event,
+                crate::TriggerEventKind::AbilityActivated
+                    | crate::TriggerEventKind::ControllerChanged
+            ) && trigger.additional_events.is_empty()
                 && trigger.from_zone == Some(crate::AbilityZone::Battlefield)
                 && trigger.to_zone.is_none())
             || (trigger.event == crate::TriggerEventKind::SpellCast

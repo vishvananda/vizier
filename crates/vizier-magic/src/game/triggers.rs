@@ -70,7 +70,9 @@ pub(in crate::game) use targets::all_selected_targets_illegal;
 mod trigger_controller;
 #[path = "triggers_variable.rs"]
 mod variable;
-pub(super) use control_change::{collect_controller_change_triggers, snapshot_controller_changes};
+pub(super) use control_change::{
+    collect_controller_change_triggers, has_printed_watcher, snapshot_controller_changes,
+};
 pub(super) use state::collect_state_triggers;
 pub(super) use step::{BoundaryTriggerObservation, collect_boundary_triggers};
 pub(super) use targets::selected_mode_targets;

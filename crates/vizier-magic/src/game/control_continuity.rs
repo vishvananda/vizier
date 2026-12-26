@@ -32,6 +32,20 @@ impl Observation {
     }
 }
 
+/// Whether a permanent that is on the battlefield can have another controller
+/// after this event. The selection of control history answers it, except for
+/// a new effect, which has its own timestamp and is no part of that history.
+pub(super) fn may_move_control(
+    observation: Option<&Observation>,
+    rules: &CharacteristicRules,
+    kind: &MagicEventKind,
+) -> bool {
+    if let MagicEventKind::EffectCreated(effect) = kind {
+        return acquisition::scope::introduces_control_effect(effect, rules);
+    }
+    observation.is_some_and(|observation| observation.before.may_move_control())
+}
+
 pub(super) fn snapshot(
     state: &MagicState,
     pack: &CardPack,

@@ -752,6 +752,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         } => cast(lowering, event, spell_event, players, spells),
         ir::EventSpec::Damage(damage) => damage_event(lowering, event, damage),
         ir::EventSpec::Player {
+            event: ir::PlayerEvent::LosesControl,
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            objects: Some(objects),
+        } if is_source(objects) => control_lost(lowering),
+        ir::EventSpec::Player {
             event: player_event,
             players,
             objects,
@@ -998,6 +1003,25 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             Err(lowering.refuse(TYPE, event, NodeCapability::Engine(unobserved_event(event))))
         }
     }
+}
+
+/// "When you lose control of this artifact": another player gains control of
+/// it, or it leaves the battlefield (rule 603.10a).
+fn control_lost(lowering: &mut Lowering) -> Lowered<NodeTrigger> {
+    let mut trigger = event_part(
+        lowering,
+        &ir::EventSpec::Object {
+            event: ir::ObjectEvent::LeavesBattlefield,
+            objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+        },
+    )?;
+    let mut changed = spec(TriggerEventKind::ControllerChanged, TriggerSubject::Source);
+    changed.from_zone = Some(AbilityZone::Battlefield);
+    trigger.alternatives.push(changed);
+    // Neither event makes the source a departed one: the body reads the
+    // object of its source, last known or not (rule 608.2h).
+    trigger.reads_source = true;
+    Ok(trigger)
 }
 
 /// One trigger for a declaration that pairs the source with several creatures

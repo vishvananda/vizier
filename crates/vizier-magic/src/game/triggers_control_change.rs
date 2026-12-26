@@ -3,7 +3,7 @@
 //! The condition is a comparison, not an event, so the caller records the
 //! watched controllers before it stages an event and compares them afterwards.
 
-use vizier_content_magic::AbilityDefId;
+use vizier_content_magic::{AbilityDefId, AbilityZone, TriggerEventKind};
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
 use super::{EngineFault, ObservedTrigger};
@@ -12,7 +12,7 @@ use crate::game::query::RulesQuery;
 use crate::game::query_environment::RulesEnvironment;
 use crate::state::{
     EffectId, EffectKind, EffectState, FlowAddress, GameInstanceStatus, MagicEventKind, MagicState,
-    ObjectReference, ObjectRole, RulesSource, TypedValue,
+    ObjectReference, ObjectRole, RulesSource, TypedValue, ZoneKind,
 };
 
 /// Only use the map for lookups. The effect traversal determines the order
@@ -20,6 +20,18 @@ use crate::state::{
 #[derive(Debug, Clone, Default)]
 pub(in crate::game) struct ControllerChangeSnapshot {
     entries: std::collections::HashMap<(FlowAddress, EffectId), PlayerId>,
+    /// The permanents with a printed "when you lose control of this", in the
+    /// order of the battlefield.
+    printed: Vec<(FlowAddress, PrintedWatcher)>,
+}
+
+/// One permanent as it was before an event. The ability looks back in time
+/// (rule 603.10d), so its abilities and its controller are these.
+#[derive(Debug, Clone)]
+struct PrintedWatcher {
+    object: ObjectId,
+    controller: PlayerId,
+    abilities: Vec<AbilityDefId>,
 }
 
 /// A live delayed ability watching one permanent's controller.
@@ -48,11 +60,15 @@ enum SubjectState {
 pub(in crate::game) fn snapshot_controller_changes(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
+    may_move_control: bool,
 ) -> Option<ControllerChangeSnapshot> {
     let mut snapshot = ControllerChangeSnapshot::default();
     // Every watcher is a retained delayed effect. No effects means no flow
     // traversal or characteristic query can contribute a snapshot entry.
-    if state.effects().is_empty() {
+    // A printed watcher needs no effect: a static ability can change who
+    // controls its source. Most events cannot, and then no battlefield is read.
+    let printed = may_move_control && queries.pack.watches_control_loss();
+    if state.effects().is_empty() && !printed {
         return None;
     }
     let _: Result<(), EngineFault> = visit_running_flows(state, queries, |query| {
@@ -64,10 +80,15 @@ pub(in crate::game) fn snapshot_controller_changes(
                 .entries
                 .insert((query.address(), watcher.id), controller);
         }
+        if printed {
+            for watcher in printed_watchers(&query)? {
+                snapshot.printed.push((query.address(), watcher));
+            }
+        }
         Ok(())
     });
     // A watcher created by the event has no prior controller to compare.
-    (!snapshot.entries.is_empty()).then_some(snapshot)
+    (!snapshot.entries.is_empty() || !snapshot.printed.is_empty()).then_some(snapshot)
 }
 
 /// Queue every watcher whose controller lost the permanent. Retire it
@@ -88,6 +109,7 @@ pub(in crate::game) fn collect_controller_change_triggers(
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut removals = Vec::new();
     visit_running_flows(state, queries, |query| {
+        collect_printed(&query, snapshot, caused_by, output)?;
         for watcher in watchers(state, &query) {
             let Some(&previous) = snapshot.entries.get(&(query.address(), watcher.id)) else {
                 continue;
@@ -146,6 +168,88 @@ pub(in crate::game) fn collect_controller_change_triggers(
         Ok(())
     })?;
     Ok(removals)
+}
+
+/// Whether a permanent on the battlefield would trigger as its controller
+/// loses it.
+pub(in crate::game) fn has_printed_watcher(query: &RulesQuery<'_>) -> Result<bool, EngineFault> {
+    Ok(query.pack.watches_control_loss() && !printed_watchers(query)?.is_empty())
+}
+
+/// The permanents on the battlefield with a printed ability that triggers as
+/// its controller loses it. A phased out permanent is not there (rule
+/// 702.26b). The work is linear in the abilities of the battlefield.
+fn printed_watchers(query: &RulesQuery<'_>) -> Result<Vec<PrintedWatcher>, EngineFault> {
+    let Some(battlefield) = query.optional_location(ZoneKind::Battlefield, None) else {
+        return Ok(Vec::new());
+    };
+    let mut found = Vec::new();
+    for source in query.battlefield_ability_sources(battlefield) {
+        let SubjectState::Controlled(controller) = subject_state(query, *source) else {
+            continue;
+        };
+        let abilities = crate::game::combat_trigger_definitions::definitions_with_query(
+            *query,
+            *source,
+            TriggerEventKind::ControllerChanged,
+        )?
+        .into_iter()
+        // A delayed ability of this event has no zone of its own.
+        .filter(|ability| {
+            ability
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.from_zone == Some(AbilityZone::Battlefield))
+        })
+        .map(|ability| ability.id)
+        .collect::<Vec<_>>();
+        if !abilities.is_empty() {
+            found.push(PrintedWatcher {
+                object: *source,
+                controller,
+                abilities,
+            });
+        }
+    }
+    Ok(found)
+}
+
+/// Queue the printed abilities of each permanent that changed its controller.
+/// The player who lost it controls them (rule 603.3a). A departure is the
+/// other event of the printed words, which its own observer reads.
+fn collect_printed(
+    query: &RulesQuery<'_>,
+    snapshot: &ControllerChangeSnapshot,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    for (address, watcher) in &snapshot.printed {
+        if *address != query.address() {
+            continue;
+        }
+        let SubjectState::Controlled(controller) = subject_state(query, watcher.object) else {
+            continue;
+        };
+        if controller == watcher.controller {
+            continue;
+        }
+        for ability in &watcher.abilities {
+            let definition = query
+                .pack
+                .catalog()
+                .ability(*ability)
+                .ok_or(EngineFault::AbilityDefinition)?;
+            output.push(ObservedTrigger {
+                address: query.address(),
+                ability: definition.clone(),
+                source: ObjectReference::Live(watcher.object),
+                controller: watcher.controller,
+                caused_by,
+                captured: Vec::new(),
+            });
+        }
+    }
+    Ok(())
 }
 
 /// Walks the active flow and its ancestors, which share this permanent's rules.
