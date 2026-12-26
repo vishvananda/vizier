@@ -131,6 +131,19 @@ pub(super) fn ordinal(
     }
 }
 
+/// "A card" or "another card" than the source.
+fn another_or_any_card(cards: &ir::ObjectFilter) -> bool {
+    matches!(cards, ir::ObjectFilter::Any)
+        || matches!(
+            cards,
+            ir::ObjectFilter::Not(excluded)
+                if matches!(
+                    excluded.as_ref(),
+                    ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+                )
+        )
+}
+
 /// "A spell other than the first spell each turn": the second or a later one.
 fn after_the_first(test: &ir::NumberTest) -> bool {
     let ir::NumberTest::Compare {
@@ -293,6 +306,21 @@ pub(super) fn ordinal_value(
         && let Some(fact) = counted_act(*player_event)
     {
         return history_ordinal(lowering, counted, players, fact, nth);
+    }
+    // "Cycle another card for the first time each turn": the history keeps
+    // each card that the player cycles. The source watches from the
+    // battlefield, so each card that it sees cycled is another one.
+    if nth == 1
+        && let ir::EventSpec::Discard {
+            players,
+            cards,
+            source_only: false,
+            kind: ir::DiscardKind::Cycling,
+            grouping: ir::DiscardGrouping::Card,
+        } = counted
+        && another_or_any_card(cards)
+    {
+        return history_ordinal(lowering, counted, players, PlayerFact::CardsCycled, nth);
     }
     let (kind, players, observation) = if let ir::EventSpec::Spell {
         event: ir::SpellEvent::Cast,

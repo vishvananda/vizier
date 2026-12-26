@@ -806,3 +806,15 @@ fn a_cast_other_than_the_first_of_a_turn_triggers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn the_first_other_card_that_is_cycled_in_a_turn_triggers() {
+    assert_eq!(
+        refusals(
+            "Creature",
+            "Whenever you cycle another card for the first time each turn, create a 1/1 white \
+             Human Soldier creature token."
+        ),
+        Vec::<String>::new()
+    );
+}
