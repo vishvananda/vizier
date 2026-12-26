@@ -204,14 +204,20 @@ pub(in crate::game) fn begin(
         return None;
     }
 
-    // One copy for each new target is a whole effect of
-    // `copy_spell::resolve_ability`, which asks for the order of the copies.
-    if program
-        .required_capabilities
-        .contains(&vizier_rules::Capability::CoreAction(
-            vizier_rules::ActionKind::CopyStackObjectForEach,
-        ))
-    {
+    // A copy of another object is a whole effect of
+    // `copy_spell::resolve_ability`, which asks for the new targets and for
+    // the order of the copies. A mode of a modal ability is such a program
+    // too (rule 700.2).
+    if [
+        vizier_rules::ActionKind::CopyStackObject,
+        vizier_rules::ActionKind::CopyStackObjectForEach,
+    ]
+    .into_iter()
+    .any(|kind| {
+        program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(kind))
+    }) {
         return None;
     }
 

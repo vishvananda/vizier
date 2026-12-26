@@ -1996,9 +1996,11 @@ fn evaluate_step(
         return Ok(step);
     }
     let binding_movement = movement_result::plan(view, &mut chunk.effects)?;
-    if matches!(context, context::Context::Spell { .. })
-        && let Some(payment) =
-            modal_counter_payment::evaluated_request(view, evaluation, &chunk.effects)
+    if matches!(
+        context,
+        context::Context::Spell { .. } | context::Context::Ability(_)
+    ) && let Some(payment) =
+        modal_counter_payment::evaluated_request(view, evaluation, &chunk.effects)
     {
         evaluation
             .requests

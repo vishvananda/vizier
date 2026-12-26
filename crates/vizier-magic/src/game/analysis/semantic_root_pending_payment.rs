@@ -394,7 +394,7 @@ fn restore_counter_payment(
     let Some(position) = payment.mode_position else {
         return Ok(());
     };
-    if !payment.subject.is_resolving_spell()
+    if !payment.subject.can_be_at_a_mode()
         || payment.instruction_payment
         || payment.assist.is_some()
         || payment.mana_ability.is_some()

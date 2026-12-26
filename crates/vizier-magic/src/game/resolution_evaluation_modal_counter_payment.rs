@@ -141,9 +141,10 @@ fn recover_request(
     context: &Context<'_>,
     evaluation: &mut ProgramEvaluation,
 ) -> Result<(), EngineFault> {
+    // A mode of a modal ability can ask for the tax too (rule 700.2).
     match context {
-        Context::Spell { .. } => {}
-        Context::Ability(_) | Context::Inherent { .. } => {
+        Context::Spell { .. } | Context::Ability(_) => {}
+        Context::Inherent { .. } => {
             return Err(EngineFault::InvalidInFlightCursor);
         }
     }

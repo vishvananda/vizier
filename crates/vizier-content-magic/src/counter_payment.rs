@@ -93,8 +93,11 @@ impl CounterPaymentSpec {
         else {
             return false;
         };
-        program.kind == ProgramKind::Resolution
-            && program.captures.is_empty()
+        // A mode of a modal triggered ability is a trigger program.
+        matches!(
+            program.kind,
+            ProgramKind::Resolution | ProgramKind::TriggerResolution
+        ) && program.captures.is_empty()
             && program
                 .parameters
                 .iter()

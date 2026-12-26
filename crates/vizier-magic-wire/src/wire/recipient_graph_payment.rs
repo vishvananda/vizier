@@ -63,7 +63,7 @@ fn check_mode_position(
         if position == 0 || position > 64 {
             return Err(WireError::new(WireErrorKind::OutOfRange, field));
         }
-        if instruction_payment || !subject.is_resolving_spell() {
+        if instruction_payment || !subject.can_be_at_a_mode() {
             return Err(WireError::new(WireErrorKind::InvalidDomain, field));
         }
     }

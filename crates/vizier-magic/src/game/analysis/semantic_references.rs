@@ -581,6 +581,24 @@ pub enum SemanticPendingSubject {
 }
 
 impl SemanticPendingSubject {
+    /// Whether the resolving spell or ability can be at one of its modes
+    /// (rule 700.2).
+    #[must_use]
+    pub const fn can_be_at_a_mode(self) -> bool {
+        match self {
+            Self::ResolutionSpell(_) | Self::ResolutionAbility(_) => true,
+            Self::Cast(_)
+            | Self::CastBack(_)
+            | Self::CastFace { .. }
+            | Self::ReturnEntry(_)
+            | Self::RetainedResolutionAbility(_)
+            | Self::SpecialAction(_)
+            | Self::ActivatedAbility { .. }
+            | Self::CombatDeclaration
+            | Self::TurnBoundary => false,
+        }
+    }
+
     /// Whether the subject binds a live resolving spell's visible stack row.
     #[must_use]
     pub const fn is_resolving_spell(self) -> bool {
