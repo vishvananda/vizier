@@ -809,8 +809,13 @@ fn activated_parameters(
                 engine.player(ability.controller)?;
                 Some(RuntimeValue::Player(ability.controller))
             }
+            // A group of players binds no parameter, as for a spell. The
+            // parameter then names the controller (rule 109.5).
             ValueType::Player => {
-                let player = if matches!(targets.peek(), Some(TargetRef::Player(_))) {
+                let group =
+                    !super::super::trigger_parameter_role::is_validated_target(program, *parameter)
+                        && super::super::resolve::reads_player_group(program, definition);
+                let player = if !group && matches!(targets.peek(), Some(TargetRef::Player(_))) {
                     let Some(TargetRef::Player(player)) = targets.next() else {
                         unreachable!("peeked player target");
                     };

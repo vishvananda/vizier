@@ -402,3 +402,10 @@ fn a_card_from_outside_the_game_can_be_the_one_effect() {
     verified("Put a card you own from outside the game into your hand.");
     assert!(compile("Put two cards you own from outside the game into your hand.").is_none());
 }
+
+#[test]
+fn a_loop_that_asks_nothing_does_not_stop_a_later_draw() {
+    let cost = "{2}, {T}, Sacrifice this artifact:";
+    let effect = "Exile any number of target players' graveyards. Draw a card.";
+    assert!(compiled("Artifact", &format!("{cost} {effect}")).is_some());
+}

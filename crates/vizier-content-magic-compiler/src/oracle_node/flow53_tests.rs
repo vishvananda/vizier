@@ -363,13 +363,10 @@ fn a_later_instruction_reads_each_players_own_discard() {
         "Each player discards all the cards in their hand, then draws that many cards minus one.",
         "Each player discards all the cards in their hand, then creates that many 2/2 black \
          Zombie creature tokens.",
+        "Each opponent discards all the cards in their hand, then draws that many cards.",
     ] {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
-    // The set of the opponents is gathered, which no draw can resume.
-    let text = "Each opponent discards all the cards in their hand, then draws that many cards.";
-    let found = compile("Sorcery", text).expect_err(text);
-    assert!(found.contains("decision within a sequence"), "{found}");
 }
 
 /// "Each player who can't discards a card": the players who sacrificed
