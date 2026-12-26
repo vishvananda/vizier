@@ -35,7 +35,7 @@ pub(in crate::game) fn begin_spell(
     }
     if spell.choices.modes.len() == 1
         && spell.choices.splices.is_empty()
-        && crate::game::tap_state_choice::is_only_question(program)
+        && crate::game::sole_question::is_all_of(program)
     {
         return None;
     }
@@ -201,8 +201,7 @@ pub(in crate::game) fn begin(
     {
         return None;
     }
-    if ability.choices.modes.len() <= 1 && crate::game::tap_state_choice::is_only_question(program)
-    {
+    if ability.choices.modes.len() <= 1 && crate::game::sole_question::is_all_of(program) {
         return None;
     }
     // A single hand-cloak mode is a complete procedure owned by the private

@@ -980,6 +980,7 @@ mod scenario;
 mod shadow_tests;
 mod shuffle;
 mod skip_replacement;
+mod sole_question;
 mod soulbond;
 pub(crate) mod source_counter;
 mod source_counter_condition;
