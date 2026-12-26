@@ -357,3 +357,15 @@ fn a_loss_of_life_is_doubled() {
     )
     .unwrap();
 }
+
+/// A gain that a player's own spell or ability causes is lost instead. A
+/// rule that only stops such a gain is not run.
+#[test]
+fn an_own_effect_gain_is_lost_instead() {
+    compiles(
+        "Enchantment",
+        "If a spell or ability would cause its controller to gain life, that \
+         player loses that much life instead.",
+    )
+    .unwrap();
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.entries53.rain_of_gore_own_spell_loses";
+case = "A player loses the life that their own spell would give";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["614.1a", "119.3"];
+
+state {
+  mana A = { white: 4 };
+  card oracle "d12b4b66-9453-4494-9547-c737f48277ed" as $rain { owner = B; controller = B; zone = battlefield; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mercy;
+}

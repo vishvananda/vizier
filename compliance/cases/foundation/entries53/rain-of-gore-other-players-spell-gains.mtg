@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.entries53.rain_of_gore_other_players_spell_gains";
+case = "A gain from another player's spell is not replaced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["614.1a"];
+
+state {
+  mana A = { green: 5 };
+  card oracle "d12b4b66-9453-4494-9547-c737f48277ed" as $rain { owner = A; controller = A; zone = battlefield; }
+  card oracle "9eb2912d-2130-49f2-9529-b58fa5a97a15" as $stream { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $stream choosing { target_group 1 = [B]; variable x = 4; };
+}

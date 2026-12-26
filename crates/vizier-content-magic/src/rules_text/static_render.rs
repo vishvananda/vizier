@@ -1451,15 +1451,24 @@ fn render_evasion_restriction(
         StaticRestriction::RollExtraDie => Ok(vec![RulesTextToken::Text(
             "If you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.".to_owned(),
         )]),
-        StaticRestriction::ReplaceLifeGain { each_player, loses } => {
+        StaticRestriction::ReplaceLifeGain {
+            each_player,
+            loses,
+            own_effect,
+        } => {
             let who = if each_player { "a player" } else { "an opponent" };
             let instead = if loses {
                 "loses that much life"
             } else {
                 "gains no life"
             };
+            let gain = if own_effect {
+                format!("a spell or ability would cause its controller, {who}, to gain life")
+            } else {
+                format!("{who} would gain life")
+            };
             Ok(vec![RulesTextToken::Text(format!(
-                "If {who} would gain life, that player {instead} instead."
+                "If {gain}, that player {instead} instead."
             ))])
         }
         StaticRestriction::DyingSourceToLibrary { bottom } => {
