@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WOC.timber-paladin-three";
+case = "Three Auras set ten by ten with vigilance and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:WOC", "Timber Paladin"];
+covers = ["613.4b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "0be44c76-9e3f-45c2-9b2c-6a5f00678780" as $pal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $a0 { owner = A; zone = hand; }
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $a1 { owner = A; zone = hand; }
+  card oracle "6a4068b0-fb4f-429c-a94e-47849f3eb7ef" as $a2 { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+
+}
+
+actions {
+  A cast $a0 targeting $pal;
+  A cast $a1 targeting $pal;
+  A cast $a2 targeting $pal;
+  A attack [$pal] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $pal];
+  A pass priority; B pass priority;
+  A assign combat_damage from $pal = [$bear: 4, B: 6];
+
+}
