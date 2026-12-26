@@ -913,8 +913,15 @@ impl MagicEngine {
             return false;
         }
         let payable = if self.subject_has_variable_cost(subject) {
+            // An alternative cost need not hold the X of the mana cost (a
+            // card exiled from the hand states it, rule 107.3a).
             self.payable_variable_range(viewer, subject)
                 .is_ok_and(|range| range.is_some())
+                || self.can_pay_one_of(
+                    viewer,
+                    subject,
+                    super::super::surge::offer_options(self, subject, object, viewer),
+                )
         } else {
             let mut options = self
                 .spell_payment_options_with_static_modifiers(
@@ -982,31 +989,7 @@ impl MagicEngine {
                         .unwrap_or_default(),
                 );
             }
-            let Some(player) = self.player(viewer) else {
-                return false;
-            };
-            let permissions = self.mana_spend_permissions_for_subject(viewer, subject);
-            options.into_iter().any(|(requirements, _, life)| {
-                if !self.can_pay_subject_life(viewer, u64::from(life), subject) {
-                    return false;
-                }
-                super::super::mana::spend_mana(
-                    &player.mana,
-                    &requirements,
-                    &self.mana_spend_kind_for_subject(subject),
-                    &permissions,
-                    self.unlimited_mana_for(viewer),
-                )
-                .is_some()
-                    || self.subject_has_plan(viewer, subject, &requirements)
-                    || self.can_pay_with_special_sources(viewer, subject, &requirements)
-                    || super::super::payment::assist::could_pay(
-                        self,
-                        viewer,
-                        subject,
-                        &requirements,
-                    )
-            })
+            self.can_pay_one_of(viewer, subject, options)
         };
         (payable
             || super::super::cost_tapped_target::can_offer(self, viewer, subject, choices)
@@ -1036,6 +1019,39 @@ impl MagicEngine {
                     &self.legal_target_groups_for_subject(subject),
                 )
             }
+    }
+
+    /// Whether the viewer can pay one of the mana and life prices.
+    fn can_pay_one_of(
+        &self,
+        viewer: PlayerId,
+        subject: crate::game::in_flight::InFlightSubject,
+        options: Vec<(
+            Vec<crate::state::ManaRequirement>,
+            super::super::cost_increase::AppliedStaticCostModifiers,
+            u32,
+        )>,
+    ) -> bool {
+        let Some(player) = self.player(viewer) else {
+            return false;
+        };
+        let permissions = self.mana_spend_permissions_for_subject(viewer, subject);
+        options.into_iter().any(|(requirements, _, life)| {
+            if !self.can_pay_subject_life(viewer, u64::from(life), subject) {
+                return false;
+            }
+            super::super::mana::spend_mana(
+                &player.mana,
+                &requirements,
+                &self.mana_spend_kind_for_subject(subject),
+                &permissions,
+                self.unlimited_mana_for(viewer),
+            )
+            .is_some()
+                || self.subject_has_plan(viewer, subject, &requirements)
+                || self.can_pay_with_special_sources(viewer, subject, &requirements)
+                || super::super::payment::assist::could_pay(self, viewer, subject, &requirements)
+        })
     }
 
     pub(in crate::game) fn selected_cast_is_instant(
