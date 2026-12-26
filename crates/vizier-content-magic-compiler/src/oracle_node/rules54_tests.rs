@@ -172,3 +172,12 @@ fn an_attacker_can_bring_other_creatures_into_the_attack() {
          if able.",
     );
 }
+
+#[test]
+fn one_effect_binds_a_player_and_the_creatures_of_that_player() {
+    accepted(
+        "Legendary Creature \u{2014} Human Cleric",
+        "Discard another card named Node Probe: Target player can't cast spells this turn, and \
+         creatures that player controls can't attack this turn.",
+    );
+}
