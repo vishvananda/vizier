@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH1.collected-conjuring-two-of-three";
+case = "Collected Conjuring casts two of three cheap sorceries among six cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Collected Conjuring"];
+covers = ["608.2g", "601.3e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc" as $conj { owner = A; zone = hand; }
+  mana A = { blue: 2, red: 2 };
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a3d287ec-1a39-4f91-acf1-7c1d2c00ed89" as $big; card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $sign; card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2; }
+}
+
+actions {
+  A cast $conj hold;
+  A pass priority;
+  B pass priority;
+  A choose for $conj choice 0 = $div;
+  A choose for $conj choice 0 = $spike;
+  A choose for $spike choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
