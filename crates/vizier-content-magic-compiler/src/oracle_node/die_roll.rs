@@ -37,6 +37,11 @@ pub(super) struct Rolls {
 }
 
 impl Rolls {
+    /// Each roll so far: the result that names it and its register.
+    pub(super) fn results(&self) -> impl Iterator<Item = (u32, Register)> + '_ {
+        self.values.iter().map(|(&result, &value)| (result, value))
+    }
+
     pub(super) fn rolled(&self) -> bool {
         self.latest.is_some()
     }
