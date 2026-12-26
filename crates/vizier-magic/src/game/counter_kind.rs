@@ -23,6 +23,7 @@ pub(crate) const DOUBLE_STRIKE_COUNTER: CounterKindId = CounterKindId(38);
 pub(crate) const PLUS_ONE_PLUS_ONE_COUNTER: CounterKindId = CounterKindId(1);
 pub(crate) const MIRE_COUNTER: CounterKindId = CounterKindId(2);
 pub(crate) const PLUS_ONE_PLUS_ZERO_COUNTER: CounterKindId = CounterKindId(3);
+pub(crate) const HONE_COUNTER: CounterKindId = CounterKindId(251);
 pub(crate) const CORPSE_COUNTER: CounterKindId = CounterKindId(4);
 pub(crate) const VITALITY_COUNTER: CounterKindId = CounterKindId(5);
 pub(crate) const MINUS_ONE_MINUS_ONE_COUNTER: CounterKindId = CounterKindId(6);
@@ -321,6 +322,7 @@ pub const fn kind_id(counter: vizier_content_magic::CounterKind) -> CounterKindI
         CounterKind::Vow => CounterKindId(248),
         CounterKind::Voyage => CounterKindId(249),
         CounterKind::Defense => crate::state::DEFENSE_COUNTER,
+        CounterKind::Hone => HONE_COUNTER,
     }
 }
 

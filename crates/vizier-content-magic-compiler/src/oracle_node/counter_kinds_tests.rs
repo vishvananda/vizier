@@ -52,7 +52,6 @@ fn counters_with_a_rule_that_does_not_run_are_refused() {
     for (type_line, text) in [
         ("Instant", "Put a decayed counter on target creature."),
         ("Instant", "Put an exalted counter on target creature."),
-        ("Instant", "Put a hone counter on target artifact."),
     ] {
         let card = source(type_line, text);
         let (_, result) = compiler.compile_with_path(&card, &rules);

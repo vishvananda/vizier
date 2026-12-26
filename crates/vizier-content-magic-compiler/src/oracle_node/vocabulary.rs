@@ -1138,9 +1138,10 @@ mod vocabulary_tests {
         assert_eq!(resolve(RadCounter), Some(CounterKind::Rad));
         assert_eq!(resolve(DefenseCounter), Some(CounterKind::Defense));
         // These counters have rules that the engine does not run.
-        for name in [DecayedCounter, ExaltedCounter, HoneCounter] {
+        for name in [DecayedCounter, ExaltedCounter] {
             assert_eq!(resolve(name), None);
         }
+        assert_eq!(resolve(HoneCounter), Some(CounterKind::Hone));
         assert_eq!(
             resolve(CounterName::TrainingCounter),
             Some(CounterKind::Training)

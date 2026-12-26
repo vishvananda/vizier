@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.hone-counters-add-to-the-equipment-bonus";
+case = "Hone counters add +1/+0 each to the bonus of the Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["122.1j", "613.4c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1 };
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $blade { owner = A; zone = battlefield; counters = {"hone": 3}; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $blade ability printed 2 targeting $a;
+}

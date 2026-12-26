@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.sets53.sting-gets-a-hone-counter-for-each-opposing-creature";
+case = "Sting gets a hone counter for each creature of the opponent and its host gets +1/+0 for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["122.1j", "613.4c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2 };
+  card oracle "9779f32c-b1a2-42a3-8e78-14c28c3ad254" as $sting { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sting;
+  A choose for $sting choice 0 = [B];
+  A choose for $sting choice 1 = [$a];
+  A pass priority;
+  B pass priority;
+}

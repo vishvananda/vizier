@@ -28,6 +28,8 @@ mod bestow;
 #[path = "characteristics/early_conditions.rs"]
 mod early_conditions;
 pub use bestow::BESTOW_CAST;
+#[path = "characteristics/hone.rs"]
+mod hone;
 #[path = "characteristics/impending.rs"]
 mod impending;
 pub use impending::IMPENDING_CAST;
@@ -468,6 +470,7 @@ fn derive_modified_layers(
         include_turn_effects,
     )?;
     apply_counters(object, rules, &mut current)?;
+    hone::apply(state, catalog, rules, object_id, &mut current)?;
     apply_designations(object, rules, &mut current)?;
     if counter_boundary < effects.len() {
         effect_application.apply(&effects[counter_boundary..], &mut current, None)?;
@@ -610,6 +613,7 @@ fn derive_without_static_fresh(
     let counter_boundary =
         effect_application.apply_before_counter_sublayer(&effects, &mut current)?;
     apply_counters(object, rules, &mut current)?;
+    hone::apply(state, catalog, rules, object_id, &mut current)?;
     apply_designations(object, rules, &mut current)?;
     if counter_boundary < effects.len() {
         effect_application.apply(&effects[counter_boundary..], &mut current, None)?;
