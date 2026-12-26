@@ -199,6 +199,10 @@ pub(super) fn acted(
     if let Some(set) = receipt::tapped_set(scope, result) {
         return Some(Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS)));
     }
+    // "Each creature dealt damage this way" (rule 120.1).
+    if let Some(set) = performed::damaged(scope, result) {
+        return Some(Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS)));
+    }
     if scope.unnamed.contains(&result)
         || !scope.movers.contains(&result) && !scope.batch_moves.contains_key(&result)
     {

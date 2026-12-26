@@ -1639,6 +1639,16 @@ fn past_set(
     if let Some(counted) = super::recorded_moves::counted(lowering, scope, objects) {
         return counted;
     }
+    // "For each creature dealt damage this way": the test reads each one as
+    // it is now, before state-based actions (rule 704.3).
+    if let (ir::ObjectSet::Recorded(result), Some(filter)) = (source, predicate)
+        && let Some(damaged) = super::performed::damaged(scope, result.0)
+    {
+        let filter = lowering.field("filter", |lowering| {
+            filter::lower_filter(lowering, scope, filter)
+        })?;
+        return select_matching(lowering, scope, damaged, MAXIMUM_BOUNDED_ITEMS, filter);
+    }
     let Objects::Set(set, _) = super::zone_groups::counted_objects(lowering, scope, objects)?
     else {
         return Err(lowering.refuse(
