@@ -450,6 +450,8 @@ impl MagicEngine {
             TargetChooser::OpponentChosenByAbilityController => {
                 (TargetChooser::OpponentChosenByAbilityController, None)
             }
+            // No player is asked for these: `random_targets` draws them.
+            TargetChooser::Random => (TargetChooser::Random, None),
             TargetChooser::EventPlayer
             | TargetChooser::EventObjectController
             | TargetChooser::DefendingPlayer => {
