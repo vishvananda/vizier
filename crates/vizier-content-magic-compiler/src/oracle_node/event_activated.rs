@@ -4,6 +4,7 @@ use super::trigger::{self, NodeTrigger};
 use crate::gather::Gather as _;
 use crate::{
     TriggerActivationKindFilter, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+    activation_keyword,
 };
 use oracle_ir_grammar::model::ir;
 
@@ -50,6 +51,10 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
         spec.object_filter = source;
         return Ok(NodeTrigger::single(spec, true));
     }
+    if let Some(mut spec) = keyword_ability(abilities) {
+        spec.controller_scope = controller_scope;
+        return Ok(NodeTrigger::single(spec, true));
+    }
     if let Some(kind) = named_kind(abilities) {
         let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
         spec.controller_scope = controller_scope;
@@ -86,6 +91,64 @@ fn named_kind(filter: &ir::ObjectFilter) -> Option<TriggerActivationKindFilter> 
         Some(TriggerActivationKindFilter::PowerUp)
     } else {
         None
+    }
+}
+
+/// "A boast ability", "an embalm or eternalize ability" or "this creature's
+/// outlast ability": the trigger on an activation of one of these keywords.
+/// `None` is another description.
+fn keyword_ability(filter: &ir::ObjectFilter) -> Option<crate::TriggerSpec> {
+    use ir::ObjectFilter as F;
+    let mut mask = 0;
+    let mut own = false;
+    for part in conjuncts(filter) {
+        if let F::AbilityOf(subject) = part
+            && matches!(subject.as_ref(), F::SameObject(ir::ObjectRef::Source))
+            && !own
+        {
+            own = true;
+        } else if mask == 0 {
+            mask = keyword_mask(part)?;
+        } else {
+            return None;
+        }
+    }
+    let subject = if own {
+        TriggerSubject::Source
+    } else {
+        TriggerSubject::Any
+    };
+    let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, subject);
+    spec.activation_kind_filter = TriggerActivationKindFilter::Keyword(mask);
+    (mask != 0).then_some(spec)
+}
+
+/// The keywords of one description, or of one of several.
+fn keyword_mask(filter: &ir::ObjectFilter) -> Option<u8> {
+    use ir::ObjectFilter as F;
+    let single = |filter: &F| {
+        let F::OnStack(ir::StackTrait::Keyword(keyword)) = filter else {
+            return None;
+        };
+        [
+            (ir::AbilityKeyword::Boast, activation_keyword::BOAST),
+            (ir::AbilityKeyword::Ninjutsu, activation_keyword::NINJUTSU),
+            (ir::AbilityKeyword::Outlast, activation_keyword::OUTLAST),
+            (ir::AbilityKeyword::Embalm, activation_keyword::EMBALM),
+            (
+                ir::AbilityKeyword::Eternalize,
+                activation_keyword::ETERNALIZE,
+            ),
+        ]
+        .into_iter()
+        .find_map(|(named, bit)| (named == *keyword).then_some(bit))
+    };
+    if let F::AnyOf(parts) = filter {
+        parts
+            .iter()
+            .try_fold(0, |mask, part| Some(mask | single(part)?))
+    } else {
+        single(filter)
     }
 }
 

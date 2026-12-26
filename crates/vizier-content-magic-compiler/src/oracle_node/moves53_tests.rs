@@ -6,6 +6,10 @@ fn compile(oracle_text: &str) -> Option<Program> {
 }
 
 fn compiled(type_line: &str, oracle_text: &str) -> Option<Program> {
+    card(type_line, oracle_text).map(|card| card.abilities[0].program.clone())
+}
+
+fn card(type_line: &str, oracle_text: &str) -> Option<crate::CompiledCard> {
     let source: crate::CardSource = serde_json::from_value(serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-00000000f053",
         "name": "Node Probe",
@@ -19,7 +23,7 @@ fn compiled(type_line: &str, oracle_text: &str) -> Option<Program> {
     let rules = crate::default_ruleset().expect("ruleset");
     let compiler = crate::OracleGrammarCompiler::shared().expect("grammar");
     let (_, result) = compiler.compile_with_path(&source, &rules);
-    result.ok().map(|card| card.abilities[0].program.clone())
+    result.ok()
 }
 
 fn verified(oracle_text: &str) -> Program {
@@ -442,4 +446,35 @@ fn a_rule_compares_with_the_objects_that_are_present() {
     assert!(!lowers(
         "Each creature with the greatest power has protection from each color."
     ));
+}
+
+/// The trigger on an activation names one keyword or one of two, and "this
+/// creature's" ability is one of the source.
+#[test]
+fn a_trigger_watches_the_activation_of_a_named_keyword_ability() {
+    use crate::{TriggerActivationKindFilter, TriggerSubject, activation_keyword as keyword};
+    for (words, mask, subject) in [
+        ("a boast ability", keyword::BOAST, TriggerSubject::Any),
+        ("a ninjutsu ability", keyword::NINJUTSU, TriggerSubject::Any),
+        (
+            "this creature's outlast ability",
+            keyword::OUTLAST,
+            TriggerSubject::Source,
+        ),
+        (
+            "an eternalize or embalm ability",
+            keyword::EMBALM | keyword::ETERNALIZE,
+            TriggerSubject::Any,
+        ),
+    ] {
+        let text = format!("Whenever you activate {words}, draw a card.");
+        let card = card("Creature — Human", &text).unwrap_or_else(|| panic!("refused: {text}"));
+        let trigger = card.abilities[0].spec.trigger.as_ref().expect("trigger");
+        assert_eq!(
+            trigger.activation_kind_filter,
+            TriggerActivationKindFilter::Keyword(mask),
+            "{text}"
+        );
+        assert_eq!(trigger.subject, subject, "{text}");
+    }
 }

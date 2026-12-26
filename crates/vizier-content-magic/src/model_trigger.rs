@@ -606,6 +606,20 @@ pub enum TriggerActivationKindFilter {
     Exhaust,
     /// A power-up ability (rule 702.193).
     PowerUp,
+    /// An ability of one of the keywords of an [`activation_keyword`] mask
+    /// that is not empty.
+    Keyword(u8),
+}
+
+/// The keywords that an activation trigger can name: boast (rule 702.142),
+/// ninjutsu (702.49), outlast (702.107), embalm (702.128) and eternalize
+/// (702.129).
+pub mod activation_keyword {
+    pub const BOAST: u8 = 1;
+    pub const NINJUTSU: u8 = 2;
+    pub const OUTLAST: u8 = 4;
+    pub const EMBALM: u8 = 8;
+    pub const ETERNALIZE: u8 = 16;
 }
 
 /// Shared step vocabulary for triggers and activation windows.

@@ -154,13 +154,14 @@ fn a_condition_finds_a_pair_that_shares_a_quality() {
     );
 }
 
-/// Rules 702.177a and 702.193: an observer of an activation reads which
-/// keyword ability was activated.
+/// Rules 702.142a, 702.177a and 702.193: an observer of an activation reads
+/// which keyword ability was activated.
 #[test]
 fn an_observer_names_exhaust_and_power_up_abilities() {
     for text in [
         "Whenever you activate an exhaust ability, draw a card.",
         "Whenever you activate a power-up ability, draw a card.",
+        "Whenever you activate a boast ability, draw a card.",
     ] {
         assert_eq!(
             refusals("Creature — Human", text),
@@ -168,14 +169,6 @@ fn an_observer_names_exhaust_and_power_up_abilities() {
             "{text}"
         );
     }
-    // No record says that an ability is a boast ability.
-    assert!(
-        !refusals(
-            "Creature — Human",
-            "Whenever you activate a boast ability, draw a card."
-        )
-        .is_empty()
-    );
 }
 
 /// Rules 201.5 and 509.1b: the blockers that a number of the holder

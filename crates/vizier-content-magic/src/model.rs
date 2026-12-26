@@ -90,7 +90,7 @@ pub use trigger::{
     TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
     TriggerConditionDefinition, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
     TriggerObservationCondition, TriggerStep, TriggerSubject, TriggerUseLimit,
-    ZoneChangeReasonFilter, trigger_use_limit,
+    ZoneChangeReasonFilter, activation_keyword, trigger_use_limit,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]

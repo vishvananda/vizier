@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.moves53.vizier_draws_for_an_eternalize_ability";
+case = "An eternalize ability draws a card for the controller of Vizier of the Anointed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["702.129a", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cb5aa38e-6a76-4c0c-be14-3c546acd353d" as $vizier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "80b8ee3d-4174-4f47-a533-a3db1e703382" as $pouncer { owner = A; zone = A.graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $pouncer ability printed 2 creating $token;
+}
