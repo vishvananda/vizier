@@ -6,7 +6,8 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::objects::{self, Objects};
 
-/// The first domain is the permanents of a zone set or the cards of one. The
+/// The first domain is the permanents of a zone set, the cards of one, a
+/// chosen set or the arrivals of a move. The
 /// exclusion is the source, the event subject or a set that lowers. Identity
 /// is the incarnation itself, so an object that left and returned is not the
 /// same object (rule 400.7).
@@ -34,7 +35,16 @@ pub(super) fn lower(
         }
     );
     let cards = super::card_choice::domain(domain);
-    if !permanents && cards.is_none() {
+    // Besides a zone, the domain is what an earlier instruction chose or
+    // moved. A union of zones is refused: the instructions that read its
+    // rest do not move a card of another zone first.
+    if !permanents
+        && cards.is_none()
+        && !matches!(
+            domain.as_ref(),
+            ir::ObjectSet::Selected(_) | ir::ObjectSet::Transition { .. }
+        )
+    {
         return Err(lowering.refuse(
             "ObjectSet",
             set,
@@ -92,8 +102,11 @@ pub(super) fn lower(
         let cards = super::card_choice::candidates(lowering, scope, cards)?;
         (cards, vizier_rules::MAXIMUM_BOUNDED_ITEMS)
     } else {
-        let Objects::Set(domain, maximum) = objects::lower_objects(lowering, scope, domain)? else {
-            unreachable!("battlefield zone is a set")
+        let lowered = lowering.field("objects", |lowering| {
+            objects::lower_objects(lowering, scope, domain)
+        })?;
+        let Objects::Set(domain, maximum) = lowered else {
+            unreachable!("a chosen set and a move record are sets")
         };
         (domain, maximum)
     };
