@@ -303,6 +303,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   `targeting` and no `choosing`.
 - Assist: `A cast $card;`, then `A payment assist B;`, one `B payment spend colorless;` for each mana of B, `B payment contribute 5;` with the number of generic mana that B pays, and
   `A payment auto;`. Targets and modes stay in the `cast` line. `contribute 0` declines.
+- A spell whose target **an opponent** chooses, with buyback or kicker (*Evangelize*): `A begin_cast $card;`, `B choose for $card choice 0 = $bear;`, then `A choose for $card choice 0 = true;` on the open payment pays the optional cost, then `A payment auto;`. Without the `true` line the cost is not paid.
 - "Can't block unless you control another Wolf": a case in which the card simply blocks passes without the text. Use two turns: it blocks while the other Wolf is there, the other Wolf
   dies, and on the next turn of the opponent the same block is refused.
 - "Can't be activated": the engine also says `cannot_pay`. Name rule 602.5 in the proof line, and add the legal partner in which the card that forbids it is in a hand.
