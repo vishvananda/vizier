@@ -13,8 +13,8 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{PermanentType, RegionCardType};
 use vizier_rules::{
     ActionKind, Capability, EntryTerm, GrantMana, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
-    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, Operation,
-    QueryKind, Register, SelectorKind, ValueType,
+    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, OfferedParts,
+    Operation, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Extent, Scope};
@@ -523,8 +523,10 @@ fn plays(lowering: &mut Lowering, count: &ir::Count, one_cast: bool) -> Lowered<
 /// The cost and the destination of a spell that the offer casts. Each other
 /// term has no operand.
 fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferTerms> {
+    let mut parts = OfferedParts::default();
     let read = play_terms::read(Some(terms), None).and_then(|mut read| {
         read.price_in_life();
+        parts = read.price_in_parts();
         let gap = [
             (read.condition.is_some(), play_condition::GAP),
             (read.limit.is_some(), play_terms::USE_LIMIT),
@@ -545,6 +547,7 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
             lands: false,
             one_per_owner: false,
             mandatory: false,
+            parts,
             terms,
         }),
         Err(name) => Err(lowering.refuse("PlayTerms", terms, NodeCapability::Engine(name))),

@@ -176,7 +176,9 @@ pub use program_invocations::{
     ActionInvocation, ProgramInvocations, actions_are_isolated_beside, inspect_invocations,
 };
 mod play_offer;
-pub use play_offer::{MAXIMUM_CARD_COPIES, MAXIMUM_OFFERED_PLAYS, OfferFace, OfferTerms};
+pub use play_offer::{
+    MAXIMUM_CARD_COPIES, MAXIMUM_OFFERED_PLAYS, OfferFace, OfferTerms, OfferedPart, OfferedParts,
+};
 pub use query_contract::{
     CONVOKERS_SELECTOR, PERMANENT_DISTINCT_COLORS_SELECTOR, ProgramQuery, QueryContract,
     QueryContractIr, SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR,

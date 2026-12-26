@@ -29,6 +29,51 @@ pub struct OfferTerms {
     /// The player cannot decline while a card can be cast without the
     /// activation of a mana ability (rules 601.3 and 608.2g).
     pub mandatory: bool,
+    /// What a spell costs instead of its mana cost, apart from life. The
+    /// terms of such a cast are `free`.
+    pub parts: OfferedParts,
+}
+
+/// One part of a cost that takes the place of a mana cost (rule 118.9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OfferedPart {
+    /// Discard one card.
+    DiscardCard,
+}
+
+impl OfferedPart {
+    const fn bit(self) -> u8 {
+        match self {
+            Self::DiscardCard => 1,
+        }
+    }
+}
+
+/// The parts of an alternative cost of an offered cast. All of them are paid.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct OfferedParts(u8);
+
+impl OfferedParts {
+    /// Each kind of part, in the order of payment.
+    const KINDS: [OfferedPart; 1] = [OfferedPart::DiscardCard];
+
+    pub const NONE: Self = Self(0);
+
+    #[must_use]
+    pub const fn with(self, part: OfferedPart) -> Self {
+        Self(self.0 | part.bit())
+    }
+
+    #[must_use]
+    pub const fn is_empty(self) -> bool {
+        self.0 == 0
+    }
+
+    pub fn iter(self) -> impl Iterator<Item = OfferedPart> {
+        Self::KINDS
+            .into_iter()
+            .filter(move |part| self.0 & part.bit() != 0)
+    }
 }
 
 /// The most copies of each card that one offer makes.
@@ -46,6 +91,10 @@ impl OfferTerms {
     /// A spell costs life equal to its mana value instead of its mana cost.
     const LIFE: i64 = 2 * Self::ONE_PER_OWNER;
     const MANDATORY: i64 = 2 * Self::LIFE;
+    /// The place of the parts of an alternative cost, above the terms.
+    const PARTS: i64 = 2 * Self::MANDATORY;
+    /// Above each set of parts.
+    const END: i64 = 2 * Self::PARTS;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -60,18 +109,21 @@ impl OfferTerms {
             })
             | (if self.terms.life { Self::LIFE } else { 0 })
             | (if self.mandatory { Self::MANDATORY } else { 0 })
+            | (self.parts.0 as i64 * Self::PARTS)
     }
 
     /// The terms of a code. An unknown bit gives no terms.
     #[must_use]
     #[expect(
+        clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "the first test bounds the number of copies"
+        reason = "the first test bounds the parts and the number of copies"
     )]
     pub const fn from_code(code: i64) -> Option<Self> {
         if code < 0
-            || code >= 2 * Self::MANDATORY
+            || code >= Self::END
             || (code & Self::LIFE != 0 && code & Self::PAID == 0)
+            || (code >= Self::PARTS && code & Self::PAID != 0)
         {
             return None;
         }
@@ -79,6 +131,7 @@ impl OfferTerms {
             lands: code & Self::LANDS != 0,
             one_per_owner: code & Self::ONE_PER_OWNER != 0,
             mandatory: code & Self::MANDATORY != 0,
+            parts: OfferedParts(((code % Self::END) / Self::PARTS) as u8),
             copies: ((code % Self::ONE_PER_OWNER) / Self::COPIES) as u8,
             terms: PlayTerms {
                 free: code & Self::PAID == 0,
