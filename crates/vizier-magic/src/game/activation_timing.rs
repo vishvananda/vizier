@@ -398,13 +398,10 @@ impl MagicEngine {
             self.effective_activated_ability_definition(selected.source, selected.ability_ordinal)?;
         let activation = ability.activation.as_ref()?;
         let source = selected.source;
-        let turns_up = super::morph::turn_up_keyword(self, selected).is_some();
-        if self.activated_abilities_prohibited(source, player)
-            || (!turns_up && self.activation_described_prohibited(player, source, Some(activation)))
-            || (!turns_up
-                && !activation.is_mana_ability
-                && self.split_second_on_stack().unwrap_or(true))
-        {
+        let prohibited = self.activated_abilities_prohibited(source, player)
+            || self.activation_described_prohibited(player, source, Some(activation))
+            || (!activation.is_mana_ability && self.split_second_on_stack().unwrap_or(true));
+        if prohibited && !self.pays_special_action(selected) {
             return Some("activation_prohibited");
         }
         let loyalty = activation.loyalty_cost.is_some();

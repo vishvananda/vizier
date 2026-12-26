@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.perms53.needle_allows_unlock";
+case = "A rule that stops activated abilities of a name does not stop unlocking a door of that Room";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["prohibition", "special-action", "boundary:recipient-root-order"];
+covers = ["116.2m", "709.5e", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  card oracle "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf" as $needle { owner = A; zone = hand; }
+  card oracle "f7574379-d10e-4bbf-b0b1-13feee753d8b" as $room { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0;
+  }
+}
+
+actions {
+  A cast $needle;
+  A choose for $needle choice 0 = "Grand Entryway";
+  A cast $room hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = [];
+  A pass priority; B pass priority;
+}

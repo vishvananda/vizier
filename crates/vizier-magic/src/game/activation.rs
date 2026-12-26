@@ -1380,6 +1380,14 @@ impl MagicEngine {
         Ok(Some(request))
     }
 
+    /// Whether the engine pays this special action as an activation: turn a
+    /// permanent face up, unlock a door or plot a card (rules 116.2b,
+    /// 709.5e and 702.170a). It activates no ability.
+    pub(super) fn pays_special_action(&self, selected: AbilityActivation) -> bool {
+        super::morph::turn_up_keyword(self, selected).is_some()
+            || super::cost_activation_filter::special_action(self, selected).is_some()
+    }
+
     pub(super) fn activated_abilities_prohibited(
         &self,
         source: vizier_core::ObjectId,
@@ -1470,18 +1478,21 @@ impl MagicEngine {
                 })
                 .map(|_| player),
         };
-        // Turning a permanent face up is a special action, which split second
-        // does not stop (rules 116.2b and 702.61a).
-        if !activation_definition.is_mana_ability
-            && super::morph::turn_up_keyword(self, activation).is_none()
-            && self.split_second_on_stack().unwrap_or(true)
-        {
-            return false;
-        }
         if activation_player != Some(player) {
             return false;
         }
-        if self.activated_abilities_prohibited(activation.source, player) {
+        // Split second and a rule that stops activated abilities do not stop
+        // a special action (rules 116.2 and 702.61b). Only a forbidden
+        // action asks what it is.
+        let prohibited = (!activation_definition.is_mana_ability
+            && self.split_second_on_stack().unwrap_or(true))
+            || self.activated_abilities_prohibited(activation.source, player)
+            || self.activation_described_prohibited(
+                player,
+                activation.source,
+                Some(activation_definition),
+            );
+        if prohibited && !self.pays_special_action(activation) {
             return false;
         }
         if super::morph::turn_up_keyword(self, activation).is_some()
@@ -1489,16 +1500,6 @@ impl MagicEngine {
                 self.rules_query(),
                 activation.source,
                 vizier_rules::ObjectChange::TurnFaceUp,
-            )
-        {
-            return false;
-        }
-        // Turning a permanent face up activates nothing (rule 116.2b).
-        if super::morph::turn_up_keyword(self, activation).is_none()
-            && self.activation_described_prohibited(
-                player,
-                activation.source,
-                Some(activation_definition),
             )
         {
             return false;
