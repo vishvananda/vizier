@@ -78,6 +78,7 @@ pub(super) fn lower(
             NodeCapability::Engine("player loop in a chosen order or direction"),
         ));
     };
+    super::discard_share::entering(scope, instruction);
     // The engine has one batch action for every player's whole hand.
     if let Some(transfer) = super::hands::transfer(instruction) {
         match transfer {
@@ -657,6 +658,7 @@ fn whole_hands(
     }
     let set = players::turn_order(scope);
     if !shuffle {
+        super::discard_share::hands(scope, set);
         operation::apply(
             scope,
             ActionKind::DiscardHands,
@@ -739,6 +741,7 @@ fn some_hands(
         });
     });
     let players = receipt::load(scope, set, ValueType::PlayerSet);
+    super::discard_share::hands(scope, players);
     operation::apply(
         scope,
         ActionKind::DiscardHands,

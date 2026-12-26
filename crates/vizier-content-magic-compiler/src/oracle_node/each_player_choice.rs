@@ -1408,6 +1408,7 @@ fn discard(lowering: &mut Lowering, scope: &mut Scope, cards: &ir::ObjectSet) ->
 
 /// Discard each card of one set (rule 701.9a).
 pub(super) fn discard_each(scope: &mut Scope, cards: Register, maximum: u16) {
+    super::discard_share::keep(scope, cards);
     let item = scope.emitter.register(ValueType::Object);
     scope.emitter.require(Capability::DiscardProposal);
     scope.emitter.open_block();

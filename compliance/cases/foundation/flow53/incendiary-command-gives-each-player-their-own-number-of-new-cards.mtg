@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow53.incendiary_command_gives_each_player_their_own_number_of_new_cards";
+case = "The hand mode draws each player as many cards as they discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["700.2", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d45a4924-daa0-4ac3-afd7-b66f636ce870" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 4]; target_group 1 = [B]; };
+}

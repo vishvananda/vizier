@@ -164,6 +164,7 @@ mod delayed_created_tests;
 mod delayed_presence;
 #[cfg(test)]
 mod delayed_trigger_tests;
+mod discard_share;
 #[cfg(test)]
 mod distinct_values_tests;
 mod distribution;

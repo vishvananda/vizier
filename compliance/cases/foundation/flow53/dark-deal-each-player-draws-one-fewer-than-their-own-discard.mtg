@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow53.dark_deal_each_player_draws_one_fewer_than_their_own_discard";
+case = "Each player draws one card fewer than that player discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c527eb80-ccac-40b8-8377-c31121613128" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y1; }
+}
+
+actions {
+  A cast $card;
+}

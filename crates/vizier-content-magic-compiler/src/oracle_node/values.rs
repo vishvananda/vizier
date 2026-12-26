@@ -1477,6 +1477,9 @@ fn count(lowering: &mut Lowering, scope: &mut Scope, objects: &ir::ObjectSet) ->
     if let Some(revealed) = super::card_sets::revealed_by_walk(lowering, scope, objects) {
         return revealed.map(|set| query_int(scope, QueryKind::ObjectSetSize, set));
     }
+    if let Some(counted) = super::discard_share::count(lowering, scope, objects) {
+        return counted;
+    }
     if let Some(counted) = super::receipt::count(lowering, scope, objects) {
         return counted;
     }

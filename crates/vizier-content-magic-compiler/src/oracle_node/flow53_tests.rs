@@ -354,3 +354,20 @@ fn a_controller_read_that_stays_true_is_kept() {
         "{found}"
     );
 }
+
+/// "That many" after a discard by each player is the number of that player
+/// (rules 608.2c and 701.9a).
+#[test]
+fn a_later_instruction_reads_each_players_own_discard() {
+    for text in [
+        "Each player discards all the cards in their hand, then draws that many cards minus one.",
+        "Each player discards all the cards in their hand, then creates that many 2/2 black \
+         Zombie creature tokens.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    // The set of the opponents is gathered, which no draw can resume.
+    let text = "Each opponent discards all the cards in their hand, then draws that many cards.";
+    let found = compile("Sorcery", text).expect_err(text);
+    assert!(found.contains("decision within a sequence"), "{found}");
+}

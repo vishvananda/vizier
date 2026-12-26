@@ -909,6 +909,8 @@ pub struct Scope {
     /// The greatest number of cards that one player discards in a discard of
     /// every hand, read before the discards.
     pub(super) most_discarded: Option<Register>,
+    /// The discard whose per-player numbers a later instruction reads.
+    pub(super) discard_share: Option<super::discard_share::Share>,
     /// The set of the players who paid life in this pass of a repeat.
     pub(super) paid_this_pass: Option<u16>,
     /// The piles that earlier instructions made.

@@ -323,6 +323,7 @@ pub(super) fn lower(
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
     use crate::compiler_hand_reset as reset;
+    super::discard_share::expect(scope, body);
     // The player loop owner moves every hand. The number that the draw reads
     // afterwards is read here, before the first discard.
     if let [movement, draw, ..] = body.instructions.as_slice()
