@@ -1369,6 +1369,23 @@ fn attached_count(
 /// How many objects the noted tap or untap changes, read just before it. No
 /// replacement changes which permanents become tapped.
 fn changes_tap(scope: &mut Scope, made: &Operation, tapped: bool) -> Option<Register> {
+    let (mut reads, turned) = turned_by_tap(scope, made, tapped)?;
+    let count = scope.emitter.register(ValueType::Int);
+    reads.push(Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![turned],
+    });
+    scope.emitter.insert_before(made, reads).then_some(count)
+}
+
+/// The permanents that the tap or untap of `made` turns, and the reads that
+/// select them. The reads belong before the proposal.
+fn turned_by_tap(
+    scope: &mut Scope,
+    made: &Operation,
+    tapped: bool,
+) -> Option<(Vec<Operation>, Register)> {
     let (Operation::ProposeEvent { inputs, .. } | Operation::ApplyAction { inputs, .. }) = made
     else {
         return None;
@@ -1429,13 +1446,7 @@ fn changes_tap(scope: &mut Scope, made: &Operation, tapped: bool) -> Option<Regi
         inputs: Vec::new(),
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
-    let count = scope.emitter.register(ValueType::Int);
-    reads.push(Operation::Query {
-        out: count,
-        kind: QueryKind::ObjectSetSize,
-        inputs: vec![turned],
-    });
-    scope.emitter.insert_before(made, reads).then_some(count)
+    Some((reads, turned))
 }
 
 fn not_empty(scope: &mut Scope, set: Register) -> Register {
@@ -1467,5 +1478,5 @@ pub(super) mod elected;
 mod counts;
 pub(super) use counts::{
     Counted, before_one, cannot_discard, count, departed, discarded_one, graveyard_set, members,
-    sacrifice_matches, tapped_set,
+    sacrifice_matches, tapped_set, turned_set,
 };
