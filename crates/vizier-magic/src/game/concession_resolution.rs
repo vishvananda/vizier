@@ -5,7 +5,7 @@ use crate::game::command::{BoundaryPlan, BoundaryPreparation, InitialPlan, initi
 use crate::game::in_flight::{InFlightStage, InFlightSubject, PlayerChoicePurpose};
 use crate::game::resolution_opponent_control::upkeep;
 use crate::game::resolution_payment_stage;
-use crate::state::{MagicEventKind, ResolutionMutation, RulesSource};
+use crate::state::{MagicEventKind, ObjectRole, ResolutionMutation, RulesSource};
 use vizier_core::PlayerId;
 
 pub(super) enum ResolutionPlan {
@@ -112,6 +112,30 @@ pub(super) fn prepare(
     {
         return Ok(None);
     }
+    if let Some(plan) = continued(engine, meta, departure)? {
+        return Ok(Some(plan));
+    }
+    // Nothing answers in the place of the leaving player. Their spell or
+    // ability leaves the game, and the resolution ends with it. Rule 608.2m
+    // would carry out the instructions after the question. The question of
+    // another player has to stay open, so that concession is refused.
+    let own_wait = engine
+        .in_flight
+        .as_ref()
+        .is_some_and(|cursor| cursor.decision_player == meta.player);
+    leaving_resolution(engine, meta.player)
+        .filter(|_| own_wait)
+        .map(|object| leaves_with_its_player(engine, meta, departure, object))
+        .transpose()
+}
+
+/// The resolution that goes on after the departure, when one of the waits
+/// knows how to.
+fn continued(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+) -> Result<Option<ResolutionPlan>, EngineFault> {
     if let Some(plan) = choice::prepare(engine, meta, departure)? {
         return Ok(Some(plan));
     }
@@ -308,6 +332,84 @@ pub(super) fn prepare(
     prefix.append(&mut plan.before);
     plan.before = prefix;
     Ok(Some(ResolutionPlan::boundary(source, plan, next)))
+}
+
+/// The spell or ability that waits for an answer, of any player, and that
+/// the leaving player controls. A spell whose resolution has not started is
+/// named by the cursor.
+pub(in crate::game) fn leaving_resolution(
+    engine: &MagicEngine,
+    player: PlayerId,
+) -> Option<vizier_core::ObjectId> {
+    let cursor = engine.in_flight.as_ref()?;
+    let object = engine
+        .active_flow()
+        .stack
+        .live_resolving()
+        .or(match cursor.subject {
+            InFlightSubject::ResolutionAbility(object)
+            | InFlightSubject::ResolutionSpell(object) => Some(object),
+            InFlightSubject::Cast(_)
+            | InFlightSubject::CastBack(_)
+            | InFlightSubject::PlayLand(_)
+            | InFlightSubject::ActivatedAbility(_)
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => None,
+        })?;
+    (engine.rules_query().controller(object) == Some(player)).then_some(object)
+}
+
+/// The object leaves with its player (rule 800.4a), and so does the question,
+/// with every choice that its resolution had not finished. The game goes on.
+fn leaves_with_its_player(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+    object: vizier_core::ObjectId,
+) -> Result<ResolutionPlan, EngineFault> {
+    // A departed card has no row, so the object must not still name the
+    // cards that it had picked out.
+    let release = engine
+        .rules_query()
+        .object(object)
+        .and_then(|row| match &row.role {
+            ObjectRole::StackAbility(ability) => Some(&ability.choices),
+            ObjectRole::Spell(spell) => Some(&spell.choices),
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => None,
+        })
+        .filter(|choices| !choices.ordered_objects.is_empty())
+        .map(|choices| {
+            let before = choices.clone();
+            let mut after = before.clone();
+            after.ordered_objects.clear();
+            MagicEventKind::StackChoicesChanged {
+                object,
+                before: Box::new(before),
+                after: Box::new(after),
+            }
+        });
+    let departure: Vec<_> = release
+        .into_iter()
+        .chain(departure.iter().cloned())
+        .collect();
+    let (source, prefix, staged) = staged_departure(engine, meta, &departure, object)?;
+    let priority = engine.query_staged_state(staged, |query| Ok(query.priority_starter()))?;
+    Ok(ResolutionPlan::CompletedDeparture {
+        source,
+        departure: prefix,
+        initial: InitialPlan::default(),
+        priority,
+    })
 }
 
 fn each_player_ante(

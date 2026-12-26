@@ -23,20 +23,15 @@ pub(in crate::game) fn concede(
     }
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
-    if let Some(answered) = loop_answer(engine, meta, cursor, evaluation) {
-        let object = cursor.subject.object();
-        if let Err(error) = validate(engine, cursor) {
-            return Some(faulted(error));
-        }
-        let mut plan = super::resolution_prefix(engine, object);
-        plan.before.extend_from_slice(departure);
-        return Some(run(
-            engine,
-            meta,
-            object,
-            answered,
-            Some(Prefix::RefreshRequest(plan)),
-        ));
+    // An offer of the leaving player ends with their spell or ability.
+    let offer = offered_player(evaluation).is_some();
+    if offer && crate::game::concession::leaving_resolution(engine, meta.player).is_some() {
+        return None;
+    }
+    if let Some(answered) = loop_answer(engine, meta, cursor, evaluation)
+        .or_else(|| declined_offer(engine, meta, cursor, evaluation))
+    {
+        return go_on(engine, meta, departure, answered);
     }
     if let Some(request) = super::public_library_piles::request(evaluation)
         && cursor.address == engine.state.active_flow_address()
@@ -380,6 +375,68 @@ fn copy_departure(
         evaluation,
         Some(Prefix::RefreshRequest(plan)),
     ))
+}
+
+/// The resolution goes on with an answer in the place of the leaving player.
+fn go_on(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+    answered: ProgramEvaluation,
+) -> Option<MagicOutcome> {
+    let cursor = engine.in_flight.as_ref()?;
+    // The cursor of a cast that an offer began names the card.
+    let object = engine
+        .active_flow()
+        .stack
+        .live_resolving()
+        .unwrap_or_else(|| cursor.subject.object());
+    if let Err(error) = validate(engine, cursor) {
+        return Some(faulted(error));
+    }
+    let mut plan = super::resolution_prefix(engine, object);
+    plan.before.extend_from_slice(departure);
+    Some(run(
+        engine,
+        meta,
+        object,
+        answered,
+        Some(Prefix::RefreshRequest(plan)),
+    ))
+}
+
+/// The player whom an offer to cast or play asks.
+fn offered_player(evaluation: &ProgramEvaluation) -> Option<vizier_core::PlayerId> {
+    let front = evaluation.requests.front();
+    if let Some(EvaluationRequest::DrawCast(request)) = front {
+        Some(request.player)
+    } else if let Some(EvaluationRequest::Discover(request)) = front {
+        Some(request.player)
+    } else {
+        None
+    }
+}
+
+/// A player who leaves while an offer to cast or play asks them takes no
+/// card (rules 800.4a and 800.4f), and the resolution of another player goes
+/// on. `None` is another wait, or a resolution that leaves with its player.
+fn declined_offer(
+    engine: &MagicEngine,
+    meta: MagicCommandMeta,
+    cursor: &crate::game::in_flight::InFlightAction,
+    evaluation: &ProgramEvaluation,
+) -> Option<ProgramEvaluation> {
+    let asked = offered_player(evaluation)?;
+    let resolving = engine.active_flow().stack.live_resolving()?;
+    if asked != meta.player
+        || cursor.address != engine.state.active_flow_address()
+        || engine.rules_query().controller(resolving) == Some(meta.player)
+    {
+        return None;
+    }
+    let mut declined = evaluation.clone();
+    declined.requests.pop_front();
+    Some(declined)
 }
 
 /// The departure removes the resolving object, so no instruction continues.

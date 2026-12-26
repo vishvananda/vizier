@@ -15,6 +15,7 @@ mod chooser;
 #[path = "concession_resolution.rs"]
 mod resolution;
 pub(super) use resolution::ResolutionNext;
+pub(super) use resolution::leaving_resolution;
 pub(super) use resolution::multiplayer::Progress as MultiplayerProgress;
 
 pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicOutcome {
