@@ -155,7 +155,8 @@ class ExecutorTests(unittest.TestCase):
         suite = Suite("synthetic", "foundation", Path("synthetic.conf"), (case.case_id,))
         with tempfile.TemporaryDirectory() as directory, patch.dict(
                 os.environ, {"FAKE_ADAPTER_HANG_ONCE": str(Path(directory) / "hung")}):
-            results = run_batch(corpus, suite, ExecutionConfig(self.command, 1, "batch", 0.5))
+            # The limit also covers the start of each worker, which took more than half a second at load 100.
+            results = run_batch(corpus, suite, ExecutionConfig(self.command, 1, "batch", 4))
             self.assertTrue((Path(directory) / "hung").exists())
         self.assertTrue(results[0].passed, results[0].failures)
 
