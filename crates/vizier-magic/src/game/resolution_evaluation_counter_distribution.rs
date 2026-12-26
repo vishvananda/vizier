@@ -49,7 +49,7 @@ pub(in crate::game) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> 
     pending(cursor)
         && cursor.evaluation.as_ref().is_some_and(|retained| {
             rebuild(engine, cursor.subject.object(), cursor.decision_player)
-                .is_ok_and(|fresh| fresh == *retained)
+                .is_ok_and(|fresh| super::same_pending(engine, &fresh, retained))
         })
 }
 
