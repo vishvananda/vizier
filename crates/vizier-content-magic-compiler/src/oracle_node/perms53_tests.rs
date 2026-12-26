@@ -385,3 +385,13 @@ fn a_permitted_spell_gets_nothing_from_a_cast_trigger() {
         NodeCapability::Engine("ability or other effect that a permitted spell gets"),
     );
 }
+
+#[test]
+fn the_card_of_a_temporary_exile_can_be_permitted() {
+    lowers(
+        "Creature \u{2014} Human Pirate",
+        "When this creature enters, exile another target creature or artifact until this creature \
+         leaves the battlefield. You may cast that card for as long as it remains exiled, and \
+         mana of any type can be spent to cast that spell.",
+    );
+}

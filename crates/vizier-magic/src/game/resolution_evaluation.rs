@@ -519,6 +519,8 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
         || vizier_rules::choice_prefix::looks_after_change(program)
         // A test of an object reads what the earlier instructions left.
         || vizier_rules::choice_prefix::tests_after_effect(program)
+        // The card of a linked exile is read after the exile.
+        || vizier_rules::choice_prefix::reads_after_linked_exile(program)
         // A win is tested against what the earlier instructions left.
         || requirements::wins_after_effect(program)
         // A batch of several players commits before a later instruction.

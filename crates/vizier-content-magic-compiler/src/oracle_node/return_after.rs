@@ -102,14 +102,14 @@ pub(super) fn pair(rest: &[ir::Instruction]) -> Option<(&ir::ObjectSet, Ends)> {
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    instruction: &ir::Instruction,
+    rest: &[ir::Instruction],
     objects: &ir::ObjectSet,
     ends: Ends,
 ) -> Lowered<()> {
     let mark = scope.emitter.mark();
-    lower_exile(lowering, scope, instruction, objects, ends)?;
+    lower_exile(lowering, scope, rest, objects, ends)?;
     // A later instruction can count what this exiled (rule 608.2c).
-    if let ir::Instruction::Effect { result, operation } = instruction {
+    if let ir::Instruction::Effect { result, operation } = &rest[0] {
         super::performed::note(scope, result.0, operation, mark);
     }
     Ok(())
@@ -118,10 +118,11 @@ pub(super) fn lower(
 fn lower_exile(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    instruction: &ir::Instruction,
+    rest: &[ir::Instruction],
     objects: &ir::ObjectSet,
     ends: Ends,
 ) -> Lowered<()> {
+    let instruction = &rest[0];
     let announced = matches!(
         objects,
         ir::ObjectSet::One(ir::ObjectRef::Target { slot, index })
@@ -165,6 +166,9 @@ fn lower_exile(
         return set(lowering, scope, objects, ends);
     }
     let target = objects::lower_single_object(lowering, scope, objects)?;
+    if let [ir::Instruction::Effect { result, .. }, _, later @ ..] = rest {
+        super::play_grant::note_temporary_exile(scope, result.0, target, later);
+    }
     exile(scope, target);
     scope.emitter.mark_straight_departure(target);
     Ok(())

@@ -1569,7 +1569,7 @@ pub(super) fn lower_instruction(
         // The move and its return are one effect, not a delayed trigger.
         ir::Instruction::Effect { .. } if return_after::pair(rest).is_some() => {
             let (objects, ends) = return_after::pair(rest).expect("checked temporary exile");
-            return_after::lower(lowering, scope, instruction, objects, ends)?;
+            return_after::lower(lowering, scope, rest, objects, ends)?;
             Ok(2)
         }
         ir::Instruction::Effect { .. }

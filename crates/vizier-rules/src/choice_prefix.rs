@@ -1476,6 +1476,35 @@ fn test_follows(operations: &[Operation], mut changed: bool) -> bool {
     false
 }
 
+/// Whether the program reads the new object of an exile that its linked
+/// procedure makes. The object is there only after that action commits, so
+/// the engine runs the program through its instruction evaluator. The work is
+/// linear in the program.
+#[must_use]
+pub fn reads_after_linked_exile(program: &Program) -> bool {
+    program
+        .operations
+        .iter()
+        .skip_while(|operation| {
+            !matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ManageLinkedExile,
+                    ..
+                }
+            )
+        })
+        .any(|operation| {
+            matches!(
+                operation,
+                Operation::Query {
+                    kind: QueryKind::ImmediateSuccessorInRegion,
+                    ..
+                }
+            )
+        })
+}
+
 /// Whether a random discard follows a draw or a move of the same block, or a
 /// branch puts another effect before it. Resolution applies the random discards of a complete effect list first, so
 /// only the instruction evaluator keeps the printed order (rule 608.2c). The

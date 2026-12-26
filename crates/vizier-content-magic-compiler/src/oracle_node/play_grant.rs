@@ -475,6 +475,41 @@ pub(super) fn note_countered(
     operation: &ir::Operation,
     later: &[ir::Instruction],
 ) {
+    let exiles = matches!(
+        operation,
+        ir::Operation::Counter {
+            destination: ir::MovementDestination::Exile { .. },
+            ..
+        }
+    );
+    if exiles && result != u32::MAX && permits_later(result, later) {
+        scope.countered = Some(Countered {
+            result,
+            spell: None,
+        });
+    }
+}
+
+/// "Exile target creature until this leaves. You may cast that card": the
+/// move and the return are one effect of the engine, which reports no
+/// arrivals. The card is the successor of the object that was read before.
+pub(super) fn note_temporary_exile(
+    scope: &mut Scope,
+    result: u32,
+    target: Register,
+    later: &[ir::Instruction],
+) {
+    if result != u32::MAX && permits_later(result, later) {
+        let object = super::game_action::target_object(scope, target);
+        scope.countered = Some(Countered {
+            result,
+            spell: Some(object),
+        });
+    }
+}
+
+/// Whether a later instruction permits the cards that this one moved.
+fn permits_later(result: u32, later: &[ir::Instruction]) -> bool {
     struct Permits(u32, bool);
     impl Visitor for Permits {
         fn operation(&mut self, operation: &ir::Operation) -> bool {
@@ -490,26 +525,11 @@ pub(super) fn note_countered(
             !self.1
         }
     }
-    let exiles = matches!(
-        operation,
-        ir::Operation::Counter {
-            destination: ir::MovementDestination::Exile { .. },
-            ..
-        }
-    );
-    if !exiles || result == u32::MAX {
-        return;
-    }
     let mut permits = Permits(result, false);
     for instruction in later {
         instruction.walk(&mut permits);
     }
-    if permits.1 {
-        scope.countered = Some(Countered {
-            result,
-            spell: None,
-        });
-    }
+    permits.1
 }
 
 /// What a grant states. The origins are absent where the set of cards alone
@@ -770,8 +790,8 @@ fn grant_terms<'a>(
     Ok((read.terms, frequency, read.condition))
 }
 
-/// A counter into exile: the number of its instruction, and the spell once
-/// it is read.
+/// An exile of one object that reports no arrivals, as a counter into exile:
+/// the number of its instruction, and the object once it is read.
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Countered {
     pub(super) result: u32,
