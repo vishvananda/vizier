@@ -270,7 +270,8 @@ pub(super) fn skips(
         // A copy question is listed only while an object can be copied.
         EntryValueChoice::Payment(EntryPayment::Free)
         | EntryValueChoice::CopySource
-        | EntryValueChoice::CopyHost => false,
+        | EntryValueChoice::CopyHost
+        | EntryValueChoice::Profile(_) => false,
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             choice.kind() == Some(vizier_content_magic::EntryValueKind::Opponent)
                 && super::entry_values::opponents(engine, player).is_empty()

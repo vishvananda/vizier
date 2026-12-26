@@ -35,6 +35,9 @@ pub(crate) enum EntryValueChoice {
     /// The player or permanent that an Aura copy enchants, where a player
     /// can be chosen (CR 303.4f). An object choice asks for permanents only.
     CopyHost,
+    /// Which of this many printed profiles a copy takes as it enters (rules
+    /// 614.12a and 707.5).
+    Profile(u32),
 }
 
 /// What an entry offer asks of the permanent's controller.
@@ -73,7 +76,7 @@ impl EntryValueChoice {
         match self {
             Self::Value(kind) => Some(*kind),
             Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
-            Self::Payment(_) | Self::CopySource | Self::CopyHost => None,
+            Self::Payment(_) | Self::CopySource | Self::CopyHost | Self::Profile(_) => None,
         }
     }
 }
@@ -1159,7 +1162,23 @@ impl CardPack {
         &self,
         id: CardDefId,
     ) -> Option<vizier_content_magic::EntryCharacteristicsChoice> {
-        self.iter_abilities(id).find_map(|ability| {
+        self.profiles_of(self.iter_abilities(id))
+    }
+
+    /// The profile choice of these abilities, which a copy may have gained.
+    #[must_use]
+    pub(crate) fn profile_choice(
+        &self,
+        abilities: &[AbilityDefId],
+    ) -> Option<vizier_content_magic::EntryCharacteristicsChoice> {
+        self.profiles_of(abilities.iter().filter_map(|id| self.catalog.ability(*id)))
+    }
+
+    fn profiles_of<'a>(
+        &self,
+        mut abilities: impl Iterator<Item = &'a vizier_content_magic::AbilityDefinition>,
+    ) -> Option<vizier_content_magic::EntryCharacteristicsChoice> {
+        abilities.find_map(|ability| {
             ability
                 .programs
                 .replacement

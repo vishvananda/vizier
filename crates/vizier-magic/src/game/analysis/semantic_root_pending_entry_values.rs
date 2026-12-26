@@ -64,7 +64,7 @@ pub(super) fn restore_entry_values(
     {
         return Err(Error::InvalidObservation);
     }
-    // A spell states the object that its Aura copy copies.
+    // A spell states the object that it copies.
     let spell_copy = if let Some(source) = &values.land_copy
         && !values.land_play
     {
