@@ -73,11 +73,39 @@ pub(super) fn plan(
     Ok(true)
 }
 
-pub(super) fn observe(
+/// Cards that enter with a question move when the last answer is given, after
+/// the instruction that moved them was evaluated. Record its result then.
+pub(super) fn observe_answered(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
     events: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
+    let moved = events
+        .iter()
+        .any(|event| matches!(event.kind, MagicEventKind::ZoneChanged(_)));
+    let open = evaluation.requests.is_empty()
+        && instruction(engine, evaluation)?.is_some_and(|(out, _)| {
+            matches!(
+                evaluation
+                    .continuation
+                    .registers
+                    .values
+                    .get(usize::from(out.index)),
+                Some(Some(EvaluationValue::ObjectSet(objects))) if objects.is_empty()
+            )
+        });
+    if moved && open {
+        observe(engine, evaluation, events)?;
+    }
+    Ok(())
+}
+
+/// The result and input registers of the movement instruction that the cursor
+/// has just passed.
+fn instruction<'a>(
+    engine: &'a MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> Result<Option<(vizier_rules::Register, &'a [vizier_rules::Register])>, EngineFault> {
     let program = engine
         .pack
         .catalog()
@@ -100,8 +128,24 @@ pub(super) fn observe(
         .checked_sub(1)
         .and_then(|index| operations.get(index as usize))
     else {
+        return Ok(None);
+    };
+    Ok(Some((*out, inputs)))
+}
+
+pub(super) fn observe(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    events: &[CommittedEvent],
+) -> Result<(), EngineFault> {
+    let Some((out, inputs)) = instruction(engine, evaluation)? else {
         return Ok(());
     };
+    let program = engine
+        .pack
+        .catalog()
+        .program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
     let registers = &mut evaluation.continuation.registers.values;
     let invalid = EngineFault::ProgramEvaluation;
     let input_register = inputs.first().ok_or(invalid)?;
@@ -122,7 +166,7 @@ pub(super) fn observe(
     if !matches!(result, Some(EvaluationValue::ObjectSet(objects)) if objects.is_empty()) {
         return Err(invalid);
     }
-    let graveyard = graveyard_departures(engine, program, events, origins.clone(), *out);
+    let graveyard = graveyard_departures(engine, program, events, origins.clone(), out);
     let mut before = Vec::new();
     let mut after = Vec::new();
     for transition in committed_moves(events, origins) {
@@ -138,7 +182,7 @@ pub(super) fn observe(
         return Err(invalid);
     }
     *result = Some(EvaluationValue::ObjectSet(before));
-    let capture = vizier_rules::zone_move_arrivals_capture(*out).ok_or(invalid)?;
+    let capture = vizier_rules::zone_move_arrivals_capture(out).ok_or(invalid)?;
     evaluation
         .continuation
         .state
