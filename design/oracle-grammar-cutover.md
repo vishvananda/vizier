@@ -11,9 +11,49 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.32.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.0-r4)
+uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.24.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.31.0, 30 of 34,896 faces have a changed
+reading. The release closes the issues
+[101](https://github.com/vishvananda/oracle-grammar/issues/101),
+[102](https://github.com/vishvananda/oracle-grammar/issues/102),
+[103](https://github.com/vishvananda/oracle-grammar/issues/103),
+[104](https://github.com/vishvananda/oracle-grammar/issues/104),
+[106](https://github.com/vishvananda/oracle-grammar/issues/106),
+[107](https://github.com/vishvananda/oracle-grammar/issues/107),
+[108](https://github.com/vishvananda/oracle-grammar/issues/108),
+[109](https://github.com/vishvananda/oracle-grammar/issues/109),
+[110](https://github.com/vishvananda/oracle-grammar/issues/110),
+[111](https://github.com/vishvananda/oracle-grammar/issues/111),
+[112](https://github.com/vishvananda/oracle-grammar/issues/112),
+[113](https://github.com/vishvananda/oracle-grammar/issues/113),
+[114](https://github.com/vishvananda/oracle-grammar/issues/114),
+[115](https://github.com/vishvananda/oracle-grammar/issues/115),
+[116](https://github.com/vishvananda/oracle-grammar/issues/116)
+and [117](https://github.com/vishvananda/oracle-grammar/issues/117).
+
+- A required target for each opponent is a group per player with the count
+  one. Every group is bound, and a player without a legal target states no
+  requirement.
+- "Was blocked" and "blocked" this turn are separate facts (Fyndhorn Druid,
+  Defiant Vanguard). The test is of one object.
+- "When you play or cast a card this way" is the event of the permission,
+  read with the event nodes.
+- "That opponent" after a control change names the controller at the start
+  of the resolution (`AsOf`).
+- A tap of any number with no "may" is done also with none, so "when you do"
+  triggers (Yotia Declares War).
+- "Up to" a number is `UpTo`, not `AsManyAsCan`, so the player can take
+  fewer.
+- One choice takes a creature card and a land card (Sludge Titan).
+- The cases `grammar-032/*` prove the new readings.
+
 ## Oracle Grammar 0.31.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.31.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.31.0-r4)
 uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.23.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.29.0, 10 of 34,896 faces have a changed
