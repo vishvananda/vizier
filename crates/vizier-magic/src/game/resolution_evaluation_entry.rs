@@ -243,6 +243,10 @@ pub(in crate::game) fn begin(
     let body_cursor = super::supports_actions(program)
         && (definition.programs.event_body == Some(program_id)
             || crate::game::event_body::needs_cursor(engine.rules_query(), program));
+    // A token with devour asks while the ability that creates it resolves.
+    let body_cursor = body_cursor
+        || (super::supports_actions(program)
+            && super::devour::creates_devourer(engine, definition));
     if definition.mode_choice.is_none()
         && !body_cursor
         && !super::handles_ability(program)
