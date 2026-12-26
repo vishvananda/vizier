@@ -70,14 +70,18 @@ pub(super) fn modifications(
     }
     for (_, record) in query.rule_effects(GRANTED_COST) {
         let [
-            TypedValue::Object(ObjectReference::Live(granted)),
+            TypedValue::Object(granted),
             TypedValue::Player(player),
             TypedValue::Integer(code),
         ] = record.captured.as_slice()
         else {
             return None;
         };
-        if *granted != card || *player != caster || !query.duration_active(&record.duration) {
+        // A card that left the zone of the grant is named no longer.
+        if *granted != ObjectReference::Live(card)
+            || *player != caster
+            || !query.duration_active(&record.duration)
+        {
             continue;
         }
         let change = match GrantCost::from_code(code.get())?.change {
