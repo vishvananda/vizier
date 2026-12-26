@@ -1903,6 +1903,11 @@ fn lower_change(
             })
         }
         ir::Change::GrantAbility(ability)
+            if matches!(ability.as_ref(), ir::Ability::Enchant { .. }) =>
+        {
+            multiple::enchant_grant(lowering, scope, change, ability)
+        }
+        ir::Change::GrantAbility(ability)
             if matches!(unscoped(ability), ir::Ability::Replacement { .. })
                 && triggered_grant::is_rule(lowering, ability) =>
         {

@@ -466,3 +466,15 @@ fn a_permission_names_the_event_of_its_use() {
                 player.";
     compiles("Enchantment", text).unwrap();
 }
+
+#[test]
+fn a_permanent_that_becomes_an_aura_states_the_host_of_its_other_abilities() {
+    let form = "When this enchantment enters, it becomes an Aura with enchant creature. \
+                Manifest the top card of your library and attach this enchantment to it.\
+                \nEnchanted creature has flying.";
+    compiles("Enchantment", form).unwrap();
+    // Without the change no ability says what the enchantment enchants.
+    let bare = "When this enchantment enters, manifest the top card of your library.\
+                \nEnchanted creature has flying.";
+    assert!(compiles("Enchantment", bare).is_err());
+}

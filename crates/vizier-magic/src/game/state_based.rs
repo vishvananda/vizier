@@ -774,24 +774,7 @@ pub(super) fn valid_aura_attachment(
 ) -> Result<bool, EngineFault> {
     let pack = queries.pack;
     if super::licid::active(state, aura) {
-        let current = derive_characteristics_shared(state, pack.catalog(), queries.rules, aura)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let enchant = current
-            .abilities
-            .iter()
-            .filter_map(|id| pack.catalog().ability(*id))
-            .find(|ability| {
-                ability
-                    .traits
-                    .contains(&vizier_content_magic::AbilityTrait::AuraSpell)
-            });
-        let Some(predicate) = enchant
-            .and_then(|ability| ability.targets.first())
-            .map(|target| &target.predicate)
-        else {
-            return Ok(false);
-        };
-        return valid_aura_attachment_with_predicate(state, queries, aura, predicate);
+        return valid_aura_attachment_by_current_ability(state, queries, aura);
     }
     // A copy of an Aura enchants what the copied card enchants (CR 707.2).
     let copied = state
@@ -804,7 +787,36 @@ pub(super) fn valid_aura_attachment(
     } else {
         pack.aura_spell_ability_of_face(aura_face)
     };
-    let Some(predicate) = ability
+    // A permanent that became an Aura has the enchant ability that the
+    // effect gave it, not one of its face (rules 303.4c and 702.5).
+    let Some(ability) = ability else {
+        return valid_aura_attachment_by_current_ability(state, queries, aura);
+    };
+    let Some(predicate) = ability.targets.first().map(|target| &target.predicate) else {
+        return Ok(false);
+    };
+    valid_aura_attachment_with_predicate(state, queries, aura, predicate)
+}
+
+/// The attachment against the enchant ability that the permanent has now.
+fn valid_aura_attachment_by_current_ability(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    aura: vizier_core::ObjectId,
+) -> Result<bool, EngineFault> {
+    let pack = queries.pack;
+    let current = derive_characteristics_shared(state, pack.catalog(), queries.rules, aura)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let enchant = current
+        .abilities
+        .iter()
+        .filter_map(|id| pack.catalog().ability(*id))
+        .find(|ability| {
+            ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::AuraSpell)
+        });
+    let Some(predicate) = enchant
         .and_then(|ability| ability.targets.first())
         .map(|target| &target.predicate)
     else {

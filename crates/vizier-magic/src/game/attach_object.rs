@@ -194,9 +194,48 @@ fn legal_source_attachment(engine: &MagicEngine, member: ObjectId, host: ObjectI
         .is_some_and(|id| engine.pack.is_aura(id));
     if is_aura {
         legal_attachment(engine, member, host)
+    } else if became_aura(engine, member) {
+        legal_form_attachment(engine, member, host)
     } else {
         legal_equipment_attachment(engine, member, host)
     }
+}
+
+/// An effect made the permanent an Aura; its card is none (rule 303.4).
+fn became_aura(engine: &MagicEngine, member: ObjectId) -> bool {
+    let aura = engine.pack.catalog().registries.subtypes.id_for("Aura");
+    engine
+        .current_characteristics(member)
+        .is_ok_and(|current| aura.is_some_and(|id| current.type_line.subtypes.contains(&id)))
+}
+
+/// Such a permanent is attached by the enchant ability that the effect gave
+/// it (rules 701.3a and 702.5).
+fn legal_form_attachment(engine: &MagicEngine, aura: ObjectId, host: ObjectId) -> bool {
+    let Ok(current) = engine.current_characteristics(aura) else {
+        return false;
+    };
+    let enchant = current
+        .abilities
+        .iter()
+        .filter_map(|id| engine.pack.catalog().ability(*id))
+        .find(|ability| {
+            ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::AuraSpell)
+        });
+    enchant
+        .and_then(|ability| ability.targets.first())
+        .is_some_and(|target| {
+            super::state_based::valid_aura_target(
+                &engine.state,
+                engine.query_environment(),
+                aura,
+                &target.predicate,
+                RelationEndpoint::Object(host),
+            )
+            .is_ok_and(|legal| legal)
+        })
 }
 
 /// Only an Aura can be attached to a player (rule 303.4).

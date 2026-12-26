@@ -45,6 +45,8 @@ fn names(types: &[mtg_types::SubType]) -> Option<Vec<&'static str>> {
             vocabulary::permanent_subtype_name(ty).filter(|name| {
                 vizier_content_magic::is_creature_subtype(name)
                     || vizier_content_magic::noncreature_subtype_card_type(name).is_some()
+                    // A permanent can become an Aura (rule 303.4).
+                    || *name == "Aura"
             })
         })
         .collect::<Option<Vec<_>>>()?;

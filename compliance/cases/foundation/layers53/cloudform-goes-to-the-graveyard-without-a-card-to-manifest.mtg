@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.layers53.cloudform_goes_to_the_graveyard_without_a_card_to_manifest";
+case = "With an empty library the Aura is attached to nothing and is put into its owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "aura", "manifest", "face-down"];
+covers = ["704.5m"];
+
+state {
+  card oracle "2b9384a0-db2d-49e2-b121-6b81a0d77722" as $form { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $form;
+}

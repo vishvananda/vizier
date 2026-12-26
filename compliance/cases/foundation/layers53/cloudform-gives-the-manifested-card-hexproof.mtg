@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.cloudform_gives_the_manifested_card_hexproof";
+case = "The permanent that became an Aura is attached to the manifested card and gives it hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "aura", "manifest", "face-down"];
+covers = ["303.4b", "701.40a", "702.11b"];
+
+state {
+  card oracle "2b9384a0-db2d-49e2-b121-6b81a0d77722" as $form { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $manifested;
+  }
+}
+
+actions {
+  A cast $form;
+  A pass priority;
+  B cast $bolt targeting $manifested;
+}

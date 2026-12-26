@@ -430,6 +430,32 @@ pub(super) fn activated_grant(
     ))
 }
 
+/// "It becomes an Aura with enchant creature": the permanent gains the
+/// enchant ability, which says what it can be attached to (rules 303.4 and
+/// 702.5).
+pub(super) fn enchant_grant(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    ability: &ir::Ability,
+) -> Lowered<Change> {
+    use super::NodeCapability;
+    let ir::Ability::Enchant { hosts } = ability else {
+        return Err(lowering.refuse("Change", change, NodeCapability::Slot("granted enchant")));
+    };
+    check_grant_room(lowering, scope, change)?;
+    let enchant = lowering.field("GrantAbility", |lowering| {
+        super::super::frame::lower_enchant(lowering, hosts)
+    })?;
+    Ok(add_grant(
+        scope,
+        super::super::group::part(
+            super::super::frame::NodeAbility::Enchant(enchant),
+            super::super::group::PartRole::ContinuousGrantCompanion,
+        ),
+    ))
+}
+
 /// A casting keyword that the effect gives to cards, as an ability of each
 /// of them for the interval of the effect.
 pub(super) fn casting_grant(

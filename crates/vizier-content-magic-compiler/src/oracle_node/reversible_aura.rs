@@ -2,7 +2,7 @@
 //! Retain that ability until the attachment supplies the locked host.
 use oracle_ir_grammar::model::{
     ir,
-    mtg_types::{CardType, EnchantmentType},
+    mtg_types::{CardType, EnchantmentType, SubType},
 };
 use vizier_rules::{ActionKind, Register};
 
@@ -20,9 +20,48 @@ pub(super) struct Pending {
     enchant: NodeBody,
 }
 
+/// The host that an instruction of this permanent gives it, where it
+/// becomes an Aura for good.
+fn form_hosts(body: &ir::Program) -> Option<&ir::EnchantHosts> {
+    body.instructions.iter().find_map(|instruction| {
+        let ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateContinuousEffect {
+                    source: ir::ObjectRef::Source,
+                    affected:
+                        ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source)),
+                    changes,
+                    duration: ir::Duration::Indefinite,
+                    ..
+                },
+            ..
+        } = instruction
+        else {
+            return None;
+        };
+        // An Aura that changes its own enchant ability states one already.
+        let becomes_aura = changes.iter().any(|change| {
+            matches!(change, ir::Change::Subtypes(ir::SubtypeEdit::Add(types))
+                if matches!(types.as_slice(), [SubType::Aura]))
+        });
+        changes.iter().filter(|_| becomes_aura).find_map(|change| {
+            if let ir::Change::GrantAbility(ability) = change
+                && let ir::Ability::Enchant { hosts } = ability.as_ref()
+            {
+                Some(hosts)
+            } else {
+                None
+            }
+        })
+    })
+}
+
 // The host is also needed to bind separate printed abilities referring to
 // the enchanted permanent. The activation still goes through the frame.
 pub(super) fn host(ability: &ir::Ability) -> Option<&ir::EnchantHosts> {
+    if let ir::Ability::Triggered { body, .. } = ability {
+        return form_hosts(body);
+    }
     let ir::Ability::Activated { body, .. } = ability else {
         return None;
     };
