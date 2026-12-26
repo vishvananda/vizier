@@ -184,6 +184,11 @@ pub(super) fn observe(
             }
             _ => continue,
         };
+        // A total that nothing has added to is not recorded: a missing one
+        // reads as zero, and the replay of a waiting question records none.
+        if amount == 0 {
+            continue;
+        }
         let entry = captures
             .entry(capture.tag)
             .or_insert(EvaluationValue::Int(0));
@@ -200,6 +205,10 @@ fn extend(
     tag: u16,
     new: impl Iterator<Item = ObjectReference>,
 ) -> Result<(), EngineFault> {
+    let mut new = new.peekable();
+    if new.peek().is_none() {
+        return Ok(());
+    }
     let entry = captures
         .entry(tag)
         .or_insert(EvaluationValue::ObjectSet(Vec::new()));
