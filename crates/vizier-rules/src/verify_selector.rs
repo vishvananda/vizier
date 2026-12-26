@@ -181,7 +181,7 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         SelectorKind::BranchOptions
         | SelectorKind::ColorSubsetOptions
         | SelectorKind::CardTypeOptions => (&[ValueType::Int], ValueType::DecisionOptionSet),
-        SelectorKind::NumberRangeOptions => (
+        SelectorKind::NumberRangeOptions | SelectorKind::NumberPairOptions => (
             &[ValueType::Int, ValueType::Int],
             ValueType::DecisionOptionSet,
         ),

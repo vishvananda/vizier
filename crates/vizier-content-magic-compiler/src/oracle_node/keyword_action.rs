@@ -599,11 +599,9 @@ pub fn lower_keyword(
             super::die_roll::roll(lowering, scope, action, actor, *sides, times.as_ref())
         }
         // Rule 706.5: the roller also puts the two results in order.
-        ir::KeywordAction::RollTwoInOrder { .. } => Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("order of two die results"),
-        )),
+        ir::KeywordAction::RollTwoInOrder { sides } => {
+            super::die_roll::roll_two_in_order(lowering, scope, action, actor, *sides)
+        }
         ir::KeywordAction::RollKeepHighest { .. } => Err(lowering.refuse(
             "Operation",
             operation,

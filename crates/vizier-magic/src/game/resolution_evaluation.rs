@@ -378,6 +378,7 @@ pub(super) fn chooses_amount(engine: &MagicEngine) -> bool {
                         vizier_rules::ScalarChoiceKind::EnergyAmount
                             | vizier_rules::ScalarChoiceKind::LifeAmount
                             | vizier_rules::ScalarChoiceKind::NumberRange { .. }
+                            | vizier_rules::ScalarChoiceKind::NumberPair { .. }
                     )
             )
         })

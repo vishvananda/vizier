@@ -1343,6 +1343,15 @@
         "\"A +1/+1 counter on it for each counter removed this way\" and \"equal to the total of those results\" (`replacement/entry_result.rs`).",
         "An entry operation program changes the game and returns nothing, and the printed entry counters are evaluated on the game before it."
       ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "NumberPairOptions",
+      "operation": "Offer two computed numbers so that a player states which one of them a later instruction reads (rule 706.5).",
+      "consumers": [
+        "A roll of two dice whose roller chooses one result reads that result and the other one.",
+        "NumberRangeOptions offers every integer between two bounds and would admit a number that no die showed."
+      ]
     }
   ]
 }

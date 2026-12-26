@@ -125,6 +125,8 @@ pub const DIE_RESULT_CAPTURE: u16 = 65_514;
 /// Of a roll of several dice, how many showed an odd result. That roll keeps
 /// the total of the results under [`DIE_RESULT_CAPTURE`].
 pub const DIE_ODD_CAPTURE: u16 = 65_531;
+/// Of a roll of several dice, the lowest result that it keeps.
+pub const DIE_LOW_CAPTURE: u16 = 65_459;
 /// Of a roll of several dice, how many different results it showed.
 pub const DIE_DIFFERENT_CAPTURE: u16 = 65_532;
 /// Reserved capture tag that narrows [`ActionKind::CreateObjectCombatDamagePrevention`]

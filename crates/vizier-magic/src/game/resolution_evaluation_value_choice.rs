@@ -151,6 +151,12 @@ pub(super) fn candidates(
         ScalarChoiceKind::NumberRange { min, max } => (u16::from(min)..=u16::from(max))
             .map(DecisionValue::VoteOption)
             .collect(),
+        ScalarChoiceKind::NumberPair { first, second } => {
+            std::collections::BTreeSet::from([u16::from(first), u16::from(second)])
+                .into_iter()
+                .map(DecisionValue::VoteOption)
+                .collect()
+        }
         ScalarChoiceKind::CreatureTypeExceptWall => {
             let wall = engine.pack.catalog().registries.subtypes.id_for("Wall");
             engine

@@ -252,6 +252,20 @@ pub(super) fn evaluate(
                 ))
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
+        (SelectorKind::NumberPairOptions, [first, second]) => {
+            let number = |register: vizier_rules::Register| {
+                u8::try_from(super::int_value(registers, register.index)?)
+                    .ok()
+                    .filter(|number| *number <= vizier_rules::NUMBER_RANGE_MAX)
+                    .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+            };
+            Ok(RuntimeValue::DecisionOptions(
+                vizier_rules::ScalarChoiceKind::NumberPair {
+                    first: number(*first)?,
+                    second: number(*second)?,
+                },
+            ))
+        }
         (SelectorKind::PossibleBranchOptions, tests)
             if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>
         {

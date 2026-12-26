@@ -136,7 +136,7 @@ fn refusal(action: &ir::KeywordAction) -> Vec<NodeCapability> {
 }
 
 #[test]
-fn several_dice_are_one_roll_and_ordered_dice_name_their_engine_gap() {
+fn several_dice_are_one_roll_and_an_order_needs_a_result() {
     let card = compile(
         "Sorcery",
         "Roll three six-sided dice. For each different result, create a 1/1 white Clown Robot artifact creature token.",
@@ -158,7 +158,7 @@ fn several_dice_are_one_roll_and_ordered_dice_name_their_engine_gap() {
     assert_eq!(several, 1);
     assert_eq!(
         refusal(&ir::KeywordAction::RollTwoInOrder { sides: 6 }),
-        vec![NodeCapability::Engine("order of two die results")]
+        vec![NodeCapability::Slot("die order without a result")]
     );
 }
 

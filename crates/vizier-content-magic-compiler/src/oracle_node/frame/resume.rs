@@ -423,16 +423,10 @@ pub(super) fn resumable(
     }
     let kinds = action_kinds(program);
     // A rebuild cannot recover a die result, so a later decision must be one
-    // that the staged sequence rule accepts.
-    // A pause keeps the result of one die and no more.
-    if kinds.contains(&ActionKind::RollDice) && (answers || suspends) {
-        return Err(lowering.refuse(
-            "Program",
-            body,
-            NodeCapability::Engine("decision after a roll of several dice"),
-        ));
-    }
+    // that the staged sequence rule accepts. Each number of a roll is loaded
+    // as the die is rolled, and a pause keeps the loaded registers.
     if (kinds.contains(&ActionKind::RollDie)
+        || kinds.contains(&ActionKind::RollDice)
         || kinds.contains(&ActionKind::FlipCoins)
         || kinds.contains(&ActionKind::FlipCalledCoins)
         || kinds.contains(&ActionKind::FlipUntilLoss))

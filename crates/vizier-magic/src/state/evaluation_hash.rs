@@ -332,6 +332,11 @@ impl CanonicalEncode for super::EvaluationRequest {
                 {
                     hash.u32(u32::from(min));
                     hash.u32(u32::from(max));
+                } else if let vizier_rules::ScalarChoiceKind::NumberPair { first, second } =
+                    request.domain
+                {
+                    hash.u32(u32::from(first));
+                    hash.u32(u32::from(second));
                 } else if let vizier_rules::ScalarChoiceKind::PlayerSubset(mask) = request.domain {
                     hash.u32(u32::from(mask));
                 }

@@ -887,6 +887,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             )
         }),
         ir::Expr::DieResult(result) => super::die_roll::read(lowering, scope, expr, result.0),
+        ir::Expr::DieResultAt { result, index } => {
+            super::die_roll::read_ordered(lowering, scope, expr, result.0, *index)
+        }
         ir::Expr::Dice(measure) => super::die_roll::measure(lowering, scope, expr, measure),
         ir::Expr::TimesResolvedThisTurn | ir::Expr::Game(ir::GameValue::ResolutionsThisTurn) => {
             record_numbers::resolutions(lowering, scope, expr)
@@ -928,7 +931,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::PartySize(..)
         | ir::Expr::TimesActivatedThisTurn
         | ir::Expr::ChosenPowerToughness { .. }
-        | ir::Expr::DieResultAt { .. }
         | ir::Expr::TimesMutated(..)
         | ir::Expr::Earlier { .. }
         | ir::Expr::Stickers { .. }

@@ -118,6 +118,7 @@ pub(in crate::game) fn draw(
         .ok_or(EngineFault::ProgramEvaluation)?;
     let odd = kept.iter().filter(|result| *result % 2 != 0).count();
     let different = kept.iter().collect::<BTreeSet<_>>().len();
+    let low = kept.first().copied().unwrap_or_default();
     // Each kept die has its result. An observer of the whole roll that reads
     // none triggers once for these events (rule 603.2c).
     for result in kept {
@@ -164,6 +165,7 @@ pub(super) fn several(
     let continuation = &mut evaluation.continuation.state;
     for (tag, value) in [
         (vizier_rules::DIE_RESULT_CAPTURE, total),
+        (vizier_rules::DIE_LOW_CAPTURE, low),
         (
             vizier_rules::DIE_ODD_CAPTURE,
             i64::try_from(odd).map_err(|_| EngineFault::ProgramEvaluation)?,

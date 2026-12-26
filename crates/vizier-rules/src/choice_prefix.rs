@@ -383,6 +383,14 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
         .ok_or(StagedGap::DiscardRecord)?
         .to_vec();
     kept_captures.extend(each::gathered_records(&before, &remaining, retained));
+    // Several dice keep their lowest result beside their total.
+    if retained
+        && before
+            .iter()
+            .any(|(_, _, operation)| within(operation, &rolls_several_dice))
+    {
+        kept_captures.extend([DIE_RESULT_CAPTURE, crate::DIE_LOW_CAPTURE]);
+    }
     // A total holds what the completed instructions did.
     kept_captures.extend(
         program
@@ -534,7 +542,7 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
             || matches!(
                 operation,
                 Operation::LoadCapture {
-                    capture_tag: DIE_RESULT_CAPTURE,
+                    capture_tag: DIE_RESULT_CAPTURE | crate::DIE_LOW_CAPTURE,
                     ..
                 }
             )
@@ -797,6 +805,16 @@ const fn rolls_die(operation: &Operation) -> bool {
                 | ActionKind::FlipCoins
                 | ActionKind::FlipCalledCoins
                 | ActionKind::FlipUntilLoss,
+            ..
+        }
+    )
+}
+
+const fn rolls_several_dice(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::RollDice,
             ..
         }
     )

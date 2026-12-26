@@ -1,0 +1,26 @@
+compliance = 5;
+id = "flow53.arcane-endeavor-draws-the-chosen-result-and-casts-within-the-other";
+case = "The chosen die result is a number of cards and the other one limits a free cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Arcane Endeavor", "Grizzly Bears", "Lightning Bolt", "persistence:flow53-endeavor"];
+covers = ["706.2", "706.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  card oracle "901ee0e3-1011-40e1-815a-09246112e8dc" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a8; }
+}
+
+actions {
+  A cast $card;
+  checkpoint;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $bolt;
+  A choose for $bolt choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

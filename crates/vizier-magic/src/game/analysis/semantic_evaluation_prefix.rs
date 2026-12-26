@@ -137,6 +137,7 @@ pub(super) fn scalar_prefix(
                         vizier_rules::ScalarChoiceKind::Branch(_)
                             | vizier_rules::ScalarChoiceKind::BranchSubset(_)
                             | vizier_rules::ScalarChoiceKind::NumberRange { .. }
+                            | vizier_rules::ScalarChoiceKind::NumberPair { .. }
                             | vizier_rules::ScalarChoiceKind::EnergyAmount
                             | vizier_rules::ScalarChoiceKind::LifeAmount
                     ) =>

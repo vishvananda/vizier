@@ -14,8 +14,9 @@ use std::collections::BTreeMap;
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, CaptureKind, CaptureSpec, DIE_DIFFERENT_CAPTURE, DIE_ODD_CAPTURE,
-    DIE_RESULT_CAPTURE, MAXIMUM_BOUNDED_ITEMS, Operation, Register, ValueType,
+    ActionKind, CaptureKind, CaptureSpec, DIE_DIFFERENT_CAPTURE, DIE_LOW_CAPTURE, DIE_ODD_CAPTURE,
+    DIE_RESULT_CAPTURE, DecisionKind, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind,
+    ValueType,
 };
 
 use super::bindings::Scope;
@@ -30,6 +31,9 @@ pub(super) struct Rolls {
     totals: Vec<(String, Register)>,
     /// The roll that "those results" names.
     latest: Option<Latest>,
+    /// The two results of a roll in the order that the roller stated, by
+    /// result number (rule 706.5).
+    ordered: BTreeMap<u32, [Register; 2]>,
 }
 
 impl Rolls {
@@ -92,6 +96,77 @@ pub(super) fn roll(
         scope.die_rolls.totals.clear();
     }
     Ok(())
+}
+
+/// Roll two dice as one roll; the roller states which result comes first and
+/// the other comes second (rule 706.5).
+pub(super) fn roll_two_in_order(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    action: &ir::KeywordAction,
+    actor: &ir::PlayerSet,
+    sides: u32,
+) -> Lowered<()> {
+    let refuse = |lowering: &mut Lowering, gap| {
+        Err(lowering.refuse("KeywordAction", action, NodeCapability::Slot(gap)))
+    };
+    let Some(result) = scope.result.filter(|id| *id != u32::MAX) else {
+        return refuse(lowering, "die order without a result");
+    };
+    if !(1..=u32::from(vizier_rules::NUMBER_RANGE_MAX)).contains(&sides)
+        || !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+    {
+        return refuse(lowering, "die order of this roll");
+    }
+    let dice = ir::Expr::Constant(2);
+    roll(lowering, scope, action, actor, sides, Some(&dice))?;
+    let Some(Latest::Several { total, .. }) = scope.die_rolls.latest else {
+        return refuse(lowering, "die order of this roll");
+    };
+    let low = captured(scope, DIE_LOW_CAPTURE);
+    let high = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtract {
+        out: high,
+        left: total,
+        right: low,
+    });
+    let first = super::listed_choice::ask_from(
+        scope,
+        SelectorKind::NumberPairOptions,
+        vec![low, high],
+        DecisionKind::Branch,
+        ValueType::Int,
+        2,
+    );
+    super::listed_choice::read(scope, first);
+    let second = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtract {
+        out: second,
+        left: total,
+        right: first,
+    });
+    scope.die_rolls.ordered.insert(result, [first, second]);
+    Ok(())
+}
+
+/// The result that the roller put at this place.
+pub(super) fn read_ordered(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    expr: &ir::Expr,
+    result: u32,
+    index: u32,
+) -> Lowered<Register> {
+    usize::try_from(index)
+        .ok()
+        .and_then(|index| scope.die_rolls.ordered.get(&result)?.get(index).copied())
+        .ok_or_else(|| {
+            lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("die result of a roll of another program"),
+            )
+        })
 }
 
 /// Read one captured number of the roll at once: a later roll replaces it.

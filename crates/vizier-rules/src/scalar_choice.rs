@@ -48,6 +48,12 @@ pub enum ScalarChoiceKind {
         min: u8,
         max: u8,
     },
+    /// One of two numbers, as in "choose one result" of two dice (rule
+    /// 706.5). Each is at most [`NUMBER_RANGE_MAX`].
+    NumberPair {
+        first: u8,
+        second: u8,
+    },
     /// A player from the subset selected by the 16-bit `PlayerId` mask.
     PlayerSubset(u16),
 }
@@ -71,6 +77,10 @@ const NUMBER_RANGE_TAG: u8 = 27;
 const NUMBER_RANGE_WIRE_BASE: u32 = 0x2000;
 /// Largest integer supported by a `NumberRange` scalar choice.
 pub const NUMBER_RANGE_MAX: u8 = 62;
+/// Compact tag for any `NumberPair`; the numbers travel in `wire_tag`.
+const NUMBER_PAIR_TAG: u8 = 29;
+/// Wire tag prefix carrying `first` in bits 6..12 and `second` in bits 0..6.
+const NUMBER_PAIR_WIRE_BASE: u32 = 0x4000;
 /// Compact tag for any `PlayerSubset`; full mask travels in `wire_tag`.
 const PLAYER_SUBSET_TAG: u8 = 28;
 /// Wire tag prefix carrying the 16-bit `PlayerId` mask in the low bits.
@@ -127,6 +137,7 @@ impl ScalarChoiceKind {
             Self::CardTypeSubset(_) => CARD_TYPE_SUBSET_TAG,
             Self::NumberRange { .. } => NUMBER_RANGE_TAG,
             Self::PlayerSubset(_) => PLAYER_SUBSET_TAG,
+            Self::NumberPair { .. } => NUMBER_PAIR_TAG,
             Self::Branch(count) => BRANCH_TAG + count,
             Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
             Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
@@ -141,6 +152,9 @@ impl ScalarChoiceKind {
                 NUMBER_RANGE_WIRE_BASE | ((min as u32) << 6) | max as u32
             }
             Self::PlayerSubset(mask) => PLAYER_SUBSET_WIRE_BASE | mask as u32,
+            Self::NumberPair { first, second } => {
+                NUMBER_PAIR_WIRE_BASE | ((first as u32) << 6) | second as u32
+            }
             Self::VoteOption
             | Self::CardName
             | Self::Color
@@ -179,6 +193,14 @@ impl ScalarChoiceKind {
             let max = (tag & 0x3F).to_le_bytes()[0];
             if min <= max && max <= NUMBER_RANGE_MAX {
                 Some(Self::NumberRange { min, max })
+            } else {
+                None
+            }
+        } else if tag >= NUMBER_PAIR_WIRE_BASE && tag <= NUMBER_PAIR_WIRE_BASE | 0x0FFF {
+            let first = ((tag >> 6) & 0x3F).to_le_bytes()[0];
+            let second = (tag & 0x3F).to_le_bytes()[0];
+            if first <= NUMBER_RANGE_MAX && second <= NUMBER_RANGE_MAX {
+                Some(Self::NumberPair { first, second })
             } else {
                 None
             }
@@ -227,6 +249,7 @@ impl ScalarChoiceKind {
             | Self::LandType
             | Self::CardTypeSubset(_)
             | Self::NumberRange { .. }
+            | Self::NumberPair { .. }
             | Self::Branch(_)
             | Self::BranchSubset(_)
             | Self::EnergyAmount
@@ -260,6 +283,7 @@ impl ScalarChoiceKind {
             Self::Branch(_)
             | Self::BranchSubset(_)
             | Self::NumberRange { .. }
+            | Self::NumberPair { .. }
             | Self::EnergyAmount
             | Self::LifeAmount => DecisionKind::Branch,
             Self::Player | Self::Opponent | Self::OtherPlayer | Self::PlayerSubset(_) => {
