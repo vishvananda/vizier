@@ -378,6 +378,12 @@ pub(super) fn target_matches_with_context<'a>(
         // The source's text substitutions map the predicate's words as it
         // is evaluated.
         match target {
+            crate::state::TargetRef::Object(object)
+                if is_departed_source_card(engine, source, *object)
+                    && excludes_source(predicate, inputs) =>
+            {
+                false
+            }
             crate::state::TargetRef::Object(object) => target_object_matches_for_event(
                 engine,
                 source_controller,
@@ -815,6 +821,37 @@ fn source_successor(
     vizier_engine::transition::successor_id(left)
         .ok()
         .map(crate::state::ObjectReference::Live)
+}
+
+/// Whether the card is what the departed source became (rule 400.7).
+fn is_departed_source_card(
+    engine: RulesQuery<'_>,
+    source: &crate::state::ObjectReference,
+    card: vizier_core::ObjectId,
+) -> bool {
+    source_successor(engine, source) == Some(crate::state::ObjectReference::Live(card))
+        && engine
+            .object(card)
+            .is_some_and(|card| !matches!(card.role, ObjectRole::Permanent(_)))
+}
+
+/// Whether the predicate asks for "another" card than the source. A source
+/// that left is still that card: "return another target creature card" cannot
+/// take the card that died.
+fn excludes_source(
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[vizier_content_magic::TargetPredicateInput],
+) -> bool {
+    use vizier_rules::ObjectPredicate as Predicate;
+    if let Predicate::All(members) = predicate {
+        return members.iter().any(|member| excludes_source(member, inputs));
+    }
+    let Predicate::Not(excluded) = predicate else {
+        return false;
+    };
+    matches!(excluded.as_ref(), Predicate::SameObject(input)
+        if inputs.get(usize::from(*input))
+            == Some(&vizier_content_magic::TargetPredicateInput::Source))
 }
 
 fn bound_predicate_holds_for_event(
