@@ -85,7 +85,10 @@ impl MagicEngine {
         if let InFlightSubject::Cast(object) = subject
             && let Some(face) = super::super::flashback::face(self, object)
         {
-            costs.extend_from_slice(&face.flashback_additional_costs);
+            let mut parts = face.flashback_additional_costs.clone();
+            super::discard_x::expand(&mut parts, choices)?;
+            super::counted::expand(&mut parts, choices)?;
+            costs.append(&mut parts);
         }
         super::super::conspire::append_cost(self, subject, choices, &mut costs)?;
         super::super::replicate::append_parts(self, choices, &mut costs)?;

@@ -100,9 +100,10 @@ fn an_alternative_cost_takes_two_different_cards() {
 
 #[test]
 fn a_flashback_cost_names_the_part_that_no_payment_has() {
+    // One number cannot be both the {X} of the mana and the count.
     refuses(
         "Sorcery",
-        "Draw a card.\nFlashback\u{2014}{R}{R}, Sacrifice X Mountains.",
+        "Draw a card.\nFlashback\u{2014}{X}{R}, Sacrifice X Mountains.",
         NodeCapability::Engine("an X object count in a flashback cost"),
     );
 }

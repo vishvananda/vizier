@@ -50,7 +50,10 @@ pub(in crate::game) fn maximum(
     subject: InFlightSubject,
 ) -> Option<i64> {
     let ability = engine.ability_for_subject(subject)?;
-    if let [AdditionalCostDefinition::BlightX] = ability.additional_costs.as_slice() {
+    let costs = engine
+        .flashback_x_parts(subject)
+        .unwrap_or(&ability.additional_costs);
+    if let [AdditionalCostDefinition::BlightX] = costs {
         // Any creature can take the counters; without one only zero is paid.
         let creatures = super::super::keyword_action_blight::objects(engine, player, 1);
         return Some(if creatures.is_empty() {
@@ -59,9 +62,7 @@ pub(in crate::game) fn maximum(
             i64::from(u16::MAX)
         });
     }
-    let [AdditionalCostDefinition::DiscardXCards(permanent_type)] =
-        ability.additional_costs.as_slice()
-    else {
+    let [AdditionalCostDefinition::DiscardXCards(permanent_type)] = costs else {
         return None;
     };
     let choices = StackChoices::default();

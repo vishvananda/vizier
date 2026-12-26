@@ -405,6 +405,9 @@ fn public_cost_selection(
         return false;
     }
     // The payment took the announced number of a counted cost.
+    if crate::game::additional_cost::discard_x::expand(&mut additional_costs, choices).is_none() {
+        return false;
+    }
     if crate::game::additional_cost::counted::expand(&mut additional_costs, choices).is_none() {
         return false;
     }

@@ -88,6 +88,11 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::ExileXCardsFromYourGraveyard => {
             output.text("exile X cards from your graveyard");
         }
+        crate::AdditionalCostDefinition::Counted {
+            each,
+            amount: crate::CostAmount::ChosenX,
+            reduces: 0,
+        } => append_x_sacrifice(catalog, output, each)?,
         crate::AdditionalCostDefinition::DiscardXCards(permanent_type) => {
             output.text("discard X ");
             if let Some(permanent_type) = permanent_type {
@@ -745,6 +750,41 @@ fn append_sacrifice_permanents(
     if count != 1 {
         output.text(suffix);
     }
+    Ok(())
+}
+
+/// "Sacrifice X Mountains": one permanent for each of the announced X.
+fn append_x_sacrifice(
+    catalog: &DefinitionCatalog,
+    output: &mut TokenBuilder,
+    each: &crate::AdditionalCostDefinition,
+) -> Result<(), RulesTextErrorKind> {
+    let crate::AdditionalCostDefinition::SacrificePermanents {
+        predicate,
+        count: 1,
+    } = each
+    else {
+        return Err(RulesTextErrorKind::InvalidProgramShape("counted cost"));
+    };
+    output.text("sacrifice X ");
+    let phrase = if let Some(tokens) = land_subtype::phrase(catalog, predicate) {
+        tokens
+    } else {
+        target_phrase(
+            catalog,
+            &crate::TargetGroupDefinition {
+                maximum_source_counter: None,
+                minimum: 1,
+                maximum: 1,
+                predicate: predicate.clone(),
+                distinct: true,
+                chooser: crate::TargetChooser::AbilityController,
+            },
+        )?
+    };
+    let suffix = super::super::noun_plural::suffix(catalog, &phrase);
+    output.extend(phrase);
+    output.text(suffix);
     Ok(())
 }
 
