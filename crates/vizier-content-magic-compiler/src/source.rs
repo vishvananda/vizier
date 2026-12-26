@@ -801,8 +801,21 @@ fn parse_type_line(value: &str) -> TypeLine {
     TypeLine {
         supertypes,
         card_types,
-        subtypes: right.split_whitespace().map(str::to_owned).collect(),
+        subtypes: parse_subtypes(right),
     }
+}
+
+/// Each word is one subtype, except "Time Lord", the one creature type of two
+/// words (rule 205.3m).
+fn parse_subtypes(value: &str) -> Vec<String> {
+    let mut subtypes: Vec<String> = Vec::new();
+    for word in value.split_whitespace() {
+        match subtypes.last_mut() {
+            Some(last) if last == "Time" && word == "Lord" => *last = "Time Lord".to_owned(),
+            Some(_) | None => subtypes.push(word.to_owned()),
+        }
+    }
+    subtypes
 }
 
 fn is_supertype(value: &str) -> bool {
