@@ -35,7 +35,9 @@ pub(super) fn damage_event(
     } = damage;
     // An emblem is in the command zone, where only the general watch of
     // damage is collected (rule 114.4).
-    if lowering.origin == crate::oracle_node::context::AbilityOrigin::Emblem {
+    if lowering.keeps_dealer
+        || lowering.origin == crate::oracle_node::context::AbilityOrigin::Emblem
+    {
         return damage_watch(lowering, event, damage);
     }
     // An attacking creature deals combat damage to players only as they defend

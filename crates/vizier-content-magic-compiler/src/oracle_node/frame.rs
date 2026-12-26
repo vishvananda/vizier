@@ -1006,7 +1006,7 @@ fn lower_triggered(
     let observed_condition = joined.is_some();
     let mut trigger = match joined {
         Some(trigger) => Ok(trigger),
-        None => lowering.field("event", |lowering| trigger::lower_event(lowering, event)),
+        None => super::held_dealer::lower_event(lowering, event, body),
     };
     // The frame binds an event's inputs alike with or without its condition.
     let held = super::event_condition::detach(trigger.as_mut().ok());

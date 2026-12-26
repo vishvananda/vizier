@@ -2348,6 +2348,9 @@ fn payment(
         )
         // Nor a sacrifice of a named object, which no pool describes.
         && !sacrifices_named(pair.cost)
+        // The sacrifice stage chooses from a predicate. The object of the
+        // event is a payment in the program.
+        && !sacrifices_the_event_object(scope, pair.cost)
         // The stage runs one consequence and holds one payment. Another
         // offer pays in the program.
         && pair.otherwise.instructions.is_empty()
@@ -2404,6 +2407,16 @@ fn sacrifices_named(cost: &ir::Cost) -> bool {
             objects: ir::ObjectSet::Damage(_),
         }]
     )
+}
+
+fn sacrifices_the_event_object(scope: &Scope, cost: &ir::Cost) -> bool {
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::Sacrifice {
+            objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
+            ..
+        }]
+    ) && !super::objects::is_source(scope, &ir::ObjectRef::EventSubject)
 }
 
 fn removes_every_counter(cost: &ir::Cost) -> bool {
