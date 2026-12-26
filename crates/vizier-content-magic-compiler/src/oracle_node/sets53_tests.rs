@@ -671,3 +671,11 @@ fn a_sacrifice_of_any_number_joins_a_flashback_cast() {
         "As an additional cost to cast this spell, sacrifice any number of creatures.\nCreate an X/X blue and black Zombie creature token with menace, where X is the total power of the sacrificed creatures.\nFlashback {3}{U}{B} (You may cast this card from your graveyard for its flashback cost and any additional costs. Then exile it.)",
     );
 }
+
+#[test]
+fn two_static_sentences_share_one_printed_line() {
+    accepts(
+        "Creature",
+        "Lifelink, hexproof from instants\nAs long as your life total is greater than your starting life total, Node Probe gets +1/+1 and has menace. Node Probe gets an additional +5/+5 as long as your life total is at least 10 greater than your starting life total.",
+    );
+}

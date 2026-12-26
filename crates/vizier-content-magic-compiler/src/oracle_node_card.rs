@@ -2020,6 +2020,7 @@ fn printed_lines_with_hexproof(
     // The line and text of the last keyword, which a keyword that repeats
     // the tail of its text continues.
     let mut continued: Option<(usize, String)> = None;
+    let mut sentences: Option<(usize, String)> = None;
     let mut abilities: Vec<NodeLine> = Vec::with_capacity(lowered.len());
     for (index, ((ability, mut display), keyword_line)) in lowered
         .into_iter()
@@ -2177,7 +2178,11 @@ fn printed_lines_with_hexproof(
             if keywords.is_some() {
                 return Err(FaceRefusal::UnconsumedText);
             }
-            let (line, first) = lines.next().ok_or(FaceRefusal::MissingLine)?;
+            // The next sentence of a line can be an ability of its own.
+            let (line, first) = sentences
+                .take()
+                .or_else(|| lines.next())
+                .ok_or(FaceRefusal::MissingLine)?;
             // Compare each attributed clause independently. Reminder removal
             // leaves padding in the printed source, including before a line
             // break in a mechanic that owns several lines.
@@ -2187,7 +2192,12 @@ fn printed_lines_with_hexproof(
             for actual in std::iter::once(first).chain(lines.by_ref().map(|(_, line)| line)) {
                 for part in actual.split('\n') {
                     let clause = clauses.next().ok_or(FaceRefusal::PrintedLine)?;
-                    if part != clause
+                    if clauses.peek().is_none()
+                        && matches!(ability, NodeAbility::Static(_))
+                        && let Some(rest) = next_sentence(part, clause)
+                    {
+                        sentences = Some((line, rest.to_owned()));
+                    } else if part != clause
                         && !part
                             .split(' ')
                             .filter(|word| !word.is_empty())
@@ -2224,10 +2234,16 @@ fn printed_lines_with_hexproof(
             following_lines: Vec::new(),
         });
     }
-    if keywords.is_some() || lines.next().is_some() {
+    if keywords.is_some() || sentences.is_some() || lines.next().is_some() {
         return Err(FaceRefusal::UnconsumedText);
     }
     Ok(abilities)
+}
+
+/// What a printed line holds after the sentence `clause`.
+fn next_sentence<'a>(part: &'a str, clause: &str) -> Option<&'a str> {
+    let rest = part.strip_prefix(clause)?.strip_prefix(' ')?;
+    (clause.ends_with('.') && !rest.is_empty()).then_some(rest)
 }
 
 /// Coverage that records what a trial binding names.
