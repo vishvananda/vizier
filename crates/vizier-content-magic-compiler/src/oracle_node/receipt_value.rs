@@ -40,6 +40,8 @@ pub(super) struct Lifting {
     paid_x: Option<u32>,
     /// The payments whose paid amounts the ability can read.
     paid: Vec<(u32, Register)>,
+    /// The die results that the creator rolled (rule 706).
+    rolled: Vec<(u32, Register)>,
     /// The one object of the receipt, when the reflexive body acts on it.
     object: Option<Register>,
     /// The excess damage that the creating instruction dealt (rule 120.10).
@@ -60,12 +62,19 @@ impl Lifting {
             result,
             paid_x,
             paid,
+            rolled: Vec::new(),
             object: None,
             excess: None,
             numbers: Vec::new(),
             counts: Vec::new(),
             dealer: false,
         }
+    }
+
+    /// The reflexive ability can read "the result" of the creator's rolls.
+    pub(super) fn with_rolls(mut self, rolled: Vec<(u32, Register)>) -> Self {
+        self.rolled = rolled;
+        self
     }
 
     /// The reflexive ability can read "that excess damage".
@@ -131,6 +140,12 @@ pub(super) fn read(
         && let Some(&(_, amount)) = lifting.paid.iter().find(|(id, _)| *id == result.0)
     {
         lifting.numbers.push(Lifted::Paid(amount));
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    if let ir::Expr::DieResult(result) = expr
+        && let Some(&(_, rolled)) = lifting.rolled.iter().find(|(id, _)| *id == result.0)
+    {
+        lifting.numbers.push(Lifted::Paid(rolled));
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     if matches!(expr, ir::Expr::Game(ir::GameValue::ExcessDamageThisWay))

@@ -893,3 +893,12 @@ fn a_target_count_reads_the_mutations_of_the_source() {
          times this creature has mutated.",
     );
 }
+
+#[test]
+fn a_reflexive_ability_counts_its_targets_with_a_die_result() {
+    accepts(
+        "Sorcery",
+        "Roll a six-sided die. When you do, Node Probe deals 1 damage to each of up to X target \
+         creatures, where X is the result.",
+    );
+}

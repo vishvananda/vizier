@@ -333,7 +333,12 @@ fn created(
     // tested as the trigger is created. Each other condition is an intervening
     // "if": tested as the trigger is created and again as it resolves
     // (rule 603.4).
-    let named = performed.as_ref().map(|result| result.0);
+    // "Roll a die. When you do": a roll always happens (rule 706.2), and it
+    // moves nothing that a receipt could name.
+    let named = performed
+        .as_ref()
+        .map(|result| result.0)
+        .filter(|named| !scope.die_rolls.results().any(|(id, _)| id == *named));
     // "When damage is prevented this way" in the body of a prevention: the
     // body runs only for a prevention, which is the event (rules 603.12 and
     // 615.5). What the text says of that damage is tested once, here.
@@ -377,19 +382,7 @@ fn created(
     check_creator(lowering, scope, operation, several)?;
     // The reflexive ability can read numbers of what the instruction moved.
     let outer = lowering.lifting.take();
-    let paid = scope
-        .paid_amounts
-        .iter()
-        .map(|(&result, &amount)| (result, amount))
-        .gather::<Vec<_>>();
-    let excess = if let Some(Given::Excess(excess)) = given {
-        Some(excess)
-    } else {
-        None
-    };
-    lowering.lifting = Some(
-        Lifting::new(test.map(|(result, _)| result), scope.offered_x, paid).with_excess(excess),
-    );
+    lowering.lifting = Some(readable(scope, test.map(|(result, _)| result), given));
     let inherits = event_subject::inheritable(scope);
     let inherits_player = scope.event_player != EventPlayer::Unavailable;
     let lowered = payment_reflexive::child(
@@ -567,6 +560,24 @@ fn created(
             .push(flow::conditional(holds, false, operations, Vec::new()));
     }
     Ok(())
+}
+
+/// The numbers of the resolving ability that the child can read: what it paid,
+/// its die results and the excess damage of its event.
+fn readable(scope: &Scope, performed: Option<u32>, given: Option<Given>) -> Lifting {
+    let paid = scope
+        .paid_amounts
+        .iter()
+        .map(|(&result, &amount)| (result, amount))
+        .gather::<Vec<_>>();
+    let rolled = scope.die_rolls.results().gather::<Vec<_>>();
+    let excess = match given {
+        Some(Given::Excess(excess)) => Some(excess),
+        Some(Given::Set(_)) | None => None,
+    };
+    Lifting::new(performed, scope.offered_x, paid)
+        .with_rolls(rolled)
+        .with_excess(excess)
 }
 
 /// Put the one object parameter of the child before its targets: the captures
