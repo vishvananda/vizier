@@ -487,7 +487,12 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
         return match each_opponent {
             Some(true) => matches!(captured, [TypedValue::Player(_)]),
             Some(false) => captured.is_empty(),
-            None => matches!(captured, [] | [TypedValue::Object(_)]),
+            // Or the number that its body reads.
+            None => {
+                matches!(captured, [] | [TypedValue::Object(_)])
+                    || matches!(captured, [TypedValue::Integer(_)])
+                        && super::schedule::reads_number(catalog, payload.id)
+            }
         } && trigger.event_kind == event_kind
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.predicate.is_none()

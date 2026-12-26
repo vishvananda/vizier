@@ -128,8 +128,21 @@ pub(in crate::game) fn step_trigger(
         source: created.source.clone(),
         controller: created.controller,
         caused_by,
-        captured: active.map(TypedValue::Player).into_iter().collect(),
+        captured: active
+            .map(TypedValue::Player)
+            .into_iter()
+            .chain(kept_number(created.state))
+            .collect(),
     }))
+}
+
+/// The number that the creator kept with a watcher of a step.
+fn kept_number(effect: &EffectState) -> Option<TypedValue> {
+    effect
+        .captured
+        .iter()
+        .find(|value| matches!(value, TypedValue::Integer(_)))
+        .cloned()
 }
 
 /// Fire and remove each watcher of the next such step that this transition
