@@ -9,10 +9,8 @@ use vizier_rules::{CaptureKind, CaptureSpec, Operation, Register, ValueType};
 
 use super::bindings::Scope;
 
-/// One of the capture tags of the sets that zone changes moved, which is
-/// empty until a move writes it.
 const OFFERED_ARRIVALS: CaptureSpec = CaptureSpec {
-    tag: 65_421,
+    tag: vizier_rules::OFFERED_ARRIVALS_CAPTURE,
     kind: CaptureKind::ChosenValue,
     value_type: ValueType::ObjectSet,
 };
