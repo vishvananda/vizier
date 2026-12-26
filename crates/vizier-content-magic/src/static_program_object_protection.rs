@@ -4,7 +4,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    ObjectNumber, ObjectPredicate, Operation, Program, ProgramKind, QueryKind, ValueType,
+    ObjectNumber, ObjectPredicate, Operation, Program, ProgramKind, QueryKind, StackFact, ValueType,
 };
 
 use super::{StaticOperation, StaticProgramError};
@@ -24,7 +24,9 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
             !members.is_empty() && members.iter().all(protection_quality_is_supported)
         }
         ObjectPredicate::Not(member) => protection_quality_is_supported(member),
-        ObjectPredicate::CardTypes(_)
+        // Only a spell has the fact, which no protection changes.
+        ObjectPredicate::OnStack(StackFact::Spell)
+        | ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless

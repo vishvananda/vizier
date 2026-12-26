@@ -1749,7 +1749,7 @@ fn lower_changes(
         [change @ ir::Change::GrantKeyword(word)]
             if super::keyword::granted_quality(word).is_some() =>
         {
-            multiple::protection_instance(lowering, scope, change, word).map(|change| vec![change])
+            multiple::protection_instance(lowering, scope, change, word)
         }
         [change, ..] => match characteristic::lower(lowering, scope, change) {
             Some(contributions) => contributions,

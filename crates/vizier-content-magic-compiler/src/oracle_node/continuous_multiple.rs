@@ -7,6 +7,7 @@
 
 use super::{AFFECTED, Change, Emission};
 use super::{Effect, Lowered, Lowering, Scope};
+use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, CaptureKind, CaptureSpec, IR_VERSION, Operation, Program,
@@ -724,17 +725,16 @@ pub(super) fn keyword_instance(
     Ok(changes)
 }
 
-/// Protection from one quality until end of turn: the recipient gains the
-/// static ability that a printed card has. A keyword that names two
-/// qualities is two abilities (rule 702.16g), which one grant cannot bind.
+/// Protection from a quality until end of turn: the recipient gains the
+/// static abilities that a printed card has. A keyword that names two
+/// qualities is two abilities (rule 702.16g), each with its own grant.
 pub(super) fn protection_instance(
     lowering: &mut Lowering,
     scope: &mut Scope,
     change: &ir::Change,
     word: &ir::Keyword,
-) -> Lowered<Change> {
+) -> Lowered<Vec<Change>> {
     use super::NodeCapability;
-    check_grant_room(lowering, scope, change)?;
     let Some(quality) = super::super::keyword::granted_quality(word)
         // A grant would read the choice of the permanent that gains it.
         .filter(|quality| {
@@ -755,20 +755,19 @@ pub(super) fn protection_instance(
             super::super::keyword::protection(lowering, quality, None)
         })
     })?;
-    let Ok([part]) = <[_; 1]>::try_from(parts) else {
-        return Err(lowering.refuse(
-            "Change",
-            change,
-            NodeCapability::Engine("modal grant of several abilities"),
-        ));
-    };
-    Ok(add_grant(
-        scope,
-        super::super::group::NodePart {
-            role: super::super::group::PartRole::ContinuousGrantCompanion,
-            ..part
-        },
-    ))
+    parts
+        .into_iter()
+        .map(|part| {
+            check_grant_room(lowering, scope, change)?;
+            Ok(add_grant(
+                scope,
+                super::super::group::NodePart {
+                    role: super::super::group::PartRole::ContinuousGrantCompanion,
+                    ..part
+                },
+            ))
+        })
+        .gather()
 }
 
 /// A quoted ability joins the ability list of each permanent for the interval

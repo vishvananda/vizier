@@ -290,9 +290,17 @@ impl RulesQuery<'_> {
         if self.prevents_keyword_targeting(target, source, context) {
             return false;
         }
-        context
-            .source_colors
-            .map_or_else(
+        if context.ability_kind == Some(vizier_content_magic::AbilityKind::Spell) {
+            protection::protected_from_announced_spell(
+                self.state,
+                self.pack,
+                self.characteristic_rules,
+                target,
+                context.source_colors,
+                source,
+            )
+        } else {
+            context.source_colors.map_or_else(
                 || {
                     protection::protected_from_source(
                         self.state,
@@ -313,7 +321,8 @@ impl RulesQuery<'_> {
                     )
                 },
             )
-            .is_ok_and(|protected| !protected)
+        }
+        .is_ok_and(|protected| !protected)
             && context.ability_kind.is_none_or(|kind| {
                 targeting_restriction::prevents_targeting(
                     self.state,

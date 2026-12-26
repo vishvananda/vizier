@@ -648,3 +648,12 @@ fn a_timed_rule_leaves_out_the_chosen_creature() {
                control can't block this turn.";
     compiles("Sorcery", cry).unwrap();
 }
+
+#[test]
+fn protection_names_spells_of_one_quality() {
+    let caretaker = "{W}, {T}: Target permanent you control gains protection from instant \
+                     spells and from sorcery spells until end of turn.";
+    compiles("Creature — Human Cleric", caretaker).unwrap();
+    let colored = "Flying, protection from spells that are one or more colors";
+    compiles("Creature — Eldrazi", colored).unwrap();
+}
