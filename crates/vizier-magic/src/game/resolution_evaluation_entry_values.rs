@@ -270,6 +270,13 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
                     &abilities,
                     &mut declarations,
                 );
+                // Rule 614.12a: the profile is chosen as it enters.
+                if let Some(profile) = view.pack.profile_choice(&abilities) {
+                    declarations.push(EntryValueChoice::Profile(
+                        u32::try_from(profile.options.len())
+                            .map_err(|_| EngineFault::ProgramEvaluation)?,
+                    ));
+                }
                 declarations
             };
             let reserved = Reserved {
@@ -401,8 +408,22 @@ pub(super) fn answer(
             designations,
         )?;
     }
+    let profile = declarations
+        .iter()
+        .zip(chosen)
+        .find(|(choice, _)| matches!(choice, EntryValueChoice::Profile(_)))
+        .map(|(_, answer)| {
+            let Some(TypedValue::Integer(ordinal)) = answer else {
+                return Err(EngineFault::InvalidInFlightChoices);
+            };
+            Ok(ordinal.get())
+        })
+        .transpose()?;
     super::visit(&mut request.mutations, &mut |mut operand| {
         if operand.object() == object {
+            if let Some(ordinal) = profile {
+                operand.take_profile(view, ordinal)?;
+            }
             operand.designations().clone_from(&designations);
             operand.add_chosen_counts(view)?;
         }
