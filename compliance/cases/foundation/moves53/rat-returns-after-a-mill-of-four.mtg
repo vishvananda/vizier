@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.moves53.rat_returns_after_a_mill_of_four";
+case = "With four cards the mill is made and a Rat card returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.17b", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9cc69ea5-42a2-4306-ac6d-cff5adb20bcb" as $ash { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rat { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4;
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ash choice 0 = true;
+  A choose for $ash choice 0 = [$rat];
+}
