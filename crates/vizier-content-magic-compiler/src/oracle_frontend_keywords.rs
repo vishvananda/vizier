@@ -433,6 +433,7 @@ pub(super) fn executable_keyword(keyword: &str, ability: &CompiledAbility) -> bo
         "attachment.reconfigure_attach" => "Reconfigure",
         "offspring" => "Offspring",
         "casting.cascade" => "Cascade",
+        "keyword.ripple" => "Ripple",
         "keyword.myriad" => "Myriad",
         "trigger.attacking_token_batch_delayed_sacrifice" => "Mobilize",
         "card_flow.recruit" => "Recruit",

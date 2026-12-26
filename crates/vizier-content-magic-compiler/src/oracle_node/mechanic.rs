@@ -12,6 +12,7 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::frame::NodeAbility;
 use super::keyword::NodeKeyword;
 use super::mechanic_cast::{self, NodeDeclaration};
+use super::mechanic_ripple;
 
 const TYPE: &str = "Ability";
 
@@ -297,9 +298,7 @@ pub(super) fn declared(
         ir::Mechanic::Impending => {
             return mechanic_cast::impending(lowering, ability, parameters);
         }
-        ir::Mechanic::Ripple => {
-            return gap(lowering, ability, "casting revealed cards of the same name");
-        }
+        ir::Mechanic::Ripple => return mechanic_ripple::printed(lowering, ability, parameters),
         // Rule 702.125: undaunted costs {1} less for each opponent.
         ir::Mechanic::Undaunted => "Undaunted",
         ir::Mechanic::Gravestorm => "Gravestorm",

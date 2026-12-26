@@ -1246,6 +1246,7 @@ fn cast_mechanic(keyword: &str) -> &'static str {
         "Blitz" => "blitz",
         "Miracle" => "casting.miracle",
         "Storm" => "keyword.storm",
+        "Ripple" => "keyword.ripple",
         _ => "",
     }
 }

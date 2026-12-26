@@ -356,6 +356,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Haunt"
                 | "Soulbond"
                 | "Riot"
+                | "Ripple"
                 | "Tribute"
                 | "Renew"
                 | "Renown"

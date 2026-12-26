@@ -1914,6 +1914,11 @@ fn object_input(
     if matches!(object, ir::ObjectRef::EventSubject)
         && scope.subject_role == super::event_subject::Role::OwnCast
     {
+        // A program that binds no source object reads the spell that the
+        // event saw.
+        if computed && scope.source_object().is_none() {
+            return Ok(Input::Register(super::stack_target::observed_spell(scope)));
+        }
         return Ok(Input::Source);
     }
     // "Sacrifice it" and "other than that creature" of an event of the source.

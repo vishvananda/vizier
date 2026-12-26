@@ -135,14 +135,19 @@ fn install_live(
             .map(|entry| binder.objects.get(&entry.object).copied())
             .collect::<Option<Vec<_>>>()
             .ok_or(SimulationError::InvalidObservation)?;
-        let casts = graph
+        let source = graph
             .draw_cast_source
             .as_ref()
-            .filter(|source| source.source == handle && !source.copied)
-            .is_some_and(|source| {
-                exile_play::proves_suspended_casts(engine, object, source.player, &above)
-                    || exile_play::proves_offered_casts(engine, object, source.player, &above)
-            });
+            .filter(|source| source.source == handle && !source.copied);
+        // After an offer closes, the resolution can still wait for a later
+        // choice. The spells that it cast are those of its controller.
+        let player = source
+            .map(|source| source.player)
+            .or_else(|| engine.rules_query().controller(object));
+        let casts = player.is_some_and(|player| {
+            source.is_some() && exile_play::proves_suspended_casts(engine, object, player, &above)
+                || exile_play::proves_offered_casts(engine, object, player, &above)
+        });
         if !graph.pending
             || graph.priority != crate::SemanticPriorityState::Unavailable
             || !(casts || crate::game::demonstrate_copy::proves_own_copy(engine, object, &above))

@@ -425,6 +425,7 @@ mod manifest;
 mod matching_transition_tests;
 mod mechanic;
 mod mechanic_cast;
+mod mechanic_ripple;
 mod mechanic_scavenge;
 mod mechanic_trigger;
 #[cfg(test)]

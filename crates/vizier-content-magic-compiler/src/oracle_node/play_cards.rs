@@ -582,7 +582,11 @@ fn offered_cards<'a>(
     cards: &'a ir::ObjectSet,
     conditions: &mut Vec<&'a ir::ObjectFilter>,
 ) -> Lowered<Register> {
-    if let ir::ObjectSet::Matching { objects, filter } = cards {
+    // A name is one of the card and not of a face that is cast, so a
+    // condition on it selects the cards (rule 201.2a).
+    if let ir::ObjectSet::Matching { objects, filter } = cards
+        && !matches!(filter, ir::ObjectFilter::SharesNameWith(_))
+    {
         conditions.push(filter);
         let offered = offered_cards(lowering, scope, caster, objects, conditions)?;
         return if names_nonland(filter) {

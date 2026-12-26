@@ -131,12 +131,8 @@ fn eternalize_takes_a_discard_beside_its_mana() {
 }
 
 #[test]
-fn an_unowned_keyword_names_the_part_that_it_lacks() {
-    refuses(
-        "Instant",
-        "Ripple 4",
-        NodeCapability::Engine("casting revealed cards of the same name"),
-    );
+fn ripple_is_lowered_from_its_rule() {
+    lowers("Instant", "Ripple 4");
 }
 
 #[test]
