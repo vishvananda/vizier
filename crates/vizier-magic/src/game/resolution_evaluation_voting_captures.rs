@@ -4,8 +4,8 @@ use crate::state::{EvaluationValue, ProgramEvaluation, VoteChoice};
 use vizier_core::PlayerId;
 use vizier_engine::voting::Voting;
 use vizier_rules::{
-    VOTE_FIRST_COUNT_CAPTURE, VOTE_FIRST_VOTERS_CAPTURE, VOTE_SECOND_COUNT_CAPTURE,
-    VOTE_SECOND_VOTERS_CAPTURE,
+    TALLIED_PLAYERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE, VOTE_FIRST_VOTERS_CAPTURE,
+    VOTE_SECOND_COUNT_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE,
 };
 
 pub(in crate::game::resolution_evaluation) fn per_option(
@@ -52,9 +52,9 @@ pub(in crate::game::resolution_evaluation) fn per_option(
     Ok(())
 }
 
-/// The highest and the lowest chosen number, and who chose each of them. The
-/// highest takes the captures of the first option and the lowest those of the
-/// second one. Linear in the ballots.
+/// The number of each voter, the highest and the lowest of them and who chose
+/// each of those. The highest takes the captures of the first option and the
+/// lowest those of the second one. Linear in the sum of the numbers.
 pub(in crate::game::resolution_evaluation) fn extremes(
     engine: &crate::game::MagicEngine,
     ballots: &Voting<PlayerId, VoteChoice>,
@@ -71,6 +71,23 @@ pub(in crate::game::resolution_evaluation) fn extremes(
             return Err(EngineFault::InvalidInFlightChoices);
         };
         numbers.push((*voter, *number));
+    }
+    // Each voter once for each unit of their number, so that a count of one
+    // player in this list is the number that they chose.
+    if program
+        .captures
+        .iter()
+        .any(|capture| capture.tag == TALLIED_PLAYERS_CAPTURE)
+    {
+        let tally = numbers
+            .iter()
+            .flat_map(|(voter, number)| std::iter::repeat_n(*voter, usize::from(*number)))
+            .collect();
+        evaluation
+            .continuation
+            .state
+            .captures
+            .insert(TALLIED_PLAYERS_CAPTURE, EvaluationValue::PlayerSet(tally));
     }
     let highest = numbers.iter().map(|(_, number)| *number).max();
     let lowest = numbers.iter().map(|(_, number)| *number).min();

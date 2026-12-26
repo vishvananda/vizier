@@ -144,6 +144,11 @@ pub(crate) const fn contract() -> ActionContract {
                 kind: CaptureKind::ChosenValue,
                 value_type: ValueType::Int,
             },
+            CaptureSpec {
+                tag: crate::TALLIED_PLAYERS_CAPTURE,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::PlayerSet,
+            },
         ]),
         base_work: 1,
         per_item_work: 1,
