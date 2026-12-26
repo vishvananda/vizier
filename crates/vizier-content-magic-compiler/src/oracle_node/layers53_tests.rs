@@ -714,3 +714,11 @@ fn an_entry_choice_of_profiles_adds_the_card_types_of_the_face() {
     let refusal = compiles("Creature — Shapeshifter", clay).unwrap_err();
     assert!(refusal.contains("card type the face lacks"), "{refusal}");
 }
+
+#[test]
+fn a_copy_replaces_the_artifact_types_of_the_copied_object() {
+    let mech = "You may have this Vehicle enter as a copy of a creature an opponent \
+                controls, except it's a Vehicle artifact with crew 3 and it loses all \
+                other card types.\nCrew 3";
+    compiles("Artifact — Vehicle", mech).unwrap();
+}
