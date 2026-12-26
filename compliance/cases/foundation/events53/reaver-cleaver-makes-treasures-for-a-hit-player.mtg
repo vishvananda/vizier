@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.reaver-cleaver-makes-treasures-for-a-hit-player";
+case = "A hit of the equipped creature makes a Treasure for each damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "The Reaver Cleaver"];
+covers = ["603.2", "301.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "37a2a31d-51e6-4c07-b4c2-b206ad40eb42" as $cleaver { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $cleaver ability printed 3 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -2103,7 +2103,7 @@ pub(super) fn event_amount(
     if life_amount
         || (single && unconditional && counts_an_act(spec) && trigger.captures.is_none())
         || (single && unconditional && counts_a_counter_change(spec))
-        || watches_damage_throughout(trigger)
+        || each_damage_stores_an_amount(trigger)
         || (single
             && unconditional
             && spec.event == TriggerEventKind::BecomesMonstrous
@@ -2137,16 +2137,27 @@ pub(super) fn event_amount(
     }
 }
 
-/// Whether each event of a trigger is damage that the general watch sees, as
-/// in "damage to you or a creature you control". Each match is one damage
-/// event and carries its amount.
-fn watches_damage_throughout(trigger: &trigger::NodeTrigger) -> bool {
+/// "Deals damage to a creature or opponent" and "damage is dealt to you or a
+/// creature you control" are one ability for each kind of recipient. The
+/// source observer and the watch of one pair both store the damage of their
+/// own event.
+fn each_damage_stores_an_amount(trigger: &trigger::NodeTrigger) -> bool {
+    use crate::TriggerSubject;
+    use vizier_content_magic::DamageWatchGrouping;
     !trigger.alternatives.is_empty()
         && std::iter::once(&trigger.spec)
             .chain(&trigger.alternatives)
-            .all(|spec| {
-                matches!(&spec.subject, crate::TriggerSubject::MatchingDamage(watch)
-                    if watch.grouping == vizier_content_magic::DamageWatchGrouping::EachPair)
+            .all(|next| {
+                next.event == crate::TriggerEventKind::Damage
+                    && next.additional_events.is_empty()
+                    && (matches!(
+                        next.subject,
+                        TriggerSubject::Source | TriggerSubject::SourceCombatDamage
+                    ) || matches!(
+                        &next.subject,
+                        TriggerSubject::MatchingDamage(watch)
+                            if watch.grouping == DamageWatchGrouping::EachPair
+                    ))
             })
 }
 
