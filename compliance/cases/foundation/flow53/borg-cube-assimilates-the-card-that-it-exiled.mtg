@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow53.borg-cube-assimilates-the-card-that-it-exiled";
+case = "When the Cube attacks it assimilates the creature card that it exiled before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a59b854c-0e04-4581-b9d3-1516263d7ace" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$foe];
+  A pass priority;
+  B pass priority;
+  A activate $spell ability printed 3 choosing { sacrifice = $d1; };
+  A activate $spell ability printed 3 choosing { sacrifice = $d2; };
+  A activate $spell ability printed 3 choosing { sacrifice = $d3; };
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$spell -> B] at B;
+  A choose for $spell choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$foe];
+}
