@@ -528,6 +528,10 @@ impl MagicEngine {
             return rejected(CommandRejection::CannotPay);
         };
         let mut payable_mana = floating.chosen;
+        // The cap of waterbend helpers reads X from the cursor.
+        if super::payment::waterbend::reads_cursor(&ability) {
+            self.in_flight.clone_from(&suspended);
+        }
         let special_sources = suspended
             .as_ref()
             .map_or(&[][..], |value| value.activated_special_mana.as_slice());
@@ -557,6 +561,7 @@ impl MagicEngine {
             self.in_flight = suspended;
             return rejected(CommandRejection::CannotPay);
         };
+        self.in_flight = None;
         super::payment::waterbend::finalize(&mut payment, self.state.next_event);
         if activation_costs_conflict(&ability, activation.source, choices, &source_plan) {
             self.in_flight = suspended;
@@ -688,19 +693,12 @@ impl MagicEngine {
             self.in_flight = suspended;
             return faulted(EngineFault::AbilityDefinition);
         };
-        if grant_origin::needs_origin(self, &ability) {
-            let Some(origin) = grant_origin::origin(self, activation, &ability) else {
-                self.in_flight = suspended;
-                return faulted(EngineFault::AbilityDefinition);
-            };
-            captured.push(TypedValue::Object(origin));
-        }
-        if super::imprint::is_exiler(&ability) {
-            let Some(origin) = super::imprint::activation_origin(self, activation, &ability) else {
-                self.in_flight = suspended;
-                return faulted(EngineFault::AbilityDefinition);
-            };
-            captured.push(TypedValue::Object(origin));
+        if self
+            .capture_origins(activation, &ability, &mut captured)
+            .is_none()
+        {
+            self.in_flight = suspended;
+            return faulted(EngineFault::AbilityDefinition);
         }
         if let Err(error) = read_as_paid(
             &mut captured,
@@ -731,6 +729,25 @@ impl MagicEngine {
             random_discards: additional_plan.random_discards,
             suspended,
         })
+    }
+
+    /// The permanent that grants the ability and the one that it exiles for,
+    /// when the ability names them. `None` is an origin that is not known.
+    fn capture_origins(
+        &self,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        captured: &mut Vec<TypedValue>,
+    ) -> Option<()> {
+        if grant_origin::needs_origin(self, ability) {
+            let origin = grant_origin::origin(self, activation, ability)?;
+            captured.push(TypedValue::Object(origin));
+        }
+        if super::imprint::is_exiler(ability) {
+            let origin = super::imprint::activation_origin(self, activation, ability)?;
+            captured.push(TypedValue::Object(origin));
+        }
+        Some(())
     }
 
     fn activation_definition_for_payment(
