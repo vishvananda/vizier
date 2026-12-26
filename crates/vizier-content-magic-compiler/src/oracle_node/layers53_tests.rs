@@ -690,3 +690,16 @@ fn a_returned_group_has_counters_or_other_changes_of_its_entry() {
         "{refusal}"
     );
 }
+
+#[test]
+fn hexproof_from_a_chosen_color_is_a_choice_of_five_bodies() {
+    let text =
+        "{1}{W}: Choose a color. This creature gains hexproof from that color until end of turn.";
+    let card = compiles("Creature — Human", text).unwrap();
+    let choice = card.abilities[0].spec.mode_choice.as_ref().unwrap();
+    assert!(choice.extension.choose_on_resolution);
+    assert_eq!(choice.modes.len(), 5);
+    // Becoming that color in a branch would need the words of a modal ability.
+    let becomes = "{1}, Discard a card: Until end of turn, this creature becomes the color of your choice and gains hexproof from that color.";
+    assert!(compiles("Creature — Turtle", becomes).is_err());
+}

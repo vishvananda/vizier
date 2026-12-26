@@ -1543,6 +1543,9 @@ fn lower_spell(
     {
         return Ok(body);
     }
+    if let Some(by_color) = super::color_modes::expand(program) {
+        return lower_spell(lowering, frame, announcement, &by_color);
+    }
     // Rule 608.2d. A resolution choice shares its announced targets.
     // Only a complete instruction can own the continuation.
     if announcement.modes.is_none()
@@ -2527,6 +2530,7 @@ fn resolution_modes(
             let plain = NodeBody {
                 targets: body.targets.clone(),
                 continuous: body.continuous.clone(),
+                continuous_grants: body.continuous_grants.clone(),
                 keywords: body.keywords.clone(),
                 keyword_actions: body.keyword_actions.clone(),
                 ..NodeBody::from_program(body.program.clone())

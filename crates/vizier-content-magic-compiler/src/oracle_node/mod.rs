@@ -100,6 +100,7 @@ mod coin;
 mod coin_receipt;
 #[cfg(test)]
 mod color_change_tests;
+mod color_modes;
 #[cfg(test)]
 mod combat3_tests;
 mod combat_cost;

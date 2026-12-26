@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.another-chosen-color-gives-no-hexproof-from-white";
+case = "Sungold Sentinel with another color chosen can be exiled by a white spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:layers53", "boundary:recipient-root-order"];
+covers = ["702.11d", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "410f5067-3380-4afb-9881-4b3bf0268493" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 3;
+  A pass priority;
+  B cast $swords targeting $card;
+}
