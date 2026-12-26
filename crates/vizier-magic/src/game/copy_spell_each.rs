@@ -247,7 +247,7 @@ pub(super) fn finish(
         return faulted(EngineFault::Arena);
     };
     let mut created = Vec::with_capacity(order.len());
-    for (copy, candidate) in ids.into_iter().zip(&order) {
+    for (index, (copy, candidate)) in ids.into_iter().zip(&order).enumerate() {
         let Some(mut object) = super::copy_spell_object::create(
             engine,
             request.source,
@@ -258,6 +258,9 @@ pub(super) fn finish(
         ) else {
             return faulted(EngineFault::SpellDefinition);
         };
+        if super::copy_spell_object::number_occurrence(&mut object, index).is_none() {
+            return faulted(EngineFault::Arena);
+        }
         if let Some(definition) = request.exceptions
             && super::copy_spell_object::apply_exceptions(engine, &mut object, definition).is_none()
         {

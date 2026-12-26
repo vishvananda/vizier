@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.mister_fantastic_copies_its_own_draw_trigger_twice";
+case = "Two copies of one triggered ability each resolve and draw a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "copy"];
+covers = ["707.10", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8011dce-17fb-46e1-8297-81a4acccbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c3; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c4; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c5; }
+}
+
+actions {
+  A cast $mists;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3 targeting $created_ability_1;
+}
