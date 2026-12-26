@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.naktamun_gives_creature_cards_embalm";
+case = "A creature card in the graveyard has embalm while the plane is face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "embalm", "graveyard"];
+covers = ["702.128a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "a2048704-0d22-435d-b819-269291f2981e" as $plane { owner = A; zone = command; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $bear ability granted $bear slot 1 creating $token;
+}

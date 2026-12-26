@@ -1,6 +1,6 @@
 use vizier_content_magic::{
-    ColorSet, ManaColor, StaticControllerScope, StaticObjectRelation, StaticSelectorDefinition,
-    TypeLine,
+    AbilityZone, ColorSet, ManaColor, StaticControllerScope, StaticObjectRelation,
+    StaticSelectorDefinition, TypeLine,
 };
 use vizier_rules::ObjectStateFact;
 
@@ -127,8 +127,16 @@ pub(crate) fn static_selector_matches(
                     matches!(target.role, ObjectRole::ZoneCard)
                         && !target.is_token()
                         && state.objects().get(source).is_some_and(|source| {
+                            // A plane and an emblem give it from the command
+                            // zone (rules 113.6 and 114.4).
                             source.game == target.game
-                                && matches!(&source.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                                && super::static_matching::source_scope(state, source)
+                                    .is_some_and(|(zone, _)| {
+                                        matches!(
+                                            zone,
+                                            AbilityZone::Battlefield | AbilityZone::Command
+                                        )
+                                    })
                         })
                         && state.instances.get(target.game)
                             .and_then(|game| game.regions.get(target.location.region))
