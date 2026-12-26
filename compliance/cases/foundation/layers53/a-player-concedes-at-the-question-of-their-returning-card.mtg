@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.a-player-concedes-at-the-question-of-their-returning-card";
+case = "A card that returns from exile asks an owner who then concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "multiplayer", "concession", "boundary:recipient-root-order", "persistence:layers53-a_player_concedes_at_the_question_of_their_returning_card"];
+covers = ["800.4a", "610.3"];
+
+state {
+  player C { life = 20; }
+  card oracle "9f560b83-32d4-4bb4-a956-8f5db18599db" as $priest { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = C; zone = battlefield; }
+  mana A = { white: 3, red: 1 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+}
+
+actions {
+  A cast $priest;
+  A choose for $priest choice 0 = [$voice];
+  A pass priority; B pass priority; C pass priority;
+  A cast $bolt targeting $priest;
+  checkpoint;
+  C concede;
+}
