@@ -649,6 +649,7 @@ fn evaluated_origin(
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)
         | EvaluationRequest::StackCopy(_)
+        | EvaluationRequest::CounterChoice(_)
         | EvaluationRequest::SimultaneousSacrifice(_)
         | EvaluationRequest::PlayersObjectSelection(_)
         | EvaluationRequest::PhaseOutSubset(_)

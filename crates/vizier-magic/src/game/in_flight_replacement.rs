@@ -211,6 +211,7 @@ impl InFlightAction {
                     Some(
                         crate::state::EvaluationRequest::ValueChoice(_)
                             | crate::state::EvaluationRequest::AdjustExistingCounters(_)
+                            | crate::state::EvaluationRequest::CounterChoice(_)
                             | crate::state::EvaluationRequest::PublicLibraryPiles(_)
                             | crate::state::EvaluationRequest::Vote(_)
                     )

@@ -69,6 +69,9 @@ pub(super) fn evaluated_requests(
     {
         return Some([EvaluationRequest::AdjustExistingCounters(request.clone())].into());
     }
+    if let [ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(request))] = effects {
+        return Some([EvaluationRequest::CounterChoice(request.clone())].into());
+    }
     if let [ProgramEffect::CoreAction(CoreActionEffect::CounterDistribution(request))] = effects {
         return Some([EvaluationRequest::CounterDistribution(request.clone())].into());
     }
@@ -449,6 +452,9 @@ pub(super) fn step(
         EvaluationRequest::AdjustExistingCounters(_) => {
             super::counter_adjustment::step(view, object, evaluation, cause)
         }
+        EvaluationRequest::CounterChoice(_) => {
+            super::counter_choice::step(view, object, evaluation, cause)
+        }
         EvaluationRequest::ValueChoice(request) => {
             super::value_choice::step(view, object, evaluation, cause, request)
         }
@@ -616,6 +622,10 @@ pub(super) fn validate(
             EvaluationRequest::CounterPayment(request) => (request.player, 1),
             EvaluationRequest::AdjustExistingCounters(request) => {
                 super::counter_adjustment::validate_instruction(engine, evaluation, request)?;
+                continue;
+            }
+            EvaluationRequest::CounterChoice(request) => {
+                super::counter_choice::validate_instruction(engine, request)?;
                 continue;
             }
             EvaluationRequest::ValueChoice(request) => {

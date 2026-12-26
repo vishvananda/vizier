@@ -132,6 +132,7 @@ variant_names!(request_name, REQUESTS, EvaluationRequest, {
     EvaluationRequest::Populate(_) => populate,
     EvaluationRequest::CloakSubset(_) => cloak_subset,
     EvaluationRequest::Proliferate(_) => proliferate,
+    EvaluationRequest::CounterChoice(_) => counter_choice,
 });
 
 variant_names!(source_choice_name, SOURCE_CHOICES, SourceChoiceInstruction, {
@@ -529,6 +530,22 @@ fn simultaneous_sacrifice_request() -> EvaluationRequest {
     })
 }
 
+fn counter_choice() -> EvaluationRequest {
+    EvaluationRequest::CounterChoice(crate::state::CounterChoiceInstruction {
+        player: PlayerId(1),
+        holders: vec![ObjectId::from_parts(53, 1)],
+        destination: Some(ObjectId::from_parts(54, 1)),
+        minimum: 0,
+        maximum: 70,
+        picks: vec![crate::state::CounterNumberPick {
+            holder: 0,
+            kind: CounterKindId(14),
+            number: 62,
+            more: true,
+        }],
+    })
+}
+
 fn object_coin_flips() -> EvaluationRequest {
     EvaluationRequest::ObjectCoinFlips(crate::state::ObjectCoinFlipInstruction {
         player: PlayerId(1),
@@ -761,6 +778,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             controller: PlayerId(1),
             remaining: 2,
         }),
+        counter_choice(),
         object_coin_flips(),
         EvaluationRequest::RandomHandLife(crate::state::RandomHandLifeInstruction {
             player: PlayerId(1),
@@ -1028,6 +1046,7 @@ fn every_bound_evaluation_variant_round_trips() {
             | EvaluationRequest::CloakSubset(_)
             | EvaluationRequest::Populate(_)
             | EvaluationRequest::Proliferate(_)
+            | EvaluationRequest::CounterChoice(_)
             | EvaluationRequest::DrawCast(_)
             | EvaluationRequest::ResourcePayment(_)
             | EvaluationRequest::Venture(_) => {}

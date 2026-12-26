@@ -384,6 +384,7 @@ pub enum EvaluationRequest {
     PublicLibraryPiles(super::PublicLibraryPileRequest),
     CounterDistribution(CounterDistributionInstruction),
     StackCopy(StackCopyInstruction),
+    CounterChoice(super::CounterChoiceInstruction),
     BoundedPlayerDraws(BoundedDrawBatch),
     SimultaneousSacrifice(super::SimultaneousSacrificeInstruction),
     PlayersObjectSelection(super::PlayersObjectSelectionInstruction),

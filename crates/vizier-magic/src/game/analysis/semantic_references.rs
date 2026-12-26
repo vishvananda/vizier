@@ -156,10 +156,10 @@ pub use turn_replacement_choice::SemanticPendingTurnReplacement;
 pub(in crate::game) use value_choice::resolution_progress;
 pub use value_choice::{
     SemanticConcealedProgress, SemanticConcealedReference, SemanticCounterAdjustmentProgress,
-    SemanticPendingValueChoice, SemanticRecordedDamage, SemanticRecordedRecipient,
-    SemanticRecordedTarget, SemanticRecordedValue, SemanticResolutionProgress,
-    SemanticScalarPlayerIteration, SemanticScalarQueryObservation, SemanticTimeTravelProgress,
-    SemanticValueChoiceSubject,
+    SemanticCounterChoiceProgress, SemanticPendingValueChoice, SemanticRecordedDamage,
+    SemanticRecordedRecipient, SemanticRecordedTarget, SemanticRecordedValue,
+    SemanticResolutionProgress, SemanticScalarPlayerIteration, SemanticScalarQueryObservation,
+    SemanticTimeTravelProgress, SemanticValueChoiceSubject,
 };
 #[path = "semantic_trigger_order_choice.rs"]
 mod trigger_order_choice;

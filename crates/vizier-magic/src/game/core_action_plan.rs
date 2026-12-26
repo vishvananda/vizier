@@ -496,6 +496,7 @@ pub(super) fn plan(
         | CoreActionEffect::MillUntilAndReanimate { .. }
         | CoreActionEffect::PublicLibraryPiles(_)
         | CoreActionEffect::AdjustExistingCounters(_)
+        | CoreActionEffect::CounterChoice(_)
         | CoreActionEffect::CounterDistribution(_)
         | CoreActionEffect::SimultaneousSacrifice(_)
         | CoreActionEffect::PlayersObjectSelection(_)

@@ -41,6 +41,9 @@ pub(super) fn move_counters(
     if !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {
         return Err(gap(lowering, operation, "counters moved by another player"));
     }
+    if kind.is_none() && matches!(amount, ir::MovedCounters::AnyNumber) {
+        return any_number(lowering, scope, operation, from, to);
+    }
     if kind.is_none() && !matches!(amount, ir::MovedCounters::All) {
         return chosen_kind(lowering, scope, operation, from, to, amount);
     }
@@ -131,6 +134,38 @@ pub(super) fn move_counters(
         // "Up to one target": no target, no move.
         objects::Objects::Set(set, _) => objects::each_optional(lowering, scope, set, emit),
     }
+}
+
+/// "Move any number of counters from among creatures you control onto that
+/// creature": a number for each kind of each donor (rule 122.5).
+fn any_number(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::ObjectSet,
+    to: &ir::ObjectSet,
+) -> Lowered<()> {
+    let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }) = to else {
+        return Err(gap(
+            lowering,
+            operation,
+            "moving counters onto a permanent that is no target",
+        ));
+    };
+    let donors = ir::Recipients::Objects(from.clone());
+    let holders = super::counter_totals::holders(lowering, scope, operation, &donors)?;
+    let destination =
+        super::remove_counters::permanent_target(lowering, scope, operation, slot.0, *index)?;
+    let count = ir::Count::AnyNumber;
+    let Some(bounds) = super::counter_totals::bounds(lowering, scope, &count) else {
+        return Err(gap(
+            lowering,
+            operation,
+            "choosing how many counters to move",
+        ));
+    };
+    super::counter_totals::move_to(scope, holders, destination, bounds?);
+    Ok(())
 }
 
 /// A number from zero to `present`, which the controller chooses. One choice

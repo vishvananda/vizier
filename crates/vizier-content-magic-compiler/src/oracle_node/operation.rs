@@ -2394,6 +2394,7 @@ fn adjust_each_counter_kind(
     Ok(())
 }
 
+mod counter_totals;
 /// Removing a fixed number of counters is a negative counter change.
 /// Removing all kinds from one target uses the live counter list (CR 122).
 mod double_counters;

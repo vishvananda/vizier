@@ -1169,6 +1169,12 @@ tagged_kinds! {
         ApplySourceAmountDamageToTarget = 1004 => each_power_damage_contract(&[ValueType::ObjectSet, ValueType::Target, ValueType::Int]),
         AdjustExistingCounters = 273 => super::counter_move_action_contract::adjust_existing_contract(),
         DistributeCountersAtResolution = 274 => super::counter_move_action_contract::distribution_contract(),
+        /// The chooser names how many counters of each kind leave each holder
+        /// (rule 608.2d), within a least and a most total.
+        RemoveChosenCounters = 1090 => super::counter_move_action_contract::chosen_removal_contract(),
+        /// The same choice, and each chosen counter goes to one permanent
+        /// (rule 122.5).
+        MoveChosenCounters = 1091 => super::counter_move_action_contract::chosen_move_contract(),
         SimultaneousSacrifice = 276 => crate::object_selection_contract::simultaneous_sacrifice(),
         RequireSourceAttackAtRandomOpponent = 277 => effect_action_contract::contract(kind),
         InspectedLibraryCardToHand = 278 => ordered_zone_contract(kind),

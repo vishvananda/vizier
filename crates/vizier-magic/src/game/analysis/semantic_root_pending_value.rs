@@ -67,6 +67,7 @@ pub(super) fn restore(
             || choice.player_iteration.is_some()
             || choice.time_travel.is_some()
             || choice.counter_adjustments.is_some()
+            || choice.counter_choice.is_some()
             || !coin_receipt.is_some_and(|receipt| {
                 receipt.binds(
                     handle,
@@ -94,6 +95,7 @@ pub(super) fn restore(
             || !choice.historical_queries.is_empty()
             || choice.time_travel.is_some()
             || choice.counter_adjustments.is_some()
+            || choice.counter_choice.is_some()
             || choice.player_iteration.as_ref() != Some(&progress)
         {
             return Err(Error::InvalidObservation);
@@ -102,6 +104,33 @@ pub(super) fn restore(
     }
     if choice.player_iteration.is_some() {
         return Err(Error::InvalidObservation);
+    }
+    if let Some(progress) = &choice.counter_choice {
+        if !choice.prior.is_empty()
+            || choice.committed_prefix
+            || !choice.historical_queries.is_empty()
+            || choice.time_travel.is_some()
+            || choice.counter_adjustments.is_some()
+        {
+            return Err(Error::InvalidObservation);
+        }
+        let holder = *bindings
+            .get(&progress.holder)
+            .ok_or(Error::InvalidObservation)?;
+        let evaluation = crate::game::resolution_evaluation::counter_choice::rebuild(
+            engine,
+            object,
+            choice.decision_player,
+            &progress.picks,
+        )
+        .map_err(|_| Error::InvalidObservation)?;
+        let (_, question) =
+            crate::game::resolution_evaluation::counter_choice::current(engine, &evaluation)
+                .ok_or(Error::InvalidObservation)?;
+        if question.holder != holder || question.kind != progress.current_kind {
+            return Err(Error::InvalidObservation);
+        }
+        return install(engine, object, meta, choice, Some(evaluation));
     }
     let (evaluation, committed) = if let Some(progress) = &choice.counter_adjustments {
         if spell_subject

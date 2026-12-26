@@ -83,3 +83,20 @@ fn each_player_chooses_a_set_under_a_condition() {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// The controller names a number for each counter kind as the instruction
+/// resolves (CR 608.2d). A choice whose least number is above zero from
+/// several permanents at once is a different count and stays refused.
+#[test]
+fn counters_are_chosen_by_number() {
+    for text in [
+        "When this creature enters, choose one \u{2014}\n\u{2022} Remove X counters from target permanent, where X is the number of Elves you control.\n\u{2022} Target creature an opponent controls gets -X/-X until end of turn, where X is the number of Elves you control.",
+        "{W}, {T}: Remove any number of counters from target creature you control. Activate only as a sorcery.",
+        "{X}{B/P}: Remove up to X counters from target permanent. For each counter removed this way, this creature gets +1/+0 until end of turn. ({B/P} can be paid with either {B} or 2 life.)",
+        "When this creature enters, put a hexproof counter on target creature. Then move any number of counters from among creatures you control onto that creature.",
+    ] {
+        compile("Creature \u{2014} Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Remove any number of counters from among permanents on the battlefield. You draw cards and lose life equal to the number of counters removed this way.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

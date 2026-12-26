@@ -71,6 +71,7 @@ pub use evaluation_voting::{VoteChoice, VotingInstruction};
 pub use vizier_engine::voting::Voting as VotingBallots;
 pub(crate) mod damage_occurrence_ledger;
 mod evaluation_clash;
+mod evaluation_counter_choice;
 mod evaluation_damage;
 mod evaluation_hash;
 mod evaluation_object_selection;
@@ -260,6 +261,7 @@ pub use evaluated_proposal::{
 };
 pub use evaluation::*;
 pub use evaluation_clash::*;
+pub use evaluation_counter_choice::{CounterChoiceInstruction, CounterNumberPick};
 pub use evaluation_damage::*;
 pub(crate) use event::journal::EventTransaction;
 pub use event::*;

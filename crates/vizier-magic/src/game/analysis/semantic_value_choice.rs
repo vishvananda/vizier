@@ -33,6 +33,8 @@ pub struct SemanticPendingValueChoice {
     /// Settled wins for the chooser's current heads-or-tails offer.
     /// Replay requires the matching independently admitted history receipt.
     pub called_coin_wins: Option<u64>,
+    /// The pair that a choice of counters asks for, and its earlier numbers.
+    pub counter_choice: Option<SemanticCounterChoiceProgress>,
 }
 
 /// Where a resolution waits, and the earlier answers and objects that it
@@ -303,6 +305,17 @@ pub struct SemanticCounterAdjustmentProgress {
     pub add: Vec<bool>,
 }
 
+/// Counters are public, so each number is as public as the answer that gave
+/// it. The holder and the kind are those of the current question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticCounterChoiceProgress {
+    pub holder: AnalysisHandle,
+    pub current_kind: crate::state::CounterKindId,
+    /// The holder of a pick is its place among the permanents that still hold
+    /// counters for the choice.
+    pub picks: Vec<crate::state::CounterNumberPick>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticTimeTravelProgress {
     pub repetition: u16,
@@ -394,6 +407,7 @@ pub(super) fn export(
             time_travel: None,
             counter_adjustments: None,
             called_coin_wins: None,
+            counter_choice: None,
         }));
     }
     let Some(evaluation) = cursor.evaluation.as_ref() else {
@@ -419,6 +433,35 @@ pub(super) fn export(
                 add: request.add.clone(),
             }),
             called_coin_wins: None,
+            counter_choice: None,
+        }));
+    }
+    if evaluation.requests.len() == 1
+        && let Some((request, question)) =
+            crate::game::resolution_evaluation::counter_choice::current(engine, evaluation)
+    {
+        let holder = match context.bound_object(question.holder) {
+            Ok(holder) => holder,
+            Err(SimulationError::IncompleteKnowledge) => return Ok(None),
+            Err(error) => return Err(error),
+        };
+        return Ok(Some(SemanticPendingValueChoice {
+            subject,
+            command_player: cursor.meta.player,
+            decision_player: cursor.decision_player,
+            candidates: candidates.clone(),
+            prior: Vec::new(),
+            committed_prefix: false,
+            historical_queries: Vec::new(),
+            player_iteration: None,
+            time_travel: None,
+            counter_adjustments: None,
+            called_coin_wins: None,
+            counter_choice: Some(SemanticCounterChoiceProgress {
+                holder,
+                current_kind: question.kind,
+                picks: request.picks,
+            }),
         }));
     }
     if let Some(request) = crate::game::resolution_evaluation::called_coins::current(cursor) {
@@ -434,6 +477,7 @@ pub(super) fn export(
             time_travel: None,
             counter_adjustments: None,
             called_coin_wins: Some(request.wins),
+            counter_choice: None,
         }));
     }
     let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front() else {
@@ -482,6 +526,7 @@ pub(super) fn export(
         time_travel,
         counter_adjustments: None,
         called_coin_wins: None,
+        counter_choice: None,
     }))
 }
 

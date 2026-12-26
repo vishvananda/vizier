@@ -44,6 +44,8 @@ mod coins;
 pub(in crate::game) mod copy_card;
 #[path = "resolution_evaluation_counter_adjustment.rs"]
 pub(in crate::game) mod counter_adjustment;
+#[path = "resolution_evaluation_counter_choice.rs"]
+pub(in crate::game) mod counter_choice;
 #[path = "resolution_evaluation_counter_distribution.rs"]
 pub(in crate::game) mod counter_distribution;
 #[path = "resolution_evaluation_kinship_prefix.rs"]
@@ -376,17 +378,18 @@ pub(super) fn chooses_amount(engine: &MagicEngine) -> bool {
         .and_then(|cursor| cursor.evaluation.as_ref())
         .and_then(|evaluation| evaluation.requests.front())
         .is_some_and(|request| {
-            matches!(
-                request,
-                crate::state::EvaluationRequest::ValueChoice(request)
-                    if matches!(
-                        request.domain,
-                        vizier_rules::ScalarChoiceKind::EnergyAmount
-                            | vizier_rules::ScalarChoiceKind::LifeAmount
-                            | vizier_rules::ScalarChoiceKind::NumberRange { .. }
-                            | vizier_rules::ScalarChoiceKind::NumberPair { .. }
-                    )
-            )
+            matches!(request, crate::state::EvaluationRequest::CounterChoice(_))
+                || matches!(
+                    request,
+                    crate::state::EvaluationRequest::ValueChoice(request)
+                        if matches!(
+                            request.domain,
+                            vizier_rules::ScalarChoiceKind::EnergyAmount
+                                | vizier_rules::ScalarChoiceKind::LifeAmount
+                                | vizier_rules::ScalarChoiceKind::NumberRange { .. }
+                                | vizier_rules::ScalarChoiceKind::NumberPair { .. }
+                        )
+                )
         })
 }
 pub(super) use work::{resume as resume_work, validate as validate_work};
@@ -1185,6 +1188,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         }
         Some(crate::state::EvaluationRequest::AdjustExistingCounters(request)) => {
             counter_adjustment::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::CounterChoice(request)) => {
+            counter_choice::validate(engine, cursor, request)?;
         }
         Some(crate::state::EvaluationRequest::ValueChoice(request)) => {
             value_choice::validate(engine, cursor, *request)?;
