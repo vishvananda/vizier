@@ -479,6 +479,14 @@ pub(super) fn turn_face_up(
     if card.face.face_down.is_none() {
         return rejected(CommandRejection::UnknownAbility);
     }
+    // A rule can forbid this special action (rule 101.2).
+    if super::object_change::prohibited(
+        engine.rules_query(),
+        object,
+        vizier_rules::ObjectChange::TurnFaceUp,
+    ) {
+        return rejected(CommandRejection::UnknownAbility);
+    }
     let before_face = card.face.clone();
     let Some(ability) = ability(engine, object) else {
         return rejected(CommandRejection::UnknownAbility);
