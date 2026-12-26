@@ -8,7 +8,23 @@
     "472"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.FIC.barret-avalanche-leader-attach",
+    "set.FIC.barret-avalanche-leader-bear",
+    "set.FIC.barret-avalanche-leader-kind",
+    "set.FIC.barret-avalanche-leader-none",
+    "set.FIC.barret-avalanche-leader-ring-first",
+    "set.FIC.barret-avalanche-leader-ring-only",
+    "set.FIC.barret-avalanche-leader-self",
+    "set.FIC.barret-avalanche-leader-short",
+    "set.FIC.barret-avalanche-leader-their-equipment",
+    "set.FIC.barret-avalanche-leader-their-rebel",
+    "set.FIC.barret-avalanche-leader-tokens",
+    "set.FIC.barret-avalanche-leader-two-equipment"
+  ]
 }

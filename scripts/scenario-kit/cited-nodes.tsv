@@ -108,6 +108,7 @@ foundation.combat.attached_blocking_requirement_requires_all_able	changes:Requir
 foundation.combat.attached_combat_prohibition_overrides_requirements	changes:Block	yes	Without can't-block, Lure forces $victim and block [] is refused
 foundation.combat.attack_cost_rejects_unpayable_attack	changes:CombatCost	yes	The attack would be legal without a land to sacrifice.
 foundation.combat.attack_restriction_rejects_missing_defender_land	changes:Attack	yes	The attack is illegal only because the defender has no Island.
+foundation.combat.banding_propagates_and_assigns	keyword:Banding	yes	A assigns the damage of the blocker of $ground to $flyer: $flyer.zone = A.graveyard
 foundation.combat.battle_cry_instances_stack	keyword:BattleCry	yes	Attackers' power 5 and 4 require stacking battle cry.
 foundation.combat.bushido_unblocked_near_miss	keyword:Bushido	weak	Only absence of bushido on unblocked and idle creatures.
 foundation.combat.camouflage_random_piles	abilities:Require	weak	Cast during the allowed step; nothing is refused.
