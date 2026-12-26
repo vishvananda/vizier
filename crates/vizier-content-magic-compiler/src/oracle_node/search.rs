@@ -356,7 +356,10 @@ fn search(
     let (searcher, library_owner, choice) = super::open_search::one_library(operation)
         .map_err(|gap| lowering.refuse("Operation", operation, gap))?;
     // A targeted player who may search makes the decision and the search.
+    // "Then shuffles and puts that card on top": the found card stays in the
+    // library, which only the open search holds for the later instructions.
     if target_player(library_owner)
+        && !shuffled_around(result, rest)
         && (!optional || target_player(searcher))
         && scope.bindings.single_player_target()
         && (target_player(searcher) || matches!(searcher, ir::PlayerRef::AbilityController))
@@ -1503,6 +1506,20 @@ pub(super) fn is_lander_search(instructions: &[ir::Instruction]) -> bool {
 /// revealed, where it goes and how many instructions these are.
 fn tail(result: &ir::ResultId, rest: &[ir::Instruction]) -> Option<(bool, Destination, usize)> {
     selection_tail(result, rest, false)
+}
+
+/// Whether the next instruction shuffles and leaves the found cards out.
+fn shuffled_around(result: &ir::ResultId, rest: &[ir::Instruction]) -> bool {
+    matches!(
+        rest.first(),
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::Shuffle {
+                excluding: Some(ir::ObjectSet::Selected(found)),
+                ..
+            },
+            ..
+        }) if found.0 == result.0
+    )
 }
 
 fn target_player(player: &ir::PlayerRef) -> bool {

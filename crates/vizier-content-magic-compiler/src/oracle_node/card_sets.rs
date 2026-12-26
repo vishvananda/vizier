@@ -1350,6 +1350,11 @@ pub(super) fn found_by_controller(scope: &Scope, set: Register) -> bool {
     scope.card_sets.searched_by_controller.contains(&set)
 }
 
+/// Whether this program searched one library and no other zone.
+pub(super) fn searched_one_library(scope: &Scope) -> bool {
+    scope.card_sets.searched.is_some() && scope.card_sets.looked_in_library.is_none()
+}
+
 /// Record whether the search of several zones went through the library.
 pub(super) fn searched_library(scope: &mut Scope, result: u32, include: Register) {
     scope.card_sets.looked_in_library = Some((result, include));
