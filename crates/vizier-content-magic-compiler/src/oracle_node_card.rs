@@ -568,13 +568,23 @@ fn validate_kicker(
         {
             return Err(FaceRefusal::SpellBesideCostBranch);
         }
+        // The second line of "and/or" holds nothing after the join, and
+        // "can't be countered" announces nothing (rule 701.6a).
+        let announced = lowered
+            .iter()
+            .filter(|other| {
+                !holds_nothing(other) && !oracle_node::face_gates::uncounterable_declaration(other)
+            })
+            .collect::<Vec<_>>();
         let standalone = spell
             && group.parts.is_empty()
-            && (matches!(lowered, [NodeAbility::Group(_), NodeAbility::Spell(_)])
-                || standalone_kicker_with_replicate(lowered));
+            && (matches!(
+                announced.as_slice(),
+                [NodeAbility::Group(_), NodeAbility::Spell(_)]
+            ) || standalone_kicker_with_replicate(lowered));
         if !(card.layout == Layout::Normal && card.faces.len() == 1
             || standalone
-                && lowered.len() == 2
+                && announced.len() == 2
                 && card.layout == Layout::Split
                 && card.faces.len() == 2)
             // One payment pool: a kicker's components are the only
@@ -585,7 +595,6 @@ fn validate_kicker(
                         other.declaration,
                         Some(oracle_node::NodeDeclaration::AdditionalCosts(_))
                     ))))
-            || face.mana_symbols.iter().any(|symbol| symbol == "X")
             || if spell {
                 !standalone
                     && (group.parts.is_empty()

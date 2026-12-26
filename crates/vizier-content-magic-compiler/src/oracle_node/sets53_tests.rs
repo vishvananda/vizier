@@ -650,3 +650,16 @@ fn one_sentence_about_lands_and_spells_takes_one_printed_line() {
         "You can't cast more than one spell each turn.\nYou may play lands and cast spells from your graveyard.\nIf a card would be put into your graveyard from anywhere, exile it instead.",
     );
 }
+
+#[test]
+fn a_spell_takes_both_costs_of_an_and_or_kicker() {
+    accepts(
+        "Sorcery",
+        "Kicker {2}{R} and/or {3}{U} (You may pay an additional {2}{R} and/or {3}{U} as you cast this spell.)\nNode Probe deals 2 damage to target creature. If this spell was kicked with its {2}{R} kicker, it deals 2 damage to that creature's controller. If this spell was kicked with its {3}{U} kicker, draw a card.",
+    );
+    // One declaration of the face holds no third cost.
+    refuses(
+        "Sorcery",
+        "Kicker {2}{R} and/or {3}{U}\nFlashback {4}\nNode Probe deals 3 damage to target creature.",
+    );
+}
