@@ -1385,6 +1385,8 @@ pub enum LandManaScope {
     Opponent = 1,
     Controller = 2,
     ControllerBasic = 3,
+    /// `RESOURCE_VALIDATION_COMBINATION` is 4 in the same operand.
+    ControllerGate = 5,
 }
 
 impl LandManaScope {
@@ -1394,6 +1396,7 @@ impl LandManaScope {
             1 => Some(Self::Opponent),
             2 => Some(Self::Controller),
             3 => Some(Self::ControllerBasic),
+            5 => Some(Self::ControllerGate),
             _ => None,
         }
     }

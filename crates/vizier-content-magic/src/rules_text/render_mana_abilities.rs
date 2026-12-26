@@ -56,6 +56,7 @@ impl RulesTextRenderer<'_> {
             vizier_rules::LandManaScope::Opponent => "a land an opponent controls",
             vizier_rules::LandManaScope::Controller => "a land you control",
             vizier_rules::LandManaScope::ControllerBasic => "a basic land you control",
+            vizier_rules::LandManaScope::ControllerGate => "a Gate you control",
         });
         tokens.text(" could produce.");
         tokens.extend(activation_suffix(self.catalog, face, activation));
