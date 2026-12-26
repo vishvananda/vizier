@@ -376,6 +376,42 @@ pub(super) fn departure_exile_fact(body: &ir::Program) -> bool {
     }
 }
 
+/// What the instruction after an effect asks of it.
+fn note_next(scope: &mut Scope, result: u32, next: Option<&ir::Instruction>) {
+    scope.continuous_next = matches!(
+        next,
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::CreateContinuousEffect { .. },
+            ..
+        })
+    );
+    scope.revealed_next = matches!(
+        next,
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::Reveal { objects },
+            ..
+        }) if super::objects::selected_result(objects) == Some(result)
+    );
+}
+
+/// End the frame of one effect, and note what a lowered one did.
+fn finish_effect(
+    scope: &mut Scope,
+    (result, operation, mark): (u32, &ir::Operation, super::emit::Mark),
+    next: Option<&ir::Instruction>,
+    lowered: bool,
+) {
+    scope.result = None;
+    scope.milled = None;
+    scope.revealed_next = false;
+    scope.continuous_next = false;
+    scope.choosing_opponent = None;
+    if lowered {
+        super::milled_measure::bind(scope, operation, next);
+        super::receipt::note(scope, result, operation, mark);
+    }
+}
+
 /// Lower each instruction in order. A refused instruction does not stop the
 /// ones after it, so one run names every refusal in the body. A payment
 /// lowers together with the instruction that tests it.
@@ -1651,32 +1687,18 @@ pub(super) fn lower_instruction(
             scope.batch_moves.remove(&result.0);
             scope.result = Some(result.0);
             super::amass_result::note_readers(scope, result.0, operation, &rest[1..]);
-            scope.continuous_next = matches!(
-                rest.get(1),
-                Some(ir::Instruction::Effect {
-                    operation: ir::Operation::CreateContinuousEffect { .. },
-                    ..
-                })
-            );
-            scope.revealed_next = matches!(
-                rest.get(1),
-                Some(ir::Instruction::Effect {
-                    operation: ir::Operation::Reveal { objects },
-                    ..
-                }) if super::objects::selected_result(objects) == Some(result.0)
-            );
+            note_next(scope, result.0, rest.get(1));
             let mark = scope.emitter.mark();
             let lowered = lowering.field("operation", |lowering| {
                 super::reflexive::after_excess(lowering, scope, operation)
                     .unwrap_or_else(|| operation::lower_operation(lowering, scope, operation))
             });
-            scope.result = None;
-            scope.revealed_next = false;
-            scope.continuous_next = false;
-            scope.choosing_opponent = None;
-            if lowered.is_ok() {
-                super::receipt::note(scope, result.0, operation, mark);
-            }
+            finish_effect(
+                scope,
+                (result.0, operation, mark),
+                rest.get(1),
+                lowered.is_ok(),
+            );
             lowered.map(|()| 1)
         }
         ir::Instruction::Group(program) => lower_group(lowering, scope, program),
