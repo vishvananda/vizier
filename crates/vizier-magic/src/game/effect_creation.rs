@@ -1730,11 +1730,17 @@ fn push_ordinary_created_effect(
         } => push_replacement_effect_for_ability(
             engine,
             effect_ids,
-            ability,
-            definition,
-            &duration,
-            &captures,
-            (drawer, target.as_ref()),
+            ability.definition,
+            &ReplacementEffectRequest {
+                source: &ability.source,
+                controller: ability.controller,
+                program: ability.program,
+                definition,
+                duration: &duration,
+                captures: &captures,
+                drawer,
+                target: target.as_ref(),
+            },
             mutations,
         )?,
         ProgramEffect::RestrictObjectUntap { target, duration } => {

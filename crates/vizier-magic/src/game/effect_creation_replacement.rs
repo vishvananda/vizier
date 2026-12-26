@@ -268,34 +268,18 @@ fn target_record(target: &TargetRef) -> Result<TypedValue, EngineFault> {
     })
 }
 
+/// The request must name the ability that is resolving.
 pub(super) fn push_replacement_effect_for_ability<'a>(
     engine: impl Into<RulesQuery<'a>>,
     effect_ids: &mut std::vec::IntoIter<EffectId>,
-    ability: &StackAbilityState,
-    definition: vizier_content_magic::AbilityDefId,
-    duration: &vizier_rules::DurationKind,
-    captures: &[ProgramCapture],
-    (drawer, target): (Option<PlayerId>, Option<&TargetRef>),
+    resolving: vizier_content_magic::AbilityDefId,
+    request: &ReplacementEffectRequest<'_>,
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
-    if definition != ability.definition {
+    if request.definition != resolving {
         return Err(EngineFault::InvalidResolutionEffect);
     }
-    push_replacement_effect(
-        engine,
-        effect_ids,
-        &ReplacementEffectRequest {
-            source: &ability.source,
-            controller: ability.controller,
-            program: ability.program,
-            definition,
-            duration,
-            captures,
-            drawer,
-            target,
-        },
-        mutations,
-    )
+    push_replacement_effect(engine, effect_ids, request, mutations)
 }
 
 pub(super) fn life_change_mutation<'a>(
