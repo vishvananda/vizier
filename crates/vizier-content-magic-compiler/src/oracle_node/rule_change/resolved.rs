@@ -41,6 +41,17 @@ pub(in crate::oracle_node) fn resolved(
             NodeCapability::Engine("mana spending rule for a time"),
         ));
     }
+    if let ir::PlayerRule::Visibility {
+        objects,
+        audience: ir::VisibilityAudience::AffectedPlayer,
+    } = rule
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+    {
+        return crate::oracle_node::library_access::timed_look(lowering, objects);
+    }
     let zones = lowering.zones.take();
     if matches!(rule, ir::PlayerRule::PlayPermission { .. }) {
         let program = crate::oracle_node::library_access::timed_permission(lowering, rule);

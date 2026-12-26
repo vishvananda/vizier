@@ -1,7 +1,7 @@
 //! Blind library casts bind only an issued current-top occurrence, never its face.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::Context;
-use crate::state::ZoneKind;
+use crate::state::{EffectKind, RuleQueryKind, TypedValue, ZoneKind};
 use crate::{
     AnalysisHandle, MagicEngine, SemanticReferenceGraph, SimulationError, VisibleActionKind,
 };
@@ -205,7 +205,8 @@ impl SemanticReferenceGraph {
                     }
                     vizier_content_magic::StaticLibraryTopPermission::Reveal => true,
                     vizier_content_magic::StaticLibraryTopPermission::CastSubtype(_) => false,
-                });
+                })
+                || self.resolved_look(pack, *owner);
             if !allowed {
                 return Err(SimulationError::InvalidObservation);
             }
@@ -215,6 +216,29 @@ impl SemanticReferenceGraph {
 }
 
 impl SemanticReferenceGraph {
+    /// Whether a rule that a resolution gave lets `owner` look, and the
+    /// viewer is that player or decides for them. One pass over the public
+    /// effects.
+    fn resolved_look(&self, pack: &crate::CardPack, owner: PlayerId) -> bool {
+        let sees = owner == self.viewer
+            || self.decision_control.is_some_and(|control| {
+                control.authority == self.viewer && control.subject == owner
+            });
+        sees && self.effects.iter().any(|effect| {
+            matches!(&effect.kind, EffectKind::Query(rule)
+                if rule.kind == RuleQueryKind::Restriction
+                    && rule.query == crate::game::player_rule_effect::PLAYER_STATIC_RULE)
+                && matches!(effect.captured.as_slice(), [TypedValue::Player(named)] if *named == owner)
+                && pack
+                    .catalog()
+                    .program(effect.program)
+                    .and_then(vizier_content_magic::decode_player_rule_contribution)
+                    .is_some_and(|(_, rule)| {
+                        rule == vizier_content_magic::PlayerRuleContribution::LibraryLook
+                    })
+        })
+    }
+
     /// Validate live library permissions against their pinned public producers.
     /// # Errors
     /// Rejects malformed occurrences and missing or inactive static producers.

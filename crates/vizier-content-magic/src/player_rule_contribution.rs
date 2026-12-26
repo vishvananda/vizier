@@ -16,7 +16,8 @@ use vizier_rules::{
 
 use crate::static_play_permission::lasts_without_a_source;
 use crate::{
-    StaticLandPlayPermission, StaticRestriction, decode_static_land_play_permission,
+    StaticLandPlayPermission, StaticLibraryTopPermission, StaticRestriction,
+    decode_static_land_play_permission, decode_static_library_top_permission,
     decode_static_play_permissions, decode_static_restriction, has_static_play_permission,
 };
 
@@ -30,6 +31,9 @@ pub enum PlayerRuleContribution {
     /// A permission to play cards of the player's graveyard, which the reader
     /// of play permissions returns (rule 601.3).
     Play,
+    /// The player may look at the top card of their library (rule 401.5),
+    /// which the reader of library permissions asks for.
+    LibraryLook,
 }
 
 /// Whether the engine answers this restriction for a fixed player. Such a
@@ -137,6 +141,10 @@ fn rule(program: &Program) -> Option<PlayerRuleContribution> {
             // A zone permission is a different owner's rule.
             StaticLandPlayPermission::FromGraveyard => None,
         };
+    }
+    // "You may look at the top card of your library any time."
+    if decode_static_library_top_permission(program) == Ok(StaticLibraryTopPermission::Look) {
+        return Some(PlayerRuleContribution::LibraryLook);
     }
     decode_static_restriction(program)
         .ok()

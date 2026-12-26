@@ -98,13 +98,15 @@ pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPla
 }
 
 /// Whether a resolution can give this permission to a player for a time: every
-/// card of their graveyard that the filter accepts, without a use limit and
-/// without terms (rules 601.3 and 611.2c).
+/// card of their graveyard, or each top card of their library, that the filter
+/// accepts, without a use limit and without terms (rules 601.3 and 611.2c).
 pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool {
     !rows.is_empty()
         && rows.iter().all(|row| {
-            row.permission.zone == PlayZone::Graveyard
-                && row.permission.cards == PlayPermissionCards::ZoneCards
+            matches!(
+                row.permission.zone,
+                PlayZone::Graveyard | PlayZone::LibraryTop
+            ) && row.permission.cards == PlayPermissionCards::ZoneCards
                 && row.permission.frequency == PlayFrequency::Unlimited
                 && row.permission.terms == PlayTerms::NORMAL
         })

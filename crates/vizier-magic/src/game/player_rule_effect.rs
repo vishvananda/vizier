@@ -114,7 +114,9 @@ pub(super) fn restrictions(
     for (effect, player, stated) in active(query) {
         let restriction = match stated? {
             PlayerRuleContribution::Restriction(restriction) => restriction,
-            PlayerRuleContribution::LandPlays(_) | PlayerRuleContribution::Play => continue,
+            PlayerRuleContribution::LandPlays(_)
+            | PlayerRuleContribution::Play
+            | PlayerRuleContribution::LibraryLook => continue,
         };
         let RulesSource::Object(source) = &effect.source else {
             return Err(EngineFault::Characteristics);
@@ -150,7 +152,9 @@ pub(super) fn land_plays(
             }
             match stated.ok()? {
                 PlayerRuleContribution::LandPlays(permission) => Some(permission),
-                PlayerRuleContribution::Restriction(_) | PlayerRuleContribution::Play => None,
+                PlayerRuleContribution::Restriction(_)
+                | PlayerRuleContribution::Play
+                | PlayerRuleContribution::LibraryLook => None,
             }
         })
 }
@@ -184,4 +188,13 @@ pub(super) fn has_restriction(
         }
     }
     Ok(false)
+}
+
+/// Whether one of these rules lets `player` look at the top card of their
+/// library (rule 401.5). A rule that cannot be read lets them see nothing.
+pub(super) fn looks_at_library_top(query: RulesQuery<'_>, player: PlayerId) -> bool {
+    !query.magic_state().effects().is_empty()
+        && active(query).any(|(_, named, stated)| {
+            named == player && matches!(stated, Ok(PlayerRuleContribution::LibraryLook))
+        })
 }

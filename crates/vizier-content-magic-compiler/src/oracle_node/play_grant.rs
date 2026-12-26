@@ -64,7 +64,20 @@ fn grantable(change: &ir::Change) -> bool {
     matches!(
         change,
         ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })
-            if !matches!(cards, ir::ObjectSet::Zone { .. }) || narrowed(cards).is_some()
+            if !matches!(cards, ir::ObjectSet::Zone { .. }) && !own_library_top(cards)
+                || narrowed(cards).is_some()
+    )
+}
+
+/// The top card of the player's own library, whichever it is at each time.
+/// The permission for it is a timed player rule.
+fn own_library_top(cards: &ir::ObjectSet) -> bool {
+    matches!(
+        crate::oracle_node::objects::prefix(cards),
+        Ok((
+            ir::PlayerRef::Affected | ir::PlayerRef::AbilityController,
+            1
+        ))
     )
 }
 

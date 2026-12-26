@@ -588,7 +588,10 @@ fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'st
     }
     if matches!(
         crate::oracle_node::objects::prefix(cards),
-        Ok((ir::PlayerRef::Affected, 1))
+        Ok((
+            ir::PlayerRef::Affected | ir::PlayerRef::AbilityController,
+            1
+        ))
     ) {
         return Ok((
             PlayZone::LibraryTop,

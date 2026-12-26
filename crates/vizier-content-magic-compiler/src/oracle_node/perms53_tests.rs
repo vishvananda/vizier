@@ -293,3 +293,11 @@ fn a_static_rule_gives_each_instant_and_sorcery_spell_rebound() {
         "Instant and sorcery spells have rebound. (The spell's controller exiles the spell as it resolves if they cast it from their hand. At the beginning of that player's next upkeep, they may cast that card from exile without paying its mana cost.)",
     );
 }
+
+#[test]
+fn an_attack_lets_its_controller_look_at_and_play_the_top_card() {
+    lowers(
+        "Artifact \u{2014} Vehicle",
+        "Whenever this Vehicle attacks, create a Treasure token. Until end of turn, you may look at the top card of your library any time, and you may play lands and cast spells from the top of your library.",
+    );
+}

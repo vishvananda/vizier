@@ -7,11 +7,14 @@ use super::MagicEngine;
 use crate::state::ZoneKind;
 
 pub(super) fn can_look(engine: &MagicEngine, player: PlayerId) -> bool {
-    allows(engine, player, |permission| match permission {
-        StaticLibraryTopPermission::Look => true,
-        StaticLibraryTopPermission::PlayTypes { look, .. } => look,
-        StaticLibraryTopPermission::Reveal | StaticLibraryTopPermission::CastSubtype(_) => false,
-    })
+    super::player_rule_effect::looks_at_library_top(engine.rules_query(), player)
+        || allows(engine, player, |permission| match permission {
+            StaticLibraryTopPermission::Look => true,
+            StaticLibraryTopPermission::PlayTypes { look, .. } => look,
+            StaticLibraryTopPermission::Reveal | StaticLibraryTopPermission::CastSubtype(_) => {
+                false
+            }
+        })
 }
 
 pub(super) fn reveals_top(engine: &MagicEngine, player: PlayerId) -> bool {

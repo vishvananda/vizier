@@ -385,6 +385,34 @@ pub(super) fn player_rules(
     })))
 }
 
+/// A look at the top card of one's own library that a resolution gives for a
+/// time (rules 401.5 and 611.2a).
+pub(in crate::oracle_node) fn timed_look(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectSet,
+) -> Lowered<Program> {
+    let owner = lowering.field("objects", |lowering| {
+        objects::library_prefix(lowering, objects)
+    })?;
+    if !matches!(
+        owner,
+        (
+            ir::PlayerRef::Affected | ir::PlayerRef::AbilityController,
+            1
+        )
+    ) {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Slot("affected player's top card"),
+        ));
+    }
+    Ok(constant_restriction_program(
+        Vec::new(),
+        RestrictionKind::LookAtLibraryTop,
+    ))
+}
+
 /// The permission for a zone that a resolving spell or ability gives for a
 /// time (rules 601.3 and 611.2c). It is the program of the static rule, which
 /// the timed player rule owner creates for one player.
