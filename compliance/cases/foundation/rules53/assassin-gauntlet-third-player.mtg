@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.rules53.assassin-gauntlet-third-player";
+case = "With a creature chosen, the Gauntlet taps the creatures of the chosen opponent and not those of the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["601.2c", "603.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "85d06533-3c0b-46a8-8fdb-379db9ae7e2e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1 { owner = C; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A choose for $card choice 1 = C;
+  A pass priority; B pass priority; C pass priority;
+}
