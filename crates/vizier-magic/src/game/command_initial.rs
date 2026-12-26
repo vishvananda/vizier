@@ -700,6 +700,7 @@ fn initial_context<'a>(
     planned_designations: bool,
 ) -> BoundaryContext<'a> {
     BoundaryContext {
+        opened_draw_step: None,
         pack: queries.pack,
         rules: queries.rules,
         queries,

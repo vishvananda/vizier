@@ -684,6 +684,7 @@ pub(super) fn stage_player_departures(
             let staged = stage_boundary_events(
                 transaction,
                 &mut BoundaryContext {
+                    opened_draw_step: None,
                     pack: context.pack,
                     rules: context.rules,
                     queries: context.queries,
@@ -726,6 +727,7 @@ pub(super) fn stage_combat_membership(
     stage_boundary_events(
         transaction,
         &mut BoundaryContext {
+            opened_draw_step: None,
             pack: context.pack,
             rules: context.rules,
             queries: context.queries,
@@ -915,6 +917,7 @@ pub(super) fn advance_boundary_work(
         execution_mode,
     );
     let mut context = BoundaryContext {
+        opened_draw_step: None,
         pack,
         rules,
         queries,
@@ -1190,6 +1193,7 @@ pub(super) fn run_state_based_transaction(
     };
     let span_state_based = crate::state::profile::span("tx_state_based");
     let mut context = BoundaryContext {
+        opened_draw_step: None,
         pack,
         rules,
         queries,
@@ -1336,6 +1340,7 @@ pub(super) fn commit_state_based_choice(
         if let Some(priority) = boundary_priority(journal.state(), priority_holder, false)? {
             let mut ignored = Vec::new();
             let mut context = BoundaryContext {
+                opened_draw_step: None,
                 pack: &engine.pack,
                 rules: &engine.characteristic_rules,
                 queries: engine.query_environment(),
@@ -1465,6 +1470,7 @@ pub(super) fn run_resolution_pause_transaction(
     let adjustments: Vec<_> = retained.into_iter().chain(withdrawn).collect();
     if !adjustments.is_empty() {
         let mut context = BoundaryContext {
+            opened_draw_step: None,
             pack: queries.pack,
             rules: queries.rules,
             queries,
@@ -1591,6 +1597,7 @@ fn complete_boundary_transaction(
         } else {
             let mut ignored_triggers = Vec::new();
             let mut context = BoundaryContext {
+                opened_draw_step: None,
                 pack,
                 rules,
                 queries,
