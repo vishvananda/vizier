@@ -1148,12 +1148,12 @@ fn millers(engine: &MagicEngine, plan: &BoundaryPlan) -> Result<Vec<PlayerId>, E
         return Ok(Vec::new());
     }
     let query = engine.rules_query();
-    let moves = [
+    let batches = [
         &plan.before_zone_change_batches,
         &plan.middle_zone_change_batches,
         &plan.zone_change_batches,
     ];
-    let moved: BTreeSet<_> = moves
+    let moved: BTreeSet<_> = batches
         .into_iter()
         .flatten()
         .flatten()

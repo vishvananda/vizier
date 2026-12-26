@@ -77,10 +77,7 @@ pub(super) fn discard(
         Some(SelectionPredicateSpec { predicate, inputs }) => (Some(predicate), inputs),
         None => (None, Vec::new()),
     };
-    let input = u16::try_from(inputs.len())
-        .ok()
-        .and_then(|input| input.try_into().ok())
-        .expect("a predicate names few inputs");
+    let input = u16::try_from(inputs.len()).expect("a predicate names few inputs");
     inputs.push(TargetSpecPredicateInput::ChosenX);
     let value = ObjectPredicate::CompareInput {
         number: ObjectNumber::ManaValue,
