@@ -190,7 +190,7 @@ fn create(
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
     let attacker = take_attacker(&mut event);
-    let dealers = take_dealer_set(&mut event);
+    let dealers = take_dealer_set(&mut event, scope);
     let named = departed
         .map(|departed| departed.object)
         .or_else(|| damaged.map(|(object, _)| object))
@@ -474,18 +474,28 @@ fn take_attacker(event: &mut ir::EventSpec) -> Option<Watched> {
 
 /// Replace the set of dealers that a damage event names with any object, and
 /// return the set. The creation records each member. Damage that is one
-/// occurrence for several dealers is another event.
-fn take_dealer_set(event: &mut ir::EventSpec) -> Option<ir::ObjectSet> {
+/// occurrence for several dealers is another event. "That creature" of an
+/// earlier choice is the set that the choice holds, which can be empty.
+fn take_dealer_set(event: &mut ir::EventSpec, scope: &Scope) -> Option<ir::ObjectSet> {
     let ir::EventSpec::Damage(damage) = event else {
         return None;
     };
     if !matches!(damage.grouping, ir::DamageGrouping::SourceRecipient) {
         return None;
     }
-    let ir::ObjectFilter::InSet(set) = &damage.sources else {
+    let set = if let ir::ObjectFilter::InSet(set) = &damage.sources {
+        (**set).clone()
+    } else if let ir::ObjectFilter::SameObject(ir::ObjectRef::Result {
+        result,
+        phase: ir::ObjectPhase::After,
+        index: 0,
+    }) = &damage.sources
+        && scope.chosen_results.contains(&result.0)
+    {
+        ir::ObjectSet::Selected(ir::ResultId(result.0))
+    } else {
         return None;
     };
-    let set = (**set).clone();
     damage.sources = ir::ObjectFilter::Any;
     Some(set)
 }

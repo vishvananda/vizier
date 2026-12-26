@@ -932,17 +932,23 @@ impl Emitter {
             silent(operation)
                 || matches!(
                     operation,
-                    Operation::ProposeEvent {
-                        kind: vizier_rules::ProposalKind::LifeChange
-                            | vizier_rules::ProposalKind::Draw
-                            | vizier_rules::ProposalKind::CounterChange
-                            | vizier_rules::ProposalKind::CreateToken
-                            | vizier_rules::ProposalKind::TapState,
-                        ..
-                    } | Operation::ApplyAction {
-                        kind: vizier_rules::ActionKind::SetObjectTapped,
-                        ..
-                    }
+                    Operation::LoadCapture { .. }
+                        | Operation::ProposeEvent {
+                            kind: vizier_rules::ProposalKind::LifeChange
+                                | vizier_rules::ProposalKind::Draw
+                                | vizier_rules::ProposalKind::CounterChange
+                                | vizier_rules::ProposalKind::CreateToken
+                                | vizier_rules::ProposalKind::TapState,
+                            ..
+                        }
+                        | Operation::ApplyAction {
+                            kind: vizier_rules::ActionKind::SetObjectTapped
+                            // A choice changes nothing, and a discard moves
+                            // only cards of a hand.
+                            | vizier_rules::ActionKind::ObjectSelection
+                            | vizier_rules::ActionKind::DiscardChosen,
+                            ..
+                        }
                 )
                 || damage
                     && matches!(
@@ -956,10 +962,7 @@ impl Emitter {
                         }
                     )
         }
-        self.blocks.is_empty()
-            && self.operations[self.prelude_end..]
-                .iter()
-                .all(|operation| in_place(operation, damage))
+        self.effects().all(|operation| in_place(operation, damage))
     }
 
     /// Whether nothing the body has emitted, also in each open block, changes
