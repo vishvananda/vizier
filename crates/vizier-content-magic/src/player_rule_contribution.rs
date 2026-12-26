@@ -129,7 +129,9 @@ fn rule(program: &Program) -> Option<PlayerRuleContribution> {
     }
     if let Ok(permission) = decode_static_land_play_permission(program) {
         return match permission {
-            StaticLandPlayPermission::Additional(_) | StaticLandPlayPermission::Unlimited => {
+            StaticLandPlayPermission::Additional(_)
+            | StaticLandPlayPermission::EachPlayerAdditional(_)
+            | StaticLandPlayPermission::Unlimited => {
                 Some(PlayerRuleContribution::LandPlays(permission))
             }
             // A zone permission is a different owner's rule.

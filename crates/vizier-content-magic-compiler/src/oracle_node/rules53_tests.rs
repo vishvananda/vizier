@@ -370,3 +370,15 @@ fn a_mana_ability_counts_the_cards_that_its_player_reveals() {
         NodeCapability::Engine("a counted cost of this object pool"),
     );
 }
+
+#[test]
+fn each_player_may_play_more_lands() {
+    lowers(
+        "Enchantment",
+        "Each player may play an additional land on each of their turns.",
+    );
+    lowers(
+        "Enchantment",
+        "Each player may play two additional lands on each of their turns.",
+    );
+}

@@ -646,6 +646,14 @@ pub(super) fn render_static_auxiliary(
             crate::StaticLandPlayPermission::Unlimited => {
                 "You may play any number of lands on each of your turns.".to_owned()
             }
+            crate::StaticLandPlayPermission::EachPlayerAdditional(1) => {
+                "Each player may play an additional land on each of their turns.".to_owned()
+            }
+            crate::StaticLandPlayPermission::EachPlayerAdditional(additional) => format!(
+                "Each player may play {} additional lands on each of their turns.",
+                super::vocabulary::cardinal_word(i64::from(additional))
+                    .map_or_else(|| additional.to_string(), str::to_owned),
+            ),
             crate::StaticLandPlayPermission::Additional(1) => {
                 "You may play an additional land on each of your turns.".to_owned()
             }

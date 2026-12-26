@@ -5,6 +5,9 @@ use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind, ValueType};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StaticLandPlayPermission {
     Additional(u32),
+    /// More land plays for every player, not only for the controller of the
+    /// permanent that states it.
+    EachPlayerAdditional(u32),
     Unlimited,
     FromGraveyard,
 }
@@ -53,7 +56,9 @@ pub fn decode_static_land_play_permission(
         [
             Operation::ConstInt { out, value },
             Operation::EmitRestriction {
-                kind: RestrictionKind::AdditionalLandPlays,
+                kind:
+                    kind @ (RestrictionKind::AdditionalLandPlays
+                    | RestrictionKind::EachPlayerAdditionalLandPlays),
                 inputs,
             },
             Operation::Return,
@@ -62,7 +67,11 @@ pub fn decode_static_land_play_permission(
                 .ok()
                 .filter(|value| *value > 0)
                 .ok_or(StaticLandPlayPermissionError)?;
-            Ok(StaticLandPlayPermission::Additional(additional))
+            Ok(if *kind == RestrictionKind::EachPlayerAdditionalLandPlays {
+                StaticLandPlayPermission::EachPlayerAdditional(additional)
+            } else {
+                StaticLandPlayPermission::Additional(additional)
+            })
         }
         _ => Err(StaticLandPlayPermissionError),
     }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules53.rites_other_player_two_lands";
+case = "Rites of Flourishing lets another player play two lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules53", "lands"];
+covers = ["305.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "7080fb43-5d93-41f5-87d3-bc1801805ea0" as $rites { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; zone = hand; }
+}
+
+actions {
+  B play $one;
+  B play $two;
+}

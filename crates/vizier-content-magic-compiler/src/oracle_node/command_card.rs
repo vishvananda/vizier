@@ -95,6 +95,7 @@ fn changes_characteristics(operation: &Operation) -> bool {
                 kind: RestrictionKind::SpellCostReduction
                     | RestrictionKind::UnlimitedLandPlays
                     | RestrictionKind::AdditionalLandPlays
+                    | RestrictionKind::EachPlayerAdditionalLandPlays
                     | RestrictionKind::MaximumHandSize
                     | RestrictionKind::PlayersSkipUntapSteps
                     | RestrictionKind::CantAttack

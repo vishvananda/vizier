@@ -45,7 +45,9 @@ pub(super) fn allows(
         .filter_map(|program| decode_static_land_play_permission(program).ok())
         .any(|permission| match permission {
             StaticLandPlayPermission::FromGraveyard => true,
-            StaticLandPlayPermission::Additional(_) | StaticLandPlayPermission::Unlimited => false,
+            StaticLandPlayPermission::Additional(_)
+            | StaticLandPlayPermission::EachPlayerAdditional(_)
+            | StaticLandPlayPermission::Unlimited => false,
         })
         || crate::game::play_permission::recipient_allows(
             graph,

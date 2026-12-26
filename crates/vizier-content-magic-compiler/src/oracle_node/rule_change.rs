@@ -2785,12 +2785,16 @@ pub(super) fn player_static(
         ir::Count::Exactly(ir::Expr::Constant(additional))
         | ir::Count::UpTo(ir::Expr::Constant(additional)),
     ) = rule
-        && controller
+        && (controller || everyone)
         && *additional > 0
         && u32::try_from(*additional).is_ok()
     {
         restrict(
-            RestrictionKind::AdditionalLandPlays,
+            if everyone {
+                RestrictionKind::EachPlayerAdditionalLandPlays
+            } else {
+                RestrictionKind::AdditionalLandPlays
+            },
             &[Operand::Int(*additional)],
         );
     } else if let ir::PlayerRule::Skip(ir::TurnSection::Draw) = rule

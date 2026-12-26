@@ -234,9 +234,9 @@ fn place(lowering: &Lowering, node: &NodeStatic) -> Option<Result<Place, &'stati
     }
     if let Ok(permission) = decode_static_land_play_permission(&node.program) {
         return Some(match permission {
-            StaticLandPlayPermission::Additional(_) | StaticLandPlayPermission::Unlimited => {
-                on_ability(node.effects.is_empty())
-            }
+            StaticLandPlayPermission::Additional(_)
+            | StaticLandPlayPermission::EachPlayerAdditional(_)
+            | StaticLandPlayPermission::Unlimited => on_ability(node.effects.is_empty()),
             StaticLandPlayPermission::FromGraveyard => Err("guarded graveyard land permission"),
         });
     }

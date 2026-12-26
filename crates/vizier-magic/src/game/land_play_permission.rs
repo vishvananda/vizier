@@ -213,7 +213,8 @@ impl MagicEngine {
             match permission {
                 StaticLandPlayPermission::Unlimited => return true,
                 StaticLandPlayPermission::FromGraveyard => {}
-                StaticLandPlayPermission::Additional(additional) => {
+                StaticLandPlayPermission::Additional(additional)
+                | StaticLandPlayPermission::EachPlayerAdditional(additional) => {
                     limit = limit.saturating_add(u64::from(additional));
                 }
             }
@@ -254,9 +255,9 @@ impl MagicEngine {
                 ) else {
                     return Vec::new();
                 };
-                if characteristics.controller != Some(player) {
-                    return Vec::new();
-                }
+                // Another player's permanent gives only what it gives to
+                // each player.
+                let own = characteristics.controller == Some(player);
                 characteristics
                     .abilities
                     .iter()
@@ -268,6 +269,7 @@ impl MagicEngine {
                             .iter()
                             .filter_map(|program| self.pack.catalog().program(*program))
                             .filter_map(|program| decode_static_land_play_permission(program).ok())
+                            .filter(|permission| own || reaches_each_player(*permission))
                             .collect::<Vec<_>>();
                         // A guard that cannot be read permits nothing.
                         let applies = permissions.is_empty()
@@ -281,5 +283,16 @@ impl MagicEngine {
             })
             .chain(resolved)
             .collect()
+    }
+}
+
+/// Whether a permanent gives this permission also to the players who do not
+/// control it.
+const fn reaches_each_player(permission: StaticLandPlayPermission) -> bool {
+    match permission {
+        StaticLandPlayPermission::EachPlayerAdditional(_) => true,
+        StaticLandPlayPermission::Additional(_)
+        | StaticLandPlayPermission::Unlimited
+        | StaticLandPlayPermission::FromGraveyard => false,
     }
 }

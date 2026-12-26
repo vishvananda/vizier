@@ -314,6 +314,9 @@ tagged_kinds! {
         /// The named players skip each extra turn that they would begin
         /// (rules 500.11 and 614.10).
         SkipExtraTurns = 248,
+        /// Each player may play this many more lands in each of their turns
+        /// (rule 305.2).
+        EachPlayerAdditionalLandPlays = 181,
         /// A card that a spell or ability of an opponent makes its owner
         /// discard enters the battlefield instead of going to the graveyard
         /// (rules 614.1a and 614.6). The operands are the number and the kind
@@ -340,6 +343,7 @@ impl RestrictionKind {
             | Self::OwnTurnLimitedGraveyardPermanentCast
             | Self::AdditionalBlockCapacity
             | Self::AdditionalLandPlays
+            | Self::EachPlayerAdditionalLandPlays
             | Self::AdditionalVote
             | Self::CantAttackUnlessDefenderControlsBasicLand
             | Self::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
