@@ -770,3 +770,11 @@ fn each_player_of_a_target_group_acts_with_one_number_or_gets_tokens() {
         "Up to one target player's life total becomes half their starting life total, rounded down.",
     );
 }
+
+#[test]
+fn a_group_of_target_players_can_be_narrowed_by_a_test() {
+    accepts(
+        "Enchantment — Aura Curse",
+        "Enchant player\nAt the beginning of enchanted player's upkeep, any number of target players other than that player each draw cards equal to the number of Curses attached to that player.",
+    );
+}

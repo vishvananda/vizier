@@ -171,7 +171,9 @@ fn player_group(scope: &Scope, target: &ir::TargetSpec, predicate: &TargetSpecPr
     matches!(target.kind, ir::TargetKind::Player)
         && matches!(
             predicate,
-            TargetSpecPredicate::Player | TargetSpecPredicate::OpponentPlayer
+            TargetSpecPredicate::Player
+                | TargetSpecPredicate::OpponentPlayer
+                | TargetSpecPredicate::PlayerHolding(_)
         )
         && scope.bindings.player_targets.is_none()
         && scope.bindings.mixed_targets.is_none()

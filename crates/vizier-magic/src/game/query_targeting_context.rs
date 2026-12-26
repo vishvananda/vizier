@@ -48,6 +48,11 @@ fn targets_read_event(ability: &vizier_content_magic::AbilityDefinition) -> bool
             }
             predicate = inner;
         }
+        // A test of a player can read the player of the event. The pack
+        // holds its program, so this reader takes every such test.
+        if matches!(predicate, TargetPredicate::PlayerHolding { .. }) {
+            return true;
+        }
         let (TargetPredicate::ObjectMatching { inputs, .. }
         | TargetPredicate::KindsMatching { inputs, .. }) = predicate
         else {
