@@ -4,10 +4,11 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_core::ObjectId;
-use vizier_rules::Operation;
+use vizier_rules::register_flow;
 
 use super::{context, modal};
 use crate::game::command::InitialPlan;
+use crate::game::evaluator::sequence::block_at;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     CallerFrame, CauseRef, CommittedEvent, MAXIMUM_CALLER_FRAMES, MagicEventKind, MagicState,
@@ -107,7 +108,7 @@ pub(super) fn enter(
         .and_then(|work| work.checked_sub(waiting))
         .ok_or(EngineFault::ProgramEvaluation)?;
     std::mem::swap(evaluation, &mut started);
-    forget_finished(engine, &mut started);
+    forget_unread(engine, &mut started)?;
     evaluation.caller = Some(Box::new(CallerFrame {
         object,
         since,
@@ -125,25 +126,40 @@ pub(super) fn enter(
     ))
 }
 
-/// A waiting resolution with no instruction left reads none of its values. It
-/// keeps none, so that it names no object that its players may no longer see,
-/// such as a creature that left the battlefield.
-fn forget_finished(engine: &MagicEngine, waiting: &mut ProgramEvaluation) {
+/// A waiting resolution keeps only the registers that an instruction after
+/// its cursor reads. So it names no object that its players may no longer
+/// see, such as a creature that left the battlefield.
+fn forget_unread(engine: &MagicEngine, waiting: &mut ProgramEvaluation) -> Result<(), EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(waiting.program)
+        .ok_or(EngineFault::AbilityProgram)?;
     let cursor = &waiting.continuation.cursor;
-    let finished = cursor.frames.is_empty()
-        && engine
-            .pack
-            .verified_program(waiting.program)
-            .is_some_and(|(program, _)| {
-                program
-                    .operations
-                    .iter()
-                    .skip(cursor.root_next as usize)
-                    .all(|operation| matches!(operation, Operation::Return))
-            });
-    if finished {
-        waiting.continuation.registers.values.fill(None);
+    let root = usize::try_from(cursor.root_next)
+        .ok()
+        .and_then(|next| program.operations.get(next..))
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let mut read = register_flow::live_at_start(root);
+    for frame in &cursor.frames {
+        let block = block_at(&program.operations, &frame.path)
+            .map_err(|_| EngineFault::InvalidInFlightCursor)?;
+        let rest = usize::try_from(frame.next)
+            .ok()
+            .and_then(|next| block.get(next..))
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        read.extend(register_flow::live_at_start(rest));
+        // A loop and a group run their block again from its start.
+        if frame.iteration.is_some() || frame.group.is_some() {
+            read.extend(register_flow::live_at_start(block));
+        }
     }
+    let values = &mut waiting.continuation.registers.values;
+    for (index, value) in values.iter_mut().enumerate() {
+        if !u16::try_from(index).is_ok_and(|index| read.contains_key(&index)) {
+            *value = None;
+        }
+    }
+    Ok(())
 }
 
 /// Go back to the resolution that waits for the body that just resolved.
