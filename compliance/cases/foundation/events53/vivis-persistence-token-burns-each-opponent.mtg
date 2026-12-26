@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.vivis-persistence-token-burns-each-opponent";
+case = "The Wizard token deals one damage to each opponent for a noncreature spell cast after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Vivi's Persistence"];
+covers = ["111.3", "603.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 2, colorless: 1 };
+  card oracle "fd4a1f4b-674d-41f3-a9a6-c2b65bf5c1ab" as $persist { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $persist;
+  A cast $shock targeting B;
+}
