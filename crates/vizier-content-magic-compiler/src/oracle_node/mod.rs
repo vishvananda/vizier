@@ -293,6 +293,7 @@ mod flow;
 #[cfg(test)]
 mod object_filters_tests;
 mod performed;
+mod resolves_instead;
 pub(crate) use flow::inspection::compose as compose_inspection;
 mod ability_source;
 mod amass_result;

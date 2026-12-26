@@ -47,6 +47,19 @@ pub enum SpellChange {
     EntersWithCountersRead {
         kind: CounterKind,
     },
+    /// The resolved spell goes elsewhere instead of its owner's graveyard
+    /// (rules 608.2m and 614.6).
+    ResolvesInstead(ResolveInstead),
+}
+
+/// Where a resolved spell goes instead of the graveyard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ResolveInstead {
+    /// Exile, and the card becomes plotted (rule 702.170c).
+    Plotted,
+    /// Exile with this many time counters, and the card gains suspend if it
+    /// does not have it (rule 702.62).
+    Suspended(u16),
 }
 
 /// The keyword cost that a spell is cast for.
@@ -188,6 +201,7 @@ impl SpellChange {
             Self::ReduceGenericRead => 8,
             Self::KeywordCost { .. } => 9,
             Self::EntersWithCountersRead { .. } => 10,
+            Self::ResolvesInstead(_) => 11,
         }
     }
 
@@ -205,7 +219,8 @@ impl SpellChange {
             Self::CantBeCountered
             | Self::EntersWithCounters { .. }
             | Self::EntersWithCountersRead { .. }
-            | Self::EntersTapped => false,
+            | Self::EntersTapped
+            | Self::ResolvesInstead(_) => false,
         }
     }
 
@@ -222,7 +237,8 @@ impl SpellChange {
             | Self::EntersTapped
             | Self::ReduceGenericRead
             | Self::KeywordCost { .. }
-            | Self::EntersWithCountersRead { .. } => false,
+            | Self::EntersWithCountersRead { .. }
+            | Self::ResolvesInstead(_) => false,
         }
     }
 
@@ -256,7 +272,8 @@ impl SpellChange {
             | Self::ReduceGenericRead
             | Self::EntersWithCounters { .. }
             | Self::EntersWithCountersRead { .. }
-            | Self::EntersTapped => false,
+            | Self::EntersTapped
+            | Self::ResolvesInstead(_) => false,
         }
     }
 
@@ -268,7 +285,9 @@ impl SpellChange {
             | Self::AsThoughFlash
             | Self::EntersTapped
             | Self::ReduceGenericRead
-            | Self::EntersWithCountersRead { .. } => true,
+            | Self::EntersWithCountersRead { .. }
+            | Self::ResolvesInstead(ResolveInstead::Plotted) => true,
+            Self::ResolvesInstead(ResolveInstead::Suspended(counters)) => *counters > 0,
             Self::ReduceGeneric(amount)
             | Self::IncreaseGeneric(amount)
             | Self::KeywordCost { amount, .. } => *amount > 0,

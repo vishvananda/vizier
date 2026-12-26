@@ -215,6 +215,15 @@ pub(super) fn stage_zone_changes_with_attachment(
         };
         append_followup_events(transaction, context, &mut events, vec![mutation])?;
     }
+    let replaced = super::super::resolves_instead::exile_events(
+        transaction.state(),
+        context.pack,
+        context.rules,
+        &batch,
+    )?;
+    if !replaced.is_empty() {
+        append_followup_events(transaction, context, &mut events, replaced)?;
+    }
     let rebound = super::super::rebound::exile_events(
         transaction.state(),
         context.pack,

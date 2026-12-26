@@ -212,8 +212,9 @@ pub use play_permission::{
     PlayZone,
 };
 pub use spell_change::{
-    CastOrigin, KeywordCast, MAXIMUM_SPELL_CHANGES, NextSpell, SpellAbility, SpellAffinity,
-    SpellChange, SpellFrequency, StandingSpan, StandingSpells, spell_change_operands,
+    CastOrigin, KeywordCast, MAXIMUM_SPELL_CHANGES, NextSpell, ResolveInstead, SpellAbility,
+    SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells,
+    spell_change_operands,
 };
 pub use spell_cost::SpellCostPayer;
 pub use target_roles::{

@@ -10,6 +10,7 @@
 
 use crate::gather::Gather as _;
 use crate::oracle_node::event_subject::Role;
+use crate::oracle_node::exiled_card::GAINED_SUSPEND;
 use oracle_ir_grammar::model::ir;
 
 use super::{Change, Effect};
@@ -601,7 +602,11 @@ fn grants(node: &NodeAbility) -> Option<usize> {
                 }),
         )
         .collect();
-    if !named.into_iter().eq(0..body.continuous_grants.len()) {
+    // The upkeep ability of gained suspend has no place in a program: the
+    // engine finds it by its mechanic.
+    let found_by_mechanic = matches!(body.continuous_grants.as_slice(), [part]
+        if part.role == PartRole::Named(GAINED_SUSPEND));
+    if !found_by_mechanic && !named.into_iter().eq(0..body.continuous_grants.len()) {
         return None;
     }
     let scheduled = match &body.scheduled {

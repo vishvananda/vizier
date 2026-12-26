@@ -47,7 +47,8 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 | SpellChange::EntersWithCounters { .. }
                 | SpellChange::AsThoughFlash
                 | SpellChange::EntersTapped
-                | SpellChange::KeywordCost { .. } => continue,
+                | SpellChange::KeywordCost { .. }
+                | SpellChange::ResolvesInstead(_) => continue,
             };
             if !keywords.contains(&keyword) {
                 keywords.push(keyword);

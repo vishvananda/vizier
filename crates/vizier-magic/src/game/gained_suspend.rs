@@ -4,7 +4,7 @@
 //! definition of the card that gave it.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::AbilityDefId;
+use vizier_content_magic::{AbilityDefId, ProgramId};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::EngineFault;
@@ -121,7 +121,7 @@ fn exiled_cards<'a>(
 
 fn permission(
     query: RulesQuery<'_>,
-    source: &CoreActionSource<'_>,
+    program: ProgramId,
     card: ObjectId,
     id: EffectId,
     tag: RuleTag,
@@ -136,7 +136,7 @@ fn permission(
         controller: query.owner(card),
         created_at: query.next_timestamp(),
         duration: Duration::Permanent,
-        program: source.program,
+        program,
         kind: EffectKind::Query(RuleQueryEffect {
             kind: RuleQueryKind::Permission,
             query: tag,
@@ -164,7 +164,7 @@ pub(super) fn grant(
         let id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
         sink.mutations.push(permission(
             query,
-            source,
+            source.program,
             card,
             id,
             GAINED_SUSPEND,
@@ -182,20 +182,47 @@ pub(super) fn plot(
     objects: &[ObjectReference],
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    let turn = query.active_flow().turn.turn.0;
-    let turn = TypedValue::Integer(CheckedI64::new(i64::try_from(turn).expect("bounded turn")));
     for card in exiled_cards(query, objects) {
         let id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        sink.mutations.push(permission(
-            query,
-            source,
-            card,
-            id,
-            super::plot::PLOT_CAST,
-            turn.clone(),
-        ));
+        sink.mutations
+            .push(plotted(query, source.program, card, id));
     }
     Ok(())
+}
+
+/// The record that makes this exiled card plotted.
+pub(super) fn plotted(
+    query: RulesQuery<'_>,
+    program: ProgramId,
+    card: ObjectId,
+    id: EffectId,
+) -> MagicEventKind {
+    let turn = query.active_flow().turn.turn.0;
+    let turn = TypedValue::Integer(CheckedI64::new(i64::try_from(turn).expect("bounded turn")));
+    permission(query, program, card, id, super::plot::PLOT_CAST, turn)
+}
+
+/// The record that gives this exiled card suspend, or `None` for a card that
+/// has it already.
+pub(super) fn suspended(
+    query: RulesQuery<'_>,
+    program: ProgramId,
+    card: ObjectId,
+    id: EffectId,
+) -> Result<Option<MagicEventKind>, EngineFault> {
+    if printed(query, card) || gained(query, card) {
+        return Ok(None);
+    }
+    let giver = ObjectReference::Live(card);
+    let ability = definition(query, &giver).ok_or(EngineFault::AbilityDefinition)?;
+    Ok(Some(permission(
+        query,
+        program,
+        card,
+        id,
+        GAINED_SUSPEND,
+        TypedValue::AbilityDefinition(ability),
+    )))
 }
 
 fn observed(

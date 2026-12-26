@@ -299,6 +299,9 @@ fn destination(
     }
     let ordinary = super::zone_move::spell_after_stack(query, object, owner)?;
     let ordinary = super::buyback::resolved_move(query, object, owner, ordinary);
+    if let Some(request) = super::resolves_instead::replacement_move(query, object, &ordinary)? {
+        return Ok(request);
+    }
     if !is_adventure_spell(query, object) || matches!(ordinary.destination, ZoneDestination::Retire)
     {
         return Ok(ordinary);
