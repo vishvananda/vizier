@@ -63,7 +63,7 @@ pub(super) fn in_flight_command_matches(
     in_flight: &InFlightAction,
     stored: &StoredOutcome,
 ) -> bool {
-    stored.meta == in_flight.meta
+    (stored.meta == in_flight.meta || instructed_play_of_another_player(in_flight, stored))
         && match (in_flight.subject, &stored.command) {
             (InFlightSubject::TurnBoundary, MagicCommand::ActivateManaAbility { activation }) => {
                 in_flight.boundary_damage.as_ref().is_some_and(|progress| {
@@ -176,6 +176,17 @@ fn mana_payment_command_matches(
             }
             pending.triggered_mana.as_deref() == accepted
         })
+}
+
+/// An instructed play runs under its caster, who need not be the player whose
+/// pass began the resolution. The command keeps its identity.
+fn instructed_play_of_another_player(in_flight: &InFlightAction, stored: &StoredOutcome) -> bool {
+    instructed_play(in_flight, stored)
+        && crate::MagicCommandMeta {
+            player: in_flight.meta.player,
+            base_revision: in_flight.meta.base_revision,
+            ..stored.meta
+        } == in_flight.meta
 }
 
 /// Whether an answer to the pending priority pass chose the card in flight. A
