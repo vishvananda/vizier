@@ -71,6 +71,16 @@ pub(super) fn declarations(
     {
         choices.insert(0, EntryValueChoice::CopyHost);
     }
+    // A permanent with a printed profile choice asks as its spell resolves.
+    // A copy of it has gained that ability, and asks here.
+    if let Some(copy) = copy
+        && copy.copied_from != ObjectReference::Live(object)
+        && let Some(profile) = engine.pack.profile_choice(&abilities)
+    {
+        choices.push(EntryValueChoice::Profile(
+            u32::try_from(profile.options.len()).ok()?,
+        ));
+    }
     (choices.len() <= 16).then_some((spell.controller, choices))
 }
 
@@ -117,6 +127,14 @@ fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<En
     choices.get(progress.chosen.len()).cloned()
 }
 
+/// The number of profiles that the pending question offers to a copy.
+pub(super) fn current_profile(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<u32> {
+    let EntryValueChoice::Profile(count) = current_choice(engine, in_flight)? else {
+        return None;
+    };
+    Some(count)
+}
+
 /// What the continuation's player offered for earlier entrants.
 fn reserved(
     engine: &MagicEngine,
@@ -159,7 +177,8 @@ fn basic_land_type_exclusion(
         EntryValueChoice::Value(_)
         | EntryValueChoice::Payment(_)
         | EntryValueChoice::CopySource
-        | EntryValueChoice::CopyHost => Err(()),
+        | EntryValueChoice::CopyHost
+        | EntryValueChoice::Profile(_) => Err(()),
         EntryValueChoice::DifferentBasicLandType => {
             let Some(TypedValue::BasicLandType(land_type)) = previous else {
                 return Err(());
@@ -387,6 +406,29 @@ fn value_answer(
     answer.map(|(decision, revision, value)| (decision, revision, Some(value)))
 }
 
+/// The mode names the profile, counted from one.
+fn profile_answer(count: u32, command: &MagicCommand) -> Answered {
+    let MagicCommand::ChooseModes {
+        decision_id,
+        decision_revision,
+        modes,
+    } = command
+    else {
+        return None;
+    };
+    let [mode] = modes.as_slice() else {
+        return None;
+    };
+    (1..=count).contains(&mode.0).then(|| {
+        let ordinal = crate::state::GameInt::new(i64::from(mode.0));
+        (
+            *decision_id,
+            *decision_revision,
+            Some(TypedValue::Integer(ordinal)),
+        )
+    })
+}
+
 const COPY_SOURCE_GROUP: u32 = 0;
 
 fn copy_candidates(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<Vec<ObjectId>> {
@@ -414,7 +456,8 @@ pub(super) fn copy_source_group(
         EntryValueChoice::CopyHost => host_group(engine, in_flight),
         EntryValueChoice::Value(_)
         | EntryValueChoice::DifferentBasicLandType
-        | EntryValueChoice::Payment(_) => None,
+        | EntryValueChoice::Payment(_)
+        | EntryValueChoice::Profile(_) => None,
     }
 }
 
@@ -472,6 +515,27 @@ fn host_answer(
         Target::Player(player) => TypedValue::Player(player),
     };
     Some((*decision_id, *decision_revision, Some(answer)))
+}
+
+/// Put the answered profile into the copy that enters.
+fn take_profile(
+    engine: &MagicEngine,
+    choices: &[EntryValueChoice],
+    chosen: &[Option<TypedValue>],
+    copy: Option<&mut CopyState>,
+) -> Result<(), EngineFault> {
+    let Some((_, answer)) = choices
+        .iter()
+        .zip(chosen)
+        .find(|(choice, _)| matches!(choice, EntryValueChoice::Profile(_)))
+    else {
+        return Ok(());
+    };
+    let (Some(TypedValue::Integer(ordinal)), Some(copy)) = (answer, copy) else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    super::entry_characteristics::take_profile(engine, copy, ordinal.get())
+        .ok_or(EngineFault::Characteristics)
 }
 
 /// The host that these answers chose for an Aura copy that can enchant a
@@ -566,6 +630,7 @@ pub(super) fn resume(
         }
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
         EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
+        EntryValueChoice::Profile(count) => profile_answer(*count, &command),
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             value_answer(engine, in_flight, progress, &choice, &command)
         }
@@ -666,6 +731,9 @@ pub(super) fn advance(
             unreachable!("entry continuation");
         };
         let answered = answered_host(choices, &chosen);
+        if let Err(error) = take_profile(engine, choices, &chosen, progress.copy.as_mut()) {
+            return faulted(error);
+        }
         let designations = match stored_values(
             engine,
             choices,
@@ -793,6 +861,20 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             spell: in_flight.subject.object(),
             expected_revision: in_flight.decision_revision,
             groups: vec![copy_group(&copy_candidates(engine, in_flight)?)],
+        }));
+    }
+    if let EntryValueChoice::Profile(count) = choice {
+        return Some(MagicOutcome::SuspendedModes(PendingModeDecision {
+            allow_repetition: false,
+            budget: None,
+            id: in_flight.decision,
+            player: in_flight.decision_player,
+            authority,
+            spell: in_flight.subject.object(),
+            expected_revision: in_flight.decision_revision,
+            minimum: 1,
+            maximum: 1,
+            modes: (1..=count).map(ModeId).collect(),
         }));
     }
     let kind = choice.kind()?;
@@ -978,10 +1060,13 @@ pub(super) fn stored_values(
     ) = (0, 0, 0, 0, 0, 0, 0);
     let mut payment_slot = 0;
     for (choice, value) in choices.iter().zip(chosen) {
-        // The commit reads the copy and its host from the answer itself.
+        // The commit reads the copy, its host and its profile from the answer
+        // itself.
         if matches!(
             choice,
-            EntryValueChoice::CopySource | EntryValueChoice::CopyHost
+            EntryValueChoice::CopySource
+                | EntryValueChoice::CopyHost
+                | EntryValueChoice::Profile(_)
         ) {
             continue;
         }

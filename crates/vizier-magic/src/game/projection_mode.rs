@@ -286,6 +286,20 @@ impl MagicEngine {
                     false,
                 )
             }
+            // As the spell of a permanent with a profile choice asks, the
+            // modes carry no label.
+            InFlightStage::EntryValues(_)
+                if let Some(count) = entry_values::current_profile(self, in_flight) =>
+            {
+                (
+                    1,
+                    1,
+                    (1..=count).map(crate::state::ModeId).collect(),
+                    std::collections::BTreeMap::new(),
+                    "Choose modes",
+                    false,
+                )
+            }
             InFlightStage::EntryValues(_) => entry_value_prompt(self, in_flight)?,
             InFlightStage::Payment(_)
             | InFlightStage::CoinFlipDecision { .. }
