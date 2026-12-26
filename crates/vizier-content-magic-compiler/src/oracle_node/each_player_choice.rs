@@ -142,30 +142,22 @@ pub(super) fn lower_ordered(
     } else {
         (visit, false)
     };
-    let ir::Instruction::Effect {
-        result,
-        operation:
-            ir::Operation::ChooseObjects {
-                player,
-                objects,
-                count,
-                constraints,
-            },
-    } = visit
-    else {
+    let ir::Instruction::Effect { result, operation } = visit else {
         return None;
     };
-    let own = matches!(player, ir::PlayerRef::Bound(id) if id.0 == binding.0);
-    if !(own || matches!(player, ir::PlayerRef::AbilityController)) {
-        return None;
-    }
-    let (minimum, maximum) = bounds(count, may)?;
+    let VisitChoice {
+        own,
+        objects,
+        minimum,
+        maximum,
+        constraints,
+    } = visit_choice(operation, binding.0, may)?;
     // "A different card" leaves out what an earlier visit chose. "An
     // artifact, a creature, and a land" is one choice for each kind.
-    let unchosen = matches!(constraints.as_slice(), [ir::SelectionConstraint::Unpicked]);
+    let unchosen = matches!(constraints, [ir::SelectionConstraint::Unpicked]);
     let kinds: &[ir::ObjectFilter] = if constraints.is_empty() || unchosen {
         &[]
-    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints.as_slice()
+    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints
         && !each.is_empty()
         && each.len() == usize::from(maximum)
     {
@@ -175,7 +167,7 @@ pub(super) fn lower_ordered(
     };
     let pick = Pick {
         result: result.0,
-        objects: Cow::Borrowed(objects),
+        objects,
         may: minimum == 0,
         maximum: if kinds.is_empty() { maximum } else { 1 },
         own,
@@ -186,6 +178,105 @@ pub(super) fn lower_ordered(
         after: &[],
     };
     Some(lower_picks(lowering, scope, domain, binding.0, &pick))
+}
+
+/// The choice of one visit of an ordered loop.
+struct VisitChoice<'a> {
+    /// The visited player chooses, not the controller.
+    own: bool,
+    objects: Cow<'a, ir::ObjectSet>,
+    minimum: u16,
+    maximum: u16,
+    constraints: &'a [ir::SelectionConstraint],
+}
+
+/// "Chooses a creature" and "chooses a creature card in your graveyard that
+/// hasn't been chosen" are choices of objects by the visited player or by the
+/// controller. `None` is another operation.
+fn visit_choice(operation: &ir::Operation, binding: u32, may: bool) -> Option<VisitChoice<'_>> {
+    let visited =
+        |player: &ir::PlayerRef| matches!(player, ir::PlayerRef::Bound(id) if id.0 == binding);
+    if let ir::Operation::ChooseObjects {
+        player,
+        objects,
+        count,
+        constraints,
+    } = operation
+    {
+        let own = visited(player);
+        if !(own || matches!(player, ir::PlayerRef::AbilityController)) {
+            return None;
+        }
+        let (minimum, maximum) = bounds(count, may)?;
+        return Some(VisitChoice {
+            own,
+            objects: Cow::Borrowed(objects),
+            minimum,
+            maximum,
+            constraints,
+        });
+    }
+    let ir::Operation::ChooseValue {
+        choosers: ir::PlayerSet::One(chooser),
+        kind: ir::ValueKind::Object,
+        terms,
+    } = operation
+    else {
+        return None;
+    };
+    let [ir::Operand::Filter(filter)] = terms.options.as_slice() else {
+        return None;
+    };
+    if may
+        || !visited(chooser)
+        || !terms.exactly_one()
+        || !terms.except.is_empty()
+        || !terms.unchosen
+        || terms.secret
+        || terms.random
+        || terms.ordered
+    {
+        return None;
+    }
+    Some(VisitChoice {
+        own: true,
+        objects: Cow::Owned(own_graveyard_cards(filter)?),
+        minimum: 1,
+        maximum: 1,
+        constraints: &[ir::SelectionConstraint::Unpicked],
+    })
+}
+
+/// The cards of the controller's graveyard that a filter of one kind of value
+/// names, with its zone among its parts.
+fn own_graveyard_cards(filter: &ir::ObjectFilter) -> Option<ir::ObjectSet> {
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return None;
+    };
+    let own_graveyard = |named: &ir::ZoneScope| {
+        matches!(
+            named,
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            }
+        )
+    };
+    let (zones, rest): (Vec<_>, Vec<_>) = parts
+        .iter()
+        .partition(|part| matches!(part, ir::ObjectFilter::InZone(named) if own_graveyard(named)));
+    let filter = match rest.as_slice() {
+        [only] => (*only).clone(),
+        several => ir::ObjectFilter::AllOf(several.iter().copied().cloned().gather()),
+    };
+    (zones.len() == 1).then_some(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Players {
+            zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        },
+        kind: ir::ObjectKind::Card,
+        filter,
+    })
 }
 
 /// Who the visits of a loop start with, when the loop states it.
@@ -464,20 +555,12 @@ fn pick_one(
     pick: &Pick<'_>,
     (chooser, set): (Register, u16),
 ) -> Lowered<()> {
-    let mut printed = Cow::Borrowed(pick.objects.as_ref());
-    if pick.unchosen {
-        let taken = receipt::load(scope, set, ValueType::ObjectSet);
-        scope
-            .selections
-            .insert(pick.result, (taken, MAXIMUM_BOUNDED_ITEMS));
-        let taken = ir::ObjectSet::Selected(ir::ResultId(pick.result));
-        printed = Cow::Owned(ir::ObjectSet::Matching {
-            objects: Box::new(printed.into_owned()),
-            filter: ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::InSet(Box::new(taken)))),
-        });
-    }
     let mut choose = |scope: &mut Scope, printed: &ir::ObjectSet| {
-        let candidates = pickable(lowering, scope, printed)?;
+        let mut candidates = pickable(lowering, scope, printed)?;
+        if pick.unchosen {
+            let taken = receipt::load(scope, set, ValueType::ObjectSet);
+            candidates = super::choose_domain::without(scope, candidates, taken);
+        }
         let chosen = super::choose::select(scope, chooser, candidates, pick.maximum, !pick.may);
         scope.emitter.push(Operation::Capture {
             capture_tag: set,
@@ -486,11 +569,11 @@ fn pick_one(
         Ok(())
     };
     if pick.kinds.is_empty() {
-        return choose(scope, &printed);
+        return choose(scope, &pick.objects);
     }
     for kind in pick.kinds {
         let of_kind = ir::ObjectSet::Matching {
-            objects: Box::new(printed.as_ref().clone()),
+            objects: Box::new(pick.objects.as_ref().clone()),
             filter: kind.clone(),
         };
         choose(scope, &of_kind)?;
