@@ -18,6 +18,7 @@ pub(super) const fn is_conditional(modifier: StaticCostModifier<'_>) -> bool {
         modifier,
         StaticCostModifier::SelfSpellReductionIfCondition { .. }
             | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+            | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. }
             | StaticCostModifier::SelfSpellReductionByCount { .. }
     )
 }
@@ -46,7 +47,9 @@ pub(super) fn matches(
     if let StaticCostModifier::SelfSpellReductionByCount { flashback, .. } = modifier {
         return Some(!flashback || super::flashback::casting(engine, object));
     }
-    if let StaticCostModifier::SelfSpellReductionIfTargetMatches { target: wanted, .. } = modifier {
+    if let StaticCostModifier::SelfSpellReductionIfTargetMatches { target: wanted, .. }
+    | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { target: wanted, .. } = modifier
+    {
         for target in choices.targets() {
             if accepts_target(engine, condition, caster, target, wanted)? {
                 return Some(true);

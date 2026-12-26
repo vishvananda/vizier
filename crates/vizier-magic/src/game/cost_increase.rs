@@ -484,6 +484,7 @@ impl MagicEngine {
                             | StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
                             | StaticCostModifier::SelfSpellReductionIfCondition { .. }
                             | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+                            | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. }
                     ))
                     && match turn_up_keyword {
                         Some(super::morph::MORPH_FACE_DOWN) => {
@@ -1341,7 +1342,8 @@ const fn cost_modification(modifier: StaticCostModifier<'_>) -> StaticGenericCos
     match modifier {
         StaticCostModifier::Spell { generic, .. }
         | StaticCostModifier::FilteredSpellIncrease { generic, .. }
-        | StaticCostModifier::MorphCostIncrease { generic } => {
+        | StaticCostModifier::MorphCostIncrease { generic }
+        | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { generic, .. } => {
             StaticGenericCostModification::Increase(generic)
         }
         StaticCostModifier::SpellColored { color, amount, .. } => {

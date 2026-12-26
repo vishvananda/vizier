@@ -90,7 +90,7 @@ fn spell_self_source_binds_only_the_intrinsic_locked_increase() {
     .expect("facts");
     facts.locked.as_mut().unwrap().increases[0].source = self_source;
     let profile = IntrinsicSpellCosts {
-        target_count: true,
+        self_increase: true,
         self_reduction: false,
     };
     let (bound, _) = facts
@@ -134,7 +134,7 @@ fn affinity_self_source_keeps_other_cost_and_payment_sources_protected() {
     .unwrap();
     facts.locked.as_mut().unwrap().reductions[0].source = self_source;
     let profile = IntrinsicSpellCosts {
-        target_count: false,
+        self_increase: false,
         self_reduction: true,
     };
     let restore = |facts: &SemanticPaidCost, profile| {

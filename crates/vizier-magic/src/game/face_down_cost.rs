@@ -219,6 +219,7 @@ fn matched(
         | StaticCostModifier::SelfSpellReductionIfTargetsTappedCreature { .. }
         | StaticCostModifier::SelfSpellReductionIfCondition { .. }
         | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+        | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. }
         | StaticCostModifier::MorphCostIncrease { .. }
         | StaticCostModifier::ActivationAdjustment { .. }
         | StaticCostModifier::ActivatedAbility { .. }

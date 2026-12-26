@@ -300,6 +300,7 @@ pub(super) fn drought_text(modifier: crate::StaticCostModifier<'_>) -> &'static 
         | crate::StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
         | crate::StaticCostModifier::SelfSpellReductionIfCondition { .. }
         | crate::StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+        | crate::StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. }
         | crate::StaticCostModifier::SpellTargetReduction { .. }
         | crate::StaticCostModifier::ControllerNonmanaActivationReduction { .. }
         | crate::StaticCostModifier::ActivatedAbility { .. }

@@ -262,6 +262,11 @@ pub enum StaticCostModifier<'a> {
         colored: Option<ColoredCostReduction>,
         target: CostTargetRole,
     },
+    /// CR 601.2f. The increase of a spell by the same test of a target.
+    SelfSpellIncreaseIfTargetMatches {
+        generic: u32,
+        target: CostTargetRole,
+    },
     SpellColored {
         spell_color: ManaColor,
         color: ManaColor,

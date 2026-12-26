@@ -8,7 +8,8 @@ use crate::state::{CardLikeRepresentation, GameInt, LockedCost, RulesSource};
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct IntrinsicSpellCosts {
-    pub(super) target_count: bool,
+    /// An increase for each target, or by the target that the spell names.
+    pub(super) self_increase: bool,
     pub(super) self_reduction: bool,
 }
 
@@ -34,26 +35,30 @@ impl IntrinsicSpellCosts {
                     if *reduces > 0)
             })
         });
+        let printed = || {
+            catalog
+                .face(card.face.face)
+                .into_iter()
+                .flat_map(|face| &face.abilities)
+                .filter_map(|id| catalog.ability(*id))
+                .flat_map(|ability| &ability.programs.continuous)
+                .filter_map(|id| catalog.program(*id))
+                .filter_map(printed_self_adjustment)
+        };
         Self {
-            target_count: spell.is_some_and(|spell| spell.target_count_cost_increase.is_some()),
+            self_increase: spell.is_some_and(|spell| spell.target_count_cost_increase.is_some())
+                || printed().any(|adjustment| adjustment == SelfAdjustment::Increase),
             self_reduction: counted_reduction
                 || catalog.face(card.face.face).is_some_and(|face| {
                     // Undaunted is a keyword of the face and has no program
                     // (rule 702.125a).
-                    let undaunted = catalog
+                    catalog
                         .registries
                         .keywords
                         .id_for("Undaunted")
-                        .is_some_and(|keyword| face.keywords.contains(&keyword));
-                    undaunted
-                        || face
-                            .abilities
-                            .iter()
-                            .filter_map(|id| catalog.ability(*id))
-                            .flat_map(|ability| &ability.programs.continuous)
-                            .filter_map(|id| catalog.program(*id))
-                            .any(printed_self_reduction)
-                }),
+                        .is_some_and(|keyword| face.keywords.contains(&keyword))
+                })
+                || printed().any(|adjustment| adjustment == SelfAdjustment::Reduction),
         }
     }
 
@@ -63,13 +68,13 @@ impl IntrinsicSpellCosts {
         before: &RulesSource,
         after: &RulesSource,
     ) -> Option<LockedCost> {
-        if !self.target_count && !self.self_reduction {
+        if !self.self_increase && !self.self_reduction {
             return None;
         }
         let mut cost = cost.clone();
         let mut changed = false;
         for (allowed, adjustments) in [
-            (self.target_count, &mut cost.increases),
+            (self.self_increase, &mut cost.increases),
             (self.self_reduction, &mut cost.reductions),
         ] {
             for adjustment in adjustments {
@@ -89,7 +94,7 @@ impl IntrinsicSpellCosts {
     ) -> bool {
         paid.locked.as_ref().is_some_and(|locked| {
             [
-                (self.target_count, &locked.increases),
+                (self.self_increase, &locked.increases),
                 (self.self_reduction, &locked.reductions),
             ]
             .into_iter()
@@ -103,12 +108,19 @@ impl IntrinsicSpellCosts {
     }
 }
 
-fn printed_self_reduction(program: &vizier_rules::Program) -> bool {
+/// Which way a printed adjustment of a spell changes its own cost.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SelfAdjustment {
+    Increase,
+    Reduction,
+}
+
+fn printed_self_adjustment(program: &vizier_rules::Program) -> Option<SelfAdjustment> {
     if vizier_content_magic::decode_affinity(program).is_some() {
-        return true;
+        return Some(SelfAdjustment::Reduction);
     }
     let Ok(modifier) = vizier_content_magic::decode_static_cost_modifier(program) else {
-        return false;
+        return None;
     };
     // Classify the entire engine vocabulary so new modifiers require review.
     match modifier {
@@ -121,7 +133,12 @@ fn printed_self_reduction(program: &vizier_rules::Program) -> bool {
         | vizier_content_magic::StaticCostModifier::SelfSpellReductionIfControlsSubtype { .. }
         | vizier_content_magic::StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
         | vizier_content_magic::StaticCostModifier::SelfSpellReductionIfCondition { .. }
-        | vizier_content_magic::StaticCostModifier::SelfSpellReductionIfTargetMatches { .. } => {}
+        | vizier_content_magic::StaticCostModifier::SelfSpellReductionIfTargetMatches { .. } => {
+            Some(SelfAdjustment::Reduction)
+        }
+        vizier_content_magic::StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. } => {
+            Some(SelfAdjustment::Increase)
+        }
         vizier_content_magic::StaticCostModifier::MorphCostIncrease { .. }
         | vizier_content_magic::StaticCostModifier::Spell { .. }
         | vizier_content_magic::StaticCostModifier::InstantSorcerySpellReduction { .. }
@@ -138,8 +155,7 @@ fn printed_self_reduction(program: &vizier_rules::Program) -> bool {
         | vizier_content_magic::StaticCostModifier::ControllerNonmanaActivationReduction { .. }
         | vizier_content_magic::StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
         | vizier_content_magic::StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
-            return false;
+            None
         }
     }
-    true
 }

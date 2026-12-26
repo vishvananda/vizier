@@ -24,7 +24,11 @@ pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, Static
         ([Operation::ConstInt { out: flag, value }], [amount, second])
             if amount == out
                 && second == flag
-                && *kind == RestrictionKind::SelfSpellCostReductionIfTargetMatches =>
+                && matches!(
+                    kind,
+                    RestrictionKind::SelfSpellCostReductionIfTargetMatches
+                        | RestrictionKind::SelfSpellCostIncreaseIfTargetMatches
+                ) =>
         {
             [CostTargetRole::Spell, CostTargetRole::Card]
                 .into_iter()
@@ -39,6 +43,9 @@ pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, Static
         .ok_or(StaticCostModifierError)?;
     if *kind == RestrictionKind::SelfSpellCostReductionIfCondition {
         return Ok(StaticCostModifier::SelfSpellReductionIfCondition { generic, colored });
+    }
+    if *kind == RestrictionKind::SelfSpellCostIncreaseIfTargetMatches && colored.is_none() {
+        return Ok(StaticCostModifier::SelfSpellIncreaseIfTargetMatches { generic, target });
     }
     if *kind == RestrictionKind::SelfSpellCostReductionIfTargetMatches {
         return Ok(StaticCostModifier::SelfSpellReductionIfTargetMatches {

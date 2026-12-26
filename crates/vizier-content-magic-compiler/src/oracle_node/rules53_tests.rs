@@ -590,3 +590,15 @@ fn a_life_cost_counts_cards_in_hand_or_counters_on_the_source() {
          permanent and put a velocity counter on this enchantment. Activate only once each turn.",
     );
 }
+
+#[test]
+fn a_spell_can_cost_more_when_it_targets_a_quality() {
+    lowers(
+        "Instant",
+        "This spell costs {2} more to cast if it targets a Dragon.\nDestroy target creature.",
+    );
+    lowers(
+        "Instant",
+        "This spell costs {3} more to cast if it targets a creature.\nExile target nonland permanent.",
+    );
+}
