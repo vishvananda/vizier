@@ -775,6 +775,19 @@ actions {
         walker = {"name": "Ajani Vengeant", "type_line": "Legendary Planeswalker — Ajani"}
         expect("copy", "a planeswalker names itself with its subtype", twin.rename("−2: Ajani deals 3 damage. Put a counter on each Ajani you control.", walker), "ZqAjani Vengeant deals", "each Ajani you")
         expect("copy", "a longer name of another card stays", twin.rename("Kookus fights a creature named Keeper of Kookus or a creature named Kookus.", {"name": "Kookus", "type_line": "Creature"}), "ZqKookus fights", "named Keeper of Kookus", "named ZqKookus")
+        expect("copy", "also with a counter, its loyalty and an earlier entry", twin.rename("Put a loyalty counter on Ajani.\nX is Ajani's loyalty.\nIf Ajani entered this turn, draw an Ajani card.", walker),
+               "counter on ZqAjani Vengeant.", "is ZqAjani Vengeant's loyalty", "If ZqAjani Vengeant entered", "an Ajani card", absent=("ZqZq",))
+        kirk = {"name": "Captain James T. Kirk", "type_line": "Legendary Creature — Human Officer"}
+        expect("copy", "a name without its middle is written in full", twin.rename("When Captain Kirk enters, Captain James T. Kirk deals 1 damage to each other Captain you control.", kirk),
+               "When ZqCaptain James T. Kirk enters, ZqCaptain James T. Kirk deals", absent=("ZqZq", "Kirk Kirk"))
+        cult = {"name": "Dragon Cultist", "type_line": "Legendary Enchantment — Background"}
+        expect("copy", "a creature type that is a word of the name stays", twin.rename("Dragon enters. Create a 4/4 red Dragon creature token with flying.", cult), "ZqDragon enters", "red Dragon creature token")
+        expect("copy", "Compleated becomes a keyword that needs no Phyrexian mana", twin.rename("Compleated ({G/W/P} can be paid with {G}, {W}, or 2 life.)\n+1: Put a card exiled with Ajani into your hand.", walker),
+               "Vigilance", "exiled with ZqAjani Vengeant into", absent=("Compleated",))
+        bard = {"name": "The Wandering Minstrel", "type_line": "Legendary Creature — Human Bard"}
+        expect("copy", "the title of an ability stays", twin.rename("The Minstrel's Ballad — At the beginning of combat on your turn, draw a card.", bard), "The Minstrel's Ballad — At", absent=("Zq",))
+        keep = {"name": "Rohgahh of Kher Keep", "type_line": "Legendary Creature — Kobold"}
+        expect("copy", "a part of the name of another card stays", twin.rename("Creatures you control named Kobolds of Kher Keep get +2/+2.", keep), "named Kobolds of Kher Keep get", absent=("Zq",))
         king = {"name": "King Darien XLVIII", "type_line": "Legendary Creature — Human Soldier"}
         expect("copy", "a name with a number is written in full", twin.rename("Put a counter on King Darien.\nSacrifice King Darien XLVIII: Draw a card.", king), "on ZqKing Darien XLVIII.", "Sacrifice ZqKing Darien XLVIII:", absent=("XLVIII XLVIII",))
         expect("copy", "the copy has no hybrid cost, so its explanation goes", twin.rename("({U/R} can be paid with either {U} or {R}.)\nDraw a card.", {"name": "X", "type_line": "Instant"}), "Draw a card.", absent=("can be paid",))

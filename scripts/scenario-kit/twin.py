@@ -74,11 +74,19 @@ def rename(text, row):
     numbered = re.fullmatch(r"(.+) [IVXLC]+", row["name"]) if "Legendary" in (row.get("type_line") or "") else None
     if numbered:                                                               # "King Darien" is King Darien XLVIII, the copy says it in full
         text = re.sub(r"\b%s\b(?! [IVXLC]+\b)" % re.escape(numbered[1]), lambda m: row["name"], text)
+    parts = row["name"].split(",")[0].split(" ")
+    if "Legendary" in (row.get("type_line") or "") and len(parts) > 2:          # "Captain Kirk" is Captain James T. Kirk, the copy says it in full
+        short = {" ".join((parts[0],) + c) for n in range(1, len(parts) - 1) for c in itertools.combinations(parts[1:], n)} - set(names)
+        whole = sorted({row["name"], ",".join(row["name"].split(",")[:1])} | short, key=len, reverse=True)
+        text = re.sub(r"(?<!\w)(%s)(?!\w|'s (?:[A-Z][\w']*(?: |$))+— )" % "|".join(map(re.escape, whole)), lambda m: row["name"] if m[1] in short and m[1][-1:].isalnum() and m[1].split(" ")[-1] not in ("of", "the", "and") else m[1], text)
     longer = r"\bnamed (?!.* (?:and|or) )[A-Z][^.,]* $"                         # "named Keeper of Kookus" is another card
+    kindword = r"(?: artifact| enchantment| planeswalker)? (?:creature|token|card|spell|permanent)s?\b"        # "a red Dragon creature token" on Dragon Cultist
     text = re.sub(r"(?<![\w%s])(%s)(?![\w])" % (PRE, "|".join(re.escape(n) for n in names)),
-                  lambda m: m[1] if re.search(longer, m.string[:m.start()]) else PRE + m[1], text)
+                  lambda m: m[1] if re.search(longer, m.string[:m.start()]) or m[1] != row["name"] and " " not in m[1] and re.match(kindword, m.string[m.end():]) else PRE + m[1], text)
     for n in [n for n in kinds if "Planeswalker" in (row.get("type_line") or "") and re.match(r"%s\b" % n, row["name"])]:    # "Ajani deals 3 damage" is the card itself
-        text = re.sub(r"(?<![\w%s])%s(?= (?:deals|gains|enters|loses|gets|becomes)\b)" % (PRE, re.escape(n)), PRE + row["name"], text)
+        text = re.sub(r"(?<![\w%s])%s(?= (?:deals|gains|enters|entered|loses|gets|becomes|phases)\b|'s loyalty\b)" % (PRE, re.escape(n)), PRE + row["name"], text)
+        text = re.sub(r"(?<=\bcounter on )%s(?=[.,])|(?<=\bcounters on )%s(?=[.,])|(?<=\bexiled with )%s\b" % ((re.escape(n),) * 3), PRE + row["name"], text)
+    text = re.sub(r"(?m)^Compleated \([^()]*\)$", "Vigilance", text)            # the copy has no Phyrexian mana; another keyword keeps the numbers of the abilities
     return re.sub(r"^\(\{[^()]*can be paid with[^()]*\)\n", "", text)              # the copy has no hybrid cost
 
 
