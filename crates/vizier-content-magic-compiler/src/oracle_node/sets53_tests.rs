@@ -810,3 +810,13 @@ fn a_static_modifier_reads_the_counters_of_each_affected_creature() {
         "Creatures you don't control get -1/-1 for each slime counter on them.",
     );
 }
+
+#[test]
+fn a_casting_branch_shares_the_delayed_ability_of_its_arms() {
+    accepts(
+        "Sorcery",
+        "Kicker {5} (You may pay an additional {5} as you cast this spell.)\nCreate a 7/1 red \
+         Elemental creature token with trample and haste. Exile it at the beginning of the next \
+         end step. If this spell was kicked, that creature gets +7/+0 until end of turn.",
+    );
+}
