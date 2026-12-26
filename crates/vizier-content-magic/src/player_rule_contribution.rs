@@ -70,6 +70,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::Activate(_, None)
             | ProhibitedAct::Crew
             | ProhibitedAct::Live(..)
+            | ProhibitedAct::Tax(_)
             | ProhibitedAct::LegendRule
             | ProhibitedAct::DamageRemoval
             | ProhibitedAct::EvasionOfRecipient(_)

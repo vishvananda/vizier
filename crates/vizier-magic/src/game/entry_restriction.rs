@@ -415,6 +415,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::LiftActivationLimit(..)
         | ProhibitedAct::CastAnotherSpell(_)
         | ProhibitedAct::Live(..)
+        | ProhibitedAct::Tax(_)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
         | ProhibitedAct::EvasionOfRecipient(_)

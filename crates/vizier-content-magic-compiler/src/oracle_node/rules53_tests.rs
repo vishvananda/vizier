@@ -330,3 +330,25 @@ fn a_cumulative_upkeep_action_repeats_for_each_age_counter() {
         NodeCapability::Engine("an upkeep action without a test of each repetition"),
     );
 }
+
+#[test]
+fn a_resolved_effect_states_a_cost_to_attack_or_to_block() {
+    lowers(
+        "Enchantment",
+        "{X}{U}: This turn, creatures can't attack unless their controller pays {X} for each attacking creature they control.",
+    );
+    lowers(
+        "Enchantment",
+        "{X}{R}: This turn, creatures can't block unless their controller pays {X} for each blocking creature they control.",
+    );
+    lowers(
+        "Creature \u{2014} Spirit",
+        "When this creature enters, until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays {2} for each of those creatures.",
+    );
+    // The engine asks for generic mana only.
+    refuses(
+        "Sorcery",
+        "Until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays 2 life for each of those creatures.",
+        NodeCapability::Engine("this cost of a declaration for a duration"),
+    );
+}

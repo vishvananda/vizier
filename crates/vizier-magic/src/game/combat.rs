@@ -689,7 +689,11 @@ impl MagicEngine {
             }
             })
             .fold(0_u32, u32::saturating_add);
-        conditional_cost.saturating_add(
+        let tax = super::live_rules::tax(self, blocker, |kind, _| {
+            kind == vizier_rules::CombatTax::Block
+        })
+        .unwrap_or(0);
+        conditional_cost.saturating_add(tax).saturating_add(
             crate::state::characteristics::block_controller_mana_cost(
                 &self.state,
                 self.pack.catalog(),

@@ -103,6 +103,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::LiftActivationLimit(..)
         | ProhibitedAct::Crew
         | ProhibitedAct::Live(..)
+        | ProhibitedAct::Tax(_)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
         | ProhibitedAct::EvasionOfRecipient(_)
@@ -460,6 +461,7 @@ fn cast_forbidden(
         | ProhibitedAct::LiftActivationLimit(..)
         | ProhibitedAct::Crew
         | ProhibitedAct::Live(..)
+        | ProhibitedAct::Tax(_)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
         | ProhibitedAct::EvasionOfRecipient(_)

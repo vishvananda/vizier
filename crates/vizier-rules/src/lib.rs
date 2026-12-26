@@ -194,8 +194,8 @@ pub use scalar_choice::{
 pub use simultaneous::{simultaneous_loses_game, simultaneous_proposal_kind};
 mod prohibition;
 pub use prohibition::{
-    ActivationAllowance, ActivationClass, AttackCap, BlockEvasion, DeclarationCap, LiveRule,
-    LiveWindow, MAXIMUM_ATTACK_CAP, ObjectChange, PlayerCombatRule, ProhibitedAct,
+    ActivationAllowance, ActivationClass, AttackCap, BlockEvasion, CombatTax, DeclarationCap,
+    LiveRule, LiveWindow, MAXIMUM_ATTACK_CAP, ObjectChange, PlayerCombatRule, ProhibitedAct,
     ProhibitedPlayers, SpendScope, TargetedBy, ToughnessPayment,
 };
 mod spell_change;

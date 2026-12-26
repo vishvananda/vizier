@@ -1880,6 +1880,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::BlockByAffected
         | crate::ProhibitedAct::RequireBlockBy { .. }
         | crate::ProhibitedAct::Live(..)
+        | crate::ProhibitedAct::Tax(_)
         | crate::ProhibitedAct::AttachOnlyTo => predicate.is_some(),
         crate::ProhibitedAct::CastSpell(_)
         | crate::ProhibitedAct::CounterSpell(_)
@@ -1941,7 +1942,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
     }
     if matches!(
         act,
-        crate::ProhibitedAct::Block | crate::ProhibitedAct::Live(..)
+        crate::ProhibitedAct::Block | crate::ProhibitedAct::Live(..) | crate::ProhibitedAct::Tax(_)
     ) {
         verify_group_block_inputs(predicate, inputs, registers)?;
         return Ok((work_price::EMISSION, Flow::Continues));

@@ -31,6 +31,8 @@ pub(super) use entry::this_turn as entry_rule_this_turn;
 mod characteristic;
 #[path = "continuous_color_set.rs"]
 mod color_set;
+#[path = "continuous_combat_tax.rs"]
+mod combat_tax;
 #[path = "continuous_creation.rs"]
 mod creation;
 #[path = "continuous_each_member.rs"]

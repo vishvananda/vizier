@@ -11,7 +11,7 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CaptureKind, CaptureSpec, DurationKind, IterationAuthority, LiveRule, LiveWindow,
+    CaptureKind, CaptureSpec, CombatTax, DurationKind, IterationAuthority, LiveRule, LiveWindow,
     ObjectPredicate, Operation, ProgramKind, ProhibitedAct, Register, ValueType,
 };
 
@@ -28,6 +28,8 @@ pub(in crate::oracle_node) enum Stated {
     /// "Can't block" (rule 509.1b).
     CantBlock,
     Rule(LiveRule),
+    /// A cost to attack or to block (rules 508.1h and 509.1d).
+    Tax(CombatTax),
 }
 
 /// The permanents that the effect describes.
@@ -193,6 +195,27 @@ pub(super) fn create_block_restriction(
     )
 }
 
+/// "Creatures can't attack unless their controller pays {N} for each of
+/// those creatures": the effect captures the amount as it begins (rules
+/// 508.1h and 608.2h).
+pub(super) fn create_tax(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    tax: CombatTax,
+    amount: Register,
+) -> Lowered<()> {
+    state(
+        lowering,
+        scope,
+        operation,
+        effect,
+        Stated::Tax(tax),
+        Second::Amount(amount),
+    )
+}
+
 /// What a rule names besides its members.
 #[derive(Clone, Copy)]
 enum Second<'a> {
@@ -201,6 +224,8 @@ enum Second<'a> {
     /// One member of a fixed set, already in a register, and its attacker.
     Member(Register, &'a ir::ObjectRef),
     Blockers(&'a ir::ObjectFilter),
+    /// The generic mana of a tax, already in a register.
+    Amount(Register),
 }
 
 fn state(
@@ -292,11 +317,18 @@ fn state(
         let attacker = object_refs::object_of(scope, attacker);
         captured.add(ValueType::Object, attacker);
     }
+    // The engine reads the amount of a tax as the second capture.
+    if let Second::Amount(amount) = second {
+        if captured.captures.len() != 1 {
+            return Err(unsupported(lowering, operation));
+        }
+        captured.add(ValueType::Int, amount);
+    }
     let blockers = match second {
         Second::Blockers(blockers) => Some(lowering.field("changes", |lowering| {
             describe(lowering, scope, operation, &Members::Matching(blockers))
         })?),
-        Second::None | Second::Attacker(..) | Second::Member(..) => None,
+        Second::None | Second::Attacker(..) | Second::Member(..) | Second::Amount(..) => None,
     };
     let mut contribution = Scope::default();
     let mut registers = Vec::with_capacity(inputs.len());
@@ -334,6 +366,7 @@ fn state(
     let act = match stated {
         Stated::CantBlock => ProhibitedAct::Block,
         Stated::Rule(rule) => ProhibitedAct::Live(rule, window),
+        Stated::Tax(tax) => ProhibitedAct::Tax(tax),
     };
     contribution.emitter.push(Operation::EmitProhibition {
         act,

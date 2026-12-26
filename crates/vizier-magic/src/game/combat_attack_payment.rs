@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::PermanentType;
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::CombatTax;
 
 use super::command::{faulted, rejected};
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec};
@@ -115,6 +116,30 @@ pub(super) fn target_cost(
     )
 }
 
+/// The taxes of resolved effects on every attack of this creature.
+fn any_attack_tax(engine: &MagicEngine, attacker: ObjectId) -> Option<u32> {
+    super::live_rules::tax(engine, attacker, |kind, _| kind == CombatTax::Attack)
+}
+
+/// The taxes of resolved effects on an attack of `defending`, or of one of
+/// that player's planeswalkers.
+fn defender_tax(
+    engine: &MagicEngine,
+    attacker: ObjectId,
+    defending: PlayerId,
+    planeswalker: bool,
+) -> u32 {
+    super::live_rules::tax(engine, attacker, move |kind, controller| {
+        controller == Some(defending)
+            && match kind {
+                CombatTax::AttackControllerOrPlaneswalkers => true,
+                CombatTax::AttackController => !planeswalker,
+                CombatTax::Attack | CombatTax::Block => false,
+            }
+    })
+    .unwrap_or(0)
+}
+
 fn defender_charge(
     engine: &MagicEngine,
     attacker: ObjectId,
@@ -129,6 +154,7 @@ fn defender_charge(
         defending,
         planeswalker,
     )
+    .map(|printed| printed.saturating_add(defender_tax(engine, attacker, defending, planeswalker)))
     .map_err(|_| EngineFault::Characteristics)
 }
 
@@ -189,6 +215,7 @@ fn payment_spec(
             .unwrap_or(0);
         cost.checked_add(generic_cost)
             .and_then(|cost| cost.checked_add(defender_cost))
+            .and_then(|cost| cost.checked_add(any_attack_tax(engine, *attacker).unwrap_or(0)))
             .ok_or(EngineFault::ProgramEvaluation)
     })?;
     if required == 0 && generic_cost == 0 {
@@ -258,7 +285,7 @@ fn every_attack_has_cost(engine: &MagicEngine, object: ObjectId) -> Result<bool,
     let rules = &engine.characteristic_rules;
     let mana = crate::state::attack_controller_mana_cost(state, catalog, rules, object)
         .map_err(|_| EngineFault::Characteristics)?;
-    if mana != 0 {
+    if mana != 0 || any_attack_tax(engine, object).is_some() {
         return Ok(true);
     }
     let lands = crate::state::attack_land_sacrifice_requirements(state, catalog, rules, object)

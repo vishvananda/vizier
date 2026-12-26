@@ -242,6 +242,14 @@ pub(super) fn rule_effect(
     {
         return live::create_block_requirement(lowering, scope, operation, effect, attacker);
     }
+    if let ir::RuleChange::CombatCost {
+        action,
+        payer: ir::PlayerRef::DeclaringPlayer,
+        cost,
+    } = rule
+    {
+        return super::combat_tax::create(lowering, scope, operation, effect, (action, cost));
+    }
     if let Some(rule) = defender_restriction(rule) {
         return live::create(lowering, scope, operation, effect, Stated::Rule(rule));
     }

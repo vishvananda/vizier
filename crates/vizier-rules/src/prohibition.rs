@@ -97,6 +97,11 @@ pub enum ProhibitedAct {
     /// characteristic, so a permanent that starts to match later is also
     /// bound (rule 611.2c).
     Live(LiveRule, LiveWindow),
+    /// A cost that a resolved spell or ability states for each permanent
+    /// that satisfies the predicate, as it is declared in this way (rules
+    /// 508.1h and 509.1d). The second capture is the generic mana for one
+    /// creature, which the effect fixed as it began (rule 608.2h).
+    Tax(CombatTax),
     /// Counting the object that receives the rule for the legend rule (rule
     /// 704.5j).
     LegendRule,
@@ -636,6 +641,45 @@ pub enum LiveWindow {
     NamedPlayerUntapStep,
 }
 
+/// The declaration that a combat tax is a cost of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CombatTax {
+    /// Attacking anything.
+    Attack,
+    /// Attacking the controller of the effect.
+    AttackController,
+    /// Attacking the controller of the effect or a planeswalker that player
+    /// controls.
+    AttackControllerOrPlaneswalkers,
+    /// Blocking.
+    Block,
+}
+
+impl CombatTax {
+    const fn tag(self) -> u8 {
+        match self {
+            Self::Attack => 1,
+            Self::AttackController => 2,
+            Self::AttackControllerOrPlaneswalkers => 3,
+            Self::Block => 4,
+        }
+    }
+
+    /// Refuses every unknown tag.
+    const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Attack),
+            2 => Some(Self::AttackController),
+            3 => Some(Self::AttackControllerOrPlaneswalkers),
+            4 => Some(Self::Block),
+            _ => None,
+        }
+    }
+}
+
+/// The act tag of the combat taxes.
+const TAX_TAG: u8 = 98;
+
 /// The act tag of the live rules, below the activation prohibitions.
 const LIVE_TAG: u8 = 15;
 
@@ -845,6 +889,7 @@ impl ProhibitedAct {
             Self::EntersUncastExiled => (13, 6),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
+            Self::Tax(tax) => (TAX_TAG, tax.tag()),
             Self::LegendRule => (41, 0),
             Self::DamageRemoval => (42, 0),
             // The second tag names the evasion ability.
@@ -998,6 +1043,12 @@ impl ProhibitedAct {
                 Some(Self::EvasionOfRecipient(evasion))
             } else {
                 Some(Self::EvasionAgainstRecipient(evasion))
+            };
+        }
+        if act == TAX_TAG {
+            return match CombatTax::from_tag(players) {
+                Some(tax) => Some(Self::Tax(tax)),
+                None => None,
             };
         }
         // The second tag of a live rule holds its window and its rule.
