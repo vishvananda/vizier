@@ -5,7 +5,8 @@
 
 use vizier_rules::{
     ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
-    PlayWindow, PlayerFact, QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
+    PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind, SpellFrequency,
+    StandingSpan,
 };
 
 use crate::{
@@ -871,6 +872,14 @@ fn reads_moves(operation: &Operation) -> bool {
         || matches!(operation, Operation::EmitPlayPermission { permission, .. }
             if matches!(permission.window,
                 PlayWindow::Attacked(_) | PlayWindow::AttackedWithSource))
+        // A limit of one spell a turn reads the spells cast before.
+        || matches!(
+            operation,
+            Operation::EmitProhibition {
+                act: ProhibitedAct::CastAnotherSpell(_),
+                ..
+            }
+        )
         || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
             if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
         || matches!(operation, Operation::SelectMatching { predicate, .. }
