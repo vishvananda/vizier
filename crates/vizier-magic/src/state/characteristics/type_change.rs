@@ -256,7 +256,11 @@ pub(crate) fn set_card_types(
 
 /// Keep the subtypes that one of these card types can have (CR 205.3).
 /// The work is linear in the subtypes of the object.
-fn retain_subtypes_of(catalog: &DefinitionCatalog, line: &mut TypeLine, types: &[CardTypeId]) {
+pub(super) fn retain_subtypes_of(
+    catalog: &DefinitionCatalog,
+    line: &mut TypeLine,
+    types: &[CardTypeId],
+) {
     let has = |name: &str| {
         catalog
             .registries
@@ -308,17 +312,6 @@ const ENCHANTMENT_SUBTYPES: &[&str] = &[
     "Shard",
     "Shrine",
 ];
-
-/// Setting only the Land card type preserves the subtypes associated with Land.
-pub(super) fn retain_land_subtypes(catalog: &DefinitionCatalog, line: &mut TypeLine) {
-    line.subtypes.retain(|id| {
-        catalog
-            .registries
-            .subtypes
-            .get(*id)
-            .is_some_and(|entry| vizier_content_magic::is_land_subtype(&entry.external_id))
-    });
-}
 
 #[cfg(test)]
 #[path = "type_change_chosen_tests.rs"]

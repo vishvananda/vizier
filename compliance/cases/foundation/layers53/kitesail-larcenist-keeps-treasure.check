@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$captain.zone = battlefield;
+$captain.card_types = ["Artifact"];
+$captain.subtypes = ["Treasure"];
+$cadet.power = 1;
+$cadet.toughness = 1;
+$cadet.card_types = ["Creature"];
+$ring.zone = A.graveyard;
+A.mana[0].kind = red;
+A.mana[0].amount = 1;
+stack.objects = [];
