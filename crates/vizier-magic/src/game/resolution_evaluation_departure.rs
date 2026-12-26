@@ -513,6 +513,7 @@ fn concede_entry(
         return None;
     }
     let mut evaluation = cursor.evaluation.clone()?;
+    let asked = value_entrant(engine, &evaluation);
     let removed =
         if let Some(EvaluationRequest::EntryDevour(request)) = evaluation.requests.front_mut() {
             super::devour::remove_departed(engine, request, meta.player).map(Some)
@@ -566,8 +567,54 @@ fn concede_entry(
     );
     if outcome.refused() {
         engine.in_flight = Some(cursor);
+        return Some(outcome);
     }
-    Some(outcome)
+    Some(keep_entry_answers(engine, meta, &cursor, asked).unwrap_or(outcome))
+}
+
+/// The permanent that the waiting value question is about.
+fn value_entrant(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<ObjectId> {
+    if let Some(EvaluationRequest::EntryInteger(request)) = evaluation.requests.front() {
+        super::entry_integer::value_entrant(engine, request)
+    } else {
+        None
+    }
+}
+
+/// The same permanent asks the same player again after a departure. The
+/// answers that the player gave for it before stay, such as the opponent
+/// whose hand the player looked at (rule 614.12a). `None` keeps the question
+/// as it is: nothing was answered, or an answer is about the player who left.
+fn keep_entry_answers(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    before: &crate::game::in_flight::InFlightAction,
+    asked: Option<ObjectId>,
+) -> Option<MagicOutcome> {
+    let InFlightStage::EntryValues(progress) = &before.stage else {
+        return None;
+    };
+    let fresh = engine.in_flight.clone()?;
+    let same = asked.is_some()
+        && fresh.decision_player == before.decision_player
+        && value_entrant(engine, fresh.evaluation.as_ref()?) == asked;
+    let mut kept = fresh.clone();
+    if !same || kept.advance_entry_values(progress.chosen.clone()).is_err() {
+        return None;
+    }
+    engine.in_flight = Some(kept);
+    let pending = engine
+        .validate_in_flight()
+        .ok()
+        .and_then(|()| engine.pending_entry_value_decision());
+    let Some(pending) = pending else {
+        engine.in_flight = Some(fresh);
+        return None;
+    };
+    if let Some(stored) = engine.idempotency.get_mut(&(meta.actor, meta.command_id)) {
+        stored.outcome = pending.clone();
+    }
+    Some(pending)
 }
 
 /// A visit of a loop asked the departed player to pick its one object or

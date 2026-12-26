@@ -330,7 +330,10 @@ pub(in crate::game) fn declarations(
 }
 
 /// The entrant of the next value question.
-pub(super) fn entrant(view: &MagicEngine, request: &EntryIntegerInstruction) -> Option<ObjectId> {
+pub(in crate::game::resolution_evaluation) fn entrant(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Option<ObjectId> {
     choice(view, request).map(|choice| choice.object)
 }
 
