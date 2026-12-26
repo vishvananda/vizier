@@ -24,3 +24,10 @@ fn a_kicked_entry_runs_an_operation_that_asks_nothing() {
                  As this creature enters, if it was kicked, draw a card.";
     assert!(compiles("Creature — Leech Horror", draws).is_err());
 }
+
+#[test]
+fn an_announced_exiled_card_is_shuffled_into_its_library() {
+    let text = "When this creature enters, choose target face-up exiled card. Its \
+                owner shuffles it into their library.";
+    compiles("Creature — Elf Shaman", text).unwrap();
+}
