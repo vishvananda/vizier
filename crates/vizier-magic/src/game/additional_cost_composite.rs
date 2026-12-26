@@ -473,7 +473,8 @@ fn resource_mutations(
     prior.extend(mutations.iter().cloned());
     match cost {
         AdditionalCostDefinition::PayLife(amount) => {
-            mutations.push(engine.printed_life_payment(player, subject, amount, choices, &prior)?);
+            mutations
+                .extend(engine.printed_life_payment(player, subject, amount, choices, &prior)?);
         }
         // The batch is planned after the rest of the payment.
         AdditionalCostDefinition::MoveLibraryTop { count, .. } => {

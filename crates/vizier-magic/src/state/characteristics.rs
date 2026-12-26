@@ -921,6 +921,7 @@ fn evaluate_required_number(
             | vizier_content_magic::NumberQuery::ControllerOpponentsAttackedThisCombat
             | vizier_content_magic::NumberQuery::ControllerAttackingCreatureCount
             | vizier_content_magic::NumberQuery::ControlledColoredCreaturesCount(_)
+            | vizier_content_magic::NumberQuery::ControllerHandCardCount
             | vizier_content_magic::NumberQuery::ControlledCreatureCount
             | vizier_content_magic::NumberQuery::AdditionalCostObjectPower
             | vizier_content_magic::NumberQuery::GrantingObjectCounterCount(_)

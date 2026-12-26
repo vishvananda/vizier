@@ -11,7 +11,7 @@ use super::keyword_action_blight as blight;
 use super::{
     AdditionalCostDefinition, AdditionalCostPlan, DiscardCause, LastKnownId, MagicEngine,
     MagicEventKind, ObjectReference, PlayerId, StackChoices, ZoneChangeRequest, ZoneMoveReason,
-    evaluate_number, life_payment_mutation, sacrifice,
+    life_payment_mutation, sacrifice,
 };
 
 impl MagicEngine {
@@ -313,7 +313,7 @@ impl MagicEngine {
                 )?);
             }
             [AdditionalCostDefinition::PayLife(count)] => {
-                mutations.push(self.printed_life_payment(
+                mutations.extend(self.printed_life_payment(
                     player,
                     subject,
                     count,
@@ -364,8 +364,13 @@ impl MagicEngine {
         count: &vizier_content_magic::NumberExpr,
         choices: &StackChoices,
         preceding_mutations: &[MagicEventKind],
-    ) -> Option<MagicEventKind> {
-        let amount = u32::try_from(evaluate_number(count, choices)?).ok()?;
+    ) -> Option<Vec<MagicEventKind>> {
+        let amount = super::life::amount(self, player, subject, count, choices)?;
+        // A payment of 0 life changes nothing (rule 119.4b).
+        if amount == 0 {
+            return Some(Vec::new());
+        }
+        let amount = u32::try_from(amount).ok()?;
         if !self.can_pay_subject_life(player, u64::from(amount), subject) {
             return None;
         }
@@ -376,6 +381,7 @@ impl MagicEngine {
             preceding_mutations,
             amount,
         )
+        .map(|payment| vec![payment])
     }
 
     pub(super) fn plan_exert_source_cost(
