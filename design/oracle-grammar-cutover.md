@@ -11,9 +11,28 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.32.1
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.1-r4)
+uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.24.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.32.0, five of 34,896 faces have a changed
+reading. The release closes the issues
+[118](https://github.com/vishvananda/oracle-grammar/issues/118),
+[119](https://github.com/vishvananda/oracle-grammar/issues/119),
+[120](https://github.com/vishvananda/oracle-grammar/issues/120) and
+[121](https://github.com/vishvananda/oracle-grammar/issues/121).
+
+- "That blocked this turn" is the state of the blocker (Sizzling Barrage,
+  Demonic Stench).
+- One player mills the creature cards of one event (Zellix, Sanity Flayer).
+- `NewTargets::To` holds the test of the new target (Silver Wyvern).
+- A discarded card is exiled from its owner's graveyard only (Conspiracy
+  Theorist).
+
 ## Oracle Grammar 0.32.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.0-r4)
 uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.24.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.31.0, 30 of 34,896 faces have a changed
