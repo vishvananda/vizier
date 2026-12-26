@@ -68,3 +68,11 @@ fn a_counter_that_takes_two_power_and_one_toughness_is_a_counter_kind() {
         "Distribute two -2/-1 counters among one or two target creatures.",
     );
 }
+
+#[test]
+fn a_condition_of_the_card_selects_the_offered_cards() {
+    accepts(
+        "Artifact Creature — Golem",
+        "Whenever this creature deals combat damage to a player, you may cast your commander from the command zone without paying its mana cost.",
+    );
+}

@@ -432,12 +432,13 @@ fn read(
             )
         });
     }
-    // A card has its counters where it is, and the spell has none, so this
-    // condition selects the cards before the offer (rule 122.2).
-    let (counted, conditions): (Vec<_>, Vec<_>) = conditions
+    // These conditions select the cards before the offer, not a face: a card
+    // has its counters where it is (rule 122.2), and it is a commander or
+    // one of the named cards whichever face is cast (rule 903.3).
+    let (of_card, conditions): (Vec<_>, Vec<_>) = conditions
         .into_iter()
-        .partition(|condition| matches!(condition, ir::ObjectFilter::Counters { .. }));
-    for condition in counted {
+        .partition(|condition| condition_of_the_card(condition));
+    for condition in of_card {
         cards = lowering.field("cards", |lowering| {
             let filter = filter::lower_performed(lowering, scope, condition)?;
             objects::select_matching(lowering, scope, cards, MAXIMUM_BOUNDED_ITEMS, filter)
@@ -486,6 +487,16 @@ fn read(
         plays,
         spell,
     })
+}
+
+/// Whether a condition asks what the card is, whichever face is cast.
+fn condition_of_the_card(condition: &ir::ObjectFilter) -> bool {
+    matches!(
+        condition,
+        ir::ObjectFilter::Counters { .. }
+            | ir::ObjectFilter::InSet(_)
+            | ir::ObjectFilter::State(ir::ObjectState::Commander)
+    )
 }
 
 /// Whether the count is the number of the offered cards themselves.
