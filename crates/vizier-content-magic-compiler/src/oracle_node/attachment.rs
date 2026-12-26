@@ -380,7 +380,10 @@ fn each_event_apart(ability: NodeAbility) -> NodeAbility {
         || !specs().all(|spec| {
             matches!(
                 spec.observation_condition,
-                None | Some(crate::TriggerObservationCondition::DamagedPermanent(_))
+                None | Some(
+                    crate::TriggerObservationCondition::DamagedPermanent(_)
+                        | crate::TriggerObservationCondition::DrawOrdinal(_)
+                )
             )
         })
     {
