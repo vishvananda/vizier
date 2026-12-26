@@ -294,6 +294,15 @@ fn declaration_triggers(
             || trigger.described_subject().is_some()
             // The declaration collects one trigger for all its members.
             || trigger.subject == TriggerSubject::SimultaneousMatching
+            // "Equipped creature becomes blocked" is about the host, and the
+            // attachment observer below collects it (rule 509.3c). A
+            // creature attachment that is blocked is not its own host.
+            || matches!(
+                trigger.subject,
+                TriggerSubject::AttachedObject
+                    | TriggerSubject::AttachedObjectMatching
+                    | TriggerSubject::AttachedAttacker
+            )
             || !trigger.object_filter.as_ref().is_none_or(|predicate| {
                 opponents.iter().any(|opponent| {
                     super::query::predicate_matches(
