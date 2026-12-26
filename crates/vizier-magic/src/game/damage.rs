@@ -27,6 +27,9 @@ impl MagicEngine {
     ) -> Result<Option<DamageRecipient>, EngineFault> {
         self.rules_query().damage_recipient(target, amount)
     }
+}
+
+impl RulesQuery<'_> {
     pub(super) fn plan_damage_from_each(
         &self,
         proposal: &PowerDamageSources,
@@ -43,12 +46,9 @@ impl MagicEngine {
                         return Err(EngineFault::InvalidResolutionEffect);
                     };
                     match amount {
-                        Some(amount) => self.rules_query().append_power_damage(
-                            *source,
-                            recipient,
-                            *amount,
-                            assignments,
-                        )?,
+                        Some(amount) => {
+                            self.append_power_damage(*source, recipient, *amount, assignments)?;
+                        }
                         None => self.plan_power_damage_from(*source, recipient, assignments)?,
                     }
                 }
@@ -71,19 +71,16 @@ impl MagicEngine {
         recipient: &TargetRef,
         assignments: &mut Vec<DamageSourceAssignment>,
     ) -> Result<(), EngineFault> {
-        if let Some(power) = self.power(source) {
-            self.rules_query().append_power_damage(
-                source,
-                recipient,
-                power.get().max(0),
-                assignments,
-            )?;
+        if let Some(power) = self
+            .current_characteristics_shared(source)
+            .ok()
+            .and_then(|current| current.power)
+        {
+            self.append_power_damage(source, recipient, power.get().max(0), assignments)?;
         }
         Ok(())
     }
-}
 
-impl RulesQuery<'_> {
     pub(super) fn append_power_damage(
         &self,
         source: ObjectId,

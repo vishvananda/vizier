@@ -81,7 +81,9 @@ impl MagicEngine {
     ) -> Option<MagicOutcome> {
         let recipients = std::mem::take(&mut plan.recipients);
         let mut assignments = std::mem::take(&mut plan.source_assignments);
-        let Some((first, second)) = plan.fight_after_modifier.take() else {
+        let fight = plan.fight_after_modifier.take();
+        let from_each = std::mem::take(&mut plan.from_each_after_modifier);
+        if fight.is_none() && from_each.is_empty() {
             return self.resolve_planned_spell_damage(
                 meta,
                 spell,
@@ -89,15 +91,20 @@ impl MagicEngine {
                 assignments,
                 &mut plan.mutations,
             );
-        };
-        // Fight reads the changed power and prevention eligibility from the
+        }
+        // Fight and damage from each source read the changed power and prevention eligibility from the
         // same reducer-staged prefix. The accepted command commits it once.
         let resolution = self.rules_query().with_staged_changes(
             &RulesSource::Object(ObjectReference::Live(spell)),
             CauseRef::Command(meta.command_id),
             &plan.mutations,
             |query| {
-                assignments.extend(super::fight::assignments(query, &first, &second)?);
+                if let Some((first, second)) = &fight {
+                    assignments.extend(super::fight::assignments(query, first, second)?);
+                }
+                for proposal in &from_each {
+                    query.plan_damage_from_each(proposal, &mut assignments)?;
+                }
                 self.plan_spell_damage_in(query, spell, recipients, assignments)
             },
         );

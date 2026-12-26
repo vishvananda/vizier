@@ -57,6 +57,9 @@ pub(super) struct SpellResolutionPlan {
     pub(super) recipients: Vec<DamageRecipient>,
     pub(super) source_assignments: Vec<DamageSourceAssignment>,
     pub(super) fight_after_modifier: Option<(TargetRef, TargetRef)>,
+    /// Damage from each source that an earlier effect of this resolution can
+    /// change the power of.
+    pub(super) from_each_after_modifier: Vec<super::damage::PowerDamageSources>,
     pub(super) effect_ids: std::vec::IntoIter<EffectId>,
     /// The planned effects of the objects that arrive in this resolution.
     arrivals: Vec<crate::state::EffectState>,
@@ -1004,6 +1007,7 @@ impl MagicEngine {
             recipients: Vec::new(),
             source_assignments: Vec::new(),
             fight_after_modifier: None,
+            from_each_after_modifier: Vec::new(),
             effect_ids: effect_ids.into_iter(),
             arrivals: Vec::new(),
             turn_before: self.active_flow().turn.clone(),
@@ -1128,7 +1132,17 @@ impl MagicEngine {
                 super::fight::plan(self, first, second, plan)?;
             }
             ProgramEffect::DamageFromEach(proposal) => {
-                self.plan_damage_from_each(&proposal, &mut plan.source_assignments)?;
+                // Each dealer deals its power as the effects before this one
+                // leave it (rule 608.2c).
+                if matches!(
+                    plan.mutations.last(),
+                    Some(MagicEventKind::EffectCreated(_))
+                ) {
+                    plan.from_each_after_modifier.push(proposal);
+                } else {
+                    self.rules_query()
+                        .plan_damage_from_each(&proposal, &mut plan.source_assignments)?;
+                }
             }
             ProgramEffect::Damage { target, amount }
             | ProgramEffect::DamageCannotBePreventedOrRedirectedIfCreature { target, amount } => {
