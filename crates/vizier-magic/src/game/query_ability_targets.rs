@@ -395,6 +395,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query.object_attacks_player(object, defender, player)
     }
 
+    fn same_object(&self, left: &ObjectReference, right: &ObjectReference) -> bool {
+        self.query.same_object(left, right)
+    }
+
     fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
         self.query.object_blocks(blocker, attacker)
     }

@@ -213,6 +213,10 @@ fn nonland_predicate(land: CardTypeId) -> TargetPredicate {
 }
 
 impl RuntimeQueries for Queries<'_> {
+    fn same_object(&self, left: &ObjectReference, right: &ObjectReference) -> bool {
+        self.query.same_object(left, right)
+    }
+
     fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         self.query.cards_exiled_with(source)
     }

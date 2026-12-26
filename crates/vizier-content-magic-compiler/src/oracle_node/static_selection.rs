@@ -489,6 +489,68 @@ fn layer(change: &ir::Change) -> u8 {
     }
 }
 
+/// Whether each atom reads a fact of an attachment that no layer from the
+/// abilities on changes: its name, types, colors and players.
+fn before_abilities(predicate: &ObjectPredicate) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
+            members.iter().all(before_abilities)
+        }
+        ObjectPredicate::Not(member) => before_abilities(member),
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Token => true,
+        ObjectPredicate::Keyword(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. } => false,
+    }
+}
+
 /// Whether a contribution that first applies in `layer` can read every atom.
 fn readable(
     predicate: &ObjectPredicate,
@@ -565,6 +627,9 @@ fn readable(
         {
             UNCHANGED
         }
+        // The engine reads an attachment through the layers before abilities,
+        // so a change of a later layer can select by what is settled there.
+        ObjectPredicate::HasAttached(member) if before_abilities(member) => COLOR,
         ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
