@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.skrelv-gives-toxic-with-the-protection";
+case = "The creature that Skrelv protected gives a poison counter with its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:layers53", "boundary:recipient-root-order"];
+covers = ["702.164c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  card oracle "20053847-6623-493c-8cdb-a69cda3b1577" as $skrelv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $skrelv ability printed 3 targeting $bear;
+  A choose for $skrelv choice 0 = 4;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}
