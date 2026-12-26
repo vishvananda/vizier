@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules54.cast_mirror_counters_a_free_spell";
+case = "A spell cast without paying its mana cost had no colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.2h", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "730e39e6-c61d-48b5-8827-bfd952bf1be7" as $omni { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08aaafc7-5fc0-4c28-a361-2a22536ec080" as $mirror { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $free { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $free choosing { mode_group 1 = [mode 701600]; target_group 1 = [B]; };
+}
