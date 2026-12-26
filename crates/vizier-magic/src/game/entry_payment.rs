@@ -781,6 +781,26 @@ pub(super) fn counter_events(
     Ok(())
 }
 
+/// The life that the controller pays, with `earlier` life of the same entry,
+/// and the counters that they get.
+pub(super) fn append_player_changes(
+    engine: &MagicEngine,
+    player: PlayerId,
+    earlier: Option<i64>,
+    settlement: &Settlement,
+    events: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let life = if settlement.life > 0 {
+        Some(earlier.unwrap_or(0).saturating_add(settlement.life))
+    } else {
+        earlier
+    };
+    if let Some(life) = life {
+        super::trigger_effect::push_life_change(engine.rules_query(), events, player, -life)?;
+    }
+    counter_events(engine, player, &settlement.player_counters, events)
+}
+
 /// The movements that sacrifice the chosen permanents.
 fn sacrifice_requests(
     engine: &MagicEngine,

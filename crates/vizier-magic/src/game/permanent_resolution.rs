@@ -419,11 +419,6 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         };
         let entry_view = paid.after.as_deref().unwrap_or(entry_view);
-        let life_payment = if offers.life > 0 {
-            Some(life_payment.unwrap_or(0).saturating_add(offers.life))
-        } else {
-            life_payment
-        };
         let listed = match &applied {
             Some((applied, copy)) => match applied.counters(entry_view, object, controller, copy) {
                 Ok(listed) => Some(listed),
@@ -513,20 +508,11 @@ impl MagicEngine {
         {
             return faulted(error);
         }
-        if let Some(payment) = life_payment
-            && let Err(error) = super::trigger_effect::push_life_change(
-                entry_view.rules_query(),
-                &mut mutations,
-                controller,
-                -payment,
-            )
-        {
-            return faulted(error);
-        }
-        if let Err(error) = super::entry_payment::counter_events(
+        if let Err(error) = super::entry_payment::append_player_changes(
             entry_view,
             controller,
-            &offers.player_counters,
+            life_payment,
+            &offers,
             &mut mutations,
         ) {
             return faulted(error);
