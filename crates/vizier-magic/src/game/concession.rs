@@ -192,6 +192,7 @@ fn departing_uncommitted_action(engine: &MagicEngine, player: vizier_core::Playe
             InFlightSubject::Cast(_)
                 | InFlightSubject::ActivatedAbility(_)
                 | InFlightSubject::SpecialAction(_)
+                // Nothing of the land play happened yet either.
                 | InFlightSubject::PlayLand(_)
         )
         && engine

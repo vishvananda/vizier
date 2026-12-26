@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entries53.minstrel_chooser_concedes";
+case = "A player leaves while the order of the two entry effects is asked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "multiplayer", "concession"];
+covers = ["616.1e", "104.3a", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc" as $minstrel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "13fbd525-c9ee-4bd6-b269-94fb264024b6" as $town { owner = A; zone = hand; }
+}
+
+actions {
+  A play $town;
+  A concede;
+}

@@ -43,6 +43,9 @@ pub(crate) enum EntryPayment {
     Life(u32),
     /// An offer that costs nothing.
     Free,
+    /// Apply the effect that says tapped after the one that says untapped,
+    /// so that the permanent enters tapped (CR 616.1e and 616.1f).
+    TappedLast,
     /// Name objects and act on them.
     Objects(std::sync::Arc<vizier_content_magic::EntryObjects>),
     /// Reveal one hand card with any of these subtypes. A subtype that no
