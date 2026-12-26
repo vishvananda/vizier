@@ -148,6 +148,9 @@ pub struct CardPack {
     static_restrictions: Arc<CatalogTable<Option<StaticRestriction>>>,
     /// What the programs and abilities of the release turn on.
     flags: ReleaseFlags,
+    /// Whether a program can put a hone counter (rule 122.1j). The pack
+    /// reads it from the programs, so no artifact holds it.
+    hone_counters: bool,
     runtime_index: Arc<runtime_index::PackRuntimeIndex>,
     /// The release and closure of a pack that holds the cards of one match.
     match_content: Option<(ReleaseRoot, ClosureHash)>,
@@ -162,6 +165,18 @@ pub struct CardPack {
     pub(crate) retrace_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) aftermath_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) bound_keywords: [Option<vizier_content_magic::KeywordAbilityId>; 2],
+}
+
+/// A program names a counter kind with the constant of its tag. Another use
+/// of the same number only costs a game one lookup for each derivation. Work
+/// is one walk of the programs when the pack is built.
+fn puts_hone_counters(catalog: &DefinitionCatalog) -> bool {
+    let tag = vizier_rules::CounterKind::Hone.runtime_tag();
+    catalog.programs.iter().any(|program| {
+        vizier_content_magic::any_operation(&program.operations, &|operation| {
+            matches!(operation, vizier_rules::Operation::ConstInt { value, .. } if *value == tag)
+        })
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -467,6 +482,7 @@ impl CardPack {
         let storied_keyword = catalog.registries.keywords.id_for("Storied");
         let retrace_keyword = catalog.registries.keywords.id_for("Retrace");
         let aftermath_keyword = catalog.registries.keywords.id_for("Aftermath");
+        let hone_counters = puts_hone_counters(&catalog);
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
         let runtime_index = Arc::new(runtime_index::PackRuntimeIndex::build(
@@ -482,6 +498,7 @@ impl CardPack {
             program_verification: Arc::new(reports),
             static_restrictions: Arc::new(static_restrictions),
             flags,
+            hone_counters,
             runtime_index,
             match_content: None,
             canonical_hash,
@@ -699,6 +716,11 @@ impl CardPack {
 
     pub(crate) const fn has_draw_bodies(&self) -> bool {
         self.flags.has_draw_bodies()
+    }
+
+    /// Whether a counter of this pack changes the power of another object.
+    pub(crate) const fn puts_hone_counters(&self) -> bool {
+        self.hone_counters
     }
 
     /// Whether a condition program guards any static ability of the pack.

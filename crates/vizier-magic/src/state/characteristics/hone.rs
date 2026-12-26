@@ -3,12 +3,13 @@
 //! also when the Equipment has no abilities. It applies in layer 7c with the
 //! other counters (rule 613.4c).
 //!
-//! Work: one walk of the attachments of the game for each derivation of a
-//! permanent with power. The types of an Equipment are derived only when it
-//! is attached to that permanent and has a hone counter.
+//! Work: one test in a game whose card pack puts no hone counter. In another
+//! game, one lookup of the attachments of the permanent in the index of the
+//! game, and one counter lookup for each. The types of an Equipment are
+//! derived only when it has a hone counter.
 
 use super::{CharacteristicError, CharacteristicRules, CurrentCharacteristics};
-use crate::state::{MagicState, ObjectRole, RelationEndpoint, RelationKind};
+use crate::state::{MagicState, ObjectRole};
 use vizier_content_magic::DefinitionCatalog;
 use vizier_core::ObjectId;
 
@@ -19,6 +20,9 @@ pub(super) fn apply(
     object_id: ObjectId,
     current: &mut CurrentCharacteristics,
 ) -> Result<(), CharacteristicError> {
+    if !rules.hone {
+        return Ok(());
+    }
     let Some(power) = current.power else {
         return Ok(());
     };
@@ -30,18 +34,7 @@ pub(super) fn apply(
     }
     let hone = crate::game::HONE_COUNTER;
     let mut total = power;
-    for (_, relation) in state.relations().in_game(object.game) {
-        let (
-            RelationKind::Attachment,
-            RelationEndpoint::Object(from),
-            RelationEndpoint::Object(to),
-        ) = (relation.kind, relation.from, relation.to)
-        else {
-            continue;
-        };
-        if to != object_id {
-            continue;
-        }
+    for &from in state.attachment_sources(object.game, object_id)? {
         let Some(attached) = state.objects().get(from) else {
             continue;
         };

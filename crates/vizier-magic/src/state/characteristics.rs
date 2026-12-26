@@ -212,6 +212,8 @@ pub use operation::CharacteristicEffectOperation;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CharacteristicRules {
     pub(crate) daybound: Option<KeywordAbilityId>,
+    /// A card of the pack can put a hone counter.
+    pub(crate) hone: bool,
     pub(crate) land_type: Option<vizier_content_magic::CardTypeId>,
     /// The verified programs that guard static abilities.
     pub(crate) pack: Option<crate::CardPack>,

@@ -15,6 +15,7 @@ state {
   card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $blade { owner = A; zone = battlefield; counters = {"hone": 3}; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "cee583b7-7cc3-40ea-a227-b760839ec291" as $honer; }
 }
 
 actions {

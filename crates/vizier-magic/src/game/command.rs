@@ -158,6 +158,7 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     let mut rules = CharacteristicRules::default();
     rules.daybound = pack.bound_keywords[0];
     rules.land_type = pack.land_type();
+    rules.hone = pack.puts_hone_counters();
     rules.pack = pack.guards_static_abilities().then(|| pack.clone());
     register_counter_rules(&mut rules);
     super::licid::register(&mut rules);
