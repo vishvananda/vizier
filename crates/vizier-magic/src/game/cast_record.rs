@@ -42,6 +42,11 @@ pub(in crate::game) struct CastRecord {
 }
 
 impl CastRecord {
+    /// The player who cast the spell.
+    pub(in crate::game) const fn caster(&self) -> PlayerId {
+        self.caster
+    }
+
     pub(in crate::game) fn from_role(role: &ObjectRole) -> Option<Self> {
         let ObjectRole::Spell(spell) = role else {
             return None;
@@ -329,6 +334,7 @@ pub(in crate::game) fn holds(
         CastFact::Bargained => record.bargained,
         CastFact::Foretold => record.via_rule(super::foretell::FORETELL_CAST),
         CastFact::HeldAsCast => record.held,
+        CastFact::HeldOrPaid => record.held || record.additional,
         CastFact::Arrived { .. } => false,
     });
     fact != test.negated

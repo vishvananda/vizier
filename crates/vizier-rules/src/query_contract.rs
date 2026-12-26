@@ -152,6 +152,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::TargetHasKeyword | QueryKind::TargetHasColors => {
             state_query(&[ValueType::Target, ValueType::Int], ValueType::Bool)
         }
+        QueryKind::ObjectCastTest => {
+            state_query(&[ValueType::Object, ValueType::Int], ValueType::Bool)
+        }
         QueryKind::OpponentOfPlayer => state_query(&[ValueType::Player], ValueType::Player),
         QueryKind::PlayerSeatedAfter => {
             state_query(&[ValueType::Player, ValueType::Int], ValueType::Player)

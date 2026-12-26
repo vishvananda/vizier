@@ -1255,7 +1255,7 @@ fn bind_additional_costs(
         let Some(spell) = rest.first_mut() else {
             return Err(FaceRefusal::Declaration);
         };
-        let NodeAbility::Spell(body) = &mut spell.ability else {
+        let Some(body) = oracle_node::spell_body(&mut spell.ability) else {
             return Err(FaceRefusal::Declaration);
         };
         let NodeAbility::Group(group) = &cost.ability else {

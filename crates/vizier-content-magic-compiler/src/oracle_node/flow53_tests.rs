@@ -624,3 +624,29 @@ fn a_spell_that_keeps_what_its_caster_controlled_lowers() {
                 you cast this spell.";
     compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// A revealed Dragon card and a controlled Dragon are one recorded fact, for
+/// a spell and for an entry change. A reveal of another kind is not.
+#[test]
+fn a_reveal_or_a_permanent_held_as_the_spell_was_cast_lowers() {
+    let text = |revealed: &str, held: &str| {
+        format!(
+            "As an additional cost to cast this spell, you may reveal a {revealed} card \
+             from your hand.\nYou gain 2 life. If you revealed a {revealed} card or \
+             controlled a {held} as you cast this spell, you gain 4 life."
+        )
+    };
+    compile("Sorcery", &text("Dragon", "Dragon")).unwrap_or_else(|error| panic!("{error}"));
+    let entry = "As an additional cost to cast this spell, you may reveal a Dragon card from \
+                 your hand.\nThis creature enters with a +1/+1 counter on it if you revealed \
+                 a Dragon card or controlled a Dragon as you cast this spell.";
+    compile("Creature — Human Warrior", entry).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// Without the optional cost there is no reveal to remember.
+#[test]
+fn a_reveal_that_no_cost_offers_stays_refused() {
+    let text = "You gain 2 life. If you revealed a Dragon card or controlled a Dragon as you \
+                cast this spell, you gain 4 life.";
+    assert!(compile("Sorcery", text).is_err());
+}
