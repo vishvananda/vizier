@@ -120,6 +120,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                     .collect::<Result<_, M::Error>>()?,
                 resume_phase: schedule.resume_phase,
                 pending_skips: schedule.pending_skips.clone(),
+                phase_upkeep_only: schedule.phase_upkeep_only,
             };
             (!extras.is_empty()).then(|| Box::new(extras))
         } else {

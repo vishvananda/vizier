@@ -85,6 +85,7 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
                 })
                 .collect()
         }),
+        phase_upkeep_only: value.phase_upkeep_only(),
     }
 }
 
@@ -107,6 +108,7 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
             .collect::<Result<VecDeque<_>, _>>()?,
         resume_phase: value.resume_phase.map(decode_phase).transpose()?,
         pending_skips: decode_pending_skips(value.pending_skips)?,
+        phase_upkeep_only: value.phase_upkeep_only,
     };
     Ok(TurnMachineState {
         turn: decode_turn_id(value.turn, "turn.turn")?,

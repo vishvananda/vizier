@@ -1150,6 +1150,8 @@ message TurnMachineState {
   optional MagicPhase resume_phase = 17;
   // Ordered by player and part, with one row for each pair.
   repeated TurnSkip pending_skips = 18;
+  // The phase in progress holds only its upkeep step.
+  bool phase_upkeep_only = 19;
 }
 
 enum TurnSkipPart {

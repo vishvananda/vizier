@@ -442,6 +442,8 @@ pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub resume_phase: Option<PhaseKind>,
     /// Occurrences that each player must still skip (CR 614.10a).
     pub pending_skips: BTreeMap<TurnSkip, u16>,
+    /// The phase in progress holds only its upkeep step (CR 500.10).
+    pub phase_upkeep_only: bool,
 }
 
 impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
@@ -452,6 +454,7 @@ impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
             extra_phases: VecDeque::new(),
             resume_phase: None,
             pending_skips: BTreeMap::new(),
+            phase_upkeep_only: false,
         }
     }
 }
@@ -464,6 +467,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
             && self.extra_phases.is_empty()
             && self.resume_phase.is_none()
             && self.pending_skips.is_empty()
+            && !self.phase_upkeep_only
     }
 }
 
@@ -567,6 +571,13 @@ impl<U, T, R> TurnMachineState<U, T, R> {
         self.schedule
             .as_deref()
             .and_then(|schedule| schedule.resume_phase)
+    }
+
+    #[must_use]
+    pub fn phase_upkeep_only(&self) -> bool {
+        self.schedule
+            .as_deref()
+            .is_some_and(|schedule| schedule.phase_upkeep_only)
     }
 
     pub fn upcoming_turns_iter(&self) -> impl Iterator<Item = &TurnGrant<R, T>> {

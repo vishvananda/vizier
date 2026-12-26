@@ -92,6 +92,7 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
                 2,
             )]
             .into(),
+            phase_upkeep_only: true,
         })),
     }
 }
