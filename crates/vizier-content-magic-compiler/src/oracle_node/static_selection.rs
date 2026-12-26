@@ -59,6 +59,13 @@ pub(super) fn static_block(
     if let ir::RuleChange::AttachOnlyTo(hosts) = rule {
         return attach_only_to(lowering, hosts).map(Some);
     }
+    // "If it attacks, those creatures attack if able": the rule describes
+    // the other creatures of the declaration (rule 508.1d).
+    if let ir::RuleChange::AttackDrags(followers) = rule {
+        return Ok(lowering
+            .trial(|lowering| described(lowering, followers, ProhibitedAct::DragsAttackers))
+            .flatten());
+    }
     if let ir::RuleChange::RequireCombat {
         action: ir::ObjectAction::BeBlocked(blockers),
         amount,
@@ -848,6 +855,7 @@ fn reads_after_every_layer(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBeBlockedByDescribed { .. }
             | StaticOperation::CantBlockDescribed { .. }
             | StaticOperation::RequiredBlockers { .. }
+            | StaticOperation::DraggedAttackers { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::AdditionalBlockCapacity { .. }
             | StaticOperation::AssignCombatDamageUsingToughness

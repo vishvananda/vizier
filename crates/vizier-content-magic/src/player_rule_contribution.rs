@@ -73,6 +73,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             ProhibitedAct::BlockAffected
             | ProhibitedAct::Block
             | ProhibitedAct::BlockByAffected
+            | ProhibitedAct::DragsAttackers
             | ProhibitedAct::RequireBlockBy { .. }
             | ProhibitedAct::ByPlayer(_)
             | ProhibitedAct::BeTargeted(_)

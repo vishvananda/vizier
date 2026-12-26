@@ -486,6 +486,11 @@ pub enum StaticOperation {
         attackers: vizier_rules::ObjectPredicate,
         operands: Vec<crate::RuleOperand>,
     },
+    /// "If it attacks, those creatures attack if able" (rule 508.1d).
+    DraggedAttackers {
+        followers: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
     /// A static ability: creatures that satisfy `blockers` must block the
     /// selected object if able, each of them when `each`, and else one of
     /// them (rule 509.1c). `operands` as above.

@@ -4,7 +4,9 @@
 //! the engine tests the predicate on each blocker. With `BlockByAffected` it
 //! names the blockers, and the engine tests the predicate on each attacker.
 //! With `RequireBlockBy` it names the attackers, and the predicate the
-//! creatures that must block them (rule 509.1c).
+//! creatures that must block them (rule 509.1c). With `DragsAttackers` it
+//! names attackers, and the predicate the creatures that attack if one of
+//! them does (rule 508.1d).
 //! The predicate reads its inputs as the rule is applied: a subtype word,
 //! the controller of the source of the rule, or a number of the source or of
 //! its host.
@@ -110,6 +112,7 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
         ProhibitedAct::BlockAffected
             | ProhibitedAct::BlockByAffected
             | ProhibitedAct::RequireBlockBy { .. }
+            | ProhibitedAct::DragsAttackers
     ) {
         return None;
     }
@@ -126,6 +129,11 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
         StaticOperation::RequiredBlockers {
             each,
             blockers: predicate.clone(),
+            operands,
+        }
+    } else if *act == ProhibitedAct::DragsAttackers {
+        StaticOperation::DraggedAttackers {
+            followers: predicate.clone(),
             operands,
         }
     } else if *act == ProhibitedAct::BlockByAffected {

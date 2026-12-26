@@ -37,6 +37,7 @@ mod attached_restriction_ignore_tests;
 mod attack_ban;
 mod attack_cap;
 mod attack_defenders;
+mod attack_drag;
 mod attack_eligibility;
 mod aura_entry;
 mod aura_reanimation;

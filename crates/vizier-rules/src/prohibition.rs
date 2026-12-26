@@ -58,6 +58,10 @@ pub enum ProhibitedAct {
     /// A block by the object that receives the contribution of an attacker
     /// that satisfies the predicate (rule 509.1b).
     BlockByAffected,
+    /// "If it attacks, creatures that match the predicate attack if able":
+    /// a requirement on the other creatures of the declaration, which holds
+    /// while the object that receives the rule is declared (rule 508.1d).
+    DragsAttackers,
     /// The untapping, during its controller's untap step, of a permanent
     /// that satisfies the predicate; without one, of every permanent (rule
     /// 502.3).
@@ -1003,6 +1007,7 @@ impl ProhibitedAct {
             Self::PlayLand(players) => (9, players.tag()),
             Self::Crew => (10, 0),
             Self::BlockByAffected => (11, 0),
+            Self::DragsAttackers => (125, 0),
             Self::UntapStep => (12, 0),
             Self::EntersUntapped => (13, 0),
             Self::EntersUntappedUnderOpponent => (13, 1),
@@ -1085,6 +1090,13 @@ impl ProhibitedAct {
                     combat_only: players % 2 == 1,
                     of_recipient: players >= 2,
                 })
+            } else {
+                None
+            };
+        }
+        if act == 125 {
+            return if players == 0 {
+                Some(Self::DragsAttackers)
             } else {
                 None
             };

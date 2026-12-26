@@ -57,6 +57,7 @@ pub(super) fn permits(
             | StaticOperation::MustBeBlockedByAllAble
             | StaticOperation::MustBeBlockedByAllFlying
             | StaticOperation::RequiredBlockers { .. }
+            | StaticOperation::DraggedAttackers { .. }
     ) {
         return true;
     }

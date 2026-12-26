@@ -109,6 +109,7 @@ impl Caps {
                     | ProhibitedAct::PlayLand(_)
                     | ProhibitedAct::Crew
                     | ProhibitedAct::BlockByAffected
+                    | ProhibitedAct::DragsAttackers
                     | ProhibitedAct::UntapStep
                     | ProhibitedAct::EntersUntapped
                     | ProhibitedAct::EntersUntappedUnderOpponent

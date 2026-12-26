@@ -58,6 +58,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBlockDescribed { .. }
             | StaticOperation::AttachOnlyTo { .. }
             | StaticOperation::RequiredBlockers { .. }
+            | StaticOperation::DraggedAttackers { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }
             | StaticOperation::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }

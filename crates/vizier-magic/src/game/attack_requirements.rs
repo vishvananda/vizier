@@ -2,6 +2,7 @@
 use super::ATTACK_IF_ABLE;
 use crate::game::MagicEngine;
 use crate::game::attack_cap::{Capped, Caps, Choice};
+use crate::game::attack_drag::Drags;
 use crate::state::{
     DefenderRef, EffectKind, ObjectReference, RuleQueryEffect, RuleQueryKind, TypedValue, ZoneKind,
     duration_active,
@@ -9,7 +10,7 @@ use crate::state::{
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{CombatCharge, LiveRule};
+use vizier_rules::{CombatCharge, LiveRule, ProhibitedAct};
 
 #[derive(Default)]
 struct Requirements {
@@ -55,6 +56,8 @@ pub(in crate::game) struct AttackConditions {
     /// "Attacks each combat if able", without an attack cap.
     each_combat: BTreeSet<ObjectId>,
     caps: Caps,
+    /// "If it attacks, those creatures attack if able".
+    drags: Drags,
     /// The requirements of players to attack with at least one creature, on
     /// this player: each attacked player that they name, or `None` for any
     /// attack, with the number of rules that state it.
@@ -89,6 +92,7 @@ impl AttackConditions {
         let mut alone = Vec::new();
         let mut accompanied = Vec::new();
         let mut each_combat = BTreeSet::new();
+        let mut dragging = Vec::new();
         for &object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
             if engine.controller(object) != Some(player) {
                 continue;
@@ -117,10 +121,16 @@ impl AttackConditions {
                             each_combat.insert(object);
                         }
                     }
+                    StaticRestriction::DescribedBlock {
+                        act: ProhibitedAct::DragsAttackers,
+                        predicate,
+                        operands,
+                    } => dragging.push((object, (predicate, operands))),
                     _ => {}
                 }
             }
         }
+        let drags = Drags::read(engine, player, &dragging);
         let defenders = engine.legal_defenders(player);
         let choices = defenders
             .iter()
@@ -207,6 +217,7 @@ impl AttackConditions {
             accompanied,
             each_combat,
             caps,
+            drags,
             demands,
             minimum,
             places,
@@ -248,6 +259,9 @@ impl AttackConditions {
                 .each_combat
                 .iter()
                 .all(|object| declarations.contains_key(object))
+            || !self
+                .drags
+                .obeyed(declarations, &self.caps, &self.alone, &self.accompanied)
         {
             return false;
         }

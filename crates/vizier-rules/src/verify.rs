@@ -1889,6 +1889,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         crate::ProhibitedAct::BlockAffected
         | crate::ProhibitedAct::Block
         | crate::ProhibitedAct::BlockByAffected
+        | crate::ProhibitedAct::DragsAttackers
         | crate::ProhibitedAct::RequireBlockBy { .. }
         | crate::ProhibitedAct::Live(..)
         | crate::ProhibitedAct::Tax(..)
@@ -1972,6 +1973,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         act,
         crate::ProhibitedAct::BlockAffected
             | crate::ProhibitedAct::BlockByAffected
+            | crate::ProhibitedAct::DragsAttackers
             | crate::ProhibitedAct::RequireBlockBy { .. }
             | crate::ProhibitedAct::ReplaceCount
     ) {
