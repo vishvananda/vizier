@@ -29,6 +29,26 @@ pub(super) fn exchange(
         unreachable!()
     };
     let missing = match kind {
+        ir::ExchangeKind::Control
+            if let (
+                ir::Operand::Objects(ir::ObjectSet::Zone {
+                    scope: ir::ZoneScope::Shared(EventZone::Battlefield),
+                    kind,
+                    filter,
+                }),
+                ir::Operand::Player(other),
+                Some(until),
+            ) = (first.as_ref(), second.as_ref(), until) =>
+        {
+            return super::exchange_sets::control(
+                lowering,
+                scope,
+                operation,
+                (kind, filter),
+                other,
+                until,
+            );
+        }
         ir::ExchangeKind::Ante if until.is_none() => {
             return ante(lowering, scope, operation, first, second);
         }
