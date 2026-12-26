@@ -456,12 +456,16 @@ fn performed(
         MagicEventKind::StackChoicesChanged { object, before, .. } => {
             if let Some(object) = state.objects().get(*object)
                 && let ObjectRole::StackAbility(ability) = &object.role
-                && super::trigger_placement::takes_targets_after_placement(pack, ability)
             {
-                if before.target_groups.is_empty() {
+                if before.target_groups.is_empty()
+                    && super::trigger_placement::takes_targets_after_placement(pack, ability)
+                {
                     performed.extend(targeted_announcement(object));
                 }
-                if before.modes.is_empty() {
+                // A mode with no target is a chosen mode too.
+                if before.modes.is_empty()
+                    && super::trigger_placement::controller_chooses_modes(pack, ability)
+                {
                     performed.extend(modal_announcement(object));
                 }
             }

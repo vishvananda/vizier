@@ -68,6 +68,19 @@ pub(super) fn takes_targets_after_placement(pack: &CardPack, ability: &StackAbil
         })
 }
 
+/// Whether a mode that this ability gets on the stack is one that its
+/// controller chose: none is drawn at random or chosen by an opponent.
+pub(super) fn controller_chooses_modes(pack: &CardPack, ability: &StackAbilityState) -> bool {
+    pack.catalog()
+        .ability(ability.definition)
+        .and_then(|definition| definition.mode_choice.as_ref())
+        .is_some_and(|choice| match choice.chooser {
+            vizier_content_magic::ModeChooser::Controller => true,
+            vizier_content_magic::ModeChooser::Opponent
+            | vizier_content_magic::ModeChooser::Random => false,
+        })
+}
+
 pub(super) fn pending_target(state: &MagicState, pack: &CardPack) -> Option<ObjectId> {
     super::query::objects_in(
         state,

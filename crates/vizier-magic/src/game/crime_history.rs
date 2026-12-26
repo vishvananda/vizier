@@ -66,7 +66,13 @@ fn announced(
     };
     // A player faces a dilemma as they choose one or more modes. A copy
     // chooses none.
-    if !choices.modes.is_empty() && before.is_none_or(|before| before.modes.is_empty()) {
+    let mut chosen = before.is_none_or(|before| before.modes.is_empty());
+    if before.is_some()
+        && let ObjectRole::StackAbility(ability) = &object.role
+    {
+        chosen &= super::trigger_placement::controller_chooses_modes(pack, ability);
+    }
+    if !choices.modes.is_empty() && chosen {
         dilemma(state, object.game, controller, facts);
     }
     // An announcement adds targets. A change of targets keeps their number.
