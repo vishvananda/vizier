@@ -9,8 +9,8 @@ use vizier_rules::{
 };
 
 use super::super::bindings::Scope;
-use super::super::context::{Lowered, Lowering};
-use super::super::{movement, objects, players, targeted_players, values};
+use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::{move_results, movement, objects, players, targeted_players, values};
 
 /// The grammar numbers the results that an instruction names from zero, and
 /// the others from the top down.
@@ -75,6 +75,9 @@ pub(super) fn mill(
     if let players::Visited::One(player) = visited {
         let [library, graveyard] = regions.expect("one library");
         let cards = milled_top(scope, library, count, player);
+        if reports_each_visit(scope, players, amount) {
+            return report(lowering, scope, cards, graveyard, player);
+        }
         return movement::move_batch(
             lowering,
             scope,
@@ -108,6 +111,44 @@ pub(super) fn mill(
             });
         },
     );
+    Ok(())
+}
+
+/// Whether this is the mill of one card by the controller in a visit of an
+/// ordered loop, where "that card" reads this visit's own arrival.
+fn reports_each_visit(scope: &Scope, players: &ir::PlayerSet, amount: &ir::Expr) -> bool {
+    scope.loop_player.is_some()
+        && scope.emitter.holds_receipts()
+        && scope.result.is_some_and(|result| result != u32::MAX)
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && matches!(amount, ir::Expr::Constant(1))
+}
+
+/// Move the card with a result, so the visit holds its arrival.
+fn report(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    cards: Register,
+    graveyard: Register,
+    player: Register,
+) -> Lowered<()> {
+    let Some((moves, arrived)) = scope.emitter.move_arrivals(cards, graveyard, player, None) else {
+        let objects = ir::ObjectSet::Recorded(ir::ResultId(scope.result.unwrap_or(u32::MAX)));
+        return Err(lowering.refuse(
+            "ObjectSet",
+            &objects,
+            NodeCapability::Engine("move arrivals of a batch that no step can report"),
+        ));
+    };
+    for operation in moves {
+        scope.emitter.push(operation);
+    }
+    if let Some(result) = scope.result {
+        move_results::own_mill_arrived(scope, result, (arrived, graveyard));
+    }
     Ok(())
 }
 

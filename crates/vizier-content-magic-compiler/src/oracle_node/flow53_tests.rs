@@ -539,3 +539,31 @@ fn a_spell_or_ability_is_one_target() {
         "{found}"
     );
 }
+
+/// Rules 608.2f and 121.2c: a visit that takes the next card of one library,
+/// and the draws of several players, run one player after another. A choice
+/// whose actions happen at the same time stays refused.
+#[test]
+fn a_player_loop_runs_visit_by_visit_when_the_visits_are_ordered() {
+    for (type_line, text) in [
+        (
+            "Creature — Snake",
+            "{T}, Sacrifice another creature or an artifact: For each opponent, you mill a \
+             card, then return that card from your graveyard to your hand unless that player \
+             pays 3 life. (To mill a card, put the top card of your library into your \
+             graveyard.)",
+        ),
+        (
+            "Sorcery",
+            "Each player shuffles their hand and graveyard into their library. You exile the \
+             top ten cards of your library. Then each player draws up to seven cards.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Whenever this creature attacks, you and defending player each discard a card \
+                or sacrifice a permanent. You draw a card for each land card put into a \
+                graveyard this way.";
+    let found = compile("Creature — Zombie", text).expect_err(text);
+    assert!(found.contains("decision inside a player loop"), "{found}");
+}

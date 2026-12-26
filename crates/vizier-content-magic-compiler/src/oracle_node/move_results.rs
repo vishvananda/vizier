@@ -152,6 +152,42 @@ pub(super) fn moved_one(scope: &Scope, result: u32) -> bool {
         .is_some_and(|producer| producer.one && producer.receipt.is_some())
 }
 
+/// The arrivals of a mill of one card by the controller, which "that card"
+/// names (rule 400.7j). The first read makes the mill report them.
+pub(super) fn milled_card(scope: &mut Scope, result: u32) -> Option<Register> {
+    let producer = *scope.batch_moves.get(&result)?;
+    if !(producer.own_mill && producer.one) {
+        return None;
+    }
+    if let Some((arrivals, _)) = producer.receipt {
+        return Some(arrivals);
+    }
+    let receipt = scope.emitter.bind_batch_arrivals(result)?;
+    scope.batch_moves.insert(
+        result,
+        Producer {
+            receipt: Some(receipt),
+            ..producer
+        },
+    );
+    Some(receipt.0)
+}
+
+/// Record the arrival of the one card that the controller milled, which the
+/// mill already reports.
+pub(super) fn own_mill_arrived(scope: &mut Scope, result: u32, receipt: (Register, Register)) {
+    scope.batch_moves.insert(
+        result,
+        Producer {
+            moved: Moved::Milled,
+            receipt: Some(receipt),
+            one: true,
+            own_mill: true,
+            several_graveyards: false,
+        },
+    );
+}
+
 /// Note a mill or an exile of cards after it was lowered. A move in a branch
 /// or a loop, or one of another shape, is not noted and cannot be read.
 pub(super) fn remember(scope: &mut Scope, result: u32, operation: &ir::Operation) {
@@ -171,7 +207,13 @@ pub(super) fn remember(scope: &mut Scope, result: u32, operation: &ir::Operation
             Producer {
                 moved,
                 receipt: None,
-                one: false,
+                one: matches!(
+                    operation,
+                    ir::Operation::Mill {
+                        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                        amount: ir::Expr::Constant(1),
+                    }
+                ),
                 own_mill: matches!(
                     operation,
                     ir::Operation::Mill {
