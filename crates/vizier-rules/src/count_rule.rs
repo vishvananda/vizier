@@ -48,6 +48,8 @@ pub enum CountChange {
     /// Entry: the permanent has these characteristics in addition, for as
     /// long as it stays on the battlefield.
     Becomes(EntryForm),
+    /// Entry: one counter of each kind that is on the permanent of the rule.
+    KindsOfSource,
 }
 
 /// The card types that an entry form names by the bit of each.
@@ -188,6 +190,7 @@ impl CountRule {
             CountChange::Each => (7, 0),
             CountChange::Computed { register } => (8, u32::from(register)),
             CountChange::Becomes(form) => (9, form.packed()),
+            CountChange::KindsOfSource => (10, 0),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
@@ -243,6 +246,7 @@ impl CountRule {
                 register: u16::try_from(register).ok()?,
             },
             (9, packed) => CountChange::Becomes(EntryForm::unpacked(packed)?),
+            (10, 0) => CountChange::KindsOfSource,
             _ => return None,
         };
         let rule = Self {
@@ -280,7 +284,10 @@ impl CountRule {
             CountEvent::Tokens => {
                 !matches!(
                     self.change,
-                    CountChange::Half | CountChange::Computed { .. } | CountChange::Becomes(_)
+                    CountChange::Half
+                        | CountChange::Computed { .. }
+                        | CountChange::Becomes(_)
+                        | CountChange::KindsOfSource
                 ) && self.players.is_none()
                     && !self.permanents
                     && self.counter.is_none()
@@ -289,6 +296,7 @@ impl CountRule {
                 let counters = match self.change {
                     CountChange::Plus(_) | CountChange::Computed { .. } => self.counter.is_some(),
                     CountChange::Becomes(form) => form.is_valid() && self.counter.is_none(),
+                    CountChange::KindsOfSource => self.counter.is_none(),
                     CountChange::Times(_)
                     | CountChange::Half
                     | CountChange::Also
@@ -327,7 +335,8 @@ impl CountRule {
             | CountChange::Plus(_)
             | CountChange::Half
             | CountChange::Computed { .. }
-            | CountChange::Becomes(_) => false,
+            | CountChange::Becomes(_)
+            | CountChange::KindsOfSource => false,
         }
     }
 }

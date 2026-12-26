@@ -246,6 +246,14 @@ pub(super) fn entry(
     {
         return Some(entry_rule(lowering, objects, kind, amount));
     }
+    if let [instruction] = body.instructions.as_slice()
+        && let Some(ir::EventChange::Entry(ir::BattlefieldState::CountersOf {
+            object: ir::ObjectRef::Source,
+            one_of_each: true,
+        })) = modification(instruction)
+    {
+        return Some(kinds_rule(lowering, objects));
+    }
     if let Some(rule) = form::rules(lowering, objects, body) {
         return Some(rule);
     }
@@ -309,6 +317,33 @@ fn entry_rules_by_property(
 
 #[path = "count_entry_form.rs"]
 mod form;
+
+/// "For each kind of counter on this permanent, ... enters with a counter of
+/// that kind on it" (rules 122.6 and 614.12).
+fn kinds_rule(lowering: &mut Lowering, objects: &ir::ObjectFilter) -> Lowered<NodeAbility> {
+    let mut scope = Scope::default();
+    let described = lowering.field("event", |lowering| {
+        let others = without(objects, |object| matches!(object, ir::ObjectRef::Source));
+        described(lowering, &mut scope, &others)
+    });
+    let (predicate, inputs) = described?;
+    Ok(program(Stated {
+        rule: CountRule {
+            event: CountEvent::Entry,
+            change: CountChange::KindsOfSource,
+            effect_only: false,
+            by: CountPlayers::Any,
+            players: None,
+            permanents: true,
+            counter: None,
+        },
+        scope,
+        predicate,
+        inputs,
+        tokens: Vec::new(),
+        number: None,
+    }))
+}
 
 fn entry_rule(
     lowering: &mut Lowering,
