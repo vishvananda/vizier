@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries53.twins_odd_stops_an_odd_blocker";
+case = "A creature with odd mana value cannot block after odd is chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword"];
+covers = ["508.1", "509.1b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "4a8f2104-57ec-4b23-9857-f26afa5cbcfe" as $twins { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  A attack [$twins] at B hold;
+  A pass priority; B pass priority;
+  A choose for $twins choice 0 = 2;
+  B block [$blocker -> $twins];
+}

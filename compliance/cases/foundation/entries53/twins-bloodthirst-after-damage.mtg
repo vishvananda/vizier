@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries53.twins_bloodthirst_after_damage";
+case = "A colorless creature has bloodthirst from another permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword"];
+covers = ["702.54a", "614.12"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "4a8f2104-57ec-4b23-9857-f26afa5cbcfe" as $twins { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A cast $thopter;
+}

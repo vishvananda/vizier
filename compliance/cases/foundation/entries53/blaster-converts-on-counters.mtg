@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entries53.blaster_converts_on_counters";
+case = "Blaster converts when its controller puts a counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword"];
+covers = ["701.28a", "702.43a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "59c2af34-a2e5-4c67-af2d-a782e41a8e1e" as $blaster { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; controller = A; zone = hand; }
+  mana A = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  A cast $thopter;
+  A cast $bolt targeting $thopter;
+  A choose for $thopter choice 0 = $blaster;
+  A pass priority;
+  B pass priority;
+  A choose for $thopter choice 0 = $thopter;
+  A pass priority;
+  B pass priority;
+}

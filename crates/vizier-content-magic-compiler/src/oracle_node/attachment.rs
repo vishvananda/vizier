@@ -363,6 +363,7 @@ fn separable(ability: &NodeAbility) -> bool {
         && parts.iter().all(|part| {
             matches!(part, NodeAbility::Static(node) if super::granted_static::is_read(node))
                 || matches!(part, NodeAbility::Triggered(node) if granted_trigger_is_read(node))
+                || matches!(part, NodeAbility::Replacement(node) if runs_as_it_enters(node))
         })
 }
 
@@ -407,11 +408,31 @@ fn granted_ability(
     // These keyword abilities belong to the affected permanent, not the
     // source of the continuous effect. Their own owners validate operands.
     if let ir::Ability::Mechanic {
-        mechanic: ir::Mechanic::Riot | ir::Mechanic::Outlast,
+        mechanic:
+            ir::Mechanic::Riot
+            | ir::Mechanic::Outlast
+            | ir::Mechanic::Unleash
+            | ir::Mechanic::Bloodthirst
+            | ir::Mechanic::BloodthirstX
+            | ir::Mechanic::Modular,
         ..
     } = granted
     {
-        let ability = frame::lower_ability(lowering, granted)?;
+        let mut ability = frame::lower_ability(lowering, granted)?;
+        // A keyword of several rules is granted as one ability for each
+        // (see `separate`), and the recipient is asked for every one.
+        if let NodeAbility::Group(group) = &ability
+            && group.parts.len() > 1
+        {
+            ability = super::group::printed_parts(group.parts.clone());
+            if !(several && separable(&ability)) {
+                return Err(lowering.refuse(
+                    "Ability",
+                    granted,
+                    NodeCapability::Engine("granted keyword of several rules"),
+                ));
+            }
+        }
         return Ok(GrantedAbility {
             ability,
             display: None,
@@ -545,6 +566,22 @@ pub fn printed_part(ability: &NodeAbility) -> Option<&NodeAbility> {
     (part.role == PartRole::Printed).then_some(&part.ability)
 }
 
+/// Whether a granted replacement puts counters on its permanent as that
+/// enters, or asks for a number of them. Every entry path asks the entrant
+/// for these abilities (rules 614.1c and 614.12).
+fn runs_as_it_enters(node: &super::replacement::NodeReplacement) -> bool {
+    node.entry_subtype.is_none()
+        && node.tokens.is_empty()
+        && (node
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(
+                vizier_rules::ActionKind::PutEntryCounters,
+            ))
+            || vizier_content_magic::decode_entry_stored_integer(&node.program)
+                .is_ok_and(|choice| choice.is_some()))
+}
+
 /// The engine reads the activated and triggered abilities of an object from
 /// its current abilities, so it runs one that a static ability grants as it
 /// runs a printed one (rules 113.3 and 613.1f). The companion is one
@@ -560,8 +597,8 @@ fn read_from_recipient(ability: &NodeAbility) -> bool {
         | NodeAbility::DeckRule(_)
         | NodeAbility::Prototype
         | NodeAbility::Keyword(..)
-        | NodeAbility::Enchant(..)
-        | NodeAbility::Replacement(..) => false,
+        | NodeAbility::Enchant(..) => false,
+        NodeAbility::Replacement(node) => runs_as_it_enters(node),
         NodeAbility::Static(node) => super::granted_static::is_read(node),
     }
 }

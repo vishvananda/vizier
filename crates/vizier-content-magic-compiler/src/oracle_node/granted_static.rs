@@ -88,6 +88,7 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
             | StaticRestriction::CantBeBlockedByLowerPower
             | StaticRestriction::CantBeBlockedExceptByThreeOrMore
             | StaticRestriction::CantBeBlockedByGreaterPower
+            | StaticRestriction::CountRule(_)
             | StaticRestriction::CantBeBlockedByWalls
             | StaticRestriction::BlockableOnlyByWallsOrFlying
             | StaticRestriction::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }
