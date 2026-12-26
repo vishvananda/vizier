@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.kalamax-ignores-a-copy-of-an-opponent";
+case = "A copy that an opponent makes puts no counter on Kalamax";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Kalamax, the Stormsire"];
+covers = ["603.2", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+  card oracle "b8501a37-23e4-4873-80cb-d1c0f6c95155" as $kalamax { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $twin targeting $shock hold;
+  B pass priority;
+  A pass priority;
+  B choose for $twin choice 0 = A;
+}

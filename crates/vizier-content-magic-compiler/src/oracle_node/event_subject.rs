@@ -109,9 +109,9 @@ impl Role {
         }
         if trigger.alternatives.is_empty()
             && trigger.captures.is_none()
-            && spec.event == E::SpellCast
             && spec.subject == S::Any
-            && spec.additional_events == [E::SpellCopied]
+            && (spec.event == E::SpellCast && spec.additional_events == [E::SpellCopied]
+                || spec.event == E::SpellCopied && spec.additional_events.is_empty())
         {
             return Self::CastOrCopiedSpell;
         }
