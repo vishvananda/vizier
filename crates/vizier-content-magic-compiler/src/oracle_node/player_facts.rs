@@ -695,6 +695,13 @@ fn act_of_this_turn(event: &ir::PlayerHistory, window: &ir::ObjectWindow) -> Opt
     if matches!(event, ir::PlayerHistory::ActivatedGraveyardAbility) {
         return Some(PlayerFact::GraveyardAbilityActivations);
     }
+    // Only the result 6 has a record.
+    if matches!(
+        event,
+        ir::PlayerHistory::RolledDie(ir::Comparison::Equal, ir::Expr::Constant(6))
+    ) {
+        return Some(PlayerFact::SixesRolled);
+    }
     matches!(event, ir::PlayerHistory::ActivatedExhaust).then_some(PlayerFact::ExhaustActivations)
 }
 

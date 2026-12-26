@@ -92,6 +92,7 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::LandsPlayedOutsideHand => (PlayerTally::LandPlayedOutsideHand, false),
         PlayerFact::GraveyardAbilityActivations => (PlayerTally::GraveyardAbilityActivated, false),
         PlayerFact::ExhaustActivations => (PlayerTally::ExhaustActivated, false),
+        PlayerFact::SixesRolled => (PlayerTally::RolledSix, false),
         PlayerFact::DilemmasFaced => (PlayerTally::DilemmaFaced, false),
         PlayerFact::CardsDrawnLastTurn => (PlayerTally::DrewLastTurn, true),
         PlayerFact::ExcessDamagedPermanents => (PlayerTally::ExcessDamagedPermanent, false),
@@ -503,6 +504,7 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
         game,
         player,
         action,
+        amount,
         ..
     } = event
     {
@@ -539,8 +541,13 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
                 let outside = (*player, PlayerTally::LandPlayedOutsideHand, one);
                 push(state, *game, outside, facts);
             }
+            // The amount of a roll is its result.
+            PerformedKeywordAction::RollDie => {
+                if *amount == 6 {
+                    push(state, *game, (*player, PlayerTally::RolledSix, one), facts);
+                }
+            }
             PerformedKeywordAction::Proliferate
-            | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural
             | PerformedKeywordAction::RingTempts
             | PerformedKeywordAction::ManifestDread

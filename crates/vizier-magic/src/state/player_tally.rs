@@ -103,6 +103,8 @@ pub enum PlayerTally {
     /// One `CardDrawn` of the turn before, which the history keeps as that
     /// turn ends.
     DrewLastTurn,
+    /// One die for which the player's result was 6 (rule 706.2).
+    RolledSix,
 }
 
 impl PlayerTally {
@@ -149,6 +151,7 @@ impl PlayerTally {
             Self::DilemmaFaced => 222,
             Self::CardDrawn => 223,
             Self::DrewLastTurn => 224,
+            Self::RolledSix => 244,
         }
     }
 
@@ -195,7 +198,8 @@ impl PlayerTally {
             | Self::ExhaustActivated
             | Self::DilemmaFaced
             | Self::CardDrawn
-            | Self::DrewLastTurn => false,
+            | Self::DrewLastTurn
+            | Self::RolledSix => false,
         }
     }
 
@@ -232,6 +236,7 @@ impl PlayerTally {
             222 => Some(Self::DilemmaFaced),
             223 => Some(Self::CardDrawn),
             224 => Some(Self::DrewLastTurn),
+            244 => Some(Self::RolledSix),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
             130 => Some(Self::NoncreatureDestroyedByOpponent),
             131 => Some(Self::CreatureSpellCounteredByOpponent),

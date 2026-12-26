@@ -745,6 +745,8 @@ tagged_kinds! {
         DilemmasFaced = 171,
         /// Cards this player drew in the turn before this one.
         CardsDrawnLastTurn = 172,
+        /// Dice this player rolled a 6 on this turn (rule 706.2).
+        SixesRolled = 192,
     }
 }
 
