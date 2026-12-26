@@ -378,6 +378,7 @@ fn state(
                         | LiveRule::BlocksCapturedIfAble
                         | LiveRule::CantAttackController
                         | LiveRule::CantAttackControllerOrPlaneswalkers
+                        | LiveRule::CantAttackControllerOrPermanents
                         | LiveRule::AttacksCapturedPlayerIfAble
                         | LiveRule::ShroudIgnoredByCapturedPlayer
                         | LiveRule::AssignsDamageAsUnblocked
