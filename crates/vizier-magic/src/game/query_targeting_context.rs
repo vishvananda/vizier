@@ -58,6 +58,7 @@ fn targets_read_event(ability: &vizier_content_magic::AbilityDefinition) -> bool
                 input,
                 TargetPredicateInput::EventPlayer
                     | TargetPredicateInput::EventObject(_)
+                    | TargetPredicateInput::EventSuccessor
                     | TargetPredicateInput::EventAmount
             )
         })

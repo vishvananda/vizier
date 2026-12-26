@@ -832,7 +832,9 @@ fn bound_predicate_holds_for_event(
     // A departed source left one successor, which a moved card is again
     // after it leaves that zone too, as a new object (rule 400.7).
     let successor = source.and_then(|source| source_successor(engine, source));
-    let moved = event_object.and_then(|object| source_successor(engine, object));
+    // A trigger can also store the card that arrived, which is still there.
+    let moved = event_object
+        .map(|object| source_successor(engine, object).unwrap_or_else(|| object.clone()));
     let Some(inputs) = inputs
         .iter()
         .map(|input| {
