@@ -135,6 +135,10 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    // Each target is kept or left, and then the kept ones move at once.
+    if let Some(lowered) = super::target_offers::lower(lowering, scope, domain, binding.0, body) {
+        return lowered;
+    }
     // A move into a library lowers together with that player's shuffle.
     if let [
         ir::Instruction::Effect {
