@@ -826,6 +826,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_has_card_property(&self.query, object, property)
     }
 
+    fn object_command_casts(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_command_casts(&self.query, object)
+    }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_mana_value(&self.query, object)
     }

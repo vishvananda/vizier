@@ -459,7 +459,9 @@ fn members(
         | ObjectNumber::PowerPlusToughness
         | ObjectNumber::BasePower
         | ObjectNumber::BaseToughness => true,
-        ObjectNumber::ManaValue | ObjectNumber::ColorCount => false,
+        ObjectNumber::ManaValue | ObjectNumber::ColorCount | ObjectNumber::CommandZoneCasts => {
+            false
+        }
     };
     if number == ObjectNumber::ManaValue && owned_commanders(objects) {
         let controller = scope.controller();

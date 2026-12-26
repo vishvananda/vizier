@@ -798,7 +798,9 @@ fn recorded_number(change: &HistoryMove, number: ObjectNumber) -> Option<i64> {
         ObjectNumber::PowerPlusToughness => change.power.saturating_add(change.toughness),
         ObjectNumber::ManaValue => change.mana_value,
         ObjectNumber::ColorCount => i64::from(change.colors.count_ones()),
-        ObjectNumber::BasePower | ObjectNumber::BaseToughness => return None,
+        ObjectNumber::BasePower | ObjectNumber::BaseToughness | ObjectNumber::CommandZoneCasts => {
+            return None;
+        }
     })
 }
 

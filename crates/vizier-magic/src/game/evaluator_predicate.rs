@@ -117,6 +117,7 @@ pub(in crate::game) fn object_number(
             .object_base_power_toughness(object)
             .map(|(_, toughness)| toughness),
         ObjectNumber::ManaValue => queries.object_mana_value(object),
+        ObjectNumber::CommandZoneCasts => queries.object_command_casts(object),
         ObjectNumber::PowerPlusToughness => queries
             .object_power(object)?
             .checked_add(queries.object_toughness(object)?),
@@ -882,7 +883,9 @@ impl Context<'_> {
                     &[RegionCardType::Permanent(PermanentType::Creature)],
                 )
                 .ok_or(EvaluationError::MissingPredicateQuery),
-            ObjectNumber::ManaValue | ObjectNumber::ColorCount => Ok(true),
+            ObjectNumber::ManaValue | ObjectNumber::ColorCount | ObjectNumber::CommandZoneCasts => {
+                Ok(true)
+            }
         }
     }
 

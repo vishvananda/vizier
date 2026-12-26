@@ -44,7 +44,8 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
             | ObjectNumber::Toughness
             | ObjectNumber::PowerPlusToughness
             | ObjectNumber::BasePower
-            | ObjectNumber::BaseToughness => false,
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts => false,
         },
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }

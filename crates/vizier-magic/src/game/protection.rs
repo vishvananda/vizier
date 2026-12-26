@@ -682,7 +682,8 @@ fn quality_holds(
             | ObjectNumber::Toughness
             | ObjectNumber::PowerPlusToughness
             | ObjectNumber::BasePower
-            | ObjectNumber::BaseToughness => return Err(EngineFault::AbilityDefinition),
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts => return Err(EngineFault::AbilityDefinition),
         },
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::OnStack(StackFact::Spell)

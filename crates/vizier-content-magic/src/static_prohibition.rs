@@ -38,7 +38,9 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
             | ObjectNumber::ManaValue
             | ObjectNumber::ColorCount
             | ObjectNumber::PowerPlusToughness => true,
-            ObjectNumber::BasePower | ObjectNumber::BaseToughness => false,
+            ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts => false,
         },
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
