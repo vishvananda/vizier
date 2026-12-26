@@ -89,6 +89,11 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
             (PlayerTally::CreatureSpellCounteredByOpponent, false)
         }
         PlayerFact::CardsPlayedFromExile => (PlayerTally::PlayedFromExile, false),
+        PlayerFact::LandsPlayedOutsideHand => (PlayerTally::LandPlayedOutsideHand, false),
+        PlayerFact::GraveyardAbilityActivations => (PlayerTally::GraveyardAbilityActivated, false),
+        PlayerFact::ExhaustActivations => (PlayerTally::ExhaustActivated, false),
+        PlayerFact::DilemmasFaced => (PlayerTally::DilemmaFaced, false),
+        PlayerFact::CardsDrawnLastTurn => (PlayerTally::DrewLastTurn, true),
         PlayerFact::ExcessDamagedPermanents => (PlayerTally::ExcessDamagedPermanent, false),
         PlayerFact::CombatDamagedSinceTheirTurn => {
             return Some(i64::from(super::turn_history::this_turn(query).any(
@@ -403,6 +408,15 @@ pub(super) fn activation(
             activation.tracking == vizier_content_magic::ActivationTracking::PowerUp,
             PlayerTally::PowerUpActivated,
         ),
+        (
+            activation.tracking == vizier_content_magic::ActivationTracking::Exhaust,
+            PlayerTally::ExhaustActivated,
+        ),
+        // An ability that functions only there is one of a card there.
+        (
+            definition.active_zones.zones == [vizier_content_magic::AbilityZone::Graveyard],
+            PlayerTally::GraveyardAbilityActivated,
+        ),
     ] {
         if counted {
             let one = (stack.controller, tally, GameInt::new(1));
@@ -508,6 +522,12 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             PerformedKeywordAction::PlayLandFromExile => {
                 let played = (*player, PlayerTally::PlayedFromExile, one);
                 push(state, *game, played, facts);
+                let outside = (*player, PlayerTally::LandPlayedOutsideHand, one);
+                push(state, *game, outside, facts);
+            }
+            PerformedKeywordAction::PlayLandElsewhere => {
+                let outside = (*player, PlayerTally::LandPlayedOutsideHand, one);
+                push(state, *game, outside, facts);
             }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie

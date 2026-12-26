@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.a_spell_without_modes_is_no_dilemma_for_the_caretaker";
+case = "The Caretaker does not trigger after a spell that has no modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["700.2", "603.4"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl6 { owner = B; } }
+  card oracle "f77ea393-4142-4c06-8bb3-589ca74a7338" as $caretaker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  mana A = { black: 1, blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast $divination;
+  A pass priority;
+  B pass priority;
+}

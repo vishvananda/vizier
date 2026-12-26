@@ -89,6 +89,20 @@ pub enum PlayerTally {
     /// turn that ended: the amount has one bit for each. The one fact of the
     /// game is replaced as each turn of the player ends.
     AttackedInLastTurn,
+    /// One land that the player played from a zone other than their hand
+    /// (rule 305.1).
+    LandPlayedOutsideHand,
+    /// One ability of a card in a graveyard that the player activated.
+    GraveyardAbilityActivated,
+    /// One exhaust ability that the player activated.
+    ExhaustActivated,
+    /// One spell or ability whose modes the player chose.
+    DilemmaFaced,
+    /// One card that the player drew (rule 121.1).
+    CardDrawn,
+    /// One `CardDrawn` of the turn before, which the history keeps as that
+    /// turn ends.
+    DrewLastTurn,
 }
 
 impl PlayerTally {
@@ -129,6 +143,12 @@ impl PlayerTally {
             Self::ExcessDamagedPermanent => 139,
             Self::AttackedPlayer => 140,
             Self::AttackedInLastTurn => 141,
+            Self::LandPlayedOutsideHand => 219,
+            Self::GraveyardAbilityActivated => 220,
+            Self::ExhaustActivated => 221,
+            Self::DilemmaFaced => 222,
+            Self::CardDrawn => 223,
+            Self::DrewLastTurn => 224,
         }
     }
 
@@ -169,7 +189,13 @@ impl PlayerTally {
             | Self::NoncreatureDestroyedByOpponent
             | Self::CreatureSpellCounteredByOpponent
             | Self::ExcessDamagedPermanent
-            | Self::AttackedPlayer => false,
+            | Self::AttackedPlayer
+            | Self::LandPlayedOutsideHand
+            | Self::GraveyardAbilityActivated
+            | Self::ExhaustActivated
+            | Self::DilemmaFaced
+            | Self::CardDrawn
+            | Self::DrewLastTurn => false,
         }
     }
 
@@ -200,6 +226,12 @@ impl PlayerTally {
             87 => Some(Self::Explored),
             88 => Some(Self::Cycled),
             89 => Some(Self::PlayedFromExile),
+            219 => Some(Self::LandPlayedOutsideHand),
+            220 => Some(Self::GraveyardAbilityActivated),
+            221 => Some(Self::ExhaustActivated),
+            222 => Some(Self::DilemmaFaced),
+            223 => Some(Self::CardDrawn),
+            224 => Some(Self::DrewLastTurn),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
             130 => Some(Self::NoncreatureDestroyedByOpponent),
             131 => Some(Self::CreatureSpellCounteredByOpponent),

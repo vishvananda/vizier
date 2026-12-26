@@ -372,6 +372,15 @@ fn loyalty<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option
 /// "If you lost life last turn": the history keeps the losses of the turn
 /// before, and no other act of it.
 fn last_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option<Fact<'a>> {
+    if let ir::EventSpec::Player {
+        event: ir::PlayerEvent::Draws,
+        players,
+        objects: None,
+    } = event
+    {
+        return matches!(measure, ir::HistoryMeasure::Occurrences)
+            .then_some((PlayerFact::CardsDrawnLastTurn, players));
+    }
     let ir::EventSpec::Player {
         event: ir::PlayerEvent::LosesLife,
         players,
@@ -477,6 +486,9 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
         || !matches!(objects, None | Some(ir::ObjectFilter::Any))
     {
         return None;
+    }
+    if matches!(event, ir::PlayerEvent::FacesDilemma) {
+        return Some((PlayerFact::DilemmasFaced, players));
     }
     if matches!(event, ir::PlayerEvent::PlaysLand) {
         return Some((PlayerFact::LandsPlayed, players));
@@ -637,7 +649,9 @@ pub(super) fn tallied_act(
     if let Some(holds) = last_turn_attack(lowering, scope, player, event, window) {
         return Some(holds);
     }
-    let fact = if let ir::PlayerHistory::PlayedFromExile(cards) = event
+    let fact = if let Some(fact) = act_of_this_turn(event, window) {
+        fact
+    } else if let ir::PlayerHistory::PlayedFromExile(cards) = event
         && matches!(cards.as_ref(), ir::ObjectFilter::Any)
         && matches!(window, ir::ObjectWindow::ThisTurn)
     {
@@ -668,6 +682,20 @@ pub(super) fn tallied_act(
         });
         out
     }))
+}
+
+/// An act of this turn that names nothing else.
+fn act_of_this_turn(event: &ir::PlayerHistory, window: &ir::ObjectWindow) -> Option<PlayerFact> {
+    if !matches!(window, ir::ObjectWindow::ThisTurn) {
+        return None;
+    }
+    if matches!(event, ir::PlayerHistory::PlayedLandNotFromHand) {
+        return Some(PlayerFact::LandsPlayedOutsideHand);
+    }
+    if matches!(event, ir::PlayerHistory::ActivatedGraveyardAbility) {
+        return Some(PlayerFact::GraveyardAbilityActivations);
+    }
+    matches!(event, ir::PlayerHistory::ActivatedExhaust).then_some(PlayerFact::ExhaustActivations)
 }
 
 /// "That player attacked you during their last turn" (rule 508.1).

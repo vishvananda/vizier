@@ -9,6 +9,23 @@ use crate::state::{
     ZoneKind,
 };
 
+/// The record of a play of the land `object` from outside the hand (rule
+/// 305.1). Only a play from exile is read by a game that records no acts of
+/// players.
+fn play_outside_hand(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+) -> Option<crate::state::PerformedKeywordAction> {
+    let region = engine.rules_query().object(object)?.location.region;
+    if region == engine.location(ZoneKind::Exile, None).region {
+        return Some(crate::state::PerformedKeywordAction::PlayLandFromExile);
+    }
+    let hand = engine.location(ZoneKind::Hand, Some(player)).region;
+    (region != hand && engine.pack.tracks_player_acts())
+        .then_some(crate::state::PerformedKeywordAction::PlayLandElsewhere)
+}
+
 /// Build the movement and usage events for an authorized land play, after the
 /// reveals and life its entry offers cost. The caller owns timing and priority,
 /// including when the play is part of resolution.
@@ -121,16 +138,13 @@ pub(super) fn entry_events(
         player,
         object,
     ));
-    let from_exile = engine
-        .rules_query()
-        .object(object)
-        .is_some_and(|card| card.location.region == engine.location(ZoneKind::Exile, None).region);
+    let elsewhere = play_outside_hand(engine, player, object);
     events.push(MagicEventKind::ZoneChanged(batch));
-    if from_exile {
+    if let Some(action) = elsewhere {
         events.push(MagicEventKind::KeywordActionPerformed {
             game: engine.state.active_game_id(),
             player,
-            action: crate::state::PerformedKeywordAction::PlayLandFromExile,
+            action,
             amount: 0,
             object: None,
             other: None,

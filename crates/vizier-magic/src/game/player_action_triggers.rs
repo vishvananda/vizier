@@ -308,6 +308,7 @@ fn performed(
                 | PerformedKeywordAction::Explore
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
+                | PerformedKeywordAction::PlayLandElsewhere
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
                 | PerformedKeywordAction::LoseCreatureSpellToOpponent
                 | PerformedKeywordAction::UsePlayPermission => return performed,

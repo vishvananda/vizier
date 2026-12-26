@@ -18,8 +18,8 @@ use super::query::RulesQuery;
 use crate::state::{
     DamageEvent, DamageRecipient, FlowId, GameInstanceId, GameInt, HistoryFactKind,
     HistoryObservation, HistoryObservationKind, HistoryRecipient, HistorySpan, MagicEventKind,
-    MagicState, ObjectReference, ObjectRole, RuleTag, RulesHistory, TurnId, ZoneChangeBatch,
-    ZoneKind,
+    MagicState, ObjectReference, ObjectRole, PlayerTally, RuleTag, RulesHistory, TurnId,
+    ZoneChangeBatch, ZoneKind,
 };
 
 /// The engine's record of the past: no rule of its own.
@@ -283,7 +283,11 @@ fn observe_into(
     Ok(facts)
 }
 
-fn observation(flow: FlowId, turn: TurnId, kind: HistoryObservationKind) -> HistoryObservation {
+pub(super) fn observation(
+    flow: FlowId,
+    turn: TurnId,
+    kind: HistoryObservationKind,
+) -> HistoryObservation {
     HistoryObservation { flow, turn, kind }
 }
 
@@ -525,6 +529,15 @@ fn draw_facts(
         .map(|successor| Some(ObjectReference::Live(successor.object.id)))
         .collect::<Vec<_>>();
     if !cards.is_empty() {
+        if pack.tracks_player_acts() {
+            let drawn = i64::try_from(cards.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+            let tally = HistoryObservationKind::Tallied {
+                player,
+                tally: PlayerTally::CardDrawn,
+                amount: GameInt::new(drawn),
+            };
+            facts.push(game, observation(flow, turn, tally));
+        }
         facts.push(
             game,
             observation(

@@ -64,6 +64,11 @@ fn announced(
     let Some((controller, choices)) = announcement(object) else {
         return Ok(());
     };
+    // A player faces a dilemma as they choose one or more modes. A copy
+    // chooses none.
+    if !choices.modes.is_empty() && before.is_none_or(|before| before.modes.is_empty()) {
+        dilemma(state, object.game, controller, facts);
+    }
     // An announcement adds targets. A change of targets keeps their number.
     let earlier = before.map_or(0, |before| before.targets().count());
     if choices.targets().count() <= earlier {
@@ -105,4 +110,25 @@ fn announced(
         );
     }
     Ok(())
+}
+
+fn dilemma(
+    state: &MagicState,
+    game: crate::state::GameInstanceId,
+    player: PlayerId,
+    facts: &mut GameObservations,
+) {
+    let Some(context) = state.active_or_enclosing_flow(game) else {
+        return;
+    };
+    let kind = HistoryObservationKind::Tallied {
+        player,
+        tally: PlayerTally::DilemmaFaced,
+        amount: GameInt::new(1),
+    };
+    let turn = context.flow().turn.turn;
+    facts.push(
+        game,
+        super::turn_history::observation(context.address().flow, turn, kind),
+    );
 }

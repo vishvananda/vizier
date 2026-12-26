@@ -504,24 +504,8 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 }
                 // Rule 608.2i. A turn's facts end with it, so what the next
                 // turn reads of this one stays as facts of the next turn.
-                let lost = self
-                    .facts
-                    .iter()
-                    .filter_map(|fact| {
-                        if let HistoryFactKind::Tallied {
-                            player,
-                            tally: PlayerTally::LifeLost,
-                            amount,
-                        } = &fact.kind
-                            && fact.flow == observation.flow
-                            && fact.turn == *ending
-                        {
-                            Some((*player, *amount))
-                        } else {
-                            None
-                        }
-                    })
-                    .collect::<Vec<_>>();
+                let lost = self.tallied_in_turn(&observation.flow, ending, PlayerTally::LifeLost);
+                let drawn = self.tallied_in_turn(&observation.flow, ending, PlayerTally::CardDrawn);
                 let damaged = self.damaged_since_their_turn(&observation.flow, ending, *player);
                 let (attacked, earlier) = self.attacked_in_turn(&observation.flow, ending, *player);
                 *self = self.at_turn(&observation.flow, &observation.turn);
@@ -539,6 +523,13 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                         player,
                         tally: PlayerTally::CombatDamagedSinceTheirTurn,
                         amount: GameInt::new(1),
+                    }));
+                }
+                for (player, amount) in drawn {
+                    self.record(observation.fact(HistoryFactKind::Tallied {
+                        player,
+                        tally: PlayerTally::DrewLastTurn,
+                        amount,
                     }));
                 }
                 for (player, amount) in lost {
@@ -573,7 +564,35 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     }
 }
 
-impl<R: Clone, T: Clone, F: Clone + Eq> RulesHistory<R, T, F> {
+impl<R: Clone, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
+    /// The player and the amount of each fact of `tally` in the turn
+    /// `ending`. One pass over the facts.
+    fn tallied_in_turn(
+        &self,
+        flow: &F,
+        ending: &T,
+        tally: PlayerTally,
+    ) -> Vec<(PlayerId, GameInt)> {
+        self.facts
+            .iter()
+            .filter_map(|fact| {
+                if let HistoryFactKind::Tallied {
+                    player,
+                    tally: kept,
+                    amount,
+                } = &fact.kind
+                    && *kept == tally
+                    && fact.flow == *flow
+                    && fact.turn == *ending
+                {
+                    Some((*player, *amount))
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
     /// Drops what happened in the combat of `flow` that ended. One pass over
     /// the facts, and no copy when no fact of a combat is there.
     fn forget_combat(&mut self, flow: &F) {

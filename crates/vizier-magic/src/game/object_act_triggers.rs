@@ -353,6 +353,7 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::Counter
                 | PerformedKeywordAction::PlayLandFromExile
+                | PerformedKeywordAction::PlayLandElsewhere
                 | PerformedKeywordAction::LoseNoncreatureToOpponent
                 | PerformedKeywordAction::LoseCreatureSpellToOpponent
                 | PerformedKeywordAction::UsePlayPermission

@@ -753,6 +753,11 @@ fn cast(part: &ir::ObjectFilter) -> Option<(Option<&ir::PlayerSet>, Option<Histo
             zone: ir::EventZone::Hand,
             players: ir::PlayerSet::One(ir::PlayerRef::CasterOf(caster)),
         }) if matches!(caster.as_ref(), ir::ObjectRef::Candidate) => Some(HistoryZone::Hand),
+        // "From a graveyard": from that of any player.
+        Some(ir::ZoneScope::Players {
+            zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::All,
+        }) => Some(HistoryZone::Graveyard),
         Some(ir::ZoneScope::Players { .. } | ir::ZoneScope::Shared(_)) => return None,
     };
     let by = by.as_ref().filter(|by| !matches!(by, ir::PlayerSet::All));

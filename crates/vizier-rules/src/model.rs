@@ -729,6 +729,18 @@ tagged_kinds! {
         /// One if this player can planeswalk: they are the planar controller
         /// of a Planechase game (rule 701.31a).
         MayPlaneswalk = 148,
+        /// Lands this player played this turn from anywhere but their hand
+        /// (rule 305.1).
+        LandsPlayedOutsideHand = 168,
+        /// Abilities of cards in a graveyard that this player activated this
+        /// turn.
+        GraveyardAbilityActivations = 169,
+        /// Exhaust abilities that this player activated this turn.
+        ExhaustActivations = 170,
+        /// Times this player faced a dilemma this turn.
+        DilemmasFaced = 171,
+        /// Cards this player drew in the turn before this one.
+        CardsDrawnLastTurn = 172,
     }
 }
 

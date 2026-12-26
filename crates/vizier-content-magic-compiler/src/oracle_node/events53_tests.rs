@@ -610,3 +610,33 @@ fn a_block_and_an_attack_of_this_combat_are_read() {
         "{attacked_you:?}"
     );
 }
+
+#[test]
+fn an_act_of_this_turn_or_the_turn_before_is_read() {
+    for (type_line, text) in [
+        (
+            "Creature — Zombie Horror",
+            "At the beginning of each end step, draw a card if you've cast a spell from a \
+             graveyard or activated an ability of a card in a graveyard this turn.",
+        ),
+        (
+            "Legendary Creature — Spider Human Hero",
+            "At the beginning of your end step, if you've played a land or cast a spell this turn \
+             from anywhere other than your hand, this creature deals damage equal to its \
+             power to any target.",
+        ),
+        (
+            "Legendary Creature — Elemental",
+            "At the beginning of each end step, if you faced a dilemma this turn, target opponent \
+             exiles cards from the top of their library until they exile a nonland card. You may \
+             cast that card without paying its mana cost. (You face a dilemma as you choose one \
+             or more modes for a spell or ability.)",
+        ),
+        (
+            "Ongoing Scheme",
+            "At the beginning of your upkeep, if you drew a card last turn, abandon this scheme.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

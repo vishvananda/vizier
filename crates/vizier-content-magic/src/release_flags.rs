@@ -91,8 +91,6 @@ fn asks_mana_sources(operation: &Operation) -> bool {
     asks
 }
 
-/// Whether the program reads the creatures that convoked a spell: a test of
-/// each candidate, or the count of them.
 /// Whether an operation asks what a creature did in the present combat.
 fn asks_combat_acts(operation: &Operation) -> bool {
     if let Operation::CountMoves { moves, .. } = operation {
@@ -113,6 +111,8 @@ fn asks_combat(predicate: &ObjectPredicate) -> bool {
     ) || predicate.children().iter().any(asks_combat)
 }
 
+/// Whether the program reads the creatures that convoked a spell: a test of
+/// each candidate, or the count of them.
 fn asks_convokers(operations: &[Operation]) -> bool {
     let tests = |operation: &Operation| {
         let Operation::SelectMatching { predicate, .. } = operation else {
