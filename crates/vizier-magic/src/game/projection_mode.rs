@@ -374,7 +374,24 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                     .into_iter()
                     .map(|(mode, label)| (mode.0, label))
                     .collect(),
-                "Choose a type",
+                match list.quality() {
+                    vizier_content_magic::EntryValueKind::Color => "Choose a color",
+                    vizier_content_magic::EntryValueKind::BasicLandType => {
+                        "Choose a basic land type"
+                    }
+                    vizier_content_magic::EntryValueKind::Opponent
+                    | vizier_content_magic::EntryValueKind::CreatureType
+                    | vizier_content_magic::EntryValueKind::CardType
+                    | vizier_content_magic::EntryValueKind::ColorExceptWhite
+                    | vizier_content_magic::EntryValueKind::ColorExceptBlue
+                    | vizier_content_magic::EntryValueKind::ColorExceptBlack
+                    | vizier_content_magic::EntryValueKind::ColorExceptRed
+                    | vizier_content_magic::EntryValueKind::ColorExceptGreen
+                    | vizier_content_magic::EntryValueKind::AnchorWords { .. }
+                    | vizier_content_magic::EntryValueKind::Listed(_)
+                    | vizier_content_magic::EntryValueKind::Player
+                    | vizier_content_magic::EntryValueKind::CardName(_) => "Choose a type",
+                },
                 false,
             )
         }

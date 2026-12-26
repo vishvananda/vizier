@@ -1,14 +1,38 @@
-//! A choice among the types that a permanent's text lists (CR 607.2d). The
-//! modes are the listed creature types or card types that the pack knows,
-//! with the handles of the unrestricted choice of the same kind.
+//! A choice among the types or colors that a permanent's text lists (CR
+//! 607.2d). The modes are the listed values that the pack knows, with the
+//! handles of the unrestricted choice of the same kind.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{EntryValueKind, ListedTypes, SubtypeId};
+use vizier_content_magic::{BasicLandType, EntryValueKind, ListedTypes, SubtypeId};
 use vizier_core::PlayerId;
 
 use super::super::in_flight::InFlightAction;
 use super::{MagicEngine, MagicOutcome, PendingModeDecision, card_type};
-use crate::state::{ModeId, TypedValue};
+use crate::state::{Color, ModeId, TypedValue};
+
+/// The printed words of the basic land types, in the order of their values.
+const LAND_TYPES: [(&str, BasicLandType); 5] = [
+    ("Plains", BasicLandType::Plains),
+    ("Island", BasicLandType::Island),
+    ("Swamp", BasicLandType::Swamp),
+    ("Mountain", BasicLandType::Mountain),
+    ("Forest", BasicLandType::Forest),
+];
+
+/// The printed words of the colors, in the order of `Color::ALL`.
+const COLORS: [&str; 5] = ["White", "Blue", "Black", "Red", "Green"];
+
+/// The listed words of a fixed vocabulary, with one handle for each value.
+fn vocabulary(
+    words: impl Iterator<Item = &'static str>,
+    list: ListedTypes,
+) -> Vec<(ModeId, String)> {
+    (1..)
+        .zip(words)
+        .filter(|(_, word)| list.words().contains(word))
+        .map(|(mode, word)| (ModeId(mode), word.to_owned()))
+        .collect()
+}
 
 /// The offered modes and their printed words.
 ///
@@ -32,12 +56,27 @@ pub(in crate::game) fn options(engine: &MagicEngine, list: ListedTypes) -> Vec<(
                 .filter(|(_, name)| listed(name))
                 .collect()
         }
+        ListedTypes::IslandOrSwamp => vocabulary(LAND_TYPES.iter().map(|(word, _)| *word), list),
+        ListedTypes::BlackOrRed => vocabulary(COLORS.into_iter(), list),
     }
 }
 
 /// Whether the value is one of the listed types.
 pub(super) fn admits(engine: &MagicEngine, list: ListedTypes, value: &TypedValue) -> bool {
     let catalog = engine.pack.catalog();
+    if let TypedValue::BasicLandType(chosen) = value {
+        return list.quality() == EntryValueKind::BasicLandType
+            && LAND_TYPES
+                .iter()
+                .any(|(word, land)| land == chosen && list.words().contains(word));
+    }
+    if let TypedValue::Color(chosen) = value {
+        return list.quality() == EntryValueKind::Color
+            && Color::ALL
+                .iter()
+                .zip(COLORS)
+                .any(|(color, word)| color == chosen && list.words().contains(&word));
+    }
     let name = if let TypedValue::CreatureType(subtype) = value
         && list.quality() == EntryValueKind::CreatureType
     {
@@ -61,10 +100,17 @@ pub(super) fn answer(
         return None;
     };
     let index = mode.0.checked_sub(1)?;
-    let value = if list.quality() == EntryValueKind::CardType {
-        card_type::answer(engine, modes)?
-    } else {
-        TypedValue::CreatureType(SubtypeId::from_index(index))
+    let value = match list {
+        ListedTypes::Tribes => TypedValue::CreatureType(SubtypeId::from_index(index)),
+        ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes => {
+            card_type::answer(engine, modes)?
+        }
+        ListedTypes::IslandOrSwamp => {
+            TypedValue::BasicLandType(LAND_TYPES.get(usize::try_from(index).ok()?)?.1)
+        }
+        ListedTypes::BlackOrRed => {
+            TypedValue::Color(*Color::ALL.get(usize::try_from(index).ok()?)?)
+        }
     };
     admits(engine, list, &value).then_some(value)
 }

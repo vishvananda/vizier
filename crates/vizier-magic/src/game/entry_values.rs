@@ -895,16 +895,20 @@ impl MagicEngine {
     }
 
     /// Resolve the human-readable vocabulary of a currently offered card-type
-    /// entry choice without exposing catalog ordinals as source-language terms.
+    /// or listed entry choice without exposing catalog ordinals as
+    /// source-language terms.
     #[must_use]
-    pub fn pending_card_type_modes(&self, decision: DecisionId) -> Option<Vec<(ModeId, String)>> {
+    pub fn pending_named_modes(&self, decision: DecisionId) -> Option<Vec<(ModeId, String)>> {
         let cursor = self.in_flight.as_ref()?;
         let kind = current_kind(self, cursor).filter(|_| cursor.decision == decision)?;
         match kind {
             EntryValueKind::CardType => Some(card_type::options(self)),
-            EntryValueKind::Listed(list) if list.quality() == EntryValueKind::CardType => {
-                Some(listed_type::options(self, list))
-            }
+            EntryValueKind::Listed(
+                list @ (ListedTypes::SpellCardTypes
+                | ListedTypes::NoncreatureSpellCardTypes
+                | ListedTypes::IslandOrSwamp
+                | ListedTypes::BlackOrRed),
+            ) => Some(listed_type::options(self, list)),
             EntryValueKind::Opponent
             | EntryValueKind::Player
             | EntryValueKind::Color
@@ -915,7 +919,7 @@ impl MagicEngine {
             | EntryValueKind::ColorExceptGreen
             | EntryValueKind::BasicLandType
             | EntryValueKind::CreatureType
-            | EntryValueKind::Listed(_)
+            | EntryValueKind::Listed(ListedTypes::Tribes)
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::CardName(_) => None,
         }
@@ -1012,7 +1016,10 @@ pub(super) fn stored_values(
             | EntryValueKind::ColorExceptBlue
             | EntryValueKind::ColorExceptBlack
             | EntryValueKind::ColorExceptRed
-            | EntryValueKind::ColorExceptGreen => (CHOSEN_COLOR_DESIGNATION, &mut color_slot),
+            | EntryValueKind::ColorExceptGreen
+            | EntryValueKind::Listed(ListedTypes::BlackOrRed) => {
+                (CHOSEN_COLOR_DESIGNATION, &mut color_slot)
+            }
             EntryValueKind::CreatureType | EntryValueKind::Listed(ListedTypes::Tribes) => (
                 crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION,
                 &mut creature_type_slot,
@@ -1022,7 +1029,7 @@ pub(super) fn stored_values(
                 ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes,
             ) => (CHOSEN_CARD_TYPE_DESIGNATION, &mut card_type_slot),
             EntryValueKind::CardName(_) => (CHOSEN_CARD_NAME_DESIGNATION, &mut name_slot),
-            EntryValueKind::BasicLandType => {
+            EntryValueKind::BasicLandType | EntryValueKind::Listed(ListedTypes::IslandOrSwamp) => {
                 (CHOSEN_BASIC_LAND_TYPE_DESIGNATION, &mut land_type_slot)
             }
         };

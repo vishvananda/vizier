@@ -19,8 +19,8 @@ pub enum EntryValueKind {
         first: AnchorWord,
         second: AnchorWord,
     },
-    /// One of the types that the printed choice lists (rule 607.2d). The
-    /// stored value has the quality of the list.
+    /// One of the types or colors that the printed choice lists (rule
+    /// 607.2d). The stored value has the quality of the list.
     Listed(ListedTypes),
     /// Any player, the chooser included.
     Player,
@@ -29,7 +29,7 @@ pub enum EntryValueKind {
     CardName(NameRestriction),
 }
 
-/// The words of a printed choice among types.
+/// The words of a printed choice among types or colors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ListedTypes {
     /// Eight creature types.
@@ -38,13 +38,19 @@ pub enum ListedTypes {
     SpellCardTypes,
     /// The card types of spells, planeswalkers in place of creatures.
     NoncreatureSpellCardTypes,
+    /// Two basic land types.
+    IslandOrSwamp,
+    /// Two colors.
+    BlackOrRed,
 }
 
 impl ListedTypes {
-    pub const ALL: [Self; 3] = [
+    pub const ALL: [Self; 5] = [
         Self::Tribes,
         Self::SpellCardTypes,
         Self::NoncreatureSpellCardTypes,
+        Self::IslandOrSwamp,
+        Self::BlackOrRed,
     ];
 
     #[must_use]
@@ -68,6 +74,8 @@ impl ListedTypes {
                 "Sorcery",
                 "Planeswalker",
             ],
+            Self::IslandOrSwamp => &["Island", "Swamp"],
+            Self::BlackOrRed => &["Black", "Red"],
         }
     }
 
@@ -77,6 +85,8 @@ impl ListedTypes {
         match self {
             Self::Tribes => EntryValueKind::CreatureType,
             Self::SpellCardTypes | Self::NoncreatureSpellCardTypes => EntryValueKind::CardType,
+            Self::IslandOrSwamp => EntryValueKind::BasicLandType,
+            Self::BlackOrRed => EntryValueKind::Color,
         }
     }
 }
@@ -140,6 +150,9 @@ impl NameRestriction {
 
 /// The first entry-value tag of a listed type choice. The list follows.
 const LIST_TAG: u8 = 12;
+
+/// The entry-value tags of further listed choices, above the card names.
+const SECOND_LIST_TAG: u8 = 249;
 
 /// The first entry-value tag of a card name choice. The restriction follows.
 const NAME_TAG: u8 = 241;
@@ -308,14 +321,13 @@ impl EntryValueKind {
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
-            Self::Listed(list) => {
-                LIST_TAG
-                    + match list {
-                        ListedTypes::Tribes => 0,
-                        ListedTypes::SpellCardTypes => 1,
-                        ListedTypes::NoncreatureSpellCardTypes => 2,
-                    }
-            }
+            Self::Listed(list) => match list {
+                ListedTypes::Tribes => LIST_TAG,
+                ListedTypes::SpellCardTypes => LIST_TAG + 1,
+                ListedTypes::NoncreatureSpellCardTypes => LIST_TAG + 2,
+                ListedTypes::IslandOrSwamp => LIST_TAG + 3,
+                ListedTypes::BlackOrRed => SECOND_LIST_TAG,
+            },
             Self::Opponent => 1,
             Self::Color => 2,
             Self::BasicLandType => 3,
@@ -361,8 +373,9 @@ impl EntryValueKind {
                     second: AnchorWord::ALL[(pair % 15) as usize],
                 })
             }
-            LIST_TAG..=14 => Some(Self::Listed(ListedTypes::ALL[(tag - LIST_TAG) as usize])),
-            0 | 15 | 249.. => None,
+            LIST_TAG..=15 => Some(Self::Listed(ListedTypes::ALL[(tag - LIST_TAG) as usize])),
+            SECOND_LIST_TAG => Some(Self::Listed(ListedTypes::BlackOrRed)),
+            0 | 250.. => None,
         }
     }
 }

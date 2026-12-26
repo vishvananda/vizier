@@ -95,7 +95,10 @@ pub(super) fn listed(list: vizier_rules::ListedTypes) -> String {
         .words()
         .iter()
         .map(|word| {
-            if list.quality() == crate::EntryValueKind::CardType {
+            if matches!(
+                list.quality(),
+                crate::EntryValueKind::CardType | crate::EntryValueKind::Color
+            ) {
                 word.to_ascii_lowercase()
             } else {
                 (*word).to_owned()
@@ -104,7 +107,8 @@ pub(super) fn listed(list: vizier_rules::ListedTypes) -> String {
         .collect::<Vec<_>>();
     words
         .split_last()
-        .map_or_else(String::new, |(last, leading)| {
-            format!("{}, or {last}", leading.join(", "))
+        .map_or_else(String::new, |(last, leading)| match leading {
+            [first] => format!("{first} or {last}"),
+            leading => format!("{}, or {last}", leading.join(", ")),
         })
 }

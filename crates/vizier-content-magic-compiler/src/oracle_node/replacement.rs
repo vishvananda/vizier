@@ -1683,13 +1683,14 @@ fn entry_choice(lowering: &mut Lowering, operation: &ir::Operation) -> Lowered<E
 ///
 /// Work: one visit of each option for each list.
 fn listed_types(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<EntryValueKind> {
-    let family = match kind {
-        ir::ValueKind::CreatureType => "CreatureType",
-        ir::ValueKind::CardType => "CardType",
-        ir::ValueKind::Color
-        | ir::ValueKind::ColorOrColorless
-        | ir::ValueKind::LandType
-        | ir::ValueKind::BasicLandType
+    let (family, quality) = match kind {
+        ir::ValueKind::CreatureType => ("CreatureType", EntryValueKind::CreatureType),
+        ir::ValueKind::CardType => ("CardType", EntryValueKind::CardType),
+        ir::ValueKind::LandType | ir::ValueKind::BasicLandType => {
+            ("LandType", EntryValueKind::BasicLandType)
+        }
+        ir::ValueKind::Color => ("Color", EntryValueKind::Color),
+        ir::ValueKind::ColorOrColorless
         | ir::ValueKind::NonbasicLandType
         | ir::ValueKind::Number
         | ir::ValueKind::Parity
@@ -1728,12 +1729,7 @@ fn listed_types(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<EntryVal
         .find(|list| {
             list.words().len() == words.len()
                 && list.words().iter().all(|word| words.contains(word))
-                && list.quality()
-                    == if family == "CardType" {
-                        EntryValueKind::CardType
-                    } else {
-                        EntryValueKind::CreatureType
-                    }
+                && list.quality() == quality
         })
         .map(EntryValueKind::Listed)
 }
@@ -1745,7 +1741,13 @@ fn entry_value_kind(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<Entr
         (ValueKind::BasicLandType, []) => Some(EntryValueKind::BasicLandType),
         (ValueKind::CreatureType, []) => Some(EntryValueKind::CreatureType),
         (ValueKind::CardType, []) => Some(EntryValueKind::CardType),
-        (ValueKind::CreatureType | ValueKind::CardType, listed) => listed_types(kind, listed),
+        (
+            ValueKind::CreatureType
+            | ValueKind::CardType
+            | ValueKind::LandType
+            | ValueKind::BasicLandType,
+            listed,
+        ) => listed_types(kind, listed),
         (ValueKind::CardName, [cards]) => {
             super::name_choice::restriction(cards).map(EntryValueKind::CardName)
         }
@@ -1771,6 +1773,7 @@ fn entry_value_kind(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<Entr
                 },
             ],
         ) if family == "ChoosableColor" => match (form.as_str(), operands.as_slice()) {
+            ("ColorList", colors) => listed_types(kind, colors),
             ("AnyColor", []) => Some(EntryValueKind::Color),
             ("Other", [Operand::Vocabulary { family, form }]) if family == "Color" => {
                 match form.as_str() {

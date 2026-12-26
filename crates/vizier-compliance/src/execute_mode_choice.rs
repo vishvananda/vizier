@@ -81,7 +81,7 @@ impl Driver {
         // one that the engine refuses is.
         if let Some(proto::value::Kind::RuleKey(name)) =
             action.value.as_ref().and_then(|value| value.kind.as_ref())
-            && let Some(types) = engine.pending_card_type_modes(pending.id)
+            && let Some(types) = engine.pending_named_modes(pending.id)
             && !types
                 .iter()
                 .any(|(_, candidate)| candidate.eq_ignore_ascii_case(name))
@@ -99,7 +99,7 @@ impl Driver {
         }
         let ordinals = match action.value.as_ref().and_then(|value| value.kind.as_ref()) {
             Some(proto::value::Kind::RuleKey(name)) => {
-                if let Some(types) = engine.pending_card_type_modes(pending.id) {
+                if let Some(types) = engine.pending_named_modes(pending.id) {
                     types.into_iter().find_map(|(mode, candidate)| {
                         candidate.eq_ignore_ascii_case(name).then_some(vec![mode])
                     })

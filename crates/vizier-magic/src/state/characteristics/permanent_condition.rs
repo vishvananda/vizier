@@ -655,8 +655,14 @@ pub(crate) fn entry_choice<'a>(
         | EntryValueKind::ColorExceptBlue
         | EntryValueKind::ColorExceptBlack
         | EntryValueKind::ColorExceptRed
-        | EntryValueKind::ColorExceptGreen => crate::state::CHOSEN_COLOR_DESIGNATION,
-        EntryValueKind::BasicLandType => crate::state::CHOSEN_BASIC_LAND_TYPE_DESIGNATION,
+        | EntryValueKind::ColorExceptGreen
+        | EntryValueKind::Listed(vizier_content_magic::ListedTypes::BlackOrRed) => {
+            crate::state::CHOSEN_COLOR_DESIGNATION
+        }
+        EntryValueKind::BasicLandType
+        | EntryValueKind::Listed(vizier_content_magic::ListedTypes::IslandOrSwamp) => {
+            crate::state::CHOSEN_BASIC_LAND_TYPE_DESIGNATION
+        }
         EntryValueKind::CreatureType
         | EntryValueKind::Listed(vizier_content_magic::ListedTypes::Tribes) => {
             crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION

@@ -574,3 +574,32 @@ fn a_shuffled_face_down_pile_of_creature_cards_is_manifested() {
     );
     compiles("Creature — Human Monk", &combat).unwrap();
 }
+
+#[test]
+fn a_listed_choice_of_two_land_types_or_colors_is_stored() {
+    let roots = |first: &str, second: &str| {
+        compiles(
+            "Enchantment",
+            &format!(
+                "As this enchantment enters, choose {first} or {second}.\nWhenever a \
+                 land of the chosen type an opponent controls becomes tapped, you gain \
+                 1 life."
+            ),
+        )
+    };
+    roots("Island", "Swamp").unwrap();
+    // No list holds this pair.
+    assert!(roots("Island", "Forest").is_err());
+    compiles(
+        "Enchantment",
+        "As this enchantment enters, choose black or red.",
+    )
+    .unwrap();
+    assert!(
+        compiles(
+            "Enchantment",
+            "As this enchantment enters, choose black or white."
+        )
+        .is_err()
+    );
+}
