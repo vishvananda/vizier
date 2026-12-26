@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events53.lady_octopus_casts_an_artifact_within_her_counters";
+case = "Lady Octopus casts an artifact spell with mana value up to her ingenuity counters without paying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53", "persistence:events53-lady_octopus_casts_an_artifact_within_her_counters"];
+covers = ["601.2", "118.9"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } }
+  mana A = {};
+  mana B = {};
+  card oracle "8e51fdb8-4f83-4e94-b36c-40a501075ecb" as $octopus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"ingenuity": 1}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $stone { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $octopus ability printed 2;
+  checkpoint;
+  A choose for $octopus choice 0 = $thopter;
+  A pass priority;
+  B pass priority;
+}

@@ -91,6 +91,11 @@ pub(super) fn ordinal(
     test: &ir::NumberTest,
     count: ir::NthCount,
 ) -> Lowered<NodeTrigger> {
+    if let ir::NumberTest::AnyOf(tests) = test
+        && count == ir::NthCount::PerPlayer
+    {
+        return either_draw(lowering, event, counted, test, tests);
+    }
     let nth = if let ir::NumberTest::Compare { comparison, value } = test
         && matches!(comparison, ir::Comparison::Equal)
         && let ir::Expr::Constant(nth) = value
@@ -112,6 +117,56 @@ pub(super) fn ordinal(
         ir::NthCount::PerPlayer => ordinal_value(lowering, event, counted, nth),
         ir::NthCount::AllPlayers => turn_ordinal(lowering, event, counted, nth),
     }
+}
+
+/// "Your first or second card each turn": one draw has one ordinal, so the
+/// observers of the two numbers share the ability without a second trigger
+/// (rules 121.2 and 603.2).
+fn either_draw(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+    test: &ir::NumberTest,
+    tests: &[ir::NumberTest],
+) -> Lowered<NodeTrigger> {
+    let mut numbers = Vec::new();
+    for part in tests {
+        if let ir::NumberTest::Compare {
+            comparison: ir::Comparison::Equal,
+            value: ir::Expr::Constant(nth),
+        } = part
+            && let Some(nth) = u32::try_from(*nth).ok().filter(|nth| *nth >= 1)
+            && !numbers.contains(&nth)
+        {
+            numbers.push(nth);
+        }
+    }
+    let draws = matches!(
+        counted,
+        ir::EventSpec::Player {
+            event: ir::PlayerEvent::Draws | ir::PlayerEvent::DrawsCard,
+            objects: None,
+            ..
+        }
+    );
+    let whole = draws && numbers.len() == tests.len();
+    let mut merged: Option<NodeTrigger> = None;
+    for &nth in numbers.iter().filter(|_| whole) {
+        let next = ordinal_value(lowering, event, counted, nth)?;
+        match merged.as_mut() {
+            Some(trigger) => trigger.alternatives.push(next.spec),
+            None => merged = Some(next),
+        }
+    }
+    merged.ok_or_else(|| {
+        lowering.field("test", |lowering| {
+            lowering.refuse(
+                "NumberTest",
+                test,
+                NodeCapability::Engine("trigger on other than one ordinal of a turn"),
+            )
+        })
+    })
 }
 
 /// "The fourth spell of a turn": one count for the casts of all players.
