@@ -459,9 +459,9 @@ fn remove_one_kind(
         | ir::Recipients::Target { .. }
         | ir::Recipients::Chosen
         | ir::Recipients::DamagedByEvent => {
+            let counter = vocabulary::counter_kind(lowering, kind)?;
             // No receipt: a number removed from a group is a sum that this
             // program does not form.
-            let counter = vocabulary::counter_kind(lowering, kind)?;
             return objects::each_recipient(
                 lowering,
                 scope,
@@ -488,7 +488,6 @@ fn remove_every_kind(
     operation: &ir::Operation,
     recipients: &ir::Recipients,
 ) -> Lowered<()> {
-    let several = "removing all counters from several objects at once";
     let target = match recipients {
         ir::Recipients::Objects(ir::ObjectSet::One(object)) => {
             // Announced targets must still be permanent and uniquely validated.
@@ -513,7 +512,7 @@ fn remove_every_kind(
                 return Err(lowering.refuse(
                     "Operation",
                     operation,
-                    NodeCapability::Engine(several),
+                    NodeCapability::Engine("removing all counters from several targets"),
                 ));
             }
             return objects::each_optional(lowering, scope, group.objects, |_, scope, target| {
@@ -528,8 +527,23 @@ fn remove_every_kind(
                 NodeCapability::Engine("removing all counters from a player"),
             ));
         }
+        // Each member loses its counters in turn. No player acts between
+        // them, and state-based actions wait for the whole spell.
         ir::Recipients::Objects(_) => {
-            return Err(lowering.refuse("Operation", operation, NodeCapability::Engine(several)));
+            let set = lowering.field("recipients", |lowering| {
+                objects::lower_recipients(lowering, scope, recipients)
+            })?;
+            let objects::Objects::Set(set, maximum) = set else {
+                return Err(lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine("removing all counters from these recipients"),
+                ));
+            };
+            return objects::for_each_selected(lowering, scope, set, maximum, |_, scope, item| {
+                remove_all(scope, item);
+                Ok(())
+            });
         }
         ir::Recipients::Union(_)
         | ir::Recipients::AttackedBy(_)

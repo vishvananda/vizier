@@ -186,12 +186,19 @@ fn every_counter_leaves_at_most_one_object() {
 }
 
 #[test]
+fn every_counter_of_several_objects_is_removed_but_not_counted() {
+    let lowered = program("Sorcery", "Remove all counters from all permanents.");
+    assert!(contains(&lowered.operations, &|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::RemoveAllCountersFromObject,
+            ..
+        }
+    )));
+}
+
+#[test]
 fn counter_removals_that_need_more_are_refused() {
-    refused_for(
-        "Instant",
-        "Remove all counters from all permanents.",
-        "removing all counters from several objects at once",
-    );
     refused_for(
         "Sorcery",
         "Choose one or more —\n• Destroy all creatures.\n• Destroy all planeswalkers.\n• Destroy all battles.\n• Exile all graveyards.\n• Each opponent loses all counters.",
