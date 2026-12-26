@@ -1216,29 +1216,7 @@ pub fn lower_objects(
         return Ok(Objects::Set(chosen, maximum));
     }
     if let ir::ObjectSet::Selected(result) | ir::ObjectSet::Recorded(result) = objects {
-        if let Some(&(set, maximum)) = scope.named_sets.get(&result.0) {
-            return Ok(Objects::Set(set, maximum));
-        }
-        let gap = match scope.selections.get(&result.0) {
-            Some(&(set, maximum)) if !super::search::found_cards_moved(scope, result.0) => {
-                return Ok(Objects::Set(set, maximum));
-            }
-            Some(_) => "selection of found cards after they moved",
-            None => {
-                // "Those permanents": what a continuous effect or a keyword
-                // action took as it was applied (rules 608.2c and 611.2c).
-                if matches!(objects, ir::ObjectSet::Recorded(_))
-                    && let Some(&(set, maximum)) = scope.affected_sets.get(&result.0)
-                {
-                    return Ok(Objects::Set(set, maximum));
-                }
-                if let Some(recorded) = super::recorded_moves::acted(lowering, scope, result.0) {
-                    return recorded;
-                }
-                "selection that no choice of this program records"
-            }
-        };
-        return Err(lowering.refuse("ObjectSet", objects, NodeCapability::Engine(gap)));
+        return recorded_choice(lowering, scope, objects, result.0);
     }
     if let ir::ObjectSet::Zone {
         scope: zone,
@@ -1270,6 +1248,39 @@ pub fn lower_objects(
         return united;
     }
     lower_single_object(lowering, scope, objects).map(Objects::One)
+}
+
+/// The objects that a recorded choice took, or those that an earlier
+/// instruction acted on (rules 608.2c and 608.2d).
+fn recorded_choice(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    result: u32,
+) -> Lowered<Objects> {
+    if let Some(&(set, maximum)) = scope.named_sets.get(&result) {
+        return Ok(Objects::Set(set, maximum));
+    }
+    let gap = match scope.selections.get(&result) {
+        Some(&(set, maximum)) if !super::search::found_cards_moved(scope, result) => {
+            return Ok(Objects::Set(set, maximum));
+        }
+        Some(_) => "selection of found cards after they moved",
+        None => {
+            // "Those permanents": what a continuous effect or a keyword
+            // action took as it was applied (rules 608.2c and 611.2c).
+            if matches!(objects, ir::ObjectSet::Recorded(_))
+                && let Some(&(set, maximum)) = scope.affected_sets.get(&result)
+            {
+                return Ok(Objects::Set(set, maximum));
+            }
+            if let Some(recorded) = super::recorded_moves::acted(lowering, scope, result) {
+                return recorded;
+            }
+            "selection that no choice of this program records"
+        }
+    };
+    Err(lowering.refuse("ObjectSet", objects, NodeCapability::Engine(gap)))
 }
 
 /// The members of a set that are in exile or on the battlefield.

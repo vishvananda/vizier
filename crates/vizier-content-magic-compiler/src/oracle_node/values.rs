@@ -7,7 +7,7 @@ use vizier_rules::{
 };
 
 use super::bindings::{EventAmount, EventPlayer, Scope};
-use super::context::{Lowered, Lowering, NodeCapability, PathStep};
+use super::context::{Lowered, Lowering, NodeCapability, PathStep, Refused};
 
 mod counter_count;
 pub(in crate::oracle_node) mod number_functions;
@@ -648,28 +648,16 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::Performed(result) | ir::Expr::PerformedTotal(result)
             if scope.paid_amounts.contains_key(&result.0) =>
         {
-            scope.paid_amounts.get(&result.0).copied().ok_or_else(|| {
-                lowering.refuse(
-                    "Expr",
-                    expr,
-                    NodeCapability::Engine(
-                        "a number that no event or instruction of this program supplies",
-                    ),
-                )
-            })
+            scope
+                .paid_amounts
+                .get(&result.0)
+                .copied()
+                .ok_or_else(|| unsupplied(lowering, expr))
         }
         ir::Expr::Performed(result) | ir::Expr::PerformedTotal(result)
             if scope.joined_payment == Some(result.0) =>
         {
-            super::join_forces::total(scope, result.0).ok_or_else(|| {
-                lowering.refuse(
-                    "Expr",
-                    expr,
-                    NodeCapability::Engine(
-                        "a number that no event or instruction of this program supplies",
-                    ),
-                )
-            })
+            super::join_forces::total(scope, result.0).ok_or_else(|| unsupplied(lowering, expr))
         }
         ir::Expr::Performed(result) | ir::Expr::DamagePreventedBy(result)
             if matches!(
@@ -988,6 +976,15 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
     }
 }
 
+/// The refusal of a number that nothing in the program states.
+fn unsupplied(lowering: &mut Lowering, expr: &ir::Expr) -> Refused {
+    lowering.refuse(
+        "Expr",
+        expr,
+        NodeCapability::Engine("a number that no event or instruction of this program supplies"),
+    )
+}
+
 /// The register holding a bound integer result or offered X value.
 fn lower_bound_value(
     lowering: &mut Lowering,
@@ -1002,15 +999,7 @@ fn lower_bound_value(
     }
     bound(scope, result)
         .map(|binding| binding.value)
-        .ok_or_else(|| {
-            lowering.refuse(
-                "Expr",
-                expr,
-                NodeCapability::Engine(
-                    "a number that no event or instruction of this program supplies",
-                ),
-            )
-        })
+        .ok_or_else(|| unsupplied(lowering, expr))
 }
 
 /// The life that the source recorded as it entered.
