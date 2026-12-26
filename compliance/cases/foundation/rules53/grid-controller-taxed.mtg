@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.grid_controller_taxed";
+case = "Defense Grid also raises the cost for its controller on another turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana B = { red: 1, colorless: 2 };
+  card oracle "22ba474e-f6e6-450d-a4cf-0739f0b51079" as $g { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B cast $s hold choosing { target_group 1 = [A]; };
+}
