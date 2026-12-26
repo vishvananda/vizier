@@ -344,7 +344,8 @@ pub(super) fn source_change(
     {
         if !matches!(change, ir::CounterChange::LastRemoved) {
             counters_changed(lowering, event, event, true)
-        } else if lowering.battlefield_only()
+        } else if (lowering.battlefield_only()
+            || lowering.zones.as_deref() == Some(&[crate::AbilityZone::Exile]))
             && matches!(objects, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
             && by.is_none()
             && let Some(kind) = kind

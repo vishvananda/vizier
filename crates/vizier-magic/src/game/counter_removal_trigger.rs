@@ -130,6 +130,9 @@ pub(super) fn collect_in_exile(
                 (super::source_counter::kind_id(counter) == *kind).then_some(true)
             } else if let TriggerEventKind::CountersRemoved(counter) = trigger.event {
                 (super::source_counter::kind_id(counter) == *kind).then_some(false)
+            } else if let TriggerEventKind::LastCounterRemoved(counter) = trigger.event {
+                (super::source_counter::kind_id(counter) == *kind && after.get() == 0)
+                    .then_some(false)
             } else {
                 None
             };
