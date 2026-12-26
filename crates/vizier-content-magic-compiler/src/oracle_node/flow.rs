@@ -722,7 +722,7 @@ fn observed_snow_choice(
     true
 }
 
-fn lower_instruction(
+pub(super) fn lower_instruction(
     lowering: &mut Lowering,
     scope: &mut Scope,
     instruction: &ir::Instruction,

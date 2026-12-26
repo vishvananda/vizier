@@ -985,15 +985,23 @@ impl Emitter {
                     .all(|operation| reads(operation, choice));
             }
             if let Operation::ApplyAction { kind, .. } = operation {
-                return *kind == choice;
+                // A look moves nothing either (rule 701.20e).
+                return *kind == choice
+                    || matches!(
+                        kind,
+                        vizier_rules::ActionKind::InspectObject
+                            | vizier_rules::ActionKind::InspectHand
+                    );
             }
-            // A reveal moves nothing, and a stored choice is only read.
+            // A reveal moves nothing, a stored choice is only read and a
+            // decision changes nothing.
             matches!(
                 operation,
                 Operation::ProposeEvent {
                     kind: vizier_rules::ProposalKind::Reveal,
                     ..
                 } | Operation::LoadCapture { .. }
+                    | Operation::Choose { .. }
             ) || silent(operation)
         }
         self.effects()

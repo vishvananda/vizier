@@ -4,6 +4,7 @@ use super::command_card::abandon as abandon_scheme;
 use oracle_ir_grammar::model::ir;
 
 mod point_replacement;
+mod unread_offer;
 pub(super) use point_replacement::point_replacement_fact;
 
 use vizier_rules::{
@@ -799,10 +800,7 @@ fn dispatch_operation(
         }
         // The flow owner lowers a payment with the test that reads it. Here
         // the payment stands where no such owner takes it.
-        ir::Operation::PayCost { .. } => {
-            let gap = NodeCapability::Engine("a payment in a position that no payment stage takes");
-            Err(lowering.refuse("Operation", operation, gap))
-        }
+        ir::Operation::PayCost { .. } => unread_offer::lower(lowering, scope, operation),
     }
 }
 
