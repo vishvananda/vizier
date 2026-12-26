@@ -246,11 +246,50 @@ pub(in crate::game) fn current_library_choice(
         return None;
     }
     let request = current(cursor.evaluation.as_ref()?.requests.front()).ok()?;
-    let owner = request.library_owner?;
     let selection = choice(engine, object, request).ok()?;
+    let owner = match request.library_owner {
+        Some(owner) => owner,
+        None => found_set_owner(engine, request.player, &selection.candidates)?,
+    };
     (request.player == cursor.decision_player
         && super::object_group::matches_stage(&cursor.stage, &selection))
     .then_some((owner, selection.candidates))
+}
+
+/// A choice among the cards that a player found in their own library and that
+/// still wait there is a choice in that library. The player knows them, so the
+/// view shows them.
+fn found_set_owner(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+    candidates: &[ObjectId],
+) -> Option<vizier_core::PlayerId> {
+    let library = engine.location(crate::state::ZoneKind::Library, Some(player));
+    let record = super::resolution_progress(engine)?;
+    let found: std::collections::BTreeSet<ObjectId> = record
+        .selections
+        .iter()
+        .flatten()
+        .filter_map(|reference| match reference {
+            ObjectReference::Live(card) => Some(*card),
+            ObjectReference::LastKnown(_) => None,
+        })
+        .collect();
+    let found_and_there = candidates.iter().all(|card| {
+        found.contains(card)
+            && engine
+                .rules_query()
+                .object(*card)
+                .is_some_and(|state| state.location.region == library.region)
+    });
+    // A card that was revealed to the player is in the view already.
+    let shown_to_the_player = candidates.iter().all(|card| {
+        engine
+            .rules_query()
+            .object_knowledge(player, *card)
+            .contains(crate::state::KnowledgeMask::DEFINITION)
+    });
+    (found_and_there && !shown_to_the_player).then_some(player)
 }
 
 /// The library cards that the searcher chose earlier in this resolution and

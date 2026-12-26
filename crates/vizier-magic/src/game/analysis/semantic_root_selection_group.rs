@@ -27,7 +27,6 @@ pub(super) fn restore(
     let error = SimulationError::InvalidObservation;
     if !choice.prior.is_empty()
         || !choice.prior_placements.is_empty()
-        || !choice.inspected.is_empty()
         || choice.mode_position != evaluation.mode_ordinal
         || choice.resource_payment.is_some()
         || choice.combat_declaration.is_some()
@@ -75,6 +74,16 @@ pub(super) fn restore(
     cursor.refresh_hash();
     engine.in_flight = Some(cursor);
     engine.validate_in_flight().map_err(|_| error)?;
+    // Only a choice in a library has inspected cards.
+    if !choice.inspected.is_empty()
+        && crate::game::resolution_evaluation::object_selection::current_library_choice(
+            engine,
+            subject.object(),
+        )
+        .is_none()
+    {
+        return Err(error);
+    }
     let outcome = crate::game::resolution_evaluation::pending_outcome(
         engine,
         engine.in_flight.as_ref().ok_or(error)?,
