@@ -206,6 +206,8 @@ pub struct OfferFace {
     pub exact_value: bool,
     /// The spell is cast transformed: only the back face of the card.
     pub transformed: bool,
+    /// The mana value is at least this, below 16.
+    pub minimum_value: u8,
 }
 
 impl OfferFace {
@@ -218,12 +220,13 @@ impl OfferFace {
             | ((self.colors as u32) << 16)
             | ((self.exact_value as u32) << 21)
             | ((self.transformed as u32) << 22)
+            | (((self.minimum_value & 0xf) as u32) << 23)
     }
 
     /// The face of a code. An unknown bit gives none.
     #[must_use]
     pub const fn from_code(code: u32) -> Option<Self> {
-        if code >= 1 << 23 {
+        if code >= 1 << 27 {
             return None;
         }
         let bytes = code.to_le_bytes();
@@ -233,6 +236,7 @@ impl OfferFace {
             colors: (bytes[2] as u32 & Self::COLORS) as u8,
             exact_value: code & (1 << 21) != 0,
             transformed: code & (1 << 22) != 0,
+            minimum_value: ((code >> 23) & 0xf) as u8,
         })
     }
 }

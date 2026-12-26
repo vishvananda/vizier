@@ -163,6 +163,10 @@ fn accepts(
                     &ObjectPredicate::Colors(terms.colors),
                     &[],
                 ))
+            && (terms.minimum_value == 0
+                || pack
+                    .mana_value(face, &std::collections::BTreeMap::new())
+                    .is_some_and(|value| value.get() >= i64::from(terms.minimum_value)))
             && offer.subtype.as_deref().is_none_or(|subtype| {
                 crate::game::cost_spell_filter::offered_face_holds(
                     pack,
