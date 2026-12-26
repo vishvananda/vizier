@@ -265,9 +265,10 @@ pub(in crate::game) fn begin(
         Err(error) => return Some(faulted(error)),
         Ok(true) => {}
     }
-    // Let the ordinary resolution owner finish an Aura's empty resolution.
-    // An explicit damage-source program still needs its cursor: its attachment
-    // query can recover the departed host, and provenance must survive planning.
+    // Let the ordinary resolution owner finish the ability of an Aura whose
+    // attached object left. An explicit damage-source program still needs its
+    // cursor: its attachment query can recover the departed host, and
+    // provenance must survive planning.
     // A sequence with a copy also needs it: an Aura on a player has no attached
     // object, and only the cursor resolves the sequence.
     if !super::stack_copy::sequenced(program)
@@ -276,6 +277,7 @@ pub(in crate::game) fn begin(
             definition,
             ability,
         )
+        && !runs_only_here(engine.rules_query(), program, definition, ability)
         && !program
             .captures
             .iter()
@@ -291,6 +293,31 @@ pub(in crate::game) fn begin(
             Err(error) => return Some(faulted(error)),
         };
     Some(super::run(engine, meta, object, evaluation, None))
+}
+
+/// Whether the program has each input and the ordinary resolution owner cannot
+/// run it: it asks a player, or it reads what one of its own events commits.
+/// "When enchanted creature dies" needs no attached object (rule 603.10a). The
+/// work is linear in the program.
+fn runs_only_here(
+    engine: crate::game::query::RulesQuery<'_>,
+    program: &vizier_rules::Program,
+    definition: &vizier_content_magic::AbilityDefinition,
+    ability: &StackAbilityState,
+) -> bool {
+    (super::reads_committed_results(&program.operations)
+        || vizier_content_magic::any_operation(&program.operations, &|operation| {
+            matches!(operation, vizier_rules::Operation::Choose { .. })
+        }))
+        && crate::game::triggers::stack_parameters(
+            engine,
+            program,
+            definition,
+            ability,
+            &ability.choices,
+            None,
+        )
+        .is_some()
 }
 
 pub(in crate::game) fn begin_after_payment(

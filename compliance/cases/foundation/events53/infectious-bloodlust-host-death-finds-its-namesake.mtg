@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.infectious-bloodlust-host-death-finds-its-namesake";
+case = "When the enchanted creature dies its controller searches and takes the second Infectious Bloodlust";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Infectious Bloodlust"];
+covers = ["603.6c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9cd8ca01-e8a9-47ea-8899-b016a2dcaea8" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "9cd8ca01-e8a9-47ea-8899-b016a2dcaea8" as $second; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $bolt targeting $bear;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$second];
+}
