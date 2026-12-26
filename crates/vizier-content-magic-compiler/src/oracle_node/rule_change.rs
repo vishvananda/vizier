@@ -2257,6 +2257,7 @@ pub(super) fn attached_contribution(
             | Rule::Participation(..)
             | Rule::Prohibit(..)
             | Rule::AttackDespiteDefender
+            | Rule::MayAssignAsUnblocked
     ) {
         let mut emitter = Emitter::default();
         rule.emit(&mut emitter);
