@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
+  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1134,7 +1134,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no play permission reads this filter]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2906,7 +2906,7 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no play permission reads this filter]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3638,7 +3638,7 @@
         "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
-        "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
+        "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no play permission reads this filter]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",

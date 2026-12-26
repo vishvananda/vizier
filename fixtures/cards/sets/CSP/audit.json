@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
+  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 155,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 26
+    "parsed": 134,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -1183,87 +1183,37 @@
     {
       "name": "Surging Aether",
       "oracle_id": "060b1a76-22a4-48a5-a353-4d0501367956",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "ripple",
-          "semantic_fragments": [
-            "keyword:ripple"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Surging Dementia",
       "oracle_id": "dd7f46c2-98f7-46e6-92ce-51fa95d2f0c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "ripple",
-          "semantic_fragments": [
-            "keyword:ripple"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Surging Flame",
       "oracle_id": "3c51b991-f6fa-44d2-81a3-0894939f3c22",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "ripple",
-          "semantic_fragments": [
-            "keyword:ripple"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Surging Might",
       "oracle_id": "04647861-0023-432b-9b24-77264f11e470",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "ripple",
-          "semantic_fragments": [
-            "keyword:ripple"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Surging Sentinels",
       "oracle_id": "0b98ae2a-56ac-485d-b064-a06e1e8d4055",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "ripple",
-          "semantic_fragments": [
-            "keyword:ripple"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Survivor of the Unseen",
@@ -1451,66 +1401,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "ripple",
-      "semantic_fragments": [
-        "keyword:ripple"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 5515,
-      "blocked_cards": [
-        {
-          "name": "Surging Aether",
-          "oracle_id": "060b1a76-22a4-48a5-a353-4d0501367956"
-        },
-        {
-          "name": "Surging Dementia",
-          "oracle_id": "dd7f46c2-98f7-46e6-92ce-51fa95d2f0c8"
-        },
-        {
-          "name": "Surging Flame",
-          "oracle_id": "3c51b991-f6fa-44d2-81a3-0894939f3c22"
-        },
-        {
-          "name": "Surging Might",
-          "oracle_id": "04647861-0023-432b-9b24-77264f11e470"
-        },
-        {
-          "name": "Surging Sentinels",
-          "oracle_id": "0b98ae2a-56ac-485d-b064-a06e1e8d4055"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Surging Aether",
-          "oracle_id": "060b1a76-22a4-48a5-a353-4d0501367956"
-        },
-        {
-          "name": "Surging Dementia",
-          "oracle_id": "dd7f46c2-98f7-46e6-92ce-51fa95d2f0c8"
-        },
-        {
-          "name": "Surging Flame",
-          "oracle_id": "3c51b991-f6fa-44d2-81a3-0894939f3c22"
-        },
-        {
-          "name": "Surging Might",
-          "oracle_id": "04647861-0023-432b-9b24-77264f11e470"
-        },
-        {
-          "name": "Surging Sentinels",
-          "oracle_id": "0b98ae2a-56ac-485d-b064-a06e1e8d4055"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:an upkeep action without a test of each repetition]",
       "semantic_fragments": [
@@ -1547,7 +1437,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:keyword cost that is not a fixed amount of mana]",
       "semantic_fragments": [
@@ -1583,7 +1473,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::exiledtograveyard at abilities[{number}].cost.parts[{number}] [engine:a cost that moves an exiled card of another pool]",
       "semantic_fragments": [
@@ -1620,7 +1510,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:upkeep counters anywhere but on the source]",
       "semantic_fragments": [
@@ -1649,7 +1539,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:upkeep sacrifice per age counter of anything but one land]",
       "semantic_fragments": [
@@ -1683,7 +1573,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}] [engine:no producer of this event supplies these inputs]",
       "semantic_fragments": [
@@ -1711,7 +1601,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:branch for a source that is attached to nothing]",
       "semantic_fragments": [
@@ -1739,7 +1629,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
       "semantic_fragments": [
@@ -1767,7 +1657,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::objectaction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that acts on objects]",
       "semantic_fragments": [
@@ -1795,7 +1685,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::singleplayerscards at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
       "semantic_fragments": [
@@ -1823,7 +1713,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]",
       "semantic_fragments": [
@@ -1856,7 +1746,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.filter [engine:shared number]",
       "semantic_fragments": [
@@ -1884,7 +1774,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -1912,7 +1802,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -1940,7 +1830,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:creature that another creature attacks or blocks]",
       "semantic_fragments": [
@@ -1966,7 +1856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
       "semantic_fragments": [
@@ -1989,7 +1879,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2012,7 +1902,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2035,7 +1925,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]",
       "semantic_fragments": [
@@ -2059,7 +1949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition.filter [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -2087,7 +1977,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2110,7 +2000,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block assigned by a resolving ability]",
       "semantic_fragments": [
@@ -2133,7 +2023,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2159,7 +2049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:casting a card while its library is searched]",
       "semantic_fragments": [
@@ -2332,69 +2222,6 @@
     {
       "rank": 2,
       "semantic_fragments": [
-        "keyword:ripple"
-      ],
-      "ability_clauses": [
-        "ripple"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5501,
-      "blocked_cards": [
-        {
-          "name": "Surging Aether",
-          "oracle_id": "060b1a76-22a4-48a5-a353-4d0501367956",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surging Dementia",
-          "oracle_id": "dd7f46c2-98f7-46e6-92ce-51fa95d2f0c8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surging Flame",
-          "oracle_id": "3c51b991-f6fa-44d2-81a3-0894939f3c22",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surging Might",
-          "oracle_id": "04647861-0023-432b-9b24-77264f11e470",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surging Sentinels",
-          "oracle_id": "0b98ae2a-56ac-485d-b064-a06e1e8d4055",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Surging Aether",
-          "oracle_id": "060b1a76-22a4-48a5-a353-4d0501367956"
-        },
-        {
-          "name": "Surging Dementia",
-          "oracle_id": "dd7f46c2-98f7-46e6-92ce-51fa95d2f0c8"
-        },
-        {
-          "name": "Surging Flame",
-          "oracle_id": "3c51b991-f6fa-44d2-81a3-0894939f3c22"
-        },
-        {
-          "name": "Surging Might",
-          "oracle_id": "04647861-0023-432b-9b24-77264f11e470"
-        },
-        {
-          "name": "Surging Sentinels",
-          "oracle_id": "0b98ae2a-56ac-485d-b064-a06e1e8d4055"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
         "ability:activated",
         "timing:upkeep"
       ],
@@ -2446,7 +2273,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -2487,7 +2314,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2518,7 +2345,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:sacrifice",
@@ -2550,7 +2377,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

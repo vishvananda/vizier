@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
+  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -781,7 +781,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::enchant at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+          "ability_clause": "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -791,15 +791,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2019,29 +2010,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::enchant at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
       "semantic_fragments": [
         "ability:activated"
@@ -2063,7 +2031,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -2086,7 +2054,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
@@ -2109,7 +2077,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2132,7 +2100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2150,6 +2118,29 @@
         {
           "name": "Teferi's Realm",
           "oracle_id": "9851d934-2e07-49c8-b08b-15f96d0f3f0c"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Necromancy",
+          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
         }
       ],
       "unlocked_cards": []
@@ -2427,29 +2418,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Necromancy",
-          "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2459,7 +2427,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::enchant at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "change::setlandtype at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:land type replacement from a chosen type]",
         "duration::throughnextturn at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
         "eventspec::allattack at abilities[{number}].event [engine:declaration in which every matching creature attacks]",
@@ -2468,6 +2435,7 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.matching.left [engine:record of this event]",
         "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana that these objects could produce]",
         "objectfilter::chosenfilter at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:filter that an earlier choice made]",
+        "objectfilter::madeby at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.permanents.allof[{number}] [engine:record of the permanents that an ability made]",
         "objectfilter::nthchosen at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:order of a choice]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:object of an instruction that records no receipt]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:earlier objects that nothing keeps]",
@@ -2479,14 +2447,13 @@
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
         "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
-        "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
-        "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]"
+        "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 18,
       "complete_unlock_count": 13,
-      "score": 14822,
+      "score": 14821,
       "blocked_cards": [
         {
           "name": "City of Solitude",

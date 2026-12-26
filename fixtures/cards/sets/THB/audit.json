@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
+  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -246,16 +246,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::enchant at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
+          "ability_clause": "change::setcardtypes at abilities[{number}].body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2288,6 +2279,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "change::setcardtypes at abilities[{number}].body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Bronzehide Lion",
+          "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Bronzehide Lion",
+          "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
         "ability:activated"
@@ -2314,7 +2333,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:last known attachment]",
       "semantic_fragments": [
@@ -2342,7 +2361,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
       "semantic_fragments": [
@@ -2373,7 +2392,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}] [engine:a chosen x target count in one of several modes]",
       "semantic_fragments": [
@@ -2404,7 +2423,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
       "semantic_fragments": [
@@ -2432,7 +2451,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.filter [engine:attachments that a departed object had]",
       "semantic_fragments": [
@@ -2460,7 +2479,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:last known host of a source that this body does not keep]",
       "semantic_fragments": [
@@ -2488,7 +2507,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2516,7 +2535,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -2544,7 +2563,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -2579,7 +2598,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2607,7 +2626,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::devotionbonus at abilities[{number}].changes[{number}] [engine:no larger devotion]",
       "semantic_fragments": [
@@ -2635,7 +2654,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2663,7 +2682,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2689,29 +2708,6 @@
           "oracle_id": "ba9e129d-a3cf-431c-93af-f2e4902d40a0"
         }
       ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::enchant at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bronzehide Lion",
-          "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 17,
@@ -3052,29 +3048,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bronzehide Lion",
-          "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3085,7 +3058,7 @@
       ],
       "ability_clauses": [
         "ability::asevent at abilities[{number}] [engine:replacement of an event other than entry]",
-        "ability::enchant at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
+        "change::setcardtypes at abilities[{number}].body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
         "condition::objectmatches at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition [engine:no read of this object test here]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:last known attachment]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
@@ -3104,14 +3077,13 @@
         "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
         "playerrule::devotionbonus at abilities[{number}].changes[{number}] [engine:no larger devotion]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-        "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 18,
       "complete_unlock_count": 14,
-      "score": 15822,
+      "score": 15821,
       "blocked_cards": [
         {
           "name": "Allure of the Unknown",
