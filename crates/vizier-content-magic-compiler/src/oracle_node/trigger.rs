@@ -715,6 +715,11 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                     trigger.spec.observation_condition =
                         Some(TriggerObservationCondition::FromSourceControllersZone);
                     Ok(trigger)
+                } else if source_to_controller_graveyard(objects, from.as_ref(), to) {
+                    let mut trigger = zone_change(lowering, event, from.as_ref(), to)?;
+                    trigger.spec.observation_condition =
+                        Some(TriggerObservationCondition::ToSourceControllersZone);
+                    Ok(trigger)
                 } else if is_source(objects) {
                     zone_change(lowering, event, from.as_ref(), to)
                 } else {
@@ -1533,16 +1538,8 @@ fn named_object(objects: &ir::ObjectFilter) -> Option<&ir::ObjectRef> {
     None
 }
 
-/// The source's predecessor must have belonged to the controller's graveyard.
-fn source_from_controller_graveyard(
-    objects: &ir::ObjectFilter,
-    from: Option<&ir::EventZone>,
-    to: &ir::EventZone,
-) -> bool {
-    if !matches!(from, Some(ir::EventZone::Graveyard)) || !matches!(to, ir::EventZone::Battlefield)
-    {
-        return false;
-    }
+/// "This creature of yours": the source, owned by the ability's controller.
+fn own_source(objects: &ir::ObjectFilter) -> bool {
     let ir::ObjectFilter::AllOf(filters) = objects else {
         return false;
     };
@@ -1556,6 +1553,29 @@ fn source_from_controller_graveyard(
             ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
         ]
     )
+}
+
+/// "Is put into your graveyard from the battlefield": a permanent goes to the
+/// graveyard of its owner, so the controller must own it (rule 404.2).
+fn source_to_controller_graveyard(
+    objects: &ir::ObjectFilter,
+    from: Option<&ir::EventZone>,
+    to: &ir::EventZone,
+) -> bool {
+    matches!(from, Some(ir::EventZone::Battlefield))
+        && matches!(to, ir::EventZone::Graveyard)
+        && own_source(objects)
+}
+
+/// The source's predecessor must have belonged to the controller's graveyard.
+fn source_from_controller_graveyard(
+    objects: &ir::ObjectFilter,
+    from: Option<&ir::EventZone>,
+    to: &ir::EventZone,
+) -> bool {
+    matches!(from, Some(ir::EventZone::Graveyard))
+        && matches!(to, ir::EventZone::Battlefield)
+        && own_source(objects)
 }
 
 fn is_source(objects: &ir::ObjectFilter) -> bool {
