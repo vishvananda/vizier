@@ -41,6 +41,12 @@ pub(super) fn body(operation: &Operation) -> Option<(Register, &[Operation])> {
         .then_some((*item, operations.as_slice()))
 }
 
+/// The block that a loop over players or objects runs for each of them.
+#[must_use]
+pub fn loop_body(operation: &Operation) -> Option<&[Operation]> {
+    body(operation).map(|(_, block)| block)
+}
+
 impl ChoicePosition {
     /// Whether a loop holds the position.
     #[must_use]

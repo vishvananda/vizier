@@ -494,6 +494,7 @@ pub(crate) mod parity;
 pub(crate) mod partner;
 #[cfg(test)]
 mod partner_tests;
+mod pass_loop;
 #[cfg(test)]
 mod payment_actions_tests;
 mod payment_input;

@@ -385,10 +385,13 @@ fn read(
             ));
         }
     };
+    // The count can be the offered cards themselves. The player may cast any
+    // of them if the offer can be declined (rule 608.2g), and else must cast
+    // each copy.
+    let every = counts(count, cards);
     // A cast that no "may" holds is one that the player must make.
-    let all_copies = copies.is_some() && counts(count, cards);
-    let mandatory = !optional && (one(count) || all_copies);
-    let plays = if mandatory && all_copies {
+    let mandatory = !optional && (one(count) || copies.is_some() && every);
+    let plays = if every && (optional || mandatory) {
         MAXIMUM_OFFERED_PLAYS
     } else {
         plays(lowering, count, optional || mandatory)?

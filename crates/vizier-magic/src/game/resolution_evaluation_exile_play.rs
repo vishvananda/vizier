@@ -316,20 +316,28 @@ pub(in crate::game) fn proves_offered_casts(
         return false;
     };
     // An offer keeps no receipt. The resolution can put only the spells that
-    // its chooser casts above its object (rule 603.3).
+    // its chooser casts above its object (rule 603.3). Offers in a loop over
+    // players have a chooser for each pass, and each cast stays on the stack.
     engine
         .pack
         .verified_program(program)
         .is_some_and(|(program, _)| {
-            crate::game::program_action::contains(
-                &program.operations,
-                vizier_rules::ActionKind::OfferPlays,
-            )
-        })
-        && above.iter().all(|&spell| {
-            query.stack_spell(spell).is_some_and(|spell| {
-                spell.controller == player && spell.cast_via != crate::state::CastMethod::Copy
-            })
+            let offers = |operations: &[vizier_rules::Operation]| {
+                crate::game::program_action::contains(
+                    operations,
+                    vizier_rules::ActionKind::OfferPlays,
+                )
+            };
+            let in_passes = program.operations.iter().any(|operation| {
+                vizier_rules::choice_prefix::loop_body(operation).is_some_and(|block| offers(block))
+            });
+            offers(&program.operations)
+                && above.iter().all(|&spell| {
+                    query.stack_spell(spell).is_some_and(|spell| {
+                        (in_passes || spell.controller == player)
+                            && spell.cast_via != crate::state::CastMethod::Copy
+                    })
+                })
         })
 }
 

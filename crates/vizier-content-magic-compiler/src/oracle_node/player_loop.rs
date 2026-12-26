@@ -162,6 +162,10 @@ pub(super) fn lower(
     {
         return lowered;
     }
+    // Each player in turn may do one thing that ends before the next one.
+    if let Some(lowered) = super::pass_loop::lower(lowering, scope, domain, binding.0, body) {
+        return lowered;
+    }
     let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
         // The engine cannot wait for an answer inside a loop.
         let gap = if super::joint_step::holds_decision(body) {
