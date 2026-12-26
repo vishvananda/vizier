@@ -141,3 +141,12 @@ fn a_loop_over_objects_offers_each_payer_a_payment() {
         .is_empty()
     );
 }
+
+#[test]
+fn the_untap_symbol_is_a_payment_beside_a_resolution() {
+    accepted(
+        "Land",
+        "When this land enters, scry 1. If you weren't the starting player, you may untap this \
+         land instead.",
+    );
+}

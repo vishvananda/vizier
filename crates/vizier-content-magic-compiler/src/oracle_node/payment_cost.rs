@@ -420,6 +420,22 @@ fn read_part<'a>(
             tapped,
             symbol: false,
         } => change_tap(terms, selections, *tapped),
+        // "You may untap this land": the untap symbol beside a resolution
+        // asks what the words ask. A tapped source is what can be untapped.
+        ir::CostPart::ChangeTapState {
+            selections,
+            tapped: false,
+            symbol: true,
+        } if matches!(
+            selections.as_slice(),
+            [ir::CostObjectSelection {
+                objects: ir::ObjectSet::One(ir::ObjectRef::Source),
+                choose: None,
+            }]
+        ) =>
+        {
+            change_tap(terms, selections, false)
+        }
         ir::CostPart::Move {
             selections,
             destination,
