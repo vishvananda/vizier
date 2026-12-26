@@ -282,8 +282,20 @@ impl EntryOperand<'_> {
                 )?));
                 Ok(())
             }
-            // A token copy of such a card is a permanent that no card brings.
-            Self::Created(_) | Self::Meld(_) => Err(EngineFault::UnsupportedSpellProgram),
+            // A token that is a copy of such a card holds what it copied.
+            Self::Created(token) => {
+                let copy = match &mut token.representation {
+                    crate::state::Representation::CardLike(card) => card.copy.as_mut(),
+                    crate::state::Representation::Ability { .. }
+                    | crate::state::Representation::InherentAbility(_)
+                    | crate::state::Representation::Emblem { .. } => None,
+                };
+                let copy = copy.ok_or(EngineFault::UnsupportedSpellProgram)?;
+                copy.copiable.power = Some(power);
+                copy.copiable.toughness = Some(toughness);
+                Ok(())
+            }
+            Self::Meld(_) => Err(EngineFault::UnsupportedSpellProgram),
         }
     }
 

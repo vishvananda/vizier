@@ -250,8 +250,14 @@ fn counted(amount: &ir::Expr, produced: &Produced) -> Option<u32> {
 
 /// Whether the set is every object that the producer took.
 fn names_the_objects(set: &ir::ObjectSet, produced: &Produced) -> bool {
-    if let ir::ObjectSet::Transition { result, .. } = set {
-        return result.0 == produced.result;
+    if let ir::ObjectSet::Transition { result, phase } = set {
+        // A sacrificed permanent is read as it last was on the battlefield
+        // (rule 608.2h), an exiled card as it is in exile.
+        let read = match phase {
+            ir::ObjectPhase::Before => matches!(produced.producer, EntryProducer::Sacrificed(_)),
+            ir::ObjectPhase::After => matches!(produced.producer, EntryProducer::Exiled { .. }),
+        };
+        return read && result.0 == produced.result;
     }
     matches!(
         set,
