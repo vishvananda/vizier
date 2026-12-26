@@ -37,6 +37,15 @@ fn of_object(object: &ir::ObjectRef, filter: &ir::ObjectFilter) -> Option<ir::Co
                 .collect(),
         ));
     }
+    if let ir::ObjectFilter::AttachedCount {
+        attachments,
+        comparison,
+        value,
+    } = filter
+        && matches!(object, ir::ObjectRef::Source)
+    {
+        return Some(attachment_count(attachments, comparison.clone(), value));
+    }
     if let ir::ObjectFilter::Property {
         property: ir::Property::SpellX,
         test,
@@ -102,6 +111,29 @@ pub(super) fn arrived_in(condition: &ir::Condition) -> Option<ir::Condition> {
             value: ir::Expr::Constant(1),
         },
     })
+}
+
+/// The number of permanents of this kind that are attached to the source.
+fn attachment_count(
+    attachments: &ir::ObjectFilter,
+    comparison: ir::Comparison,
+    value: &ir::Expr,
+) -> ir::Condition {
+    let source = ir::ObjectFilter::SameObject(ir::ObjectRef::Source);
+    ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Permanent,
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            filter: ir::ObjectFilter::AllOf(vec![
+                attachments.clone(),
+                ir::ObjectFilter::AttachedTo(Box::new(source)),
+            ]),
+        })),
+        test: ir::NumberTest::Compare {
+            comparison,
+            value: value.clone(),
+        },
+    }
 }
 
 /// The same condition in the form whose owner reads it, for every place.
