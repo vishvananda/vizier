@@ -2,8 +2,8 @@
 //! 106.6).
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_content_magic::{
-    ManaProducer, ManaSpendAtom, ManaSpendFact, ManaSpendQuality,
-    ManaSpendRestrictionDefinition as Restriction, ManaSpendTerm, SubtypeId,
+    CardTypeId, ManaProducer, ManaSpendAtom, ManaSpendFact, ManaSpendQuality,
+    ManaSpendRestrictionDefinition as Restriction, ManaSpendTerm, SubtypeId, TypeLine,
 };
 
 use super::query::RulesQuery;
@@ -41,40 +41,49 @@ pub(super) fn for_units(
     Some((restrictions, riders))
 }
 
-/// What the producing permanent is as it produces the mana. A source that is
-/// no permanent now produces mana of no such kind.
-fn producers(
-    query: RulesQuery<'_>,
-    source: &ObjectReference,
-) -> impl Iterator<Item = ManaProducer> {
-    let ObjectReference::Live(object) = source else {
-        return [None, None].into_iter().flatten();
+/// What the producing permanent is. One that is gone, such as a creature that
+/// sacrificed itself for the mana, is read as it last was on the battlefield
+/// (rules 113.7a and 608.2h). A card elsewhere is no permanent, so its mana
+/// is of no such kind.
+fn producers(query: RulesQuery<'_>, source: &ObjectReference) -> Vec<ManaProducer> {
+    let known = match source {
+        ObjectReference::Live(object) if query.object(*object).is_some() => {
+            let Some(current) = query
+                .object(*object)
+                .filter(|value| matches!(value.role, ObjectRole::Permanent(_)))
+                .and_then(|_| query.current_characteristics_shared(*object).ok())
+            else {
+                return Vec::new();
+            };
+            return producer_kinds(query, &current.type_line);
+        }
+        ObjectReference::Live(object) => query.latest_last_known(*object),
+        ObjectReference::LastKnown(known) => Some(*known),
     };
-    let catalog = query.pack.catalog();
-    let permanent = query
-        .object(*object)
-        .is_some_and(|value| matches!(value.role, ObjectRole::Permanent(_)));
-    let current = permanent
-        .then(|| query.current_characteristics_shared(*object).ok())
-        .flatten();
-    let has = |kind| {
-        current
-            .as_ref()
-            .zip(kind)
-            .is_some_and(|(current, kind)| current.type_line.card_types.contains(&kind))
-    };
-    let basic = catalog.registries.supertypes.id_for("Basic");
-    let basic_land = has(query.pack.land_type())
-        && current
-            .as_ref()
-            .zip(basic)
-            .is_some_and(|(current, basic)| current.type_line.supertypes.contains(&basic));
+    known
+        .and_then(|known| query.last_known(known))
+        .filter(|known| matches!(known.object.role, ObjectRole::Permanent(_)))
+        .map_or_else(Vec::new, |known| {
+            producer_kinds(query, &known.characteristics.type_line)
+        })
+}
+
+fn producer_kinds(query: RulesQuery<'_>, types: &TypeLine) -> Vec<ManaProducer> {
+    let is = |kind: Option<CardTypeId>| kind.is_some_and(|kind| types.card_types.contains(&kind));
+    let basic = query
+        .pack
+        .catalog()
+        .registries
+        .supertypes
+        .id_for("Basic")
+        .is_some_and(|basic| types.supertypes.contains(&basic));
     [
-        basic_land.then_some(ManaProducer::BasicLand),
-        has(query.pack.creature_type()).then_some(ManaProducer::Creature),
+        (basic && is(query.pack.land_type())).then_some(ManaProducer::BasicLand),
+        is(query.pack.creature_type()).then_some(ManaProducer::Creature),
     ]
     .into_iter()
     .flatten()
+    .collect()
 }
 
 fn with_chosen_type(
