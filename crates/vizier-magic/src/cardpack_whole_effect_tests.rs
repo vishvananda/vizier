@@ -140,9 +140,11 @@ fn extra_life(program: &mut Program, before: bool) {
 }
 
 /// A chosen discard can wait between other effects, because the position of
-/// its decision is recorded.
-fn staged(kind: ActionKind) -> bool {
+/// its decision is recorded. A spell, but not an ability, can change targets
+/// before a life change.
+fn staged(kind: ActionKind, name: &str, before: bool) -> bool {
     kind == ActionKind::TargetHandDiscardByChooser
+        || kind == ActionKind::RetargetStackObject && name == "Library Spell" && !before
 }
 
 fn refuses(result: &Result<CardPack, CardPackError>) -> bool {
@@ -165,7 +167,7 @@ fn standalone_legacy_families_reject_surrounding_effects() {
                 before,
             );
             let result = admit(&pack, catalog, id);
-            if staged(kind) {
+            if staged(kind, name, before) {
                 assert!(result.is_ok(), "{kind:?}, {name}, before={before}");
                 continue;
             }
@@ -234,7 +236,7 @@ fn legacy_isolation_distinguishes_branches_from_sequences() {
             .insert(1, second_action(&program.operations[0]));
         assert_eq!(
             refuses(&admit(&pack, catalog, id)),
-            !staged(kind),
+            !staged(kind, name, true),
             "sequential {kind:?}, {name}"
         );
         let (mut catalog, _, id) = fixture(&pack, kind, name);
@@ -310,7 +312,7 @@ fn legacy_actions_cannot_hide_in_modal_or_payment_programs() {
             }
             assert_eq!(
                 refuses(&admit(&pack, catalog, id)),
-                site != 0 || !staged(kind),
+                site != 0 || !staged(kind, name, false),
                 "{kind:?}, {name}, site={site}"
             );
         }

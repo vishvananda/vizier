@@ -96,7 +96,9 @@ fn collect(root: &[Operation], block: &[Operation], found: &mut Vec<Offer>) {
 fn constant(operations: &[Operation], register: Register) -> Option<i64> {
     operations.iter().find_map(|operation| {
         let Operation::ConstInt { out, value } = operation else {
-            return None;
+            return vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .find_map(|block| constant(block, register));
         };
         (*out == register).then_some(*value)
     })

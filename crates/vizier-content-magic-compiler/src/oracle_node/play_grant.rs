@@ -1004,9 +1004,11 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
     if !matches!(cards, ir::ObjectSet::Matching { .. })
         && let Some(arrived) = super::receipt::arrivals(scope, result)
         && arrived.zone == RegionKind::Exile
+        && (arrived.one || arrived.remainder || !matches!(cards, ir::ObjectSet::One(_)))
     {
         // "Exile one of them ... play the exiled card": the text names one
-        // card of a move of a remainder, so one use names it.
+        // card of a move of a remainder, so one use names it. After a move of
+        // a printed number of cards, "that card" would not say which.
         return Ok(Source::Arrived {
             result,
             set: arrived.set,

@@ -544,7 +544,6 @@ fn graveyard_cast_permission_checks_timing_cost_and_filter() {
     for value in [
         change(&["terms", "limit"], serde_json::json!({"EachTurn":2})),
         change(&["terms", "cost"], serde_json::json!("Free")),
-        change(&["terms", "flash"], serde_json::json!(true)),
     ] {
         assert!(lower_permission(value.clone()).is_err(), "{value}");
     }
@@ -552,6 +551,7 @@ fn graveyard_cast_permission_checks_timing_cost_and_filter() {
     // permission, never the fixed one.
     for value in [
         change(&["terms", "during"], serde_json::Value::Null),
+        change(&["terms", "flash"], serde_json::json!(true)),
         change(
             &["cards", "args", "filter"],
             serde_json::json!({"kind":"CardType","args":"Creature"}),

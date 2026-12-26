@@ -39,6 +39,8 @@ pub(super) struct Receipt {
     /// A move or a destruction of one object, so "that creature" as it was
     /// names one object.
     before_one: bool,
+    /// The text moves what earlier choices or moves left of a set.
+    remainder: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -334,8 +336,20 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
             did,
             single,
             before_one,
+            remainder: matches!(operation, ir::Operation::Move { objects, .. } if is_remainder(objects)),
         },
     );
+}
+
+/// "Exile the rest", or the last card of a set of which the text placed the
+/// others one by one.
+fn is_remainder(objects: &ir::ObjectSet) -> bool {
+    let objects = if let ir::ObjectSet::InZone { objects, .. } = objects {
+        objects.as_ref()
+    } else {
+        objects
+    };
+    matches!(objects, ir::ObjectSet::Difference { .. })
 }
 
 fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
@@ -564,6 +578,8 @@ pub(super) struct Arrivals {
     pub(super) zone: RegionKind,
     /// The instruction moved one object, so "that card" has one meaning.
     pub(super) one: bool,
+    /// The instruction moved what was left of a set.
+    pub(super) remainder: bool,
 }
 
 /// Whether an earlier instruction of this program moved its objects onto the
@@ -620,7 +636,12 @@ pub(super) fn arrivals(scope: &mut Scope, result: u32) -> Option<Arrivals> {
     let one = moves_one(scope, result, &receipt);
     let (proposal, set) = scope.emitter.made_move(made)?;
     scope.receipts.get_mut(&result)?.made = proposal;
-    Some(Arrivals { set, zone, one })
+    Some(Arrivals {
+        set,
+        zone,
+        one,
+        remainder: receipt.remainder,
+    })
 }
 
 /// The cards that the program found and put into a hand, which a later
@@ -649,6 +670,7 @@ pub(super) fn found_arrivals(scope: &mut Scope, result: u32) -> Option<Arrivals>
         set,
         zone: RegionKind::Hand,
         one,
+        remainder: receipt.remainder,
     })
 }
 

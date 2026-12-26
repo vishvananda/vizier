@@ -250,10 +250,10 @@ fn a_group_changes_its_creature_type_beside_a_base_size() {
         "Enchantment",
         "Each creature is a Treefolk with base power and toughness 0/4.",
     );
-    refuses(
+    admits(
+        "group type and size without abilities",
         "Enchantment",
         "Each creature is a Treefolk with base power and toughness 0/4 and loses all abilities.",
-        NodeCapability::Engine("subtype change of this recipient"),
     );
 }
 

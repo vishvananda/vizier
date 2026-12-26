@@ -47,14 +47,13 @@ fn a_later_instruction_reads_the_recorded_moves() {
 }
 
 /// A shuffle takes the cards of the move into its own instruction, which
-/// records no move of them.
+/// counts them.
 #[test]
-fn a_move_that_another_instruction_performs_stays_refused() {
-    assert_refused(
+fn a_shuffle_counts_the_cards_that_it_takes_in() {
+    assert_node(
         "Sorcery",
         "Shuffle all cards from your graveyard into your library. Target player mills that \
          many cards.",
-        "record of the objects that this instruction changed",
     );
 }
 

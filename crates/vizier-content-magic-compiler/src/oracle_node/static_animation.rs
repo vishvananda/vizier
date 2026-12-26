@@ -397,7 +397,19 @@ mod tests {
         assert!(
             combine(
                 land_selector(),
-                &[add, Change::Replace(Replacement::Abilities)]
+                &[add.clone(), Change::Replace(Replacement::Abilities)]
+            )
+            .is_some()
+        );
+        // The removal would also take an ability that the text grants first.
+        assert!(
+            combine(
+                land_selector(),
+                &[
+                    Change::Keyword(crate::GrantedKeyword::Haste),
+                    add,
+                    Change::Replace(Replacement::Abilities)
+                ]
             )
             .is_none()
         );

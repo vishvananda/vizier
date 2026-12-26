@@ -293,6 +293,6 @@ fn a_player_has_protection_from_a_quality() {
     refuses(
         "Instant",
         "You gain protection from the color of your choice until end of turn.",
-        NodeCapability::Engine("a timed player rule that no reader states"),
+        NodeCapability::Engine("choice that no single entry choice of the face makes"),
     );
 }
