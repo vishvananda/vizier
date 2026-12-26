@@ -634,7 +634,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         return read;
     }
     match expr {
-        ir::Expr::Votes(option) => super::voting::tally(lowering, scope, option, None),
+        ir::Expr::Votes(option) => super::voting::count(lowering, scope, option),
         ir::Expr::CountCoinOutcomes { source, outcome } => {
             super::coin_receipt::count(lowering, scope, expr, source, outcome)
         }

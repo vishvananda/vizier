@@ -39,6 +39,10 @@ pub fn encode_domain<E: From<CodecError>>(
             encoder.u8(*highest);
             encoder.u8(u8::from(*opponents_only));
         }
+        VoteDomain::Players { others_only } => {
+            encoder.u8(6);
+            encoder.u8(u8::from(*others_only));
+        }
     }
     Ok(())
 }
@@ -54,6 +58,13 @@ pub fn decode_domain<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Resul
                 0 => false,
                 1 => true,
                 tag => return Err(unknown("vote_domain.opponents_only", tag)),
+            },
+        },
+        6 => VoteDomain::Players {
+            others_only: match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown("vote_domain.others_only", tag)),
             },
         },
         4 => {

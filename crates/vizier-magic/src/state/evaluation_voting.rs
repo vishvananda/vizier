@@ -2,7 +2,7 @@
 use super::{Color, ObjectReference};
 use vizier_core::PlayerId;
 use vizier_engine::voting::Voting;
-use vizier_rules::VoteDomain;
+use vizier_rules::{MAXIMUM_CHOSEN_NUMBER, VoteDomain};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VoteChoice {
     Object(ObjectReference),
@@ -52,6 +52,11 @@ impl VotingInstruction {
                 lowest, highest, ..
             } => (*lowest..=*highest)
                 .map(|number| VoteChoice::Option(u16::from(number)))
+                .collect(),
+            // A player is named by their number. A decision offers those who
+            // can be named when it is asked.
+            VoteDomain::Players { .. } => (1..=u16::from(MAXIMUM_CHOSEN_NUMBER))
+                .map(VoteChoice::Option)
                 .collect(),
         };
         if self.domain.is_secret() {

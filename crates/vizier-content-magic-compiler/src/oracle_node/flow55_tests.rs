@@ -56,13 +56,21 @@ fn a_secret_vote_over_two_words_names_its_voters() {
     );
 }
 
-/// A vote for a player has no hidden ballot yet.
 #[test]
-fn a_secret_vote_for_a_player_stays_refused() {
-    assert!(
+fn a_secret_vote_for_a_player_names_who_can_be_named() {
+    assert_eq!(
         ballot(
             "Secret council — Each player secretly votes for another player, then those votes are \
              revealed. For each vote you received, draw a card."
+        ),
+        Ok(Some(VoteDomain::Players { others_only: true }))
+    );
+    // The players of a loop cannot choose a card from their hands yet.
+    assert!(
+        ballot(
+            "Secret council — Each player secretly votes for a player, then those votes are \
+             revealed. Each player draws a card for each vote they received. Each player who \
+             received no votes may put a permanent card from their hand onto the battlefield."
         )
         .is_err()
     );
