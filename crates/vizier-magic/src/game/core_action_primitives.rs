@@ -198,8 +198,16 @@ pub(super) fn plan(
             objects,
             controller,
             tapped,
+            under_owner,
         } => {
-            super::manifest::plan(engine, objects, *controller, *rule, *tapped, sink)?;
+            let entry = super::manifest::Entry {
+                controller: *controller,
+                rule: *rule,
+                tapped: *tapped,
+                exile: false,
+                under_owner: *under_owner,
+            };
+            super::manifest::plan(engine, objects, entry, sink)?;
         }
         CoreActionEffect::MergeMutatingSpell {
             source,
