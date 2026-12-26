@@ -1442,59 +1442,6 @@ fn join_source_and_others(
     Ok(merged)
 }
 
-/// Cast and copy are distinct events with the same controller and spell
-/// predicate. The catalog shares their subscription and fires once per event.
-fn cast_or_copy(lowering: &mut Lowering, events: &[ir::EventSpec]) -> Lowered<Option<NodeTrigger>> {
-    let [first, second] = events else {
-        return Ok(None);
-    };
-    let (cast_event, copy_event) = if matches!(
-        first,
-        ir::EventSpec::Spell {
-            event: ir::SpellEvent::Cast,
-            ..
-        }
-    ) {
-        (first, second)
-    } else {
-        (second, first)
-    };
-    let ir::EventSpec::Spell {
-        event: ir::SpellEvent::Cast,
-        players,
-        spells,
-    } = cast_event
-    else {
-        return Ok(None);
-    };
-    let ir::EventSpec::Spell {
-        event: ir::SpellEvent::Copy,
-        players: copy_players,
-        spells: copy_spells,
-    } = copy_event
-    else {
-        return Ok(None);
-    };
-    let matches_event = |who: &ir::PlayerSet, filter: &ir::ObjectFilter| {
-        use ir::ObjectFilter::CardType as Type;
-        matches!(who, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
-            && matches!(filter,ir::ObjectFilter::AnyOf(types) if matches!(types.as_slice(),
-                [Type(CardType::Instant),Type(CardType::Sorcery)]|[Type(CardType::Sorcery),Type(CardType::Instant)]))
-    };
-    if !lowering.battlefield_only()
-        || !matches_event(players, spells)
-        || !matches_event(copy_players, copy_spells)
-    {
-        return Ok(None);
-    }
-    let mut trigger = cast(lowering, cast_event, &ir::SpellEvent::Cast, players, spells)?;
-    trigger
-        .spec
-        .additional_events
-        .push(TriggerEventKind::SpellCopied);
-    Ok(Some(trigger))
-}
-
 /// A permanent put into a graveyard from the battlefield goes to
 /// its owner's graveyard (rule 400.3). Quantifying over all owners
 /// leaves the event subject unchanged. Keep narrower filters intact.
@@ -2575,16 +2522,9 @@ fn cast(
     players: &ir::PlayerSet,
     spells: &ir::ObjectFilter,
 ) -> Lowered<NodeTrigger> {
-    match spell_event {
-        ir::SpellEvent::Cast => {}
-        // A copy is not cast (rule 707.10).
-        ir::SpellEvent::Copy => {
-            return Err(lowering.refuse(
-                TYPE,
-                event,
-                NodeCapability::Engine("observer of a copied spell alone"),
-            ));
-        }
+    // A copy is not cast (rule 707.10).
+    if matches!(spell_event, ir::SpellEvent::Copy) {
+        return copy_alone(lowering, event, players, spells);
     }
     // A trigger on the spell being cast functions on the stack
     // (rules 113.6 and 601.2i). A copy is a different event.
@@ -2689,6 +2629,9 @@ pub(super) fn once_each_turn_group(
 ) -> Option<NodeTrigger> {
     batch::once_each_turn_group(lowering, event)
 }
+
+mod copied_spell;
+use copied_spell::{cast_or_copy, copy_alone};
 
 mod joined;
 use joined::{

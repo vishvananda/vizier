@@ -818,3 +818,14 @@ fn the_first_other_card_that_is_cycled_in_a_turn_triggers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_copied_spell_is_observed_without_a_cast() {
+    for text in [
+        "Whenever you copy an instant spell, put a +1/+1 counter on Node Probe.",
+        "Whenever an opponent casts or copies an instant or sorcery spell, they lose 1 life.",
+        "Whenever an opponent copies a spell, that player loses 1 life.",
+    ] {
+        assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
+    }
+}

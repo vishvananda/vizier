@@ -259,7 +259,8 @@ fn cast_target_filter_preserves_the_caster_and_requires_the_live_source() {
         ),
         "{targeted:?}"
     );
-    assert!(lower_event(&mut lowering, &targeting(ir::SpellEvent::Copy, source)).is_err());
+    let copied = lower_event(&mut lowering, &targeting(ir::SpellEvent::Copy, source)).unwrap();
+    assert_eq!(copied.spec.event, TriggerEventKind::SpellCopied);
     lowering.zones = Some(vec![AbilityZone::Graveyard]);
     assert!(lower_event(&mut lowering, &event).is_err());
 }
@@ -499,12 +500,11 @@ fn cast_or_copy_requires_matching_controller_and_spell_predicates() {
             ]),
         ),
     ] {
+        // Two different events do not share one observer.
+        let events = EventSpec::AnyOf(vec![cast.clone(), copy]);
         assert!(
-            lower_event(
-                &mut Lowering::default(),
-                &EventSpec::AnyOf(vec![cast.clone(), copy])
-            )
-            .is_err()
+            !lower_event(&mut Lowering::default(), &events)
+                .is_ok_and(|trigger| !trigger.spec.additional_events.is_empty())
         );
     }
     let mut graveyard = Lowering::default();
@@ -565,7 +565,8 @@ fn cast_mana_value_property_refuses_unrepresented_tests() {
         players: ir::PlayerSet::All,
         spells: ir::ObjectFilter::Any,
     };
-    assert!(lower_event(&mut lowering, &copy).is_err());
+    let copied = lower_event(&mut lowering, &copy).unwrap();
+    assert_eq!(copied.spec.event, TriggerEventKind::SpellCopied);
     assert!(
         crate::oracle_node::players::lower_player(
             &mut lowering,

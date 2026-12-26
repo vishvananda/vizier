@@ -67,6 +67,13 @@ fn any_spell_cast(trigger: &NodeTrigger) -> bool {
         && trigger.captures.is_none()
 }
 
+/// A copy stores its controller only for the role that the program names
+/// (rule 707.10), so the cast that the copy joins names it the same way.
+fn observes_copies(spec: &crate::TriggerSpec) -> bool {
+    use crate::TriggerEventKind::SpellCopied;
+    spec.event == SpellCopied || spec.additional_events.contains(&SpellCopied)
+}
+
 /// "Whenever this or another permanent dies".
 fn observes_deaths(trigger: &NodeTrigger) -> bool {
     let spec = &trigger.spec;
@@ -276,7 +283,7 @@ fn trigger_event_player(
         } else {
             EventPlayer::Unavailable
         }
-    } else if by_role && super::super::event_player::supplied(trigger) {
+    } else if (by_role || observes_copies(spec)) && super::super::event_player::supplied(trigger) {
         EventPlayer::Requested
     } else if single
         && unconditional
