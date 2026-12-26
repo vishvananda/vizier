@@ -400,14 +400,26 @@ pub(super) fn plan_effect(
                     permanent.set_tapped(true, engine.state.next_timestamp);
                 }
             }
-            if *attacking != TokenAttack::Not {
-                events.extend(super::token_attacking::plan(
-                    engine,
-                    *controller,
-                    *attacking,
-                    pending,
-                    &events,
-                )?);
+            match *attacking {
+                TokenAttack::Not => {}
+                TokenAttack::Chosen | TokenAttack::Stated(_) | TokenAttack::Side(_) => {
+                    events.extend(super::token_attacking::plan(
+                        engine,
+                        *controller,
+                        *attacking,
+                        pending,
+                        &events,
+                    )?);
+                }
+                TokenAttack::Blocking(attacker) => {
+                    events.extend(super::token_blocking::plan(
+                        engine,
+                        source,
+                        (*controller, attacker),
+                        pending,
+                        &events,
+                    )?);
+                }
             }
             Ok(events)
         }

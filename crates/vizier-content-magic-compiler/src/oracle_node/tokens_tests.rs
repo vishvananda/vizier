@@ -173,10 +173,9 @@ fn an_attacker_enters_attacking_the_player_that_the_instruction_states() {
 }
 
 #[test]
-fn a_blocking_entry_names_its_gap_and_a_named_token_is_made() {
+fn a_blocking_entry_lowers_and_a_named_token_is_made() {
     let blocking = "Whenever this creature blocks a creature, create a 1/1 white Cat Soldier creature token with vigilance that's blocking that creature.";
-    let error = compile("Creature — Beast", blocking).unwrap_err();
-    assert!(error.contains("token that enters blocking"), "{error}");
+    compile("Creature — Beast", blocking).unwrap();
     // Rule 111.11: the name alone means the card of that name, which the
     // linker takes into the pack.
     let card = crate::OracleGrammarCompiler::shared()

@@ -657,3 +657,17 @@ fn protection_names_spells_of_one_quality() {
     let colored = "Flying, protection from spells that are one or more colors";
     compiles("Creature — Eldrazi", colored).unwrap();
 }
+
+#[test]
+fn a_token_enters_blocking_and_a_copy_does_not() {
+    let foliage = "Cast this spell only during combat after blockers are declared.\n\
+                   Create a 1/1 green Saproling creature token that's blocking target \
+                   creature attacking you.\nDraw a card.";
+    compiles("Instant", foliage).unwrap();
+    let mirror = "Cast this spell only during the declare blockers step.\nFor each \
+                  creature attacking you or a planeswalker you control, create a token \
+                  that's a copy of that creature and that's blocking that creature. \
+                  Exile those tokens at end of combat.";
+    let refusal = compiles("Instant", mirror).unwrap_err();
+    assert!(refusal.contains("token that enters blocking"), "{refusal}");
+}
