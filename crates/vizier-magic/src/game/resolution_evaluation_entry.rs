@@ -33,6 +33,12 @@ pub(in crate::game) fn begin_spell(
     {
         return None;
     }
+    if spell.choices.modes.len() == 1
+        && spell.choices.splices.is_empty()
+        && crate::game::tap_state_choice::is_only_question(program)
+    {
+        return None;
+    }
     let body_follows = super::supports_actions(program)
         && crate::game::event_body::needs_cursor(engine.rules_query(), program);
     if spell.choices.splices.is_empty()
@@ -192,6 +198,10 @@ pub(in crate::game) fn begin(
     let (program, _) = engine.pack.verified_program(program_id)?;
     if ability.choices.modes.len() == 1
         && vizier_content_magic::inspected_library_hand::decode(program).is_some()
+    {
+        return None;
+    }
+    if ability.choices.modes.len() <= 1 && crate::game::tap_state_choice::is_only_question(program)
     {
         return None;
     }
