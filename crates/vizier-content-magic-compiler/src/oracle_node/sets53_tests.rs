@@ -929,3 +929,12 @@ fn a_card_of_each_color_takes_a_color_of_its_own() {
          hand.",
     );
 }
+
+#[test]
+fn the_controller_of_the_one_spell_of_a_group_pays() {
+    accepts_with_x(
+        "Instant",
+        "Put X +1/+1 counters on target creature you control. Then counter up to one target spell \
+         unless its controller pays mana equal to the greatest power among creatures you control.",
+    );
+}

@@ -86,7 +86,6 @@ pub fn lower_object(
             // owner (rules 608.2b and 608.2h).
             if *index == 0
                 && let Some(group) = scope.bindings.group(slot.0)
-                && group.permanent
                 && group.maximum == 1
             {
                 let permanent = sole(scope, group.objects);
