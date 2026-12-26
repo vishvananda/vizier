@@ -1268,6 +1268,7 @@ fn lower_step(
             if matches!(instructions[position], ir::Instruction::If { .. }) {
                 scope.extent = Extent::Branch;
             }
+            super::play_offered_exile::note(scope, &instructions[position..]);
             flow::lower_at(lowering, scope, instructions, position)
         }
         ir::Instruction::Effect { .. }

@@ -509,7 +509,7 @@ pub(super) fn note_temporary_exile(
 }
 
 /// Whether a later instruction permits the cards that this one moved.
-fn permits_later(result: u32, later: &[ir::Instruction]) -> bool {
+pub(super) fn permits_later(result: u32, later: &[ir::Instruction]) -> bool {
     struct Permits(u32, bool);
     impl Visitor for Permits {
         fn operation(&mut self, operation: &ir::Operation) -> bool {
@@ -686,6 +686,7 @@ fn emit(
         | Source::Milled(_)
         | Source::Looked { .. }
         | Source::Countered { .. }
+        | Source::Offered(_)
         | Source::EventCard
         | Source::Fixed { .. }
         | Source::Own { .. }
@@ -801,6 +802,8 @@ pub(super) struct Countered {
 /// Where the permitted cards are.
 #[derive(Debug, Clone, Copy)]
 enum Source {
+    /// The arrivals that an offered exile of this instruction kept.
+    Offered(u32),
     /// The arrivals of the exile of this instruction.
     Exiled(u32),
     /// The cards of several exiles of this program together: the result of
@@ -844,6 +847,7 @@ impl Source {
         match self {
             Self::Exiled(_)
             | Self::Joined(_)
+            | Self::Offered(_)
             | Self::Arrived { .. }
             | Self::Looked { .. }
             | Self::Own { .. }
@@ -1067,6 +1071,11 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
         });
     }
     let result = moved_by(cards).ok_or_else(|| play_terms::card_set_gap(cards))?;
+    if !matches!(cards, ir::ObjectSet::Matching { .. })
+        && super::play_offered_exile::kept(scope, result)
+    {
+        return Ok(Source::Offered(result));
+    }
     if let Some(moved) = scope.face_down_moves.get(&result).copied() {
         if !moved.seen || matches!(cards, ir::ObjectSet::Matching { .. }) {
             return Err(FACE_DOWN_UNSEEN);
@@ -1119,6 +1128,7 @@ fn joined_source(scope: &mut Scope, parts: &[ir::ObjectSet]) -> Result<Source, &
         last = match card_source(scope, part)? {
             Source::Exiled(result) | Source::Arrived { result, .. } => Some(result),
             Source::Joined(_)
+            | Source::Offered(_)
             | Source::OwnGraveyard
             | Source::Milled(_)
             | Source::Looked { .. }
@@ -1171,6 +1181,9 @@ fn card_set(
     | Source::Fixed { set } = source
     {
         return Ok(set);
+    }
+    if matches!(source, Source::Offered(_)) {
+        return Ok(super::play_offered_exile::arrivals(scope));
     }
     // A spell that was not countered into exile left no card there.
     if let Source::Countered { spell, .. } = source {
@@ -1340,6 +1353,7 @@ fn duration(
     // "For as long as it remains exiled" names the choice or the exile.
     let (Source::Exiled(result)
     | Source::Joined(result)
+    | Source::Offered(result)
     | Source::Arrived { result, .. }
     | Source::Countered { result, .. }
     | Source::Looked { result, .. }

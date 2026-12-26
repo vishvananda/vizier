@@ -1466,6 +1466,11 @@ fn move_by_shape(
             objects::take_library_top(lowering, scope, objects)
         })?;
         let exile = movement::resolve_region(scope, RegionKind::Exile, None);
+        if let objects::Objects::Set(set, _) = cards
+            && super::play_offered_exile::move_cards(scope, set, exile, owner)
+        {
+            return Ok(());
+        }
         return movement::move_batch(lowering, scope, cards, exile, owner);
     }
     if let Some(result) = super::library_transfer::begin(lowering, scope, objects, destination) {
