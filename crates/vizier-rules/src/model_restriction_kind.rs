@@ -434,9 +434,6 @@ impl RestrictionKind {
             Self::SpellCostReductionForEitherSubtype => {
                 &[ValueType::Subtype, ValueType::Subtype, ValueType::Int]
             }
-            Self::ActivationCostAdjustment | Self::LoyaltyCostAdjustment => {
-                &[ValueType::Int, ValueType::Int, ValueType::Int]
-            }
             Self::AuraAttachment => &[ValueType::Bool, ValueType::Bool],
             Self::DamageInterception
             | Self::CardTypeDamageInterception
@@ -464,7 +461,9 @@ impl RestrictionKind {
                 ValueType::Int,
                 ValueType::Int,
             ],
-            Self::SelfSpellCostReductionIfOpponentCounters
+            Self::ActivationCostAdjustment
+            | Self::LoyaltyCostAdjustment
+            | Self::SelfSpellCostReductionIfOpponentCounters
             | Self::SpellCostReductionForCharacteristics
             | Self::SpellCostIncreaseForTypes
             | Self::SpellColoredCostIncrease

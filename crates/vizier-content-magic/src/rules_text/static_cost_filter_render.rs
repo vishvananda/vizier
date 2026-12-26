@@ -390,7 +390,7 @@ pub(super) fn activation_adjustment(
         modification,
         crate::StaticGenericCostModification::LoyaltyCounters(_)
     ) {
-        output.text(&format!(" cost an additional [+{amount}] to activate."));
+        output.text(format!(" cost an additional [+{amount}] to activate."));
         return Ok(output.finish());
     }
     output.text(" cost ");
