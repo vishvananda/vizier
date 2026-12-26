@@ -46,6 +46,11 @@ fn changes(abilities: &ir::Operand) -> Option<Vec<SpellChange>> {
             changes.push(SpellChange::GrantAbility(SpellAbility::Replicate));
             continue;
         }
+        // The linked trigger of a ripple reads its count.
+        if form == "Ripple" && operands.len() == 1 {
+            changes.push(SpellChange::GrantAbility(SpellAbility::Ripple));
+            continue;
+        }
         if !operands.is_empty() {
             return None;
         }
@@ -224,7 +229,7 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
         let ir::Ability::Mechanic {
             mechanic,
             cost,
-            amount: None,
+            amount,
             filter,
         } = ability.as_ref()
         else {
@@ -244,7 +249,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
         } else {
             cost.is_none()
         };
-        if !states_cost {
+        // Only a ripple states a count, which its linked trigger reads.
+        if !states_cost || amount.is_some() != matches!(mechanic, ir::Mechanic::Ripple) {
             return None;
         }
         let ability = if matches!(mechanic, ir::Mechanic::Affinity) {
@@ -273,6 +279,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
             SpellAbility::Storm
         } else if matches!(mechanic, ir::Mechanic::Demonstrate) {
             SpellAbility::Demonstrate
+        } else if matches!(mechanic, ir::Mechanic::Ripple) {
+            SpellAbility::Ripple
         } else if matches!(mechanic, ir::Mechanic::Replicate) {
             SpellAbility::Replicate
         } else if matches!(mechanic, ir::Mechanic::Emerge) {

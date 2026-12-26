@@ -466,7 +466,6 @@ fn an_ability_that_the_engine_cannot_give_remains_refused() {
         // The history of the turn keeps no zone that a spell was cast from.
         "The first spell you cast from exile each turn has cascade.",
         "The first instant or sorcery spell you cast each turn has casualty 2.",
-        "Spells you cast have ripple 4.",
     ] {
         assert!(refused("Enchantment", text), "{text}");
     }

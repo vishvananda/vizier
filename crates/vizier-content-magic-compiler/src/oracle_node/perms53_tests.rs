@@ -280,3 +280,8 @@ fn an_offer_reads_what_its_terms_say_the_spell_must_be() {
 fn a_static_rule_gives_spells_demonstrate() {
     lowers("Creature", "Creature spells you cast have demonstrate.");
 }
+
+#[test]
+fn a_static_rule_gives_spells_ripple() {
+    lowers("Artifact", "Spells you cast have ripple 4.");
+}

@@ -105,6 +105,8 @@ pub enum SpellAbility {
     Emerge,
     /// Rule 702.144a. The linked trigger makes the copies.
     Demonstrate,
+    /// Rule 702.60a. The linked trigger states how many cards it reveals.
+    Ripple,
 }
 
 /// The permanents that an affinity counts.
@@ -131,6 +133,7 @@ impl SpellAbility {
             Self::Replicate => 8,
             Self::Emerge => 9,
             Self::Demonstrate => 10,
+            Self::Ripple => 11,
         }
     }
 
@@ -139,7 +142,9 @@ impl SpellAbility {
     #[must_use]
     pub const fn triggers(&self) -> bool {
         match self {
-            Self::Cascade | Self::Storm | Self::Replicate | Self::Demonstrate => true,
+            Self::Cascade | Self::Storm | Self::Replicate | Self::Demonstrate | Self::Ripple => {
+                true
+            }
             Self::Convoke
             | Self::Improvise
             | Self::Undaunted
@@ -233,6 +238,7 @@ impl SpellChange {
                 | SpellAbility::Cascade
                 | SpellAbility::Storm
                 | SpellAbility::Demonstrate
+                | SpellAbility::Ripple
                 // The casting elections read the rule.
                 | SpellAbility::Replicate
                 | SpellAbility::Emerge => true,
@@ -271,7 +277,8 @@ impl SpellChange {
                 | SpellAbility::Delve
                 | SpellAbility::Replicate
                 | SpellAbility::Emerge
-                | SpellAbility::Demonstrate => true,
+                | SpellAbility::Demonstrate
+                | SpellAbility::Ripple => true,
             },
         }
     }

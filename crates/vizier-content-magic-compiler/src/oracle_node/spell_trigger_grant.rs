@@ -1,6 +1,6 @@
-//! A static rule that gives spells a cascade, a storm, a replicate or a
-//! demonstrate links the triggered ability of that keyword to itself (rules
-//! 611.3, 702.40b, 702.85c and 702.144a). The
+//! A static rule that gives spells a cascade, a storm, a replicate, a
+//! demonstrate or a ripple links the triggered ability of that keyword to
+//! itself (rules 611.3, 702.40b, 702.60a, 702.85c and 702.144a). The
 //! engine collects one instance for each grant as a spell is cast.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -28,6 +28,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 SpellChange::GrantAbility(SpellAbility::Storm) => ir::Mechanic::Storm,
                 SpellChange::GrantAbility(SpellAbility::Replicate) => ir::Mechanic::Replicate,
                 SpellChange::GrantAbility(SpellAbility::Demonstrate) => ir::Mechanic::Demonstrate,
+                SpellChange::GrantAbility(SpellAbility::Ripple) => ir::Mechanic::Ripple,
                 SpellChange::GrantAbility(
                     SpellAbility::Convoke
                     | SpellAbility::Improvise
@@ -89,6 +90,46 @@ fn replicate_cost(printed: &ir::Ability) -> Option<&ir::Cost> {
     })
 }
 
+/// The count of the ripple that the static ability states.
+fn ripple_count(printed: &ir::Ability) -> Option<ir::Expr> {
+    let ir::Ability::Static { changes, .. } = printed else {
+        return None;
+    };
+    changes.iter().find_map(|change| {
+        if let ir::Change::GrantAbility(ability) = change
+            && let ir::Ability::Mechanic {
+                mechanic: ir::Mechanic::Ripple,
+                amount,
+                ..
+            } = ability.as_ref()
+        {
+            return amount.clone();
+        }
+        let ir::Change::PlayerRule(ir::PlayerRule::SpellsHaveAbilities { abilities, .. }) = change
+        else {
+            return None;
+        };
+        let ir::Operand::List(items) = abilities.as_ref() else {
+            return None;
+        };
+        items.iter().find_map(|item| {
+            if let ir::Operand::Term { form, operands, .. } = item
+                && form == "Ripple"
+            {
+                if let [ir::Operand::Integer(count)] = operands.as_slice() {
+                    Some(ir::Expr::Constant(*count))
+                } else if let [ir::Operand::Number(count)] = operands.as_slice() {
+                    Some(count.clone())
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        })
+    })
+}
+
 /// `lowered` with the triggered ability that its spell rule gives, when it
 /// gives one. `printed` is the static ability that states the rule.
 pub(super) fn link(
@@ -135,10 +176,22 @@ pub(super) fn link(
     } else {
         None
     };
+    let amount = if matches!(mechanic, ir::Mechanic::Ripple) {
+        let Some(count) = ripple_count(printed) else {
+            return Err(lowering.refuse(
+                TYPE,
+                printed,
+                NodeCapability::Engine("count of a ripple that a rule gives"),
+            ));
+        };
+        Some(count)
+    } else {
+        None
+    };
     let granted = ir::Ability::Mechanic {
         mechanic,
         cost,
-        amount: None,
+        amount,
         filter: None,
     };
     let child = lowering.field("changes", |lowering| {
