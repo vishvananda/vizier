@@ -16,6 +16,8 @@ enum Stated<'target> {
     /// Every target has one owner.
     SameOwner,
     Relation(TargetRelation<TargetSpecPredicateInput>),
+    /// The game draws the targets: the chooser of the group says it.
+    ByChance,
     /// A total whose limit the game still has to read.
     Total(TargetTotal, &'target ir::Expr),
 }
@@ -95,7 +97,8 @@ fn stated(constraint: &ir::SelectionConstraint, base: u16) -> Result<Stated<'_>,
             return Ok(Stated::Total(total, amount));
         }
         C::TotalProperty { .. } => return Err("a total of targets that is no upper limit"),
-        C::AtRandom => return Err("random target choice"),
+        // Who chooses, not what the targets hold together.
+        C::AtRandom => return Ok(Stated::ByChance),
         C::OneForEach(_) | C::OneForEachCardType(_) => return Err("one target of each class"),
         C::TotalManaSymbols { .. } => return Err("a total of mana symbols over chosen targets"),
         C::SharesLimitWith(_) => return Err("a count limit that two target slots share"),
@@ -355,6 +358,7 @@ pub(super) fn wrap(
                 TargetSpecPredicate::SameController(inner)
             }
             Stated::SameOwner => TargetSpecPredicate::SameOwner(inner),
+            Stated::ByChance => *inner,
             Stated::Relation(relation) => TargetSpecPredicate::Related { relation, inner },
             Stated::Total(property, amount) => {
                 let limit = total_limit(lowering, scope, amount)?;

@@ -352,7 +352,12 @@ impl MagicEngine {
             return self.suspend_activation_for_variables(meta, activation);
         }
         let target_groups = self.legal_target_groups_for_subject(subject);
-        if !target_groups.is_empty() {
+        // Targets that the game draws wait for the end of the activation.
+        if super::random_targets::drawn(self, subject) {
+            if !super::actions::target_groups_have_completion(&target_groups) {
+                return rejected(CommandRejection::NoLegalTargets);
+            }
+        } else if !target_groups.is_empty() {
             return self.suspend_for_target(meta, subject, &target_groups);
         }
         if self.subject_cost_is_free(meta.player, subject, &choices)
@@ -710,6 +715,7 @@ impl MagicEngine {
         }
         self.finish_regular_activation(RegularActivationCommit {
             meta,
+            activation,
             source: activation.source,
             ability_source,
             object,
@@ -771,9 +777,19 @@ impl MagicEngine {
         {
             return self.finish_face_up_as_special_action(commit);
         }
+        if let Some(outcome) = super::random_targets::of_activation(
+            self,
+            commit.activation,
+            &mut commit.choices,
+            &mut commit.source_plan.mutations,
+        ) {
+            self.in_flight = commit.suspended;
+            return outcome;
+        }
         let forecasts = forecast_source::retain(&mut commit);
         let chosen_modes = commit.choices.modes.clone();
         let RegularActivationCommit {
+            activation: _,
             meta,
             source,
             ability_source,

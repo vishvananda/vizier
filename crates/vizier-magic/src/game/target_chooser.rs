@@ -39,7 +39,8 @@ pub(super) fn named(
         TargetChooser::AbilityController
         | TargetChooser::AbilityControllerForEachOpponent
         | TargetChooser::AbilityControllerForEachPlayer
-        | TargetChooser::OpponentChosenByAbilityController => None,
+        | TargetChooser::OpponentChosenByAbilityController
+        | TargetChooser::Random => None,
     }
 }
 

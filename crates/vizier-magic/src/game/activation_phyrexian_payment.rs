@@ -60,6 +60,7 @@ struct ManaActivationCommit<'a> {
 
 struct RegularActivationCommit {
     meta: MagicCommandMeta,
+    activation: AbilityActivation,
     source: vizier_core::ObjectId,
     ability_source: ObjectReference,
     object: vizier_core::ObjectId,
@@ -75,4 +76,3 @@ struct RegularActivationCommit {
     random_discards: Vec<super::random_discard::RandomDiscardInstruction>,
     suspended: Option<super::in_flight::InFlightAction>,
 }
-

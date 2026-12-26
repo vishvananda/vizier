@@ -963,3 +963,16 @@ fn a_timed_block_restriction_can_name_its_creatures() {
         "{2}{U}: Creatures named Node Probe can't be blocked this turn.",
     );
 }
+
+#[test]
+fn an_ability_can_take_the_target_that_chance_chooses() {
+    accepts(
+        "Creature — Goblin Pilot",
+        "{T}: This creature deals 2 damage to any target chosen at random.",
+    );
+    // The targets of a spell are still chosen by its controller.
+    refuses(
+        "Instant",
+        "Destroy target creature an opponent controls chosen at random.",
+    );
+}

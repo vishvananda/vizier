@@ -9,6 +9,7 @@ impl MagicEngine {
         commit: RegularActivationCommit,
     ) -> MagicOutcome {
         let RegularActivationCommit {
+            activation: _,
             meta,
             source,
             definition,

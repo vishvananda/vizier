@@ -129,6 +129,11 @@ impl MagicEngine {
             }
         }
         if abilities {
+            match crate::game::random_targets::draw_pending(self, meta) {
+                Ok(true) => return MagicOutcome::Committed(batch),
+                Ok(false) => {}
+                Err(error) => return faulted(error),
+            }
             self.begin_pending_trigger_target(meta);
         }
         // An event body resolves before any player gets priority.
