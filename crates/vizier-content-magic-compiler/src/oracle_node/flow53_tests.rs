@@ -434,3 +434,19 @@ fn a_printed_pair_of_power_and_toughness_is_a_resolution_choice() {
     let found = compile("Enchantment — Aura", text).expect_err(text);
     assert!(found.contains("printed pairs"), "{found}");
 }
+
+/// The player whom the instruction names chooses the number (rule 608.2d).
+/// With no printed bound, each number that the engine offers can be chosen.
+#[test]
+fn a_named_player_chooses_a_number_in_a_resolution() {
+    let text = "Choose a number. Destroy all artifacts and creatures with mana value equal to \
+                that number. Then target player reveals their hand and discards all nonland cards \
+                with mana value equal to the number.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "Target opponent chooses a number. You may have that player lose that much life. \
+                If you don't, that player sacrifices all but that many permanents of their choice.";
+    compile("Sorcery — Arcane", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "Choose a number. Destroy all creatures.";
+    let found = compile("Sorcery", text).expect_err(text);
+    assert!(found.contains("no instruction reads"), "{found}");
+}

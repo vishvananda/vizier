@@ -1,4 +1,4 @@
-//! A value that a resolving instruction asks its controller for where the
+//! A value that a resolving instruction asks one named player for where the
 //! instruction stands in the text (rule 608.2d). The answer is a register
 //! that each later instruction reads, in a filter or in a change.
 //!
@@ -57,8 +57,14 @@ pub(super) fn bind(
     terms: &ir::ChoiceTerms,
 ) -> Option<Lowered<()>> {
     use ir::ValueKind as K;
+    let ir::PlayerSet::One(chooser) = choosers else {
+        return None;
+    };
     // A later instruction reads the answer, so this one is not the last.
-    if !super::chosen::public_controller(choosers, terms)
+    if terms.secret
+        || terms.unchosen
+        || terms.random
+        || !terms.except.is_empty()
         || terms.ordered
         || !super::chosen::exactly(terms, 1)
         || scope.choice.is_some()
@@ -71,6 +77,12 @@ pub(super) fn bind(
             Resolution::Spell | Resolution::Activated | Resolution::Triggered
         )
     {
+        return None;
+    }
+    // Only a number is asked of a player other than the controller: each
+    // other kind has an owner that the controller alone can use.
+    let by_controller = matches!(chooser, ir::PlayerRef::AbilityController);
+    if !by_controller && kind != K::Number {
         return None;
     }
     match kind {
@@ -165,27 +177,14 @@ pub(super) fn bind(
             if scope.chosen_number.is_some() {
                 return None;
             }
-            let (min, max) = super::chosen::number_range(choosers, kind, terms)?;
-            let max_u8 = u8::try_from(max).ok()?;
-            let min_u8 = u8::try_from(min).ok()?;
-            if min_u8 > max_u8 || max_u8 > vizier_rules::NUMBER_RANGE_MAX {
-                return None;
-            }
-            Some({
-                let low = scope.emitter.constant(min);
-                let high = scope.emitter.constant(max);
-                let maximum = u16::from(max_u8 - min_u8) + 1;
-                let answer = ask_from(
-                    scope,
-                    SelectorKind::NumberRangeOptions,
-                    vec![low, high],
-                    DecisionKind::Branch,
-                    ValueType::Int,
-                    maximum,
-                );
-                scope.chosen_number = Some(answer);
-                Ok(())
-            })
+            let (min, max) = offered_numbers(&terms.options)?;
+            Some(
+                lowering
+                    .field("choosers", |lowering| {
+                        super::players::lower_player(lowering, scope, chooser)
+                    })
+                    .map(|player| scope.chosen_number = Some(ask_number(scope, player, min, max))),
+            )
         }
         K::ColorOrColorless => super::protection_choice::open(scope).then(|| {
             super::protection_choice::ask(scope, super::protection_choice::Fixed::Colorless);
@@ -208,6 +207,55 @@ pub(super) fn bind(
         | K::Name
         | K::MagicArtist => None,
     }
+}
+
+/// The numbers that are offered: a printed run of integers, or each number
+/// from 0 or from the printed bound up to the largest that the engine offers.
+/// No count or mana value that a game reads it against is larger.
+fn offered_numbers(options: &[ir::Operand]) -> Option<(u8, u8)> {
+    let largest = vizier_rules::NUMBER_RANGE_MAX;
+    let bound = |value: i64| u8::try_from(value).ok().filter(|value| *value <= largest);
+    let Some((first, rest)) = options.split_first() else {
+        return Some((0, largest));
+    };
+    if let ir::Operand::Comparison(comparison, ir::Expr::Constant(value)) = first {
+        let least = match comparison {
+            ir::Comparison::Greater => value.checked_add(1)?,
+            ir::Comparison::GreaterOrEqual => *value,
+            ir::Comparison::Equal
+            | ir::Comparison::NotEqual
+            | ir::Comparison::Less
+            | ir::Comparison::LessOrEqual
+            | ir::Comparison::SameParity
+            | ir::Comparison::DifferentParity => return None,
+        };
+        return rest.is_empty().then_some((bound(least)?, largest));
+    }
+    let ir::Operand::Integer(minimum) = first else {
+        return None;
+    };
+    let maximum = rest.iter().try_fold(*minimum, |previous, item| {
+        let ir::Operand::Integer(value) = item else {
+            return None;
+        };
+        (previous.checked_add(1)? == *value).then_some(*value)
+    })?;
+    Some((bound(*minimum)?, bound(maximum)?))
+}
+
+/// Ask the player for one number of the run. The answer is unread until an
+/// expression takes it.
+fn ask_number(scope: &mut Scope, player: Register, minimum: u8, maximum: u8) -> Register {
+    let low = scope.emitter.constant(i64::from(minimum));
+    let high = scope.emitter.constant(i64::from(maximum));
+    ask_of(
+        scope,
+        player,
+        SelectorKind::NumberRangeOptions,
+        vec![low, high],
+        (DecisionKind::Branch, ValueType::Int),
+        u16::from(maximum - minimum) + 1,
+    )
 }
 
 /// The 9-bit `DeckCardType` mask for a card-type or permanent-type choice.
@@ -380,6 +428,18 @@ pub(super) fn ask_from(
     maximum: u16,
 ) -> Register {
     let player = scope.controller();
+    ask_of(scope, player, selector, inputs, (kind, value_type), maximum)
+}
+
+/// The same question to the player in the register.
+fn ask_of(
+    scope: &mut Scope,
+    player: Register,
+    selector: SelectorKind,
+    inputs: Vec<Register>,
+    (kind, value_type): (DecisionKind, ValueType),
+    maximum: u16,
+) -> Register {
     let options = scope.emitter.register(ValueType::DecisionOptionSet);
     let chosen = scope.emitter.register(value_type);
     let continuation_slot = scope.emitter.continuation();
