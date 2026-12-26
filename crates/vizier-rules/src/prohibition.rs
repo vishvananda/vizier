@@ -26,6 +26,9 @@ pub enum ProhibitedAct {
     GainLife(ProhibitedPlayers),
     /// Losing life, also as a cost (rules 119.8 and 118.3).
     LoseLife(ProhibitedPlayers),
+    /// Gaining or losing life, so the total cannot change (rules 119.7 and
+    /// 119.8).
+    ChangeLife(ProhibitedPlayers),
     /// Losing the game, other than by concession (rules 104.3a and 810.8a).
     LoseGame(ProhibitedPlayers),
     /// Winning the game by an effect that states it (rules 104.2a and 810.8a).
@@ -823,6 +826,7 @@ impl ProhibitedAct {
             Self::CastSpell(players) => (2, players.tag()),
             Self::GainLife(players) => (3, players.tag()),
             Self::LoseLife(players) => (88, players.tag()),
+            Self::ChangeLife(players) => (89, players.tag()),
             Self::LoseGame(players) => (4, players.tag()),
             Self::WinGame(players) => (5, players.tag()),
             Self::Block => (6, 0),
@@ -1053,6 +1057,7 @@ impl ProhibitedAct {
             52 => Some(Self::GetPoisonCounters(players)),
             57 => Some(Self::Draw(players)),
             88 => Some(Self::LoseLife(players)),
+            89 => Some(Self::ChangeLife(players)),
             _ => None,
         }
     }

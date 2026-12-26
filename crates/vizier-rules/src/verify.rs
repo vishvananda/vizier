@@ -1902,6 +1902,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::GainLife(_)
         | crate::ProhibitedAct::LoseLife(_)
+        | crate::ProhibitedAct::ChangeLife(_)
         | crate::ProhibitedAct::LoseGame(_)
         | crate::ProhibitedAct::WinGame(_)
         | crate::ProhibitedAct::Activate(_, None)

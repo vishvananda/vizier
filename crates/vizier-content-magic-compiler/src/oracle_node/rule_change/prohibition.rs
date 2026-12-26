@@ -113,6 +113,19 @@ pub(super) fn prohibited(players: &ir::PlayerSet) -> Option<ProhibitedPlayers> {
     }
 }
 
+/// "Your life total can't change": no gain and no loss of life for these
+/// players.
+pub(super) fn life_total_lock(players: &ir::PlayerSet) -> Option<Program> {
+    let players = prohibited(players)?;
+    let mut scope = Scope::default();
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::ChangeLife(players),
+        predicate: None,
+        inputs: Vec::new(),
+    });
+    Some(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
 /// The program of a prohibition this owner holds. `None` leaves the rule to
 /// the caller.
 pub(super) fn player_act(

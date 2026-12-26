@@ -2730,6 +2730,12 @@ pub(super) fn player_static(
             abilities,
         );
     }
+    if matches!(rule, ir::PlayerRule::LifeTotalLocked)
+        && battlefield
+        && let Some(program) = prohibition::life_total_lock(players)
+    {
+        return Ok(program);
+    }
     if let ir::PlayerRule::Prohibit(action) = rule
         && battlefield
         && let Some(program) = prohibition::player_act(lowering, players, rule, action)?

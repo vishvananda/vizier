@@ -364,6 +364,7 @@ pub(crate) fn restriction(
         ),
         ProhibitedAct::GainLife(_)
         | ProhibitedAct::LoseLife(_)
+        | ProhibitedAct::ChangeLife(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Activate(_, None)

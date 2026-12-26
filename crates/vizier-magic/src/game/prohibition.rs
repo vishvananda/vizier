@@ -66,6 +66,9 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
     match *prohibited {
         ProhibitedAct::GainLife(players) => (act == PlayerAct::GainLife).then_some(players),
         ProhibitedAct::LoseLife(players) => (act == PlayerAct::LoseLife).then_some(players),
+        ProhibitedAct::ChangeLife(players) => {
+            matches!(act, PlayerAct::GainLife | PlayerAct::LoseLife).then_some(players)
+        }
         ProhibitedAct::LoseGame(players) => (act == PlayerAct::LoseGame).then_some(players),
         ProhibitedAct::WinGame(players) => (act == PlayerAct::WinGame).then_some(players),
         // A rule about each kind of counter covers poison counters too.
@@ -449,6 +452,7 @@ fn cast_forbidden(
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::GainLife(_)
         | ProhibitedAct::LoseLife(_)
+        | ProhibitedAct::ChangeLife(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Activate(..)

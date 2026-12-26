@@ -45,6 +45,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::CastAnotherSpell(_)
             | ProhibitedAct::GainLife(_)
             | ProhibitedAct::LoseLife(_)
+            | ProhibitedAct::ChangeLife(_)
             | ProhibitedAct::LoseGame(_)
             | ProhibitedAct::WinGame(_)
             | ProhibitedAct::PlayLand(_)

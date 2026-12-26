@@ -379,3 +379,10 @@ fn a_timed_rule_forbids_life_loss() {
     // No single reader knows the objects that cause a loss.
     assert!(compiles("Instant", "You can't search libraries this turn.").is_err());
 }
+
+#[test]
+fn a_permanent_locks_a_life_total() {
+    compiles("Artifact Creature — Golem", "Your life total can't change.").unwrap();
+    // A player whom the card does not name has no rule of this kind.
+    assert!(compiles("Sorcery", "Target player's life total can't change.").is_err());
+}
