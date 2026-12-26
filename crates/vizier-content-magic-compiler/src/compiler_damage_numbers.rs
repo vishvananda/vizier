@@ -61,6 +61,7 @@ impl Lowering<NumberVariable, NumberQuery> for DamageNumber<'_> {
             | NumberQuery::ControllerOpponentsAttackedThisCombat
             | NumberQuery::ControllerAttackingCreatureCount
             | NumberQuery::ControlledColoredCreaturesCount(_)
+            | NumberQuery::ControllerHandCardCount
             | NumberQuery::ControlledCreatureCount
             | NumberQuery::AdditionalCostObjectPower
             | NumberQuery::GrantingObjectCounterCount(_)

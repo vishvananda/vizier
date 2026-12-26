@@ -27,6 +27,8 @@ pub enum NumberQuery {
     ControlledCreaturesWithCounterCount(crate::CounterKind),
     /// Creatures controlled by the resolving ability controller.
     ControlledCreatureCount,
+    /// Cards in the hand of the payer of a cost.
+    ControllerHandCardCount,
     /// Current power of the object selected as an additional cost and preserved as last-known information.
     AdditionalCostObjectPower,
     /// Counters on the specific object that granted this ability.

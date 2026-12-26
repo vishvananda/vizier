@@ -370,6 +370,9 @@ fn write_number_expression(output: &mut String, expression: &NumberExpr) {
         NumberExpr::Extension(crate::NumberQuery::ControlledBasicLandTypeCount) => {
             output.push_str("the number of basic land types among lands you control");
         }
+        NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount) => {
+            output.push_str("the number of cards in your hand");
+        }
         NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount) => {
             output.push_str("the number of creatures you control");
         }

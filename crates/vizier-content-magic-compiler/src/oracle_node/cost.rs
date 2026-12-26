@@ -10,7 +10,7 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::{CardType, SubType};
-use vizier_content_magic::{RegionCardType, RevealedCard};
+use vizier_content_magic::{NumberQuery, RegionCardType, RevealedCard};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -1767,6 +1767,52 @@ const ANY_COUNTER_KIND: NodeCapability =
 const GRANTER: NodeCapability =
     NodeCapability::Engine("a cost that names the object that granted the ability");
 
+/// The most times that one count is added to itself for "N for each".
+const MAXIMUM_COUNT_FACTOR: i64 = 20;
+
+/// A cost amount that the game gives as the cost is determined (rule
+/// 601.2f): the cards in the payer's hand, the counters on the source, and a
+/// number of them for each. `None` for another amount.
+fn game_count(amount: &ir::Expr) -> Option<NumberExpr> {
+    if let ir::Expr::CountObjects(objects) = amount
+        && matches!(
+            objects.as_ref(),
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Players {
+                    zone: ir::EventZone::Hand,
+                    players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                },
+                kind: ir::ObjectKind::Card,
+                filter: ir::ObjectFilter::Any,
+            }
+        )
+    {
+        Some(NumberExpr::Extension(NumberQuery::ControllerHandCardCount))
+    } else if let ir::Expr::CountCounters {
+        information: ir::Information::CurrentOrLastKnown,
+        recipients,
+        kind: Some(kind),
+    } = amount
+        && matches!(
+            recipients.as_ref(),
+            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Source))
+        )
+    {
+        vocabulary::resolved_counter(kind)
+            .map(|kind| NumberExpr::Extension(NumberQuery::SourceCounterCount(kind)))
+    } else if let ir::Expr::Multiply(factor, each) = amount
+        && let ir::Expr::Constant(factor) = factor.as_ref()
+        && (1..=MAXIMUM_COUNT_FACTOR).contains(factor)
+    {
+        let each = game_count(each)?;
+        Some((1..*factor).fold(each.clone(), |sum, _| {
+            NumberExpr::Add(Box::new(sum), Box::new(each.clone()))
+        }))
+    } else {
+        None
+    }
+}
+
 /// "Pay 2 life": the player loses that much life as the cost is paid, and
 /// cannot pay more life than they have (rule 119.4).
 pub fn lower_life(
@@ -1780,6 +1826,8 @@ pub fn lower_life(
         Ok(AdditionalCostSpec::PayLife(NumberExpr::Constant(*amount)))
     } else if matches!(amount, ir::Expr::Constant(_) | ir::Expr::AnnouncedX) {
         slot(lowering, part, "life cost amount")
+    } else if let Some(amount) = game_count(amount) {
+        Ok(AdditionalCostSpec::PayLife(amount))
     } else {
         Err(lowering.refuse(
             "CostPart",

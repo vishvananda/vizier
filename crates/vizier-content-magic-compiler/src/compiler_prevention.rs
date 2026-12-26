@@ -607,6 +607,7 @@ fn lower_next_damage_prevention(effect: &EffectSpec) -> Option<Program> {
             | crate::NumberQuery::ControllerOpponentsAttackedThisCombat
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
+            | crate::NumberQuery::ControllerHandCardCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
