@@ -938,3 +938,11 @@ fn the_controller_of_the_one_spell_of_a_group_pays() {
          unless its controller pays mana equal to the greatest power among creatures you control.",
     );
 }
+
+#[test]
+fn a_departed_creature_keeps_what_was_attached_to_it() {
+    accepts(
+        "Creature — Human Cleric",
+        "Whenever a creature dies, if an Aura you controlled was attached to it, draw a card.",
+    );
+}

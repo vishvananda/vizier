@@ -269,7 +269,9 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::All(parts) | ObjectPredicate::Any(parts) => {
             parts.iter().find_map(unretained)
         }
-        ObjectPredicate::Not(inner) => unretained(inner),
+        ObjectPredicate::Not(inner)
+        // A departed host keeps what was attached to it (rule 608.2h).
+        | ObjectPredicate::HasAttached(inner) => unretained(inner),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
@@ -311,9 +313,9 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::Blocking | ObjectPredicate::BlockRelation { .. } => {
             Some("last known block")
         }
-        ObjectPredicate::AttachedTo(_)
-        | ObjectPredicate::AttachedToPlayer { .. }
-        | ObjectPredicate::HasAttached(_) => Some("last known attachment"),
+        ObjectPredicate::AttachedTo(_) | ObjectPredicate::AttachedToPlayer { .. } => {
+            Some("last known attachment")
+        }
         ObjectPredicate::InBlockWith { .. } => Some("last known block partners"),
         ObjectPredicate::PairedWith(_) => Some("last known pairing"),
         ObjectPredicate::HasColorInput(_) => Some("last known chosen color"),

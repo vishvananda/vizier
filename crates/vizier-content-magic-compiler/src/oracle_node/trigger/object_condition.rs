@@ -42,7 +42,8 @@ pub(in crate::oracle_node) fn departed_subject(
     else {
         return None;
     };
-    if source_or(objects).0 {
+    // The host of an Aura or Equipment is observed as itself.
+    if source_or(objects).0 || super::is_attached_host(objects) {
         return None;
     }
     let filter = if inverted {
