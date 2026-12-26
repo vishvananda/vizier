@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entries53.palliator_no_shield_for_a_later_creature";
+case = "A creature that enters after the effect is made has no shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["615.11"];
+
+state {
+  mana A = { green: 2, red: 1 };
+  card oracle "ed854708-5a65-4293-bebc-d7c639407ba5" as $pall { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $pall ability printed 1;
+  A cast $late;
+  A cast $shock targeting $late;
+}
