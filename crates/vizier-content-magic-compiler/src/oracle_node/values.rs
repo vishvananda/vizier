@@ -773,6 +773,12 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             number,
             aggregation,
         } => super::player_extreme::among(lowering, scope, expr, players, number, aggregation),
+        ir::Expr::EventHistory { .. } if object_property::command_casts_of(expr).is_some() => {
+            match object_property::command_casts_of(expr) {
+                Some(object) => object_property::command_casts(lowering, scope, expr, object),
+                None => Err(lowering.refuse("Expr", expr, unlowered::gap(expr))),
+            }
+        }
         ir::Expr::EventHistory {
             event,
             measure,

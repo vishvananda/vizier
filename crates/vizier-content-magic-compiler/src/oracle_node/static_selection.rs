@@ -596,7 +596,9 @@ fn readable(
             | ObjectNumber::PowerPlusToughness => POWER_TOUGHNESS,
             // A selector reads inside the layers, where no base number is
             // kept.
-            ObjectNumber::BasePower | ObjectNumber::BaseToughness => return Err(UNSUPPORTED),
+            ObjectNumber::BasePower
+            | ObjectNumber::BaseToughness
+            | ObjectNumber::CommandZoneCasts => return Err(UNSUPPORTED),
         },
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)

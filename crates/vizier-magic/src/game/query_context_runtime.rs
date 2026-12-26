@@ -1762,6 +1762,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
     }
 
+    fn object_command_casts(&self, object: &ObjectReference) -> Option<i64> {
+        let state = self.reference_object(self.as_it_last_was(object)?.as_ref())?;
+        crate::state::commander::casts_of(self.state, self.active_game(), state)
+    }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         self.object_reference_mana_value(self.as_it_last_was(object)?.as_ref())
             .map(crate::state::GameInt::get)

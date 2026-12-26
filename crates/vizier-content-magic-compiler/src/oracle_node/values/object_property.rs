@@ -26,6 +26,8 @@ enum Read {
     /// (rule 208.4b).
     BasePower,
     BaseToughness,
+    /// No property of the grammar: a history of the casts of one card.
+    CommandZoneCasts,
 }
 
 impl Read {
@@ -68,6 +70,7 @@ impl Read {
             Self::ColorCount => ObjectNumber::ColorCount,
             Self::BasePower => ObjectNumber::BasePower,
             Self::BaseToughness => ObjectNumber::BaseToughness,
+            Self::CommandZoneCasts => ObjectNumber::CommandZoneCasts,
         }
     }
 
@@ -81,7 +84,9 @@ impl Read {
             Self::Toughness => Some(QueryKind::ObjectToughness),
             Self::ManaValue if announced => Some(QueryKind::TargetManaValue),
             Self::ManaValue => Some(QueryKind::ObjectManaValue),
-            Self::ColorCount | Self::BasePower | Self::BaseToughness => None,
+            Self::ColorCount | Self::BasePower | Self::BaseToughness | Self::CommandZoneCasts => {
+                None
+            }
         }
     }
 }
@@ -109,7 +114,9 @@ pub(super) fn lower(
     // A static value reads under the static guard contract, which states
     // mana value and color count only as aggregates of an object set.
     let aggregate = match read {
-        Read::ColorCount | Read::BasePower | Read::BaseToughness => Some(read.number()),
+        Read::ColorCount | Read::BasePower | Read::BaseToughness | Read::CommandZoneCasts => {
+            Some(read.number())
+        }
         Read::ManaValue => scope.static_value.then_some(ObjectNumber::ManaValue),
         Read::Power | Read::Toughness => None,
     };
@@ -151,6 +158,54 @@ pub(super) fn lower(
     Ok(aggregate_one(scope, input, number))
 }
 
+/// "The number of times it's been cast from the command zone this game": the
+/// history of the casts of one card, by whoever cast it. `None` is another
+/// expression.
+pub(in crate::oracle_node) fn command_casts_of(expr: &ir::Expr) -> Option<&ir::ObjectRef> {
+    let ir::Expr::EventHistory {
+        event,
+        measure: ir::HistoryMeasure::Occurrences,
+        window: ir::HistoryWindow::ThisGame,
+        ..
+    } = expr
+    else {
+        return None;
+    };
+    let ir::EventSpec::Filtered {
+        event,
+        condition:
+            ir::Condition::WasCastFrom {
+                object: ir::ObjectRef::EventSubject,
+                zone: ir::EventZone::Command,
+            },
+    } = event.as_ref()
+    else {
+        return None;
+    };
+    if let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players: ir::PlayerSet::All,
+        spells: ir::ObjectFilter::SameCard(object),
+    } = event.as_ref()
+    {
+        Some(object)
+    } else {
+        None
+    }
+}
+
+/// Lower the casts from the command zone of one card into an integer register.
+pub(in crate::oracle_node) fn command_casts(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    let read = Read::CommandZoneCasts;
+    let input = bind(lowering, scope, expr, object, read)?;
+    Ok(aggregate_one(scope, input, read.number()))
+}
+
 /// The power or the mana value of the card that the casting cost revealed. A
 /// card that left the hand answers with its last known information (rule
 /// 608.2h). An earlier instruction that can reveal another card refuses.
@@ -167,7 +222,8 @@ pub(in crate::oracle_node) fn revealed(
     });
     let kind = match Read::of(property) {
         Ok(read @ (Read::Power | Read::Toughness | Read::ManaValue)) => read.query(false),
-        Ok(Read::ColorCount | Read::BasePower | Read::BaseToughness) | Err(_) => None,
+        Ok(Read::ColorCount | Read::BasePower | Read::BaseToughness | Read::CommandZoneCasts)
+        | Err(_) => None,
     };
     let (true, Some(kind)) = (unrevealed, kind) else {
         return Err(lowering.refuse(
@@ -592,7 +648,10 @@ fn event_subject(scope: &mut Scope, read: Read) -> Option<Register> {
     }
     // The observed spell retains its chosen X and its colors, including
     // after a response removes it from the stack (rules 202.3e and 608.2h).
-    if matches!(read, Read::ManaValue | Read::ColorCount) {
+    if matches!(
+        read,
+        Read::ManaValue | Read::ColorCount | Read::CommandZoneCasts
+    ) {
         // "When you cast this spell": the observed spell is the source.
         if scope.subject_role == super::super::event_subject::Role::OwnCast {
             return Some(super::super::stack_target::observed_spell(scope));

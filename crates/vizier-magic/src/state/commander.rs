@@ -87,6 +87,24 @@ pub(crate) fn components<'a>(
         })
 }
 
+/// The casts from the command zone of the commander cards of the object, by
+/// every player. A card that is no commander was never cast from there.
+pub(crate) fn casts_of(
+    state: &MagicState,
+    game: &super::GameInstanceState,
+    object: &ObjectState,
+) -> Option<i64> {
+    components(state, object).try_fold(0_i64, |total, (card, _)| {
+        game.commander_history
+            .command_casts
+            .iter()
+            .filter(|((component, _), _)| *component == card)
+            .try_fold(total, |total, (_, casts)| {
+                total.checked_add(i64::from(*casts))
+            })
+    })
+}
+
 /// The designating player of each commander component in this object. A merged
 /// permanent may contain more than one commander; copies contain none of the
 /// original card's components and cannot acquire the designation by copying it.

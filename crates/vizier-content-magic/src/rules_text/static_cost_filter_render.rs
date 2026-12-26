@@ -304,6 +304,7 @@ fn clause(
                 ObjectNumber::PowerPlusToughness => "total power and toughness",
                 ObjectNumber::BasePower => "base power",
                 ObjectNumber::BaseToughness => "base toughness",
+                ObjectNumber::CommandZoneCasts => "number of casts from the command zone",
             };
             let bound = match comparison {
                 IntegerComparison::Equal => format!("{value}"),

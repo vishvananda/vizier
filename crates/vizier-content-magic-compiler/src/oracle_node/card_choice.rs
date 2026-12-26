@@ -245,7 +245,9 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         | ObjectPredicate::InSet { .. } => true,
         // A card that is not a creature card has no power to read.
         ObjectPredicate::Compare { number, .. } => match number {
-            ObjectNumber::ManaValue | ObjectNumber::ColorCount => true,
+            ObjectNumber::ManaValue
+            | ObjectNumber::ColorCount
+            | ObjectNumber::CommandZoneCasts => true,
             ObjectNumber::Power
             | ObjectNumber::Toughness
             | ObjectNumber::PowerPlusToughness

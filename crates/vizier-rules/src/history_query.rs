@@ -409,10 +409,11 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Token => true,
-        // A recorded move keeps no base power and toughness (rule 208.4b).
+        // A recorded move keeps no base power and toughness (rule 208.4b) and
+        // no count of casts.
         ObjectPredicate::Compare { number, .. } => !matches!(
             number,
-            ObjectNumber::BasePower | ObjectNumber::BaseToughness
+            ObjectNumber::BasePower | ObjectNumber::BaseToughness | ObjectNumber::CommandZoneCasts
         ),
         ObjectPredicate::Keyword(_) => cast,
         ObjectPredicate::State(fact) => {

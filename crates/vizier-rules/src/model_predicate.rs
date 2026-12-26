@@ -17,6 +17,9 @@ pub enum ObjectNumber {
     BasePower,
     /// The toughness that [`Self::BasePower`] reads for power.
     BaseToughness,
+    /// How often the card was cast from the command zone this game, which is
+    /// the count of its commander tax (rule 903.8).
+    CommandZoneCasts,
 }
 
 impl ObjectNumber {
@@ -30,6 +33,7 @@ impl ObjectNumber {
             Self::PowerPlusToughness => 27,
             Self::BasePower => 107,
             Self::BaseToughness => 108,
+            Self::CommandZoneCasts => 109,
         }
     }
 
@@ -43,6 +47,7 @@ impl ObjectNumber {
             27 => Some(Self::PowerPlusToughness),
             107 => Some(Self::BasePower),
             108 => Some(Self::BaseToughness),
+            109 => Some(Self::CommandZoneCasts),
             _ => None,
         }
     }

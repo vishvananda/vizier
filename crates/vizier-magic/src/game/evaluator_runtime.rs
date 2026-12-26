@@ -828,6 +828,10 @@ pub(in crate::game) trait RuntimeQueries {
     }
 
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64>;
+    /// The casts from the command zone of the card (rule 903.8).
+    fn object_command_casts(&self, _object: &ObjectReference) -> Option<i64> {
+        None
+    }
     /// The X announced for the spell, and 0 for another object.
     /// The objects that a spell or ability on the stack targets, each once.
     /// `None` is an object that has no announced choices.
