@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.sets53.hydra-broodmaster-keeps-its-x-after-it-dies";
+case = "Hydra Broodmaster's trigger keeps the X of the monstrosity after the Broodmaster dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:sets53-hydra-broodmaster-keeps-its-x"];
+covers = ["701.37c", "113.7a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 7, black: 3 };
+  card oracle "9e4fb4b1-9b28-4a49-b4ac-d5549c08594d" as $hydra { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $hydra ability printed 1 hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $murder targeting $hydra;
+  A pass priority;
+  B pass priority;
+}

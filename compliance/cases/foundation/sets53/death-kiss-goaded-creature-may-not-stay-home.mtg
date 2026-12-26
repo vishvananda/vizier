@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.sets53.death-kiss-goaded-creature-may-not-stay-home";
+case = "A creature that Death Kiss goaded must attack if able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["701.15b", "508.1d"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 3 };
+  card oracle "42410e81-f4a6-4501-82e4-6e745934976c" as $kiss { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+}
+
+actions {
+  B pass priority;
+  A activate $kiss ability printed 2 choosing { variable x = 1; };
+  A choose for $kiss choice 0 = [$a];
+  B pass priority;
+  A pass priority;
+  B attack [] at A hold;
+}

@@ -11,10 +11,10 @@ state {
   turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { green: 5 };
+  mana A = { green: 7 };
   card oracle "9e4fb4b1-9b28-4a49-b4ac-d5549c08594d" as $hydra { owner = A; zone = battlefield; controlled_since = before_current_turn; }
 }
 
 actions {
-  A activate $hydra ability printed 1 choosing { variable x = 2; };
+  A activate $hydra ability printed 1 choosing { variable x = 3; };
 }
