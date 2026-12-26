@@ -37,19 +37,28 @@ fn limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
     })
 }
 
-/// The ability whose mark counts the uses. A printed ability that names
-/// several events is one definition for each event, all with the ordinal of
-/// its line, and they share the limit of that line: the first of them holds
-/// the marks. The definitions are adjacent, so the work is linear in the
-/// events of one line.
+/// The ability whose mark counts the uses of the limit that `ability` has.
 fn mark_key(
     catalog: &vizier_content_magic::DefinitionCatalog,
     ability: AbilityDefId,
 ) -> AbilityDefId {
+    line_key(catalog, ability, limit)
+}
+
+/// The ability that holds the marks of a printed line. A line that names
+/// several events is one definition for each event, all with its ordinal, and
+/// they share what `shared` reads of them: the first holds the marks. An
+/// ability without it holds its own. The definitions are adjacent, so the
+/// work is linear in the events of one line.
+pub(super) fn line_key<T: PartialEq>(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    ability: AbilityDefId,
+    shared: impl Fn(&AbilityDefinition) -> Option<T>,
+) -> AbilityDefId {
     let Some(definition) = catalog.ability(ability) else {
         return ability;
     };
-    let Some(shared) = limit(definition) else {
+    let Some(wanted) = shared(definition) else {
         return ability;
     };
     let mut key = ability;
@@ -59,7 +68,7 @@ fn mark_key(
         };
         if earlier.owner != definition.owner
             || earlier.ordinal != definition.ordinal
-            || limit(earlier) != Some(shared)
+            || shared(earlier).as_ref() != Some(&wanted)
         {
             break;
         }
