@@ -2,6 +2,8 @@ use crate::{compile_json_line, default_ruleset};
 
 pub(crate) fn hexproof_plain_and_reminder_text_compile_as_a_keyword() {
     crate::compiler_player_hexproof::tests::player_hexproof_compiles_roundtrips_and_renders_for_generic_permanents();
+    crate::compiler_player_hexproof::tests::a_rule_that_ignores_the_hexproof_of_opponents_compiles(
+    );
     crate::compiler_hexproof_from::tests::qualified_keywords_compile_without_unqualified_hexproof_and_render();
     let ruleset = default_ruleset().expect("ruleset");
     for oracle_text in [

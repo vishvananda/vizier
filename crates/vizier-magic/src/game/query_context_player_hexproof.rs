@@ -34,5 +34,11 @@ impl RulesQuery<'_> {
                 &StaticRestriction::ControllerHasHexproof,
             )
             .is_ok_and(|present| !present)
+            || crate::game::loss::has_restriction(
+                *self,
+                source_controller,
+                &StaticRestriction::ControllerIgnoresOpponentsHexproof,
+            )
+            .is_ok_and(|present| present)
     }
 }

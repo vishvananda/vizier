@@ -525,6 +525,29 @@ pub(crate) fn targeting_restrictions(
     )
 }
 
+/// The players whose spells and abilities ignore the hexproof of `object`:
+/// the controllers of the sources of such rules. Work: one pass over the
+/// rules of the object.
+pub(crate) fn ignored_hexproof_controllers(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<Vec<PlayerId>, CharacteristicError> {
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut found = Vec::new();
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        if contribution.operation
+            == StaticOperation::Prohibited(vizier_rules::ProhibitedAct::IgnoredHexproof)
+            && contribution.condition_holds(&mut query)?
+        {
+            found.push(contribution.source_controller);
+        }
+    }
+    Ok(found)
+}
+
 /// One rule that keeps the spells or abilities with described sources from
 /// targeting an object (rules 115.4 and 702.11b).
 pub(crate) struct DescribedTargeting {

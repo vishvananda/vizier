@@ -11,6 +11,9 @@ pub(super) fn render(
             return Ok(render_maximum_hand_size(*player, *maximum));
         }
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
+        StaticRestriction::ControllerIgnoresOpponentsHexproof => {
+            "You can target opponents as though they didn't have hexproof."
+        }
         StaticRestriction::ControllerHasShroud => "You have shroud.",
         StaticRestriction::ControllerHasProtection(quality) => protection(quality),
         StaticRestriction::GraveyardCardsCantBeTargeted => {

@@ -417,6 +417,7 @@ impl MagicEngine {
                     | StaticRestriction::MaximumHandSize { .. }
                     | StaticRestriction::EffectDiscardMayTopdeck
                     | StaticRestriction::ControllerHasHexproof
+                    | StaticRestriction::ControllerIgnoresOpponentsHexproof
                     | StaticRestriction::ControllerHasShroud
                     | StaticRestriction::ControllerHasProtection(_)
                     | StaticRestriction::GraveyardCardsCantBeTargeted
@@ -701,6 +702,7 @@ impl MagicEngine {
                 | StaticRestriction::MaximumHandSize { .. }
                 | StaticRestriction::EffectDiscardMayTopdeck
                 | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::ControllerIgnoresOpponentsHexproof
                 | StaticRestriction::ControllerHasShroud
                 | StaticRestriction::ControllerHasProtection(_)
                 | StaticRestriction::GraveyardCardsCantBeTargeted

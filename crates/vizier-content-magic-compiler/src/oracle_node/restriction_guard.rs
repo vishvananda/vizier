@@ -312,6 +312,7 @@ fn restriction_place(
         | R::ByPlayer { .. }
         | R::SpellRule { .. }
         | R::ControllerHasHexproof
+        | R::ControllerIgnoresOpponentsHexproof
         | R::CountRule(_)
         // The engine asks the guard of the ability that states it.
         | R::ReplaceGameLossWithBody => on_ability(effects.is_empty()),
