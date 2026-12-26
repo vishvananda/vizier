@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.gutter_shortcut_exiled";
+case = "The Shortcut is exiled and not put into a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["614.6", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8, blue: 1 };
+  mana B = { red: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $g { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $g face back targeting $a;
+  A pass priority;
+  B cast $s targeting $a;
+}
