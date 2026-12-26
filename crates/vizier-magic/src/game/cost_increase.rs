@@ -898,6 +898,14 @@ impl MagicEngine {
         caster: Option<PlayerId>,
         choices: CostModifierChoices<'_>,
     ) -> bool {
+        // A change of activation costs says nothing about a special action.
+        // Only a change that names the action applies to it.
+        if let InFlightSubject::ActivatedAbility(activation) = subject
+            && super::cost_activation_filter::special_action(self, activation).is_some()
+            && !matches!(modifier, StaticCostModifier::ActivationAdjustment { .. })
+        {
+            return false;
+        }
         if let StaticCostModifier::SelfSpellReductionIfControlsSubtype { subtype, .. } = modifier {
             return self.self_reduction_controls_subtype(subject, modifier_source, subtype, caster);
         }

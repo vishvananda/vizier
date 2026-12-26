@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.perms53.unlock_not_an_activation";
+case = "A rise of activation costs does not apply to unlocking a door";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cost-change", "boundary:recipient-root-order"];
+covers = ["116.2", "601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  card oracle "63439f19-01e5-4ae1-9841-90493d62d0c8" as $field { owner = B; controller = B; zone = battlefield; }
+  card oracle "f7574379-d10e-4bbf-b0b1-13feee753d8b" as $room { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0;
+  }
+}
+
+actions {
+  A cast $room hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = [];
+  A pass priority; B pass priority;
+}

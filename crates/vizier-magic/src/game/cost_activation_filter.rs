@@ -284,6 +284,22 @@ fn opponents(engine: &MagicEngine, one: PlayerId, other: PlayerId) -> bool {
     engine.rules_query().players_are_opponents(one, other)
 }
 
+/// The class of a special action that the engine pays as an activation:
+/// an unlock of a Room door or a plot (rules 116.2, 702.170a and 709.5e). No
+/// such action activates an ability.
+pub(super) fn special_action(
+    engine: &MagicEngine,
+    action: AbilityActivation,
+) -> Option<ActivationClass> {
+    if super::plot::is_plot_action(engine, action) {
+        return Some(ActivationClass::Plot);
+    }
+    let ability =
+        engine.effective_activated_ability_definition(action.source, action.ability_ordinal)?;
+    super::room::unlock_selection(engine.pack.catalog(), ability.id)
+        .map(|_| ActivationClass::Unlock)
+}
+
 pub(super) fn class_holds(
     engine: &MagicEngine,
     action: AbilityActivation,
@@ -297,6 +313,10 @@ pub(super) fn class_holds(
     let Some(activation) = ability.activation.as_ref() else {
         return false;
     };
+    let special = special_action(engine, action);
+    if special.is_some() && special != Some(class) {
+        return false;
+    }
     match class {
         ActivationClass::Any => true,
         ActivationClass::Nonmana => !activation.is_mana_ability,
@@ -308,12 +328,10 @@ pub(super) fn class_holds(
         ActivationClass::PowerUp => activation.tracking == ActivationTracking::PowerUp,
         ActivationClass::Loyalty => activation.loyalty_cost.is_some(),
         ActivationClass::Ninjutsu => super::ninjutsu::is_ability(ability),
-        ActivationClass::Unlock => {
-            super::room::unlock_selection(engine.pack.catalog(), ability.id).is_some()
-        }
+        ActivationClass::Unlock => special == Some(ActivationClass::Unlock),
         // "From your hand": a plot from another zone is not this cost.
         ActivationClass::Plot => {
-            super::plot::is_plot_action(engine, action)
+            special == Some(ActivationClass::Plot)
                 && engine.owner(action.source).is_some_and(|owner| {
                     engine.object_in_player_region(
                         action.source,
