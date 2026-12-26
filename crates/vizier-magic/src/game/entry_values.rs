@@ -588,11 +588,9 @@ pub(super) fn resume(
         .in_flight
         .take()
         .expect("validated entry continuation");
-    // The copy that was chosen decides the questions that follow.
-    let choices = if matches!(choice, EntryValueChoice::CopySource) {
-        let InFlightSubject::PlayLand(object) = suspended.subject else {
-            return faulted(EngineFault::InvalidInFlightCursor);
-        };
+    // An answer can change the questions of a land play that follow: the copy
+    // that was chosen, or a payment that leaves no order to ask.
+    let choices = if let InFlightSubject::PlayLand(object) = suspended.subject {
         match super::land_entry_values::choices(
             engine,
             object,
@@ -603,6 +601,8 @@ pub(super) fn resume(
             Some(choices) => choices,
             None => return faulted(EngineFault::UnsupportedSpellProgram),
         }
+    } else if matches!(choice, EntryValueChoice::CopySource) {
+        return faulted(EngineFault::InvalidInFlightCursor);
     } else {
         choices
     };

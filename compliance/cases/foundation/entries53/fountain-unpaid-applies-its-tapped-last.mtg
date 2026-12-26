@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries53.fountain_unpaid_applies_its_tapped_last";
+case = "An unpaid Hallowed Fountain asks which effect applies last and can enter tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:entries53-fountain_unpaid_applies_its_tapped_last"];
+covers = ["616.1e"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2962fe4c-bf48-454b-8a6b-0f8253352ae8" as $spelunking { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f1750962-a87c-49f6-b731-02ae971ac6ea" as $fountain { owner = A; zone = hand; }
+}
+
+actions {
+  A play $fountain;
+  A choose for $fountain choice 0 = 1;
+  checkpoint;
+  A choose for $fountain choice 0 = 2;
+}
