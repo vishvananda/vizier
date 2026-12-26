@@ -275,6 +275,8 @@ pub(in crate::game) enum CoreActionEffect {
         objects: Vec<ObjectReference>,
         controller: PlayerId,
         tapped: bool,
+        /// Each card enters under the control of its owner.
+        under_owner: bool,
     },
     MergeMutatingSpell {
         source: ObjectReference,

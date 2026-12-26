@@ -2,7 +2,7 @@
 //! so entry and trigger evaluation observe only the face-down 2/2 creature.
 use std::collections::BTreeMap;
 
-use vizier_core::{ObjectId, PlayerId};
+use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::core_action_plan::CoreActionSink;
@@ -22,25 +22,37 @@ pub(super) const MANIFEST_FACE_DOWN: RuleTag = RuleTag(60);
 /// A 2/2 Cyberman artifact creature that an effect put face down (rule
 /// 708.2a).
 pub(super) const CYBERMAN_FACE_DOWN: RuleTag = RuleTag(64);
+/// A Forest land with no other characteristics that an effect put face down.
+pub(super) const FOREST_LAND_FACE_DOWN: RuleTag = RuleTag(65);
+/// A 5/5 artifact creature that an effect put face down.
+pub(super) const FIVE_FIVE_ARTIFACT_FACE_DOWN: RuleTag = RuleTag(67);
 /// The rule of each profile that an effect can name as it puts cards onto the
 /// battlefield face down.
 pub(super) fn entry_profile(profile: i64) -> Option<RuleTag> {
     match profile {
         vizier_rules::FACE_DOWN_PLAIN => Some(super::turn_face_down::TURNED_FACE_DOWN),
         vizier_rules::FACE_DOWN_CYBERMAN => Some(CYBERMAN_FACE_DOWN),
+        vizier_rules::FACE_DOWN_FOREST_LAND => Some(FOREST_LAND_FACE_DOWN),
+        vizier_rules::FACE_DOWN_FIVE_FIVE_ARTIFACT => Some(FIVE_FIVE_ARTIFACT_FACE_DOWN),
         _ => None,
     }
 }
 
 fn is_entry_profile(rule: RuleTag) -> bool {
-    rule == super::turn_face_down::TURNED_FACE_DOWN || rule == CYBERMAN_FACE_DOWN
+    [
+        super::turn_face_down::TURNED_FACE_DOWN,
+        CYBERMAN_FACE_DOWN,
+        FOREST_LAND_FACE_DOWN,
+        FIVE_FIVE_ARTIFACT_FACE_DOWN,
+    ]
+    .contains(&rule)
 }
 
 fn is_mana_cost_turn_up_profile(rule: RuleTag) -> bool {
     rule == MANIFEST_FACE_DOWN || rule == super::cloak::CLOAK_FACE_DOWN
 }
 
-/// The characteristics of the profile that only an effect names. A pack
+/// The characteristics of the profiles that only an effect names. A pack
 /// that names no such type has no card that uses the profile.
 pub(super) fn register_entry_profiles(
     pack: &crate::CardPack,
@@ -48,35 +60,44 @@ pub(super) fn register_entry_profiles(
     two_two: &crate::state::CopiableValues,
 ) {
     let registries = &pack.catalog().registries;
-    let (Some(artifact), Some(creature), Some(cyberman)) = (
-        registries.card_types.id_for("Artifact"),
-        registries.card_types.id_for("Creature"),
-        registries.subtypes.id_for("Cyberman"),
-    ) else {
-        return;
-    };
-    let mut values = two_two.clone();
-    values.type_line.card_types = [artifact, creature].into();
-    values.type_line.subtypes = [cyberman].into();
-    rules
-        .register_face_down_values(CYBERMAN_FACE_DOWN, values)
-        .expect("unique Cyberman face-down profile");
+    let artifact = registries.card_types.id_for("Artifact");
+    let creature = registries.card_types.id_for("Creature");
+    let land = registries.card_types.id_for("Land");
+    if let (Some(artifact), Some(creature)) = (artifact, creature) {
+        if let Some(cyberman) = registries.subtypes.id_for("Cyberman") {
+            let mut values = two_two.clone();
+            values.type_line.card_types = [artifact, creature].into();
+            values.type_line.subtypes = [cyberman].into();
+            rules
+                .register_face_down_values(CYBERMAN_FACE_DOWN, values)
+                .expect("unique Cyberman face-down profile");
+        }
+        let mut values = two_two.clone();
+        values.type_line.card_types = [artifact, creature].into();
+        values.power = Some(CheckedI64::new(5));
+        values.toughness = Some(CheckedI64::new(5));
+        rules
+            .register_face_down_values(FIVE_FIVE_ARTIFACT_FACE_DOWN, values)
+            .expect("unique artifact face-down profile");
+    }
+    if let (Some(land), Some(forest)) = (land, registries.subtypes.id_for("Forest")) {
+        let mut values = two_two.clone();
+        values.type_line.card_types = [land].into();
+        values.type_line.subtypes = [forest].into();
+        values.power = None;
+        values.toughness = None;
+        rules
+            .register_face_down_values(FOREST_LAND_FACE_DOWN, values)
+            .expect("unique Forest land face-down profile");
+    }
 }
 
 pub(super) fn plan(
     engine: RulesQuery<'_>,
     objects: &[ObjectReference],
-    controller: PlayerId,
-    rule: RuleTag,
-    tapped: bool,
+    entry: Entry,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    let entry = Entry {
-        controller,
-        rule,
-        tapped,
-        exile: false,
-    };
     plan_entry(engine, objects, entry, sink.mutations, sink.requests)
 }
 
@@ -113,6 +134,7 @@ pub(super) fn plan_cards_with_profile(
             rule,
             tapped: false,
             exile: false,
+            under_owner: false,
         },
         mutations,
         requests,
@@ -120,11 +142,13 @@ pub(super) fn plan_cards_with_profile(
 }
 
 #[derive(Clone, Copy)]
-struct Entry {
-    controller: PlayerId,
-    rule: RuleTag,
-    tapped: bool,
-    exile: bool,
+pub(super) struct Entry {
+    pub(super) controller: PlayerId,
+    pub(super) rule: RuleTag,
+    pub(super) tapped: bool,
+    pub(super) exile: bool,
+    /// Each card enters under the control of its owner instead.
+    pub(super) under_owner: bool,
 }
 
 pub(super) fn plan_exiled_cards(
@@ -144,6 +168,7 @@ pub(super) fn plan_exiled_cards(
             rule,
             tapped,
             exile: true,
+            under_owner: false,
         },
         mutations,
         requests,
@@ -158,10 +183,11 @@ fn plan_entry(
     requests: &mut Vec<ZoneChangeRequest>,
 ) -> Result<(), EngineFault> {
     let Entry {
-        controller,
+        controller: mover,
         rule,
         tapped,
         exile,
+        under_owner,
     } = entry;
     let put = is_entry_profile(rule);
     if !put && !is_mana_cost_turn_up_profile(rule) {
@@ -186,7 +212,7 @@ fn plan_entry(
                 .object(object)
                 .is_some_and(|state| state.location == engine.location(ZoneKind::Exile, None))
         } else {
-            is_card_in_hand_or_library(engine, object, controller)
+            is_card_in_hand_or_library(engine, object, mover)
         };
         if !in_source && put {
             continue;
@@ -194,6 +220,13 @@ fn plan_entry(
         if !in_source {
             return Err(EngineFault::InvalidResolutionEffect);
         }
+        let controller = if under_owner {
+            engine
+                .owner(object)
+                .ok_or(EngineFault::InvalidResolutionEffect)?
+        } else {
+            mover
+        };
         let card = engine
             .object(object)
             .and_then(|state| state.representation.card_like())

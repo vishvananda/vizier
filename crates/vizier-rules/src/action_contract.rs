@@ -95,13 +95,15 @@ impl ProgramAction for ActionKind {
                 | Self::CopyStackObjectForEach
                 | Self::OfferPlays
                 | Self::CreateReplacementEffect
+                | Self::ManifestCards
         )
     }
     fn optional_inputs(self) -> &'static [ValueType] {
         match self {
             // The face-down profile of the cards, and whether they enter
-            // tapped. Without them the cards are manifested.
-            Self::ManifestCards => &[ValueType::Int, ValueType::Bool],
+            // tapped. Without them the cards are manifested. Then whether
+            // each card enters under the control of its owner.
+            Self::ManifestCards => &[ValueType::Int, ValueType::Bool, ValueType::Bool],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
