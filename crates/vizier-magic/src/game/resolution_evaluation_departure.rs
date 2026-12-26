@@ -263,9 +263,6 @@ fn loop_answer(
     cursor: &crate::game::in_flight::InFlightAction,
     evaluation: &ProgramEvaluation,
 ) -> Option<ProgramEvaluation> {
-    let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front() else {
-        return None;
-    };
     let visit = evaluation
         .continuation
         .cursor
@@ -278,11 +275,29 @@ fn loop_answer(
         loop_.values.get(next)
     });
     if visit.is_none()
-        || request.player != meta.player
         || cursor.decision_player != meta.player
         || cursor.address != engine.state.active_flow_address()
         || engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {
+        return None;
+    }
+    // The visited player chooses no object. A search has a shuffle of its
+    // own to end it.
+    if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() {
+        let own = visited == Some(&EvaluationValue::Player(meta.player))
+            && request.player == meta.player
+            && !request.search
+            && !request.by_chance;
+        return own.then(|| {
+            let mut answered = evaluation.clone();
+            super::object_selection::store_selection(&mut answered, &[]);
+            answered
+        });
+    }
+    let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front() else {
+        return None;
+    };
+    if request.player != meta.player {
         return None;
     }
     let answer = match request.domain {
