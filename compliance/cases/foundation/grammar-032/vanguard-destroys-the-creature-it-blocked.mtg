@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.grammar_032.vanguard_destroys_the_creature_it_blocked";
+case = "Defiant Vanguard destroys the creature that it blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "combat", "triggers"];
+covers = ["509.1a", "511.2", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $vanguard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$wurm] at B hold;
+  B block [$vanguard -> $wurm];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

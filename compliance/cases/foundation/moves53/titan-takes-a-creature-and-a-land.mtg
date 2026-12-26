@@ -22,9 +22,6 @@ state {
 
 actions {
   A cast $titan;
-  A choose for $titan choice 0 = true;
   checkpoint;
-  A choose for $titan choice 0 = [$bears];
-  A choose for $titan choice 0 = true;
-  A choose for $titan choice 0 = [$forest];
+  A choose for $titan choice 0 = [$bears, $forest];
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.grammar_032.jackals_stops_being_an_enchantment";
+case = "Lurking Jackals becomes a Jackal creature and is no enchantment then";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "layers", "triggers"];
+covers = ["205.1a", "603.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A {}
+  player B { life = 13; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "e9e5e17a-95fc-41b7-af4f-aec4802960a0" as $jackals { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A pass priority; B pass priority;
+}
