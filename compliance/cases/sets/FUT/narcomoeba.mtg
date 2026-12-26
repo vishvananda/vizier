@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FUT.narcomoeba";
+case = "A milled Narcomoeba may enter the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Narcomoeba"];
+covers = ["603.6c", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; } card oracle "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8" as $narco { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "83101ba8-a569-4827-8c53-9ca0dfcd59a7" as $scour { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scour targeting A;
+  A choose for $narco choice 0 = true;
+}

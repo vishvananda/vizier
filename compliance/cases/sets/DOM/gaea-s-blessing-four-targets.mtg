@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.gaea-s-blessing-four-targets";
+case = "Four cards cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Gaea's Blessing"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x4 { owner = B; } }
+  zone A.graveyard bottom_to_top { card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $mine { owner = A; } }
+  card oracle "bd5478df-3854-404b-8634-9debcef69b99" as $gaea { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gaea choosing { target_group 1 = [B]; target_group 2 = [$x1, $x2, $x3, $x4]; };
+}

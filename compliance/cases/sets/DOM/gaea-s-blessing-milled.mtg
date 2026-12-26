@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.gaea-s-blessing-milled";
+case = "A milled Blessing shuffles the graveyard of its owner into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Gaea's Blessing"];
+covers = ["603.6c", "701.17a", "701.24a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; } card oracle "bd5478df-3854-404b-8634-9debcef69b99" as $gaea { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  zone A.graveyard bottom_to_top { card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $mine { owner = A; } }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; } }
+  card oracle "83101ba8-a569-4827-8c53-9ca0dfcd59a7" as $scour { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scour targeting A;
+}
