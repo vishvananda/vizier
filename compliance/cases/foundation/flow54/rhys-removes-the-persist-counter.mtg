@@ -1,0 +1,35 @@
+compliance = 5;
+id = "flow54.rhys-removes-the-persist-counter";
+case = "Without the minus counter persist returns the creature again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Rhys, the Evermore", "boundary:recipient-root-order"];
+covers = ["702.79a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 6, white: 6, green: 6, colorless: 9 };
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "9f013b5d-fff0-4c50-8621-158b6dc34834" as $rhys { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68ca91ba-31fb-47e0-9b32-e4f3504cbbca" as $elite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A activate $rhys ability printed 3 choosing { target_group 1 = [$elite]; };
+  A choose for $rhys choice 0 = 2;
+  A cast $murder choosing { target_group 1 = [$elite]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

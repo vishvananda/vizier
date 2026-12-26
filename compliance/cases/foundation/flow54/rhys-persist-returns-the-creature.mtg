@@ -1,0 +1,37 @@
+compliance = 5;
+id = "flow54.rhys-persist-returns-the-creature";
+case = "A creature that Rhys gave persist returns with a minus counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Rhys, the Evermore", "boundary:recipient-root-order"];
+covers = ["702.79a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 6, white: 6, green: 6, colorless: 9 };
+  card oracle "9f013b5d-fff0-4c50-8621-158b6dc34834" as $rhys { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $rhys;
+  A choose for $rhys choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+  A cast $murder choosing { target_group 1 = [$bear]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
