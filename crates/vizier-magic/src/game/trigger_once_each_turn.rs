@@ -37,12 +37,14 @@ fn limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
     })
 }
 
-/// The ability whose mark counts the uses of the limit that `ability` has.
+/// The ability whose mark counts the uses of `ability`. The events of one
+/// line share its limit. An action that a line takes once has no limit, and
+/// its events share the mark in the same way (rule 603.2h).
 fn mark_key(
     catalog: &vizier_content_magic::DefinitionCatalog,
     ability: AbilityDefId,
 ) -> AbilityDefId {
-    line_key(catalog, ability, limit)
+    line_key(catalog, ability, |definition| Some(limit(definition)))
 }
 
 /// The ability that holds the marks of a printed line. A line that names
