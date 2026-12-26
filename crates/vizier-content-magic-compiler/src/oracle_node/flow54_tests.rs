@@ -64,3 +64,10 @@ fn a_shuffle_leaves_found_cards_out() {
     let found = compile("Sorcery", text).expect_err(text);
     assert!(found.contains("leaves named cards out"), "{found}");
 }
+
+/// Two players trade control of the creatures of each other (CR 701.12b).
+#[test]
+fn each_of_two_players_gains_the_other_players_creatures() {
+    let text = "You and target opponent each gain control of all creatures the other controls until end of turn. Untap those creatures. Those creatures gain haste until end of turn.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}
