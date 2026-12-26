@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.kutzil_ignores_power_that_the_creature_itself_defines";
+case = "A defined power is the base power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["208.4b", "604.3", "613.4a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3233af43-7826-4895-b67e-03c6102c2cd5" as $kutzil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ef32258a-d567-4fbc-ab85-8c00080f5b36" as $maro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib; }
+}
+
+actions {
+  A attack [$maro] at B;
+  A pass priority; B pass priority;
+}
