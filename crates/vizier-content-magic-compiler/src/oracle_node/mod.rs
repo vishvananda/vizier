@@ -338,6 +338,8 @@ mod events39_tests;
 mod flicker_tests;
 #[cfg(test)]
 mod flow53_tests;
+#[cfg(test)]
+mod flow54_tests;
 mod frame;
 mod friend_or_foe;
 mod game_action;

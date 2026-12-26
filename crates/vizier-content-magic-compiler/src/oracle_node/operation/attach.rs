@@ -17,7 +17,7 @@ use super::super::bindings::{Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::each_player_choice::{self, CountBound};
 use super::super::{objects, players, reattach, reversible_aura};
-use super::apply;
+use super::{apply, attach_host};
 
 /// `Attach`: these objects move to this host.
 pub(super) fn attach(
@@ -71,7 +71,7 @@ fn host_object(
 }
 
 /// The attachments as one set, with the most members it can have.
-fn object_set(
+pub(super) fn object_set(
     lowering: &mut Lowering,
     scope: &mut Scope,
     attachments: &ir::ObjectSet,
@@ -97,8 +97,8 @@ fn lower_host(lowering: &mut Lowering, scope: &mut Scope, host: &Host<'_>) -> Lo
     })
 }
 
-/// A choice of the host is a second decision, which the engine does not hold
-/// beside the choice of the attachments.
+/// A host that the actor chooses among players, or beside a number of
+/// attachments that is chosen for no single host.
 fn host_choice(
     lowering: &mut Lowering,
     operation: &ir::Operation,
@@ -127,7 +127,15 @@ pub(super) fn chosen(
         unreachable!("the caller selects AttachChosen");
     };
     let ir::ObjectSet::One(host) = hosts else {
-        return Err(host_choice(lowering, operation));
+        let attachments = (attachments, count);
+        return attach_host::choose_both(
+            lowering,
+            scope,
+            actor,
+            attachments,
+            hosts,
+            (may, operation),
+        );
     };
     let choice = Choice {
         actor,
@@ -164,6 +172,9 @@ pub(super) fn each(
         ));
     }
     let Some(host) = single_host(scope, hosts) else {
+        if let (ir::Recipients::Objects(hosts), None) = (hosts, count) {
+            return attach_host::attach(lowering, scope, actor, attachments, hosts, operation);
+        }
         return Err(host_choice(lowering, operation));
     };
     if let Some(count) = count {

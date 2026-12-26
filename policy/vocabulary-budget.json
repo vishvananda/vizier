@@ -1413,6 +1413,15 @@
         "\"You may put an Aura card from your hand onto the battlefield attached to it. If you don't, ...\" offers only Auras that can be attached, so the payment is made only when one enters (`movement/attached.rs`).",
         "No card filter reads the permanent that the card would enchant, and the attach move reports nothing after it."
       ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsInSetAbleToHost",
+      "operation": "The members of a set that can take every attachment of another set, so that a chooser is offered only a legal host (rules 301.5c, 303.4c and 701.3a).",
+      "consumers": [
+        "\"Attach it to a creature you control\" and \"attach all Auras to another permanent\" choose the host as the ability resolves (`operation/attach_host.rs`).",
+        "ObjectsInSetEnchantableByObject takes one Aura and cannot read Equipment, Fortifications or a set of attachments."
+      ]
     }
   ]
 }

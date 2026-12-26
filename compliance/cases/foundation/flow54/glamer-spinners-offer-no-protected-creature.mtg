@@ -1,0 +1,36 @@
+compliance = 5;
+id = "flow54.glamer-spinners-offer-no-protected-creature";
+case = "A creature with protection from an Aura is not offered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Glamer Spinners", "Black Knight", "Pacifism", "boundary:recipient-root-order"];
+covers = ["608.2d", "702.16c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pacifism { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $glamer { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A cast $pacifism targeting $host;
+  A cast $strength targeting $host;
+  A cast $glamer;
+  A choose for $glamer choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  A choose for $glamer choice 0 = [$knight];
+}
