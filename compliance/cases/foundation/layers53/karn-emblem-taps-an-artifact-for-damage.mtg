@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.karn-emblem-taps-an-artifact-for-damage";
+case = "The emblem ability deals damage for the tap of an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["114.1", "114.4", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "09ab1278-811f-4b97-bd34-7493d6e081e9" as $karn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A activate $karn ability printed 3;
+  A activate $created_emblem_1 ability printed 1 targeting B choosing { sacrifice = $splitter; };
+}

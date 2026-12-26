@@ -698,13 +698,19 @@ impl MagicEngine {
                 );
                 std::sync::Arc::new(current)
             }
-            InFlightSubject::ActivatedAbility(activation) => derive_characteristics_shared(
-                &self.state,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-                activation.source,
-            )
-            .ok()?,
+            // An emblem has its abilities and no characteristic.
+            InFlightSubject::ActivatedAbility(activation) => {
+                match self.emblem_source(activation.source) {
+                    Some(emblem) => std::sync::Arc::new(emblem),
+                    None => derive_characteristics_shared(
+                        &self.state,
+                        self.pack.catalog(),
+                        &self.characteristic_rules,
+                        activation.source,
+                    )
+                    .ok()?,
+                }
+            }
             _ => return None,
         })
     }

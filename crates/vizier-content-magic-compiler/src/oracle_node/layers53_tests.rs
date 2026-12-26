@@ -421,3 +421,13 @@ fn moved_cards_on_the_battlefield_take_a_granted_ability() {
                  turn. The embalm cost is equal to its mana cost.";
     assert!(compiles("Instant", cards).is_err());
 }
+
+#[test]
+fn an_emblem_takes_an_activated_ability_that_pays_with_other_objects() {
+    let tap = "You get an emblem with \"Tap an untapped artifact you control: This emblem \
+               deals 1 damage to any target.\"";
+    compiles("Sorcery", tap).unwrap();
+    // An emblem cannot pay a cost that taps itself.
+    let own = "You get an emblem with \"{T}: Draw a card.\"";
+    assert!(compiles("Sorcery", own).is_err());
+}

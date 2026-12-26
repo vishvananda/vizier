@@ -5,10 +5,12 @@
 use super::attachment::StaticGrant;
 use super::bindings::Scope;
 use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
-use super::frame::{self, NodeAbility, NodeBody, NodeTriggered};
+use super::frame::{self, NodeAbility, NodeActivated, NodeBody, NodeTriggered};
+use super::group::NodeGroup;
 use super::players;
 use super::static_ability::{NodeStatic, NodeStaticContribution};
 use super::trigger::NodeTrigger;
+use crate::ActivationSourceDisposition;
 use crate::gather::Gather as _;
 use crate::{
     AbilityZone, SourceDisplay, SourceTapCondition, SourceToken, StaticControllerScope,
@@ -166,19 +168,65 @@ fn embedded(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbili
             node.zones = zones;
             (NodeAbility::Static(node), unsupported)
         }
+        NodeAbility::Activated(mut activated) => {
+            let unsupported = unsupported_activation(&activated);
+            activated.activation.zones = zones;
+            (NodeAbility::Activated(activated), unsupported)
+        }
         other @ (NodeAbility::Spell(_)
-        | NodeAbility::Activated(_)
         | NodeAbility::Keyword(_)
         | NodeAbility::Prototype
         | NodeAbility::DeckRule(_)
         | NodeAbility::Enchant(_)
-        | NodeAbility::Replacement(_)
-        | NodeAbility::Group(_)) => (other, Some("emblem ability kind")),
+        | NodeAbility::Replacement(_)) => (other, Some("emblem ability kind")),
+        NodeAbility::Group(mut group) => {
+            let unsupported = command_rules(&mut group);
+            (NodeAbility::Group(group), unsupported)
+        }
     };
     match unsupported {
         Some(reason) => Err(lowering.refuse("Ability", ability, NodeCapability::Engine(reason))),
         None => Ok(lowered),
     }
+}
+
+/// Several rules of one sentence, each a static ability of the emblem.
+fn command_rules(group: &mut NodeGroup) -> Option<&'static str> {
+    let mut unsupported = None;
+    for part in &mut group.parts {
+        if part.condition.is_some() || part.preparation.is_some() || !part.effects.is_empty() {
+            return Some("emblem ability kind");
+        }
+        let NodeAbility::Static(node) = &mut part.ability else {
+            return Some("emblem ability kind");
+        };
+        unsupported = unsupported.or_else(|| unsupported_static(node));
+        node.zones = Some(vec![AbilityZone::Command]);
+    }
+    unsupported
+}
+
+/// The reason the emblem cannot have this activated ability, or none. The
+/// emblem is no permanent, so its cost taps, moves and counts nothing of it.
+fn unsupported_activation(activated: &NodeActivated) -> Option<&'static str> {
+    let NodeActivated {
+        activation,
+        body: _,
+        mana_ability,
+        keyword,
+        equip,
+    } = activated;
+    if *mana_ability || keyword.is_some() || *equip {
+        return Some("emblem ability kind");
+    }
+    let reads_source = activation.taps_source
+        || activation.untaps_source
+        || activation.source_disposition != ActivationSourceDisposition::None
+        || activation.source_counter_cost.is_some()
+        || activation.variable_mana_cost_counter.is_some()
+        || activation.loyalty_cost.is_some()
+        || activation.zones.is_some();
+    reads_source.then_some("emblem activation cost of the source")
 }
 
 fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {

@@ -26,6 +26,10 @@ pub(crate) struct CharacteristicQuery<'a> {
 }
 
 impl<'a> CharacteristicQuery<'a> {
+    pub(crate) const fn catalog(&self) -> &'a DefinitionCatalog {
+        self.catalog
+    }
+
     pub(crate) fn cached(
         state: &'a MagicState,
         catalog: &'a DefinitionCatalog,

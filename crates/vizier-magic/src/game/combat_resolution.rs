@@ -1199,6 +1199,11 @@ impl MagicEngine {
         object: ObjectId,
         player: Option<PlayerId>,
     ) -> Option<Vec<StaticRestriction>> {
+        // An emblem is no permanent and has no rule about itself (rule
+        // 114.3).
+        if self.emblem_source(object).is_some() {
+            return Some(Vec::new());
+        }
         let characteristics = self.current_characteristics_shared(object).ok()?;
         let mut restrictions = Vec::new();
         // Each instance of a granted rule, such as a tax to attack, applies.

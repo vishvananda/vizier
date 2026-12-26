@@ -946,6 +946,11 @@ impl<'a> RulesQuery<'a> {
         self.object(object)?;
         super::owner(self.state, object)
     }
+    /// An emblem's abilities and controller, its only characteristics
+    /// (rule 114.3).
+    fn emblem(&self, object: ObjectId) -> Option<CurrentCharacteristics> {
+        crate::state::emblem::retained_metadata(self.pack.catalog(), self.object(object)?)
+    }
     /// The state that the query reads, for the readers of recorded choices.
     pub(in crate::game) const fn magic_state(&self) -> &'a MagicState {
         self.state
@@ -954,6 +959,9 @@ impl<'a> RulesQuery<'a> {
         &self,
         object: ObjectId,
     ) -> Result<CurrentCharacteristics, CharacteristicError> {
+        if let Some(emblem) = self.emblem(object) {
+            return Ok(emblem);
+        }
         if self.guard.is_some() && !self.declared {
             return self
                 .current_characteristics_shared(object)
@@ -975,6 +983,9 @@ impl<'a> RulesQuery<'a> {
         &self,
         object: ObjectId,
     ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+        if let Some(emblem) = self.emblem(object) {
+            return Ok(std::sync::Arc::new(emblem));
+        }
         self.object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
         if self.guard.is_some() && !self.declared {
@@ -1124,6 +1135,13 @@ impl ScopedCharacteristicQuery<'_> {
         &mut self,
         object: ObjectId,
     ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+        if let Some(emblem) = self
+            .context
+            .object(object)
+            .and_then(|state| crate::state::emblem::retained_metadata(self.query.catalog(), state))
+        {
+            return Ok(std::sync::Arc::new(emblem));
+        }
         self.context
             .object(object)
             .ok_or(CharacteristicError::UnknownObject)?;

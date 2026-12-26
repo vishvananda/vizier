@@ -409,9 +409,14 @@ impl MagicEngine {
             .chain(hand_sources)
             .chain(exile_sources)
             .chain(super::super::commander_cast::castable_cards(self, viewer))
+            .chain(emblem_sources(self, viewer))
         {
             let span_derive = crate::state::profile::span("offers_abilities_derive");
-            let Ok(current) = query.derive_shared(source) else {
+            let Some(current) = self
+                .emblem_source(source)
+                .map(std::sync::Arc::new)
+                .or_else(|| query.derive_shared(source).ok())
+            else {
                 continue;
             };
             let Some(abilities) = self.effective_activated_abilities_with_query(source, query)
@@ -1297,4 +1302,23 @@ fn graveyard_cast_allowed(engine: &MagicEngine, object: ObjectId, viewer: Player
         || crate::game::aftermath::can_cast(engine, object, viewer)
         || crate::game::mutate::definition(engine.rules_query(), object)
             .is_some_and(|value| value.from_graveyard)
+}
+
+/// The viewer's emblems: their abilities function in the command zone (rule
+/// 114.4). Work is linear in the command zone.
+fn emblem_sources(
+    engine: &crate::game::MagicEngine,
+    viewer: PlayerId,
+) -> Vec<vizier_core::ObjectId> {
+    engine
+        .objects_in(engine.location(ZoneKind::Command, None))
+        .iter()
+        .copied()
+        .filter(|object| {
+            engine.state.active_object(*object).is_some_and(|state| {
+                matches!(state.role, crate::state::ObjectRole::Emblem { controller }
+                    if controller == viewer)
+            })
+        })
+        .collect()
 }

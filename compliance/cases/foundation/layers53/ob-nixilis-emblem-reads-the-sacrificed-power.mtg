@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.ob-nixilis-emblem-reads-the-sacrificed-power";
+case = "The emblem ability gains life and draws by the sacrificed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["114.1", "114.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cfc9a2f9-92fa-4608-b98d-f9763c89fc40" as $ob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A activate $ob ability printed 3;
+  A activate $created_emblem_1 ability printed 1 choosing { sacrifice = $bear; };
+}

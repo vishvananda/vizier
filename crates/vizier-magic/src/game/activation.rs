@@ -55,6 +55,9 @@ impl MagicEngine {
         &self,
         source: vizier_core::ObjectId,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        if let Some(emblem) = self.emblem_source(source) {
+            return self.emblem_activated_abilities(&emblem, source);
+        }
         let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
             self.pack.catalog(),
             &self.state.active_object(source)?.representation,
@@ -81,6 +84,9 @@ impl MagicEngine {
         source: vizier_core::ObjectId,
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        if let Some(emblem) = self.emblem_source(source) {
+            return self.emblem_activated_abilities(&emblem, source);
+        }
         let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
             self.pack.catalog(),
             &self.state.active_object(source)?.representation,
@@ -100,6 +106,37 @@ impl MagicEngine {
             .activated_abilities_from_characteristics_in_zone(&current, zone, &intrinsic, source)?;
         abilities.extend(self.face_down_morph_activated_abilities(source, zone));
         Some(abilities)
+    }
+
+    /// A card, a token or an emblem (rule 114.4).
+    fn may_have_activation(&self, source: vizier_core::ObjectId) -> bool {
+        self.is_card_like(source) || self.emblem_source(source).is_some()
+    }
+
+    /// The abilities and controller of an emblem, which has no other
+    /// characteristic (rule 114.3), or `None` for another object.
+    pub(super) fn emblem_source(
+        &self,
+        source: vizier_core::ObjectId,
+    ) -> Option<crate::state::CurrentCharacteristics> {
+        crate::state::emblem::retained_metadata(
+            self.pack.catalog(),
+            self.state.active_object(source)?,
+        )
+    }
+
+    /// Its abilities function in the command zone (rule 114.4).
+    fn emblem_activated_abilities(
+        &self,
+        emblem: &crate::state::CurrentCharacteristics,
+        source: vizier_core::ObjectId,
+    ) -> Option<Vec<(u32, &vizier_content_magic::AbilityDefinition)>> {
+        self.activated_abilities_from_characteristics_in_zone(
+            emblem,
+            vizier_content_magic::AbilityZone::Command,
+            &emblem.abilities,
+            source,
+        )
     }
 
     pub(super) fn activated_abilities_from_characteristics(
@@ -261,7 +298,7 @@ impl MagicEngine {
         if self.priority_holder() != Some(meta.player) {
             return rejected(CommandRejection::NoPriority);
         }
-        if !self.is_card_like(activation.source) {
+        if !self.may_have_activation(activation.source) {
             return rejected(CommandRejection::NotCard);
         }
         let Some(ability) = self
@@ -691,7 +728,7 @@ impl MagicEngine {
         activation: AbilityActivation,
         begun: bool,
     ) -> Result<vizier_content_magic::AbilityDefinition, CommandRejection> {
-        if !self.is_card_like(activation.source) {
+        if !self.may_have_activation(activation.source) {
             return Err(CommandRejection::NotCard);
         }
         let ability = self
@@ -1547,7 +1584,10 @@ impl MagicEngine {
         }
         let symbol = activation_definition.source_symbol_tap_state();
         if source_zone != ZoneKind::Battlefield {
-            return matches!(source.role, ObjectRole::ZoneCard) && symbol.is_none();
+            return matches!(
+                source.role,
+                ObjectRole::ZoneCard | ObjectRole::Emblem { .. }
+            ) && symbol.is_none();
         }
         let ObjectRole::Permanent(permanent) = &source.role else {
             return false;

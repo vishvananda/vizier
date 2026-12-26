@@ -101,9 +101,15 @@ pub(super) fn export(
     }
     let mut source = ability.source.clone();
     resume(engine, &mut source)?;
-    engine
+    // An emblem has no characteristics to show; its public identity stands
+    // for it (rule 114.4).
+    if engine
         .stack_ability_source(viewer, &source, &mut ViewerProjection::new(viewer, 1))
-        .ok_or(SimulationError::IncompleteKnowledge)?;
+        .is_none()
+        && engine.public_emblem_source(viewer, &source).is_none()
+    {
+        return Err(SimulationError::IncompleteKnowledge);
+    }
     if resolution_program(definition, &ability.choices) != Some(ability.program) {
         return Err(SimulationError::IncompleteKnowledge);
     }

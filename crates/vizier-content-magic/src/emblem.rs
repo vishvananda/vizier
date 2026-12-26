@@ -5,10 +5,10 @@ use vizier_core::CanonicalHasher;
 use vizier_rules::{ActionKind, ObjectStateFact, Operation};
 
 use crate::{
-    AbilityDefinition, AbilityKind, AbilityOwner, AbilityZone, CardDefId, CardIdentity,
-    DefinitionCatalog, FaceDefinition, Layout, LocalCardId, StaticControllerScope,
-    StaticObjectFilter, StaticObjectRelation, StaticOperation, StaticPlayerReference,
-    StaticRestriction, card_identity,
+    AbilityDefinition, AbilityKind, AbilityOwner, AbilityZone, ActivationSourceDisposition,
+    CardDefId, CardIdentity, DefinitionCatalog, FaceDefinition, Layout, LocalCardId,
+    StaticControllerScope, StaticObjectFilter, StaticObjectRelation, StaticOperation,
+    StaticPlayerReference, StaticRestriction, card_identity,
 };
 
 const TEMPLATE_NAMESPACE: &str = "80000000-0000-4000-8000-000000000002";
@@ -113,11 +113,27 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
                                 || valid_cost_modifier(catalog, ability)
                                 || valid_player_rule(catalog, ability)
                         }
-                        AbilityKind::Spell | AbilityKind::Activated => false,
+                        AbilityKind::Activated => valid_activation(ability),
+                        AbilityKind::Spell => false,
                     }
             })
         })
     })
+}
+
+/// An activated ability that an emblem can have: the emblem is no permanent,
+/// so the cost taps, moves and counts nothing of it (rule 114.4).
+fn valid_activation(ability: &AbilityDefinition) -> bool {
+    ability.trigger.is_none()
+        && ability.activation.as_ref().is_some_and(|activation| {
+            !activation.is_mana_ability
+                && !activation.taps_source
+                && !activation.untaps_source
+                && activation.source_disposition == ActivationSourceDisposition::None
+                && activation.source_counter_cost.is_none()
+                && activation.variable_mana_cost_counter.is_none()
+                && activation.loyalty_cost.is_none()
+        })
 }
 
 /// The ordinals of the companions that the face's static abilities grant.

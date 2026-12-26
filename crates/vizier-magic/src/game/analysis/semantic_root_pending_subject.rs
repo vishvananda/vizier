@@ -168,10 +168,11 @@ pub(super) fn restore_subject(
                     .recipient_hand
                     .iter()
                     .any(|card| card.handle == source)
-                || graph
-                    .zones
-                    .iter()
-                    .any(|zone| zone.cards.iter().any(|row| row.handle == source)),
+                // An emblem's abilities are activated from the command zone.
+                || graph.zones.iter().any(|zone| {
+                    zone.cards.iter().any(|row| row.handle == source)
+                        || zone.emblems.iter().any(|row| row.handle == source)
+                }),
         ),
     };
     if !bound {

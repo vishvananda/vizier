@@ -686,6 +686,16 @@ fn offer_source_facts(
         .collect::<BTreeSet<_>>();
     let mut castable = playable.clone();
     ability_sources.extend(graph.recipient_hand.iter().map(|card| card.handle.0));
+    // An emblem's abilities function in the command zone, for its
+    // controller (rule 114.4).
+    ability_sources.extend(
+        graph
+            .zones
+            .iter()
+            .flat_map(|zone| &zone.emblems)
+            .filter(|emblem| emblem.owner == view.viewer)
+            .map(|emblem| emblem.handle.0),
+    );
     for zone in &graph.zones {
         let Some(region) = graph
             .locations
