@@ -350,8 +350,11 @@ pub(super) fn zone_observations(
         let from = (batch.game == game && !phased_out)
             .then(|| zone_at(query, transition.from.location))
             .transpose()?;
+        // A card has no controller. The player who discarded or milled it is
+        // the player of the hand or library that it left.
         let discarding_player = if from == Some(AbilityZone::Hand)
             && matches!(transition.reason, ZoneMoveReason::Discard(_))
+            || from == Some(AbilityZone::Library) && transition.reason == ZoneMoveReason::Mill
         {
             match query
                 .active_game()
@@ -990,6 +993,7 @@ fn reason_matches(
         vizier_content_magic::ZoneChangeReasonFilter::Discard => {
             matches!(reason, ZoneMoveReason::Discard(_))
         }
+        vizier_content_magic::ZoneChangeReasonFilter::Mill => reason == ZoneMoveReason::Mill,
     }
 }
 

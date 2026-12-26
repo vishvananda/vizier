@@ -902,6 +902,8 @@ pub enum ZoneChangeReasonFilter {
     Cycling,
     /// Battlefield departure to exile, or a creature dying.
     DiesOrExiled,
+    /// A mill moved the card out of a library (rule 701.17).
+    Mill,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

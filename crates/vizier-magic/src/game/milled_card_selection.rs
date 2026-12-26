@@ -49,10 +49,11 @@ impl MillSelectionBatch {
                 {
                     return Err(INVALID);
                 }
-                let movement =
-                    zone_move::plan(query, &TargetRef::Object(object), graveyard, player)?
-                        .ok_or(INVALID)?;
-                moves.push(movement);
+                moves.push(zone_move::mill_request(
+                    object,
+                    query.address().game,
+                    graveyard,
+                ));
             }
         }
         Ok(Self { origins, moves })

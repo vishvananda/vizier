@@ -5,10 +5,7 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::query::RulesQuery;
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{
-    MagicEventKind, ObjectReference, ObjectRole, RegionPlacement, StackChoices, ZoneChangeRequest,
-    ZoneKind,
-};
+use crate::state::{MagicEventKind, ObjectReference, ObjectRole, StackChoices, ZoneKind};
 
 struct PreparedPayment {
     player: PlayerId,
@@ -399,15 +396,7 @@ fn finish_mill(
         .iter()
         .rev()
         .take(count)
-        .map(|card| {
-            ZoneChangeRequest::move_to(
-                *card,
-                query.address().game,
-                graveyard,
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
-            )
-        })
+        .map(|card| super::zone_move::mill_request(*card, query.address().game, graveyard))
         .collect::<Vec<_>>();
     // The choice is affordable before applying replacement effects. A
     // replacement of the zone move doesn't turn a chosen payment into a decline.

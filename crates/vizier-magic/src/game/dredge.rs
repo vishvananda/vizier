@@ -203,12 +203,10 @@ pub(super) fn mutations(
         .skip(consumed)
         .take(milled)
         .map(|card| {
-            ZoneChangeRequest::move_to(
+            super::zone_move::mill_request(
                 *card,
                 query.active_game().id,
                 query.location(ZoneKind::Graveyard, Some(player)),
-                RegionPlacement::Top,
-                ObjectRole::ZoneCard,
             )
         })
         .collect();

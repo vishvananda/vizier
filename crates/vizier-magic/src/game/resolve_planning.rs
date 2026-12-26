@@ -149,7 +149,8 @@ pub(super) fn plan_zone_move(
 ) -> Result<(), EngineFault> {
     let request =
         super::super::entry_effects::plan_move(engine.rules_query(), &plan.arrivals, movement)?;
-    if let Some(request) = request {
+    if let Some(mut request) = request {
+        super::super::zone_move::mark_mills(engine, None, std::slice::from_mut(&mut request))?;
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
             &request,
@@ -165,8 +166,9 @@ pub(super) fn plan_zone_move_batch(
     moves: Vec<crate::state::EvaluatedZoneMove>,
     plan: &mut SpellResolutionPlan,
 ) -> Result<(), EngineFault> {
-    let requests =
+    let mut requests =
         super::super::entry_effects::plan_batch(engine.rules_query(), &plan.arrivals, moves)?;
+    super::super::zone_move::mark_mills(engine, None, &mut requests)?;
     for request in &requests {
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),

@@ -658,18 +658,30 @@ pub(super) fn created_controlled_unblocked(event: &ir::EventSpec) -> bool {
     } if super::vocabulary::controlled_creatures(objects))
 }
 
+/// Whether no two of the zone changes start in the same zone.
+fn leave_different_zones<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
+    let mut zones = Vec::new();
+    for spec in specs {
+        match spec.from_zone {
+            Some(zone) if !zones.contains(&zone) => zones.push(zone),
+            Some(_) | None => return false,
+        }
+    }
+    true
+}
+
 /// Lower the event a triggered ability waits for.
 pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let trigger = event_part(lowering, event)?;
     // A group of one event and a second trigger could both see it (603.2c).
-    // The engine counts the groups of moves of one line together.
+    // The engine counts the groups of moves of one line together. A discard
+    // and a mill leave different zones, so no move is seen twice.
     let specs = || std::iter::once(&trigger.spec).chain(&trigger.alternatives);
     if !trigger.alternatives.is_empty()
         && specs().any(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
-        && !specs().all(|spec| {
-            spec.subject == TriggerSubject::SimultaneousMatching
-                && spec.event == TriggerEventKind::ZoneChange
-        })
+        && !(specs().all(|spec| spec.event == TriggerEventKind::ZoneChange)
+            && (specs().all(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
+                || leave_different_zones(specs())))
     {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("shared event group")));
     }
@@ -1217,8 +1229,14 @@ fn alternatives(
     let damage_subject = shared_damage_side(&lowered);
     let mut reads_source = true;
     let mut specs: Vec<TriggerSpec> = Vec::new();
+    // A group that keeps no member can stand beside other events when no
+    // other event observes its change: "or mills one or more cards".
+    let mut unbound_members = false;
     for next in lowered {
-        if next.captures.is_some() {
+        let unbound_mill = next.spec.zone_change_reason == ZoneChangeReasonFilter::Mill
+            && next.captures.as_ref().is_some_and(Vec::is_empty);
+        unbound_members |= unbound_mill;
+        if next.captures.is_some() && !unbound_mill {
             return Err(lowering.refuse(
                 TYPE,
                 event,
@@ -1274,47 +1292,7 @@ fn alternatives(
             ));
         }
     }
-    // "This creature or another Human you control enters" is one trigger
-    // on the source or a matching object, not two.
-    let mut merged: Vec<TriggerSpec> = Vec::new();
-    for spec in specs {
-        let partner = merged.iter_mut().find(|known| {
-            known.event == TriggerEventKind::ZoneChange
-                && spec.event == TriggerEventKind::ZoneChange
-                && known.zone_change_reason == spec.zone_change_reason
-                && known.from_zone == spec.from_zone
-                && known.to_zone == spec.to_zone
-                && ((known.subject == TriggerSubject::Source
-                    && spec.subject == TriggerSubject::Any)
-                    || (known.subject == TriggerSubject::Any
-                        && spec.subject == TriggerSubject::Source))
-        });
-        if let Some(known) = partner {
-            if [
-                known.observation_condition.as_ref(),
-                spec.observation_condition.as_ref(),
-            ]
-            .contains(&Some(&TriggerObservationCondition::ToSourceControllersZone))
-            {
-                return Err(lowering.refuse(
-                    TYPE,
-                    event,
-                    NodeCapability::Slot("mixed graveyard destinations"),
-                ));
-            }
-            if known.subject == TriggerSubject::Source {
-                // The object trigger of the pair carries the filter.
-                let source = std::mem::replace(known, spec);
-                known.subject = TriggerSubject::SourceOrMatching;
-                known.observation_condition = source.observation_condition;
-            } else {
-                known.subject = TriggerSubject::SourceOrMatching;
-            }
-            known.exclude_source = false;
-        } else {
-            merged.push(spec);
-        }
-    }
+    let mut merged = join_source_and_others(lowering, event, specs)?;
     // The same creature can be identified as the recipient of damage
     // and as the object tapped. Both collectors bind the original host.
     if let [first, second] = merged.as_slice() {
@@ -1405,11 +1383,62 @@ fn alternatives(
     let Some(spec) = merged.next() else {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("alternative events")));
     };
+    let trigger = NodeTrigger::single(spec, reads_source);
     Ok(NodeTrigger {
         alternatives: merged.collect(),
         damage_subject,
-        ..NodeTrigger::single(spec, reads_source)
+        captures: unbound_members.then(Vec::new).or(trigger.captures.clone()),
+        ..trigger
     })
+}
+
+/// "This creature or another Human you control enters" is one trigger on the
+/// source or a matching object, not two.
+fn join_source_and_others(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    specs: Vec<TriggerSpec>,
+) -> Lowered<Vec<TriggerSpec>> {
+    let mut merged: Vec<TriggerSpec> = Vec::new();
+    for spec in specs {
+        let partner = merged.iter_mut().find(|known| {
+            known.event == TriggerEventKind::ZoneChange
+                && spec.event == TriggerEventKind::ZoneChange
+                && known.zone_change_reason == spec.zone_change_reason
+                && known.from_zone == spec.from_zone
+                && known.to_zone == spec.to_zone
+                && ((known.subject == TriggerSubject::Source
+                    && spec.subject == TriggerSubject::Any)
+                    || (known.subject == TriggerSubject::Any
+                        && spec.subject == TriggerSubject::Source))
+        });
+        if let Some(known) = partner {
+            if [
+                known.observation_condition.as_ref(),
+                spec.observation_condition.as_ref(),
+            ]
+            .contains(&Some(&TriggerObservationCondition::ToSourceControllersZone))
+            {
+                return Err(lowering.refuse(
+                    TYPE,
+                    event,
+                    NodeCapability::Slot("mixed graveyard destinations"),
+                ));
+            }
+            if known.subject == TriggerSubject::Source {
+                // The object trigger of the pair carries the filter.
+                let source = std::mem::replace(known, spec);
+                known.subject = TriggerSubject::SourceOrMatching;
+                known.observation_condition = source.observation_condition;
+            } else {
+                known.subject = TriggerSubject::SourceOrMatching;
+            }
+            known.exclude_source = false;
+        } else {
+            merged.push(spec);
+        }
+    }
+    Ok(merged)
 }
 
 /// Cast and copy are distinct events with the same controller and spell
@@ -2051,6 +2080,18 @@ fn player_event_trigger(
     players: &ir::PlayerSet,
     objects: Option<&ir::ObjectFilter>,
 ) -> Lowered<NodeTrigger> {
+    if matches!(
+        player_event,
+        ir::PlayerEvent::MillsCard | ir::PlayerEvent::Mills
+    ) {
+        let trigger = moves::milled(lowering, players, objects)?;
+        // "Mills one or more cards" is one occurrence for each player.
+        return if player_event == ir::PlayerEvent::Mills {
+            batch::grouped(lowering, event, trigger)
+        } else {
+            Ok(trigger)
+        };
+    }
     if let Some(trigger) =
         super::player_action::lower(lowering, event, player_event, players, objects)?
     {

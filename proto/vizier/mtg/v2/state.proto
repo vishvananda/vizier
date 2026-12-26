@@ -1410,6 +1410,7 @@ message ZoneMoveReason {
     DiscardCause discard = 2;
     Empty sacrifice = 3;
     vizier.core.v1.ObjectId exploit = 4;
+    Empty mill = 5;
   }
 }
 

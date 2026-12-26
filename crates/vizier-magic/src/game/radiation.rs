@@ -10,9 +10,9 @@ use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, source_cou
 use crate::CardPack;
 use crate::state::{
     CharacteristicRules, CommittedEvent, FlowAddress, GameInstanceStatus, GameInt,
-    InherentAbilityKind, InherentAbilityState, MagicEventKind, MagicState, ObjectRole,
-    PendingTrigger, PendingTriggerOrigin, PhaseKind, RegionPlacement, RuleTag, RulesSource,
-    ScheduledPart, TriggerPlacement, ZoneChangeRequest, ZoneKind,
+    InherentAbilityKind, InherentAbilityState, MagicEventKind, MagicState, PendingTrigger,
+    PendingTriggerOrigin, PhaseKind, RuleTag, RulesSource, ScheduledPart, TriggerPlacement,
+    ZoneKind,
 };
 use vizier_content_magic::CounterKind;
 use vizier_core::{ObjectId, PlayerId};
@@ -168,12 +168,10 @@ fn resolution(
         if land.is_none_or(|land| !characteristics.type_line.card_types.contains(&land)) {
             nonland += 1;
         }
-        mill.push(ZoneChangeRequest::move_to(
+        mill.push(super::zone_move::mill_request(
             card,
             query.active_game().id,
             query.location(ZoneKind::Graveyard, Some(player)),
-            RegionPlacement::Top,
-            ObjectRole::ZoneCard,
         ));
     }
     if !mill.is_empty() {

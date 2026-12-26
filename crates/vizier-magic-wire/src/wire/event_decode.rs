@@ -1028,6 +1028,7 @@ pub(super) fn encode_zone_move_reason(value: ZoneMoveReason) -> wire::ZoneMoveRe
             }),
             ZoneMoveReason::Sacrifice => Kind::Sacrifice(wire::Empty {}),
             ZoneMoveReason::Exploit(source) => Kind::Exploit(encode_object_id(source)),
+            ZoneMoveReason::Mill => Kind::Mill(wire::Empty {}),
         }),
     }
 }
@@ -1040,6 +1041,7 @@ pub(super) fn decode_zone_move_reason(
         Kind::Ordinary(_) => Ok(ZoneMoveReason::Ordinary),
         Kind::Sacrifice(_) => Ok(ZoneMoveReason::Sacrifice),
         Kind::Exploit(source) => Ok(ZoneMoveReason::Exploit(decode_object_id(source)?)),
+        Kind::Mill(_) => Ok(ZoneMoveReason::Mill),
         Kind::Discard(value) => match wire::DiscardCause::try_from(value).ok() {
             Some(wire::DiscardCause::Effect) => Ok(ZoneMoveReason::Discard(DiscardCause::Effect)),
             Some(wire::DiscardCause::Cost) => Ok(ZoneMoveReason::Discard(DiscardCause::Cost)),

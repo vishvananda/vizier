@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 
 use vizier_core::{ObjectId, PlayerId};
 
-use super::EngineFault;
+use super::{EngineFault, MagicEngine};
 use crate::state::{
     CardSubstrate, CommittedEvent, EvaluatedZoneMove, LOYALTY_COUNTER, MagicEventKind,
     ObjectLocation, ObjectRole, RegionPlacement, Representation, TargetRef, VirtualObjectKind,
-    ZoneChangeRequest, ZoneDestination, ZoneKind, ZoneSuccessor, ZoneTransition,
+    ZoneChangeRequest, ZoneDestination, ZoneKind, ZoneMoveReason, ZoneSuccessor, ZoneTransition,
 };
 
 /// The first successor at the requested destination for each matching move.
@@ -365,6 +365,62 @@ pub(super) fn plan_evaluated<'a>(
         movement.controller,
         movement.enters_tapped,
     )
+}
+
+/// The move of one card from a library by a mill (rule 701.17a). Every
+/// engine path that mills builds the move here, so that observers can tell it
+/// from the other moves to a graveyard.
+pub(super) fn mill_request(
+    card: ObjectId,
+    game: crate::state::GameInstanceId,
+    graveyard: ObjectLocation,
+) -> ZoneChangeRequest {
+    ZoneChangeRequest::move_to(
+        card,
+        game,
+        graveyard,
+        RegionPlacement::Top,
+        ObjectRole::ZoneCard,
+    )
+    .with_reason(ZoneMoveReason::Mill)
+}
+
+/// A resolving object that mills moves the top cards of a library to the
+/// graveyard of their owner. Those moves are its mill (rule 701.17a).
+/// `ability` is the program of an ability that is carried out, also as a
+/// permanent enters; without it the resolving object is asked.
+pub(super) fn mark_mills(
+    engine: &MagicEngine,
+    ability: Option<vizier_content_magic::ProgramId>,
+    requests: &mut [ZoneChangeRequest],
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    let mills = |request: &ZoneChangeRequest| {
+        let (Some(owner), Some(card)) = (query.owner(request.object), query.object(request.object))
+        else {
+            return false;
+        };
+        request.reason == ZoneMoveReason::Ordinary
+            && card.location == query.location(ZoneKind::Library, Some(owner))
+            && matches!(&request.destination, ZoneDestination::Move { location, .. }
+                if *location == query.location(ZoneKind::Graveyard, Some(owner)))
+    };
+    if !requests.iter().any(mills) {
+        return Ok(());
+    }
+    let milling = match ability {
+        Some(program) => super::resolution_evaluation::program_mills(engine, program)?,
+        None => super::resolution_evaluation::resolving_mills(engine)?,
+    };
+    if !milling {
+        return Ok(());
+    }
+    for request in requests {
+        if mills(request) {
+            request.reason = ZoneMoveReason::Mill;
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn plan_batch<'a>(

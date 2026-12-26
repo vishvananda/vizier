@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.a_surveilled_card_is_not_milled";
+case = "Surveil puts a card into the graveyard and does not mill it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["701.25a", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; } }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b30eae2a-bc1c-45a3-93ae-e1c30d26797c" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d" as $consider { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $consider;
+  A choose for $consider choice 0 = ordered [$a1];
+  A pass priority;
+  B pass priority;
+}

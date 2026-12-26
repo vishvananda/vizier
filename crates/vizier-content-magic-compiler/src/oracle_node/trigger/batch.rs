@@ -56,7 +56,7 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
 
 /// Keep no member of the event. A body that names "them", "that many" or
 /// "those cards" then has no binding, and is refused.
-fn grouped(
+pub(super) fn grouped(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
     mut trigger: NodeTrigger,
@@ -104,6 +104,13 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
         // "From your library and/or your graveyard": one group of moves from
         // a set of origins.
         ir::EventSpec::AnyOf(events) => origins(lowering, member, events),
+        // The cards of one mill move at the same time.
+        ir::EventSpec::Player {
+            event: ir::PlayerEvent::MillsCard | ir::PlayerEvent::Mills,
+            players,
+            objects,
+            ..
+        } => super::moves::milled(lowering, players, objects.as_ref()),
         // The engine joins the events of the tokens of one change.
         ir::EventSpec::Player {
             event: ir::PlayerEvent::EntersUnderControl,
