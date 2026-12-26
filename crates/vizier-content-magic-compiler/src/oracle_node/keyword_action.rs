@@ -1425,7 +1425,13 @@ fn flip_source(
             NodeCapability::Engine("no record of the flip source of this ability"),
         ));
     }
-    let source = scope.source_information_target().ok_or_else(|| {
+    // An ability with targets has no parameter for its source; it reads the
+    // source's own identity, which names no permanent once it left.
+    let source = scope.source_information_target().or_else(|| {
+        let source = scope.source_object()?;
+        Some(super::objects::as_target(scope, source))
+    });
+    let source = source.ok_or_else(|| {
         lowering.refuse(
             "ObjectRef",
             object,
