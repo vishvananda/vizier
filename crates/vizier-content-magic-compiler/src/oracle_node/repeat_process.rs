@@ -14,7 +14,7 @@ use std::collections::BTreeSet;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, CaptureKind, CaptureSpec, IntegerComparison, Operation, REPEAT_COUNT_CAPTURE,
-    ValueType,
+    Register, ValueType,
 };
 
 use super::bindings::{Extent, Resolution, Scope};
@@ -106,20 +106,33 @@ pub(super) fn lower_capped(
         });
         guard
     });
+    bounded(lowering, scope, (runs, guard.as_slice()), program)
+}
+
+/// Emit a process of at most `runs` passes, which starts here. A pass runs only
+/// while each of `guards` holds.
+pub(super) fn bounded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (runs, guards): (Register, &[Register]),
+    program: &ir::Program,
+) -> Lowered<()> {
     super::operation::apply(scope, ActionKind::ProcessStart, Vec::new(), 1);
     scope.process_mark = true;
     scope.restartable = true;
     scope.repeat_runs = Some(runs);
     let before: BTreeSet<u32> = scope.batch_moves.keys().copied().collect();
     let extent = scope.extent;
-    if guard.is_some() {
+    if !guards.is_empty() {
         scope.extent = Extent::Branch;
+    }
+    for _ in guards {
         scope.emitter.open_block();
     }
     let lowered = lowering.field("body", |lowering| {
         body::lower_sequence(lowering, scope, program)
     });
-    if let Some(condition) = guard {
+    for &condition in guards.iter().rev() {
         let then_operations = scope.emitter.close_block();
         scope.emitter.push(Operation::If {
             condition,

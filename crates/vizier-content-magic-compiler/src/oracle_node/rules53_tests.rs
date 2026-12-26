@@ -312,3 +312,21 @@ fn an_activation_tax_names_its_generic_mana() {
         "Planeswalkers' loyalty abilities you activate cost an additional [+1] to activate.",
     );
 }
+
+#[test]
+fn a_cumulative_upkeep_action_repeats_for_each_age_counter() {
+    lowers(
+        "Enchantment",
+        "Cumulative upkeep\u{2014}Add {R}. (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)",
+    );
+    lowers(
+        "Creature \u{2014} Human Warrior",
+        "Cumulative upkeep\u{2014}Have an opponent create a 1/1 red Survivor creature token.",
+    );
+    // A life change can be impossible (rules 119.7 and 119.8).
+    refuses(
+        "Snow Creature \u{2014} Wall",
+        "Cumulative upkeep\u{2014}An opponent gains 1 life.",
+        NodeCapability::Engine("an upkeep action without a test of each repetition"),
+    );
+}

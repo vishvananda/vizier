@@ -51,6 +51,7 @@ pub(super) fn requirement<'a>(
             | ir::Operation::LookAt { .. }
             | ir::Operation::ChooseValue { .. }
             | ir::Operation::PayAnyAmount { .. }
+            | ir::Operation::AddMana { .. }
             | ir::Operation::Keyword {
                 action: ir::KeywordAction::GainEnergy { .. }
                     | ir::KeywordAction::Proliferate { .. }

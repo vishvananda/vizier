@@ -27,6 +27,8 @@ use crate::{
 
 #[path = "mechanic_amount.rs"]
 mod amount;
+#[path = "upkeep_action.rs"]
+mod upkeep_action;
 
 #[path = "mechanic_combat.rs"]
 mod combat;
@@ -1573,6 +1575,9 @@ fn cumulative_upkeep(
     else {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("keyword parameter")));
     };
+    if let [ir::CostPart::PlayerAction { player, body }] = cost.parts.as_slice() {
+        return upkeep_action::lower(lowering, ability, player, body);
+    }
     // This payment contract selects exactly one controlled permanent per age
     // counter. It cannot represent a multiplier or a non-battlefield pool.
     if let [part @ ir::CostPart::Sacrifice { objects, choose }] = cost.parts.as_slice() {
