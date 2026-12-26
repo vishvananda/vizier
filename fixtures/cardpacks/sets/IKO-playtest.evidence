@@ -60,6 +60,13 @@
       "ruleset_hash": "3e1ae88a58109620b681f0c87a1bc4aec2eb84aea22ed218a56b33cf94327797"
     },
     {
+      "oracle_id": "08daa30f-7ce0-4a72-b539-fbb0c585fd73",
+      "structured_import_hash": "7511613346d177251afdaa14d4d907ba352c52142ef7dcb84c1094ed8534d579",
+      "catalog_hash": "ae1d3c4af0c6af7805456e9776ac86af980548325a52906be64e3e68c86ea3e4",
+      "semantic_catalog_hash": "eedf1d6cabeb772ed33180d89a6824deb401300d5f816c9b8b74001cfe70482d",
+      "ruleset_hash": "cc81271c4c4db397fc7c5359850823054c4287e40f609270ccb2a0b5b6b1aa4f"
+    },
+    {
       "oracle_id": "0909cbce-b4a0-42bb-8a97-47eeb99606c0",
       "structured_import_hash": "1b9e5e23f80b51adb3a6ce7d13633f8097f49b6c5116fecbc3d86314f650e258",
       "catalog_hash": "78ca72d22c83bcae55c6b55e3c9cab413a4fe226009a3fbd7b6e6f2456f48ada",
@@ -1947,6 +1954,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "08daa30f-7ce0-4a72-b539-fbb0c585fd73",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.mutate.mana",
+        "carrier_hash": "ae1d3c4af0c6af7805456e9776ac86af980548325a52906be64e3e68c86ea3e4",
+        "location": "cost.mutate",
+        "span": {
+          "start": 0,
+          "end": 21,
+          "text": "Mutate {3}{R/G}{U}{U}"
+        }
+      },
       {
         "subject": {
           "oracle_id": "0b718d21-6873-4613-ad15-660d30527fcd",

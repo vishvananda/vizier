@@ -452,6 +452,13 @@
       "ruleset_hash": "7f0884956eea23f324eca5de81b2b2fa4c3f9675fc95b84f70a2c359e41c9dae"
     },
     {
+      "oracle_id": "3155c833-8170-4166-8f47-c3c1fad1575a",
+      "structured_import_hash": "009785fae0c13e38d36e0c78e9e3f29eb5b4f875a9d3db4751d065d2d10cacf3",
+      "catalog_hash": "5fd92a797a931d806d07f56dafa2e457fb13273a24deb27471d288e368151633",
+      "semantic_catalog_hash": "d1a9f98eac801b0888458fa56502d9c4470841a4553316e162f6b0aa01f8262c",
+      "ruleset_hash": "69a79f5865eb87bb49c3193d3cf475a71561f2ad7c00e216615c4d6be69388a2"
+    },
+    {
       "oracle_id": "321fd970-a259-448d-bd98-e85e386174f9",
       "structured_import_hash": "9f25ce90f06f0f5788aa1a234fa4c5a74f6d7488585279a5605f6430ae20dcad",
       "catalog_hash": "33e3d6628e9e4b7228a21db3e6a49efad89d8ac868db5848a3d2dc78de25318a",
@@ -674,6 +681,13 @@
       "catalog_hash": "551947b2ae55a95469c8628ca74a9158107ea1f72d077c3769b429e9d93a66f1",
       "semantic_catalog_hash": "76ced0548d99e2649846afd1ef6fd8e40fbf6ba1b9aa2926c3e9630bb269cfd7",
       "ruleset_hash": "9581405616ef968bb06c24f45403039ad26a1bc82214bbf1bf203c5d70417b0d"
+    },
+    {
+      "oracle_id": "51a20c9f-68d2-471b-8622-67d481b53b92",
+      "structured_import_hash": "282cf9baad32db9fde246524af0e1f2c4cca9daadf6ed979b754b5e68d35024e",
+      "catalog_hash": "c08a9fcd75999e3a0d0bd38d0ef2fb7b6b17f0318ee3ae6ba00ae1718b1dcd99",
+      "semantic_catalog_hash": "6adff4346ada216549f17bd2b963743b71d81f986f9c0744cb02296aed0d86f1",
+      "ruleset_hash": "473bd8afc24dfb0cc9b590b91fad2539a3d06c2024b515beade1fbed53cd6a77"
     },
     {
       "oracle_id": "537a7af1-2b7e-4828-b645-7e34e86058d5",
@@ -1458,6 +1472,13 @@
       "catalog_hash": "74d9376ae9e613117482db147afd08e34ef694d48ea458e4f4925e599cb3428d",
       "semantic_catalog_hash": "9c43075209a21ce3a73988e740acb3631fd731674ee8fe128b0c328b5e38e3ae",
       "ruleset_hash": "8a302a74ba1ac98bc8625ad6a010169ab5af72ef5afd32829dcbb6b49e3b21b0"
+    },
+    {
+      "oracle_id": "a7ebe748-c3de-402f-8a6e-236a6413c0f8",
+      "structured_import_hash": "26e20142b72f275304b381ba3e917d763bda31e6fc0ac17d1b8a729d6528526f",
+      "catalog_hash": "8d478a737842a0ecb795b5dcf89a0ef3cd6149d931eb4087709648a2e5fc95f6",
+      "semantic_catalog_hash": "b3ff7994f7a50510ba3cd97576daf5fc10abe9b11ed7d37c4274fb03a572555a",
+      "ruleset_hash": "3b0bcdaa7d84412bf3f467c0228c54eacfba8082004bafde7cfeef6252da9fec"
     },
     {
       "oracle_id": "a8211eb1-332d-41c0-8086-4a18cd7a5832",
@@ -2484,6 +2505,27 @@
           "start": 0,
           "end": 11,
           "text": "Buyback {3}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "51a20c9f-68d2-471b-8622-67d481b53b92",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.buyback",
+        "carrier_hash": "c08a9fcd75999e3a0d0bd38d0ef2fb7b6b17f0318ee3ae6ba00ae1718b1dcd99",
+        "location": "cost.buyback",
+        "span": {
+          "start": 0,
+          "end": 11,
+          "text": "Buyback {2}"
         }
       },
       {

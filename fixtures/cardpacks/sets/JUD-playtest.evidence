@@ -424,6 +424,13 @@
       "ruleset_hash": "bff1c3ad8fdd108c98f02e92107e2b797e8373023cbe75ef9a2e52466e49e47e"
     },
     {
+      "oracle_id": "8e414ad6-ba19-44a1-a291-2e420734a6dd",
+      "structured_import_hash": "9c2dd106f3b3a1aee99e696efb76a920a5039a180399672e18a0f64cb7546154",
+      "catalog_hash": "8e832f3dc706084063af356dfb03e15b4885eb2b1fa897b68ef170b4731c6ab9",
+      "semantic_catalog_hash": "f7fcc4752b882768d6cee5165d8f95b373e71ed1ccbe10e3b839a07835cfef21",
+      "ruleset_hash": "6c6bd10671ab1159422bec8a68152de3f7f321a6f4ec5741ca537f2480b0e55a"
+    },
+    {
       "oracle_id": "938f48a9-766e-41d3-a425-9c3a6adf675b",
       "structured_import_hash": "9f23880d5311b28354662acc5f01c721035232388277796627041aae9a282365",
       "catalog_hash": "682e2849279092c0b075d0c6bf5dcbe782556b0d691d4072ceda02339d947c72",
@@ -783,8 +790,8 @@
     {
       "oracle_id": "e69252a6-8c27-4af9-8cbe-11eb416a6a46",
       "structured_import_hash": "1fa40b0f393175ec077a8d101006b1768f35928e55cbed0e7566b69ef49ef39b",
-      "catalog_hash": "800a2e2971d4d089269f4048b6fe62441c36efd07924901dd684501c9fb6ee45",
-      "semantic_catalog_hash": "03abf41c3fc3516756692ffac0c28c555ded4242e3b28e611b4831080763fa1f",
+      "catalog_hash": "776fd5b20d9824c49e7d23cda9f449221a2deae2048eed7f4e128330e45dafc1",
+      "semantic_catalog_hash": "9af6b90701d90da401956fa38338cf11d3864b320a683b1ce4bfa679697372f2",
       "ruleset_hash": "102a71da6b8221b766e4e276a56f2ddef2e848c525121cc46ca3b902d89be521"
     },
     {
@@ -1263,6 +1270,27 @@
       },
       {
         "subject": {
+          "oracle_id": "8e414ad6-ba19-44a1-a291-2e420734a6dd",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "8e832f3dc706084063af356dfb03e15b4885eb2b1fa897b68ef170b4731c6ab9",
+        "location": "cost.flashback",
+        "span": {
+          "start": 82,
+          "end": 137,
+          "text": "Flashback—Tap an untapped white creature you control."
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "cad19ad2-3ea9-43f5-bb5a-b0793402fab0",
           "binding": {
             "kind": "frame",
@@ -1337,7 +1365,7 @@
           }
         },
         "syntax": "mtg.frame.flashback.mana",
-        "carrier_hash": "800a2e2971d4d089269f4048b6fe62441c36efd07924901dd684501c9fb6ee45",
+        "carrier_hash": "776fd5b20d9824c49e7d23cda9f449221a2deae2048eed7f4e128330e45dafc1",
         "location": "cost.flashback",
         "span": {
           "start": 87,

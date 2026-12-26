@@ -711,6 +711,13 @@
       "ruleset_hash": "f1804cd77419954d5f39f01a180720df0ce2e6314d077489821028f81bd4d302"
     },
     {
+      "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
+      "structured_import_hash": "71d66e0fbb194a3d8b3459c8be69ba7e70ecf1e78dac76f3e48a1d6e373f3b02",
+      "catalog_hash": "434604329370e21ce70339e5a77fd0bfeff2f3d02193bc8650049d872add2c6f",
+      "semantic_catalog_hash": "4b6fa902246ebdc4a3ffd60e4d5d8cfab4c0713de47de180d5842cb98dac04cc",
+      "ruleset_hash": "e5be70ab4d0d234a0d306967735e733f858ee64ebf6387222787b3cccf384dce"
+    },
+    {
       "oracle_id": "c23aaf6d-151e-481a-a345-ca00c14940d1",
       "structured_import_hash": "739a23a21a66f90a8f06b3c000671c79a4b1620c09d45100657a00a979c4385f",
       "catalog_hash": "b56f41f5526f66e7ce3a4dbdff6c88ffb45b482d73918a9679dd388292448eea",
@@ -1308,6 +1315,27 @@
           "start": 0,
           "end": 24,
           "text": "Kicker {1}{B} and/or {R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "434604329370e21ce70339e5a77fd0bfeff2f3d02193bc8650049d872add2c6f",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 24,
+          "text": "Kicker {1}{W} and/or {U}"
         }
       },
       {

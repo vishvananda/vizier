@@ -18,6 +18,13 @@
       "ruleset_hash": "e1ede5424c0754bb82104d5d8927ff5708889a39bbd73b30f5dfd01ef1c695db"
     },
     {
+      "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d",
+      "structured_import_hash": "ae33a43ba2f7d7375ee23827dcd8edc14a82f95f3d341298a251e6e642549093",
+      "catalog_hash": "496729ba149a5cb664c3a37b3c322f6a2f905942e019054fb4aab519ff2d0bbf",
+      "semantic_catalog_hash": "41f715326a0a22fdfcc93c4db634d6724bf24881ad3253edf14115e6e665e5ae",
+      "ruleset_hash": "9f3ab4aada11c6f530bcf734e95ae19b18738dfa1e8afdb1c7b97394aee261db"
+    },
+    {
       "oracle_id": "cc18e782-a965-404f-96f1-348f3ed799fd",
       "structured_import_hash": "319bb788187bf74f3e782e8b9e38304a0fa2bba7ac378cad199397a31f30d3ea",
       "catalog_hash": "6bf126aa1abc859468cdb7c33832eab0d9765b889cb714d73330878fb3338184",
@@ -314,6 +321,27 @@
           "start": 0,
           "end": 30,
           "text": "More Than Meets the Eye {2}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.converted_cast.mana",
+        "carrier_hash": "496729ba149a5cb664c3a37b3c322f6a2f905942e019054fb4aab519ff2d0bbf",
+        "location": "cost.converted-cast",
+        "span": {
+          "start": 0,
+          "end": 36,
+          "text": "More Than Meets the Eye {2}{R}{G}{W}"
         }
       },
       {

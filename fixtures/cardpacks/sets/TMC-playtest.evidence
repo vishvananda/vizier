@@ -221,6 +221,13 @@
       "ruleset_hash": "c55c795b0cf801e6f559b8d854b899cbc2d456b17d95cf4afdbef5109b4326ea"
     },
     {
+      "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad",
+      "structured_import_hash": "199fa8a80093fc5babc01ba898e9f30a03875e0448524fd87be24e20cb52a526",
+      "catalog_hash": "c0a9e6ee91edb63b159d8be8fe13467a80a4523cb6d11ecb0a6ddc8ae550ba8b",
+      "semantic_catalog_hash": "7b82e08d121722a0b8aa9b436a80e66be2685d30096f535ac9a31d60dfcad292",
+      "ruleset_hash": "1988c0b50f1f44ba65864b03736da1961b549259f7025cab573213f4e7824f63"
+    },
+    {
       "oracle_id": "485e1d84-2867-4c66-a399-cdc2a22f6fc9",
       "structured_import_hash": "c41c604eebe9a45b44a8274e58c569a2f1f8e7c3a23d89f6635aad69d9dc66b1",
       "catalog_hash": "7a9f0fe6f01c17ce29e652106403e66ab1175a5e032c459d8b24841a7d0d954b",
@@ -704,6 +711,13 @@
       "ruleset_hash": "7b753dd7d8b7ff1928738791e4b289ff43a5cf81fe10ae62ec51b45e6a2c9067"
     },
     {
+      "oracle_id": "f20a5297-31ba-4bbd-810e-be23175a116f",
+      "structured_import_hash": "a7d21b1f6cd9e081bec68a8a5d5244eff4f5d347c08a6272d53a12f556973d1a",
+      "catalog_hash": "f5ea811a26bad85366720c40ca2a23de5f13eb9777a78abd96fb52f78c7e1dc1",
+      "semantic_catalog_hash": "1a01daba18106a87ebb2428bbb79f46861518ba5b2203b5c497654910ccbc3d7",
+      "ruleset_hash": "57b15c2ff110e8a1ad8ace7a216728d780cae91b6424f140ffd7c3fb25683d6f"
+    },
+    {
       "oracle_id": "f25351e3-539b-4bbc-b92d-6480acf4d722",
       "structured_import_hash": "52e3018477b5bf63039646ad0790597b7f8f54b6ddddf8bb18da44202d0acc40",
       "catalog_hash": "5142848a9c854811dccb069f79ee55705e786e140551babd295ca9efe77c487e",
@@ -1020,6 +1034,27 @@
         "span": {
           "start": 124,
           "end": 150,
+          "text": "Partner—Character select"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "46ea8d02-b087-44f7-8403-93ffc1d3a8ad",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "c0a9e6ee91edb63b159d8be8fe13467a80a4523cb6d11ecb0a6ddc8ae550ba8b",
+        "location": "deck-restriction.partner",
+        "span": {
+          "start": 217,
+          "end": 243,
           "text": "Partner—Character select"
         }
       },

@@ -1304,15 +1304,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -4205,29 +4196,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 54,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Izzet Generatorium",
-          "oracle_id": "6a618c4a-e604-4dce-a078-755fd35ac5d9"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -4274,7 +4242,6 @@
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:spending rule for one kind of mana]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:flash timing of a permission]",
         "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
-        "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
         "spellcostmodifier::reduce at abilities[{number}].limits.modifiers [engine:no cost program states this generic activation cost change]",
         "subtype::aura at abilities[{number}].ability [engine:affinity that tests each permanent with a predicate]",
         "zonescope::players at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]"
@@ -4283,7 +4250,7 @@
       "provisional_route": "B",
       "blocked_count": 33,
       "complete_unlock_count": 29,
-      "score": 32341,
+      "score": 32340,
       "blocked_cards": [
         {
           "name": "Abstruse Appropriation",

@@ -8,8 +8,8 @@
   },
   "card_count": 117,
   "status_counts": {
-    "parsed": 108,
-    "unsupported": 9
+    "parsed": 109,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -645,19 +645,9 @@
     {
       "name": "Shellshock",
       "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shredder, Shadow Master",
@@ -1126,34 +1116,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Shellshock",
-          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shellshock",
-          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
       "semantic_fragments": [
         "ability:activated"
@@ -1180,7 +1142,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -1203,7 +1165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -1241,14 +1203,13 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "program at abilities[{number}].body [engine:decision inside a loop or a group]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6707,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5606,
       "blocked_cards": [
         {
           "name": "Coin of Mastery",
@@ -1268,11 +1229,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shellshock",
-          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901",
           "remaining_blocker_count": 0
         },
         {
@@ -1302,10 +1258,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Shellshock",
-          "oracle_id": "f406630b-d9f1-4fc5-b3f3-5327384b2901"
         },
         {
           "name": "Turtle Tracks",

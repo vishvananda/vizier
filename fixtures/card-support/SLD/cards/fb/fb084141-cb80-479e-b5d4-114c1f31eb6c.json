@@ -6,7 +6,19 @@
     "768"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.player_acts.duelist_draws_for_two_counters"
+  ],
+  "set_cases": [
+    "set.BBD.generous-patron",
+    "set.BBD.generous-patron-artifact",
+    "set.BBD.generous-patron-mixed",
+    "set.BBD.generous-patron-none",
+    "set.BBD.generous-patron-self",
+    "set.BBD.generous-patron-solo",
+    "set.BBD.generous-patron-three",
+    "set.BBD.generous-patron-two-counters"
+  ]
 }

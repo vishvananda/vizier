@@ -508,6 +508,13 @@
       "ruleset_hash": "cfee7d811960d448c76a6040b3b8902af9a02897e18516d91c9f3ea588ad3bee"
     },
     {
+      "oracle_id": "3f7452aa-b075-47d9-b61f-061d61c7d1b4",
+      "structured_import_hash": "281555c759a7a32fd6ebf407fd7475df30213dc10becaf117084de04608b1f82",
+      "catalog_hash": "095830a635924014c6d64b86fbec9a09e3d97ec4eaf0a3ea8a0d2c7af9d1040f",
+      "semantic_catalog_hash": "39f341002c06d85900fa56c8407fa39577deeca6a86985551f91b632a7fcb73f",
+      "ruleset_hash": "c174c8ab2ad974c00fc31dd8607187af3f73fa597afe8140485372b3502db405"
+    },
+    {
       "oracle_id": "3f8f72d8-5c3a-4f31-8741-3c1a55d9b739",
       "structured_import_hash": "ea7629c2466daafbd789b6164474a27d9c23ced9d9d906d63e97712fb8489ae0",
       "catalog_hash": "59486d8dbd80f8238e3c43155a05e7454e89149c3afb6a2304656da7d5bc8f5f",
@@ -520,6 +527,13 @@
       "catalog_hash": "7f0adab8e9da3f54d8d312b95f71e3201c46d50ac33531853bba3c0f30cd1bfa",
       "semantic_catalog_hash": "c56f53c01a9f640ed219b32b7b5bf26038ae0eec75b671f7465fb16163c49d9c",
       "ruleset_hash": "08cfaae893477a5fa1ba240dd354b49beb8722512d38125460a8e81a85a5a5bf"
+    },
+    {
+      "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+      "structured_import_hash": "d192c5c817bd1f94e24c2de29c926e7aa884d5733b293ca70266986f1f9b0ec7",
+      "catalog_hash": "7f75cb8649c0cb32111f61583a5608c09567fa1b1b945de7e90236caa5e9e7d1",
+      "semantic_catalog_hash": "6188f711d42d4df6abc768dcc186f15f7a35579c850ac3ccf4942b80fd3f0f95",
+      "ruleset_hash": "d2108961dc0fd9d6f9c69549e4aef17470e5b6777527e73dc1b374778bb4e4e2"
     },
     {
       "oracle_id": "421ec8a8-2b20-4296-b8f7-010acc3f8097",
@@ -2491,6 +2505,27 @@
           "start": 40,
           "end": 56,
           "text": "Flashback {2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "7f75cb8649c0cb32111f61583a5608c09567fa1b1b945de7e90236caa5e9e7d1",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 18,
+          "text": "Multikicker {1}{W}"
         }
       },
       {

@@ -6,7 +6,16 @@
     "55"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.moves53.fall_discards_the_nonland_card"
+  ],
+  "set_cases": [
+    "set.WTH.flux",
+    "set.WTH.flux-graveyard",
+    "set.WTH.flux-none",
+    "set.WTH.flux-one",
+    "set.WTH.flux-other-hand"
+  ]
 }

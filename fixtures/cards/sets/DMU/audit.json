@@ -1263,7 +1263,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: spellbesidecostbranch",
+          "ability_clause": "oracle face assembly refused: ability",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2470,7 +2470,7 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: spellbesidecostbranch",
+      "normalized_template": "oracle face assembly refused: ability",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2920,7 +2920,7 @@
         "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
         "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-        "oracle face assembly refused: spellbesidecostbranch",
+        "oracle face assembly refused: ability",
         "playerref::oneof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.destination.controller [engine:player choice outside the resolution of a stack object]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:ability or other effect that a permitted spell gets]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:life payment has many places]",

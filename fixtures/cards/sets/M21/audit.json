@@ -867,7 +867,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2213,6 +2213,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Idol of Endurance",
+          "oracle_id": "6b946317-8a66-41b7-b902-308784d69b90"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Idol of Endurance",
+          "oracle_id": "6b946317-8a66-41b7-b902-308784d69b90"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
       "semantic_fragments": [
         "ability:activated"
@@ -2235,34 +2263,6 @@
         {
           "name": "Chandra, Flame's Catalyst",
           "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Idol of Endurance",
-          "oracle_id": "6b946317-8a66-41b7-b902-308784d69b90"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Idol of Endurance",
-          "oracle_id": "6b946317-8a66-41b7-b902-308784d69b90"
         }
       ]
     },
@@ -2428,8 +2428,8 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
-        "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],

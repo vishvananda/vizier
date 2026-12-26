@@ -6,7 +6,26 @@
     "68"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.C17.spelltwine",
+    "set.C17.spelltwine-hand",
+    "set.C17.spelltwine-hand-ok",
+    "set.C17.spelltwine-must",
+    "set.C17.spelltwine-must-ok",
+    "set.C17.spelltwine-own-creature",
+    "set.C17.spelltwine-own-creature-ok",
+    "set.C17.spelltwine-own-from-theirs",
+    "set.C17.spelltwine-own-from-theirs-ok",
+    "set.C17.spelltwine-swapped",
+    "set.C17.spelltwine-their-creature",
+    "set.C17.spelltwine-their-creature-ok",
+    "set.C17.spelltwine-their-from-own",
+    "set.C17.spelltwine-their-from-own-ok",
+    "set.C17.spelltwine-unable"
+  ]
 }

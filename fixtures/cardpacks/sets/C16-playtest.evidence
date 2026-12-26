@@ -431,6 +431,13 @@
       "ruleset_hash": "87495de39f019fe8dee6d1eddba98325df5e5bc194b4cb4d7a18ac066d4c7602"
     },
     {
+      "oracle_id": "307e68e0-5095-474c-af02-bfcb2e463763",
+      "structured_import_hash": "bddeffa8bee0f67fbfe5de89f9080b2bf4ec63ab800d51dc02501abe6cdad33f",
+      "catalog_hash": "3a6acdbf363ffb9d76f68916658dbbb98f08b6932bd6d564f167562284b88469",
+      "semantic_catalog_hash": "221a01a8c0fcaa8f6edfc4b285cb916fd5bf5d46e18df95f635ef72b3d341fed",
+      "ruleset_hash": "0a6bf7f789beada7b7a45b47bcfb084b406ef82008d1c0d5c465db56d1f45048"
+    },
+    {
       "oracle_id": "3319b2df-7354-44b5-afa1-b9bc4a577254",
       "structured_import_hash": "386e851f7452ed5a3e148e169b1bbbb000075750982ca534a9e0886bde9c8982",
       "catalog_hash": "db718d3cf27f89d5da58ae47490a4efe6d85550efc584da516963859c86ab6e3",
@@ -1320,6 +1327,13 @@
       "ruleset_hash": "371bbc9ffc91c39481efd4b08752d6f39785b532f91b9015adb6fe2deb8b3b29"
     },
     {
+      "oracle_id": "a1399cb8-f22a-487e-b539-2db47b09a790",
+      "structured_import_hash": "8f7e35988ffe32b20964f5f2a4e92a73d8d6cfbe87e5f2f4152ccbae6f98704a",
+      "catalog_hash": "c81986cd35a7317d6e9b33428619d686bce950a9b0fdd2eb6c08ccf8e5db7bc7",
+      "semantic_catalog_hash": "5427255aa069bff74d542816f2b2737b43b87232009e4c9a66ba66307b4580db",
+      "ruleset_hash": "5f17cc57bfbbea48c2835d7ff2f64329ac469107386d55c680de258be14b7ffe"
+    },
+    {
       "oracle_id": "a1a1761c-88e5-40b4-ba4c-60735c054b09",
       "structured_import_hash": "42a3c424e327e1ae955025795ef773f5946498ae4c52fe8975a141f7d273a60e",
       "catalog_hash": "f88ebc08c40917c4e5c4d70d952e3e7130bcaab3e8e4b7998cba535cbdad021b",
@@ -1563,6 +1577,13 @@
       "catalog_hash": "3e0d6ed2ff6280832b814135943f371bb0b5687c6ac0ed6a1ca4766480b5e981",
       "semantic_catalog_hash": "f135905d36de9b9684f058e5a95435210bd7370bb4c7f8c1c6eac0d9ce78c410",
       "ruleset_hash": "4504d6a44293a7c85dd91369d3c71282d0443039e655ec2aef82d7c85a2e11cd"
+    },
+    {
+      "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883",
+      "structured_import_hash": "75dfb73b83984a483fe72c981d2ee9a6241deee5ff672abd768565f3c18261ab",
+      "catalog_hash": "e253d377b15665545ec08deb0a90651d9575d67f6354118ca2f0273ddd1e676c",
+      "semantic_catalog_hash": "fc1bea5fbde85188a4d19f574b036eb2f4f0d4cd3773e1297400351c5dd2b23f",
+      "ruleset_hash": "43003bdebc1f03a939af40461d3f491ece14d696f461dc9b7018db1cd36651a6"
     },
     {
       "oracle_id": "b9b1c644-041a-4b61-9d6d-bc73a3a95bb8",
@@ -2694,6 +2715,27 @@
           "start": 149,
           "end": 156,
           "text": "Partner"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "a1399cb8-f22a-487e-b539-2db47b09a790",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "c81986cd35a7317d6e9b33428619d686bce950a9b0fdd2eb6c08ccf8e5db7bc7",
+        "location": "cost.suspend",
+        "span": {
+          "start": 90,
+          "end": 126,
+          "text": "Suspend X—{X}{3}{U}. X can't be 0."
         }
       },
       {

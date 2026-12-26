@@ -6,7 +6,18 @@
     "109"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.CMM.omnath-locus-of-mana",
+    "set.CMM.omnath-locus-of-mana-counted",
+    "set.CMM.omnath-locus-of-mana-gone-late",
+    "set.CMM.omnath-locus-of-mana-gone-now",
+    "set.CMM.omnath-locus-of-mana-kept",
+    "set.CMM.omnath-locus-of-mana-red-late",
+    "set.CMM.omnath-locus-of-mana-red-now"
+  ]
 }

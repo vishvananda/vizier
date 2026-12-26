@@ -6,7 +6,19 @@
     "83"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.EMA.carbonize",
+    "set.EMA.carbonize-artifact",
+    "set.EMA.carbonize-damage",
+    "set.EMA.carbonize-legal",
+    "set.EMA.carbonize-next-turn-dies",
+    "set.EMA.carbonize-next-turn-regen",
+    "set.EMA.carbonize-player",
+    "set.EMA.carbonize-regenerate",
+    "set.EMA.carbonize-walker"
+  ]
 }

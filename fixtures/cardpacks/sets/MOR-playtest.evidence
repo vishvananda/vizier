@@ -802,6 +802,13 @@
       "ruleset_hash": "c6a273faa8349e6c3111dbf879ebc8da8b8284f91630bcb8b63ce5fb8544aa3f"
     },
     {
+      "oracle_id": "c637fedc-b7b9-4da8-bab4-0488e7c1fac1",
+      "structured_import_hash": "15bd5b1bd7d3adeb6961bdbc32cc9b25abc3d0ab14d63b5aefa752715c51940c",
+      "catalog_hash": "7a6bd1c3cbd81a236f314122c454f604d52c6a6c21550a80c39c0f0cbc98548d",
+      "semantic_catalog_hash": "bcf65ab01228d81792688c2ab4cb24e030827294d98df9933234d3504d32943e",
+      "ruleset_hash": "99d5ca1ca17a24a2d2369286cbd9047e9db8e47c224aed2febc0832b6e04015f"
+    },
+    {
       "oracle_id": "cde68428-0033-4ede-92f1-ab91de0a41fb",
       "structured_import_hash": "89386101dc97cf98fd26d479cfd5fa5e0180607542c674c18ae0898baa95cd4c",
       "catalog_hash": "782b439fc6e75825ccff4dbf3dd688c5e97cfab7e60bd048e585637ce4805251",
@@ -1394,6 +1401,27 @@
         },
         "syntax": "mtg.frame.prowl",
         "carrier_hash": "19ffb5785153878754c296723f1a7aad3a5de759d3b45d8d76fcf91b488e67b2",
+        "location": "cost.prowl",
+        "span": {
+          "start": 0,
+          "end": 12,
+          "text": "Prowl {1}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "c637fedc-b7b9-4da8-bab4-0488e7c1fac1",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.prowl",
+        "carrier_hash": "7a6bd1c3cbd81a236f314122c454f604d52c6a6c21550a80c39c0f0cbc98548d",
         "location": "cost.prowl",
         "span": {
           "start": 0,

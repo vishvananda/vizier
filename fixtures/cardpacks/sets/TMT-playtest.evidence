@@ -340,6 +340,13 @@
       "ruleset_hash": "d7254a65f04fd1ac6b985944ebf537fa98ef6bdc75167c603eaa04d216f0a101"
     },
     {
+      "oracle_id": "42f12942-9ac1-497e-a8b7-9f66a5afd0ae",
+      "structured_import_hash": "9b5264bea23a0f25f06f5a22fd40145abb805db07a1d9c070c520b7404c7aac9",
+      "catalog_hash": "523dac469249cdde1c992ed232935cc9fc6c845ee22c7b06cc1dba0ed66e72db",
+      "semantic_catalog_hash": "3aae80f5811d23c5a57aaaf0cf6e2a17bcfd358415ed78385e0df147ce7d32f2",
+      "ruleset_hash": "16c639af44758a59930e93422352302381e2ee3e87a11f1c4cc11314aebf8857"
+    },
+    {
       "oracle_id": "434e720f-2bfa-49b6-a5ac-fe0c0b24764d",
       "structured_import_hash": "6cc5f16e0aa448915ac28506d279baf3492a4a44c97b3673051153f45f9372a6",
       "catalog_hash": "35ffb93d963fa4bf07dd9ceb85ba89d07fdda80c10b37512817ba061fc934543",
@@ -1068,6 +1075,13 @@
       "ruleset_hash": "bf1a029d3fd4b39b90a1dc4e0339306f4d95d62ad9b17f6e8757edff84b2a6b5"
     },
     {
+      "oracle_id": "e05f1a43-16ce-4e88-b0ad-2202efb25516",
+      "structured_import_hash": "270057506f31d1ca5274065b24f75473c29108fd173b691e17d082afcbd6cf2c",
+      "catalog_hash": "4c58dd1ae3c1d764f8ed03df4078b840910a33328175b12bd2fd7514d896b1de",
+      "semantic_catalog_hash": "1a233a6ba6e142190361c583e2b844b669e75e6faaf3fea18dd4a5415992746d",
+      "ruleset_hash": "3edc218455658d8ca447b2781e8b4fce2ba0fa335252811b7a3b25185330592d"
+    },
+    {
       "oracle_id": "e08b19ca-f9d7-4c33-b37a-a77b37aabf1b",
       "structured_import_hash": "dad07dbd6b4aab842ad6c6b52654eeec0b70578cebecd3c46f724e277e5b815f",
       "catalog_hash": "f74fbc489370aaac61fd2eeeb88461f03bd5c4d9adc3c078b7ff0bbfc9163fec",
@@ -1693,6 +1707,27 @@
           "start": 0,
           "end": 9,
           "text": "Sneak {B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "42f12942-9ac1-497e-a8b7-9f66a5afd0ae",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.sneak.mana",
+        "carrier_hash": "523dac469249cdde1c992ed232935cc9fc6c845ee22c7b06cc1dba0ed66e72db",
+        "location": "cost.sneak",
+        "span": {
+          "start": 0,
+          "end": 12,
+          "text": "Sneak {3}{G}"
         }
       },
       {

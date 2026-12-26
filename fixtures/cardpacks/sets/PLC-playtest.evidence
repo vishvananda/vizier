@@ -158,6 +158,13 @@
       "ruleset_hash": "38338010058125a8f4a64902ba0811680abee56e69e0e27c6cc9be49fbb20dc5"
     },
     {
+      "oracle_id": "30ec73ad-c7a1-4527-8dc6-44bdd65b9ba6",
+      "structured_import_hash": "5cd44765dd54b3040a4bcb046b78f907401cdfbb926e0dabe08ecac3f531a8cc",
+      "catalog_hash": "3eed4ad4c754f1d7ebddb5739665e15ec304e7e71b6c08541fb372e9bbcf89a1",
+      "semantic_catalog_hash": "b4e1df9d0ea7f23e55d8ed1de8d274990b66dd387f0e8b52394f9db833f0bf69",
+      "ruleset_hash": "d743fb1b9f249e5e33d0a83129fc64a3d9bcf0addec0c490c89943b5615760db"
+    },
+    {
       "oracle_id": "32452ccf-88c7-41d6-93e5-15d31f29726d",
       "structured_import_hash": "d16dfce2045b454855fb869cc0f5b610b20af2f954327fef8b86c0f404a1ddb7",
       "catalog_hash": "fa0fc02128d8266e465ccc87deef451b818a7be311342db331e7700791bfe8c2",
@@ -331,6 +338,13 @@
       "catalog_hash": "730c10765ee90b94530ba7c90d94677c6bee89628719fd481757a9cea7881257",
       "semantic_catalog_hash": "99dc25a87a08c9416c585db12bdf1cdc8f06d0e892e16edf5b851506015bf16c",
       "ruleset_hash": "86f7df02649b84c59f994e05a25bb28f784f6d808e16c8ff66913b3b174c9f08"
+    },
+    {
+      "oracle_id": "52be9dd0-72f4-408b-ae3b-17a0362c2681",
+      "structured_import_hash": "37b634ca0e50cd9d35acee45ceeb0ff08e0d31193e46fa8005a08142d30454aa",
+      "catalog_hash": "2368703405e2dfa312ffe49533e591ac0b1b1ca20a0cf984991805d6f1a84951",
+      "semantic_catalog_hash": "e1be8db528fb1abf8c9096d0ad8c40cd5c6de980bb4c0318996c4dd2780aabb8",
+      "ruleset_hash": "7569527f411609e138c73a2e43a2c3c5ff328f924d7e63cf42a58ea20597fcc6"
     },
     {
       "oracle_id": "57939644-6f9a-4653-920b-f2d28559a9ca",
@@ -718,6 +732,13 @@
       "ruleset_hash": "86e6d552ae9944f5bc57ff8161c55467691f3da38f11af1bf4f5710afb9c3640"
     },
     {
+      "oracle_id": "a1399cb8-f22a-487e-b539-2db47b09a790",
+      "structured_import_hash": "d0c944311f3e5519d17c01d1651ec9ce80a1a885f55c034bd0fda227bdb05ef9",
+      "catalog_hash": "ee58c269704a25c56a2010fd6336f69f4f8bba3e1737ac45c9f90431f2b1d7ac",
+      "semantic_catalog_hash": "5427255aa069bff74d542816f2b2737b43b87232009e4c9a66ba66307b4580db",
+      "ruleset_hash": "5f17cc57bfbbea48c2835d7ff2f64329ac469107386d55c680de258be14b7ffe"
+    },
+    {
       "oracle_id": "a14dc46f-b790-458e-8821-0c5646188680",
       "structured_import_hash": "c096789aea2b01f92e545a1c01a7b4ffad4966a19d3a407bc631761db0680b06",
       "catalog_hash": "559e725c0b8168b3c9c543436c6d243437113d9c90869c4583769b64be0f0eb3",
@@ -821,6 +842,13 @@
       "catalog_hash": "63ee007442d1a2eb93c7b0e94b90514179d0b72faa39002da465ee844608473e",
       "semantic_catalog_hash": "1ef237ca9609524a2d2651a918c50e3c1d4715a2a0b2be5881e4595fd13c6ccc",
       "ruleset_hash": "cf95f36b587f55fc4bea016b6eb48b4f2b0e125134bbae01267bcf92c311cb4c"
+    },
+    {
+      "oracle_id": "ba5fa5ca-f72d-49dd-9f86-e6e1292f5bf0",
+      "structured_import_hash": "f940ba5b84ba5cd33b0a4b178d7847763c1921f7d2f8a195b58bb58c4a4fce57",
+      "catalog_hash": "888c205c724bc373e68e78f67952bfbc27bddc05dc4749db7d2ce5ae5caa46cb",
+      "semantic_catalog_hash": "0d052ad4c4acc2332dab21ff2cbb410bb5b014a24928951f6d425f57fa6d46ca",
+      "ruleset_hash": "bd44a9bda3ae87cffda887313354e47a3d282fa60aa28e9b3cacf60c98c92af9"
     },
     {
       "oracle_id": "c065a7c0-272b-4b7e-a41c-7164352cd189",
@@ -1368,6 +1396,27 @@
       },
       {
         "subject": {
+          "oracle_id": "52be9dd0-72f4-408b-ae3b-17a0362c2681",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "2368703405e2dfa312ffe49533e591ac0b1b1ca20a0cf984991805d6f1a84951",
+        "location": "cost.suspend",
+        "span": {
+          "start": 127,
+          "end": 166,
+          "text": "Suspend X—{X}{B}{B}{B}. X can't be 0."
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "5f4e45c1-2bd2-4741-bb97-b6a324c574ba",
           "binding": {
             "kind": "frame",
@@ -1452,6 +1501,27 @@
       },
       {
         "subject": {
+          "oracle_id": "a1399cb8-f22a-487e-b539-2db47b09a790",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "ee58c269704a25c56a2010fd6336f69f4f8bba3e1737ac45c9f90431f2b1d7ac",
+        "location": "cost.suspend",
+        "span": {
+          "start": 90,
+          "end": 126,
+          "text": "Suspend X—{X}{3}{U}. X can't be 0."
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "a4555bd2-be42-442a-8ead-3398318e91c5",
           "binding": {
             "kind": "frame",
@@ -1490,6 +1560,27 @@
           "start": 101,
           "end": 112,
           "text": "Madness {B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "ba5fa5ca-f72d-49dd-9f86-e6e1292f5bf0",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "888c205c724bc373e68e78f67952bfbc27bddc05dc4749db7d2ce5ae5caa46cb",
+        "location": "cost.suspend",
+        "span": {
+          "start": 117,
+          "end": 153,
+          "text": "Suspend X—{X}{3}{R}. X can't be 0."
         }
       },
       {

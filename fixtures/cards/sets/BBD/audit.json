@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 237,
-    "unsupported": 17
+    "parsed": 241,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -142,19 +142,9 @@
     {
       "name": "Azra Oddsmaker",
       "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Bathe in Dragonfire",
@@ -852,20 +842,8 @@
       "name": "Khorvath's Fury",
       "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:discard of the hands of a selected set of players]",
@@ -882,15 +860,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
+          "ability_clause": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:share of one player in this action]",
           "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1290,46 +1265,9 @@
     {
       "name": "Pir's Whim",
       "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Pir, Imaginative Rascal",
@@ -1425,43 +1363,9 @@
     {
       "name": "Regna's Sanction",
       "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Regna, the Redeemer",
@@ -1988,43 +1892,9 @@
     {
       "name": "Virtus's Maneuver",
       "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wandering Wolf",
@@ -2089,31 +1959,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2201,6 +2047,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Zndrsplt's Judgment",
+          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Zndrsplt's Judgment",
+          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -2223,34 +2097,6 @@
         {
           "name": "Cheering Fanatic",
           "oracle_id": "18543bb3-14f9-45a0-8ed3-5f11832527d9"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Azra Oddsmaker",
-          "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Azra Oddsmaker",
-          "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906"
         }
       ]
     },
@@ -2377,143 +2223,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Khorvath's Fury",
-          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d"
-        },
-        {
-          "name": "Pir's Whim",
-          "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4"
-        },
-        {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1"
-        },
-        {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b"
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 395,
-      "blocked_cards": [
-        {
-          "name": "Khorvath's Fury",
-          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d"
-        },
-        {
-          "name": "Pir's Whim",
-          "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4"
-        },
-        {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1"
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Pir's Whim",
-          "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4"
-        },
-        {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b"
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -2535,7 +2244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:discard of the hands of a selected set of players]",
       "semantic_fragments": [
@@ -2563,7 +2272,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
       "semantic_fragments": [
@@ -2586,7 +2295,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2609,7 +2318,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:share of one player in this action]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Khorvath's Fury",
+          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2632,7 +2364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2655,7 +2387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -2676,29 +2408,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2710,23 +2419,22 @@
       "ability_clauses": [
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem ability activation trigger]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
+        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
         "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the creation source of this token]",
+        "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.add[{number}].countobjects [engine:share of one player in this action]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
         "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
-        "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
-        "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
+      "blocked_count": 9,
       "complete_unlock_count": 8,
-      "score": 9113,
+      "score": 8912,
       "blocked_cards": [
         {
           "name": "Arcane Artisan",
@@ -2736,11 +2444,6 @@
         {
           "name": "Azra Bladeseeker",
           "oracle_id": "ac4d065e-7eb6-4224-8a7c-e57f2c1a2733",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Azra Oddsmaker",
-          "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906",
           "remaining_blocker_count": 0
         },
         {
@@ -2759,9 +2462,9 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1",
-          "remaining_blocker_count": 2
+          "name": "Khorvath's Fury",
+          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Rowan Kenrith",
@@ -2774,14 +2477,9 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
-          "remaining_blocker_count": 2
-        },
-        {
           "name": "Zndrsplt's Judgment",
           "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2792,10 +2490,6 @@
         {
           "name": "Azra Bladeseeker",
           "oracle_id": "ac4d065e-7eb6-4224-8a7c-e57f2c1a2733"
-        },
-        {
-          "name": "Azra Oddsmaker",
-          "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906"
         },
         {
           "name": "Cheering Fanatic",
@@ -2816,6 +2510,10 @@
         {
           "name": "Stunning Reversal",
           "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
+        },
+        {
+          "name": "Zndrsplt's Judgment",
+          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8"
         }
       ]
     },
@@ -2826,32 +2524,16 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 7,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2702,
+      "score": 2201,
       "blocked_cards": [
-        {
-          "name": "Khorvath's Fury",
-          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Pir's Whim",
-          "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1",
-          "remaining_blocker_count": 2
-        },
         {
           "name": "Spectral Searchlight",
           "oracle_id": "511b1174-8ef7-4d17-93de-01b9b81bda6a",
@@ -2861,16 +2543,6 @@
           "name": "Victory Chimes",
           "oracle_id": "be8b36ce-52c1-4ca0-9141-4c9a80dca3ea",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
-          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": [
@@ -2949,52 +2621,6 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
-        "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "score": 502,
-      "blocked_cards": [
-        {
-          "name": "Khorvath's Fury",
-          "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Pir's Whim",
-          "oracle_id": "01c2b66a-66d1-4282-a078-b1fa737c57f4",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Regna's Sanction",
-          "oracle_id": "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Virtus's Maneuver",
-          "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Zndrsplt's Judgment",
-          "oracle_id": "7aacfc42-be6c-46a8-b474-f43a1b6b2ef8",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -3012,7 +2638,7 @@
         {
           "name": "Khorvath's Fury",
           "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

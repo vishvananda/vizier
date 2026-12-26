@@ -536,6 +536,13 @@
       "ruleset_hash": "0bd4c748027958085182989382004a9b868510fd59f0066041ef97e097697d55"
     },
     {
+      "oracle_id": "53029460-50a0-4934-8fa9-0271517cd5d0",
+      "structured_import_hash": "4428519ceff18b0166a6fce3264eb9d0dc2ad5e5abee9f7e3fcfca1a421a0ea7",
+      "catalog_hash": "3b93c415fc5fcb1aaab98011a9bfadc53682f2b51dd3f7f1c5abc8adf92fd5dc",
+      "semantic_catalog_hash": "1445cfcb84acaa5e167d5ae9cd0dc7f4e3a0742e7441b8bd48835a866fbc468d",
+      "ruleset_hash": "8df3f4aff4dd06da910f9e43fde078fdab3794917675f083ffca709c4ba73957"
+    },
+    {
       "oracle_id": "54731e3f-a84a-4fc9-8c02-2f769133c71c",
       "structured_import_hash": "4a7b0f6890686312aa89d3a1f96aaf8b0321e623481a2067c9df76911e712f39",
       "catalog_hash": "f9ec98197a570b0582115500bc072dec89ac0963d567a018b60998d177941863",
@@ -905,6 +912,13 @@
       "catalog_hash": "97dd63336bb36a91066831f486b18f973f4c2042c9159174aab9b5481f4a2d47",
       "semantic_catalog_hash": "bb6241baeb91b74ab031a99fe0be7e29346d439b8ba57bd2ccd53d8394a497b4",
       "ruleset_hash": "7d5f5d4a7ff4c27f46961d9b354baf7b06f776e9bd90e92e1c10b00fcab7c0a1"
+    },
+    {
+      "oracle_id": "8845ba0d-c2f4-49e4-b06e-54a06a8297e0",
+      "structured_import_hash": "e695e2ae400d786d8af4687ef6822d1487fd6185913dbf4144965c5cf9279b38",
+      "catalog_hash": "acd460df91b16cb56c16db85b40df8a64455474ad29340a1cf1ecef43857ed1b",
+      "semantic_catalog_hash": "7deb40f5af9529c714189f2e3bd5a8564435d53b1f5c9a368c3d2a7d3a269562",
+      "ruleset_hash": "76a9eaa929b5ef2e0b5cc5c198dc0293e0fbb345d18fd827f49b391093d742e9"
     },
     {
       "oracle_id": "8922a91e-3d15-4351-8d77-e0d6bc4de82e",
@@ -1686,8 +1700,8 @@
     {
       "oracle_id": "fc7f00ad-7cc1-4be4-9924-16531e4fb829",
       "structured_import_hash": "ca89962c8bb556dcbb4092e53898553b4b916b5458515374deb3a2b2efb8f416",
-      "catalog_hash": "ed53b87c5df0b5354e827c491ca3fc1a823912087ebd56e60d8471027160af4c",
-      "semantic_catalog_hash": "d722bdd533fc7453b13cbc717c667aeafacb55be9f874aa6ea12ceec3d5b07d5",
+      "catalog_hash": "4a4e7673b11ae6ea4930639d688b09b67231eae3c5eb95b74682eabcade16eb6",
+      "semantic_catalog_hash": "230801d073df96ded757384dd15cd3b543435c110894ab56145a7bf3f773f52b",
       "ruleset_hash": "51c13caf3d1ab8cc9bc0a28ea35188862ee90ede7f3edd66ababc52271405890"
     },
     {
@@ -2148,6 +2162,27 @@
           "start": 267,
           "end": 284,
           "text": "Disturb {5}{W}{W}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "8845ba0d-c2f4-49e4-b06e-54a06a8297e0",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.disturb.mana",
+        "carrier_hash": "acd460df91b16cb56c16db85b40df8a64455474ad29340a1cf1ecef43857ed1b",
+        "location": "cost.disturb",
+        "span": {
+          "start": 124,
+          "end": 138,
+          "text": "Disturb {W}{U}"
         }
       },
       {

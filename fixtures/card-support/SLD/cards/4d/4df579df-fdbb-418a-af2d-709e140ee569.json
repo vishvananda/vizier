@@ -6,7 +6,28 @@
     "7002"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.perms53.dash_cost_less",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.LTR.forge-anew",
+    "set.LTR.forge-anew-declined",
+    "set.LTR.forge-anew-declined-then-second",
+    "set.LTR.forge-anew-next-turn",
+    "set.LTR.forge-anew-opponent-instant",
+    "set.LTR.forge-anew-opponent-pays",
+    "set.LTR.forge-anew-opponent-shikari",
+    "set.LTR.forge-anew-opponent-unpaid",
+    "set.LTR.forge-anew-own-turn",
+    "set.LTR.forge-anew-second-paid",
+    "set.LTR.forge-anew-second-unpaid",
+    "set.LTR.forge-anew-target-battlefield",
+    "set.LTR.forge-anew-target-exile",
+    "set.LTR.forge-anew-target-own",
+    "set.LTR.forge-anew-target-ring",
+    "set.LTR.forge-anew-target-theirs",
+    "set.LTR.forge-anew-their-turn"
+  ]
 }

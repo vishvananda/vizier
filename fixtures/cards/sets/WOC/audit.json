@@ -225,7 +225,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1486,7 +1486,7 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1793,7 +1793,7 @@
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
         "operation::eachobject at abilities[{number}].body.instructions[{number}].operation [engine:no instruction repeated for each object of a set]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:removal of a set from combat]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
         "subtype::food at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]"
       ],

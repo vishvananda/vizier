@@ -1,8 +1,14 @@
 {
-  "-2": {
+  "-3": {
     "name": "Storm Crow",
     "cost": "",
     "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Legendary Creature",
     "rules_text": ""
   },
   "-1": {
@@ -42,174 +48,246 @@
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {G}.)"
   },
   "5": {
+    "name": "Information Booth",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Draw a card."
+  },
+  "6": {
+    "name": "Hall of Mirrors",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Choose target creature you control. Each other creature you control becomes a copy of that creature until end of turn, except it isn't legendary."
+  },
+  "7": {
     "name": "Blood Crypt",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {B} or {R}.)"
   },
-  "6": {
+  "8": {
     "name": "Sacred Foundry",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {R}.)"
   },
-  "7": {
+  "9": {
     "name": "Strength-Testing Hammer",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Whenever equipped creature attacks, roll a six-sided die. That creature gets +X/+0 until end of turn, where X is the result. Then if it has the greatest power or is tied for greatest power among creatures on the battlefield, draw a card.\nEquip {3}"
   },
-  "8": {
+  "10": {
     "name": "Down for Repairs",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Target opponent reveals their hand. You choose a nonland card from it. That player discards that card. Destroy up to one target Attraction that player controls."
   },
-  "9": {
+  "11": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "10": {
+  "12": {
     "name": "Seasoned Buttoneer",
     "cost": "2U",
     "type": "Creature — Vedalken Employee",
     "rules_text": "When this creature enters, open an Attraction."
   },
-  "11": {
+  "13": {
+    "name": "Pair o' Dice Lost",
+    "cost": "3GG",
+    "type": "Instant",
+    "rules_text": "Roll two six-sided dice. Return any number of cards with total mana value X or less from your graveyard to your hand, where X is the total of those results. Exile Pair o' Dice Lost."
+  },
+  "14": {
     "name": "Rad Rascal",
     "cost": "3R",
     "type": "Creature — Devil Employee",
     "rules_text": "When this creature enters, open an Attraction."
   },
-  "12": {
+  "15": {
+    "name": "Roller Coaster",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Creatures you control get +2/+0 until end of turn."
+  },
+  "16": {
+    "name": "Clown Extruder",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Create a 1/1 white Clown Robot artifact creature token."
+  },
+  "17": {
     "name": "Godless Shrine",
     "cost": "",
     "type": "Land — Plains Swamp",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {B}.)"
   },
-  "13": {
+  "18": {
     "name": "Vegetation Abomination",
     "cost": "2G",
     "type": "Artifact Creature — Plant Mutant Food",
     "rules_text": "Deathtouch\n{T}, Sacrifice this creature: Roll a six-sided die. You gain life equal to the result."
   },
-  "14": {
+  "19": {
     "name": "Six-Sided Die",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Choose target creature. Roll a six-sided die.\n1 — It has base toughness 1 until end of turn.\n2 — Put two -1/-1 counters on it.\n3 — Six-Sided Die deals 3 damage to it and you gain 3 life.\n4 — It gets -4/-4 until end of turn.\n5 — Destroy it.\n6 — Exile it."
   },
-  "15": {
+  "20": {
     "name": "Ride Guide",
     "cost": "4W",
     "type": "Creature — Human Employee",
     "rules_text": "When this creature enters, open an Attraction."
   },
-  "16": {
+  "21": {
     "name": "Attempted Murder",
     "cost": "XBB",
     "type": "Sorcery",
     "rules_text": "Choose target creature. Roll X six-sided dice. For each even result, put two -1/-1 counters on that creature. For each odd result, create a 1/2 blue Bird creature token with flying named Storm Crow."
   },
-  "17": {
+  "22": {
     "name": "Boing!",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Return target creature to its owner's hand, then roll a six-sided die. If the result is 3 or less, scry a number of cards equal to the result."
   },
-  "18": {
+  "23": {
+    "name": "Foam Weapons Kiosk",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Put a +1/+1 counter on target creature you control. That creature gains vigilance until end of turn."
+  },
+  "24": {
+    "name": "Spinnerette, Arachnobat",
+    "cost": "3BG",
+    "type": "Legendary Creature — Spider Performer",
+    "rules_text": "Reach\nWhen Spinnerette enters, open an Attraction.\nAs long as you control three or more Attractions, Spinnerette gets +2/+0 and has menace."
+  },
+  "25": {
     "name": "Overgrown Tomb",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {B} or {G}.)"
   },
-  "19": {
+  "26": {
     "name": "Clowning Around",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 white Clown Robot artifact creature tokens, then roll a six-sided die. If the result is equal to or less than the number of Robots you control, create a 1/1 white Clown Robot artifact creature token."
   },
-  "20": {
+  "27": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "21": {
+  "28": {
     "name": "Step Right Up",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Open two Attractions."
   },
-  "22": {
+  "29": {
     "name": "Deadbeat Attendant",
     "cost": "1B",
     "type": "Creature — Vampire Employee",
     "rules_text": "When this creature enters, open an Attraction."
   },
-  "23": {
+  "30": {
+    "name": "Bounce Chamber",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Return a creature you don't control with the lowest toughness among creatures you don't control to its owner's hand."
+  },
+  "31": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "24": {
+  "32": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "25": {
+  "33": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "26": {
+  "34": {
+    "name": "Kiddie Coaster",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Creatures you control get +1/+0 until end of turn."
+  },
+  "35": {
+    "name": "Spinny Ride",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Tap target creature an opponent controls."
+  },
+  "36": {
     "name": "Non-Human Cannonball",
     "cost": "2R",
     "type": "Artifact Creature — Clown Robot",
     "rules_text": "When this creature dies, roll a six-sided die. If the result is 4 or less, this creature deals that much damage to you."
   },
-  "27": {
+  "37": {
     "name": "Monoxa, Midway Manager",
     "cost": "2BR",
     "type": "Legendary Creature — Vampire Employee",
     "rules_text": "Whenever you roll a 3 or higher, Monoxa gains first strike until end of turn. If the roll was 4 or higher, it gains menace until end of turn. If the roll was 5 or higher, it gains lifelink until end of turn.\n{6}: Roll a six-sided die."
   },
-  "28": {
+  "38": {
     "name": "Clown Car",
     "cost": "X",
     "type": "Artifact — Vehicle",
     "rules_text": "When this Vehicle enters, roll X six-sided dice. For each odd result, create a 1/1 white Clown Robot artifact creature token. For each even result, put a +1/+1 counter on this Vehicle.\nCrew 2"
   },
-  "29": {
+  "39": {
     "name": "One-Clown Band",
     "cost": "1R",
     "type": "Artifact Creature — Clown Robot Bard",
     "rules_text": "{2}{R}: Target Robot gets +2/+0 until end of turn."
   },
-  "30": {
+  "40": {
     "name": "Hallowed Fountain",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {U}.)"
   },
-  "31": {
+  "41": {
+    "name": "Bumper Cars",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Target creature must be blocked this turn if able."
+  },
+  "42": {
     "name": "Temple Garden",
     "cost": "",
     "type": "Land — Forest Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {G}.)"
   },
-  "32": {
+  "43": {
     "name": "Draconian Gate-Bot",
     "cost": "5",
     "type": "Artifact Creature — Robot",
     "rules_text": "When this creature enters, choose one —\n• Open an Attraction.\n• Destroy target Attraction."
   },
-  "33": {
+  "44": {
+    "name": "Merry-Go-Round",
+    "cost": "",
+    "type": "Artifact — Attraction",
+    "rules_text": "Visit — Creatures you control with power 2 or less gain horsemanship until end of turn."
+  },
+  "45": {
     "name": "Watery Grave",
     "cost": "",
     "type": "Land — Island Swamp",

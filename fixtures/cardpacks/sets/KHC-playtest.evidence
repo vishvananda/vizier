@@ -193,6 +193,13 @@
       "ruleset_hash": "89457633a20f575133993513e0172ef3a63bb8d76bc16545fc210360ea156e72"
     },
     {
+      "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+      "structured_import_hash": "877a1196a04614cdf699a9f603115e29b274739b46298e9bed2a82158071bfe0",
+      "catalog_hash": "4affc3fad4457f3b7477707abe10be0cc9069b4dcc69beccb1947a9612d7edaf",
+      "semantic_catalog_hash": "6188f711d42d4df6abc768dcc186f15f7a35579c850ac3ccf4942b80fd3f0f95",
+      "ruleset_hash": "d2108961dc0fd9d6f9c69549e4aef17470e5b6777527e73dc1b374778bb4e4e2"
+    },
+    {
       "oracle_id": "42820e09-f817-4485-a96a-ac2b0b798269",
       "structured_import_hash": "2e557926a1ba2e308b42c31692890fb2729bb5861e7ec807073523aa855c5f32",
       "catalog_hash": "c54a642acff702906e622c92c80ef0e827446edd2c59f55012c41dda44afc20c",
@@ -1007,6 +1014,27 @@
           "start": 50,
           "end": 62,
           "text": "Evoke {2}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "4affc3fad4457f3b7477707abe10be0cc9069b4dcc69beccb1947a9612d7edaf",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 18,
+          "text": "Multikicker {1}{W}"
         }
       },
       {

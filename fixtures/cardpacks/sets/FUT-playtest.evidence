@@ -256,6 +256,13 @@
       "ruleset_hash": "a6a0e7a9980f259529755dddfaa428c6a61ae3dc9541c152a082060b1ab6d22b"
     },
     {
+      "oracle_id": "3afe854a-7daa-4745-a5d9-04879e5d940a",
+      "structured_import_hash": "6cb6b34b99c6aa92218b51ea384da79a7513a8399c81b642aa075bf1c7ffd822",
+      "catalog_hash": "b05bf89e0d3d2867a7f27dddc246b607017ca97488f0978d2c39230d36252935",
+      "semantic_catalog_hash": "6a8f541ffe0a1ffc2ef816f7fb868ce58a3da43fa5917e52c1346d1cbed54e74",
+      "ruleset_hash": "0434e5b8aab12a887b8fad9ab71fc2832cee0d0668a00bf39b5c0e63bdd581fb"
+    },
+    {
       "oracle_id": "3b91be0e-0683-48df-91b0-25e90b492796",
       "structured_import_hash": "6df306d27c179f173e7e035ffa20453b5864b87702a8eb8ad6d651d0f807ba51",
       "catalog_hash": "4b21e41d8bbcc670435e9bf96a566dd1c528d348155a02a4c3a69456f7f67d98",
@@ -970,6 +977,13 @@
       "ruleset_hash": "74243bf4fcc15dd9fd82635b06d5086fede1ce81d4510ed816aafc27ac099f53"
     },
     {
+      "oracle_id": "f20f0bf4-c74b-4df7-a849-270c35f5d99e",
+      "structured_import_hash": "da6714d2b9c39d5cd20449e87564ca6d6887f87733b00dbd71dec5e66e738501",
+      "catalog_hash": "1e63f338e9207495abcab6bb3a7072d72f8454107d19d5894ec579b1609acfe1",
+      "semantic_catalog_hash": "fdd2bc7da47d8d2c1843784ab32b8f577c9754fba4563b03221d26a45aad8c1c",
+      "ruleset_hash": "110b467a26310bbb09a96516ac19954b7c99115a775b75e8fe45934fb62c4c0a"
+    },
+    {
       "oracle_id": "f3e213a4-ba5a-468a-93b3-c0a34e1bd725",
       "structured_import_hash": "06e067a15c6b47db4707cff8f45079a01eab21eef3934a8bc0437dfdfc287419",
       "catalog_hash": "13d3ef294b0a03d04bc401f8664ac9c6e3292d44e09e1947aa4e942e072710fe",
@@ -1329,6 +1343,27 @@
           "start": 88,
           "end": 106,
           "text": "Suspend 3—{2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "3afe854a-7daa-4745-a5d9-04879e5d940a",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "b05bf89e0d3d2867a7f27dddc246b607017ca97488f0978d2c39230d36252935",
+        "location": "cost.suspend",
+        "span": {
+          "start": 203,
+          "end": 218,
+          "text": "Suspend 4—{R}"
         }
       },
       {
