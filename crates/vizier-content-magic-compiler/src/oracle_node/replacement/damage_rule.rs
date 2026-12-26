@@ -131,11 +131,14 @@ fn damage_to_source(event: &ir::ReplacementEvent) -> bool {
     )
 }
 
-/// The sources are named, so that each one is a separate damage event of
-/// the rule (rule 120.4).
+/// The event names its source, so that the damage of each source is a
+/// separate damage event of the rule (rule 120.4). "If a source would deal
+/// damage to you" names one without a description; "if damage would be dealt
+/// to you" groups by the recipient alone.
 fn names_sources(event: &ir::ReplacementEvent) -> bool {
     matches!(event, ir::ReplacementEvent::Damage(damage)
-        if !matches!(damage.sources, ir::ObjectFilter::Any))
+        if !matches!(damage.sources, ir::ObjectFilter::Any)
+            || matches!(damage.grouping, ir::DamageGrouping::SourceRecipient))
 }
 
 fn on_source(recipients: &ir::Recipients) -> bool {
@@ -149,7 +152,7 @@ fn on_source(recipients: &ir::Recipients) -> bool {
 /// instruction after the change of the event.
 ///
 /// A fixed number is once for all the simultaneous damage to the source, or
-/// once for each named source. "That many" is the amount of the damage.
+/// once for each source where the event names one. "That many" is the amount of the damage.
 pub(super) fn counters(
     event: &ir::ReplacementEvent,
     change: DamageChange,
@@ -163,8 +166,6 @@ pub(super) fn counters(
         if names_sources(event) {
             Some(DamageCounterCount::EachSource(number))
         } else {
-            // "If a source would deal damage to you" and "if damage would be
-            // dealt to you" read alike, but count differently.
             damage_to_source(event).then_some(DamageCounterCount::Once(number))
         }
     };
