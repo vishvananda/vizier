@@ -412,10 +412,11 @@ pub(super) fn resumable(
     // its block, where `has_choice` does not look. A loop that only collects
     // a set of players asks nothing, so it has no answer to keep.
     let answers = program.operations.iter().any(has_choice)
-        || program
-            .captures
-            .iter()
-            .any(|capture| vizier_rules::choice_prefix::gathered_capture(capture.tag))
+        || program.operations.iter().any(asks_in_block)
+            && program
+                .captures
+                .iter()
+                .any(|capture| vizier_rules::choice_prefix::gathered_capture(capture.tag))
             && !vizier_rules::choice_prefix::waiting_positions(program)
                 .is_some_and(|positions| positions.is_empty());
     if answers && !vizier_rules::choice_prefix::staged_sequence(program) {
@@ -749,6 +750,28 @@ pub(in crate::oracle_node) fn has_choice(operation: &Operation) -> bool {
         operation,
         Operation::Choose { .. } | Operation::PayCost { .. } | Operation::ChooseOutsideCard { .. }
     )
+}
+
+/// Whether the operation, or a block of a loop or a group in it, asks a player
+/// for a value. Work is linear in the program.
+fn asks_in_block(operation: &Operation) -> bool {
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
+        return operations.iter().any(asks_in_block);
+    }
+    if let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = operation
+    {
+        return then_operations
+            .iter()
+            .chain(else_operations)
+            .any(asks_in_block);
+    }
+    has_choice(operation)
 }
 
 /// Whether any block of the program names the battlefield as a region. Work

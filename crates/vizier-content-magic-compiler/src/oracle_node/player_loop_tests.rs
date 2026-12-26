@@ -217,18 +217,7 @@ fn each_total_becomes_that_players_own_count() {
 
 #[test]
 fn loops_that_need_more_than_one_players_part_still_refuse() {
-    for (type_line, text) in [
-        // The draws follow the discard, and a decision can come between.
-        (
-            "Creature",
-            "When this creature enters, each opponent discards their hand, then draws seven cards.",
-        ),
-        // A later instruction would not see the committed libraries.
-        (
-            "Artifact",
-            "{2}{U}, {T}: Each opponent mills cards equal to the number of cards in their hand. Draw a card.",
-        ),
-    ] {
-        assert!(compile(type_line, text).is_err(), "{text}");
-    }
+    // A later instruction would not see the committed libraries.
+    let text = "{2}{U}, {T}: Each opponent mills cards equal to the number of cards in their hand. Draw a card.";
+    assert!(compile("Artifact", text).is_err());
 }

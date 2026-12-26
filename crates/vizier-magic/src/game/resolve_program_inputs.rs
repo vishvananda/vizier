@@ -103,7 +103,7 @@ fn spell_program_inputs_inner(
 
 /// A group of player targets binds no parameter. The program reads its members
 /// through the selector, so an unvalidated player is the controller.
-fn reads_player_group(
+pub(super) fn reads_player_group(
     program: &vizier_rules::Program,
     ability: &vizier_content_magic::AbilityDefinition,
 ) -> bool {
