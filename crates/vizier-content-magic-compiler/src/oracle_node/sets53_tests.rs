@@ -853,3 +853,13 @@ fn a_granted_ability_keeps_its_own_affected_objects() {
         "This creature has \"Creatures you control get +1/+1 for each other Rat you control.\"",
     );
 }
+
+#[test]
+fn a_moved_card_can_be_tested_for_the_zone_that_it_reached() {
+    accepts(
+        "Creature — Vampire Rogue",
+        "When this creature enters, exile up to one target creature card from a graveyard. If a \
+         card is put into exile this way, look at the top three cards of your library, then put one \
+         of those cards into your hand and the rest into your graveyard.",
+    );
+}
