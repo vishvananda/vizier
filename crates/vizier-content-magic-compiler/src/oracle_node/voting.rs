@@ -525,24 +525,32 @@ fn public_ballots_and_their_consumers_use_node_programs() {
             continue;
         }
         let card = result.unwrap();
-        let ability = card.abilities.last().unwrap();
-        assert!(ability.spec.effects.is_empty());
-        let program = &ability.program;
-        assert_eq!(
-            program
+        // Other abilities can stand before or after the ballot, and a trigger
+        // with two events gives one ability with the ballot for each.
+        let mut ballots = 0;
+        for ability in &card.abilities {
+            let votes = ability
+                .program
                 .operations
                 .iter()
-                .filter(|op| matches!(
-                    op,
-                    Operation::ApplyAction {
-                        kind: ActionKind::ConductVote,
-                        ..
-                    }
-                ))
-                .count(),
-            1
-        );
-        assert!(ability.spec.targets.is_empty());
+                .filter(|operation| {
+                    matches!(
+                        operation,
+                        Operation::ApplyAction {
+                            kind: ActionKind::ConductVote,
+                            ..
+                        }
+                    )
+                })
+                .count();
+            if votes > 0 {
+                assert_eq!(votes, 1, "{}", source.name);
+                assert!(ability.spec.effects.is_empty(), "{}", source.name);
+                assert!(ability.spec.targets.is_empty(), "{}", source.name);
+                ballots += 1;
+            }
+        }
+        assert!(ballots > 0, "{}", source.name);
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
