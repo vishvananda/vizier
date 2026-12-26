@@ -1169,6 +1169,11 @@ pub fn lower_objects(
     }
     // Reuse the subjects captured when the continuous effect began (611.2c).
     if let ir::ObjectSet::Affected(result) = objects {
+        if !scope.affected_sets.contains_key(&result.0)
+            && let Some(set) = super::performed::countered(scope, result.0)
+        {
+            return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+        }
         return scope
             .affected_sets
             .get(&result.0)

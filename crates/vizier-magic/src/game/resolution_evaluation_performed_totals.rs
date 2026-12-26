@@ -41,6 +41,7 @@ pub(super) fn observe(
     let (mut shelved, mut held) = (0_i64, 0_i64);
     let mut entered = Vec::new();
     let mut damaged = Vec::new();
+    let mut countered = Vec::new();
     // Each zone change, with the zone that it was from.
     let mut arrived = Vec::new();
     let mut departed = Vec::new();
@@ -61,6 +62,16 @@ pub(super) fn observe(
                     }
                 };
                 damage = add(damage, amount)?;
+            }
+        } else if let MagicEventKind::ObjectCounterChanged {
+            object,
+            before,
+            after,
+            ..
+        } = &event.kind
+        {
+            if after.get() > before.get() {
+                countered.push(ObjectReference::Live(*object));
             }
         } else if let MagicEventKind::LifeChanged { before, after, .. } = &event.kind {
             let change = add(after.get(), before.get().saturating_neg())?;
@@ -173,11 +184,14 @@ pub(super) fn observe(
             vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE => shelved,
             vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => held,
             tag @ (vizier_rules::PERFORMED_ENTRIES_CAPTURE
-            | vizier_rules::PERFORMED_DAMAGED_CAPTURE) => {
+            | vizier_rules::PERFORMED_DAMAGED_CAPTURE
+            | vizier_rules::PERFORMED_COUNTERED_CAPTURE) => {
                 let new = if tag == vizier_rules::PERFORMED_ENTRIES_CAPTURE {
                     &permanents
-                } else {
+                } else if tag == vizier_rules::PERFORMED_DAMAGED_CAPTURE {
                     &damaged
+                } else {
+                    &countered
                 };
                 extend(captures, capture.tag, new.iter().cloned())?;
                 continue;
