@@ -297,6 +297,11 @@ pub(in crate::game) fn rebuild(
         crate::game::resolution_object_set_choice::replay_library(
             view, &mut copy, meta, object, cards,
         )
+        .or_else(|| {
+            crate::game::resolution_object_choice::replay_library(
+                view, &mut copy, meta, object, cards,
+            )
+        })
     };
     match outcome {
         Some(outcome) => asked_again(copy, &outcome),
