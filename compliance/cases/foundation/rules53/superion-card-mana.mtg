@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.superion_card_mana";
+case = "Mana of a creature card exiled from the hand does not pay for Myr Superion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "mana", "boundary:recipient-root-order"];
+covers = ["601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $e1 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "6b0e23cf-7d68-4329-86db-7adc26abd86b" as $g { owner = A; zone = hand; }
+  card oracle "43dac6fa-4cdf-49ec-9e11-2e5e8f9f928b" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $g ability printed 1;
+  A activate $e1 ability printed 1;
+  A cast $spell;
+}
