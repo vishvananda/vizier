@@ -475,6 +475,17 @@ pub(in crate::oracle_node) fn permanent_set(
             .target(slot.0, *index)
             .is_some_and(|target| target.permanent);
     }
+    // Each object that a set restricts to the battlefield is a permanent
+    // (rule 110.1).
+    if matches!(
+        set,
+        ir::ObjectSet::InZone {
+            zone: ir::EventZone::Battlefield,
+            ..
+        }
+    ) {
+        return true;
+    }
     if matches!(set, ir::ObjectSet::One(ir::ObjectRef::Source)) {
         return scope.resolution != Resolution::Spell && lowering.battlefield_only();
     }
