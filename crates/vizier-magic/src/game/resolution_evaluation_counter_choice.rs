@@ -192,19 +192,12 @@ fn plan(
             mutations,
         );
     };
-    for (holder, kind, number) in changes {
-        crate::game::counter_move::plan(
-            engine,
-            &crate::game::evaluator::CoreActionEffect::TransferCounters {
-                source: TargetRef::Object(holder),
-                destination: ObjectReference::Live(destination),
-                counter: Some(kind),
-                count: number,
-            },
-            mutations,
-        )?;
-    }
-    Ok(())
+    crate::game::counter_move::gather(
+        engine,
+        &changes,
+        &ObjectReference::Live(destination),
+        mutations,
+    )
 }
 
 /// Forget the holders that hold no counter for this choice any more. The

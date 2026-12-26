@@ -120,6 +120,44 @@ pub(super) fn plan(
     Ok(())
 }
 
+/// Move the named number of each kind from each permanent onto one
+/// destination. Each permanent loses its counters first, then the counters of
+/// one kind are put together, so a rule that changes a placement changes it
+/// once (rules 122.5 and 614.1). Work: one pass over the changes.
+pub(super) fn gather(
+    engine: &MagicEngine,
+    changes: &[(vizier_core::ObjectId, CounterKindId, i64)],
+    destination: &ObjectReference,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let mut totals = std::collections::BTreeMap::<CounterKindId, i64>::new();
+    for &(source, counter, number) in changes {
+        let mut hooks = Hooks {
+            engine,
+            source: TargetRef::Object(source),
+            destination: destination.clone(),
+            counter,
+            mutations: &mut *mutations,
+        };
+        let number = number.min(hooks.available_counters());
+        if number > 0 && hooks.subjects_available() {
+            let removed = hooks.remove(number)?;
+            let total = totals.entry(counter).or_insert(0);
+            *total = total.saturating_add(removed);
+        }
+    }
+    for (counter, total) in totals {
+        super::source_counter::change_kind(
+            engine.rules_query(),
+            destination,
+            counter,
+            total,
+            mutations,
+        )?;
+    }
+    Ok(())
+}
+
 pub(super) fn available(engine: &MagicEngine, ability: &crate::state::StackAbilityState) -> bool {
     let ObjectReference::Live(source) = ability.source else {
         return false;

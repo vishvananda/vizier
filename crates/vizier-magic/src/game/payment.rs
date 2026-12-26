@@ -1446,6 +1446,21 @@ impl MagicEngine {
                     .any(|(requirements, _)| covered(requirements))
             })
             || self.payable_with_spell_life(player, subject, &choices, &covered)
+            || self.activation_pays_with_life(player, subject, &choices)
+    }
+
+    /// Whether an activation is payable with life for a Phyrexian symbol,
+    /// also when its cost has an X (rule 107.4f).
+    fn activation_pays_with_life(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> bool {
+        matches!(subject, InFlightSubject::ActivatedAbility(activation)
+            if self
+                .phyrexian_life_payment_plan(player, activation, choices, &[], &[], &[])
+                .is_some())
     }
 
     pub(super) fn subject_pool_can_pay_requirements(
