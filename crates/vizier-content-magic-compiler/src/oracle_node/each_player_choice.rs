@@ -155,15 +155,10 @@ pub(super) fn lower_ordered(
     // "A different card" leaves out what an earlier visit chose. "An
     // artifact, a creature, and a land" is one choice for each kind.
     let unchosen = matches!(constraints, [ir::SelectionConstraint::Unpicked]);
-    let kinds: &[ir::ObjectFilter] = if constraints.is_empty() || unchosen {
+    let kinds = if unchosen {
         &[]
-    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints
-        && !each.is_empty()
-        && each.len() == usize::from(maximum)
-    {
-        each
     } else {
-        return None;
+        one_per_kind(constraints, maximum)?
     };
     let pick = Pick {
         result: result.0,
@@ -353,9 +348,11 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
     else {
         return None;
     };
-    let (minimum, 1) = bounds(count, false)? else {
+    let (minimum, maximum) = bounds(count, false)?;
+    let kinds = one_per_kind(constraints, maximum)?;
+    if kinds.is_empty() && maximum != 1 {
         return None;
-    };
+    }
     let discards = matches!(
         after,
         [ir::Instruction::Effect {
@@ -372,7 +369,7 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
         Some(shown) => Cow::Owned(of_hand(objects, shown, binding)?),
         None => Cow::Borrowed(objects),
     };
-    constraints.is_empty().then_some(Pick {
+    Some(Pick {
         result: result.0,
         objects,
         may: minimum == 0,
@@ -380,10 +377,25 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
         own: false,
         start: None,
         unchosen: false,
-        kinds: &[],
+        kinds,
         reveal,
         after,
     })
+}
+
+/// The kinds of "an artifact, a creature, and a land", one choice for each.
+/// Empty is one choice of any object; `None` is another constraint.
+fn one_per_kind(
+    constraints: &[ir::SelectionConstraint],
+    maximum: u16,
+) -> Option<&[ir::ObjectFilter]> {
+    if constraints.is_empty() {
+        return Some(&[]);
+    }
+    let [ir::SelectionConstraint::OneForEach(each)] = constraints else {
+        return None;
+    };
+    (!each.is_empty() && each.len() == usize::from(maximum)).then_some(each.as_slice())
 }
 
 /// "That player reveals their hand." The result of the reveal.
@@ -530,7 +542,7 @@ fn lower_picks(
     let mut chosen = receipt::load(scope, set, ValueType::ObjectSet);
     // One object can be the choice of several kinds or players, and the
     // instructions act on it once.
-    if pick.start.is_some() && !pick.unchosen {
+    if !pick.unchosen && (pick.start.is_some() || !pick.kinds.is_empty()) {
         chosen = once_each(scope, chosen);
     }
     scope
@@ -764,8 +776,8 @@ fn one_of_each(body: &Choice<'_>, binding: u32) -> Option<Vec<ir::ObjectSet>> {
     });
     let every = matches!(body.count, ir::Count::AsManyAsCan(ir::Expr::Constant(count))
         if usize::try_from(*count).is_ok_and(|count| count == kinds.len()));
-    let only_chooses = by_kind && every && !body.may && body.actions.is_empty();
-    if !only_chooses || !controlled_by_visit(own, binding) {
+    let each_kind = by_kind && every && !body.may && !body.actions.iter().any(|(_, may)| *may);
+    if !each_kind || !controlled_by_visit(own, binding) {
         return None;
     }
     // The candidates of the choice, then those of each kind.
@@ -877,13 +889,35 @@ fn lower_one_of_each(
         body.result.0,
         JointChoice {
             unchosen: Some(unchosen),
-            permanents: None,
+            // "All other" permanents are those of this set that no player
+            // chose.
+            permanents: every_players_permanents(body.objects, binding).and_then(|all| {
+                if let ir::ObjectSet::Zone { filter, .. } = all {
+                    Some(filter)
+                } else {
+                    None
+                }
+            }),
             hands: false,
             single: false,
             choosers,
         },
     );
-    Ok(())
+    // What follows the choice in the loop is one instruction of all players,
+    // as a later loop over them would be.
+    if body.actions.is_empty() {
+        return Ok(());
+    }
+    let later = ir::Instruction::ForEachPlayer {
+        players: domain.clone(),
+        binding: ir::LoopBinding(binding),
+        starting_with: None,
+        in_chosen_direction: false,
+        body: ir::Program {
+            instructions: body.actions.iter().map(|(one, _)| (*one).clone()).gather(),
+        },
+    };
+    super::body::lower_instruction(lowering, scope, std::slice::from_ref(&later)).map(|_| ())
 }
 
 fn set_of(
