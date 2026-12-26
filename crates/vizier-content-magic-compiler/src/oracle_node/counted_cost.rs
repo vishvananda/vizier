@@ -10,6 +10,7 @@
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::CostAmount;
 
+use super::casting::components::hand_exile;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::{cost, filter, vocabulary};
 use crate::{AdditionalCostExtension as Extension, AdditionalCostSpec, NumberExpr};
@@ -337,6 +338,11 @@ pub(super) fn lower(
             }];
             if let Some(exile) = cost::graveyard_exile_each(&selections, destination, casting) {
                 exile
+            } else if let Some((1, color, false)) = hand_exile(&selections, destination) {
+                Extension::ExileCardFromHand {
+                    color,
+                    mana_value_x: false,
+                }
             } else if matches!(destination, ir::MovementDestination::OwnersHand(_)) {
                 let payment = cost::activation_move(lowering, part, &selections, destination)?;
                 let AdditionalCostSpec::Extension(Extension::ReturnPermanentsToHand {
@@ -467,9 +473,14 @@ pub(super) fn any_number(
             NodeCapability::Engine("an optional cost of this part paid any number of times"),
         ));
     }
-    let amount = CostAmount::Chosen {
-        least: 0,
-        most: None,
+    // The {X} of the mana cost is another number than this one.
+    let amount = if lowering.mana_x {
+        CostAmount::AnyNumberBesideX
+    } else {
+        CostAmount::Chosen {
+            least: 0,
+            most: None,
+        }
     };
     let mut cost = lower(lowering, part, amount, true)?;
     if let AdditionalCostSpec::Extension(Extension::Counted { reduces: each, .. }) = &mut cost {
@@ -579,7 +590,7 @@ pub(super) fn conflicts(costs: &[AdditionalCostSpec], mana_x: bool) -> bool {
         return false;
     };
     counted.next().is_some()
-        || mana_x && first != CostAmount::ChosenX
+        || mana_x && !matches!(first, CostAmount::ChosenX | CostAmount::AnyNumberBesideX)
         || costs.iter().any(|cost| {
             matches!(
                 cost,

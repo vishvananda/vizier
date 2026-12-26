@@ -1,8 +1,8 @@
 use super::payment_sacrifices::offered_in_order;
 use super::{
     ActionStatus, ComplianceError, Driver, MagicCommand, MagicEngine, MagicOutcome,
-    ManaPaymentChoice, OpenDecision, PlayerId, chosen_x, outcome_status, primitive_outcome, proto,
-    require_answer, waiting,
+    ManaPaymentChoice, OpenDecision, PlayerId, announced_variables, chosen_x, outcome_status,
+    primitive_outcome, proto, require_answer, waiting,
 };
 use vizier_core::CheckedI64;
 
@@ -58,8 +58,12 @@ impl Driver {
             return Ok(ActionStatus::Suspended);
         }
         if let MagicOutcome::SuspendedVariables(decision) = outcome {
-            let value = chosen_x(cast.choices.as_ref())?;
-            let Some(command) = decision.choose_x(CheckedI64::new(value)) else {
+            let command = if decision.variables.len() > 1 {
+                announced_variables(&decision, cast.choices.as_ref())?
+            } else {
+                decision.choose_x(CheckedI64::new(chosen_x(cast.choices.as_ref())?))
+            };
+            let Some(command) = command else {
                 return Ok(ActionStatus::Rejected(
                     "chosen X is not payable for this spell".to_owned(),
                 ));

@@ -48,6 +48,7 @@ impl MagicEngine {
             AdditionalCostDefinition::ExileCardFromHand {
                 color,
                 mana_value_x,
+                count: 1,
             } => {
                 let [ObjectReference::Live(object)] = objects else {
                     return None;

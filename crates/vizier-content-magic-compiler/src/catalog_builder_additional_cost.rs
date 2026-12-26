@@ -316,6 +316,7 @@ pub(crate) fn lower_costs(
             }) => Ok(AdditionalCostDefinition::ExileCardFromHand {
                 color: *color,
                 mana_value_x: *mana_value_x,
+                count: 1,
             }),
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::RevealCardsFromHand { card, count },

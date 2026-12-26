@@ -95,10 +95,14 @@ fn an_optional_cost_of_one_object_is_paid_any_number_of_times() {
         "Sorcery",
         "As an additional cost to cast this spell, you may tap any number of untapped creatures you control. This spell costs {1} less to cast for each creature tapped this way.\nThis spell deals 10 damage to any target.",
     );
-    // No counted payment takes a card from the hand.
-    refuses(
+    lowers(
         "Instant",
         "As an additional cost to cast this spell, you may exile any number of white cards from your hand. This spell costs {2} less to cast for each card exiled this way.\nYou gain 3 life.",
+    );
+    // No color states the pool.
+    refuses(
+        "Instant",
+        "As an additional cost to cast this spell, you may exile any number of creature cards from your hand. This spell costs {2} less to cast for each card exiled this way.\nYou gain 3 life.",
         NodeCapability::Engine("a counted cost of this object pool"),
     );
 }

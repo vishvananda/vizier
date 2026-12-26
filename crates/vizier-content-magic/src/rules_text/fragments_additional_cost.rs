@@ -285,6 +285,7 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::ExileCardFromHand {
             color,
             mana_value_x,
+            count: _,
         } => {
             output.text("Exile a ");
             if let Some(color) = color {

@@ -207,7 +207,8 @@ impl MagicEngine {
         let variable =
             super::controlled_play::retry::initial_x_domain(self, meta.player, subject, &variable)
                 .unwrap_or(variable);
-        let variables = vec![variable];
+        let variables =
+            super::additional_cost::counted::with_beside_x(self, meta.player, subject, variable);
         let bestow_selected = super::bestow::selected(self, subject.object());
         let sneak_selected = super::sneak::selected(self, subject.object());
         let blitz_selected = super::blitz::selected(self, subject.object());
@@ -1045,8 +1046,14 @@ impl MagicEngine {
         // A value is payable when the cost can be paid for some targets that
         // the player may still choose (rules 601.2b, 601.2f).
         let reducing = self.cost_reducing_targets(subject);
+        // A number beside X only reduces what is left to pay, so X is read
+        // with the greatest one.
+        let beside = super::additional_cost::counted::beside_x(self, player, subject);
         let payable = |value: i64| {
-            let choices = choices_for_x(value);
+            let mut choices = choices_for_x(value);
+            if let Some(beside) = &beside {
+                choices.variables.insert(beside.id, beside.maximum);
+            }
             self.subject_can_pay(player, subject, &choices)
                 || reducing.as_ref().is_some_and(|groups| {
                     let targeted = StackChoices {

@@ -162,6 +162,7 @@ impl MagicEngine {
             AdditionalCostDefinition::ExileCardFromHand {
                 color,
                 mana_value_x,
+                count: _,
             } => self
                 .objects_in(self.location(ZoneKind::Hand, Some(player)))
                 .iter()

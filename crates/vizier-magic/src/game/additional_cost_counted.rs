@@ -5,14 +5,38 @@
 //! payer chooses" are the same X with other bounds.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use std::borrow::Cow;
+
 use vizier_content_magic::{
     AdditionalCostDefinition, CostAmount, CostListPart, MAXIMUM_COST_LIST_OBJECTS, NumberExpr,
     cost_list_part,
 };
 
-use super::{ChosenXCostRange, MagicEngine, PlayerId, StackChoices, ZoneKind};
+use super::{CheckedI64, ChosenXCostRange, MagicEngine, PlayerId, StackChoices, ZoneKind};
+use crate::game::PendingVariable;
 use crate::game::in_flight::InFlightSubject;
 use crate::state::{GameInt, VariableId};
+
+/// The variable that states the number of a counted cost: X, or Y where the
+/// mana cost has its own {X}.
+const fn variable(amount: CostAmount) -> VariableId {
+    match amount {
+        CostAmount::AnyNumberBesideX => VariableId(1),
+        CostAmount::ChosenX
+        | CostAmount::All
+        | CostAmount::HalfLife
+        | CostAmount::Chosen { .. }
+        | CostAmount::Optional => VariableId(0),
+    }
+}
+
+/// The number that the announcements state for a counted cost. `None` while
+/// it is not announced; a number beside X that no one announced is zero.
+fn announced(amount: CostAmount, choices: &StackChoices) -> Option<i64> {
+    let value = choices.variables.get(&variable(amount));
+    let value = value.copied().map(GameInt::get);
+    value.or((amount == CostAmount::AnyNumberBesideX).then_some(0))
+}
 
 /// Puts the announced number in place of each counted cost. A number of zero
 /// drops the part (rule 118.5). `None` while X is not announced. After the
@@ -27,11 +51,10 @@ pub(in crate::game) fn expand(
     {
         return Some(());
     }
-    let value = choices.variables.get(&VariableId(0))?.get();
-    let count = u16::try_from(value).ok()?;
     let mut expanded = Vec::with_capacity(costs.len());
     for cost in costs.drain(..) {
         if let AdditionalCostDefinition::Counted { each, amount, .. } = &cost {
+            let count = u16::try_from(announced(*amount, choices)?).ok()?;
             if *amount == CostAmount::Optional {
                 if count > 0 {
                     expanded.push(each.as_ref().clone());
@@ -119,6 +142,8 @@ pub(in crate::game) fn range(
             })
             .sum();
         available = available.min(i64::try_from(MAXIMUM_COST_LIST_OBJECTS - others).ok()?);
+    } else if matches!(one, AdditionalCostDefinition::ExileCardFromHand { .. }) {
+        available = available.min(i64::try_from(MAXIMUM_COST_LIST_OBJECTS).ok()?);
     }
     let (minimum, maximum) = match amount {
         CostAmount::ChosenX => (0, available),
@@ -131,8 +156,10 @@ pub(in crate::game) fn range(
             i64::from(least),
             most.map_or(available, |most| available.min(i64::from(most))),
         ),
-        // Read above: the part keeps its printed count.
+        // Read above: the part keeps its printed count. A number beside X
+        // bounds Y and not X; see `beside_x`.
         CostAmount::Optional => return None,
+        CostAmount::AnyNumberBesideX => (0, available),
     };
     Some(ChosenXCostRange {
         minimum,
@@ -164,7 +191,27 @@ pub(in crate::game) fn reduces(engine: &MagicEngine, subject: InFlightSubject) -
     engine
         .ability_for_subject(subject)
         .and_then(|ability| counted(&ability.additional_costs))
-        .is_some_and(|(_, _, reduces)| reduces > 0)
+        .is_some_and(|(_, amount, reduces)| reduces > 0 && amount != CostAmount::AnyNumberBesideX)
+}
+
+/// The Y of a counted cost beside the {X} of the mana cost: any number up to
+/// the objects that the payer has now. One pass over their zone.
+pub(in crate::game) fn beside_x(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Option<PendingVariable> {
+    let ability = engine.ability_for_subject(subject)?;
+    let (_, amount, _) = counted(&ability.additional_costs)?;
+    if amount != CostAmount::AnyNumberBesideX {
+        return None;
+    }
+    let maximum = range(engine, player, subject, &ability.additional_costs)?.maximum;
+    Some(PendingVariable::interval(
+        VariableId(1),
+        CheckedI64::ZERO,
+        CheckedI64::new(maximum),
+    ))
 }
 
 /// The least and the greatest payable number of a cost that gets cheaper as
@@ -204,13 +251,46 @@ pub(in crate::game) fn reduction(
     subject: InFlightSubject,
     choices: &StackChoices,
 ) -> Option<u32> {
-    let value = choices.variables.get(&VariableId(0))?.get();
     let ability = engine.ability_for_subject(subject)?;
-    let (_, _, reduces) = counted(&ability.additional_costs)?;
+    let (_, amount, reduces) = counted(&ability.additional_costs)?;
+    let value = announced(amount, choices)?;
     u32::try_from(value)
         .ok()?
         .checked_mul(u32::from(reduces))
         .filter(|amount| *amount > 0)
+}
+
+/// The numbers that a subject announces: X, and the Y of a counted cost
+/// beside it.
+pub(in crate::game) fn with_beside_x(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    x: PendingVariable,
+) -> Vec<PendingVariable> {
+    let mut variables = vec![x];
+    variables.extend(beside_x(engine, player, subject));
+    variables
+}
+
+/// The choices without the Y of a counted cost beside X, which no mana cost
+/// reads. The checks of X see the other numbers only.
+pub(in crate::game) fn without_beside_x<'a>(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &'a StackChoices,
+) -> Cow<'a, StackChoices> {
+    let apart = engine
+        .ability_for_subject(subject)
+        .and_then(|ability| counted(&ability.additional_costs))
+        .is_some_and(|(_, amount, _)| amount == CostAmount::AnyNumberBesideX);
+    let stated = choices.variables.get(&VariableId(1));
+    if !apart || stated.is_none_or(|value| *value < CheckedI64::ZERO) {
+        return Cow::Borrowed(choices);
+    }
+    let mut rest = choices.clone();
+    rest.variables.remove(&VariableId(1));
+    Cow::Owned(rest)
 }
 
 /// How many objects the one-object form accepts now.

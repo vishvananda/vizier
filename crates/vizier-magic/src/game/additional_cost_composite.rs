@@ -53,9 +53,15 @@ fn list(costs: &[AdditionalCostDefinition]) -> Option<List<'_>> {
 }
 
 /// Whether an announced cost has several parts that no single-cost owner and
-/// no chosen-discard group pays.
+/// no chosen-discard group pays. An announced number of cards to exile from
+/// the hand takes several objects, so it is paid here too.
 pub(super) fn is_composite(costs: &[AdditionalCostDefinition]) -> bool {
-    costs.len() >= 2 && !chosen_discard::is_group(costs) && list(costs).is_some()
+    let several = costs.len() >= 2
+        || matches!(
+            costs,
+            [AdditionalCostDefinition::ExileCardFromHand { count: 2.., .. }]
+        );
+    several && !chosen_discard::is_group(costs) && list(costs).is_some()
 }
 
 /// Whether this owner pays the list. It pays every list of a resolution

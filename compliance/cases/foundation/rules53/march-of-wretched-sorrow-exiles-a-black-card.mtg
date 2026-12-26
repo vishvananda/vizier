@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules53.march_of_wretched_sorrow_exiles_a_black_card";
+case = "March of Wretched Sorrow deals X damage after one black card pays two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "casting", "additional-cost"];
+covers = ["601.2f", "119.3", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6e638332-fba1-4e91-9237-fdff23826640" as $march { owner = A; zone = hand; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $b1 { owner = A; zone = hand; }
+  mana A = { black: 2 };
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA1 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA2 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB1 { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $march hold choosing { target_group 1 = [$giant]; variable x = 3; variable y = 1; exile = $b1; };
+  A pass priority;
+  B pass priority;
+}

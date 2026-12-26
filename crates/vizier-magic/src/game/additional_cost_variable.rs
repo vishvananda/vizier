@@ -13,11 +13,10 @@ impl MagicEngine {
             return Some(range);
         }
         let ability = self.ability_for_subject(subject)?;
-        if ability
-            .additional_costs
-            .iter()
-            .any(|cost| matches!(cost, AdditionalCostDefinition::Counted { .. }))
-        {
+        if ability.additional_costs.iter().any(|cost| {
+            matches!(cost, AdditionalCostDefinition::Counted { amount, .. }
+                    if *amount != vizier_content_magic::CostAmount::AnyNumberBesideX)
+        }) {
             return super::counted::range(self, player, subject, &ability.additional_costs);
         }
         match ability.additional_costs.as_slice() {

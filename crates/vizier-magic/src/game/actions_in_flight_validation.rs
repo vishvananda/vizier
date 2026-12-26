@@ -153,14 +153,22 @@ impl MagicEngine {
                 }
                 super::super::resolution_number_player::validate_answerer(self, in_flight)?;
                 let expected = self.expected_in_flight_variable(in_flight)?;
-                if variables.as_slice() != [expected.clone()]
+                let announced = |x| {
+                    crate::game::additional_cost::counted::with_beside_x(
+                        self,
+                        in_flight.decision_player,
+                        in_flight.subject,
+                        x,
+                    )
+                };
+                if *variables != announced(expected.clone())
                     && !super::super::controlled_play::retry::initial_x_domain(
                         self,
                         in_flight.decision_player,
                         in_flight.subject,
                         &expected,
                     )
-                    .is_some_and(|initial| variables.as_slice() == [initial])
+                    .is_some_and(|initial| *variables == announced(initial))
                 {
                     return Err(EngineFault::InvalidInFlightVariables);
                 }
@@ -1367,6 +1375,8 @@ impl MagicEngine {
         choices: &StackChoices,
     ) -> Result<(), EngineFault> {
         use super::super::in_flight::InFlightSubject as Subject;
+        let choices =
+            &*crate::game::additional_cost::counted::without_beside_x(self, subject, choices);
         let variables_valid = self.cast_time_variable_matches(subject, caster, choices)?
             && match subject {
                 Subject::Cast(_) | Subject::CastBack(_)

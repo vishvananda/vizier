@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.rules53.march_of_swirling_mist_exiles_a_blue_card";
+case = "March of Swirling Mist phases out one creature for one blue card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "casting", "additional-cost"];
+covers = ["601.2c", "601.2f", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "debc69ea-372a-4720-838a-16856cd50b07" as $march { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u1 { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA1 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA2 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB1 { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $march hold choosing { target_group 1 = [$giant]; variable x = 2; variable y = 1; exile = $u1; };
+  A pass priority;
+  B pass priority;
+}

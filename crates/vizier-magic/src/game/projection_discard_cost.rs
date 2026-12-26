@@ -523,14 +523,14 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             // disclose.
             AdditionalCostDefinition::DiscardChosenCard
             | AdditionalCostDefinition::DiscardCard { .. }
-            | AdditionalCostDefinition::ExileCardFromHand { .. }
             | AdditionalCostDefinition::Alternatives {
                 discard: Some(_), ..
             }
             // A beheld card that is exiled arrives in a public zone (rule
             // 701.4a).
             | AdditionalCostDefinition::Behold { exiled: true, .. } => (1, true),
-            AdditionalCostDefinition::DiscardPermanentsOfType { count, .. }
+            AdditionalCostDefinition::ExileCardFromHand { count, .. }
+            | AdditionalCostDefinition::DiscardPermanentsOfType { count, .. }
             | AdditionalCostDefinition::DiscardMatching { count, .. } => {
                 (usize::from(*count), true)
             }

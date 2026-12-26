@@ -27,6 +27,7 @@ pub(super) fn render(
         crate::AdditionalCostDefinition::ExileCardFromHand {
             color: Some(color),
             mana_value_x: false,
+            count: 1,
         },
     ] = face.evoke_additional_costs.as_slice()
     {

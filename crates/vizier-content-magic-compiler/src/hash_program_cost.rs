@@ -171,6 +171,7 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
                     vizier_content_magic::CostAmount::All => hash.tag(2),
                     vizier_content_magic::CostAmount::HalfLife => hash.tag(4),
                     vizier_content_magic::CostAmount::Optional => hash.tag(5),
+                    vizier_content_magic::CostAmount::AnyNumberBesideX => hash.tag(6),
                     vizier_content_magic::CostAmount::Chosen { least, most } => {
                         hash.tag(3);
                         hash.u32(u32::from(*least));

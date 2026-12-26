@@ -287,8 +287,9 @@ pub(super) fn validate_additional_costs(
                 counter: crate::CounterKind::Energy,
                 count,
             } if *count > 0 => {}
-            AdditionalCostDefinition::ExileCardFromHand { color, .. }
-                if *color != Some(crate::ManaColor::Colorless) => {}
+            AdditionalCostDefinition::ExileCardFromHand {
+                color, count: 1, ..
+            } if *color != Some(crate::ManaColor::Colorless) => {}
             AdditionalCostDefinition::DiscardCard { color, .. }
                 if *color != crate::ManaColor::Colorless => {}
             AdditionalCostDefinition::RevealCardsFromHand { card, count: 1.. }
@@ -331,9 +332,10 @@ fn validate_counted(
     // An optional part is paid as printed; the other amounts replace the
     // count of its one-unit form.
     let holds = match amount {
-        crate::CostAmount::ChosenX | crate::CostAmount::All | crate::CostAmount::HalfLife => {
-            each.with_count(1).as_ref() == Some(each)
-        }
+        crate::CostAmount::ChosenX
+        | crate::CostAmount::All
+        | crate::CostAmount::HalfLife
+        | crate::CostAmount::AnyNumberBesideX => each.with_count(1).as_ref() == Some(each),
         crate::CostAmount::Chosen { least, most } => {
             most.is_none_or(|most| most > 0 && most >= least)
                 && each.with_count(1).as_ref() == Some(each)

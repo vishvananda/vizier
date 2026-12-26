@@ -210,6 +210,7 @@ pub(crate) fn capture(
                     vec![AdditionalCostDefinition::ExileCardFromHand {
                         color: Some(color),
                         mana_value_x: false,
+                        count: 1,
                     }]
                 })
                 .unwrap_or_default(),

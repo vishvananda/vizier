@@ -55,7 +55,12 @@ pub(super) fn refresh(
             }
         }
         InFlightStage::Variables { choices, .. } => InFlightStage::Variables {
-            variables: vec![engine.expected_in_flight_variable(&cursor)?],
+            variables: crate::game::additional_cost::counted::with_beside_x(
+                engine,
+                cursor.decision_player,
+                cursor.subject,
+                engine.expected_in_flight_variable(&cursor)?,
+            ),
             choices: choices.clone(),
         },
         stage => stage.clone(),

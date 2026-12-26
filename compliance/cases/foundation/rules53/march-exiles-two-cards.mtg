@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.rules53.march_exiles_two_cards";
+case = "Two white cards exiled take four generic mana off the March";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "casting", "additional-cost", "persistence:rules53-march-exiles-two-cards"];
+covers = ["601.2b", "601.2f", "601.2h", "118.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ed06e421-480c-40c8-8c3e-1e466e5327b2" as $march { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $w1 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $w2 { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA1 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA2 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB1 { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $march hold choosing { target_group 1 = [$giant]; variable x = 4; variable y = 2; exile = $w1; exile = $w2; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

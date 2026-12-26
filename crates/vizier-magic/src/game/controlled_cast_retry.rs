@@ -201,7 +201,12 @@ pub(in crate::game) fn restart(engine: &mut MagicEngine) -> MagicOutcome {
             let InFlightStage::Variables { variables, .. } = &mut next.stage else {
                 return command::faulted(EngineFault::InvalidInFlightVariables);
             };
-            *variables = vec![payable];
+            *variables = crate::game::additional_cost::counted::with_beside_x(
+                &preview,
+                next.decision_player,
+                next.subject,
+                payable,
+            );
             decision.variables.clone_from(variables);
             decision.expected_revision = revision;
         }

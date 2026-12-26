@@ -88,11 +88,8 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         }
         Cost::TapPermanent(_) | Cost::Blight(_) => objects(1, CostListAct::Stay),
         Cost::TapPermanentCount { count, .. } => objects(usize::from(*count), CostListAct::Stay),
-        Cost::DiscardChosenCard
-        | Cost::DiscardCard { .. }
-        | Cost::ExileCardFromHand { .. } => {
-            objects(1, CostListAct::Hand)
-        }
+        Cost::DiscardChosenCard | Cost::DiscardCard { .. } => objects(1, CostListAct::Hand),
+        Cost::ExileCardFromHand { count, .. } => objects(usize::from(*count), CostListAct::Hand),
         Cost::DiscardPermanentsOfType { count, .. } | Cost::DiscardMatching { count, .. } => {
             objects(usize::from(*count), CostListAct::Hand)
         }

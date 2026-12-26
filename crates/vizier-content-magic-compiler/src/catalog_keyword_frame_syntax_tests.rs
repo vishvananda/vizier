@@ -50,7 +50,7 @@ fn keyword_costs_bind_to_the_printed_procedure() {
         let definition = &result.frame_syntax.records[0].definition;
         match id {
             "mtg.keyword.evoke.exile" => assert!(
-                matches!(definition, FrameDefinition::Evoke { additional, .. } if additional == &[AdditionalCostDefinition::ExileCardFromHand { color: Some(crate::ManaColor::Green), mana_value_x: false }])
+                matches!(definition, FrameDefinition::Evoke { additional, .. } if additional == &[AdditionalCostDefinition::ExileCardFromHand { color: Some(crate::ManaColor::Green), mana_value_x: false, count: 1 }])
             ),
             "mtg.keyword.suspend.mana" => assert!(matches!(
                 definition,

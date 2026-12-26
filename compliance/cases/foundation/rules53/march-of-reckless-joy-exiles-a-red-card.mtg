@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules53.march_of_reckless_joy_exiles_a_red_card";
+case = "March of Reckless Joy exiles X cards after one red card pays two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "casting", "additional-cost"];
+covers = ["601.2f", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3b3ecaf2-7e95-4b62-9bc0-a61985508808" as $march { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $r1 { owner = A; zone = hand; }
+  mana A = { red: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA1 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libA2 { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB1 { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $libB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $march hold choosing { variable x = 2; variable y = 1; exile = $r1; };
+  A pass priority;
+  B pass priority;
+}

@@ -736,6 +736,7 @@ impl MagicEngine {
                     AdditionalCostDefinition::ExileCardFromHand {
                         color,
                         mana_value_x,
+                        count: 1,
                     },
                 ],
                 [ObjectReference::Live(object)],

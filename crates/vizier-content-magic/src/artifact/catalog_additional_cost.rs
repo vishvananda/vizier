@@ -126,6 +126,7 @@ pub(super) fn encode(
                 crate::CostAmount::All => encoder.u8(2),
                 crate::CostAmount::HalfLife => encoder.u8(4),
                 crate::CostAmount::Optional => encoder.u8(5),
+                crate::CostAmount::AnyNumberBesideX => encoder.u8(6),
                 crate::CostAmount::Chosen { least, most } => {
                     encoder.u8(3);
                     encoder.u16(*least);
@@ -286,6 +287,7 @@ pub(super) fn encode(
         AdditionalCostDefinition::ExileCardFromHand {
             color: Some(color),
             mana_value_x: false,
+            count: 1,
         } => {
             encoder.u8(20);
             encoder.u8(super::values::mana_color_tag(*color));
@@ -295,6 +297,7 @@ pub(super) fn encode(
         AdditionalCostDefinition::ExileCardFromHand {
             color,
             mana_value_x,
+            count: 1,
         } => {
             encoder.u8(65);
             encoder.bool(*mana_value_x);
@@ -303,6 +306,8 @@ pub(super) fn encode(
                 Ok(())
             })
         }
+        // A catalog states one card; only an announced number states more.
+        AdditionalCostDefinition::ExileCardFromHand { .. } => Err(ArtifactError::InvalidReference),
         AdditionalCostDefinition::ExilePermanent(predicate) => {
             encoder.u8(11);
             encode_target_predicate(encoder, predicate)
@@ -371,6 +376,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
                 2 => crate::CostAmount::All,
                 4 => crate::CostAmount::HalfLife,
                 5 => crate::CostAmount::Optional,
+                6 => crate::CostAmount::AnyNumberBesideX,
                 3 => crate::CostAmount::Chosen {
                     least: decoder.u16()?,
                     most: decoder.option(Decoder::u16)?,
@@ -553,10 +559,12 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         20 => AdditionalCostDefinition::ExileCardFromHand {
             color: Some(super::values::decode_mana_color(decoder.u8()?)?),
             mana_value_x: false,
+            count: 1,
         },
         65 => AdditionalCostDefinition::ExileCardFromHand {
             mana_value_x: decoder.bool()?,
             color: decoder.option(|decoder| super::values::decode_mana_color(decoder.u8()?))?,
+            count: 1,
         },
         30 => AdditionalCostDefinition::CraftMaterials(super::craft::decode(decoder)?),
         11 => AdditionalCostDefinition::ExilePermanent(decode_target_predicate(decoder)?),

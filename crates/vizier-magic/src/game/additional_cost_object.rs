@@ -79,6 +79,7 @@ impl MagicEngine {
             AdditionalCostDefinition::ExileCardFromHand {
                 color,
                 mana_value_x,
+                count: _,
             } => {
                 self.hand_exile_cost_matches(player, subject, *color, object)
                     && self.hand_exile_value_matches(*mana_value_x, object, choices)

@@ -19,6 +19,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                     crate::CostAmount::All => hash.tag(2),
                     crate::CostAmount::HalfLife => hash.tag(4),
                     crate::CostAmount::Optional => hash.tag(5),
+                    crate::CostAmount::AnyNumberBesideX => hash.tag(6),
                     crate::CostAmount::Chosen { least, most } => {
                         hash.tag(3);
                         hash.u32(u32::from(*least));
@@ -307,7 +308,13 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             crate::AdditionalCostDefinition::ExileCardFromHand {
                 color,
                 mana_value_x,
+                count,
             } => {
+                // One card is the printed form and keeps its hash.
+                if *count != 1 {
+                    hash.tag(66);
+                    hash.u32(u32::from(*count));
+                }
                 if let (Some(color), false) = (color, mana_value_x) {
                     hash.tag(20);
                     hash_mana_color(hash, *color);

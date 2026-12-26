@@ -267,6 +267,7 @@ fn hand_value_color(
             if let AdditionalCostDefinition::ExileCardFromHand {
                 color,
                 mana_value_x: true,
+                count: _,
             } = cost
             {
                 Some(*color)

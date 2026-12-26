@@ -16,6 +16,10 @@ pub enum CostAmount {
     Chosen { least: u16, most: Option<u16> },
     /// "You may": the payer takes the part as printed once, or not at all.
     Optional,
+    /// Any number, beside an {X} of the mana cost. X already states that
+    /// value, so the payer announces this number as Y (rule 601.2b). A spell
+    /// cast without the announcement takes none.
+    AnyNumberBesideX,
 }
 
 /// Where a library-top cost puts its cards.
@@ -167,11 +171,14 @@ pub enum AdditionalCostDefinition {
         amount: u16,
     },
     ExilePermanent(TargetPredicate),
-    /// Exile one card from the hand: of `color`, and with mana value X
+    /// Exile cards from the hand: each of `color`, and with mana value X
     /// where `mana_value_x` states it.
     ExileCardFromHand {
         color: Option<ManaColor>,
         mana_value_x: bool,
+        /// One for a printed card. A counted cost puts its announced number
+        /// here before anything is paid.
+        count: u16,
     },
     /// Reveal `count` cards of one kind from the hand; they stay there
     /// (rule 701.20a).
@@ -299,6 +306,7 @@ impl AdditionalCostDefinition {
             | Self::UntapPermanentCount { count: held, .. }
             | Self::ExileCardsFromYourGraveyard { count: held, .. }
             | Self::DiscardMatching { count: held, .. }
+            | Self::ExileCardFromHand { count: held, .. }
             | Self::RevealCardsFromHand { count: held, .. } => *held = count,
             Self::ReturnPermanentsToHand { count: held, .. }
             | Self::RemoveSourceCounters { count: held, .. } => {
@@ -327,7 +335,6 @@ impl AdditionalCostDefinition {
             | Self::SacrificePermanentOrPayMana { .. }
             | Self::SacrificePermanentOrPay { .. }
             | Self::ExilePermanent(_)
-            | Self::ExileCardFromHand { .. }
             | Self::SacrificeAnotherPermanent(_)
             | Self::SacrificeAnyNumber(_)
             | Self::Blight(_)

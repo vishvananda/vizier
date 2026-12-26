@@ -944,7 +944,10 @@ pub(crate) fn lower_printed<'a>(
             .any(|symbol| matches!(symbol, ir::ManaSymbol::X))
     });
     lowering.spell_x = lowering.mana_x || cost_x::binds_spell(ordinal, &card.abilities);
-    lowering.counted_part = counted_cost::CountedPart::casting(ordinal, &card.abilities);
+    // A later text reads the counted number as X, which an {X} of the mana
+    // cost already states.
+    lowering.counted_part =
+        counted_cost::CountedPart::casting(ordinal, &card.abilities).filter(|_| !lowering.mana_x);
     lowering.host = static_ability::card_host(card);
     lowering.enchanted_controller = static_ability::enchanted_controller(&card.abilities);
     lowering.enchanted_land = aura_return::enchanted_land(&card.abilities);
