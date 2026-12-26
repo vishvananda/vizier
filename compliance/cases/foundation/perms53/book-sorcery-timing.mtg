@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.perms53.book_sorcery_timing";
+case = "The ability cannot be activated on the turn of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 1;
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order", "events34-die"];
+covers = ["307.5", "602.5d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "740fe41a-16bb-4c97-a03c-f678f15a0a0c" as $book { owner = A; controller = A; zone = battlefield; }
+  card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $bolt { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $book ability printed 1 targeting $bolt hold;
+}

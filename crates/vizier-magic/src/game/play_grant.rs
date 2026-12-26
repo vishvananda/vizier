@@ -23,7 +23,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    AbilityDefId, AdditionalCostDefinition, CardDefId, CostExprId, FaceDefId, ProgramId,
+    AbilityDefId, AdditionalCostDefinition, CardDefId, FaceDefId, ProgramId,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
@@ -33,9 +33,10 @@ use vizier_rules::{
 use super::evaluator::EvaluationError;
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
+use crate::cardpack::CostPaymentOption;
 use crate::state::{
-    EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, ObjectRole,
-    RuleQueryEffect, RuleQueryKind, RulesSource, TypedValue, ZoneKind,
+    EffectId, EffectKind, EffectState, GameInt, MagicEventKind, ManaRequirement, ObjectReference,
+    ObjectRole, RuleQueryEffect, RuleQueryKind, RulesSource, TypedValue, VariableId, ZoneKind,
 };
 
 pub(crate) use crate::state::PLAY_GRANTED_CARD;
@@ -594,13 +595,34 @@ pub(super) fn offered_parts(
         })
 }
 
-/// The mana that an offered cast pays instead of the mana cost.
-pub(super) fn offered_mana(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
-    if !offered_terms(engine, object).has(OfferedPart::SuspendCost) {
+/// The mana that an offered cast pays instead of the mana cost. The inner
+/// `None` is a price that cannot be locked.
+#[expect(
+    clippy::option_option,
+    reason = "a cast without such a price differs from a price that cannot be locked"
+)]
+pub(super) fn offered_price(
+    engine: &MagicEngine,
+    object: ObjectId,
+    variables: &std::collections::BTreeMap<VariableId, GameInt>,
+) -> Option<Option<Vec<CostPaymentOption>>> {
+    let parts = offered_terms(engine, object);
+    if parts.generic() > 0 {
+        let generic = GameInt::new(i64::from(parts.generic()));
+        return Some(Some(vec![CostPaymentOption {
+            requirements: vec![ManaRequirement::Generic(generic)],
+            life: 0,
+            phyrexian: 0,
+        }]));
+    }
+    if !parts.has(OfferedPart::SuspendCost) {
         return None;
     }
-    let definition = engine.card_definition(object)?;
-    Some(engine.pack.default_face(definition)?.suspend?.cost)
+    Some((|| {
+        let definition = engine.card_definition(object)?;
+        let cost = engine.pack.default_face(definition)?.suspend?.cost;
+        engine.pack.locked_cost_payment_options(cost, variables)
+    })())
 }
 
 /// The life that the cast of this subject pays instead of its mana cost: the

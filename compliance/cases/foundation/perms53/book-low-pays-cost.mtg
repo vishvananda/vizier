@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.perms53.book_low_pays_cost";
+case = "A roll from 1 to 9 asks the mana cost of the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 2;
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order", "events34-die"];
+covers = ["706.2", "707.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "740fe41a-16bb-4c97-a03c-f678f15a0a0c" as $book { owner = A; controller = A; zone = battlefield; }
+  card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $bolt { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $book ability printed 1 targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  A choose for $book choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+}
