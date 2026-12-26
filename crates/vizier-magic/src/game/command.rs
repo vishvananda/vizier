@@ -1315,11 +1315,13 @@ fn stage_boundary_events_with_buffer(
         // takes this reading of the state before the damage (rule 120.10).
         let mut excess = std::collections::BTreeMap::new();
         let mut lifelink = super::damage_life_gain::Gains::new();
+        let mut removals = Vec::new();
         if let MagicEventKind::DamageDealt(damage) = &mut kind {
             let query = context.queries.query(transaction.state());
             lifelink = super::damage_life_gain::gains_of(query, &mut context.lifelink, damage)?;
             super::damage_life_loss::record(query, damage, &lifelink)?;
             excess = super::damage_triggers::excess_before(query, damage)?;
+            removals = super::counter_placement_triggers::removed_by_damage(query, damage);
         }
         if let MagicEventKind::ObjectCreated { object, .. } = &mut kind {
             super::conjured_card::seal_creation(object, transaction.state().next_event);
@@ -1405,6 +1407,7 @@ fn stage_boundary_events_with_buffer(
             &mut state_based_removals,
             &mut departure_limits,
             observed,
+            &removals,
         )?;
         stage_release_removals(
             transaction,

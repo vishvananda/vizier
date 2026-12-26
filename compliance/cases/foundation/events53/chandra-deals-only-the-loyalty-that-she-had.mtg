@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.events53.chandra_deals_only_the_loyalty_that_she_had";
+case = "Two attackers deal more damage than Chandra has loyalty: she triggers once, for the counters that were removed, and leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["120.3c", "603.2c", "704.5i"];
+
+state {
+  turn { number = 4; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl6 { owner = B; } }
+  card oracle "2867d539-6a63-4fae-aae2-a7fdd4dd9f28" as $chandra { counters = {"loyalty": 4}; owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$one -> $chandra, $two -> $chandra] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  A choose for $chandra choice 0 = [B];
+  B pass priority;
+  A pass priority;
+}

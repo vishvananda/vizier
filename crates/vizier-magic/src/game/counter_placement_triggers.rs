@@ -15,6 +15,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 
+use std::collections::BTreeMap;
+
 use super::EngineFault;
 use super::described_subjects::Watcher;
 use super::query::RulesQuery;
@@ -22,9 +24,11 @@ use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::CardPack;
 use crate::state::{
-    CommittedEvent, CounterKindId, DamageEvent, DamageRecipient, GameInt, MagicEventKind,
-    MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource, TypedValue,
+    CommittedEvent, CounterKindId, DAMAGE_COUNTERS, DEFENSE_COUNTER, DamageEvent, DamageRecipient,
+    GameInt, LOYALTY_COUNTER, MagicEventKind, MagicState, ObjectReference, ObjectRole, ObjectState,
+    RulesSource, TypedValue,
 };
+use vizier_core::EventSeq;
 
 /// Counters of one kind that one object got or lost.
 #[derive(Clone, Copy)]
@@ -104,10 +108,11 @@ pub(super) fn placements(query: Option<RulesQuery<'_>>, kind: &MagicEventKind) -
 
 /// The -1/-1 counters of wither and infect damage, which the controller of
 /// the source puts (rules 120.3d, 702.80a and 702.90c): one placement for
-/// each creature and player. Work: the recipients times the placements.
+/// each creature and player. Work: one pass of the recipients, each with a
+/// search of the placements by key.
 fn damage_counters(query: Option<RulesQuery<'_>>, damage: &DamageEvent) -> Vec<Placement> {
     let kind = super::counter_kind::MINUS_ONE_MINUS_ONE_COUNTER;
-    let mut placements: Vec<Placement> = Vec::new();
+    let mut placements: BTreeMap<(ObjectId, Option<PlayerId>), Placement> = BTreeMap::new();
     for assignment in &damage.assignments {
         let Some(infect) = &assignment.infect else {
             continue;
@@ -121,33 +126,81 @@ fn damage_counters(query: Option<RulesQuery<'_>>, damage: &DamageEvent) -> Vec<P
             };
             let count = amount.get();
             if count <= 0
-                || !infect.creatures.contains(&object)
+                || infect.creatures.binary_search(&object).is_err()
                 || infect.spared_creatures.contains(&object)
             {
                 continue;
             }
-            if let Some(kept) = placements
-                .iter_mut()
-                .find(|kept| kept.object == object && kept.by == by)
-            {
-                kept.count = kept.count.saturating_add(count);
+            placements
+                .entry((object, by))
+                .and_modify(|kept| kept.count = kept.count.saturating_add(count))
+                .or_insert_with(|| Placement {
+                    object,
+                    kind,
+                    count,
+                    removed: false,
+                    total: query
+                        .and_then(|query| query.object(object))
+                        .and_then(|object| object.counters.get(&kind))
+                        .map_or(0, |total| total.get()),
+                    by,
+                });
+        }
+    }
+    placements.into_values().collect()
+}
+
+/// The loyalty and defense counters that damage is about to remove (rules
+/// 120.3c and 120.3h), read before the damage: no later state keeps the number
+/// that a permanent held. The damage removes no more than that number. Work:
+/// one pass of the recipients and one read of each damaged permanent.
+pub(super) fn removed_by_damage(query: RulesQuery<'_>, damage: &DamageEvent) -> Vec<Placement> {
+    if !query.pack.watches_counter_placement() {
+        return Vec::new();
+    }
+    let mut dealt: BTreeMap<(ObjectId, CounterKindId), i64> = BTreeMap::new();
+    for assignment in &damage.assignments {
+        for recipient in &assignment.recipients {
+            let DamageRecipient::Object { object, amount } = *recipient else {
+                continue;
+            };
+            let spared = assignment
+                .infect
+                .as_ref()
+                .is_some_and(|infect| infect.spared_creatures.contains(&object));
+            if amount.get() <= 0 || spared {
                 continue;
             }
-            let total = query
-                .and_then(|query| query.object(object))
-                .and_then(|object| object.counters.get(&kind))
-                .map_or(0, |total| total.get());
-            placements.push(Placement {
+            // What a permanent that is no planeswalker or battle keeps.
+            let exceptions = &assignment.exceptions;
+            for kind in DAMAGE_COUNTERS {
+                let kept = (kind == LOYALTY_COUNTER
+                    && exceptions.keeps_loyalty.binary_search(&object).is_ok())
+                    || (kind == DEFENSE_COUNTER
+                        && exceptions.keeps_defense.binary_search(&object).is_ok());
+                if kept {
+                    continue;
+                }
+                let total = dealt.entry((object, kind)).or_default();
+                *total = total.saturating_add(amount.get());
+            }
+        }
+    }
+    dealt
+        .into_iter()
+        .filter_map(|((object, kind), amount)| {
+            let held = query.object(object)?.counters.get(&kind)?.get();
+            let count = amount.min(held);
+            (count > 0).then(|| Placement {
                 object,
                 kind,
                 count,
-                removed: false,
-                total,
-                by,
-            });
-        }
-    }
-    placements
+                removed: true,
+                total: held - count,
+                by: None,
+            })
+        })
+        .collect()
 }
 
 /// Whether the player of a placement stands in this relation to the watcher's
@@ -219,6 +272,27 @@ fn every_kind(placements: &[Placement]) -> Vec<Placement> {
     merged
 }
 
+/// Appends the triggers for the counters that damage removed, which the event
+/// does not show.
+pub(super) fn collect_damage_removals(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    pack: &CardPack,
+    caused_by: EventSeq,
+    removals: &[Placement],
+    output: &mut Vec<ObservedTrigger>,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    if removals.is_empty() {
+        return Ok(());
+    }
+    let query = queries
+        .for_flow(state, state.active_flow_address())
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let placements = removals.to_vec();
+    watch(state, (query, pack, caused_by), placements, output, writes)
+}
+
 /// Appends the observed triggers. `writes` receives the once-each-turn marks.
 pub(super) fn collect(
     state: &MagicState,
@@ -237,10 +311,23 @@ pub(super) fn collect(
     let query = queries
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-    let mut placements = placements(Some(query), &event.kind);
-    if placements.is_empty() {
-        return Ok(());
-    }
+    let placements = placements(Some(query), &event.kind);
+    watch(
+        state,
+        (query, pack, event.sequence),
+        placements,
+        output,
+        writes,
+    )
+}
+
+fn watch(
+    state: &MagicState,
+    (query, pack, caused_by): (RulesQuery<'_>, &CardPack, EventSeq),
+    mut placements: Vec<Placement>,
+    output: &mut Vec<ObservedTrigger>,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
     placements.retain(|placement| {
         query.object(placement.object).is_some_and(|object| {
             matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
@@ -352,7 +439,7 @@ pub(super) fn collect(
                             ability: ability.clone(),
                             source: ObjectReference::Live(*source),
                             controller,
-                            caused_by: event.sequence,
+                            caused_by,
                             captured: subject
                                 .map(|object| TypedValue::Object(ObjectReference::Live(object)))
                                 .into_iter()

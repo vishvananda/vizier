@@ -1,4 +1,5 @@
 //! Observe zone changes and creations at the command event boundary.
+use super::super::counter_placement_triggers::Placement;
 use super::super::counter_removal_trigger::LastRemoval;
 use super::super::triggers::DepartureLimits;
 use super::{
@@ -14,6 +15,8 @@ pub(super) fn collect_boundary_zone_triggers(
     state_based_removals: &mut Vec<LastRemoval>,
     departure_limits: &mut DepartureLimits,
     observed: usize,
+    // The counters that the damage of this event removed.
+    removals: &[Placement],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     super::super::day_night_abilities::collect(
         transaction.state(),
@@ -172,6 +175,15 @@ pub(super) fn collect_boundary_zone_triggers(
     };
     let collected = context.observed_triggers.len();
     collect_player_actions(transaction, context, event, &mut events)?;
+    crate::game::counter_placement_triggers::collect_damage_removals(
+        transaction.state(),
+        context.queries,
+        context.pack,
+        event.sequence,
+        removals,
+        context.observed_triggers,
+        &mut events,
+    )?;
     apply_trigger_rules(transaction, context, event, collected)?;
     Ok(events)
 }
