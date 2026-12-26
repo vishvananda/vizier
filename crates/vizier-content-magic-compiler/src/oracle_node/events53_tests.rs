@@ -782,3 +782,15 @@ fn the_attacking_player_is_named_behind_an_intervening_if() {
         .is_empty()
     );
 }
+
+#[test]
+fn a_mode_of_a_cast_trigger_reads_the_cast_spell() {
+    assert_eq!(
+        refusals(
+            "Creature",
+            "Whenever you cast an instant or sorcery spell, choose one —\n• That spell gains \
+             deathtouch and lifelink.\n• Draw a card."
+        ),
+        Vec::<String>::new()
+    );
+}

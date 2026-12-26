@@ -1819,7 +1819,9 @@ pub(super) fn modal_body(
             targets: mode.targets,
             program: mode.program,
             continuous: mode.continuous,
-            reads_event_object: mode.observed_permanent.is_some(),
+            // The spell of a cast is read from the event, as the permanent
+            // of an entry is.
+            reads_event_object: mode.observed_permanent.is_some() || mode.cast_spell.is_some(),
             event_player: mode.event_player,
         });
     }
@@ -1951,7 +1953,7 @@ fn lower_mode(
             || spell.controller_sacrifice.is_some()
             || spell.optional_resolution
             || spell.object_choice.is_some()
-            || spell.cast_spell.is_some()
+            || spell.cast_spell.is_some() && !observes_cast(frame)
             || spell.spell_payment.is_some()
             || spell.instruction_library_search
             || spell.event_successor_read
@@ -1970,6 +1972,10 @@ fn lower_mode(
         ));
     }
     Ok(spell)
+}
+
+fn observes_cast(frame: Frame) -> bool {
+    matches!(frame, Frame::Triggered { subject_role, .. } if subject_role.observes_spell())
 }
 
 fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
@@ -2037,8 +2043,10 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
         } else {
             super::bindings::EventAmount::Unavailable
         },
+        // A mode can also read the spell of a cast: the engine gives it to
+        // the program of a mode as to the program of the ability.
         subject_role: if let Frame::Triggered { subject_role, .. } = frame
-            && !modal
+            && (!modal || subject_role.observes_spell())
         {
             subject_role
         } else {
