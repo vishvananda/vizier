@@ -207,6 +207,26 @@ pub(super) fn encode_damage_interception_option(
     }
 }
 
+/// The kinds that the engine gives an option for each interception. A created
+/// effect prevents, redirects or changes an amount (rules 614.1 and 615.1), and
+/// so does a static damage rule.
+fn offers_kind(interception: DamageInterception, kind: crate::DamageInterceptionKind) -> bool {
+    use crate::DamageInterceptionKind::{Decline, Prevention, Redirection, Replacement};
+    match interception {
+        DamageInterception::Effect(_) => matches!(kind, Prevention | Redirection | Replacement),
+        DamageInterception::EffectForObject { .. } => matches!(kind, Redirection),
+        DamageInterception::DeclineForObject { .. } => matches!(kind, Decline),
+        DamageInterception::StaticAbility { .. } => matches!(kind, Prevention | Redirection),
+        DamageInterception::StaticAbilityForOccurrence { .. } => matches!(kind, Replacement),
+        DamageInterception::StaticAbilityForAffected { .. } => {
+            matches!(kind, Prevention | Replacement)
+        }
+        DamageInterception::CounterBacked { .. } | DamageInterception::ShieldCounter { .. } => {
+            matches!(kind, Prevention)
+        }
+    }
+}
+
 pub(super) fn decode_damage_interception_option(
     value: private::StoredDamageInterceptionOption,
 ) -> Result<DamageInterceptionOption, WireError> {
@@ -221,32 +241,7 @@ pub(super) fn decode_damage_interception_option(
         "damage_interception_option.interception",
     )?)?;
     let kind = decode_damage_interception_kind(value.kind, "damage_interception_option.kind")?;
-    if matches!(&interception, DamageInterception::DeclineForObject { .. })
-        != (kind == crate::DamageInterceptionKind::Decline)
-    {
-        return Err(WireError::new(
-            WireErrorKind::InvalidDomain,
-            "damage_interception_option.kind",
-        ));
-    }
-    // Only a static rule that changes an amount without preventing it is a
-    // replacement.
-    let replaces = matches!(
-        &interception,
-        DamageInterception::StaticAbilityForOccurrence { .. }
-    );
-    let may_replace = matches!(
-        &interception,
-        DamageInterception::StaticAbilityForAffected { .. }
-    );
-    if !may_replace && replaces != (kind == crate::DamageInterceptionKind::Replacement)
-        || may_replace
-            && !matches!(
-                kind,
-                crate::DamageInterceptionKind::Replacement
-                    | crate::DamageInterceptionKind::Prevention
-            )
-    {
+    if !offers_kind(interception, kind) {
         return Err(WireError::new(
             WireErrorKind::InvalidDomain,
             "damage_interception_option.kind",
@@ -373,5 +368,76 @@ mod tests {
             decode_damage_interception_option(encoded).unwrap_err().kind,
             WireErrorKind::InvalidDomain
         );
+    }
+
+    #[test]
+    fn each_interception_takes_exactly_the_kinds_the_engine_writes() {
+        use crate::DamageInterceptionKind::{Decline, Prevention, Redirection, Replacement};
+        let effect = EffectId::from_parts(13, 2);
+        let object = ObjectId::from_parts(17, 9);
+        let program = ProgramId::from_index(11);
+        let written: [(DamageInterception, &[crate::DamageInterceptionKind]); 8] = [
+            (
+                DamageInterception::Effect(effect),
+                &[Prevention, Redirection, Replacement],
+            ),
+            (
+                DamageInterception::EffectForObject { effect, object },
+                &[Redirection],
+            ),
+            (
+                DamageInterception::DeclineForObject { effect, object },
+                &[Decline],
+            ),
+            (
+                DamageInterception::StaticAbility {
+                    source: object,
+                    program,
+                },
+                &[Prevention, Redirection],
+            ),
+            (
+                DamageInterception::StaticAbilityForOccurrence {
+                    source: object,
+                    program,
+                    occurrence: 2,
+                },
+                &[Replacement],
+            ),
+            (
+                DamageInterception::StaticAbilityForAffected {
+                    source: object,
+                    program,
+                    affected: crate::DamageAffected::Object(object),
+                },
+                &[Prevention, Replacement],
+            ),
+            (
+                DamageInterception::CounterBacked {
+                    object,
+                    ability: vizier_content_magic::AbilityDefId::from_index(3),
+                    counter: vizier_magic::state::CounterKindId(4),
+                },
+                &[Prevention],
+            ),
+            (DamageInterception::ShieldCounter { object }, &[Prevention]),
+        ];
+        for (interception, kinds) in written {
+            for kind in [Prevention, Redirection, Decline, Replacement] {
+                let option = DamageInterceptionOption {
+                    id: 1,
+                    interception,
+                    kind,
+                    source: None,
+                };
+                let decoded =
+                    decode_damage_interception_option(encode_damage_interception_option(option));
+                if kinds.contains(&kind) {
+                    assert_eq!(decoded, Ok(option));
+                } else {
+                    assert_eq!(decoded.unwrap_err().kind, WireErrorKind::InvalidDomain);
+                }
+            }
+        }
     }
 }
