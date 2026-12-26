@@ -974,7 +974,8 @@ fn encode_target_relation(
         | Relation::DifferentPowers
         | Relation::SharedCardType
         | Relation::SharedCreatureType
-        | Relation::OneOfEachCardType => {}
+        | Relation::OneOfEachCardType
+        | Relation::OneOfEachColor => {}
     }
     Ok(())
 }

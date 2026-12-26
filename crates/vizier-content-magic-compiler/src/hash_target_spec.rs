@@ -97,7 +97,8 @@ pub(crate) fn hash_target_spec_predicate(
                 | vizier_content_magic::TargetRelation::DifferentPowers
                 | vizier_content_magic::TargetRelation::SharedCardType
                 | vizier_content_magic::TargetRelation::SharedCreatureType
-                | vizier_content_magic::TargetRelation::OneOfEachCardType => {}
+                | vizier_content_magic::TargetRelation::OneOfEachCardType
+                | vizier_content_magic::TargetRelation::OneOfEachColor => {}
             }
             hash_target_spec_predicate(hash, inner);
         }

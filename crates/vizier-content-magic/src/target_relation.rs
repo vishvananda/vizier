@@ -62,6 +62,9 @@ pub enum TargetRelation<I> {
     AttachedToTargets {
         target_group: u16,
     },
+    /// Each takes a color of its own: "up to one card of each color". A
+    /// colorless object takes none.
+    OneOfEachColor,
 }
 
 impl<I> TargetRelation<I> {
@@ -88,6 +91,7 @@ impl<I> TargetRelation<I> {
                 permanent: true, ..
             } => 14,
             Self::AttachedToTargets { .. } => 15,
+            Self::OneOfEachColor => 16,
         }
     }
 
@@ -103,6 +107,7 @@ impl<I> TargetRelation<I> {
             6 => Self::SharedCardType,
             7 => Self::SharedCreatureType,
             8 => Self::OneOfEachCardType,
+            16 => Self::OneOfEachColor,
             _ => return None,
         })
     }
@@ -131,7 +136,8 @@ impl<I> TargetRelation<I> {
             | Self::OtherThanTargets { .. }
             | Self::ControlledByTargetPlayer { .. }
             | Self::SharesTypeWithTargets { .. }
-            | Self::AttachedToTargets { .. } => None,
+            | Self::AttachedToTargets { .. }
+            | Self::OneOfEachColor => None,
         }
     }
 
@@ -152,6 +158,7 @@ impl<I> TargetRelation<I> {
             Self::SharedCardType => TargetRelation::SharedCardType,
             Self::SharedCreatureType => TargetRelation::SharedCreatureType,
             Self::OneOfEachCardType => TargetRelation::OneOfEachCardType,
+            Self::OneOfEachColor => TargetRelation::OneOfEachColor,
             Self::TotalAtMost { property, limit } => TargetRelation::TotalAtMost {
                 property: *property,
                 limit: match limit {
