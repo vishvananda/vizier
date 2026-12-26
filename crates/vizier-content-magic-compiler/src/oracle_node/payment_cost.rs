@@ -1216,11 +1216,10 @@ fn named_movement<'a>(
         present_source(lowering, scope, Vec::new())
             .or_else(|| source_in_graveyard(lowering, scope))?
     } else if let ir::ObjectSet::Targets(slot) = objects
-        && scope
-            .bindings
-            .group(slot.0)
-            .is_some_and(|group| group.maximum == 1)
+        && scope.bindings.group(slot.0).is_some()
     {
+        // The targets of a group that are still legal move together (rule
+        // 608.2b).
         objects.clone()
     } else if let ir::ObjectSet::Targets(slot) = objects
         && scope.bindings.group(slot.0).is_none()

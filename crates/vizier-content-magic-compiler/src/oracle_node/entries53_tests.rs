@@ -261,3 +261,16 @@ fn a_payment_puts_a_vehicle_from_hand() {
     let permanent = vehicle.replace("creature or Vehicle card", "permanent card");
     assert!(compiles("Creature — Elemental", &permanent).is_err());
 }
+
+/// The targets of a group move as one payment; a later instruction counts the
+/// cards that left.
+#[test]
+fn a_payment_moves_a_group_of_targets() {
+    compiles(
+        "Creature — Badger",
+        "Whenever this creature attacks, you may exile up to two target \
+         creature cards from a graveyard. If you do, you gain 1 life for each \
+         card exiled this way.",
+    )
+    .unwrap();
+}
