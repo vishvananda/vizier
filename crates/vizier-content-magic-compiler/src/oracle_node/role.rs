@@ -186,8 +186,7 @@ pub(super) fn for_each_object(
 ) -> Option<Lowered<()>> {
     let (definition, attached) = attached_role(single_operation(body)?)?;
     if !matches!(attached, ir::ObjectRef::Bound(id) if id.0 == binding.0)
-        || !super::player_loop::alone(scope)
-        || !scope.tokens.is_empty()
+        || !super::player_loop::last(scope)
     {
         return None;
     }
