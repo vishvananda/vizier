@@ -48,54 +48,69 @@ pub(super) fn lower(
         .ok()
         .filter(|n| *n > 0)
         .ok_or_else(|| refuse(lowering))?;
-    let (kind, operands) = if matches!(filter, ir::ObjectFilter::CardType(CardType::Land))
-        && count == 1
-    {
-        let ir::ObjectSet::Zone {
-            kind: ir::ObjectKind::Permanent,
-            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
-            filter: ir::ObjectFilter::AllOf(filters),
-        } = affected
-        else {
-            return Err(refuse(lowering));
-        };
-        if filters.len() != 2 || !filters.iter().any(|f| matches!(f, ir::ObjectFilter::CardType(CardType::Creature))) || !filters.iter().any(|f| matches!(f, ir::ObjectFilter::Color(c) if super::vocabulary::fixed_color(c).is_some_and(|c| c != crate::ManaColor::Colorless))) { return Err(refuse(lowering)); }
-        (
-            RestrictionKind::CantAttackUnlessControllerSacrificesLand,
-            vec![],
-        )
-    } else {
-        if !lowering.source_creature
-            || !matches!(affected, ir::ObjectSet::One(ir::ObjectRef::Source))
-        {
-            return Err(refuse(lowering));
-        }
-        let land = if let ir::ObjectFilter::Subtype(subtype) = filter {
-            if matches!(subtype, SubType::Plains) {
-                Some(BasicLandType::Plains)
-            } else if matches!(subtype, SubType::Island) {
-                Some(BasicLandType::Island)
-            } else if matches!(subtype, SubType::Swamp) {
-                Some(BasicLandType::Swamp)
-            } else if matches!(subtype, SubType::Mountain) {
-                Some(BasicLandType::Mountain)
-            } else if matches!(subtype, SubType::Forest) {
-                Some(BasicLandType::Forest)
+    let (kind, operands) =
+        if matches!(filter, ir::ObjectFilter::CardType(CardType::Land)) && count == 1 {
+            // The creature with the ability, or the creatures of one color.
+            if !(source_creature(lowering, affected) || colored_creatures(affected)) {
+                return Err(refuse(lowering));
+            }
+            (
+                RestrictionKind::CantAttackUnlessControllerSacrificesLand,
+                vec![],
+            )
+        } else {
+            if !source_creature(lowering, affected) {
+                return Err(refuse(lowering));
+            }
+            let land = if let ir::ObjectFilter::Subtype(subtype) = filter {
+                if matches!(subtype, SubType::Plains) {
+                    Some(BasicLandType::Plains)
+                } else if matches!(subtype, SubType::Island) {
+                    Some(BasicLandType::Island)
+                } else if matches!(subtype, SubType::Swamp) {
+                    Some(BasicLandType::Swamp)
+                } else if matches!(subtype, SubType::Mountain) {
+                    Some(BasicLandType::Mountain)
+                } else if matches!(subtype, SubType::Forest) {
+                    Some(BasicLandType::Forest)
+                } else {
+                    None
+                }
             } else {
                 None
             }
-        } else {
-            None
-        }
-        .ok_or_else(|| refuse(lowering))?;
-        (
-            RestrictionKind::CantAttackUnlessControllerSacrificesBasicLands,
-            vec![i64::from(count), i64::from(land.runtime_bit())],
-        )
-    };
+            .ok_or_else(|| refuse(lowering))?;
+            (
+                RestrictionKind::CantAttackUnlessControllerSacrificesBasicLands,
+                vec![i64::from(count), i64::from(land.runtime_bit())],
+            )
+        };
     Ok(crate::compiler_effects::constant_restriction_program(
         operands, kind,
     ))
+}
+
+fn source_creature(lowering: &Lowering, affected: &ir::ObjectSet) -> bool {
+    lowering.source_creature && matches!(affected, ir::ObjectSet::One(ir::ObjectRef::Source))
+}
+
+fn colored_creatures(affected: &ir::ObjectSet) -> bool {
+    let ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Permanent,
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        filter: ir::ObjectFilter::AllOf(filters),
+    } = affected
+    else {
+        return false;
+    };
+    filters.len() == 2
+        && filters
+            .iter()
+            .any(|f| matches!(f, ir::ObjectFilter::CardType(CardType::Creature)))
+        && filters.iter().any(|f| {
+            matches!(f, ir::ObjectFilter::Color(c) if super::vocabulary::fixed_color(c)
+                .is_some_and(|c| c != crate::ManaColor::Colorless))
+        })
 }
 
 #[cfg(test)]

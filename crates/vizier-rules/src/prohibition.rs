@@ -99,8 +99,9 @@ pub enum ProhibitedAct {
     Live(LiveRule, LiveWindow),
     /// A cost that a resolved spell or ability states for each permanent
     /// that satisfies the predicate, as it is declared in this way (rules
-    /// 508.1h and 509.1d). The second capture is the generic mana for one
-    /// creature, which the effect fixed as it began (rule 608.2h).
+    /// 508.1h and 509.1d). The second capture is the amount for one creature
+    /// in its [`CombatCostUnit`], which the effect fixed as it began (rule
+    /// 608.2h).
     Tax(CombatTax, CombatCostUnit),
     /// Counting the object that receives the rule for the legend rule (rule
     /// 704.5j).

@@ -455,3 +455,11 @@ fn an_activation_keeps_its_nonzero_x() {
         "{2}{B}, Sacrifice X artifacts: Return target creature card with power X or less from your graveyard to the battlefield. X can't be 0.",
     );
 }
+
+#[test]
+fn a_creature_attacks_only_if_its_controller_sacrifices_a_land() {
+    lowers(
+        "Creature \u{2014} Dragon",
+        "Flying\nThis creature can't attack unless you sacrifice a land. (This cost is paid as attackers are declared.)",
+    );
+}
