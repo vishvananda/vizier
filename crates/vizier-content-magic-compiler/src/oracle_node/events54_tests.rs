@@ -67,3 +67,13 @@ fn an_act_without_a_record_is_refused() {
     let text = "Whenever this creature trains, draw a card.";
     assert!(compile("Creature — Mutant", text).is_err());
 }
+
+/// Rules 603.12 and 701.23b: a search is made also when it finds nothing, so
+/// the shuffle after it reports "when you search your library this way".
+#[test]
+fn a_search_and_shuffle_is_an_event_that_happened() {
+    let text = "Search your library for a basic land card or Town card, put it onto the \
+                battlefield tapped, then shuffle. When you search your library this way, put a \
+                +1/+1 counter on target creature you control.";
+    assert!(compile("Instant", text).is_ok(), "{text}");
+}
