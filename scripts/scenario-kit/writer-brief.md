@@ -482,6 +482,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - A planeswalker on the battlefield starts with `counters = {"loyalty": 5};`. One loyalty ability for each turn (606.3), so most abilities need their own case. Attack a planeswalker: `B attack [$x -> $jace, $y] at A hold;` (`$y` attacks the player).
 - `$created_ability_N` counts the abilities that are on the stack at the end, not the triggers of the game: when the first one has resolved, the next one is `_1` again.
 - After a player has lost, state only the result of the game (`result.A = win;`), no facts about the cards of the loser.
+- `result.B = loss;` exists only when the whole game has ended. With three players the game goes on: a permanent of the player who lost is gone (`$bs.zone = absent;`, 800.4a), one of the third player is still there, and `result.ended = false;` (*Vraska, Golgari Queen*).
 - The end of "until end of turn" is not required. A case that does show the end also needs a fact from the time when the effect was active, for example damage.
 - `p3:amount:count` for "up to two cards" that are chosen when the ability resolves: give a list with one object more, by its variables, and expect `illegal;`. If that is a script error, skip it with this reason.
 - "As an additional cost ... pay {4} or sacrifice an artifact or creature" has no mode: `sacrifice = $x;` (or `discard`) chooses that way, a plain cast without it pays the mana or
