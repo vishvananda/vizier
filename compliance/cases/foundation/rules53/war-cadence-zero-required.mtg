@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules53.war_cadence_zero_required";
+case = "A required blocker need not block while War Cadence asks a cost of zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules53", "attack-restriction"];
+covers = ["509.1c", "509.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "49d0fdd6-cc8f-4fe1-a6bd-4321dac18404" as $cadence { owner = A; controller = A; zone = battlefield; }
+  card oracle "766787ef-654a-4544-b5d7-d2f96949edf1" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A activate $cadence ability printed 1 choosing { variable x = 0; };
+  A attack [$bear] at B hold;
+  B block [];
+}

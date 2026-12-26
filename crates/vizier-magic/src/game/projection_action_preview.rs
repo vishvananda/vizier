@@ -329,7 +329,7 @@ impl MagicEngine {
                             self, blocker, &members,
                         )
                         + any;
-                free |= any != 0 && self.paid_block_cost(blocker, &members) == 0;
+                free |= any != 0 && self.block_is_free(blocker, &members);
                 groups.push(VisibleBlockGroup {
                     attacker: projection.handle(representative),
                     members: members

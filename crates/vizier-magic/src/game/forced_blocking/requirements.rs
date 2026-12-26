@@ -190,7 +190,7 @@ fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Sear
                 .members
                 .iter()
                 .any(|member| oracle.can_block(blocker, *member))
-                && engine.paid_block_cost(blocker, &facts.members) == 0
+                && engine.block_is_free(blocker, &facts.members)
             {
                 edges.push(Edge {
                     group,

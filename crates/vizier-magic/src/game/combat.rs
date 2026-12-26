@@ -161,6 +161,16 @@ impl MagicEngine {
             .collect()
     }
 
+    /// Whether this block carries no cost, so that a requirement can force
+    /// it (rule 509.1c). A tax of zero is a cost that nothing has to pay.
+    pub(super) fn block_is_free(&self, blocker: ObjectId, attackers: &[ObjectId]) -> bool {
+        super::live_rules::tax(self, blocker, |kind, _| {
+            kind == vizier_rules::CombatTax::Block
+        })
+        .is_none()
+            && self.paid_block_cost(blocker, attackers) == 0
+    }
+
     pub(super) fn block_cost(&self, blocks: &[BlockAssignment]) -> u32 {
         self.blocker_costs(blocks)
             .into_iter()

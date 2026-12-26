@@ -394,7 +394,7 @@ fn finish(
             engine.can_block(blocker, player)
                 && engine.can_block_attacker(blocker, attacker)
                 // This replacement provides no window to pay a cost to block.
-                && engine.paid_block_cost(blocker, band) == 0
+                && engine.block_is_free(blocker, band)
         });
         if pile.len() < super::combat_blocker_count::minimum(engine, attacker) {
             continue;
