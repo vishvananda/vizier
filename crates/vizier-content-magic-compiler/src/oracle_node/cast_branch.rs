@@ -107,6 +107,13 @@ pub(in crate::oracle_node) fn join(
     if unpaid.targets != paid.targets {
         return Err(gap(lowering, "targets that depend on a casting branch"));
     }
+    // A delayed ability that the program creates belongs to the arm that
+    // creates it, so one arm can share the child of the other.
+    if unpaid.scheduled.is_none() {
+        unpaid.scheduled.clone_from(&paid.scheduled);
+    } else if paid.scheduled.is_none() {
+        paid.scheduled.clone_from(&unpaid.scheduled);
+    }
     if waits_outside_its_program(&unpaid) || waits_outside_its_program(&paid) {
         return Err(gap(lowering, "resolution procedure in a casting branch"));
     }
@@ -174,7 +181,6 @@ fn waits_outside_its_program(body: &NodeBody) -> bool {
         || body.payment_preparation.is_some()
         || body.payment_branches.is_some()
         || body.payment_alternate.is_some()
-        || body.scheduled.is_some()
         || !body.continuous_grants.is_empty()
         || body.controller_sacrifice.is_some()
         || body.preselected_library

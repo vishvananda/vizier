@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.sets53.elemental_appeal_without_kicker_is_not_larger";
+case = "Elemental Appeal that was not kicked makes a 7/1 token and exiles it at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:sets53-elemental_appeal_unkicked"];
+covers = ["702.33d", "603.7b"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 4, colorless: 5 };
+  card oracle "3bcfc82c-3523-40e3-b236-78ece8a8d69f" as $appeal { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A cast $appeal choosing { choice 0 = false; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
