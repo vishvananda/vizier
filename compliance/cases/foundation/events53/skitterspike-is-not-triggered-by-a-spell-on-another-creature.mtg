@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.events53.skitterspike_is_not_triggered_by_a_spell_on_another_creature";
+case = "A spell that targets another creature does not trigger Giggling Skitterspike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7" as $spike { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $bear;
+}

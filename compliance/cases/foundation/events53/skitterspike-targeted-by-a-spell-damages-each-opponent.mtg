@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.skitterspike_targeted_by_a_spell_damages_each_opponent";
+case = "Giggling Skitterspike deals its power when a spell targets it, before that spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7" as $spike { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $spike hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

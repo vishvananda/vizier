@@ -21,6 +21,8 @@ pub(super) enum Role {
     TargetedPlayer,
     BlockingSource,
     StateSource,
+    /// Each event of a union is about the source.
+    SourceInEachEvent,
     StateGroup,
     CastSpell,
     /// "When you cast this spell": the cast spell is the source, and the
@@ -70,7 +72,10 @@ impl Role {
     pub(super) fn identifies_source(self) -> bool {
         matches!(
             self,
-            Self::TargetedSource | Self::BlockingSource | Self::StateSource
+            Self::TargetedSource
+                | Self::BlockingSource
+                | Self::StateSource
+                | Self::SourceInEachEvent
         )
     }
 
@@ -118,6 +123,16 @@ impl Role {
             && specs.any(|next| next.subject == S::TargetedPlayer)
         {
             return Self::TargetedPlayer;
+        }
+        // "Whenever this creature attacks, blocks, or becomes the target of a
+        // spell": "it" is the source for each event.
+        if !trigger.alternatives.is_empty()
+            && trigger.captures.is_none()
+            && std::iter::once(spec)
+                .chain(&trigger.alternatives)
+                .all(|next| next.subject == S::Source && keeps_permanent(next))
+        {
+            return Self::SourceInEachEvent;
         }
         if !trigger.alternatives.is_empty()
             || !spec.additional_events.is_empty()
@@ -665,6 +680,70 @@ impl ObservedPermanent {
             | Self::Inherited => Vec::new(),
         }
     }
+}
+
+/// Whether each event of `spec` leaves its permanent on the battlefield. A
+/// permanent that leaves becomes a new object (rule 400.7), which "it" then
+/// names in place of the source.
+fn keeps_permanent(spec: &crate::TriggerSpec) -> bool {
+    use crate::TriggerEventKind as E;
+    std::iter::once(&spec.event)
+        .chain(&spec.additional_events)
+        .all(|event| match event {
+            E::ZoneChange => {
+                spec.to_zone == Some(crate::AbilityZone::Battlefield)
+                    && spec.from_zone != Some(crate::AbilityZone::Battlefield)
+            }
+            E::AttackersDeclared
+            | E::AttackerUnblocked
+            | E::BecomesBlocking
+            | E::BecomesBlocked
+            | E::CombatBlock
+            | E::CreatureBlocks
+            | E::BecomesTarget
+            | E::PermanentTapped
+            | E::BecomesUntapped
+            | E::TurnsFaceUp
+            | E::Transforms
+            | E::BecomesMonstrous
+            | E::EnlistedAsAttacker
+            | E::ExertedAsAttacker
+            | E::Mutates
+            | E::PhasesIn => true,
+            E::DayNightChanged
+            | E::EvidenceCollected
+            | E::Reflexive
+            | E::LastCounterRemoved(_)
+            | E::CountersPlaced(_)
+            | E::CounterPlaced(_)
+            | E::CounterRemoved(_)
+            | E::CountersRemoved(_)
+            | E::AnyCountersPlaced
+            | E::AnyCountersRemoved
+            | E::MiracleRevealed
+            | E::RoomFullyUnlocked
+            | E::RoomDoorUnlocked
+            | E::SpellCast
+            | E::AbilityActivated
+            | E::Damage
+            | E::StepOrPhase
+            | E::StateTrigger
+            | E::LandPlayed
+            | E::ControllerChanged
+            | E::LifeChange
+            | E::BecomesPlotted
+            | E::ClassLevel(_)
+            | E::DrawCard
+            | E::SpellCopied
+            | E::LifeGain
+            | E::SagaChapter(_)
+            | E::DungeonRoomEntered(_)
+            | E::PlayerAction(_)
+            | E::PhasesOut
+            | E::ObjectAct(_)
+            | E::Specializes
+            | E::AttractionVisited => false,
+        })
 }
 
 /// Whether each event of the ability keeps the permanent that did it, and one

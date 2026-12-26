@@ -376,6 +376,11 @@ fn bind(
                 )
             }),
         O::Target { slot, index } => targeted(lowering, scope, object, (slot.0, *index), read),
+        // "Whenever this creature becomes the target of a spell, ... its
+        // power": the subject is the source.
+        O::EventSubject if scope.subject_role.identifies_source() => {
+            bind(lowering, scope, expr, &ir::ObjectRef::Source, read)
+        }
         O::EventSubject => event_subject(scope, read).ok_or_else(|| {
             lowering.refuse(
                 "Expr",
