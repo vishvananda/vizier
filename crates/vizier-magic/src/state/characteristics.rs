@@ -730,6 +730,9 @@ fn values_for_card_like(
                 values.abilities.extend(other.abilities);
                 values.keywords.extend(other.keywords);
             }
+            // The abilities of one object are sorted instances: a part under
+            // another may hold the lower identities (rule 702.140e).
+            values.abilities.sort_unstable();
             values.keywords.sort_unstable();
             values.keywords.dedup();
             Ok(values)
