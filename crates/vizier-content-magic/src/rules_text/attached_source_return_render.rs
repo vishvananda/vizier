@@ -20,28 +20,34 @@ pub(super) fn render_attached_land_return(
     if trigger.zone_change_reason != ZoneChangeReasonFilter::Any {
         return Err(invalid());
     }
-    let Some(TargetPredicate::PermanentSubtypes(subtypes)) = trigger.object_filter.as_ref() else {
-        return Err(invalid());
+    let host = enchanted_land(catalog, trigger.object_filter.as_ref()).ok_or_else(invalid)?;
+    validate_resolution_program(catalog, ability, true)?;
+    Ok(vec![RulesTextToken::Text(format!(
+        "When enchanted {host} is put into a graveyard, you may return this card from your graveyard to your hand."
+    ))])
+}
+
+/// The printed name of the enchanted land: "land", or one basic land type.
+fn enchanted_land<'catalog>(
+    catalog: &'catalog DefinitionCatalog,
+    filter: Option<&TargetPredicate>,
+) -> Option<&'catalog str> {
+    if let Some(TargetPredicate::PermanentTypes(types)) = filter {
+        let land = catalog.registries.card_types.id_for("Land")?;
+        return (types.as_slice() == [land]).then_some("land");
+    }
+    let Some(TargetPredicate::PermanentSubtypes(subtypes)) = filter else {
+        return None;
     };
     let [subtype] = subtypes.as_slice() else {
-        return Err(invalid());
+        return None;
     };
-    let subtype = catalog
+    let name = catalog
         .registries
         .subtypes
         .get(*subtype)
-        .map(|entry| entry.external_id.as_str())
-        .ok_or_else(invalid)?;
-    if !matches!(
-        subtype,
-        "Forest" | "Island" | "Mountain" | "Plains" | "Swamp"
-    ) {
-        return Err(invalid());
-    }
-    validate_resolution_program(catalog, ability, true)?;
-    Ok(vec![RulesTextToken::Text(format!(
-        "When enchanted {subtype} is put into a graveyard, you may return this card from your graveyard to your hand."
-    ))])
+        .map(|entry| entry.external_id.as_str())?;
+    matches!(name, "Forest" | "Island" | "Mountain" | "Plains" | "Swamp").then_some(name)
 }
 
 pub(super) fn render_attached_creature_return(

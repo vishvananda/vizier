@@ -332,7 +332,7 @@ pub struct Lowering<'a> {
     /// static ability.
     pub host: Option<Host>,
     pub(super) enchanted_controller: Option<crate::StaticControllerScope>,
-    pub enchanted_land: Option<&'static str>,
+    pub(super) enchanted_land: Option<super::aura_return::EnchantedLand>,
     /// The type of the card's permanent, when it has one type that a static
     /// ability about "this creature" can name.
     pub source_creature: bool,

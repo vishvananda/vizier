@@ -7,7 +7,14 @@ use ir::{
 };
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 
-pub(super) fn enchanted_land(abilities: &[ir::Ability]) -> Option<&'static str> {
+/// The land that the card enchants: any land, or a land of one basic type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EnchantedLand {
+    Any,
+    Basic(&'static str),
+}
+
+pub(super) fn enchanted_land(abilities: &[ir::Ability]) -> Option<EnchantedLand> {
     abilities.iter().find_map(|ability| {
         let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
             ability.as_ref()
@@ -15,12 +22,18 @@ pub(super) fn enchanted_land(abilities: &[ir::Ability]) -> Option<&'static str> 
             ability
         };
         let ir::Ability::Enchant {
-            hosts: ir::EnchantHosts::Permanents(ObjectFilter::Subtype(kind)),
+            hosts: ir::EnchantHosts::Permanents(hosts),
         } = ability
         else {
             return None;
         };
-        super::vocabulary::basic_land_type_name(kind)
+        if matches!(hosts, ObjectFilter::CardType(CardType::Land)) {
+            return Some(EnchantedLand::Any);
+        }
+        let ObjectFilter::Subtype(kind) = hosts else {
+            return None;
+        };
+        super::vocabulary::basic_land_type_name(kind).map(EnchantedLand::Basic)
     })
 }
 
@@ -155,9 +168,14 @@ pub(super) fn lower(
     }
     let program = match (lowering.host_type()?, optional(body)?) {
         (PermanentType::Land, Return::Hand) => {
-            spec.object_filter = Some(crate::TargetSpecPredicate::PermanentSubtype(
-                lowering.enchanted_land?.to_owned(),
-            ));
+            spec.object_filter = Some(match lowering.enchanted_land? {
+                EnchantedLand::Any => {
+                    crate::TargetSpecPredicate::PermanentTypes(vec![PermanentType::Land])
+                }
+                EnchantedLand::Basic(kind) => {
+                    crate::TargetSpecPredicate::PermanentSubtype(kind.to_owned())
+                }
+            });
             trigger.optional_resolution = true;
             trigger.captures = Some(vec![crate::TriggerCapture::SourceZoneChangeSuccessor]);
             vizier_content_magic::attached_source_return::program(true)
