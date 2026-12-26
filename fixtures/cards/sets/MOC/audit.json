@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -764,7 +764,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:candidate condition other than an event of this turn]",
+          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:history of a combat or of the game]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2962,7 +2962,7 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:candidate condition other than an event of this turn]",
+      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:history of a combat or of the game]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3696,7 +3696,7 @@
         "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
         "objectfilter::allof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:candidate condition other than an event of this turn]",
+        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:history of a combat or of the game]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",

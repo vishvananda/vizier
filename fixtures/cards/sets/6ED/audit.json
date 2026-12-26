@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -2141,15 +2141,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -3024,29 +3015,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storm Cauldron",
-          "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
         "ability:activated",
@@ -3092,14 +3060,13 @@
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
         "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
         "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-        "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
         "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 10,
       "complete_unlock_count": 8,
-      "score": 9014,
+      "score": 9013,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -3285,7 +3252,7 @@
         {
           "name": "Storm Cauldron",
           "oracle_id": "5a51b168-02d1-4eb4-8ccc-614ab6f6cffa",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

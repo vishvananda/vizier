@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -2833,7 +2833,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
+          "ability_clause": "objectfilter::cast at abilities[{number}].ability.not [engine:cast record of a permanent or a card]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -5229,7 +5229,7 @@
     {
       "rank": 70,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:cast record of a permanent or a card]",
+      "normalized_template": "objectfilter::cast at abilities[{number}].ability.not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -5243,8 +5243,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Don't Blink",
-          "oracle_id": "5733c3fb-c533-456c-b30e-5d2b9e206b6b"
+          "name": "The Twelfth Doctor",
+          "oracle_id": "9ecf19ba-754e-4bb3-b526-fe9df87a0f08"
         }
       ],
       "unlocked_cards": []
@@ -5252,7 +5252,7 @@
     {
       "rank": 71,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::enteredfrom at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:origin zone of a battlefield entry]",
+      "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -5275,6 +5275,29 @@
     {
       "rank": 72,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::enteredfrom at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:origin zone of a battlefield entry]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Don't Blink",
+          "oracle_id": "5733c3fb-c533-456c-b30e-5d2b9e206b6b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 73,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::pairedwith at abilities[{number}].event.events[{number}].recipients.allof[{number}] [engine:relation that a departed creature had]",
       "semantic_fragments": [
         "ability:activated"
@@ -5296,7 +5319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -5319,7 +5342,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 75,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.second [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -5345,7 +5368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -5368,7 +5391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 76,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -5391,7 +5414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 77,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
       "semantic_fragments": [
@@ -5414,7 +5437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.subject [engine:this action on a union of sets]",
       "semantic_fragments": [
@@ -5437,7 +5460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 80,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -5460,7 +5483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 81,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -5478,29 +5501,6 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 81,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Twelfth Doctor",
-          "oracle_id": "9ecf19ba-754e-4bb3-b526-fe9df87a0f08"
         }
       ],
       "unlocked_cards": []
@@ -6017,6 +6017,7 @@
         "modeselection at abilities[{number}].announcement.modes [engine:a count of spell modes that sets x]",
         "movementdestination::library at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.destination [engine:chosen library order inside a loop]",
         "movementdestination::library at abilities[{number}].body.body.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+        "objectfilter::cast at abilities[{number}].ability.not [engine:cast record of a permanent or a card]",
         "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:cast record of a permanent or a card]",
         "objectfilter::chosenon at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that another object keeps]",
         "objectfilter::enteredfrom at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].anyof[{number}] [engine:origin zone of a battlefield entry]",
@@ -6034,7 +6035,6 @@
         "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.options[{number}].option.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
         "operation::eachobject at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no instruction repeated for each object of a set]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",

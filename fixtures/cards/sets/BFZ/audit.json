@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 5
+    "parsed": 250,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1691,19 +1691,9 @@
     {
       "name": "Ulamog's Despoiler",
       "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ulamog's Nullifier",
@@ -1883,34 +1873,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ulamog's Despoiler",
-          "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ulamog's Despoiler",
-          "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:damaged recipients of one of several damage instructions]",
       "semantic_fragments": [
         "ability:activated",
@@ -1942,7 +1904,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.changes[{number}].castspell.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -1965,7 +1927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::awaken at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -1991,7 +1953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].ability.event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2014,7 +1976,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2037,7 +1999,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2063,7 +2025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no block prohibition of a player]",
       "semantic_fragments": [
@@ -2094,25 +2056,19 @@
       ],
       "ability_clauses": [
         "comparison::sameparity at abilities[{number}].ability.changes[{number}].castspell.test [engine:object predicate for odd or even]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "objectfilter::sameobject at abilities[{number}].ability.event.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no block prohibition of a player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3305,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2204,
       "blocked_cards": [
         {
           "name": "Hedron Blade",
           "oracle_id": "cf7ca005-410d-40c8-aae4-89f41f81848b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ulamog's Despoiler",
-          "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29",
           "remaining_blocker_count": 0
         },
         {
@@ -2125,10 +2081,6 @@
         {
           "name": "Hedron Blade",
           "oracle_id": "cf7ca005-410d-40c8-aae4-89f41f81848b"
-        },
-        {
-          "name": "Ulamog's Despoiler",
-          "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29"
         },
         {
           "name": "Void Winnower",

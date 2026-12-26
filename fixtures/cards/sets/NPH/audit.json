@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 159,
-    "unsupported": 11
+    "parsed": 160,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -216,19 +216,9 @@
     {
       "name": "Cathedral Membrane",
       "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chained Throatseeker",
@@ -1474,34 +1464,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cathedral Membrane",
-          "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cathedral Membrane",
-          "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to remove]",
       "semantic_fragments": [
         "ability:activated"
@@ -1528,7 +1490,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
@@ -1556,7 +1518,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
       "semantic_fragments": [
@@ -1584,7 +1546,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -1607,7 +1569,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::manaadded at abilities[{number}].event [engine:mana addition event observer]",
       "semantic_fragments": [
@@ -1630,7 +1592,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1653,7 +1615,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1676,7 +1638,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
       "semantic_fragments": [
@@ -1699,7 +1661,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
       "semantic_fragments": [
@@ -1722,7 +1684,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -1745,7 +1707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -1768,7 +1730,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1791,7 +1753,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1814,7 +1776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -1851,7 +1813,6 @@
         "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].power [engine:no receipt of how many counters this removal took]",
         "expr::countersremoved at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:no receipt of how many counters this removal took]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::not at abilities[{number}].affected.objects.zone.filter [engine:static selector that reads a fact which its own layer changes]",
         "operation::removecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to remove]",
@@ -1864,9 +1825,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11017,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9916,
       "blocked_cards": [
         {
           "name": "Bludgeon Brawl",
@@ -1881,11 +1842,6 @@
         {
           "name": "Caged Sun",
           "oracle_id": "09b895ff-e729-48d1-bfc1-ea5fd7adda6a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cathedral Membrane",
-          "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00",
           "remaining_blocker_count": 0
         },
         {
@@ -1931,10 +1887,6 @@
         {
           "name": "Caged Sun",
           "oracle_id": "09b895ff-e729-48d1-bfc1-ea5fd7adda6a"
-        },
-        {
-          "name": "Cathedral Membrane",
-          "oracle_id": "0297eeb2-47ec-4f9a-b1ad-4e7286994f00"
         },
         {
           "name": "Gremlin Mine",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 8
+    "parsed": 247,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1234,19 +1234,9 @@
     {
       "name": "Ride Down",
       "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rite of the Serpent",
@@ -1963,34 +1953,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ride Down",
-          "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ride Down",
-          "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -2020,7 +1982,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2051,7 +2013,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::either at abilities[{number}] [engine:no static damage change of these alternative events]",
       "semantic_fragments": [
@@ -2084,7 +2046,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
       "semantic_fragments": [
@@ -2115,7 +2077,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -2138,7 +2100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2161,7 +2123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2195,14 +2157,13 @@
         "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
-        "objectfilter::allof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]"
+        "objectfilter::allof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "score": 4406,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3305,
       "blocked_cards": [
         {
           "name": "Herald of Anafenza",
@@ -2212,11 +2173,6 @@
         {
           "name": "Retribution of the Ancients",
           "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ride Down",
-          "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464",
           "remaining_blocker_count": 0
         },
         {
@@ -2233,10 +2189,6 @@
         {
           "name": "Retribution of the Ancients",
           "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        },
-        {
-          "name": "Ride Down",
-          "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464"
         },
         {
           "name": "Sorin, Solemn Visitor",

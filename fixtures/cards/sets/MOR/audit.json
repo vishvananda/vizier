@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 143,
-    "unsupported": 7
+    "parsed": 144,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -1036,19 +1036,9 @@
     {
       "name": "Vendilion Clique",
       "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vengeful Firebrand",
@@ -1278,34 +1268,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -1332,7 +1294,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
@@ -1355,7 +1317,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1389,14 +1351,13 @@
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5506,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4405,
       "blocked_cards": [
         {
           "name": "Grimoire Thief",
@@ -1411,11 +1372,6 @@
         {
           "name": "Swell of Courage",
           "oracle_id": "60033841-71c7-4370-a2bc-e570a5c100ea",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72",
           "remaining_blocker_count": 0
         },
         {
@@ -1436,10 +1392,6 @@
         {
           "name": "Swell of Courage",
           "oracle_id": "60033841-71c7-4370-a2bc-e570a5c100ea"
-        },
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
         },
         {
           "name": "Weight of Conscience",

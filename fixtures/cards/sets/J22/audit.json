@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 819,
   "status_counts": {
-    "parsed": 803,
-    "unsupported": 16
+    "parsed": 804,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -5591,19 +5591,9 @@
     {
       "name": "Vendilion Clique",
       "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vermin Gorger",
@@ -6148,34 +6138,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
         "ability:activated",
@@ -6205,7 +6167,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
@@ -6233,7 +6195,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -6261,7 +6223,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -6292,7 +6254,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]",
       "semantic_fragments": [
@@ -6320,7 +6282,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -6343,7 +6305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -6369,7 +6331,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -6392,7 +6354,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6415,7 +6377,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6438,7 +6400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -6461,7 +6423,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:a damage rider other than excess to a player]",
       "semantic_fragments": [
@@ -6489,7 +6451,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -6517,7 +6479,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
       "semantic_fragments": [
@@ -6556,7 +6518,6 @@
         "objectfilter::sameobject at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
@@ -6565,9 +6526,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12215,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11114,
       "blocked_cards": [
         {
           "name": "Agrus Kos, Eternal Soldier",
@@ -6615,11 +6576,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Weight of Conscience",
           "oracle_id": "42989c6d-75d9-4ddd-bb9f-f18c0eb005fe",
           "remaining_blocker_count": 0
@@ -6662,10 +6618,6 @@
         {
           "name": "Trove of Temptation",
           "oracle_id": "f624c0f1-1c09-4b7a-b140-11329f27e3c7"
-        },
-        {
-          "name": "Vendilion Clique",
-          "oracle_id": "244d4807-0802-41bc-9460-55ac38a28a72"
         },
         {
           "name": "Weight of Conscience",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -728,15 +728,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
           "semantic_fragments": [
             "ability:activated"
@@ -1281,6 +1272,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rhystic Cave",
+          "oracle_id": "609fbc2c-514a-4feb-aaad-b9e6dcfd335c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rhystic Cave",
+          "oracle_id": "609fbc2c-514a-4feb-aaad-b9e6dcfd335c"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
         "ability:activated",
@@ -1312,7 +1331,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
       "semantic_fragments": [
@@ -1340,7 +1359,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1368,7 +1387,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
       "semantic_fragments": [
@@ -1396,7 +1415,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
       "semantic_fragments": [
@@ -1424,53 +1443,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rhystic Cave",
-          "oracle_id": "609fbc2c-514a-4feb-aaad-b9e6dcfd335c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rhystic Cave",
-          "oracle_id": "609fbc2c-514a-4feb-aaad-b9e6dcfd335c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1500,7 +1473,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -1528,7 +1501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
       "semantic_fragments": [
@@ -1551,7 +1524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -1589,7 +1562,6 @@
       ],
       "ability_clauses": [
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:count that a static value cannot read]",
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
         "operand::ability at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of an ability that no keyword names]",
@@ -1603,7 +1575,7 @@
       "provisional_route": "B",
       "blocked_count": 10,
       "complete_unlock_count": 9,
-      "score": 10010,
+      "score": 10009,
       "blocked_cards": [
         {
           "name": "Brutal Suppression",

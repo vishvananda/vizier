@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 14
+    "parsed": 130,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -555,19 +555,9 @@
     {
       "name": "Illuminate",
       "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Illusion // Reality",
@@ -1427,34 +1417,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Illuminate",
-          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Illuminate",
-          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::modified at abilities[{number}] [engine:keyword with an added condition]",
       "semantic_fragments": [
         "ability:activated"
@@ -1476,7 +1438,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
@@ -1499,7 +1461,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -1522,7 +1484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount.multiply[{number}] [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -1545,7 +1507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.others [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -1568,7 +1530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
       "semantic_fragments": [
@@ -1591,7 +1553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1617,7 +1579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1640,7 +1602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -1666,7 +1628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -1692,7 +1654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -1718,7 +1680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -1741,7 +1703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -1764,7 +1726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1787,7 +1749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].body.instructions[{number}].operation [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -1810,7 +1772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1836,7 +1798,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -1859,7 +1821,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -1885,7 +1847,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -1928,16 +1890,15 @@
         "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:library order chosen by another player]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "oracle face assembly refused: declaration",
         "playerrule::spendcoloras at abilities[{number}].body.instructions[{number}].operation [engine:no payment reads this mana spending permission]",
         "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
         "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 7,
-      "score": 8117,
+      "blocked_count": 10,
+      "complete_unlock_count": 6,
+      "score": 7016,
       "blocked_cards": [
         {
           "name": "Dead Ringers",
@@ -1963,11 +1924,6 @@
           "name": "Guided Passage",
           "oracle_id": "f4b30f6c-09ac-407e-9c72-da64d212ce93",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Illuminate",
-          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Illusion // Reality",
@@ -2011,10 +1967,6 @@
         {
           "name": "False Dawn",
           "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4"
-        },
-        {
-          "name": "Illuminate",
-          "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
         },
         {
           "name": "Tahngarth's Glare",

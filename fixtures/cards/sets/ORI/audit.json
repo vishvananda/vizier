@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1088,15 +1088,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
@@ -2391,6 +2382,34 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+          "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+          "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
       "semantic_fragments": [
         "ability:activated"
@@ -2412,7 +2431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2435,7 +2454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].castspell [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2453,29 +2472,6 @@
         {
           "name": "Alhammarret, High Arbiter",
           "oracle_id": "c2531360-61f8-4edc-886b-408811a0639d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
-          "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456"
         }
       ],
       "unlocked_cards": []
@@ -2796,29 +2792,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
-          "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
         "ability:activated"
@@ -2853,7 +2826,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:look back for one card that leaves a graveyard]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].castspell [engine:card name chosen for a filter]",
-        "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::union at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle of cards outside a graveyard or a hand]",
@@ -2867,7 +2839,7 @@
       "provisional_route": "B",
       "blocked_count": 10,
       "complete_unlock_count": 7,
-      "score": 8015,
+      "score": 8014,
       "blocked_cards": [
         {
           "name": "Alhammarret, High Arbiter",

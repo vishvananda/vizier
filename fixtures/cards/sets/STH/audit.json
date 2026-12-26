@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 135,
-    "unsupported": 8
+    "parsed": 136,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -553,19 +553,9 @@
     {
       "name": "Mox Diamond",
       "oracle_id": "f3c5978a-70fa-431f-933b-b954bd0db0ea",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mulch",
@@ -782,6 +772,18 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::retarget at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:a new target that the effect names]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1156,65 +1158,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mox Diamond",
-          "oracle_id": "f3c5978a-70fa-431f-933b-b954bd0db0ea"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mox Diamond",
-          "oracle_id": "f3c5978a-70fa-431f-933b-b954bd0db0ea"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Silver Wyvern",
-          "oracle_id": "4baa8f05-1ef8-4770-8c66-ef5f0f02a717"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Silver Wyvern",
-          "oracle_id": "4baa8f05-1ef8-4770-8c66-ef5f0f02a717"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
         "ability:activated"
@@ -1241,7 +1184,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
       "semantic_fragments": [
@@ -1269,7 +1212,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -1292,7 +1235,33 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Silver Wyvern",
+          "oracle_id": "4baa8f05-1ef8-4770-8c66-ef5f0f02a717"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1315,7 +1284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -1338,7 +1307,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1361,7 +1330,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -1379,6 +1348,32 @@
         {
           "name": "Reins of Power",
           "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::retarget at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:a new target that the effect names]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Silver Wyvern",
+          "oracle_id": "4baa8f05-1ef8-4770-8c66-ef5f0f02a717"
         }
       ],
       "unlocked_cards": []
@@ -1416,7 +1411,6 @@
       "ability_clauses": [
         "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
         "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
@@ -1427,9 +1421,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7710,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6609,
       "blocked_cards": [
         {
           "name": "Dream Halls",
@@ -1439,11 +1433,6 @@
         {
           "name": "Invasion Plans",
           "oracle_id": "db9c0d94-9fa5-4f07-be48-23e19d2f3d68",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mox Diamond",
-          "oracle_id": "f3c5978a-70fa-431f-933b-b954bd0db0ea",
           "remaining_blocker_count": 0
         },
         {
@@ -1477,10 +1466,6 @@
           "oracle_id": "db9c0d94-9fa5-4f07-be48-23e19d2f3d68"
         },
         {
-          "name": "Mox Diamond",
-          "oracle_id": "f3c5978a-70fa-431f-933b-b954bd0db0ea"
-        },
-        {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147"
         },
@@ -1505,7 +1490,8 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]"
+        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
+        "operation::retarget at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:a new target that the effect names]"
       ],
       "likely_primitives": [
         "TargetSpec"
@@ -1513,7 +1499,7 @@
       "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1102,
       "blocked_cards": [
         {
           "name": "Silver Wyvern",

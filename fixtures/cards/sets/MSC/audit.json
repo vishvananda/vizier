@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 616,
   "status_counts": {
-    "parsed": 560,
-    "unsupported": 56
+    "parsed": 561,
+    "unsupported": 55
   },
   "cards": [
     {
@@ -3472,28 +3472,9 @@
     {
       "name": "Reed Richards, Smartest Man",
       "oracle_id": "51f55021-04e0-49bf-8f1f-de2a578c95fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rejuvenating Springs",
@@ -7156,52 +7137,6 @@
     {
       "rank": 75,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reed Richards, Smartest Man",
-          "oracle_id": "51f55021-04e0-49bf-8f1f-de2a578c95fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 76,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reed Richards, Smartest Man",
-          "oracle_id": "51f55021-04e0-49bf-8f1f-de2a578c95fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 77,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]",
       "semantic_fragments": [
         "ability:activated",
@@ -7226,7 +7161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -7312,17 +7247,15 @@
         "playerref::holder at abilities[{number}].body.instructions[{number}].operation.event.defenders.allof.left.countplayers [engine:selector of the player who holds a designation]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no attack prohibition of a defender]",
-        "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
-        "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
         "rulechange::requirecombat at abilities[{number}].ability.then[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
         "spellcostmodifier::reduce at abilities[{number}].limits.modifiers [engine:no cost program states this generic activation cost change]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 47,
-      "complete_unlock_count": 40,
-      "score": 44758,
+      "blocked_count": 46,
+      "complete_unlock_count": 39,
+      "score": 43656,
       "blocked_cards": [
         {
           "name": "Alex Wilder, Runaway",
@@ -7492,11 +7425,6 @@
         {
           "name": "Quantum Reduction",
           "oracle_id": "4e18d20f-f153-4607-9201-3e22591474db",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reed Richards, Smartest Man",
-          "oracle_id": "51f55021-04e0-49bf-8f1f-de2a578c95fc",
           "remaining_blocker_count": 0
         },
         {
@@ -7676,10 +7604,6 @@
         {
           "name": "Quantum Reduction",
           "oracle_id": "4e18d20f-f153-4607-9201-3e22591474db"
-        },
-        {
-          "name": "Reed Richards, Smartest Man",
-          "oracle_id": "51f55021-04e0-49bf-8f1f-de2a578c95fc"
         },
         {
           "name": "Rhino's Rampage",

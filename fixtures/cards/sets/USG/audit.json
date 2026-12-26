@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "022e710d719ebc3852f76d151c50fd069bd87d5c5f21041698e43d2cb0f8d0ec",
+  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -2098,7 +2098,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
+          "ability_clause": "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2490,6 +2490,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Temporal Aperture",
+          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Temporal Aperture",
+          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
       "semantic_fragments": [
         "ability:activated"
@@ -2516,7 +2544,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -2549,7 +2577,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
       "semantic_fragments": [
@@ -2577,7 +2605,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2605,7 +2633,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
       "semantic_fragments": [
@@ -2633,7 +2661,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2657,34 +2685,6 @@
         {
           "name": "Defensive Formation",
           "oracle_id": "9386f4d3-aa72-4849-8921-83740762dc0e"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Temporal Aperture",
-          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Temporal Aperture",
-          "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894"
         }
       ]
     },
@@ -2826,6 +2826,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
+        "duration::either at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a library change also ends]",
         "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
         "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
         "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
@@ -2834,7 +2835,6 @@
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
         "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
-        "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]"
       ],
       "likely_primitives": [],
