@@ -158,10 +158,10 @@ fn a_copy_sits_beside_the_record_of_a_use() {
     );
 }
 
-/// Another effect beside a copy still has no engine path.
+/// Rule 608.2c: an effect before a copy is an ordinary step of the sequence.
 #[test]
-fn a_copy_refuses_another_effect() {
-    refused(
+fn a_copy_admits_another_effect() {
+    admitted(
         "Creature — Human",
         "Whenever you cast an instant or sorcery spell, draw a card, then copy that spell. You may choose new targets for the copy.",
     );

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.flow53.aziza_taps_three_creatures_and_the_copy_takes_a_new_target";
+case = "Three creatures are tapped and then the copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "persistence:flow53-aziza_taps_three_creatures_and_the_copy_takes_a_new_target"];
+covers = ["608.2c", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "70e10cb9-ae27-4dba-9a0d-34a78f924774" as $aziza { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $aziza choice 0 = true;
+  A choose for $aziza choice 0 = [$aziza, $m1, $m2];
+  checkpoint;
+  A choose for $aziza choice 0 = $m1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

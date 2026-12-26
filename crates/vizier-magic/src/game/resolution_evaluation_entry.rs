@@ -259,7 +259,14 @@ pub(in crate::game) fn begin(
     // Let the ordinary resolution owner finish an Aura's empty resolution.
     // An explicit damage-source program still needs its cursor: its attachment
     // query can recover the departed host, and provenance must survive planning.
-    if crate::game::triggers::resolves_without_attachment(engine.rules_query(), definition, ability)
+    // A sequence with a copy also needs it: an Aura on a player has no attached
+    // object, and only the cursor resolves the sequence.
+    if !super::stack_copy::sequenced(program)
+        && crate::game::triggers::resolves_without_attachment(
+            engine.rules_query(),
+            definition,
+            ability,
+        )
         && !program
             .captures
             .iter()

@@ -1,10 +1,9 @@
-//! What may stand beside a copy of an observed stack object.
+//! Where a copy of an observed stack object can resolve.
 //!
-//! The engine makes the copies, and asks for their new targets, only when the
-//! copy is the one effect that the resolution gives, beside the record of a use
-//! limit. Conditions and the
-//! branches that exclude each other can surround it, and a resolution payment
-//! can come before it. The copy of each new target commits no payment.
+//! A copy is an instruction like any other: the resolution waits at it for the
+//! new targets (`frame::resume` checks that a rebuild reaches the wait). The
+//! stages that apply their effects themselves cannot wait there, and only a
+//! copy that stands alone commits a resolution payment.
 //!
 //! Work: linear in the program.
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -12,8 +11,7 @@
 use vizier_content_magic::casualty::is_marked_copy_program;
 use vizier_rules::choice_prefix::read_only;
 use vizier_rules::{
-    ActionKind, Operation, Program, ProgramKind, ProposalKind, Register, ValueType,
-    inspect_invocations, register_flow,
+    ActionKind, Operation, Program, Register, ValueType, inspect_invocations, register_flow,
 };
 
 use super::{Lowered, Lowering, NodeCapability, Scope, ir};
@@ -44,28 +42,20 @@ pub(super) fn admit(
             .filter(|parameter| parameter.value_type == ValueType::Object)
             .copied()
             .gather();
-        // "Do this only once each turn" records its use with the copy. The
-        // engine does so for one copy, not for a copy for each recipient.
-        let marks = |kind| kind == ActionKind::TakeAbilityAction;
+        let copies_alone = sites.actions_are_isolated || is_marked_copy_program(program);
         let each = sites
             .actions
             .iter()
             .any(|site| site.kind == ActionKind::CopyStackObjectForEach);
-        let beside_ok = !each
-            && scope.payment.is_none()
-            && scope.observed_stack_object.is_some()
-            && is_beside_copy_program(program);
-        if !(sites.actions_are_isolated || is_marked_copy_program(program) || beside_ok)
-            || sites.actions.iter().any(|site| {
-                !matches!(
-                    site.kind,
-                    ActionKind::CopyStackObject | ActionKind::CopyStackObjectForEach
-                ) && (each || !marks(site.kind))
-            })
-        {
-            Some("another effect beside a copy of an observed spell")
-        } else if scope.payment.is_some() && each {
+        if scope.payment.is_some() && each {
             Some("a copy for each new target after a payment")
+        } else if each && !copies_alone {
+            // The resolution cannot wait at a copy for each target.
+            Some("another effect beside a copy for each new target")
+        } else if scope.payment.is_some() && !copies_alone {
+            // The payment is asked outside the program, and only the path of
+            // a copy alone commits it.
+            Some("another effect beside a copy after a payment")
         } else if reads_another_object(scope, &objects) {
             // Another object parameter reads another object.
             Some("a second read of the cast spell beside its copy")
@@ -76,119 +66,6 @@ pub(super) fn admit(
     match gap {
         Some(gap) => Err(lowering.refuse("Program", body, NodeCapability::Engine(gap))),
         None => Ok(()),
-    }
-}
-
-/// Whether a triggered-ability program holds one copy of an observed stack
-/// object beside only use marks and non-waiting counter, life, or draw
-/// proposals (rules 603.2h and 608.2c).
-pub(super) fn is_beside_copy_program(program: &Program) -> bool {
-    program.kind == ProgramKind::TriggerResolution
-        && inspect_invocations(program)
-            .actions
-            .iter()
-            .any(|site| site.kind == ActionKind::CopyStackObject)
-        && admits_beside_copy(&program.operations, 0).is_some_and(|copies| copies <= 1)
-}
-
-/// Whether `operations` contain at most one `CopyStackObject` on any path
-/// beside only use marks and non-waiting proposals that do not allocate object
-/// identities or move the observed spell.
-///
-/// Returns the maximum copy count across paths starting from `copies`.
-fn admits_beside_copy(operations: &[Operation], mut copies: u8) -> Option<u8> {
-    for operation in operations {
-        copies = admit_beside_op(operation, copies)?;
-    }
-    Some(copies)
-}
-
-fn admit_beside_op(operation: &Operation, copies: u8) -> Option<u8> {
-    match operation {
-        Operation::ApplyAction { kind, .. } => {
-            if *kind == ActionKind::CopyStackObject {
-                (copies == 0).then_some(1)
-            } else if *kind == ActionKind::TakeAbilityAction || kind.is_resolving_spell_exit() {
-                Some(copies)
-            } else {
-                None
-            }
-        }
-        Operation::ProposeEvent { kind, .. } => {
-            let allowed = match kind {
-                ProposalKind::CounterChange | ProposalKind::LifeChange => true,
-                ProposalKind::Draw => copies > 0,
-                ProposalKind::Damage
-                | ProposalKind::ZoneMove
-                | ProposalKind::CreateToken
-                | ProposalKind::CreateTokenCopy
-                | ProposalKind::Discard
-                | ProposalKind::TapState
-                | ProposalKind::Reveal
-                | ProposalKind::RecordChosenValue
-                | ProposalKind::DestroyObjects => false,
-            };
-            allowed.then_some(copies)
-        }
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } => {
-            let then_copies = admits_beside_copy(then_operations, copies)?;
-            let else_copies = admits_beside_copy(else_operations, copies)?;
-            Some(then_copies.max(else_copies))
-        }
-        Operation::ConstInt { .. }
-        | Operation::ConstBool { .. }
-        | Operation::ConstDuration { .. }
-        | Operation::ConstScheduleBoundary { .. }
-        | Operation::ConstEntryValueDomain { .. }
-        | Operation::ConstVoteDomain { .. }
-        | Operation::ConstCapturedRule { .. }
-        | Operation::ConstCombatMembership { .. }
-        | Operation::AsObjectSet { .. }
-        | Operation::ConstSubtype { .. }
-        | Operation::LoadCapture { .. }
-        | Operation::Query { .. }
-        | Operation::ResolveRegion { .. }
-        | Operation::Select { .. }
-        | Operation::SelectMatching { .. }
-        | Operation::SelectEntering { .. }
-        | Operation::CountMoves { .. }
-        | Operation::AggregateObjects { .. }
-        | Operation::ValidateTarget { .. }
-        | Operation::CalculateCost { .. }
-        | Operation::Capture { .. }
-        | Operation::CheckedSubtractFloorZero { .. }
-        | Operation::CheckedAdd { .. }
-        | Operation::CheckedSubtract { .. }
-        | Operation::CompareInt { .. }
-        | Operation::CheckedDivide { .. }
-        | Operation::CheckedNegate { .. }
-        | Operation::IntegerFunction { .. }
-        | Operation::CheckedMultiply { .. }
-        | Operation::AsTarget { .. }
-        | Operation::Return
-        | Operation::Fail { .. } => Some(copies),
-        Operation::ForEach { .. }
-        | Operation::Simultaneous { .. }
-        | Operation::Choose { .. }
-        | Operation::PayCost { .. }
-        | Operation::ChooseOutsideCard { .. }
-        | Operation::ProposeEventWithResult { .. }
-        | Operation::ProposeZoneMoveThen { .. }
-        | Operation::ReplaceDamage { .. }
-        | Operation::NativeCall { .. }
-        | Operation::EmitContribution { .. }
-        | Operation::EmitSpellCostAdjustment { .. }
-        | Operation::ChangeSpell { .. }
-        | Operation::EmitPlayPermission { .. }
-        | Operation::EmitProtection { .. }
-        | Operation::EmitProhibition { .. }
-        | Operation::EmitGraveyardExile { .. }
-        | Operation::EmitDamageRule { .. }
-        | Operation::EmitRestriction { .. } => None,
     }
 }
 

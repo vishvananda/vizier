@@ -8,7 +8,7 @@
 use std::collections::VecDeque;
 
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActionKind, Program};
+use vizier_rules::{ActionKind, Capability, Program};
 
 use super::Step;
 use crate::game::command::{BoundaryPlan, faulted, rejected};
@@ -18,16 +18,17 @@ use crate::game::{
     CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, TargetSelection,
 };
 use crate::state::{
-    CauseRef, EvaluationRequest, ProgramEvaluation, StackChoices, StackCopyInstruction,
+    CastMethod, CauseRef, EvaluationRequest, ObjectRole, ProgramEvaluation, StackChoices,
+    StackCopyInstruction,
 };
 
 /// Whether the program copies an object on the stack and does something else
 /// too. A program whose one effect is the copy has its own path.
 pub(super) fn sequenced(program: &Program) -> bool {
-    vizier_rules::inspect_invocations(program)
-        .actions
-        .iter()
-        .any(|site| site.kind == ActionKind::CopyStackObject)
+    // Every resolution asks this, so a program without a copy stops here.
+    program
+        .required_capabilities
+        .contains(&Capability::CoreAction(ActionKind::CopyStackObject))
         && !vizier_rules::inspect_invocations(program).actions_are_isolated
         && !vizier_content_magic::casualty::is_marked_copy_program(program)
 }
@@ -101,13 +102,45 @@ pub(in crate::game) fn rebuild(
     super::proliferate_prefix::rebuild_stack_copy(engine, object, chooser)
 }
 
+/// Whether every object above a resolving object is a copy that its sequence
+/// made, so that the stack of a player view can be rebuilt at a later wait.
+pub(in crate::game) fn proves_own_copies(
+    engine: &MagicEngine,
+    object: ObjectId,
+    above: &[ObjectId],
+) -> bool {
+    let Some(ability) = engine.rules_query().resolution_ability(object) else {
+        return false;
+    };
+    let copies = engine
+        .pack
+        .catalog()
+        .program(ability.program)
+        .is_some_and(sequenced);
+    copies
+        && above.iter().all(|copy| {
+            engine
+                .state
+                .objects()
+                .get(*copy)
+                .is_some_and(|object| match &object.role {
+                    ObjectRole::Spell(spell) => matches!(spell.cast_via, CastMethod::Copy),
+                    ObjectRole::StackAbility(ability) => ability.is_copy,
+                    ObjectRole::ZoneCard
+                    | ObjectRole::Permanent(_)
+                    | ObjectRole::InherentAbility(_)
+                    | ObjectRole::Emblem { .. } => false,
+                })
+        })
+}
+
 /// Whether the state alone gives the evaluation that waits, so that a player
 /// view can rebuild the wait.
 pub(in crate::game) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
     pending(cursor)
         && cursor.evaluation.as_ref().is_some_and(|retained| {
             rebuild(engine, cursor.subject.object(), cursor.decision_player)
-                .is_ok_and(|fresh| fresh == *retained)
+                .is_ok_and(|fresh| super::same_pending(engine, &fresh, retained))
         })
 }
 

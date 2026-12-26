@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.flow53.mathise_rolls_twenty_and_the_copy_takes_a_new_target";
+case = "A roll of twenty copies the spell and the copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "persistence:flow53-mathise_rolls_twenty_and_the_copy_takes_a_new_target"];
+covers = ["608.2c", "706.2a", "707.10", "707.10c"];
+seed = 3;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "61be7df8-cc78-4822-9e70-f226a8a96c9d" as $mathise { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+  }
+}
+
+actions {
+  A cast $axe targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $mathise choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

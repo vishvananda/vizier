@@ -150,7 +150,11 @@ fn install_live(
         });
         if !graph.pending
             || graph.priority != crate::SemanticPriorityState::Unavailable
-            || !(casts || crate::game::demonstrate_copy::proves_own_copy(engine, object, &above))
+            || !(casts
+                || crate::game::demonstrate_copy::proves_own_copy(engine, object, &above)
+                || crate::game::resolution_evaluation::stack_copy::proves_own_copies(
+                    engine, object, &above,
+                ))
         {
             return Err(SimulationError::InvalidObservation);
         }

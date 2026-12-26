@@ -157,7 +157,7 @@ fn a_copy_beside_non_waiting_proposals_lowers() {
     refused(
         "Creature — Goblin Wizard",
         "Whenever you cast an instant or sorcery spell, flip a coin. If you lose the flip, return that spell to its owner's hand. If you win the flip, copy that spell, and you may choose new targets for the copy.",
-        "another effect beside a copy of an observed spell",
+        "a second read of the cast spell beside its copy",
     );
 }
 
@@ -545,5 +545,29 @@ fn a_delayed_body_reads_its_source_and_the_event_object() {
     lowered(
         "Enchantment — Aura",
         "Enchant creature\nWhen enchanted creature attacks, return it and this Aura to their owners' hands at end of combat.",
+    );
+}
+
+/// Rules 608.2c and 707.10c: a copy waits for its new targets as an ordinary
+/// step, also beside a tap payment and inside a player loop.
+#[test]
+fn a_copy_is_a_step_of_a_sequence() {
+    lowered(
+        "Creature — Human",
+        "Whenever you cast an instant or sorcery spell, you may tap three untapped creatures you control. If you do, copy that spell. You may choose new targets for the copy.",
+    );
+    lowered(
+        "Enchantment — Aura Curse",
+        "Enchant player\nWhenever enchanted player casts an instant or sorcery spell, each other player may copy that spell and may choose new targets for the copy they control.",
+    );
+    refused(
+        "Enchantment",
+        "Whenever you cast a spell that targets only a single creature you control, create a 1/1 red Soldier creature token with haste, then copy that spell. The copy targets that token.",
+        "another effect beside a copy for each new target",
+    );
+    refused(
+        "Enchantment",
+        "Whenever you cast an instant or sorcery spell, you may pay {2}. If you do, draw a card and copy that spell. You may choose new targets for the copy.",
+        "another effect beside a copy after a payment",
     );
 }

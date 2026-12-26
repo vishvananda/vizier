@@ -18,6 +18,9 @@ pub(in crate::game) fn concede(
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
 ) -> Option<MagicOutcome> {
+    if let Some(outcome) = copy_departure(engine, meta, departure) {
+        return Some(outcome);
+    }
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
     if let Some(answered) = loop_answer(engine, meta, cursor, evaluation) {
@@ -305,6 +308,45 @@ fn loop_answer(
         .get_mut(usize::from(request.result))? = Some(answer);
     answered.requests.pop_front();
     Some(answered)
+}
+
+/// A wait for the new targets of a copy: the resolution ends with its own
+/// controller, and a chooser who leaves gets no copy while the rest of the
+/// sequence goes on (rules 800.4a and 800.4d). `None` is another departure.
+fn copy_departure(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+) -> Option<MagicOutcome> {
+    let cursor = engine.in_flight.as_ref()?;
+    let evaluation = cursor.evaluation.as_ref()?;
+    let Some(EvaluationRequest::StackCopy(request)) = evaluation.requests.front() else {
+        return None;
+    };
+    let object = cursor.subject.object();
+    let resolver_leaves = engine.rules_query().controller(object) == Some(meta.player);
+    if cursor.address != engine.state.active_flow_address()
+        || !(resolver_leaves || request.controller == meta.player)
+    {
+        return None;
+    }
+    if let Err(error) = validate(engine, cursor) {
+        return Some(faulted(error));
+    }
+    if resolver_leaves {
+        return Some(commit_departure(engine, meta, departure));
+    }
+    let mut evaluation = evaluation.clone();
+    evaluation.requests.pop_front();
+    let mut plan = super::resolution_prefix(engine, object);
+    plan.before.extend_from_slice(departure);
+    Some(run(
+        engine,
+        meta,
+        object,
+        evaluation,
+        Some(Prefix::RefreshRequest(plan)),
+    ))
 }
 
 /// The departure removes the resolving object, so no instruction continues.
