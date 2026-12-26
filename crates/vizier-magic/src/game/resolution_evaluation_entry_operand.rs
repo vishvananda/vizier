@@ -45,6 +45,14 @@ where
         }
     }
 
+    /// Whether the planned move itself says that the entrant is face down.
+    pub(in crate::game) fn enters_face_down(&self) -> bool {
+        match self {
+            Self::Move(request) => matches!(request.borrow().face_down, Some(Some(_))),
+            Self::Created(..) | Self::Meld(..) => false,
+        }
+    }
+
     pub(in crate::game) fn entry(
         &self,
         view: &MagicEngine,
@@ -64,8 +72,13 @@ where
                 else {
                     return None;
                 };
+                // A permanent that enters face down has no abilities of its
+                // own (rule 708.2a).
                 let abilities = copy.as_ref().map_or_else(
                     || {
+                        if self.enters_face_down() {
+                            return Some(Vec::new());
+                        }
                         view.card_definition(request.object).map(|definition| {
                             view.pack
                                 .abilities(definition)

@@ -31,8 +31,6 @@ pub(super) fn replace_requests<'a>(
             game,
             location,
             role,
-            copy,
-            face,
             ..
         } = &request.destination
         else {
@@ -62,11 +60,7 @@ pub(super) fn replace_requests<'a>(
         if !spell_copy && object.location == query.location(ZoneKind::Stack, None) {
             continue;
         }
-        let entrant = Entrant::Move {
-            object: request.object,
-            copy: copy.as_deref(),
-            face: *face,
-        };
+        let entrant = Entrant::Planned(request);
         if !query.uncast_entry_exiled(entering.base_controller, entrant)? {
             continue;
         }

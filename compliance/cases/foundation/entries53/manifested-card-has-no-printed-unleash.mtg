@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entries53.manifested_card_has_no_printed_unleash";
+case = "A manifested card asks nothing for its printed unleash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword"];
+covers = ["708.2a", "708.3", "702.98a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  zone A.library bottom_to_top { card oracle "4117e428-0c78-4dea-9019-dd1836fbb03e" as $subject { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $spell;
+}

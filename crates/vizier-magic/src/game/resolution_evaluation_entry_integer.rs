@@ -192,11 +192,12 @@ pub(super) fn has_open_choice(
     {
         return Ok(true);
     }
-    // A card turned face down before it enters has nothing to ask (CR 708.3).
+    // A card turned face down before it enters asks nothing of its own (CR
+    // 708.3). A move that says so asks what it is given (CR 614.12).
     let face_down = values::turned_face_down(&request.mutations);
     let mut open = false;
     inspect(&request.mutations, &mut |operand| {
-        if !open && !face_down.contains(&operand.object()) {
+        if !open && (operand.enters_face_down() || !face_down.contains(&operand.object())) {
             // A value that the entrant already carries is not asked again.
             open = operand
                 .choice(view)?

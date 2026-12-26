@@ -220,8 +220,19 @@ fn plan_entry(
         };
         // A rule about entering tapped reads the face-down permanent (rules
         // 614.12 and 708.2a).
-        let tap = engine.entry_tap_by_rule(controller, Entrant::Planned(&entering(tapped)))?;
-        requests.push(entering(tap.apply(tapped)));
+        let request = entering(tapped);
+        let tap = engine.entry_tap_by_rule(controller, Entrant::Planned(&request))?;
+        // It has no abilities of its own as it enters (rule 708.2a), but it
+        // can be given some.
+        let abilities = engine.entering_abilities_of_move(&request, Vec::new())?;
+        let counters = engine.entry_counters_for_abilities(
+            &abilities,
+            None,
+            None,
+            controller,
+            Some(object),
+        )?;
+        requests.push(entering(tap.apply(tapped)).with_counters(counters));
     }
     Ok(())
 }
