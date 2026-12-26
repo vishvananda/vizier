@@ -520,6 +520,15 @@ pub(super) fn milled_by_controller(scope: &Scope, result: u32) -> bool {
         .is_some_and(|producer| producer.own_mill)
 }
 
+/// Whether the instruction of this result is a noted mill, of the controller
+/// or of several players.
+pub(super) fn milled(scope: &Scope, result: u32) -> bool {
+    scope
+        .batch_moves
+        .get(&result)
+        .is_some_and(|producer| producer.moved == Moved::Milled)
+}
+
 /// Whether an instruction of this result is a noted exile of cards.
 pub(super) fn exiled(scope: &Scope, result: u32) -> bool {
     scope

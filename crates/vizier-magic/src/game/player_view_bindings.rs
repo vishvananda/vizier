@@ -732,6 +732,17 @@ fn offer_source_facts(
             ability_sources.extend(zone.cards.iter().map(|card| card.handle.0));
             castable.extend(zone.cards.iter().map(|card| card.handle.0));
             mana_sources.extend(zone.cards.iter().map(|card| card.handle.0));
+        } else if region.configuration.kind == ZoneKind::Graveyard {
+            // A resolution can name a card of another player's graveyard.
+            let named = zone
+                .cards
+                .iter()
+                .map(|card| card.handle)
+                .filter(|&handle| granted(graph, view.viewer, handle))
+                .map(|handle| handle.0)
+                .collect::<Vec<_>>();
+            playable.extend(&named);
+            castable.extend(&named);
         }
     }
     let mut back_playable = playable.clone();
@@ -887,9 +898,7 @@ pub(super) fn validate_pinned_offers(
         for row in &zone.cards {
             // A resolution named this card for the viewer. Its terms and its
             // deadline are the engine's to apply.
-            if region.configuration.scope == RegionScope::Player(view.viewer)
-                && granted(graph, view.viewer, row.handle)
-            {
+            if granted(graph, view.viewer, row.handle) {
                 continue;
             }
             if view.actions.iter().any(|offer| {

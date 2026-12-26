@@ -1085,7 +1085,7 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
             set: moved.arrivals,
         });
     }
-    if move_results::milled_by_controller(scope, result) {
+    if move_results::milled(scope, result) {
         return Ok(Source::Milled(result));
     }
     // A transition moved one object or one announced group. "That card" after

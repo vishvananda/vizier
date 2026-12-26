@@ -146,6 +146,7 @@ impl MagicEngine {
                     .copied()
                     .filter(|object| graveyard_play_allowed(self, *object, viewer)),
             )
+            .chain(super::super::play_grant::in_other_graveyards(self, viewer))
             .chain(super::super::commander_cast::castable_cards(self, viewer))
             .collect::<Vec<_>>();
         drop(span_playable);
