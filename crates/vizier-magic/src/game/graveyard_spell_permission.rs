@@ -370,11 +370,78 @@ pub(super) fn permanent_spell_value(
     (!excluded).then_some(value.get())
 }
 
+/// The permissions that this cast can use: all of them that allow it, less
+/// those that the choice of a gift rules out.
+pub(super) fn grants(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+    announced: &crate::state::StackChoices,
+) -> Grants {
+    let mut grants = every_grant(engine, player, card, face, announced);
+    let elected = announced
+        .offered
+        .filter(|ability| super::play_rider::has(&engine.pack, *ability));
+    if elected.is_some() || !grants.termed.is_empty() {
+        let plain = plain_library_cast(engine, player, card, face);
+        let gives = |ability| super::play_rider::has(&engine.pack, ability);
+        super::play_rider::settle(&mut grants, elected, gives, plain);
+    }
+    grants
+}
+
+/// Whether nothing but two or more gifts allows this cast, so that the player
+/// chooses one as they announce it.
+pub(super) fn gifts_only(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+    announced: &crate::state::StackChoices,
+) -> bool {
+    announced.offered.is_none()
+        && gift_choices(engine, player, card, face, announced).len() > 1
+        && !grants(engine, player, card, face, announced).allows_one()
+}
+
+/// The permissions with a gift that the player can choose for this cast in
+/// place of a plain one.
+pub(super) fn gift_choices(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+    announced: &crate::state::StackChoices,
+) -> Vec<AbilityDefId> {
+    let grants = every_grant(engine, player, card, face, announced);
+    if grants.termed.is_empty() {
+        return Vec::new();
+    }
+    super::play_rider::choosable(
+        &grants,
+        |ability| super::play_rider::has(&engine.pack, ability),
+        plain_library_cast(engine, player, card, face),
+    )
+}
+
+/// Whether a permission of card types alone lets the player cast the top card
+/// of their library.
+fn plain_library_cast(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+) -> bool {
+    super::library_top_permission::is_top(engine, player, card)
+        && super::library_top_permission::type_permission_allows(engine, player, card, face)
+}
+
 /// The permissions that allow this cast, from the graveyard or from the top
 /// of the library. A caller must first establish a legal announcement or
 /// preview the exact face with its current variable choices. This is only an
 /// additional zone permission, never an alternate cost or a timing exception.
-pub(super) fn grants(
+fn every_grant(
     engine: &super::MagicEngine,
     player: PlayerId,
     card: ObjectId,
@@ -453,7 +520,8 @@ fn permanent_grants(
 /// Whether the available source can open an ordinary graveyard announcement.
 /// The exact announced face and paid mana value are checked again before commit.
 /// Two different limited permissions are ambiguous: the engine has no choice
-/// between them, so the card is not offered.
+/// between them, so the card is not offered. Two gifts are chosen between as
+/// the cast is announced.
 pub(super) fn can_start(
     engine: &super::MagicEngine,
     player: PlayerId,
@@ -465,6 +533,7 @@ pub(super) fn can_start(
         && super::play_permission::announced_face(engine, card, back).is_some_and(|face| {
             let grants = grants(engine, player, card, face, choices);
             grants.allows_one() && payable_with_added_costs(engine, face, &grants)
+                || gifts_only(engine, player, card, face, choices)
         })
 }
 
@@ -595,6 +664,10 @@ pub(super) fn bind_paid_request(
     }
     // A permission to cast card types from the library has no use limit.
     if library
+        && !spell
+            .choices
+            .offered
+            .is_some_and(|ability| super::play_rider::has(query.pack, ability))
         && super::library_top_permission::type_permission_allows(
             engine,
             spell.controller,
@@ -713,6 +786,60 @@ pub(super) fn use_for_staged_cast(
     committed_usage_event(query, selected, receipt, source, batch)
 }
 
+/// The record of one use of a permission this turn.
+fn usage_record(
+    query: super::query::RulesQuery<'_>,
+    id: crate::state::EffectId,
+    key: GrantKey,
+    source: crate::state::ObjectReference,
+) -> Result<crate::state::EffectState, super::EngineFault> {
+    use crate::state::{
+        Duration, EffectKind, EffectState, RuleQueryEffect, RuleQueryKind, RulesSource, TurnIdRef,
+        TypedValue,
+    };
+    let game = query.address().game;
+    let flow = query.active_flow_id();
+    Ok(EffectState {
+        id,
+        game,
+        flow: Some(flow),
+        source: RulesSource::Object(source),
+        controller: Some(key.player),
+        created_at: query.next_timestamp(),
+        duration: Duration::UntilEndOfTurn(TurnIdRef {
+            game,
+            flow,
+            turn: query.active_flow().turn.turn,
+        }),
+        program: grant_program(query, key.ability)
+            .ok_or(super::EngineFault::InvalidResolutionEffect)?,
+        kind: EffectKind::Query(RuleQueryEffect {
+            kind: RuleQueryKind::Restriction,
+            query: USED_GRAVEYARD_GRANT,
+            predicate: None,
+            priority: 0,
+        }),
+        captured: vec![TypedValue::AbilityDefinition(key.ability)],
+    })
+}
+
+/// The record of a land play that used a permission with a use limit, and
+/// none for a permission without one.
+pub(super) fn land_usage_event(
+    query: super::query::RulesQuery<'_>,
+    id: crate::state::EffectId,
+    key: GrantKey,
+) -> Result<Option<crate::state::MagicEventKind>, super::EngineFault> {
+    if super::play_permission::limited_program(query.pack, key.ability).is_none() {
+        return Ok(None);
+    }
+    let source = crate::state::ObjectReference::Live(key.source);
+    let record = usage_record(query, id, key, source)?;
+    Ok(Some(crate::state::MagicEventKind::EffectCreated(Box::new(
+        record,
+    ))))
+}
+
 /// Form the duration-scoped marker immediately after the exact paid cast.
 /// The caller supplies the retained reference to the selected source if it
 /// left through the cast's payments. The marker and the cast commit together.
@@ -723,10 +850,7 @@ pub(super) fn committed_usage_event(
     source: crate::state::ObjectReference,
     batch: &crate::state::ZoneChangeBatch,
 ) -> Result<Option<crate::state::MagicEventKind>, super::EngineFault> {
-    use crate::state::{
-        Duration, EffectKind, EffectState, MagicEventKind, RuleQueryEffect, RuleQueryKind,
-        RulesSource, TurnIdRef, TypedValue,
-    };
+    use crate::state::MagicEventKind;
     let prepared = selected.0;
     let turn = query.active_flow().turn.turn;
     let scope = UsageScope {
@@ -737,36 +861,15 @@ pub(super) fn committed_usage_event(
     if spent(query, prepared.key) || !used.record_committed(selected, receipt, turn, batch) {
         return Ok(None);
     }
-    let invalid = super::EngineFault::InvalidResolutionEffect;
-    let program = grant_program(query, prepared.key.ability).ok_or(invalid)?;
-    let event = EffectState {
-        id: query
-            .next_effect_ids(1)?
-            .pop()
-            .ok_or(super::EngineFault::EffectIdentity)?,
-        game: scope.game,
-        flow: Some(scope.flow),
-        source: RulesSource::Object(source),
-        controller: Some(prepared.key.player),
-        created_at: query.next_timestamp(),
-        duration: Duration::UntilEndOfTurn(TurnIdRef {
-            game: scope.game,
-            flow: scope.flow,
-            turn,
-        }),
-        program,
-        kind: EffectKind::Query(RuleQueryEffect {
-            kind: RuleQueryKind::Restriction,
-            query: USED_GRAVEYARD_GRANT,
-            predicate: None,
-            priority: 0,
-        }),
-        captured: vec![TypedValue::AbilityDefinition(prepared.key.ability)],
-    };
-    if spent_key(query, &event) != Some(prepared.key) {
-        return Err(invalid);
+    let id = query
+        .next_effect_ids(1)?
+        .pop()
+        .ok_or(super::EngineFault::EffectIdentity)?;
+    let record = usage_record(query, id, prepared.key, source)?;
+    if spent_key(query, &record) != Some(prepared.key) {
+        return Err(super::EngineFault::InvalidResolutionEffect);
     }
-    Ok(Some(MagicEventKind::EffectCreated(Box::new(event))))
+    Ok(Some(MagicEventKind::EffectCreated(Box::new(record))))
 }
 
 #[cfg(test)]

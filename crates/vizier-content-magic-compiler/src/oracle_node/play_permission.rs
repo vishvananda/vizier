@@ -29,7 +29,7 @@ use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapabili
 use crate::oracle_node::frame::NodeAbility;
 use crate::oracle_node::group::NodePart;
 use crate::oracle_node::rule_change::offered_cost;
-use crate::oracle_node::{casting, exile_record, filter, play_condition, play_terms};
+use crate::oracle_node::{casting, exile_record, filter, play_condition, play_rider, play_terms};
 use crate::{AbilityZone, AdditionalCostSpec, PermanentType};
 
 fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
@@ -40,6 +40,8 @@ fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> 
 pub(super) struct StaticPermission {
     pub program: Program,
     pub added: Vec<AdditionalCostSpec>,
+    /// The linked ability that a permitted spell or land gets.
+    pub gift: Option<NodePart>,
 }
 
 /// Lower one `PlayPermission` of the ability's controller.
@@ -74,10 +76,19 @@ pub(super) fn lower(
         ));
     }
     // Flash is not a term of the cost: the permission's action says it.
+    // A gift is not a term of the cost either.
+    let rider = terms
+        .as_ref()
+        .and_then(|stated| play_rider::split(&stated.effects));
     let mut terms = terms.clone();
     let flash = terms
         .as_mut()
         .is_some_and(|stated| std::mem::take(&mut stated.flash));
+    if rider.is_some()
+        && let Some(stated) = terms.as_mut()
+    {
+        stated.effects.clear();
+    }
     let read = play_terms::read(terms.as_deref(), cast_effects.as_deref())
         .map_err(|name| gap(lowering, rule, name))?;
     let stated = Stated {
@@ -87,6 +98,7 @@ pub(super) fn lower(
         filter,
         flash,
         timed,
+        rider: rider.as_ref(),
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -139,6 +151,7 @@ pub(super) fn special_action(
         filter: &ir::ObjectFilter::Any,
         flash: false,
         timed: false,
+        rider: None,
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -189,6 +202,7 @@ struct Stated<'a> {
     /// flash.
     flash: bool,
     timed: bool,
+    rider: Option<&'a play_rider::Rider<'a>>,
 }
 
 fn permitted(
@@ -207,6 +221,7 @@ fn permitted(
         filter,
         flash,
         timed,
+        rider,
     } = stated;
     if let ir::ObjectSet::Zone {
         scope:
@@ -231,9 +246,13 @@ fn permitted(
                 "permission of this kind over the hand",
             ));
         }
+        if rider.is_some() {
+            return Err(gap(lowering, rule, play_terms::EFFECT));
+        }
         return Ok(StaticPermission {
             program: offered_cost::hand_permission(lowering, rule, [held, filter], read)?,
             added: Vec::new(),
+            gift: None,
         });
     }
     let (frequency, window) = timing(read, timed).map_err(|name| gap(lowering, rule, name))?;
@@ -407,7 +426,17 @@ fn permitted(
         None => Some(program),
     })
     .ok_or_else(|| refuse(lowering, rule, "no play permission has these operands"))?;
-    Ok(StaticPermission { program, added })
+    let (program, gift) = match rider {
+        // A permission for a time keeps no link to a gift.
+        Some(_) if timed => return Err(gap(lowering, rule, play_terms::EFFECT)),
+        Some(rider) => play_rider::attach(lowering, rule, rider, (permitted, zone), program)?,
+        None => (program, None),
+    };
+    Ok(StaticPermission {
+        program,
+        added,
+        gift,
+    })
 }
 
 fn gap(lowering: &mut Lowering, rule: &ir::PlayerRule, name: &'static str) -> Refused {

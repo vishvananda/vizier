@@ -229,6 +229,7 @@ mod play_condition;
 mod play_grant;
 mod play_grant_cost;
 mod play_grant_use;
+mod play_rider;
 mod play_terms;
 mod player_rule;
 mod procedure_gaps;

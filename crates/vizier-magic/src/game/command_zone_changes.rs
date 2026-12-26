@@ -185,6 +185,15 @@ pub(super) fn stage_zone_changes_with_attachment(
             append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
+    for request in requests.iter() {
+        if let Some(mutation) = super::super::play_rider::for_staged_cast(
+            context.queries.query(transaction.state()),
+            request,
+            &batch,
+        )? {
+            append_followup_events(transaction, context, &mut events, vec![mutation])?;
+        }
+    }
     if let Some(grant) = grant
         && let Some(mutation) =
             grant.after_arrival(context.queries.query(transaction.state()), &events)?

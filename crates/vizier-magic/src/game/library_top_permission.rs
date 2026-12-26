@@ -93,6 +93,7 @@ pub(super) fn can_cast(
         let grants =
             super::graveyard_spell_permission::grants(engine, player, object, face, &choices);
         grants.allows_one()
+            || super::graveyard_spell_permission::gifts_only(engine, player, object, face, &choices)
     })
 }
 
@@ -161,21 +162,28 @@ fn type_line_allows(
     })
 }
 
+/// Whether a permission of card types lets `player` play a land from the top
+/// of their library.
+pub(super) fn type_permission_plays_land(engine: &MagicEngine, player: PlayerId) -> bool {
+    allows(engine, player, |permission| match permission {
+        StaticLibraryTopPermission::PlayTypes { types, .. } => {
+            types & u32::from(vizier_content_magic::PermanentType::Land.runtime_bit()) != 0
+        }
+        StaticLibraryTopPermission::Look
+        | StaticLibraryTopPermission::Reveal
+        | StaticLibraryTopPermission::CastSubtype(_) => false,
+    })
+}
+
 pub(super) fn can_play_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     is_top(engine, player, object)
-        && (allows(engine, player, |permission| match permission {
-            StaticLibraryTopPermission::PlayTypes { types, .. } => {
-                types & u32::from(vizier_content_magic::PermanentType::Land.runtime_bit()) != 0
-            }
-            StaticLibraryTopPermission::Look
-            | StaticLibraryTopPermission::Reveal
-            | StaticLibraryTopPermission::CastSubtype(_) => false,
-        }) || super::play_permission::land(
-            engine,
-            player,
-            object,
-            vizier_rules::PlayZone::LibraryTop,
-        ))
+        && (type_permission_plays_land(engine, player)
+            || super::play_permission::land(
+                engine,
+                player,
+                object,
+                vizier_rules::PlayZone::LibraryTop,
+            ))
 }
 
 fn allows(

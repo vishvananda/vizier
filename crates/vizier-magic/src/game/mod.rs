@@ -790,6 +790,7 @@ mod play_grant;
 mod play_grant_cost;
 mod play_grant_use;
 mod play_permission;
+mod play_rider;
 mod player_action_triggers;
 mod player_choice;
 mod player_counter_cost;

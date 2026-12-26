@@ -618,6 +618,16 @@ pub(super) fn render_static_auxiliary(
     }
     if let Some(permissions) = crate::decode_static_play_permissions(program) {
         let mut tokens = super::static_cost_filter_render::play_permissions(&permissions)?;
+        if let Some(rider) = crate::decode_play_rider(program) {
+            let gets = match rider {
+                crate::PlayGift::Ability => " The spell or land gets another ability.".to_owned(),
+                crate::PlayGift::KeywordThisTurn(keyword) => format!(
+                    " The spell gains {} until end of turn.",
+                    keyword.oracle_name().to_lowercase()
+                ),
+            };
+            tokens.push(RulesTextToken::Text(gets));
+        }
         if !ability.additional_costs.is_empty() {
             let mut added = super::fragments::TokenBuilder::default();
             added.text(" To cast a spell this way, also ");

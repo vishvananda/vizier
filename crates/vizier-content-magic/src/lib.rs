@@ -365,6 +365,7 @@ pub use static_look_rule::{
 mod static_opening_battlefield;
 mod static_permission;
 mod static_play_permission;
+mod static_play_rider;
 mod static_program;
 mod timed_object_rule;
 pub use timed_object_rule::{
@@ -486,12 +487,12 @@ pub use model::{
     ManaSpendRestrictionSpec, ManaSpendRider, ManaSpendSubjectFact, ManaSpendTerm, ManaSymbol,
     ManaWord, MayhemDefinition, MechanicId, ModeChoiceDefinition, ModeChooser, ModeCountCondition,
     ModeCountTest, ModeDefinition, ModeHistory, MutateDefinition, NameRestriction, NumberExpr,
-    NumberQuery, NumberVariable, ObjectAct, ObjectlessAlternative, PartnerAbility,
-    PermanentAlternative, PermanentType, PlayerAction, PrintingDefinition, PrintingId, PriorCasts,
-    ProgramId, REFLEXIVE_LINK_ROLE, RegionCardType, ResolutionNumberChoiceDefinition,
-    ResolutionNumberExpression, ResolutionObjectChoiceDefinition, ResolutionObjectDefinition,
-    ResolutionPaymentCost, ResolutionPaymentDefinition, ResolutionPaymentOutcome,
-    ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,
+    NumberQuery, NumberVariable, ObjectAct, ObjectlessAlternative, PLAY_RIDER_LINK_ROLE,
+    PartnerAbility, PermanentAlternative, PermanentType, PlayerAction, PrintingDefinition,
+    PrintingId, PriorCasts, ProgramId, REFLEXIVE_LINK_ROLE, RegionCardType,
+    ResolutionNumberChoiceDefinition, ResolutionNumberExpression, ResolutionObjectChoiceDefinition,
+    ResolutionObjectDefinition, ResolutionPaymentCost, ResolutionPaymentDefinition,
+    ResolutionPaymentOutcome, ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,
     ResolutionSacrificeChooser, ResolutionSacrificeDefinition, ResolutionSacrificeOutcome,
     ResolutionSubgameDefinition, RevealedCard, SelectionPredicateDefinition, SemanticRegistries,
     SemanticRegistry, SourceCounterCostDefinition, SourceTapCondition, SpellCastQualifier,
@@ -598,6 +599,7 @@ pub use static_play_permission::{
     decode_static_play_permissions, has_static_play_permission, marked_play_predicate,
     play_permission_program,
 };
+pub use static_play_rider::{PlayGift, decode_play_rider, with_play_rider};
 pub use static_program::object_protection::{
     protection_quality_is_supported, protection_quality_is_supported_with_source,
 };

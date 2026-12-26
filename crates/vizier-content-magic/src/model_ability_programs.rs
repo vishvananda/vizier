@@ -191,6 +191,10 @@ pub const GRANTED_SPELL_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(5);
 /// pays for.
 pub const MANA_SPENT_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(6);
 
+/// The link of a play permission to the ability that the permitted spell or
+/// land gets.
+pub const PLAY_RIDER_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(7);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AbilityLink {
     pub group: u32,

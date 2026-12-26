@@ -322,6 +322,9 @@ pub(super) fn player_rules(
             if let NodeAbility::Static(ability) = &mut node {
                 ability.additional_costs = permission.added;
             }
+            if let Some(gift) = permission.gift {
+                node = group::printed_parts(vec![group::part(node, PartRole::Printed), gift]);
+            }
             return Ok(group::part(node, PartRole::Printed));
         }
         let program = match access {

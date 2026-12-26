@@ -309,8 +309,12 @@ fn printed_link_member(ability: &AbilityDefinition, catalog: &DefinitionCatalog)
         AbilityLinkRole::Exiler | AbilityLinkRole::LinkedReference | AbilityLinkRole::Imprint => {
             true
         }
-        // It observes the spell itself, so it takes its values from that event.
-        AbilityLinkRole::Custom(_) => role == vizier_content_magic::MANA_SPENT_LINK_ROLE,
+        // It observes the spell itself or the permanent that it is given
+        // to, so it takes its values from that event.
+        AbilityLinkRole::Custom(_) => {
+            role == vizier_content_magic::MANA_SPENT_LINK_ROLE
+                || role == vizier_content_magic::PLAY_RIDER_LINK_ROLE
+        }
         AbilityLinkRole::Pair => false,
     };
     let resolves = |ability: &AbilityDefinition| {

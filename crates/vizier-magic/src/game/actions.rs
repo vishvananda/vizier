@@ -1006,7 +1006,7 @@ impl MagicEngine {
         let object = subject.object();
         if choices.collect_evidence.is_some() {
             crate::state::CastMethod::Alternative(super::collect_evidence_cast::CAST_TAG)
-        } else if choices.offered.is_some() {
+        } else if super::offered_cost::cost_of(&self.pack, choices).is_some() {
             crate::state::CastMethod::Alternative(super::offered_cost::CAST_TAG)
         } else if super::mutate::selected(self, object, choices) {
             crate::state::CastMethod::Alternative(super::mutate::MUTATE_CAST)

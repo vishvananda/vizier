@@ -350,3 +350,38 @@ fn the_exiled_card_is_the_record_of_the_source() {
         NodeCapability::Engine("election to cast without paying the mana cost"),
     );
 }
+
+#[test]
+fn a_spell_or_land_gets_what_the_permission_that_allowed_it_states() {
+    lowers(
+        "Creature \u{2014} Dragon",
+        "You may cast creature spells with power 4 or greater from the top of your library. If \
+         you cast a creature spell this way, it gains haste until end of turn.",
+    );
+    // One use of the permission is a land play or a cast.
+    lowers(
+        "Creature \u{2014} Angel",
+        "Once during each of your turns, you may play a land from your graveyard or cast a \
+         permanent spell with mana value 3 or less from your graveyard. If you do, it gains \
+         \"When this permanent is put into a graveyard from the battlefield, exile it and you \
+         gain 2 life.\"",
+    );
+    lowers(
+        "Creature \u{2014} Doctor",
+        "Once during each of your turns, you may play a historic land or cast a historic \
+         permanent spell from your graveyard. If you do, it gains \"If this permanent would \
+         leave the battlefield, exile it instead of putting it anywhere else.\"",
+    );
+}
+
+/// The gift of a cast trigger is linked to the permission and stays refused.
+#[test]
+fn a_permitted_spell_gets_nothing_from_a_cast_trigger() {
+    refuses(
+        "Creature \u{2014} Elf Knight",
+        "You may cast Aura and Equipment spells from the top of your library. When you cast an \
+         Equipment spell this way, it gains \"When this Equipment enters, attach it to target \
+         creature you control.\"",
+        NodeCapability::Engine("ability or other effect that a permitted spell gets"),
+    );
+}

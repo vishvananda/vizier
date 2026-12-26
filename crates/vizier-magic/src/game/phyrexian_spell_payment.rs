@@ -183,7 +183,7 @@ impl MagicEngine {
                 life: 0,
                 phyrexian: 0,
             }]
-        } else if choices.offered.is_some() {
+        } else if super::offered_cost::cost_of(&self.pack, choices).is_some() {
             super::offered_cost::payment_options(self, card_owner, subject, choices)?
         } else if let Some(mana) = super::play_permission::price(
             self,

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.perms53.gift_land_leaves_to_exile";
+case = "A historic land played under The Eighth Doctor is exiled as it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["305.1", "400.7a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02f16726-f2f6-4943-b71a-93f8e26251d3" as $den { owner = A; zone = graveyard; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; }
+  }
+}
+
+actions {
+  A play $den;
+  A pass priority;
+  B cast $disenchant targeting $den;
+}

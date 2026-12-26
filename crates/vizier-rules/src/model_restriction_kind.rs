@@ -251,6 +251,12 @@ tagged_kinds! {
         /// operands are the class of the ability and which activations of
         /// each turn the offer is for: each one or the first.
         KeywordCostOffer = 225,
+        /// What the spell or land that a play permission allows gets (rules
+        /// 400.7a and 611.2). It follows the rows of that permission. The
+        /// operands are the form of the gift and its value: a granted
+        /// ability for as long as the permanent exists, or a keyword until
+        /// end of turn.
+        PlayRider = 226,
         /// The card that has this ability has a casting ability that a rule
         /// or an effect gives to cards (rule 113.6). The operands are its form
         /// and the count of cards that an escape cost exiles.
@@ -402,7 +408,8 @@ impl RestrictionKind {
             | Self::SpellLimitPerTurn
             | Self::DrawLimitPerTurn
             | Self::OpponentDiscardToBattlefield
-            | Self::KeywordCostOffer => &[ValueType::Int, ValueType::Int],
+            | Self::KeywordCostOffer
+            | Self::PlayRider => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
             | Self::CantBlockSourceControllersCreaturesUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast

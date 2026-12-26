@@ -531,7 +531,8 @@ pub(super) fn cast_grants(
             .catalog()
             .ability(ability)
             .is_some_and(|ability| !ability.additional_costs.is_empty());
-        if terms != PlayTerms::NORMAL || adds || priced(&engine.pack, ability).is_some() {
+        let gift = super::play_rider::has(&engine.pack, ability);
+        if gift || terms != PlayTerms::NORMAL || adds || priced(&engine.pack, ability).is_some() {
             grants.termed.push(Termed { key, terms });
         } else if unlimited {
             grants.unlimited = true;
@@ -667,17 +668,84 @@ pub(super) fn land(engine: &MagicEngine, player: PlayerId, card: ObjectId, zone:
         && live(engine, player, card, zone, PlayPermission::lands)
             .iter()
             .any(|permission| {
-                faces.iter().all(|face| {
-                    accepts(
-                        &engine.pack,
-                        Some((engine.rules_query(), card)),
-                        *face,
-                        &std::collections::BTreeMap::new(),
-                        &permission.row,
-                        &permission.substitutions,
-                    )
-                })
+                !used_up(engine, player, permission) && all_faces(engine, card, &faces, permission)
             })
+}
+
+fn all_faces(
+    engine: &MagicEngine,
+    card: ObjectId,
+    faces: &[FaceDefId],
+    permission: &Live<'_>,
+) -> bool {
+    faces.iter().all(|face| {
+        accepts(
+            &engine.pack,
+            Some((engine.rules_query(), card)),
+            *face,
+            &std::collections::BTreeMap::new(),
+            &permission.row,
+            &permission.substitutions,
+        )
+    })
+}
+
+/// Whether a permission of an ability was used as often as it can be.
+fn used_up(engine: &MagicEngine, player: PlayerId, permission: &Live<'_>) -> bool {
+    permission.row.permission.frequency == PlayFrequency::OnceEachTurn
+        && permission.ability.is_some_and(|ability| {
+            spent(
+                engine.rules_query(),
+                GrantKey {
+                    source: permission.source,
+                    ability,
+                    player,
+                },
+            )
+        })
+}
+
+/// The permission that a play of `card` as a land uses when it states a gift
+/// or a use limit: none where a plain permission allows the play too. The
+/// player is not asked, so the first permission of either kind is taken.
+pub(super) fn land_grant(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+) -> Option<GrantKey> {
+    let zone = zone_of(engine, player, card)?;
+    let plain = match zone {
+        PlayZone::Graveyard => engine
+            .live_land_play_permissions(player)
+            .contains(&vizier_content_magic::StaticLandPlayPermission::FromGraveyard),
+        PlayZone::LibraryTop => {
+            super::library_top_permission::type_permission_plays_land(engine, player)
+        }
+        PlayZone::Exile => false,
+    };
+    if plain {
+        return None;
+    }
+    let found = live(engine, player, card, zone, PlayPermission::lands);
+    let mut chosen = None;
+    for permission in &found {
+        if used_up(engine, player, permission) || !all_faces(engine, card, &[face], permission) {
+            continue;
+        }
+        let ability = permission.ability?;
+        let limited = permission.row.permission.frequency == PlayFrequency::OnceEachTurn;
+        let gift = super::play_rider::has(&engine.pack, ability);
+        if !gift && !limited {
+            return None;
+        }
+        chosen.get_or_insert(GrantKey {
+            source: permission.source,
+            ability,
+            player,
+        });
+    }
+    chosen
 }
 
 /// Whether the own permission of the exiled `card` lets `player` cast its

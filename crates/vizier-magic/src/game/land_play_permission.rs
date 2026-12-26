@@ -143,6 +143,13 @@ pub(super) fn entry_events(
         player,
         object,
     ));
+    // Read before the move: the move replaces the card (rule 400.7).
+    let grant = face
+        .or_else(|| {
+            let card = engine.rules_query().object(object)?;
+            Some(card.representation.card_like()?.face.face)
+        })
+        .and_then(|face| super::play_permission::land_grant(engine, player, object, face));
     let elsewhere = play_outside_hand(engine, player, object);
     events.push(MagicEventKind::ZoneChanged(batch));
     if let Some(action) = elsewhere {
@@ -164,6 +171,9 @@ pub(super) fn entry_events(
             copy,
             &mut events,
         )?;
+    }
+    if let Some(key) = grant {
+        super::play_rider::land_events(engine, key, successor_id, &mut events)?;
     }
     events.push(MagicEventKind::TurnUsageChanged {
         game: engine.state.active_game_id(),

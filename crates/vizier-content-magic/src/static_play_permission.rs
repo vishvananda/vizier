@@ -89,12 +89,14 @@ pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPla
     let [body @ .., Operation::Return] = program.operations.as_slice() else {
         return None;
     };
-    // A price after the rows is the one thing that asks a capability.
+    // A price after the rows is what asks a capability.
+    let gift = crate::static_play_rider::split_rider_body(body);
     let priced = crate::static_cost_offer::split_permission_price(body);
-    if program.required_capabilities.is_empty() != priced.is_none() {
+    if program.required_capabilities.is_empty() == priced.is_some() {
         return None;
     }
-    decode_rows(priced.map_or(body, |(rows, _)| rows))
+    let rows = gift.map_or(body, |(rows, _)| rows);
+    decode_rows(priced.map_or(rows, |(rows, _)| rows))
 }
 
 /// Whether a resolution can give this permission to a player for a time: every
