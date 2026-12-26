@@ -321,21 +321,28 @@ pub(super) fn exile_graveyard_card(
         && matches!(destination, ir::MovementDestination::Exile {
             visibility: ir::ExileVisibility::FaceUp, arrival,
         } if arrival.counters.is_empty() && arrival.states.is_empty())
-        && matches!(
-            objects.as_ref(),
-            ir::ObjectSet::Zone {
-                scope: ir::ZoneScope::Players {
+        && let ir::ObjectSet::Zone {
+            scope:
+                ir::ZoneScope::Players {
                     players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
                     zone: ir::EventZone::Graveyard,
                 },
-                kind: ir::ObjectKind::Card,
-                filter: ir::ObjectFilter::Any,
-            }
-        )
+            kind: ir::ObjectKind::Card,
+            filter,
+        } = objects.as_ref()
     {
-        return Some(AdditionalCostSpec::Extension(
-            AdditionalCostExtension::ExileTopCardOfYourGraveyard,
-        ));
+        if matches!(filter, ir::ObjectFilter::Any) {
+            return Some(AdditionalCostSpec::Extension(
+                AdditionalCostExtension::ExileTopCardOfYourGraveyard,
+            ));
+        }
+        if let ir::ObjectFilter::CardType(card_type) = filter {
+            return vocabulary::permanent_type(card_type).map(|card_type| {
+                AdditionalCostSpec::Extension(
+                    AdditionalCostExtension::ExileTopTypedCardOfYourGraveyard(card_type),
+                )
+            });
+        }
     }
     let (filter, count) = graveyard_exile(selections, destination)?;
     let (pool, another) = split_another(filter);

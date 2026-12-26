@@ -546,6 +546,7 @@ fn resource_mutations(
         | AdditionalCostDefinition::DiscardMatching { .. }
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
@@ -720,7 +721,8 @@ fn departure(
         AdditionalCostDefinition::ExilePermanent(_)
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
-        | AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
+        | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_) => {
             (engine.additional_cost_exile_move(object), false)
         }
         // A reveal or a grantor is the only part of its cost.
@@ -851,6 +853,7 @@ fn stay(
         | AdditionalCostDefinition::RevealCardsFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop

@@ -145,6 +145,11 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
             output.text("Exile the top card of your graveyard");
         }
+        crate::AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
+            output.text("Exile the top ");
+            super::append_card_type_list(output, &[*card_type], "or");
+            output.text(" card of your graveyard");
+        }
         crate::AdditionalCostDefinition::SacrificePermanent(predicate) => {
             append_sacrifice_permanent(catalog, output, predicate)?;
         }

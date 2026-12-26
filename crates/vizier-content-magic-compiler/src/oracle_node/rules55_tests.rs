@@ -42,3 +42,17 @@ fn x_counters_come_from_among_the_permanents_of_the_payer() {
         NodeCapability::Engine("a counted cost of this object pool"),
     );
 }
+
+#[test]
+fn a_cost_exiles_the_top_card_of_one_type_from_the_graveyard() {
+    lowers(
+        "Creature \u{2014} Atog",
+        "Exile the top creature card of your graveyard: This creature gets +2/+2 until end of turn.",
+    );
+    // The top card with a quality other than one card type stays refused.
+    refuses(
+        "Creature \u{2014} Atog",
+        "Exile the top black card of your graveyard: This creature gets +2/+2 until end of turn.",
+        NodeCapability::Engine("an exile of the top cards of one kind from a graveyard"),
+    );
+}

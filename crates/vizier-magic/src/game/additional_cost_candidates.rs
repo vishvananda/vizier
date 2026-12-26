@@ -211,6 +211,14 @@ impl MagicEngine {
                 }
                 super::exiled::candidates(self, player)
             }
+            AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
+                if !choices.ordered_objects.is_empty() {
+                    return Vec::new();
+                }
+                self.graveyard_top_of_type(player, *card_type)
+                    .into_iter()
+                    .collect()
+            }
             AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
                 if !choices.ordered_objects.is_empty() {
                     return Vec::new();

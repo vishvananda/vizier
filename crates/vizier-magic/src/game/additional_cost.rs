@@ -264,6 +264,7 @@ impl MagicEngine {
                             | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
                             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+                            | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
                             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
                             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
                             | AdditionalCostDefinition::TapPermanent(_)
@@ -671,7 +672,10 @@ impl MagicEngine {
                 [ObjectReference::Live(object)],
             ) => exiled::with_source(self, subject.object(), *creature).contains(object),
             (
-                [AdditionalCostDefinition::ExileTopCardOfYourGraveyard],
+                [
+                    AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+                    | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_),
+                ],
                 [ObjectReference::Live(object)],
             ) => self.additional_cost_object_matches(player, subject, &costs[0], *object, choices),
             (
@@ -1026,6 +1030,17 @@ impl MagicEngine {
                 return Vec::new();
             }
             return exiled::with_source(self, subject.object(), *creature);
+        }
+        if let [AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type)] =
+            costs.as_slice()
+        {
+            if !choices.ordered_objects.is_empty() {
+                return Vec::new();
+            }
+            return self
+                .graveyard_top_of_type(player, *card_type)
+                .into_iter()
+                .collect();
         }
         if matches!(
             costs.as_slice(),

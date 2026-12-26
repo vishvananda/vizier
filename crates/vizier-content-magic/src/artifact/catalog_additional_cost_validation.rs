@@ -292,6 +292,9 @@ pub(super) fn validate_additional_costs(
                     require_id(*card_type, catalog.registries.card_types.entries().len())?;
                 }
             }
+            AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
+                require_id(*card_type, catalog.registries.card_types.entries().len())?;
+            }
             AdditionalCostDefinition::DiscardRandomCards(count) if *count > 0 => {}
             AdditionalCostDefinition::PayLife(count)
                 if validation::valid_positive_cost_expression(count) => {}

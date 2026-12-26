@@ -111,6 +111,9 @@ impl MagicEngine {
             AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
                 super::exiled::matches(self, player, object)
             }
+            AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(card_type) => {
+                self.graveyard_top_of_type(player, *card_type) == Some(object)
+            }
             AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
                 self.graveyard_top_object(player) == Some(object)
                     && self.exile_graveyard_object_matches(object, &[], None, None)

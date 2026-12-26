@@ -117,6 +117,7 @@ fn removal(cost: &AdditionalCostDefinition) -> Option<(&TargetPredicate, Counter
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+        | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
         | AdditionalCostDefinition::TapPermanent(_)
         | AdditionalCostDefinition::TapPermanentCount { .. }
         | AdditionalCostDefinition::UntapPermanentCount { .. }
