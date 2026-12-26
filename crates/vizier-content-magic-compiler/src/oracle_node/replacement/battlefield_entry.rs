@@ -8,8 +8,8 @@ use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::{NodeAbility, NodeStatic, continuous, filter, mechanic_cast, rule_change};
 use crate::gather::Gather as _;
 
-/// The same rule as a spell or ability creates it for this turn (rules
-/// 611.2a and 614.1c).
+/// The same rule as a spell or ability creates it for this turn or until
+/// its controller's next turn (rules 611.2a and 614.1c).
 pub(super) fn this_turn(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -18,7 +18,9 @@ pub(super) fn this_turn(
 ) -> Lowered<()> {
     let ir::Operation::CreateReplacement {
         limit: ir::ReplacementLimit::UntilExpired,
-        duration: ir::Duration::EndOfTurn,
+        duration:
+            duration @ (ir::Duration::EndOfTurn
+            | ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)),
         ..
     } = operation
     else {
@@ -35,7 +37,7 @@ pub(super) fn this_turn(
             NodeCapability::Engine("no entry rule but a restriction"),
         ));
     };
-    continuous::entry_rule_this_turn(lowering, scope, operation, &rule.program)
+    continuous::entry_rule_this_turn(lowering, scope, operation, &rule.program, duration)
 }
 
 pub(super) fn lower(

@@ -26,12 +26,13 @@ use super::{
 use crate::oracle_node::bindings::Resolution;
 use crate::oracle_node::objects::{self, Objects};
 
-/// Create the static rule `program` until the end of the turn.
+/// Create the static rule `program` for a duration.
 pub(in crate::oracle_node) fn this_turn(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
     program: &Program,
+    duration: &ir::Duration,
 ) -> Lowered<()> {
     if !scope.continuous.is_empty() {
         return Err(lowering.refuse(
@@ -48,7 +49,7 @@ pub(in crate::oracle_node) fn this_turn(
             NodeCapability::Engine("no entry rule read without its permanent"),
         ));
     };
-    let duration = lower_duration(lowering, &ir::Duration::EndOfTurn, Some(scope.resolution))?;
+    let duration = lower_duration(lowering, duration, Some(scope.resolution))?;
     // The ability parameter precedes the values, as in every effect the
     // engine creates for an ability.
     let ability = scope.ability();

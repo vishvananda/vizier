@@ -172,7 +172,13 @@ pub(super) fn this_turn(
             NodeCapability::Engine("no count rule but a restriction"),
         ));
     };
-    continuous::entry_rule_this_turn(lowering, scope, operation, &rule.program)
+    continuous::entry_rule_this_turn(
+        lowering,
+        scope,
+        operation,
+        &rule.program,
+        &ir::Duration::EndOfTurn,
+    )
 }
 
 /// "Each other creature you control enters with an additional +1/+1 counter
