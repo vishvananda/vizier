@@ -194,7 +194,9 @@ fn stack_restriction(
                 NodeCapability::Engine("counted amount of a spell cost change"),
             ));
         }
-        return rule_change::spell_cost(lowering, &ir::PlayerSet::All, filter, modifier)
+        let (casters, spells) =
+            opponent_casters(filter).unwrap_or_else(|| (ir::PlayerSet::All, filter.clone()));
+        return rule_change::spell_cost(lowering, &casters, &spells, modifier)
             .map(super::super::library_access::restriction);
     }
     let lowered = lowering.each("changes", changes, lower_change)?;
@@ -221,6 +223,35 @@ fn stack_restriction(
     };
     Err(lowering.refuse("ObjectSet", affected, capability))
 }
+/// "Spells your opponents cast ...": the casters that the description names
+/// and the description without them.
+fn opponent_casters(filter: &ir::ObjectFilter) -> Option<(ir::PlayerSet, ir::ObjectFilter)> {
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return None;
+    };
+    let mut casters = None;
+    let mut rest = Vec::new();
+    for part in parts {
+        if let ir::ObjectFilter::Cast {
+            by: Some(by @ ir::PlayerSet::OpponentsOf(player)),
+            from: None,
+        } = part
+            && matches!(player, ir::PlayerRef::AbilityController)
+            && casters.is_none()
+        {
+            casters = Some(by.clone());
+        } else {
+            rest.push(part.clone());
+        }
+    }
+    let spells = if rest.len() == 1 {
+        rest.pop()?
+    } else {
+        ir::ObjectFilter::AllOf(rest)
+    };
+    Some((casters?, spells))
+}
+
 /// Whether the game gives the amount of a cost change.
 pub(in crate::oracle_node) fn counted_cost(modifier: &ir::SpellCostModifier) -> bool {
     match modifier {
