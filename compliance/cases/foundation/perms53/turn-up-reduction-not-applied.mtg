@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.perms53.turn_up_reduction_not_applied";
+case = "A reduction of activation costs does not apply to turning a permanent face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cost-change", "face-down", "boundary:recipient-root-order"];
+covers = ["116.2b", "702.37e", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "8f8ebf49-37c5-4da0-9cee-84ad22ab5d37" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $morph { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 1;
+  A activate $morph ability printed 1;
+}
