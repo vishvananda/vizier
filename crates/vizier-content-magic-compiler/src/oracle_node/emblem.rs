@@ -597,6 +597,15 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
     {
         return None;
     }
+    // A rule that changes damage reads its "you" from the emblem's player.
+    if contribution.is_none()
+        && matches!(
+            vizier_content_magic::decode_static_restriction(program),
+            Ok(StaticRestriction::DamageRule(_))
+        )
+    {
+        return None;
+    }
     // The reader of live restrictions returns an emblem's rule with its
     // player, as it does a rule that an effect fixed for a player.
     if contribution.is_none() && vizier_content_magic::is_fixed_player_restriction(program) {
