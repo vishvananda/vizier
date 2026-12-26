@@ -27,6 +27,7 @@ struct Offer {
 const FREE: OfferTerms = OfferTerms {
     one_per_owner: false,
     mandatory: false,
+    parts: vizier_rules::OfferedParts::NONE,
     copies: 0,
     lands: false,
     terms: PlayTerms {

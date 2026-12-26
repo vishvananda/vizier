@@ -409,3 +409,13 @@ fn the_controller_chooses_how_the_creatures_of_opponents_block() {
         NodeCapability::Engine("no other player makes this decision"),
     );
 }
+
+#[test]
+fn an_offered_cast_can_cost_a_discarded_card() {
+    lowers(
+        "Creature \u{2014} Weasel Mercenary",
+        "Whenever this creature deals combat damage to a player, exile cards from the top of your \
+         library until you exile a nonland card. You may cast that card by discarding a card \
+         rather than paying its mana cost.",
+    );
+}

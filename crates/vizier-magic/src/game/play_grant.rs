@@ -22,9 +22,13 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefId, CardDefId, FaceDefId, ProgramId};
+use vizier_content_magic::{
+    AbilityDefId, AdditionalCostDefinition, CardDefId, FaceDefId, ProgramId,
+};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{GrantCost, GrantMana, ObjectPredicate, PlayActions, PlayTerms, PlayZone};
+use vizier_rules::{
+    GrantCost, GrantMana, ObjectPredicate, OfferedPart, PlayActions, PlayTerms, PlayZone,
+};
 
 use super::evaluator::EvaluationError;
 use super::query::RulesQuery;
@@ -563,6 +567,25 @@ fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
 /// can be taken (rule 118.9a).
 pub(super) fn free(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     price(engine, player, object) != Price::Mana
+}
+
+/// The cost parts that the offer which casts this card asks instead of the
+/// mana cost (rule 118.9). Each is paid as an additional cost is.
+pub(super) fn offered_parts(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> impl Iterator<Item = AdditionalCostDefinition> {
+    use super::resolution_evaluation::draw_cast;
+    draw_cast::request_player(engine)
+        .filter(|&player| draw_cast::cast_context(engine, object, player).is_some())
+        .and_then(|_| draw_cast::instruction(engine))
+        .and_then(|request| request.offer.as_ref())
+        .map(|offer| offer.terms.parts)
+        .unwrap_or_default()
+        .iter()
+        .map(|part| match part {
+            OfferedPart::DiscardCard => super::graveyard_discard::discard_cost(),
+        })
 }
 
 /// The life that the cast of this subject pays instead of its mana cost: the

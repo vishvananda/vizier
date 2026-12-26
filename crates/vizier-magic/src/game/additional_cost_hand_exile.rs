@@ -69,6 +69,9 @@ impl MagicEngine {
         {
             costs.push(cost);
         }
+        if let InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) = subject {
+            costs.extend(super::super::play_grant::offered_parts(self, object));
+        }
         costs.extend_from_slice(super::super::offered_cost::added_costs(self, choices));
         if let InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) = subject {
             costs.extend(super::super::play_permission::added_costs(

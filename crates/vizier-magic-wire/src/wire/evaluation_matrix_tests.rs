@@ -678,15 +678,13 @@ fn requests() -> VecDeque<EvaluationRequest> {
             exile_play: None,
             offer: Some(crate::state::OfferCast {
                 terms: vizier_rules::OfferTerms {
-                    one_per_owner: false,
-                    mandatory: false,
-                    copies: 0,
                     lands: true,
                     terms: vizier_rules::PlayTerms {
                         free: true,
                         exiles: true,
                         ..vizier_rules::PlayTerms::NORMAL
                     },
+                    ..vizier_rules::OfferTerms::default()
                 },
                 face: vizier_rules::OfferFace {
                     card_types: 3,

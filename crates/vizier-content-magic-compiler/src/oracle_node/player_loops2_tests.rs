@@ -931,6 +931,7 @@ fn a_cast_from_each_opposing_graveyard_is_one_offer() {
         copies: 0,
         one_per_owner: true,
         mandatory: false,
+        parts: vizier_rules::OfferedParts::NONE,
     };
     assert!(
         program.operations.iter().any(|operation| matches!(

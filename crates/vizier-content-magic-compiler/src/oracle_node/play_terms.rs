@@ -9,6 +9,7 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{CounterKind, EntryTerm, GrantMana, PlayTerms};
+use vizier_rules::{OfferedPart, OfferedParts};
 
 use super::vocabulary;
 
@@ -169,6 +170,34 @@ impl Read<'_> {
             self.terms.life = true;
         }
     }
+}
+
+impl Read<'_> {
+    /// Take "by discarding a card rather than paying its mana cost" (rule
+    /// 118.9). Only an offer states this price.
+    pub(super) fn price_in_parts(&mut self) -> OfferedParts {
+        let mut parts = OfferedParts::default();
+        if self.alternate.is_some_and(discard_a_card) {
+            self.alternate = None;
+            self.terms.free = true;
+            parts = parts.with(OfferedPart::DiscardCard);
+        }
+        parts
+    }
+}
+
+fn discard_a_card(cost: &ir::Operand) -> bool {
+    let ir::Operand::Cost(cost) = cost else {
+        return false;
+    };
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::Discard {
+            count: ir::Expr::Constant(1),
+            filter: ir::ObjectFilter::Any,
+            random: false,
+        }]
+    )
 }
 
 /// "... by paying life equal to its mana value": "it" is the spell that is
