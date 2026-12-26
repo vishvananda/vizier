@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.giver-of-runes-white-keeps-equipment";
+case = "Protection from white leaves a colorless Equipment attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["608.2d", "702.16d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ec85850-f274-4c0c-9a03-0488267caa14" as $giver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A activate $splitter ability printed 2 targeting $bear;
+  A activate $giver ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $giver choice 0 = 2;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.layers53.angelic-intervention-red-protects-and-counts";
+case = "The creature gets protection from red and a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["608.2d", "608.2c", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d036f68-5f3a-4182-88f0-cdd685817dd0" as $angel { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  mana A = { white: 2 };
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $bear hold;
+  B pass priority;
+  A cast $angel targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $angel choice 0 = 5;
+  A pass priority;
+  B pass priority;
+}

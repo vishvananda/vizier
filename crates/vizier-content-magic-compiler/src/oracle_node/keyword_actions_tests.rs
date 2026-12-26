@@ -260,10 +260,6 @@ fn an_action_that_the_engine_lacks_names_the_missing_part() {
             ir::KeywordAction::DrawGame,
             "no action that ends the game as a draw",
         ),
-        (
-            ir::KeywordAction::ChooseProtection,
-            "no choice of a protection quality",
-        ),
     ] {
         assert_eq!(refusal(&action), vec![NodeCapability::Engine(missing)]);
     }

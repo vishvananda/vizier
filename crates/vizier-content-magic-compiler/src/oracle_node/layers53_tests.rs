@@ -393,3 +393,18 @@ fn a_permanent_locks_a_life_total() {
     // A player whom the card does not name has no rule of this kind.
     assert!(compiles("Sorcery", "Target player's life total can't change.").is_err());
 }
+
+#[test]
+fn a_resolution_chooses_a_fixed_quality_or_a_color() {
+    for fixed in ["artifacts", "colorless"] {
+        let grant = format!(
+            "Target creature you control gains protection from {fixed} or from the color \
+             of your choice until end of turn."
+        );
+        compiles("Instant", &grant).unwrap();
+    }
+    // No rule names another first quality.
+    let creatures = "Target creature you control gains protection from creatures or from \
+                     the color of your choice until end of turn.";
+    assert!(compiles("Instant", creatures).is_err());
+}

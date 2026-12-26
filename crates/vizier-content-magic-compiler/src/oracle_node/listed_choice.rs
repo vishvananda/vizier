@@ -187,8 +187,11 @@ pub(super) fn bind(
                 Ok(())
             })
         }
-        K::ColorOrColorless
-        | K::CardName
+        K::ColorOrColorless => super::protection_choice::open(scope).then(|| {
+            super::protection_choice::ask(scope, super::protection_choice::Fixed::Colorless);
+            Ok(())
+        }),
+        K::CardName
         | K::Direction
         | K::LandType
         | K::Word

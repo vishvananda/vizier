@@ -200,7 +200,7 @@ pub struct Effect<'a> {
 
 impl<'a> Effect<'a> {
     /// The same effect for some of its changes.
-    fn with_changes(&self, changes: &'a [ir::Change]) -> Self {
+    pub(super) fn with_changes(&self, changes: &'a [ir::Change]) -> Self {
         Self {
             source: self.source,
             affected: self.affected,
@@ -353,6 +353,11 @@ pub fn create(
         return Ok(());
     }
     super::listed_choice::take_held(scope, effect);
+    if super::protection_choice::reads(effect)
+        && let Some(choice) = scope.protection_choice.take()
+    {
+        return super::protection_choice::create(lowering, scope, operation, effect, choice);
+    }
     if scope.chosen_keyword.is_none()
         && effect.changes.iter().any(|change| {
             matches!(change, ir::Change::ChosenAbility)

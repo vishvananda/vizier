@@ -230,6 +230,7 @@ mod play_grant_use;
 mod play_terms;
 mod player_rule;
 mod procedure_gaps;
+mod protection_choice;
 pub(crate) use earthbend::earthbend_target;
 #[cfg(test)]
 mod dynamic_compare_tests;

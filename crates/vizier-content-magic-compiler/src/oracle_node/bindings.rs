@@ -570,6 +570,8 @@ pub struct Scope {
     pub(super) chosen_keyword: Option<crate::GrantedKeyword>,
     /// A listed keyword choice that this resolution made (rule 608.2d).
     pub(super) listed_keywords: Option<super::listed_choice::ListedKeywords>,
+    /// A protection quality that waits for its grant.
+    pub(super) protection_choice: Option<super::protection_choice::ProtectionChoice>,
     /// The basic land type that this resolution chose.
     pub(super) chosen_basic_land: Option<Register>,
     /// The deck card type that this resolution chose (rules 205.2a and 608.2d).

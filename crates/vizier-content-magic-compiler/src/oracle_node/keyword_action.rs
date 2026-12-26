@@ -319,6 +319,9 @@ pub fn lower_keyword(
         return convert_after_payment(lowering, scope, operation, actor, action);
     }
     match action {
+        ir::KeywordAction::ChooseProtection => {
+            super::protection_choice::choose_action(lowering, scope, operation, actor)
+        }
         ir::KeywordAction::Paradigm {
             object: ir::ObjectRef::Source,
         } => super::paradigm::lower(lowering, scope, operation, actor),
@@ -657,7 +660,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::ChooseDamageNumber
         | ir::KeywordAction::ChooseSector
         | ir::KeywordAction::ClaimPrize
-        | ir::KeywordAction::ChooseProtection
         | ir::KeywordAction::SetStake { .. }
         | ir::KeywordAction::DoubleStake
         | ir::KeywordAction::ChooseCopy
