@@ -13,9 +13,9 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     DurationCondition, DurationKind, DurationObject, DurationPlayer, DurationStep, EntryTerm,
-    GrantCost, MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency, PlayPermission,
-    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register, SelectorKind,
-    ValueType,
+    GrantCost, GrantMana, MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency,
+    PlayPermission, PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register,
+    SelectorKind, ValueType,
 };
 
 use crate::gather::Gather as _;
@@ -796,6 +796,10 @@ fn grant_terms<'a>(
     }
     if read.cast_filter.is_some() {
         return Err(play_terms::SECOND_FILTER);
+    }
+    // The terms have no code for both.
+    if read.terms.life && read.terms.mana == GrantMana::ColorlessAsAnyColor {
+        return Err(play_terms::MANA);
     }
     if read.terms.entry != EntryTerm::None {
         return Err(play_terms::ENTRY);
