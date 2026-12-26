@@ -820,3 +820,11 @@ fn a_casting_branch_shares_the_delayed_ability_of_its_arms() {
          end step. If this spell was kicked, that creature gets +7/+0 until end of turn.",
     );
 }
+
+#[test]
+fn a_spell_can_exile_itself_at_the_end_of_a_grouped_branch() {
+    accepts(
+        "Instant",
+        "If you control a creature, draw a card and exile Node Probe.",
+    );
+}
