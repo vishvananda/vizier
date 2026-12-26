@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets53.founding_the_third_path_mills_four_cards";
+case = "The second chapter mills four cards of the chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "sets53", "boundary:recipient-root-order", "persistence:sets53-founding-the-third-path-mills-four-cards"];
+covers = ["701.17a", "714.2", "702.155"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "0eff910a-712d-4652-8b3b-9eddf63eb891" as $saga { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; }
+}
+
+actions {
+  A cast $saga hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = 2;
+  A choose for $saga choice 0 = B;
+  A pass priority; B pass priority;
+}

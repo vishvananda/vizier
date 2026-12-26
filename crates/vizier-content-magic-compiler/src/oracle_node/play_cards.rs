@@ -737,6 +737,27 @@ enum Bound {
     Below(Register),
 }
 
+/// "With mana value 1 or 2": equal values without a gap between them are one
+/// range. Work: a sort of the printed values.
+fn value_range(members: &[ObjectPredicate]) -> Option<(u8, u8)> {
+    let mut values = Vec::with_capacity(members.len());
+    for member in members {
+        let ObjectPredicate::Compare {
+            number: ObjectNumber::ManaValue,
+            comparison: IntegerComparison::Equal,
+            value,
+        } = member
+        else {
+            return None;
+        };
+        values.push(u8::try_from(*value).ok().filter(|value| *value < 16)?);
+    }
+    values.sort_unstable();
+    values.dedup();
+    let (least, most) = (*values.first()?, *values.last()?);
+    (usize::from(most - least) + 1 == values.len()).then_some((least, most))
+}
+
 /// What the spell must be, in the operands of the action.
 #[derive(Default)]
 struct SpellCondition {
@@ -792,6 +813,11 @@ impl SpellCondition {
                     return None;
                 };
                 self.subtype = Some(word.clone());
+            }
+            ObjectPredicate::Any(_) if self.maximum.is_none() => {
+                let (least, most) = value_range(member.children())?;
+                self.face.minimum_value = least;
+                self.maximum = Some(Bound::Printed(i64::from(most)));
             }
             ObjectPredicate::Not(inner) => {
                 let ObjectPredicate::CardTypes(types) = inner.as_ref() else {

@@ -616,6 +616,17 @@ fn public_library_piles() -> EvaluationRequest {
     })
 }
 
+fn offer_face() -> vizier_rules::OfferFace {
+    vizier_rules::OfferFace {
+        card_types: 3,
+        excluded_types: 4,
+        colors: 8,
+        exact_value: true,
+        transformed: false,
+        minimum_value: 1,
+    }
+}
+
 fn requests() -> VecDeque<EvaluationRequest> {
     let creature = PermanentType::Creature.runtime_bit();
     let mut requests = VecDeque::from([
@@ -686,13 +697,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
                     },
                     ..vizier_rules::OfferTerms::default()
                 },
-                face: vizier_rules::OfferFace {
-                    card_types: 3,
-                    excluded_types: 4,
-                    colors: 8,
-                    exact_value: true,
-                    transformed: false,
-                },
+                face: offer_face(),
                 subtype: Some("Aura".to_owned()),
                 maximum_mana_value: Some(2),
             }),
