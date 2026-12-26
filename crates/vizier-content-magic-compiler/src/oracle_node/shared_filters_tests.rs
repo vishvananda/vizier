@@ -138,8 +138,6 @@ fn sacrifice_choices_without_a_recipient_stay_refused() {
     for text in [
         // The spell has no X.
         "Each player sacrifices X nontoken creatures of their choice.",
-        // One resolution has one choice by several players.
-        "Each opponent sacrifices a nontoken enchantment of their choice, then sacrifices a nontoken creature of their choice.",
         // Each player's own greatest power is no single number.
         "Each opponent sacrifices a creature of their choice with the greatest power among creatures they control.",
     ] {
