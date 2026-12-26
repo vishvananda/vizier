@@ -764,8 +764,10 @@ fn finish_recipient_root(
     let mut setup = setup;
     if matches!(completion, cost_root::RootCompletion::Complete) {
         opaque::install_battlefield_knowledge(&mut setup, graph, &bindings)?;
-        opaque::install_exile_knowledge(&mut setup, graph, &bindings)?;
     }
+    // A payment can cast a face-down card in exile, so a cost root also
+    // needs the right to look at it.
+    opaque::install_exile_knowledge(&mut setup, graph, &bindings)?;
     let revealed = if let Some(choice) = &graph.pending_clash {
         if choice.cards.len() > 2 {
             return Err(SimulationError::InvalidObservation);
