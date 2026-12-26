@@ -270,3 +270,19 @@ fn that_card_of_a_scan_is_one_object() {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// New targets commit with the draws and life changes beside them. A tap is
+/// not among those effects (rules 115.7 and 608.2c).
+#[test]
+fn new_targets_beside_effects_that_ask_nothing() {
+    for text in [
+        "Change the target of target spell with a single target. You lose life equal to that \
+         spell's mana value.",
+        "Change the target of target activated ability with a single target.\nDraw a card.",
+    ] {
+        compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Change the target of target spell with a single target. Untap target creature.";
+    let found = compile("Instant", text).expect_err(text);
+    assert!(found.contains("new targets within a sequence"), "{found}");
+}

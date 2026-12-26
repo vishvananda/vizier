@@ -1058,15 +1058,20 @@ impl MagicEngine {
         effects: &[ProgramEffect],
     ) -> Option<MagicOutcome> {
         match effects {
-            [ProgramEffect::RetargetStackObject { .. }] => Some(
-                super::target_reassignment::resolve_spell(self, meta, spell_object),
-            ),
             [ProgramEffect::ReassignDefendingBlocker { target }] => {
                 Some(self.resolve_combat_reassignment(meta, spell_object, target))
             }
             [ProgramEffect::AttachTargetToTarget { attachment, target }] => Some(
                 super::attach_object::resolve_spell(self, meta, spell_object, attachment, target),
             ),
+            _ if effects
+                .iter()
+                .any(|effect| matches!(effect, ProgramEffect::RetargetStackObject { .. })) =>
+            {
+                super::target_reassignment::sequence(effects.to_vec()).map(|sequence| {
+                    super::target_reassignment::resolve_spell(self, meta, spell_object, sequence)
+                })
+            }
             _ => None,
         }
     }

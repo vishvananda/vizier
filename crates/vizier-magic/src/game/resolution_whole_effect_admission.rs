@@ -55,7 +55,10 @@ pub(super) fn supports_context(
     program: &Program,
     invocations: &ProgramInvocations,
 ) -> bool {
-    invocations.actions_are_isolated
+    (invocations.actions_are_isolated
+        // Only a spell commits effects beside its new targets.
+        || (definition.kind == AbilityKind::Spell
+            && vizier_rules::choice_prefix::beside_retarget(program)))
         // A resolution that first asks for a sacrifice keeps its own owner:
         // the cursor takes no ability with one.
         && (definition.resolution_sacrifice.is_some() || !super::super::handles(program))

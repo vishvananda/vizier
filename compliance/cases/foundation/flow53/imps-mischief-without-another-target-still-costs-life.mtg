@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow53.imps_mischief_without_another_target_still_costs_life";
+case = "Imp's Mischief cannot change the only legal target of a Giant Growth but still costs life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["115.7b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "30ec73ad-c7a1-4527-8dc6-44bdd65b9ba6" as $imp { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $growth targeting $bears hold;
+  A pass priority;
+  B cast $imp targeting $growth hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

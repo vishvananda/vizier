@@ -4,6 +4,10 @@
 //! are those of the object itself, for its own controller. The object keeps
 //! its number of targets and each division among them.
 //!
+//! A spell can draw cards, change life totals and change counters beside the
+//! new targets. Those effects ask nothing. They commit with the answer, so a
+//! rebuild of the question does not evaluate them again (rule 608.2c).
+//!
 //! Work: linear in the legal targets of the object.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -13,7 +17,7 @@ use vizier_core::{ObjectId, PlayerId};
 use super::command::{BoundaryPlan, faulted};
 use super::evaluator::ProgramEffect;
 use super::query::AbilityTargetQueries;
-use super::resolve::{start_resolving, stop_resolving};
+use super::resolve::{StagedSpellPrelude, start_resolving, stop_resolving};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup, Target};
 use crate::state::{
     GameInt, MagicEventKind, ObjectReference, ObjectRole, RulesSource, SpellState,
@@ -82,16 +86,49 @@ struct ReassignmentContext {
     change: Change,
 }
 
+/// The one change of targets, and the effects that resolve beside it.
+pub(super) struct Sequence {
+    retarget: ProgramEffect,
+    beside: Vec<ProgramEffect>,
+}
+
+/// `None` if the effects do not hold exactly one change of targets, or hold an
+/// effect that this module cannot commit with it.
+pub(super) fn sequence(mut effects: Vec<ProgramEffect>) -> Option<Sequence> {
+    let at = effects
+        .iter()
+        .position(|effect| matches!(effect, ProgramEffect::RetargetStackObject { .. }))?;
+    let retarget = effects.remove(at);
+    effects
+        .iter()
+        .all(super::copy_spell::allowed_after_copy)
+        .then_some(Sequence {
+            retarget,
+            beside: effects,
+        })
+}
+
 pub(super) fn resolve_spell(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     stack_object: ObjectId,
+    sequence: Sequence,
 ) -> MagicOutcome {
-    let Some(context) = context(engine, stack_object) else {
+    let Some(ObjectRole::Spell(spell)) = engine
+        .state
+        .objects()
+        .get(stack_object)
+        .map(|object| object.role.clone())
+    else {
+        return faulted(EngineFault::StackObject);
+    };
+    let Some(context) =
+        context_for_effect(engine, spell.controller, &sequence.retarget, false, false)
+    else {
         return faulted(EngineFault::ProgramEvaluation);
     };
     if context.groups.is_empty() {
-        finish(engine, meta, stack_object, &context, None)
+        finish(engine, meta, stack_object, &context, None, sequence.beside)
     } else {
         engine.suspend_spell_resolution_for_targets(
             meta,
@@ -124,7 +161,7 @@ pub(super) fn resolve_ability(
         return Some(faulted(EngineFault::ProgramEvaluation));
     };
     Some(if context.groups.is_empty() {
-        finish(engine, meta, stack_object, &context, None)
+        finish(engine, meta, stack_object, &context, None, Vec::new())
     } else {
         engine.suspend_resolution_ability_for_targets(
             meta,
@@ -140,7 +177,7 @@ pub(super) fn current_target_context(
     engine: &MagicEngine,
     stack_object: ObjectId,
 ) -> Option<(Vec<PendingTargetGroup>, StackChoices)> {
-    let context = context(engine, stack_object)?;
+    let (context, _) = context(engine, stack_object)?;
     Some((context.groups, context.base_choices))
 }
 
@@ -150,29 +187,41 @@ pub(super) fn finish_suspended(
     stack_object: ObjectId,
     selected: Option<&StackChoices>,
 ) -> MagicOutcome {
-    let Some(context) = context(engine, stack_object) else {
+    let Some((context, beside)) = context(engine, stack_object) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
-    finish(engine, meta, stack_object, &context, selected)
+    finish(engine, meta, stack_object, &context, selected, beside)
 }
 
-fn context(engine: &MagicEngine, stack_object: ObjectId) -> Option<ReassignmentContext> {
+/// The change that the resolving object asks for, and the effects beside it.
+fn context(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+) -> Option<(ReassignmentContext, Vec<ProgramEffect>)> {
     let role = engine.state.objects().get(stack_object)?.role.clone();
     match role {
         ObjectRole::Spell(effect_spell) => {
-            let effect = reassignment_effect(engine, stack_object, &effect_spell)?;
-            context_for_effect(engine, effect_spell.controller, &effect, false, false)
+            let sequence = sequence(spell_effects(engine, stack_object, &effect_spell)?)?;
+            let context = context_for_effect(
+                engine,
+                effect_spell.controller,
+                &sequence.retarget,
+                false,
+                false,
+            )?;
+            Some((context, sequence.beside))
         }
         ObjectRole::StackAbility(ability) => {
             let definition = engine.pack.catalog().ability(ability.definition)?;
             let effect = reassignment_effect_for_ability(engine, &ability, definition)?;
-            context_for_effect(
+            let context = context_for_effect(
                 engine,
                 ability.controller,
                 &effect,
                 target_is_player_only(definition),
                 true,
-            )
+            )?;
+            Some((context, Vec::new()))
         }
         ObjectRole::ZoneCard
         | ObjectRole::Permanent(_)
@@ -492,11 +541,11 @@ fn changed_choices(
     Some(choices)
 }
 
-fn reassignment_effect(
+fn spell_effects(
     engine: &MagicEngine,
     stack_object: ObjectId,
     spell: &SpellState,
-) -> Option<ProgramEffect> {
+) -> Option<Vec<ProgramEffect>> {
     let ability = engine.spell_ability(stack_object)?;
     let (program, verification) = engine.pack.verified_program(spell.program)?;
     let parameters =
@@ -511,15 +560,14 @@ fn reassignment_effect(
         source: ObjectReference::Live(stack_object),
         variables: Some(&spell.choices.variables),
     };
-    let mut effects = super::evaluator::evaluate_verified(
+    super::evaluator::evaluate_verified(
         &queries,
         engine.pack.ruleset(),
         program,
         verification,
         parameters,
     )
-    .ok()?;
-    (effects.len() == 1).then(|| effects.pop()).flatten()
+    .ok()
 }
 
 fn reassignment_effect_for_ability(
@@ -551,6 +599,7 @@ fn finish(
     stack_object: ObjectId,
     context: &ReassignmentContext,
     selected: Option<&StackChoices>,
+    beside: Vec<ProgramEffect>,
 ) -> MagicOutcome {
     let Some(choices) = changed_choices(context, selected) else {
         return faulted(EngineFault::ProgramEvaluation);
@@ -575,6 +624,9 @@ fn finish(
             before: Box::new(context.before.clone()),
             after: Box::new(choices),
         });
+    }
+    if !beside.is_empty() {
+        return finish_with_effects(engine, meta, stack_object, after, beside);
     }
     after.push(stop_resolving(engine, stack_object));
     engine.commit_with_state_based_plan(
@@ -601,4 +653,27 @@ fn finish(
         },
         engine.priority_starter(),
     )
+}
+
+/// Commit the new targets with the other effects of the resolving spell.
+fn finish_with_effects(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    changed: Vec<MagicEventKind>,
+    beside: Vec<ProgramEffect>,
+) -> MagicOutcome {
+    let Some(ObjectRole::Spell(spell)) = engine
+        .state
+        .objects()
+        .get(stack_object)
+        .map(|object| object.role.clone())
+    else {
+        return faulted(EngineFault::StackObject);
+    };
+    let prelude = StagedSpellPrelude {
+        mutations: changed,
+        ..StagedSpellPrelude::default()
+    };
+    engine.resolve_staged_program_spell(meta, stack_object, &spell, beside, prelude)
 }

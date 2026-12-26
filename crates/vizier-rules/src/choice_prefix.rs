@@ -80,6 +80,33 @@ pub fn read_only(operation: &Operation) -> bool {
     }
 }
 
+/// One change of targets beside draws, life changes and counter changes,
+/// which ask nothing. The engine commits them all when the answer is there, so
+/// it evaluates none of them again at the question (rules 115.7 and 608.2c).
+/// Work is linear in the program.
+#[must_use]
+pub fn beside_retarget(program: &Program) -> bool {
+    let mut retargets = 0_usize;
+    program.operations.iter().all(|operation| {
+        if let Operation::ApplyAction { kind, .. } = operation {
+            retargets += usize::from(*kind == ActionKind::RetargetStackObject);
+            *kind == ActionKind::RetargetStackObject
+        } else {
+            read_only(operation)
+                || matches!(
+                    operation,
+                    Operation::Return
+                        | Operation::ProposeEvent {
+                            kind: ProposalKind::Draw
+                                | ProposalKind::LifeChange
+                                | ProposalKind::CounterChange,
+                            ..
+                        }
+                )
+        }
+    }) && retargets == 1
+}
+
 /// An effect with no result register and no decision of its own. Its
 /// committed mutation is already part of the state that a rebuild starts from.
 #[must_use]

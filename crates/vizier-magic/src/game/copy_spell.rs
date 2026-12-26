@@ -408,7 +408,7 @@ fn allowed_before_copy(effect: &ProgramEffect) -> bool {
     )
 }
 
-fn allowed_after_copy(effect: &ProgramEffect) -> bool {
+pub(super) fn allowed_after_copy(effect: &ProgramEffect) -> bool {
     allowed_before_copy(effect)
         || matches!(
             effect,
