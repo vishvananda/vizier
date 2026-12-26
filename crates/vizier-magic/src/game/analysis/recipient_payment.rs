@@ -463,11 +463,7 @@ fn plan_position_with_costs(
                 budget.truncated |= !pending.push(next, next_steps, next_parts)?;
                 continue;
             }
-            let Ok(pay) = (if matches!(action.kind, SimulationActionKind::Pay(_)) {
-                Ok(action)
-            } else {
-                root.payment_action(action.player, &held)
-            }) else {
+            let Ok(pay) = whole_payment(root, action, &held) else {
                 budget.truncated = true;
                 continue;
             };
@@ -564,6 +560,49 @@ fn plan_position_with_costs(
         nodes: budget.nodes,
         truncated: budget.truncated,
     })
+}
+
+/// The one command for the root that pays what a prefix holds. A commit
+/// pays the held parts. A Pay that the prefix offers, such as one with a
+/// number of life for Phyrexian symbols, names only what is still open, so
+/// the held parts go with it.
+fn whole_payment(
+    root: &PaymentPosition,
+    action: SimulationAction,
+    held: &[crate::game::PaymentPart],
+) -> Result<SimulationAction, SimulationError> {
+    let SimulationActionKind::Pay(open) = &action.kind else {
+        return root.payment_action(action.player, held);
+    };
+    if held.is_empty() {
+        return Ok(action);
+    }
+    let mut whole = root.payment_action(action.player, held)?;
+    let SimulationActionKind::Pay(selection) = &mut whole.kind else {
+        return Err(SimulationError::InvalidAction);
+    };
+    selection.assist_player = open.assist_player;
+    selection.assist_amount = open.assist_amount;
+    selection.phyrexian_life = open.phyrexian_life;
+    selection.triggered_mana.extend(open.triggered_mana.clone());
+    add_missing(&mut selection.sources, &open.sources);
+    add_missing(&mut selection.special_sources, &open.special_sources);
+    add_missing(&mut selection.floating, &open.floating);
+    add_missing(
+        &mut selection.floating_assignments,
+        &open.floating_assignments,
+    );
+    add_missing(&mut selection.sacrifices, &open.sacrifices);
+    add_missing(&mut selection.counters, &open.counters);
+    Ok(whole)
+}
+
+fn add_missing<T: Clone + PartialEq>(held: &mut Vec<T>, open: &[T]) {
+    for item in open {
+        if !held.contains(item) {
+            held.push(item.clone());
+        }
+    }
 }
 
 /// What spending each offered source gives up, in the order that the host's
