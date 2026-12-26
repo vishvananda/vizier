@@ -8,7 +8,7 @@ use vizier_content_magic::{
     ColorSet, KeptAttachments, RegionCardType, RuleOperand, Supertype, TokenDefinition,
 };
 use vizier_core::ObjectId;
-use vizier_rules::{ObjectNumber, ObjectPredicate, SharedQuality};
+use vizier_rules::{ObjectNumber, ObjectPredicate, SharedQuality, StackFact};
 
 use super::evaluator::{
     ChosenQuality, PredicateInput, QualityValue, RuntimeQueries, predicate_holds,
@@ -25,6 +25,9 @@ use crate::state::{
 #[derive(Clone, Copy)]
 pub(super) enum ProtectionSource<'a> {
     Object(&'a ObjectReference),
+    /// The card or spell that a player casts as its targets are chosen
+    /// (rule 601.2c): it is a spell there, whatever zone still holds it.
+    Announced(&'a ObjectReference),
     /// An Aura token that is not created yet.
     Token(&'a TokenDefinition, vizier_core::PlayerId),
 }
@@ -48,6 +51,29 @@ pub(super) fn protected_from_source(
         return Ok(false);
     }
     protection_matches_source(state, pack, rules, target, source, None)
+}
+
+/// As `protected_from_source`, for a spell that is being announced.
+pub(super) fn protected_from_announced_spell(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    target: ObjectId,
+    colors: Option<ColorSet>,
+    source: &ObjectReference,
+) -> Result<bool, EngineFault> {
+    let colors = match colors {
+        Some(colors) => colors,
+        None => reference_colors(state, pack, rules, source)?,
+    };
+    protected_from_qualities(
+        state,
+        pack,
+        rules,
+        target,
+        colors,
+        ProtectionSource::Announced(source),
+    )
 }
 
 #[derive(Clone, Copy, Default)]
@@ -77,7 +103,9 @@ pub(super) fn protected_from_qualities(
         return Ok(false);
     }
     let source_types = match source {
-        ProtectionSource::Object(source) => reference_protection_types(state, pack, rules, source)?,
+        ProtectionSource::Object(source) | ProtectionSource::Announced(source) => {
+            reference_protection_types(state, pack, rules, source)?
+        }
         ProtectionSource::Token(token, _) => ProtectionSourceTypes {
             artifact: pack
                 .catalog()
@@ -95,6 +123,13 @@ pub(super) fn protected_from_qualities(
         None,
         &|quality, grant_source| match source {
             ProtectionSource::Object(source) => object_quality_holds(
+                RulesQuery::new(state, pack, rules),
+                source,
+                quality,
+                grant_source,
+                colors,
+            ),
+            ProtectionSource::Announced(source) => announced_quality_holds(
                 RulesQuery::new(state, pack, rules),
                 source,
                 quality,
@@ -317,6 +352,26 @@ pub(super) fn object_quality_holds(
     grant_source: Option<ObjectId>,
     colors: ColorSet,
 ) -> Result<bool, EngineFault> {
+    source_quality_holds(query, source, quality, grant_source, (colors, false))
+}
+
+fn announced_quality_holds(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    quality: &ObjectQuality,
+    grant_source: Option<ObjectId>,
+    colors: ColorSet,
+) -> Result<bool, EngineFault> {
+    source_quality_holds(query, source, quality, grant_source, (colors, true))
+}
+
+fn source_quality_holds(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    quality: &ObjectQuality,
+    grant_source: Option<ObjectId>,
+    (colors, announced): (ColorSet, bool),
+) -> Result<bool, EngineFault> {
     let (source, role) = query.damage_source_reference(source)?;
     let you = quality_player(query, quality, grant_source);
     // "The chosen player" is the one chosen for the object with the ability.
@@ -386,6 +441,11 @@ pub(super) fn object_quality_holds(
                 .object_controller(&source)
                 .or_else(|| query.object_owner(&source));
             return opposed(query, you, player);
+        }
+        // "Protection from instant spells": an ability has no such source
+        // but a spell on the stack.
+        if matches!(atom, ObjectPredicate::OnStack(StackFact::Spell)) {
+            return Ok(announced || matches!(role, ObjectRole::Spell(_)));
         }
         predicate_holds(&query, &source, atom, &inputs, &[])
             .map_err(|_| EngineFault::Characteristics)
@@ -488,7 +548,9 @@ fn token_quality_holds(
         ),
         // A token that is not created yet has no designation and no counter.
         ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
-        | ObjectPredicate::CounterCount { kind: Some(_), .. } => Ok(false),
+        | ObjectPredicate::CounterCount { kind: Some(_), .. }
+        // A token that is created is no spell.
+        | ObjectPredicate::OnStack(StackFact::Spell) => Ok(false),
         ObjectPredicate::Compare {
             number: ObjectNumber::ManaValue,
             comparison,
@@ -618,6 +680,7 @@ fn quality_holds(
             | ObjectNumber::BaseToughness => return Err(EngineFault::AbilityDefinition),
         },
         ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::OnStack(StackFact::Spell)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Token

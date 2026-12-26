@@ -377,7 +377,16 @@ pub(super) fn protection(
             filter,
         } => {
             let single = lowering.field("filter", |lowering| {
-                object_protection(lowering, filter, true)
+                object_protection(lowering, filter, Sources::Permanents)
+            })?;
+            Ok(vec![quality_part(recipient, single)])
+        }
+        ir::Protection::Objects {
+            kind: ir::ObjectKind::Spell,
+            filter,
+        } => {
+            let single = lowering.field("filter", |lowering| {
+                object_protection(lowering, filter, Sources::Spells)
             })?;
             Ok(vec![quality_part(recipient, single)])
         }
@@ -441,7 +450,7 @@ fn protection_from(
         });
         emitter.finish(ProgramKind::ContinuousContribution)
     } else {
-        object_protection(lowering, filter, false)?
+        object_protection(lowering, filter, Sources::Any)?
     };
     Ok(quality_part(recipient, program))
 }
@@ -458,6 +467,14 @@ fn quality_part(recipient: Option<&crate::StaticPermanentSelector>, program: Pro
     }
 }
 
+/// The kind of source that a quality names.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Sources {
+    Any,
+    Permanents,
+    Spells,
+}
+
 /// The contribution of a quality the fixed forms cannot state: protection
 /// from each source that satisfies the shared object predicate. The quality
 /// reads the source's characteristics, so an atom that reads a controller,
@@ -465,7 +482,7 @@ fn quality_part(recipient: Option<&crate::StaticPermanentSelector>, program: Pro
 pub(super) fn object_protection(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
-    permanents: bool,
+    sources: Sources,
 ) -> Lowered<Program> {
     let mut scope = Scope::default();
     scope.bindings.source = super::bindings::SourceBinding::Available;
@@ -487,7 +504,7 @@ pub(super) fn object_protection(
         admitted
             // "Permanents with ..." must leave out each spell and card that
             // a characteristic would describe.
-            && (!permanents || held_by_permanents_alone(quality))
+            && (sources != Sources::Permanents || held_by_permanents_alone(quality))
             && if has_source {
                 vizier_content_magic::protection_quality_is_supported_with_source(quality)
             } else {
@@ -503,6 +520,14 @@ pub(super) fn object_protection(
         ));
     };
     let inputs = filters::registers(lowering, &mut scope, lowered.inputs)?;
+    let quality = if sources == Sources::Spells {
+        vizier_rules::ObjectPredicate::All(vec![
+            vizier_rules::ObjectPredicate::OnStack(vizier_rules::StackFact::Spell),
+            quality,
+        ])
+    } else {
+        quality
+    };
     scope
         .emitter
         .push(Operation::EmitProtection { quality, inputs });

@@ -36,7 +36,7 @@ pub(super) fn program(lowering: &mut Lowering, protection: &ir::Protection) -> L
             NodeCapability::Engine("player protection of this form"),
         ));
     };
-    let mut program = keyword::object_protection(lowering, filter, false)?;
+    let mut program = keyword::object_protection(lowering, filter, keyword::Sources::Any)?;
     let end = program.operations.len().saturating_sub(1);
     program.operations.insert(end, names_player);
     Ok(program)
