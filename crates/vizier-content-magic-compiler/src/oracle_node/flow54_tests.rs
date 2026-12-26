@@ -100,3 +100,10 @@ fn counters_are_chosen_by_number() {
     let text = "Remove any number of counters from among permanents on the battlefield. You draw cards and lose life equal to the number of counters removed this way.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// An added end step follows the current one (CR 500.9).
+#[test]
+fn an_end_step_is_added_after_this_one() {
+    let text = "At the beginning of your end step, exile target creature you control, then return it to the battlefield under its owner's control. Then if it's the first end step of the turn, there is an additional end step after this step.";
+    compile("Creature \u{2014} Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

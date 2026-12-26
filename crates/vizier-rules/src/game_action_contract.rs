@@ -55,6 +55,8 @@ pub enum AddedPhaseSet {
     CombatAndMain,
     /// One combat phase after this phase, if it is a main phase.
     CombatAfterMain,
+    /// One end step after this step, if it is an end step (CR 500.9).
+    End,
 }
 
 impl AddedPhaseSet {
@@ -64,6 +66,7 @@ impl AddedPhaseSet {
             Self::Combat => 1,
             Self::CombatAndMain => 2,
             Self::CombatAfterMain => 3,
+            Self::End => 4,
         }
     }
 
@@ -73,6 +76,7 @@ impl AddedPhaseSet {
             1 => Some(Self::Combat),
             2 => Some(Self::CombatAndMain),
             3 => Some(Self::CombatAfterMain),
+            4 => Some(Self::End),
             _ => None,
         }
     }

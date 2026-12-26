@@ -148,7 +148,7 @@ const EMPTY_STACK_BOUNDARIES: &[(MagicTurnPart, EmptyStackBoundary)] = &[
     ),
     (
         MagicTurnPart::new(PhaseKind::Ending, Some(StepKind::End)),
-        MagicEngine::advance_turn,
+        MagicEngine::leave_end_step,
     ),
 ];
 
