@@ -1,6 +1,36 @@
 //! Library source occurrences require a public static permission, never a hand alias.
 #![forbid(clippy::wildcard_enum_match_arm)]
-use crate::{CardPack, MagicView, PlayerViewError, SemanticReferenceGraph, VisibleActionKind};
+use crate::{
+    AnalysisHandle, CardPack, MagicView, PlayerViewError, SemanticPendingSubject,
+    SemanticReferenceGraph, VisibleActionKind,
+};
+
+/// Whether `card` is the spell that the resolving instruction offered and
+/// that its caster now announces. The offer is its permission, and it can lie
+/// at any depth of the cards that the instruction looks at (rules 601.2 and
+/// 608.2g).
+fn announced_by_resolution(graph: &SemanticReferenceGraph, card: AnalysisHandle) -> bool {
+    let subjects = [
+        graph.pending_modes.as_ref().map(|pending| &pending.subject),
+        graph
+            .pending_variables
+            .as_ref()
+            .map(|pending| &pending.subject),
+        graph
+            .pending_targets
+            .as_ref()
+            .map(|pending| &pending.subject),
+        graph
+            .pending_payment
+            .as_ref()
+            .map(|pending| &pending.subject),
+    ];
+    graph.resolving.is_some()
+        && subjects.into_iter().flatten().any(|subject| {
+            *subject == SemanticPendingSubject::Cast(card)
+                || *subject == SemanticPendingSubject::CastBack(card)
+        })
+}
 
 pub(super) fn validate(
     view: &MagicView,
@@ -36,6 +66,9 @@ pub(super) fn validate(
             .iter()
             .filter(|offer| offer.source == Some(card.handle.0))
         {
+            if announced_by_resolution(graph, card.handle) {
+                continue;
+            }
             let (back, land) = match offer.kind {
                 VisibleActionKind::CastSpell => (false, false),
                 VisibleActionKind::PlayBackFace => (

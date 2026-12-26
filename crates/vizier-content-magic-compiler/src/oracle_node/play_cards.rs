@@ -408,6 +408,17 @@ fn read(
     let mut cards = lowering.field("cards", |lowering| {
         offered_cards(lowering, scope, caster, cards, &mut conditions)
     })?;
+    // The terms can state what the spell must be, as the set of cards can.
+    if let Some(filter) = terms.cast_filter.as_deref() {
+        if lands {
+            return Err(lowering.refuse(
+                "PlayTerms",
+                terms,
+                NodeCapability::Engine(play_terms::SECOND_FILTER),
+            ));
+        }
+        conditions.push(filter);
+    }
     // A card has its counters where it is, and the spell has none, so this
     // condition selects the cards before the offer (rule 122.2).
     let (counted, conditions): (Vec<_>, Vec<_>) = conditions
@@ -518,7 +529,6 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
             (read.added.is_some(), play_terms::ADDED_COST),
             (read.alternate.is_some(), play_terms::ALTERNATE),
             (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
-            (read.cast_filter.is_some(), play_terms::SECOND_FILTER),
             (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
             (read.terms.mana != GrantMana::Normal, play_terms::MANA),
         ]

@@ -257,3 +257,21 @@ fn a_cast_trigger_reads_convoke_and_cascade_of_the_spell() {
         "Whenever you cast a spell with cascade, draw a card."
     ));
 }
+
+#[test]
+fn an_offer_reads_what_its_terms_say_the_spell_must_be() {
+    lowers(
+        "Sorcery",
+        "You may cast a noncreature spell from your hand without paying its mana cost.",
+    );
+    lowers(
+        "Sorcery",
+        "You may cast an instant or sorcery spell from your hand without paying its mana cost.",
+    );
+    // The offer reads no supertype.
+    refuses(
+        "Sorcery",
+        "You may cast a legendary spell from your hand without paying its mana cost.",
+        NodeCapability::Engine("condition on a spell cast during a resolution"),
+    );
+}

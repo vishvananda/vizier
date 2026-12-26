@@ -35,12 +35,15 @@ pub(super) fn permitted_positions(
                 .map(|card| (card.handle, card.owner, card.depth)),
         );
     }
-    positions.extend(
-        graph
-            .announced_library_casts()
-            .into_iter()
-            .map(|(handle, owner, _)| (handle, owner, 0)),
-    );
+    positions.extend(graph.announced_library_casts().into_iter().filter_map(
+        |(handle, owner, _)| {
+            graph
+                .visible_library
+                .iter()
+                .find(|card| card.handle == handle)
+                .map(|card| (handle, owner, card.depth))
+        },
+    ));
     positions
 }
 

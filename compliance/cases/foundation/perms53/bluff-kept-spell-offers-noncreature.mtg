@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.perms53.bluff_kept_spell_offers_noncreature";
+case = "Brazen Bluff casts a noncreature spell from hand when the spell stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["608.2g", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "9ac20f38-adc4-40a9-95c9-bbdc689b928b" as $bluff { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl2 { owner = B; }
+  }
+}
+
+actions {
+  B cast $bshock targeting A hold;
+  B pass priority;
+  A cast $bluff targeting $bshock hold;
+  A pass priority;
+  B pass priority;
+  B choose for $bluff choice 0 = false;
+  A choose for $bluff choice 0 = $ashock;
+  A choose for $ashock choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

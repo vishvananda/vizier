@@ -232,6 +232,11 @@ impl SemanticReferenceGraph {
             return Err(SimulationError::InvalidObservation);
         }
         for (source, owner, back) in self.announced_library_casts() {
+            // A resolving instruction is the permission of the spell that it
+            // offers (rule 608.2g).
+            if self.resolving.is_some() {
+                continue;
+            }
             let card = self
                 .visible_library
                 .iter()
@@ -288,7 +293,11 @@ impl SemanticReferenceGraph {
             };
             self.visible_library
                 .iter()
-                .any(|card| card.handle == source && card.owner == owner && card.depth == 0)
+                .any(|card| {
+                    card.handle == source
+                        && card.owner == owner
+                        && (card.depth == 0 || self.resolving.is_some())
+                })
                 .then_some((source, owner, back))
         })
         .collect()
