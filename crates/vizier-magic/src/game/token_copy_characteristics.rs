@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use vizier_content_magic::token_copy_program::CopyChange;
 use vizier_content_magic::{
     AbilityDefId, AbilityKind, AbilityTrait, AbilityZone, DefinedChoice, DefinitionCatalog,
-    NumberExpr, StaticOperation, TokenDefinition, TypeList,
+    NumberExpr, PermanentType, StaticOperation, TokenDefinition, TypeList,
 };
 
 use super::EngineFault;
@@ -95,6 +95,25 @@ pub(in crate::game) fn apply_changes(
                         .is_some_and(|kind| values.type_line.card_types.contains(&kind))
                 });
                 if typed {
+                    union(&mut values.type_line.subtypes, &line.subtypes);
+                }
+            }
+            // The other subtypes and every card type stay (205.1a). Only
+            // an artifact can have an artifact type (205.3d).
+            CopyChange::SetArtifactTypes => {
+                values.type_line.subtypes.retain(|kind| {
+                    catalog.registries.subtypes.get(*kind).is_some_and(|entry| {
+                        vizier_content_magic::noncreature_subtype_card_type(
+                            entry.external_id.as_str(),
+                        ) != Some(PermanentType::Artifact)
+                    })
+                });
+                if catalog
+                    .registries
+                    .card_types
+                    .id_for("Artifact")
+                    .is_some_and(|kind| values.type_line.card_types.contains(&kind))
+                {
                     union(&mut values.type_line.subtypes, &line.subtypes);
                 }
             }

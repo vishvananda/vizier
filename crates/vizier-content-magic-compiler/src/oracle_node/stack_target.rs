@@ -624,6 +624,7 @@ pub(super) fn changes_target_legality(
         | CopyChange::AddCardTypes
         | CopyChange::SetCreatureTypes
         | CopyChange::AddCreatureTypes
+        | CopyChange::SetArtifactTypes
         | CopyChange::SetColors
         | CopyChange::AddColors => true,
         CopyChange::RemoveSupertypes

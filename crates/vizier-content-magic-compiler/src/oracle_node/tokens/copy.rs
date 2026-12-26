@@ -575,7 +575,9 @@ fn field(change: CopyChange) -> u8 {
     match change {
         CopyChange::RemoveSupertypes | CopyChange::AddSupertypes => 0,
         CopyChange::SetCardTypes | CopyChange::AddCardTypes => 1,
-        CopyChange::SetCreatureTypes | CopyChange::AddCreatureTypes => 2,
+        CopyChange::SetCreatureTypes
+        | CopyChange::AddCreatureTypes
+        | CopyChange::SetArtifactTypes => 2,
         CopyChange::SetColors | CopyChange::AddColors => 3,
         CopyChange::SetPowerToughness => 4,
         CopyChange::AddAbilities => 5,
@@ -689,8 +691,20 @@ fn apply_exception(
                 "copy that sets card types and subtypes of another kind",
             ));
         }
+        // "It's a Food artifact": the artifact types replace the copied
+        // artifact types (205.1a).
+        E::Subtypes(ir::SubtypeEdit::Replace(ir::SubtypeReplacement::Artifact(types))) => {
+            spec.subtypes = artifact_types(lowering, types)?;
+            spec.copy_changes.push(CopyChange::SetArtifactTypes);
+        }
         E::Subtypes(
-            ir::SubtypeEdit::Remove(_) | ir::SubtypeEdit::Clear(_) | ir::SubtypeEdit::Replace(_),
+            ir::SubtypeEdit::Remove(_)
+            | ir::SubtypeEdit::Clear(_)
+            | ir::SubtypeEdit::Replace(
+                ir::SubtypeReplacement::Land(_)
+                | ir::SubtypeReplacement::Enchantment(_)
+                | ir::SubtypeReplacement::Creature(_),
+            ),
         )
         | E::MergeTypeline => {
             return Err(gap(
@@ -767,6 +781,22 @@ fn card_types(
     lowering.each("card_types", kinds, |lowering, kind| {
         vocabulary::permanent_type(kind)
             .ok_or_else(|| lowering.refuse("CardType", kind, NodeCapability::Lowering))
+    })
+}
+
+fn artifact_types(
+    lowering: &mut Lowering,
+    types: &[oracle_ir_grammar::model::mtg_types::ArtifactType],
+) -> Lowered<Vec<String>> {
+    lowering.each("subtypes", types, |lowering, kind| {
+        serde_json::to_value(kind)
+            .ok()
+            .and_then(|value| value.as_str().map(str::to_owned))
+            .filter(|name| {
+                vizier_content_magic::noncreature_subtype_card_type(name)
+                    == Some(PermanentType::Artifact)
+            })
+            .ok_or_else(|| lowering.refuse("SubType", kind, NodeCapability::Lowering))
     })
 }
 
