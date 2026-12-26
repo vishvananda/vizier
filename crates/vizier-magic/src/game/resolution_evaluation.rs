@@ -1420,6 +1420,8 @@ pub(in crate::game) fn resolution_prefix(view: &MagicEngine, object: ObjectId) -
     }
 }
 
+use super::command::InitialMutation;
+
 struct Prepared {
     initial: InitialPlan,
     decision: Option<Choice>,
@@ -1478,7 +1480,16 @@ fn prepare(
             .awaits_discard_placement
             .then(|| cursor.clone())
             .flatten();
-        let step = engine.query_staged_state_with_cursor(state, cursor.take(), |view| {
+        // One plan can hold the moves of several resolutions, but it commits
+        // with one source. Each exile names its own record here (rule 607.2).
+        let record = super::exile_record::holder(
+            &state,
+            &engine.pack,
+            &RulesSource::Object(ObjectReference::Live(object)),
+        );
+        let records_before =
+            crate::game::event_body::waiting_count(engine.query_environment().query(&state));
+        let mut step = engine.query_staged_state_with_cursor(state, cursor.take(), |view| {
             if let Some(Prefix::FinishInitial(initial)) = pending.as_ref() {
                 let initial = initial.clone();
                 pending = None;
@@ -1578,6 +1589,13 @@ fn prepare(
         if let Some(event) = step.events.last() {
             cause = CauseRef::Event(event.sequence);
         }
+        if let Some(host) = record {
+            for mutation in &mut step.initial.mutations {
+                if let InitialMutation::ZoneChanges(requests) = mutation {
+                    super::exile_record::mark(&step.state, requests, host);
+                }
+            }
+        }
         initial.mutations.extend(step.initial.mutations);
         initial
             .mana_activations
@@ -1618,7 +1636,14 @@ fn prepare(
             && step.pending.is_none()
             && evaluation.requests.is_empty()
             && !evaluation.continuation.cursor.complete;
-        if goes_on {
+        // A record does not start another record that the same event made:
+        // those resolve one after the other.
+        let takes_next = returned || {
+            let query = engine.query_environment().query(&next_state);
+            !crate::game::event_body::resolves(query, object)
+                || crate::game::event_body::waiting_count(query) > records_before
+        };
+        if goes_on && takes_next {
             let (kept, switched) =
                 body::enter(engine, next_state, object, evaluation, cause, &mut baseline)?;
             next_state = kept;

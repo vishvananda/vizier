@@ -202,6 +202,28 @@ pub(super) fn on_stack(query: RulesQuery<'_>) -> Option<ObjectId> {
     (triggered && is_body(query.pack.catalog(), ability.definition, ability.program)).then_some(top)
 }
 
+/// Whether `object` is the resolution of a record.
+pub(super) fn resolves(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    let Some(ObjectRole::StackAbility(ability)) = query.object(object).map(|row| &row.role) else {
+        return false;
+    };
+    is_body(query.pack.catalog(), ability.definition, ability.program)
+}
+
+/// The number of records that wait to take the stack. The work is linear in
+/// the waiting triggers.
+pub(super) fn waiting_count(query: RulesQuery<'_>) -> usize {
+    if !query.pack.has_event_bodies() {
+        return 0;
+    }
+    query
+        .active_flow()
+        .pending_triggers
+        .iter()
+        .filter(|trigger| is_body_trigger(query.pack.catalog(), trigger))
+        .count()
+}
+
 /// Whether a record waits to take the stack.
 pub(super) fn waiting(query: RulesQuery<'_>) -> bool {
     if !query.pack.has_event_bodies() {
