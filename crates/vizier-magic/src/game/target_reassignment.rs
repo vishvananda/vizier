@@ -307,12 +307,12 @@ fn context_for_request(
     };
     let controller = engine.rules_query().controller(*target)?;
     // The new targets are those that the new controller can target.
-    let (owner, taken) = match request.rule.control {
-        RetargetControl::Kept => (controller, None),
-        RetargetControl::Taken if spell && controller != chooser => {
-            (chooser, Some((*target, controller)))
-        }
-        RetargetControl::Taken => (controller, None),
+    let takes =
+        matches!(request.rule.control, RetargetControl::Taken) && spell && controller != chooser;
+    let (owner, taken) = if takes {
+        (chooser, Some((*target, controller)))
+    } else {
+        (controller, None)
     };
     let (payload, mut groups, base_choices) =
         super::copy_spell::offered_targets(engine, owner, request.target)?;

@@ -13,7 +13,7 @@ use oracle_ir_grammar::model::{
 use vizier_content_magic::RulesTextToken;
 use vizier_core::Hash256;
 
-use super::super::context::{Host, Lowered, Lowering, NodeCapability, PrintedFace};
+use super::super::context::{EntryTakes, Host, Lowered, Lowering, NodeCapability, PrintedFace};
 use super::super::{NodeAbility, frame, keyword, mechanic};
 use super::token_links::{self, TokenAbility};
 use crate::gather::Gather as _;
@@ -143,8 +143,10 @@ fn one(
         modal_spell: false,
         reveals_top: false,
         // The other abilities of the token are not read here.
-        devours_other_than_creatures: true,
-        sacrifices_forests: false,
+        entry: EntryTakes {
+            other_than_creatures: true,
+            forests: false,
+        },
         optional_cost: None,
         card_types: face.card_types.to_vec(),
     };

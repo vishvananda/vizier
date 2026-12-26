@@ -998,11 +998,13 @@ pub(crate) fn lower_printed<'a>(
         optional_cost: cast_facts::optional_cost(&card.abilities),
         card_types: card.characteristics.card_types.clone(),
         reveals_top: card.abilities.iter().any(context::reveals_top),
-        devours_other_than_creatures: card
-            .abilities
-            .iter()
-            .any(context::devours_other_than_creatures),
-        sacrifices_forests: card.abilities.iter().any(context::sacrifices_forests),
+        entry: context::EntryTakes {
+            other_than_creatures: card
+                .abilities
+                .iter()
+                .any(context::devours_other_than_creatures),
+            forests: card.abilities.iter().any(context::sacrifices_forests),
+        },
     });
     // The printed diagram numbers rooms in source order. An entry
     // restriction is metadata and does not occupy a room.

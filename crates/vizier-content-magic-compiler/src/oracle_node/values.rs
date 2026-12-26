@@ -1026,7 +1026,7 @@ fn devoured(
         && lowering
             .printed_face
             .as_ref()
-            .is_some_and(|face| !face.devours_other_than_creatures);
+            .is_some_and(|face| !face.entry.other_than_creatures);
     if !creatures {
         return Err(lowering.refuse(
             "Expr",

@@ -97,7 +97,7 @@ pub(super) fn lower(
     let forests = lowering
         .printed_face
         .as_ref()
-        .is_some_and(|face| face.sacrifices_forests);
+        .is_some_and(|face| face.entry.forests);
     let bound = |expr: &ir::Expr| {
         sacrificed_forests(expr, forests && printed)
             .or_else(|| bound_expression(expr, entry, source_name, printed))

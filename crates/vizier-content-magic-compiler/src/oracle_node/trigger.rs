@@ -1027,9 +1027,10 @@ fn spell_that_targets(
 ) -> Lowered<NodeTrigger> {
     let targeting =
         ir::ObjectFilter::TargetsAny(Box::new(ir::Recipients::Objects(targets.clone())));
-    let spells = match spells {
-        ir::ObjectFilter::Any => targeting,
-        other => ir::ObjectFilter::AllOf([other.clone(), targeting].into_iter().collect()),
+    let spells = if matches!(spells, ir::ObjectFilter::Any) {
+        targeting
+    } else {
+        ir::ObjectFilter::AllOf([spells.clone(), targeting].into_iter().collect())
     };
     event_part(
         lowering,

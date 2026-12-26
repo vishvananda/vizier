@@ -21,7 +21,7 @@ use oracle_ir_grammar::model::mtg_types::{CardType, SubType};
 use vizier_content_magic::RulesTextToken;
 
 use super::bindings::Scope;
-use super::context::{Lowered, Lowering, PrintedFace};
+use super::context::{EntryTakes, Lowered, Lowering, PrintedFace};
 use super::{keyword_action, operation, tokens, values};
 use crate::{SourceDisplay, SourceToken};
 
@@ -55,8 +55,7 @@ pub(super) fn empower(
         optional_cost: None,
         card_types: vec![CardType::Planeswalker],
         reveals_top: false,
-        devours_other_than_creatures: false,
-        sacrifices_forests: false,
+        entry: EntryTakes::default(),
     };
     let token = lowering.on_token(None, face, Some(&display), |token| {
         tokens::recipe(

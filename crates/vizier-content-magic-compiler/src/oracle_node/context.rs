@@ -115,6 +115,15 @@ pub(super) enum CraftInput {
     Mana,
 }
 
+/// What the entry abilities of a face take.
+#[derive(Clone, Copy, Default)]
+pub(super) struct EntryTakes {
+    /// A devour ability takes permanents that are no creature.
+    pub other_than_creatures: bool,
+    /// The face sacrifices untapped Forests (rule 614.1c).
+    pub forests: bool,
+}
+
 /// Facts from the printed face. A granted ability may have a different
 /// source, so its consumer must also check the ability origin.
 pub(super) struct PrintedFace {
@@ -126,10 +135,7 @@ pub(super) struct PrintedFace {
     /// The face plays with the top card of its controller's library
     /// revealed (rule 401.5).
     pub reveals_top: bool,
-    /// A devour ability of the face takes permanents that are no creature.
-    pub devours_other_than_creatures: bool,
-    /// The face sacrifices untapped Forests as it enters (rule 614.1c).
-    pub sacrifices_forests: bool,
+    pub entry: EntryTakes,
 }
 
 impl PrintedFace {

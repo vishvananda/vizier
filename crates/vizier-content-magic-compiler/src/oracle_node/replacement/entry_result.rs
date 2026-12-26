@@ -25,8 +25,11 @@ struct Produced {
 
 pub(super) fn program(body: &ir::Program) -> Option<Program> {
     let produced = producer(&body.instructions)?;
-    let reader = reader(&body.instructions[produced.instructions..], &produced)?;
-    joined(&produced, reader)
+    let rest = &body.instructions[produced.instructions..];
+    if rest.is_empty() {
+        return joined(&produced, None);
+    }
+    joined(&produced, Some(reader(rest, &produced)?))
 }
 
 /// The program of a producer and a reader. A sacrifice for counters and a
@@ -55,8 +58,8 @@ fn joined(produced: &Produced, reader: Option<EntryReader>) -> Option<Program> {
         (EntryProducer::Sacrificed(DevourQuality::UntappedForest), None) => Some(
             crate::compiler_devour::reading_program(produced.producer, EntryReader::Record),
         ),
-        (producer, Some(reader)) if !produced.one && producer.supplies(reader) => {
-            Some(crate::compiler_devour::reading_program(producer, reader))
+        (taken, Some(reader)) if !produced.one && taken.supplies(reader) => {
+            Some(crate::compiler_devour::reading_program(taken, reader))
         }
         (_, _) => None,
     }
@@ -198,28 +201,26 @@ fn graveyard_cards(objects: &ir::ObjectSet) -> Option<EntryExiledCards> {
         .flatten()
 }
 
-/// How the instructions that follow read the result. `Some(None)` is no
-/// reader.
-fn reader(rest: &[ir::Instruction], produced: &Produced) -> Option<Option<EntryReader>> {
-    let change = match rest {
-        [] => return Some(None),
-        [
-            ir::Instruction::Effect {
-                operation: ir::Operation::ModifyEvent { change },
-                ..
-            },
-        ] => change,
-        [..] => return None,
+/// How the one instruction that follows reads the result.
+fn reader(rest: &[ir::Instruction], produced: &Produced) -> Option<EntryReader> {
+    let [
+        ir::Instruction::Effect {
+            operation: ir::Operation::ModifyEvent { change },
+            ..
+        },
+    ] = rest
+    else {
+        return None;
     };
     if let ir::EventChange::AddCounters { kind, amount } = change
         && vocabulary::resolved_counter(kind) == Some(CounterKind::PlusOnePlusOne)
     {
-        return counted(amount, produced).map(|each| Some(EntryReader::Counters { each }));
+        return counted(amount, produced).map(|each| EntryReader::Counters { each });
     }
     if let ir::EventChange::Entry(ir::BattlefieldState::Changes(changes)) = change
         && total_power_toughness(changes, produced)
     {
-        return Some(Some(EntryReader::TotalPowerToughness));
+        return Some(EntryReader::TotalPowerToughness);
     }
     None
 }

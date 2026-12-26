@@ -529,6 +529,18 @@ fn gain_change(amount: &ir::Expr) -> Option<(RestrictionKind, u32)> {
         })
 }
 
+/// The players whose extra turns a rule skips: each player, or each opponent.
+fn extra_turn_players(
+    players: &ir::PlayerSet,
+) -> Option<vizier_content_magic::StaticPlayerReference> {
+    use vizier_content_magic::StaticPlayerReference;
+    match super::prevention::protected_players(players)? {
+        vizier_rules::ProtectedPlayers::Each => Some(StaticPlayerReference::EachPlayer),
+        vizier_rules::ProtectedPlayers::Opponents => Some(StaticPlayerReference::Opponents),
+        vizier_rules::ProtectedPlayers::None | vizier_rules::ProtectedPlayers::Controller => None,
+    }
+}
+
 #[cfg(test)]
 mod draw_tests {
     use super::*;
@@ -770,17 +782,5 @@ mod draw_tests {
             let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
             assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
         }
-    }
-}
-
-/// The players whose extra turns a rule skips: each player, or each opponent.
-fn extra_turn_players(
-    players: &ir::PlayerSet,
-) -> Option<vizier_content_magic::StaticPlayerReference> {
-    use vizier_content_magic::StaticPlayerReference;
-    match super::prevention::protected_players(players)? {
-        vizier_rules::ProtectedPlayers::Each => Some(StaticPlayerReference::EachPlayer),
-        vizier_rules::ProtectedPlayers::Opponents => Some(StaticPlayerReference::Opponents),
-        vizier_rules::ProtectedPlayers::None | vizier_rules::ProtectedPlayers::Controller => None,
     }
 }
