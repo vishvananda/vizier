@@ -38,6 +38,7 @@ use damage::deal_damage;
 pub(super) use damage::{deals_damage, unpreventable_branches};
 mod attach;
 mod attach_host;
+mod counters_each;
 mod mill;
 pub(super) mod players_do;
 mod protected_damage;
@@ -564,6 +565,7 @@ fn dispatch_operation(
             until,
         } => give_control(lowering, scope, operation, objects, players, until.as_ref()),
         ir::Operation::PutCounters { placements } => put_placements(lowering, scope, placements),
+        ir::Operation::PutCountersEach { .. } => counters_each::lower(lowering, scope, operation),
         ir::Operation::PutCountersCapped { .. } => put_counters_capped(lowering, scope, operation),
         ir::Operation::DoubleCounters { .. } => double_counters(lowering, scope, operation),
         ir::Operation::DistributeCounters {
@@ -711,7 +713,6 @@ fn dispatch_operation(
         ir::Operation::DraftFromSpellbook { .. }
         | ir::Operation::RetargetEach { .. }
         | ir::Operation::DistributeCounters { .. }
-        | ir::Operation::PutCountersEach { .. }
         | ir::Operation::Search { .. }
         | ir::Operation::PlanarRevealAndPlaneswalk { .. }
         | ir::Operation::SearchPlanarDeck { .. }

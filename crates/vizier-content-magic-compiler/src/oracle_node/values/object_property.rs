@@ -22,6 +22,10 @@ enum Read {
     Toughness,
     ManaValue,
     ColorCount,
+    /// The power and toughness before counters and other modifications
+    /// (rule 208.4b).
+    BasePower,
+    BaseToughness,
 }
 
 impl Read {
@@ -34,9 +38,9 @@ impl Read {
             P::Toughness => return Ok(Self::Toughness),
             P::ManaValue => return Ok(Self::ManaValue),
             P::ColorCount => return Ok(Self::ColorCount),
+            P::BasePower => return Ok(Self::BasePower),
+            P::BaseToughness => return Ok(Self::BaseToughness),
             P::SpellX => "announced X of an object",
-            P::BasePower => "base power",
-            P::BaseToughness => "base toughness",
             P::Loyalty => "loyalty",
             P::Intensity => "intensity",
             P::TotalPowerAndToughness => "total power and toughness",
@@ -62,6 +66,8 @@ impl Read {
             Self::Toughness => ObjectNumber::Toughness,
             Self::ManaValue => ObjectNumber::ManaValue,
             Self::ColorCount => ObjectNumber::ColorCount,
+            Self::BasePower => ObjectNumber::BasePower,
+            Self::BaseToughness => ObjectNumber::BaseToughness,
         }
     }
 
@@ -75,7 +81,7 @@ impl Read {
             Self::Toughness => Some(QueryKind::ObjectToughness),
             Self::ManaValue if announced => Some(QueryKind::TargetManaValue),
             Self::ManaValue => Some(QueryKind::ObjectManaValue),
-            Self::ColorCount => None,
+            Self::ColorCount | Self::BasePower | Self::BaseToughness => None,
         }
     }
 }
@@ -103,7 +109,7 @@ pub(super) fn lower(
     // A static value reads under the static guard contract, which states
     // mana value and color count only as aggregates of an object set.
     let aggregate = match read {
-        Read::ColorCount => Some(ObjectNumber::ColorCount),
+        Read::ColorCount | Read::BasePower | Read::BaseToughness => Some(read.number()),
         Read::ManaValue => scope.static_value.then_some(ObjectNumber::ManaValue),
         Read::Power | Read::Toughness => None,
     };
@@ -119,7 +125,7 @@ pub(super) fn lower(
             return Err(lowering.refuse(
                 "Expr",
                 expr,
-                NodeCapability::Engine("number of colors of a referenced object"),
+                NodeCapability::Engine("number of colors or base value of a referenced object"),
             ));
         };
         scope.emitter.require(Capability::StateQuery);
@@ -161,7 +167,7 @@ pub(super) fn revealed(
     });
     let kind = match Read::of(property) {
         Ok(read @ (Read::Power | Read::Toughness | Read::ManaValue)) => read.query(false),
-        Ok(Read::ColorCount) | Err(_) => None,
+        Ok(Read::ColorCount | Read::BasePower | Read::BaseToughness) | Err(_) => None,
     };
     let (true, Some(kind)) = (unrevealed, kind) else {
         return Err(lowering.refuse(

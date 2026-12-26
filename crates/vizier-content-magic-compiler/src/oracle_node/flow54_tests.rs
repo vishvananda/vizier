@@ -35,3 +35,11 @@ fn a_host_is_chosen_from_a_set() {
     let found = compile("Instant", text).expect_err(text);
     assert!(found.contains("choice of the attachment host"), "{found}");
 }
+
+/// Each recipient gets the number that is read from it (CR 122.6). A choice
+/// of up to that many is still refused.
+#[test]
+fn each_recipient_gets_its_own_number_of_counters() {
+    let text = "When this creature enters, for each creature you control with power greater than that creature's base power, put a number of +1/+1 counters on that creature equal to the difference.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}
