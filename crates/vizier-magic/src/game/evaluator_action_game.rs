@@ -53,15 +53,17 @@ pub(super) fn skip(
 }
 
 pub(super) fn add_phases(
-    phases: Register,
+    [phases, count]: [Register; 2],
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
     let phases = AddedPhaseSet::from_tag(int_value(registers, phases.index)?).ok_or(
         EvaluationError::UnsupportedAction(ActionKind::AddTurnPhases),
     )?;
+    let count = u32::try_from(int_value(registers, count.index)?.max(0)).unwrap_or(u32::MAX);
     effects.push(ProgramEffect::CoreAction(CoreActionEffect::AddTurnPhases {
         phases,
+        count,
     }));
     Ok(())
 }

@@ -107,3 +107,11 @@ fn an_end_step_is_added_after_this_one() {
     let text = "At the beginning of your end step, exile target creature you control, then return it to the battlefield under its owner's control. Then if it's the first end step of the turn, there is an additional end step after this step.";
     compile("Creature \u{2014} Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// Upkeep steps that "you get" come each with its own beginning phase (CR
+/// 500.10), as many as the event states.
+#[test]
+fn upkeep_steps_are_added_by_number() {
+    let text = "Whenever this creature deals combat damage to a player, you get that many additional upkeep steps after this phase.";
+    compile("Creature \u{2014} Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

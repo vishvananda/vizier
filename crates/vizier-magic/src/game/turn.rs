@@ -184,7 +184,12 @@ impl MagicEngine {
     }
 
     fn leave_upkeep(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
-        if self.active_flow().turn.ordinal == 1 && self.active_game().player_ring.len() == 2 {
+        // Only the first draw step of the game is skipped (rule 103.8a); an
+        // added beginning phase has a resume phase.
+        if self.active_flow().turn.ordinal == 1
+            && self.active_game().player_ring.len() == 2
+            && self.active_flow().turn.resume_phase().is_none()
+        {
             self.enter_precombat_main(meta)
         } else if self.active_player().is_some_and(|player| {
             phases::has_skip(

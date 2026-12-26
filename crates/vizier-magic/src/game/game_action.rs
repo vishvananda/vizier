@@ -39,10 +39,17 @@ pub(super) fn plan(
         }
         return Ok(());
     }
-    if let CoreActionEffect::AddTurnPhases { phases } = action {
+    if let CoreActionEffect::AddTurnPhases { phases, count } = action {
+        // Steps that "you get" are not added to another player's turn
+        // (rule 500.10a).
+        if *phases == vizier_rules::AddedPhaseSet::Upkeep
+            && sink.turn_after.player != crate::state::TurnPlayer::Active(source.controller)
+        {
+            return Ok(());
+        }
         return super::turn::phases::add_phases(
             sink.turn_after,
-            *phases,
+            (*phases, *count),
             &source.source,
             query.next_timestamp(),
         );

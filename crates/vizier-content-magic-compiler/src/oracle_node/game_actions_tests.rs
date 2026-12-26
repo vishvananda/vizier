@@ -129,7 +129,7 @@ fn only_combat_and_main_phases_can_be_added() {
     for phases in [ir::AddedPhases::Combat, ir::AddedPhases::CombatAndMain] {
         let mut scope = triggered();
         assert!(lower(&mut scope, &add(phases)));
-        assert_eq!(applied(scope), [(ActionKind::AddTurnPhases, 1)]);
+        assert_eq!(applied(scope), [(ActionKind::AddTurnPhases, 2)]);
     }
     for phases in [
         ir::AddedPhases::Beginning,

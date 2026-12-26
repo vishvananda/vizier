@@ -23,7 +23,7 @@ pub(super) use flow::*;
 pub(super) use object::*;
 pub(super) use relation::*;
 
-const MAXIMUM_STATE_ITEMS: usize = 1_000_000;
+pub(crate) const MAXIMUM_STATE_ITEMS: usize = 1_000_000;
 
 pub(super) fn validate_graph(state: &MagicState) -> Result<(), StateValidationError> {
     validate_cursors_and_status(state)?;

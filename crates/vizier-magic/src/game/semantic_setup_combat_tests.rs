@@ -243,6 +243,7 @@ fn native_turn_graph_preserves_ordered_grants_and_shared_anchors() {
     ]
     .into();
     schedule.extra_phases = [PhaseGrant {
+        upkeep_only: false,
         phase: PhaseKind::Combat,
         source,
         created_at,

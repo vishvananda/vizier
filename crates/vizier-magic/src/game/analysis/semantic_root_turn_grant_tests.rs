@@ -259,6 +259,7 @@ fn public_turn_and_phase_grants_bind_live_sources_in_recipient_roots() {
     ]
     .into();
     schedule.extra_phases = [PhaseGrant {
+        upkeep_only: false,
         phase: PhaseKind::Combat,
         source: ObjectReference::Live(source),
         created_at,

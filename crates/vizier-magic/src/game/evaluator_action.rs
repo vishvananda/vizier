@@ -670,8 +670,8 @@ fn evaluate_basic_action(
         (ActionKind::SkipTurnPart, [player, part, count]) => {
             game_action::skip([*player, *part, *count], registers, effects)
         }
-        (ActionKind::AddTurnPhases, [phases]) => {
-            game_action::add_phases(*phases, registers, effects)
+        (ActionKind::AddTurnPhases, [phases, count]) => {
+            game_action::add_phases([*phases, *count], registers, effects)
         }
         (ActionKind::Exploit, [target]) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::Exploit {

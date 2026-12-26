@@ -1192,6 +1192,8 @@ message PhaseGrant {
   MagicPhase phase = 1;
   ObjectReference source = 2;
   uint64 created_at = 3;
+  // A beginning phase that holds only its upkeep step.
+  bool upkeep_only = 4;
 }
 
 message PriorityState {

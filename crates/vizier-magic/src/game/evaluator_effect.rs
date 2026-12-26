@@ -666,6 +666,7 @@ pub(in crate::game) enum CoreActionEffect {
     },
     AddTurnPhases {
         phases: vizier_rules::AddedPhaseSet,
+        count: u32,
     },
     WinIfArtifactNameGroupAtLeast {
         player: PlayerId,
