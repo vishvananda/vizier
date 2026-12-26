@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entries53.anafenza_lets_a_token_of_an_opponent_die";
+case = "A token creature of an opponent dies and a death of a creature still triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1a", "603.6c", "700.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "ebfafabc-5255-4024-be59-7403bdb16ee4" as $anafenza { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "310f141c-7f37-4729-aed6-dd9c09db448d" as $artist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $alarm;
+  B pass priority;
+  A cast $murder targeting $created_token_1;
+  A choose for $artist choice 0 = B;
+  B pass priority;
+  A pass priority;
+}
