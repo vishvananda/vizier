@@ -290,3 +290,11 @@ fn each_player_reads_their_revealed_card_before_it_moves() {
                  hand.";
     assert!(compile(drawn).is_none());
 }
+
+/// A gain of life can be replaced by draws, which move the top card.
+#[test]
+fn a_gain_of_life_stops_the_read_of_the_top_cards() {
+    let gained = "You gain 3 life. Each player reveals the top card of their library, loses \
+                  life equal to that card's mana value, then puts it into their hand.";
+    assert!(compile(gained).is_none());
+}

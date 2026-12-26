@@ -12,6 +12,8 @@
 //! Work: one selection of at most one card, then one move. The tests visit
 //! each emitted instruction once for each move of a top card.
 
+use std::collections::BTreeSet;
+
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{ActionKind, Operation, ProposalKind, RegionKind, Register, choice_prefix};
 
@@ -244,12 +246,19 @@ pub(super) fn libraries_unchanged(scope: &Scope) -> bool {
 }
 
 /// Whether every effect so far leaves the top card of every library where it
-/// is, where the effects also change life totals.
+/// is, where the effects also make players lose life. A gain of life is not
+/// one of them: an effect can replace it with draws.
 pub(super) fn tops_unmoved(scope: &Scope) -> bool {
-    scope.emitter.effects().all(keeps_tops)
+    let mut losses = BTreeSet::new();
+    scope
+        .emitter
+        .effects()
+        .all(|operation| keeps_tops(operation, &mut losses))
 }
 
-fn keeps_tops(operation: &Operation) -> bool {
+/// `losses` holds the registers of amounts that are not above zero. The life
+/// change of a loss proposes one of them.
+fn keeps_tops(operation: &Operation, losses: &mut BTreeSet<u16>) -> bool {
     if let Operation::If {
         then_operations,
         else_operations,
@@ -259,20 +268,28 @@ fn keeps_tops(operation: &Operation) -> bool {
         return then_operations
             .iter()
             .chain(else_operations)
-            .all(keeps_tops);
+            .all(|one| keeps_tops(one, losses));
     }
     if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
         operation
     {
-        return operations.iter().all(keeps_tops);
+        return operations.iter().all(|one| keeps_tops(one, losses));
     }
-    matches!(
-        operation,
-        Operation::ProposeEvent {
-            kind: ProposalKind::LifeChange,
-            ..
-        }
-    ) || keeps_libraries(operation)
+    if let Operation::CheckedNegate { out, .. } = operation {
+        losses.insert(out.index);
+    } else if let Operation::ConstInt { out, value } = operation
+        && *value <= 0
+    {
+        losses.insert(out.index);
+    }
+    if let Operation::ProposeEvent {
+        kind: ProposalKind::LifeChange,
+        inputs,
+    } = operation
+    {
+        return matches!(inputs.as_slice(), [_, amount] if losses.contains(&amount.index));
+    }
+    keeps_libraries(operation)
 }
 
 /// Whether the instruction leaves every library as it was: a read, a decision,
