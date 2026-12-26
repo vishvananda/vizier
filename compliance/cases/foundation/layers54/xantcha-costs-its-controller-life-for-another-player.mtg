@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers54.xantcha_costs_its_controller_life_for_another_player";
+case = "A player who does not control Xantcha activates its ability and draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation"];
+covers = ["602.2", "109.5"];
+
+state {
+  turn { number = 3; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  priority { holder = C; started_with = C; passed = []; }
+  card oracle "0f0f3712-8d13-41a5-b332-2ab34e48d79d" as $xantcha { owner = A; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { colorless: 3 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B activate $xantcha ability printed 3;
+}

@@ -337,6 +337,7 @@ fn restriction_place(
         | R::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
         | R::CantAttackUnlessOtherCreaturesAttack { .. }
         | R::CantAttackOwner
+        | R::CantAttackOwnerOrPlaneswalkers
         | R::CantAttackPlayerItAttacked => Err("guarded attack restriction"),
         R::CanBlockOnlyFlying
         | R::CantBlockAttackerPowerAtLeast { .. }

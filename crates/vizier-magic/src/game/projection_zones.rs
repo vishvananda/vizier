@@ -377,6 +377,7 @@ impl MagicEngine {
                     | StaticRestriction::CanBlockAnyNumber
                     | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
                     | StaticRestriction::CantAttackOwner
+                    | StaticRestriction::CantAttackOwnerOrPlaneswalkers
                     | StaticRestriction::CantAttackPlayerItAttacked
                     | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
                     | StaticRestriction::CantActivateAbilities
@@ -668,6 +669,7 @@ impl MagicEngine {
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
                 | StaticRestriction::CantAttackOwner
+                | StaticRestriction::CantAttackOwnerOrPlaneswalkers
                 | StaticRestriction::CantAttackPlayerItAttacked
                 | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast {
                     ..
