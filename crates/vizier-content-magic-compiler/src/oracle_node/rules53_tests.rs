@@ -426,3 +426,11 @@ fn an_opponent_cannot_cause_a_sacrifice_or_a_discard() {
         NodeCapability::Engine("no action reads which object causes it"),
     );
 }
+
+#[test]
+fn a_counted_combat_cost_stands_beside_another_combat_rule() {
+    lowers(
+        "Artifact Creature \u{2014} Construct",
+        "This creature can't block.\nThis creature can't attack unless you pay {1} for each +1/+1 counter on it.",
+    );
+}

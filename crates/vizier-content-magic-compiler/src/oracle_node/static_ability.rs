@@ -555,6 +555,9 @@ fn lower_contributions(
     if matches!(kind, ir::StaticKind::Ordinary) && combat_cost::counted(changes) {
         return combat_cost::lower(lowering, ability, affected, changes, host);
     }
+    if matches!(kind, ir::StaticKind::Ordinary) && combat_cost::beside_others(changes) {
+        return each_change_apart(lowering, kind, affected, changes, host);
+    }
     let merged = counted_value::one_base_change(changes);
     let changes = merged.as_ref().unwrap_or(changes);
     if counted_value::apart(changes) {

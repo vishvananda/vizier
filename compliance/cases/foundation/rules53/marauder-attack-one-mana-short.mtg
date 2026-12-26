@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.rules53.marauder_attack_one_mana_short";
+case = "One mana does not pay for two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat-cost", "attack-restriction", "boundary:recipient-root-order"];
+covers = ["508.1h", "508.1j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "405674c5-607a-43d3-8b46-8741d2339f80" as $mar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mar] at B;
+}

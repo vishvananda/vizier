@@ -61,6 +61,15 @@ pub(super) fn counted(changes: &[ir::Change]) -> bool {
             .all(|change| matches!(change, ir::Change::Rule(rule) if split(rule).is_some()))
 }
 
+/// Whether a counted cost stands with another change, as "can't block" does.
+pub(super) fn beside_others(changes: &[ir::Change]) -> bool {
+    changes.len() > 1
+        && changes
+            .iter()
+            .any(|change| matches!(change, ir::Change::Rule(rule) if split(rule).is_some()))
+        && !counted(changes)
+}
+
 /// One static ability for each cost, with its own count.
 pub(super) fn lower(
     lowering: &mut Lowering,
