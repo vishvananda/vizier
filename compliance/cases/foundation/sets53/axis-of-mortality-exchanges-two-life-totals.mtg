@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sets53.axis_of_mortality_exchanges_two_life_totals";
+case = "Axis of Mortality exchanges the life totals of two other players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.3d", "701.12c"];
+
+state {
+  turn { number = 3; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 5; }
+  player C { life = 20; }
+  card oracle "158cb888-a115-4d50-a82f-746622f0578e" as $axis { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $cm; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $axis choice 0 = [B, C];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $axis choice 0 = true;
+}
