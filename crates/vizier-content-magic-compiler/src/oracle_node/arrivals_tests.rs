@@ -31,8 +31,8 @@ fn an_arrival_that_can_be_an_aura_lowers() {
 
 #[test]
 fn an_arrival_that_needs_more_than_its_host_refuses() {
-    // The cursor stages no group that enters with counters. No card prints
-    // this group move, so the test builds it.
+    // Only a spell asks the questions of a group that enters with
+    // counters. No card prints this group move, so the test builds it.
     let objects: ir::ObjectSet = serde_json::from_value(serde_json::json!({
         "kind":"Zone","args":{
             "scope":{"Players":{"players":{"kind":"One","args":{"kind":"AbilityController"}},"zone":"Graveyard"}},
@@ -61,7 +61,7 @@ fn an_arrival_that_needs_more_than_its_host_refuses() {
     let refusals = lowering.into_refusals();
     assert!(
         refusals.iter().any(|refusal| refusal.capability
-            == NodeCapability::Engine("entry questions in a countered group entry")),
+            == NodeCapability::Engine("entry questions of a countered group outside a spell")),
         "{refusals:?}"
     );
 }

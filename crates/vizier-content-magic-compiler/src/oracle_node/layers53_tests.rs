@@ -671,3 +671,17 @@ fn a_token_enters_blocking_and_a_copy_does_not() {
     let refusal = compiles("Instant", mirror).unwrap_err();
     assert!(refusal.contains("token that enters blocking"), "{refusal}");
 }
+
+#[test]
+fn a_spell_returns_a_group_with_counters_and_an_ability_does_not() {
+    let revival = "Each player returns each creature card from their graveyard to the \
+                   battlefield with an additional -1/-1 counter on it.";
+    compiles("Sorcery", revival).unwrap();
+    let ability = "{T}: Each player returns each creature card from their graveyard to \
+                   the battlefield with an additional -1/-1 counter on it.";
+    let refusal = compiles("Artifact", ability).unwrap_err();
+    assert!(
+        refusal.contains("a countered group outside a spell"),
+        "{refusal}"
+    );
+}

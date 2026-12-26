@@ -715,11 +715,12 @@ fn card_filter(
     Ok(lowered)
 }
 
-/// Refuse a group move that the engine cannot perform as the rules state. A
-/// group with entry counters is one action that the cursor does not stage, so
-/// it cannot ask the questions of an entry.
+/// A group of cards that enters with counters asks its entry questions from
+/// a spell. The engine faults on such a question of an ability, and on one
+/// that follows the effects of other entry changes. Refuse those groups.
 pub(super) fn admit_move(
     lowering: &mut Lowering,
+    scope: &Scope,
     objects: &ir::ObjectSet,
     destination: &ir::MovementDestination,
 ) -> Lowered<()> {
@@ -737,18 +738,19 @@ pub(super) fn admit_move(
         | ir::MovementDestination::Ante(..)
         | ir::MovementDestination::OwnersPlanarDeck { .. } => return Ok(()),
     };
+    let spell = scope.resolution == super::bindings::Resolution::Spell;
+    if arrival.counters.is_empty() || spell && arrival.states.is_empty() {
+        return Ok(());
+    }
     for part in parts {
         let ir::ObjectSet::Zone { scope, .. } = part else {
             continue;
         };
-        if card_zone(scope).is_none() {
-            continue;
-        }
-        if !arrival.counters.is_empty() {
+        if card_zone(scope).is_some() {
             return Err(lowering.refuse(
                 "BattlefieldArrival",
                 arrival,
-                NodeCapability::Engine("entry questions in a countered group entry"),
+                NodeCapability::Engine("entry questions of a countered group outside a spell"),
             ));
         }
     }
