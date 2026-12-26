@@ -60,12 +60,13 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
 }
 
 /// An effect can plot a card directly without a plot cost on the spell.
-pub(super) fn plots_library_card(ability: &crate::CompiledAbility) -> bool {
-    ability.program.operations.iter().any(|op| {
+pub(super) fn plots_a_card(ability: &crate::CompiledAbility) -> bool {
+    // An effect after "if you do" stands in a branch of its program.
+    vizier_content_magic::any_operation(&ability.program.operations, &|op| {
         matches!(
             op,
             Operation::ApplyAction {
-                kind: ActionKind::PlotLibraryTop,
+                kind: ActionKind::PlotLibraryTop | ActionKind::PlotExiledCards,
                 ..
             }
         )
@@ -79,7 +80,7 @@ pub(super) fn remove_lowered_keyword(
 ) {
     if abilities
         .iter()
-        .any(|ability| ability.mechanic_id == "casting.plot" || plots_library_card(ability))
+        .any(|ability| ability.mechanic_id == "casting.plot" || plots_a_card(ability))
     {
         card.keywords.retain(|keyword| keyword != "Plot");
     }
