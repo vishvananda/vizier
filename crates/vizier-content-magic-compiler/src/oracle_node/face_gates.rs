@@ -66,7 +66,8 @@ fn self_reduction(ability: &NodeAbility) -> bool {
             | StaticCostModifier::SelfSpellReductionIfControlsSubtype { .. }
             | StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
             | StaticCostModifier::SelfSpellReductionIfCondition { .. }
-            | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. })
+            | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+            | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. })
     )
 }
 

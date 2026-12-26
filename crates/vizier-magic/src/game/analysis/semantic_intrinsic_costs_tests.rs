@@ -67,7 +67,7 @@ fn check_printed_reduction(oracle_text: &str) {
         .unwrap();
     let profile = IntrinsicSpellCosts::for_card(&pack, card);
     assert!(profile.self_reduction);
-    assert!(!profile.target_count);
+    assert!(!profile.self_increase);
     let before = RulesSource::Object(ObjectReference::Live(object));
     let after = RulesSource::Object(ObjectReference::Live(ObjectId::from_parts(19, 1)));
     let external = RulesSource::Rule(RuleTag(104));

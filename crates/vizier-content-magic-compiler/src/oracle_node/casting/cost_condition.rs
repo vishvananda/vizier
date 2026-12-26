@@ -88,6 +88,60 @@ pub(super) fn lower(
             "cost.reduction.self_if_condition",
         )
     };
+    let operands = [i64::from(amount)]
+        .into_iter()
+        .chain(target_role.operand())
+        .gather::<Vec<_>>();
+    Ok(stated(
+        syntax,
+        mechanic,
+        self_reduction(kind, &operands, colored),
+        program,
+    ))
+}
+
+/// "This spell costs {N} more to cast if it targets" a quality (rule 601.2f).
+/// The same target program qualifies an increase.
+pub(super) fn lower_increase(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    object_kind: &ir::ObjectKind,
+    object_filter: &ir::ObjectFilter,
+    amount: u32,
+) -> Lowered<NodeAbility> {
+    let role = match object_kind {
+        ir::ObjectKind::Permanent => CostTargetRole::Permanent,
+        ir::ObjectKind::Spell => CostTargetRole::Spell,
+        ir::ObjectKind::Card => CostTargetRole::Card,
+        ir::ObjectKind::Any | ir::ObjectKind::Ability => {
+            return Err(lowering.refuse("Condition", condition, NodeCapability::Slot(SLOT)));
+        }
+    };
+    let program = target_program(lowering, condition, object_filter)?;
+    let operands = [i64::from(amount)]
+        .into_iter()
+        .chain(role.operand())
+        .gather::<Vec<_>>();
+    let restriction = self_reduction(
+        RestrictionKind::SelfSpellCostIncreaseIfTargetMatches,
+        &operands,
+        None,
+    );
+    Ok(stated(
+        "static.conditional_target_cost",
+        "cost.increase.self_if_target_matches",
+        restriction,
+        program,
+    ))
+}
+
+/// The static ability that holds one restriction and its condition.
+fn stated(
+    syntax: &'static str,
+    mechanic: &'static str,
+    restriction: Program,
+    program: Program,
+) -> NodeAbility {
     let mut lowered = rule(
         syntax,
         mechanic,
@@ -95,14 +149,7 @@ pub(super) fn lower(
             contribution: None,
             grant: None,
             effects: Vec::new(),
-            program: self_reduction(
-                kind,
-                &[i64::from(amount)]
-                    .into_iter()
-                    .chain(target_role.operand())
-                    .gather::<Vec<_>>(),
-                colored,
-            ),
+            program: restriction,
             zones: None,
             additional_costs: Vec::new(),
             event_body: None,
@@ -113,7 +160,7 @@ pub(super) fn lower(
             part.condition = Some(program.clone());
         }
     }
-    Ok(lowered)
+    lowered
 }
 
 /// A program that accepts one announced target: its parameters are the target

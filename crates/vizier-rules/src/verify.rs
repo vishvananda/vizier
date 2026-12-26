@@ -1648,7 +1648,12 @@ fn verify_restriction<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         for input in inputs {
             require_type(*input, ValueType::Int, registers)?;
         }
-    } else if kind == RestrictionKind::SelfSpellCostReductionIfTargetMatches && inputs.len() == 2 {
+    } else if matches!(
+        kind,
+        RestrictionKind::SelfSpellCostReductionIfTargetMatches
+            | RestrictionKind::SelfSpellCostIncreaseIfTargetMatches
+    ) && inputs.len() == 2
+    {
         // The second operand names what a target that is no permanent is.
         require_inputs(inputs, &[ValueType::Int; 2], registers)?;
     } else {

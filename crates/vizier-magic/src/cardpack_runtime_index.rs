@@ -155,6 +155,7 @@ pub(crate) fn is_self_spell_cost_reduction(program: &vizier_rules::Program) -> b
             | StaticCostModifier::SelfSpellReductionIfControlsSubtype { .. }
             | StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
             | StaticCostModifier::SelfSpellReductionIfCondition { .. }
-            | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. })
+            | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
+            | StaticCostModifier::SelfSpellIncreaseIfTargetMatches { .. })
     )
 }

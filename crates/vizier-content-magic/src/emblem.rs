@@ -242,6 +242,7 @@ pub fn emblem_cost_modifier_supported(program: &vizier_rules::Program) -> bool {
         | M::SpellTargetReduction { .. }
         | M::SelfSpellReductionIfCondition { .. }
         | M::SelfSpellReductionIfTargetMatches { .. }
+        | M::SelfSpellIncreaseIfTargetMatches { .. }
         | M::SpellColored { .. }
         | M::ActivatedAbility { .. }
         | M::ControllerNonmanaActivationReduction { .. }
