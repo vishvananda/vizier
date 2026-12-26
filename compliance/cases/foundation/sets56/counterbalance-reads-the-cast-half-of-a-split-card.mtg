@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets56.counterbalance_reads_the_cast_half_of_a_split_card";
+case = "One half of a split card has another mana value than the whole card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Counterbalance"];
+covers = ["202.3d", "709.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "088dfd02-c0e0-41d1-9923-efe023fb2ad1" as $watch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $top; }
+  card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; divisions 1 = [2]; };
+  A choose for $watch choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

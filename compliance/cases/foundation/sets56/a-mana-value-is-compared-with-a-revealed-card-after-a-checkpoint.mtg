@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets56.a_mana_value_is_compared_with_a_revealed_card_after_a_checkpoint";
+case = "A spell is compared with the revealed card after a restore at the offer to reveal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:sets56-shared_mana_value"];
+covers = ["603.2", "202.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "088dfd02-c0e0-41d1-9923-efe023fb2ad1" as $watch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $spell;
+  checkpoint;
+  A choose for $watch choice 0 = true;
+}
