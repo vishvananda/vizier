@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.each_player_mills_and_one_creature_returns";
+case = "The mill of each player with Gyruda returns Infesting Radroach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["608.2c", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4 { owner = B; } }
+  card oracle "25eaa977-ca85-4f8d-8be5-9297a3edb14f" as $gyruda { owner = A; zone = hand; }
+  card oracle "064f371c-e4f2-423b-9f35-443191dfbb4c" as $roach { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $gyruda;
+  A choose for $gyruda choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+  A choose for $roach choice 0 = true;
+}
