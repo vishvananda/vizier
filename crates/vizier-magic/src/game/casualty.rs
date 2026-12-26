@@ -93,6 +93,7 @@ pub(super) fn matches(
         })
         && super::fight::is_creature_target(engine.rules_query(), object)
         && engine.power(object).is_some_and(|power| power.get() >= i64::from(threshold))
+        && engine.spell_can_sacrifice(player, object)
 }
 
 pub(super) fn begin(

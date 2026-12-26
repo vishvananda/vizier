@@ -42,6 +42,7 @@ pub(super) fn matches(engine: &MagicEngine, player: PlayerId, object: ObjectId) 
             || [PermanentType::Artifact, PermanentType::Enchantment].into_iter().any(|kind| {
                 RuntimeQueries::object_has_permanent_type(&query, &reference, kind) == Some(true)
             }))
+        && engine.spell_can_sacrifice(player, object)
 }
 
 pub(super) fn elect(

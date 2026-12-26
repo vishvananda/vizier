@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.casualty_control";
+case = "A creature is sacrificed for casualty when no rule forbids it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2h", "701.21a", "702.153a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $foe { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "8843faa9-0cd5-4ef3-8e7b-b8833db9dc84" as $n { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $n hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$foe]; sacrifice = $bears; };
+}

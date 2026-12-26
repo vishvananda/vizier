@@ -319,9 +319,18 @@ impl MagicEngine {
         subject: InFlightSubject,
         object: ObjectId,
     ) -> bool {
-        let Some(used) = self.cost_use(subject) else {
-            return false;
-        };
+        self.cost_use(subject)
+            .is_some_and(|used| self.sacrifice_prohibited_for(player, used, object))
+    }
+
+    /// Whether `player` can sacrifice `object` as a cost of a spell, for the
+    /// costs that have their own test of what pays them.
+    pub(super) fn spell_can_sacrifice(&self, player: PlayerId, object: ObjectId) -> bool {
+        super::forbidden_change::can_be_sacrificed(self.rules_query(), object)
+            && !self.sacrifice_prohibited_for(player, CostUse::Spell, object)
+    }
+
+    fn sacrifice_prohibited_for(&self, player: PlayerId, used: CostUse, object: ObjectId) -> bool {
         let Ok(rules) = self.live_static_restrictions() else {
             return true;
         };
