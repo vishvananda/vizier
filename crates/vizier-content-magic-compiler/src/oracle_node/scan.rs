@@ -146,6 +146,10 @@ pub(super) fn exile_until(
     // The moves of all visits of a player loop are one event, which reports
     // no arrivals. A later instruction that reads them refuses.
     if visit {
+        // A permission that follows the loop moves what its visits scanned.
+        if super::play_offered_exile::gather(scope, scanned) {
+            return Ok(());
+        }
         let scanned = objects::Objects::Set(scanned, MAXIMUM_BOUNDED_ITEMS);
         return movement::move_batch(lowering, scope, scanned, exile, owner);
     }

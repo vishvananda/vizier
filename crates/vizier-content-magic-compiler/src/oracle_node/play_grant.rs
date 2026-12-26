@@ -1183,7 +1183,11 @@ fn card_set(
         return Ok(set);
     }
     if matches!(source, Source::Offered(_)) {
-        return Ok(super::play_offered_exile::arrivals(scope));
+        let controller = players::lower_player(lowering, scope, &ir::PlayerRef::AbilityController)?;
+        return super::play_offered_exile::arrivals(scope, controller).ok_or_else(|| {
+            let refused = NodeCapability::Engine("move arrivals that a permission cannot name");
+            lowering.refuse("ObjectSet", cards, refused)
+        });
     }
     // A spell that was not countered into exile left no card there.
     if let Source::Countered { spell, .. } = source {

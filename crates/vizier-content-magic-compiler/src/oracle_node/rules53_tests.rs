@@ -156,12 +156,11 @@ fn a_later_permission_names_the_cards_that_each_player_exiled() {
         "Each opponent exiles the top two cards of their library. Until end of turn, you may \
          play those cards without paying their mana costs.",
     );
-    refuses(
+    lowers(
         "Sorcery",
         "Each opponent exiles cards from the top of their library until they have exiled cards \
          with total mana value 5 or greater this way. Until end of turn, you may cast cards \
          exiled this way without paying their mana costs.",
-        NodeCapability::Engine("permission cards outside exile"),
     );
 }
 

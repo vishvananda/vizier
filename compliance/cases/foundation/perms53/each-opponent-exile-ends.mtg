@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.perms53.each_opponent_exile_ends";
+case = "The permission for the cards of each opponent ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, black: 8 };
+  card oracle "70b9497f-0dd6-4b66-9675-57c7041fe3c0" as $harvest { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = B; }
+    card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; }
+  }
+}
+
+actions {
+  A cast $harvest;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  A cast $first;
+}

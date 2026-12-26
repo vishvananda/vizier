@@ -41,6 +41,8 @@ struct Part {
     losses: bool,
     /// Continuous effects, one for each object of the part (rule 611.2c).
     effects: bool,
+    /// The part adds to a set that an instruction after the loop takes.
+    gathers: bool,
     /// The body ends in a shuffle instruction of its own.
     separate_shuffle: bool,
     /// Shuffles taken out of the part, to follow the moves of all players.
@@ -923,6 +925,8 @@ fn one_part_each(
                 operations: each,
             });
         }
+        // The visits change nothing.
+        (false, false, false, false, false) if part.gathers => {}
         (false, false, true, false, false) | (false, false, false, false, true) => {
             return Err(lowering.refuse("Instruction", instruction, within));
         }
@@ -1049,9 +1053,13 @@ fn combine(operations: Vec<Operation>, part: &mut Part) -> Result<Vec<Operation>
             }
             // The captures name the objects and values of the next effect,
             // so each one must come from this player's part.
-            Operation::Capture { value, .. } => {
+            Operation::Capture { capture_tag, value } => {
                 require_own(part, std::slice::from_ref(value))?;
-                part.effects = true;
+                if vizier_rules::choice_prefix::gathered_capture(*capture_tag) {
+                    part.gathers = true;
+                } else {
+                    part.effects = true;
+                }
             }
             Operation::ApplyAction {
                 kind: ActionKind::CreateContinuousEffect,
