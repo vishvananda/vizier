@@ -1147,6 +1147,8 @@ pub(in crate::game) struct BoundaryContext<'a> {
     pub(in crate::game) deferred_life_losses: Option<Vec<super::spectacle::LifeLoss>>,
     pub(in crate::game) control_changes: Option<super::control_continuity::Pending>,
     pub(in crate::game) lifelink: Vec<super::damage_life_gain::PlannedLifelink>,
+    /// The player whose draw step the next committed draw opens.
+    pub(in crate::game) opened_draw_step: Option<PlayerId>,
 }
 
 fn observe_life_change_event(
@@ -1751,6 +1753,7 @@ pub(crate) fn stage_dungeon_test_events(
     let rules = engine.characteristic_rules.clone();
     let mut observed = Vec::new();
     let mut context = crate::game::command::BoundaryContext {
+        opened_draw_step: None,
         pack: &pack,
         rules: &rules,
         queries: crate::game::query_environment::RulesEnvironment::new(&pack, &rules, None),

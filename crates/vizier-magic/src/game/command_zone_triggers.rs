@@ -141,10 +141,13 @@ pub(super) fn collect_boundary_zone_triggers(
         apply_trigger_rules(transaction, context, event, observed)?;
         return Ok(events);
     }
-    if super::super::class_level::observes_event(&event.kind) {
+    if super::super::class_level::observes_event(&event.kind)
+        || matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    {
         super::super::class_level::collect_triggers(
             super::super::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
             std::slice::from_ref(event),
+            &mut context.opened_draw_step,
             context.observed_triggers,
         )?;
     }

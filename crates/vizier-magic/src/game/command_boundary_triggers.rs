@@ -131,6 +131,7 @@ pub(super) fn enqueue_observed_triggers(
     if !trigger_mutations.is_empty() {
         let mut ignored_triggers = Vec::new();
         let mut context = BoundaryContext {
+            opened_draw_step: None,
             pack,
             rules,
             queries,
@@ -181,6 +182,7 @@ fn place_boundary_triggers(
         }
         let mut observed = Vec::new();
         let mut context = BoundaryContext {
+            opened_draw_step: None,
             pack,
             rules,
             queries,
@@ -211,6 +213,7 @@ fn place_boundary_triggers(
         if !queued.is_empty() {
             let mut ignored = Vec::new();
             let mut context = BoundaryContext {
+                opened_draw_step: None,
                 pack,
                 rules,
                 queries,

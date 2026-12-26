@@ -46,6 +46,7 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
         let mut transaction = boundary_work::transaction(&mut state, 1_000, mode);
         let mut observed = Vec::new();
         let mut context = BoundaryContext {
+            opened_draw_step: None,
             pack: queries.pack,
             rules: queries.rules,
             queries,
@@ -124,6 +125,7 @@ fn reused_event_buffer_rejects_empty_or_stale_batches_and_rolls_back() {
             let mut transaction = boundary_work::transaction(&mut state, 1_000, mode);
             let mut observed = Vec::new();
             let mut context = BoundaryContext {
+                opened_draw_step: None,
                 pack: queries.pack,
                 rules: queries.rules,
                 queries,
@@ -203,6 +205,7 @@ fn synthetic_state_based_transaction(
     let mut observed = Vec::new();
     let rules = CharacteristicRules::default();
     let mut context = BoundaryContext {
+        opened_draw_step: None,
         pack: &pack,
         rules: &rules,
         queries: crate::game::query_environment::RulesEnvironment::new(&pack, &rules, None),

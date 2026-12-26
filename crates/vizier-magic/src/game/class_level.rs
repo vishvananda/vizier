@@ -64,14 +64,15 @@ pub(super) fn observes_event(kind: &MagicEventKind) -> bool {
     }
 }
 
+/// `opened` names the player whose running draw step the next draw opens. The
+/// usage record that says so is committed just before the draw, and each call
+/// reads one event, so the caller keeps the name between them.
 pub(super) fn collect_triggers(
     query: RulesQuery<'_>,
     events: &[CommittedEvent],
+    opened: &mut Option<vizier_core::PlayerId>,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    // The player whose running draw step this draw opens. The usage record
-    // that says so is committed just before the draw.
-    let mut opened = None;
     for event in events {
         match &event.kind {
             MagicEventKind::TurnUsageChanged {
@@ -83,7 +84,7 @@ pub(super) fn collect_triggers(
                 && !before.drew_in_draw_step
                 && after.drew_in_draw_step =>
             {
-                opened = Some(*player);
+                *opened = Some(*player);
             }
             MagicEventKind::ObjectDesignationsChanged {
                 object,
