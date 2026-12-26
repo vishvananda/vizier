@@ -28,6 +28,7 @@ pub(super) fn plan(
 ) -> Result<BoundaryPlan, EngineFault> {
     let mut used = BTreeSet::new();
     let mut records = Vec::new();
+    let mut taken = Vec::new();
     for instruction in &mut plan.draws {
         if instruction.count <= 0 {
             continue;
@@ -45,6 +46,7 @@ pub(super) fn plan(
         let body =
             event_body::BodyRule::created(query, *ability, source.clone(), instruction.player)?;
         used.insert(id);
+        taken.push(instruction.player);
         records.push(MagicEventKind::EffectRemoved {
             effect: id,
             before: Box::new(effect.clone()),
@@ -59,6 +61,9 @@ pub(super) fn plan(
     }
     plan.draws.retain(|instruction| instruction.count > 0);
     plan.before.append(&mut records);
+    for player in taken {
+        super::skip_replacement::draw_proposals::note_taken(engine, &mut plan, player);
+    }
     Ok(plan)
 }
 

@@ -246,6 +246,20 @@ pub(super) struct DenialProgress {
 }
 
 impl DenialProgress {
+    /// The progress of a player whose earlier draws of this request are
+    /// over, `proposed` when one of them counted.
+    pub fn after(proposed: bool) -> Self {
+        Self {
+            would_draw: proposed,
+            ..Self::default()
+        }
+    }
+
+    /// Whether a draw so far was not the first of the draw step.
+    pub fn proposed(&self) -> bool {
+        self.would_draw || self.current
+    }
+
     /// Whether the current draw is not the first of the player's draw step.
     pub fn counts(&self, context: DrawStepContext) -> bool {
         !context.draw_step || context.drew || self.drew

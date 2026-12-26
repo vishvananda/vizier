@@ -60,6 +60,7 @@ pub(super) fn plan(engine: &MagicEngine, mut plan: BoundaryPlan) -> Result<Plan,
         },
     };
     apply_replacement(engine, &mut plan, effect, player, selected)?;
+    super::skip_replacement::draw_proposals::note_taken(engine, &mut plan, player);
     Ok(Plan::Complete(Box::new(plan)))
 }
 

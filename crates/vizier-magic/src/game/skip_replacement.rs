@@ -18,7 +18,7 @@ mod draw_body;
 #[path = "skip_replacement_draw_denial.rs"]
 mod draw_denial;
 #[path = "skip_replacement_draw_proposals.rs"]
-mod draw_proposals;
+pub(super) mod draw_proposals;
 use crate::state::{
     Duration, EffectKind, EffectState, MagicEventKind, ObjectReference, ObjectRole,
     RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TypedValue, ZoneKind, duration_active,
@@ -394,7 +394,8 @@ pub(super) fn plan_draw_replacements(
             turn_draw_step: turn_draw_step_player == Some(instruction.player),
             // A step that this plan enters has no earlier draw.
             drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
-            would_draw: draw_proposals::would_draw(engine, instruction.player),
+            would_draw: proposed.holds(instruction.player)
+                || draw_proposals::would_draw(engine, &plan.before, instruction.player),
         };
         let mut kept = 0_i64;
         let (draw_limit, mut drawn_so_far) = player_draw_cap(
@@ -840,7 +841,7 @@ fn draw_context(engine: &MagicEngine, player: PlayerId, turn_draw_step: bool) ->
         draw_step,
         turn_draw_step,
         drew: drew_in_draw_step(engine, player),
-        would_draw: draw_proposals::would_draw(engine, player),
+        would_draw: draw_proposals::would_draw(engine, &[], player),
     }
 }
 
@@ -1043,6 +1044,8 @@ fn denial_progress(
     let mut walk = Walk::default();
     let mut current = None;
     let mut settled = true;
+    // Another player's draws can come between two draws of this player.
+    let mut proposed = false;
     for selection in selections {
         let RuleReplacementProposal::Draw { player, occurrence } = selection.proposal else {
             return Err(EngineFault::InvalidInFlightChoices);
@@ -1051,7 +1054,8 @@ fn denial_progress(
             // Planning starts a fresh top-of-library cursor when the drawing
             // player changes. A prior player's answers cannot offset this
             // player's revealed card or disclose a future library card.
-            progress = DenialProgress::default();
+            proposed |= progress.proposed();
+            progress = DenialProgress::after(proposed);
             walk = Walk::default();
             current = None;
             settled = true;
