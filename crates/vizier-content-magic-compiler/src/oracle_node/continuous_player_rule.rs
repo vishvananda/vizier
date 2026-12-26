@@ -65,8 +65,7 @@ pub(in crate::oracle_node) fn lower(
     if rules.is_empty() {
         return None;
     }
-    if let [rule] = rules.as_slice()
-        && let Some((attackers, stated)) = attack_rule(rule)
+    if let Some((attackers, stated)) = sentence_attack_rule(&rules)
         && let Some(creatures) = creatures_of(affected, attackers)
     {
         let subjects = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
@@ -135,6 +134,28 @@ fn ignored_creature_hexproof(effect: &Effect<'_>) -> Option<ir::PlayerRule> {
     })
 }
 
+/// The one live rule of the rules of a sentence. "Can't attack you or
+/// permanents you control" states the players and the permanents apart.
+fn sentence_attack_rule<'a>(
+    rules: &[&'a ir::PlayerRule],
+) -> Option<(Option<&'a ir::ObjectFilter>, LiveRule)> {
+    match rules {
+        [rule] => attack_rule(rule),
+        [first, second] => match (attack_rule(first)?, attack_rule(second)?) {
+            (
+                (None, LiveRule::CantAttackController),
+                (None, stated @ LiveRule::CantAttackControllerOrPermanents),
+            )
+            | (
+                (None, stated @ LiveRule::CantAttackControllerOrPermanents),
+                (None, LiveRule::CantAttackController),
+            ) => Some((None, stated)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// "That player can't attack you" and "each creature that the player controls
 /// attacks if able" are rules of the creatures that the players control,
 /// because creatures are declared by their controller (rules 508.1c and
@@ -162,6 +183,16 @@ fn attack_rule(rule: &ir::PlayerRule) -> Option<(Option<&ir::ObjectFilter>, Live
     )) = rule
     {
         return you(defenders).then_some((None, LiveRule::CantAttackControllerOrPlaneswalkers));
+    }
+    if let ir::PlayerRule::Prohibit(ir::PlayerAction::AttackInto(ir::Recipients::Objects(
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: ir::ObjectFilter::ControlledBy(defenders),
+        },
+    ))) = rule
+    {
+        return you(defenders).then_some((None, LiveRule::CantAttackControllerOrPermanents));
     }
     let ir::PlayerRule::MustAttack {
         attackers,

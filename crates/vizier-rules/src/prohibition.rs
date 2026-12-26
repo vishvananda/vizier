@@ -647,6 +647,9 @@ pub enum LiveRule {
     /// It can't attack the controller of the effect or a planeswalker that
     /// player controls (rule 508.1c).
     CantAttackControllerOrPlaneswalkers,
+    /// It can't attack the controller of the effect or a permanent that
+    /// player controls: a planeswalker or a battle (rule 508.1c).
+    CantAttackControllerOrPermanents,
     /// It attacks the player that the effect captured, its second capture,
     /// if able (rule 508.1d).
     AttacksCapturedPlayerIfAble,
@@ -812,6 +815,7 @@ impl LiveRule {
             Self::AttacksCapturedPlayerIfAble => 16,
             Self::ShroudIgnoredByCapturedPlayer => 17,
             Self::AssignsDamageAsUnblocked => 18,
+            Self::CantAttackControllerOrPermanents => 19,
         }
     }
 
@@ -837,6 +841,7 @@ impl LiveRule {
             16 => Some(Self::AttacksCapturedPlayerIfAble),
             17 => Some(Self::ShroudIgnoredByCapturedPlayer),
             18 => Some(Self::AssignsDamageAsUnblocked),
+            19 => Some(Self::CantAttackControllerOrPermanents),
             _ => None,
         }
     }
