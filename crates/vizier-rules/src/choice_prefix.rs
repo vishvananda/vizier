@@ -412,7 +412,9 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
         .ok_or(StagedGap::DiscardRecord)?
         .to_vec();
     kept_captures.extend(each::gathered_records(&before, &remaining, retained));
-    kept_captures.extend(rolled_captures(&before, retained));
+    if retained {
+        dice_captures(program, &before, &mut kept_captures);
+    }
     // A total holds what the completed instructions did.
     kept_captures.extend(
         program
@@ -628,6 +630,21 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
     })
 }
 
+/// Several dice keep their lowest result beside their total, when the
+/// program reads it.
+fn dice_captures(program: &Program, before: &[(usize, usize, &Operation)], kept: &mut Vec<u16>) {
+    if before
+        .iter()
+        .any(|(_, _, operation)| within(operation, &rolls_several_dice))
+    {
+        kept.extend(
+            [DIE_RESULT_CAPTURE, crate::DIE_LOW_CAPTURE]
+                .into_iter()
+                .filter(|tag| program.captures.iter().any(|capture| capture.tag == *tag)),
+        );
+    }
+}
+
 /// A test of each member of a set, which can read a hidden zone.
 fn filters(operation: &Operation) -> bool {
     matches!(
@@ -830,18 +847,6 @@ const fn rolls_die(operation: &Operation) -> bool {
             ..
         }
     )
-}
-
-/// Several dice keep their lowest result beside their total.
-fn rolled_captures(before: &[(usize, usize, &Operation)], retained: bool) -> &'static [u16] {
-    let rolled = before
-        .iter()
-        .any(|(_, _, operation)| within(operation, &rolls_several_dice));
-    if retained && rolled {
-        &[DIE_RESULT_CAPTURE, crate::DIE_LOW_CAPTURE]
-    } else {
-        &[]
-    }
 }
 
 const fn rolls_several_dice(operation: &Operation) -> bool {

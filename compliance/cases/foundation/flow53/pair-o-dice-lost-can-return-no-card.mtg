@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.flow53.pair_o_dice_lost_can_return_no_card";
+case = "The controller of Pair o' Dice Lost returns no card after the roll, and the spell still exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["706.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6562ab6b-6f18-42fd-9365-f058a71465cc" as $card { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

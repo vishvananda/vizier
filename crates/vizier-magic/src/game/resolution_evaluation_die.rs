@@ -166,6 +166,18 @@ pub(super) fn several(
     } = draw(view, player, sides, dice)?;
     plan.before.extend(rolled);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
+    // Only a program that states the order of the results reads the lowest
+    // one, and a record holds no capture that its program does not declare.
+    let reads_low = view
+        .pack
+        .catalog()
+        .program(evaluation.program)
+        .is_some_and(|program| {
+            program
+                .captures
+                .iter()
+                .any(|capture| capture.tag == vizier_rules::DIE_LOW_CAPTURE)
+        });
     let continuation = &mut evaluation.continuation.state;
     for (tag, value) in [
         (vizier_rules::DIE_RESULT_CAPTURE, total),
@@ -179,6 +191,9 @@ pub(super) fn several(
             i64::try_from(different).map_err(|_| EngineFault::ProgramEvaluation)?,
         ),
     ] {
+        if tag == vizier_rules::DIE_LOW_CAPTURE && !reads_low {
+            continue;
+        }
         continuation.invalid_captures.remove(&tag);
         continuation
             .captures
