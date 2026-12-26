@@ -1170,6 +1170,12 @@ const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::ModesTargetDifferentPlayers => 27,
         AbilityTrait::OptionalResolution => 15,
         AbilityTrait::XNotZero => 28,
+        AbilityTrait::ChosenCostObjects(relation) => match relation {
+            crate::CostObjectRelation::ShareName => 29,
+            crate::CostObjectRelation::ShareColor => 30,
+            crate::CostObjectRelation::ShareCreatureType => 31,
+            crate::CostObjectRelation::DifferentNames => 32,
+        },
         AbilityTrait::ChooseModesOnResolution => 22,
         AbilityTrait::ClassLevel(_) => 17,
         AbilityTrait::Solved => 21,

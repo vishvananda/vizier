@@ -20,6 +20,8 @@ pub struct CompiledAbility {
     pub solved: bool,
     /// "X can't be 0".
     pub x_not_zero: bool,
+    /// What the objects of the activation cost must be together.
+    pub chosen_cost_objects: Option<crate::CostObjectRelation>,
     pub level_range: Option<(u32, Option<u32>)>,
     pub source: String,
     /// Cold parser-package provenance, alongside the returned leaf IDs below.

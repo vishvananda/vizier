@@ -595,7 +595,7 @@ mod compiler_observed_pump;
 mod compiler_offspring;
 mod compiler_opening_battlefield;
 mod compiler_squad;
-pub use vizier_content_magic::{ModeHistory, SquadCost};
+pub use vizier_content_magic::{CostObjectRelation, ModeHistory, SquadCost};
 mod compiler_bounded_player_draws;
 mod compiler_commander_rules;
 mod compiler_library_mill_walk;

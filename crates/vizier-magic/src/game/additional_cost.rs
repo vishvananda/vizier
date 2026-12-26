@@ -50,6 +50,8 @@ pub(super) mod discard_x;
 pub(super) mod exiled;
 #[path = "additional_cost_grantor.rs"]
 pub(super) mod granted;
+#[path = "additional_cost_relation.rs"]
+mod relation;
 #[path = "additional_cost_source_counters.rs"]
 mod source_counters;
 pub(super) use choice_count::additional_cost_object_choice_count;
@@ -391,6 +393,9 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
     ) -> bool {
+        if !relation::holds(self, subject, choices) {
+            return false;
+        }
         if let Some(costs) = composite::resolution_parts(self, subject) {
             return composite::satisfied(self, player, subject, costs, choices);
         }
@@ -930,7 +935,19 @@ impl MagicEngine {
         objects.into_iter().collect()
     }
 
+    /// The objects that the payer can choose next.
     pub(super) fn pending_additional_cost_objects(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Vec<ObjectId> {
+        let offered = self.objects_that_each_pay(player, subject, choices);
+        relation::narrow(self, subject, choices, offered)
+    }
+
+    /// The objects that each meet the cost by themselves.
+    fn objects_that_each_pay(
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,

@@ -41,6 +41,8 @@ pub enum RevealedCard {
     ManaCostWithX,
     /// A creature card with at least this power.
     CreaturePowerAtLeast(u8),
+    /// "Reveal two cards from your hand": each card of the hand.
+    Any,
 }
 
 impl RevealedCard {
@@ -59,6 +61,7 @@ impl RevealedCard {
             Self::ColorlessCreature => 101,
             Self::Artifact => 102,
             Self::ManaCostWithX => 103,
+            Self::Any => 104,
             Self::CreaturePowerAtLeast(power) => 128 | (power & 127),
         }
     }
@@ -77,6 +80,7 @@ impl RevealedCard {
             101 => Self::ColorlessCreature,
             102 => Self::Artifact,
             103 => Self::ManaCostWithX,
+            104 => Self::Any,
             128..=255 => Self::CreaturePowerAtLeast(tag - 128),
             _ => return None,
         })

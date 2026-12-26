@@ -192,6 +192,7 @@ pub(super) fn linked_random_outcome(
         source,
         syntax_origin: None,
         x_not_zero: false,
+        chosen_cost_objects: None,
         context_syntax: Vec::new(),
         syntax_form: LINKED_SYNTAX.to_owned(),
         mechanic_id: mechanic.to_owned(),
