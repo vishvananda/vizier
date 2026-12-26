@@ -85,17 +85,21 @@ fn milled(
     changes: &ZoneChangeBatch,
     facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
-    let arrivals = changes
+    let mut arrivals = changes
         .transitions
         .iter()
         .filter(|transition| transition.reason == ZoneMoveReason::Mill)
-        .flat_map(|transition| &transition.successors);
+        .flat_map(|transition| &transition.successors)
+        .peekable();
+    if arrivals.peek().is_none() {
+        return Ok(());
+    }
+    let Some(context) = state.active_or_enclosing_flow(changes.game) else {
+        return Ok(());
+    };
+    let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
     for successor in arrivals {
-        let Some(context) = state.active_or_enclosing_flow(changes.game) else {
-            return Ok(());
-        };
-        let query = RulesQuery::for_flow(state, context.address(), pack, rules)
-            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         let public = query
             .active_game()
             .regions
