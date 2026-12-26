@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets53.sorin_the_mirthless_vampire_has_flying_and_lifelink";
+case = "The Vampire token of Sorin blocks a flying creature and its damage gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["702.9b", "702.15b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "fbffaf9f-40e7-4113-a037-533b733cebce" as $sorin { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "d3a0b660-358c-41bd-9cd2-41fbf3491b1a" as $bird { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A activate $sorin ability printed 2;
+  A attack [] at B;
+  B attack [$bird] at A hold;
+  A block [$created_token_1 -> $bird];
+}
