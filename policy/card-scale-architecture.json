@@ -1208,6 +1208,15 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Entry",
+        "members": [
+          "EntryContinuousEffect",
+          "EntryExileCards",
+          "EntryResult"
+        ],
+        "reason": "All three act as a permanent enters, before it is on the battlefield (rules 614.1c and 614.12), but on different things. EntryContinuousEffect starts the effect that changes the characteristics of the arriving object, EntryExileCards exiles chosen graveyard cards and records them on it, and EntryResult runs one operation and gives its number to the entry."
+      },
+      {
         "id": "ActionKind::prefix:Exile",
         "members": [
           "ExileResolvingSpell",
@@ -1599,6 +1608,7 @@
     ],
     "single_consumer_variants": [
       "ActionKind::AdvanceClassLevel",
+      "ActionKind::ApplySourceAmountDamageToTarget",
       "ActionKind::ArmDelayedTriggerAfterTargetDestruction",
       "ActionKind::BatchOptionalSacrificeOrDamage",
       "ActionKind::BatchSacrifice",
@@ -1671,6 +1681,7 @@
       "ActionKind::MoveHandsAndGraveyardsToLibraries",
       "ActionKind::MoveTargetsToRegionInChosenOrder",
       "ActionKind::OfferCraftedCreatureAttacking",
+      "ActionKind::OpenAttraction",
       "ActionKind::OrderRegionCardsIntoRegion",
       "ActionKind::PairObjects",
       "ActionKind::PartitionDefendersAndRestrictBlocks",
