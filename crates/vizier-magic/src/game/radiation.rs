@@ -15,6 +15,7 @@ use crate::state::{
     ZoneKind,
 };
 use vizier_content_magic::CounterKind;
+use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
 
 pub(super) const RULE: RuleTag = RuleTag(728_001);
@@ -126,8 +127,8 @@ pub(super) fn after_event(
 }
 
 /// Mill, then lose 1 life and remove one rad counter for each nonland card
-/// milled. The player is the controller, who was the active player when the
-/// ability triggered.
+/// milled. A rule of the player can turn the loss into a gain. The player is
+/// the controller, who was the active player when the ability triggered.
 pub(super) fn resolve(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -178,9 +179,15 @@ fn resolution(
         plan.zone_change_batches.push(mill);
     }
     if nonland > 0 {
+        let gains = super::loss::has_restriction(
+            query,
+            player,
+            &StaticRestriction::ControllerGainsLifeFromRadiation,
+        )?;
+        let change = if gains { nonland } else { -nonland };
         plan.after
             .extend(super::effect_creation::life_change_mutation(
-                query, player, -nonland,
+                query, player, change,
             )?);
         // A replaced mill can mill more nonland cards than the player has
         // counters to remove.

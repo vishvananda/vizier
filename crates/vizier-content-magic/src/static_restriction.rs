@@ -471,6 +471,8 @@ pub enum StaticRestriction {
     },
     /// Damage dealt to the controller does not cause them to lose life.
     ControllerDamageKeepsLife,
+    /// "You gain life rather than lose life from radiation."
+    ControllerGainsLifeFromRadiation,
     ControllerHasHexproof,
     PlayersHaveHexproof,
     /// The spells and abilities of the controller ignore the hexproof of the
@@ -1951,6 +1953,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::RollExtraDieIgnoreLowest => Some(StaticRestriction::RollExtraDie),
         RestrictionKind::ControllerDamageKeepsLife => {
             Some(StaticRestriction::ControllerDamageKeepsLife)
+        }
+        RestrictionKind::ControllerGainsLifeFromRadiation => {
+            Some(StaticRestriction::ControllerGainsLifeFromRadiation)
         }
         RestrictionKind::ControllerHasHexproof => Some(StaticRestriction::ControllerHasHexproof),
         RestrictionKind::PlayersHaveHexproof => Some(StaticRestriction::PlayersHaveHexproof),

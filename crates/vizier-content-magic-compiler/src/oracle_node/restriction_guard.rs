@@ -312,6 +312,7 @@ fn restriction_place(
         | R::ByPlayer { .. }
         | R::SpellRule { .. }
         | R::ControllerDamageKeepsLife
+        | R::ControllerGainsLifeFromRadiation
         | R::ControllerHasHexproof
         | R::PlayersHaveHexproof
         // Each land play asks the live rules.

@@ -156,6 +156,8 @@ tagged_kinds! {
         /// Damage dealt to the controller does not cause them to lose life
         /// (rule 120.3a).
         ControllerDamageKeepsLife = 160,
+        /// The controller gains life from radiation in place of the loss.
+        ControllerGainsLifeFromRadiation = 254,
         /// The spells and abilities of the controller ignore the hexproof of
         /// that player's opponents (rule 702.11b).
         ControllerIgnoresOpponentsHexproof = 183,
@@ -555,6 +557,7 @@ impl RestrictionKind {
             | Self::MayRevealFirstDrawEachTurn
             | Self::DiscardMayTopdeck
             | Self::ControllerDamageKeepsLife
+            | Self::ControllerGainsLifeFromRadiation
             | Self::ControllerHasHexproof
             | Self::PlayersHaveHexproof
             | Self::ControllerIgnoresOpponentsHexproof

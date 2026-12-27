@@ -2899,6 +2899,12 @@ pub(super) fn player_static(
         && controller
     {
         restrict(RestrictionKind::ControllerDamageKeepsLife, &[]);
+    } else if matches!(
+        rule,
+        ir::PlayerRule::Unique(ir::UniquePlayerRule::RadiationGainsLife)
+    ) && controller
+    {
+        restrict(RestrictionKind::ControllerGainsLifeFromRadiation, &[]);
     } else if ignores_hexproof_of_opponents(players, rule) {
         restrict(RestrictionKind::ControllerIgnoresOpponentsHexproof, &[]);
     } else if let Some((kind, operands)) = player_keeps::rule(rule, controller, everyone) {
