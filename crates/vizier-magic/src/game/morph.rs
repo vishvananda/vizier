@@ -1,3 +1,4 @@
+use crate::state::CopyState;
 use crate::state::MagicCost as _;
 use std::collections::BTreeMap;
 
@@ -24,12 +25,33 @@ pub(super) const MORPH_FACE_DOWN: RuleTag = RuleTag(59);
 pub(super) const DISGUISE_FACE_DOWN: RuleTag = RuleTag(61);
 
 pub(super) fn ability(engine: &MagicEngine, object: ObjectId) -> Option<&AbilityDefinition> {
-    let definition = engine.card_definition(object)?;
+    let card = engine
+        .state
+        .objects()
+        .get(object)?
+        .representation
+        .card_like()?;
+    // A copy has the morph cost that its copiable values hold, and no other,
+    // also while it is face down (rules 707.2 and 702.37e).
+    if let Some(copy) = &card.copy {
+        return copied_abilities(engine, copy).find(|ability| is_morph_ability(engine, ability));
+    }
     engine
         .pack
-        .abilities(definition)
+        .abilities(card.card_definition()?)
         .into_iter()
         .find(|ability| is_morph_ability(engine, ability))
+}
+
+pub(super) fn copied_abilities<'a>(
+    engine: &'a MagicEngine,
+    copy: &'a CopyState,
+) -> impl Iterator<Item = &'a AbilityDefinition> {
+    let catalog = engine.pack.catalog();
+    copy.copiable
+        .abilities
+        .iter()
+        .filter_map(move |id| catalog.ability(*id))
 }
 
 pub(super) fn ability_face_down_tag(
