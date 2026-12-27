@@ -94,7 +94,7 @@ fn a_grant_names_the_cards_of_the_mill_of_its_controller() {
             "When this artifact enters, mill a card. You may play that card this turn.",
         ),
         (
-            PlayZone::Graveyard,
+            PlayZone::GraveyardOrExile,
             false,
             Some(DurationKind::UntilEndOfTurn)
         )

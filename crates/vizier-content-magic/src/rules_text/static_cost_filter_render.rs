@@ -174,6 +174,7 @@ pub(super) fn play_permissions(
             PlayZone::Graveyard => "your graveyard",
             PlayZone::Exile => "exile",
             PlayZone::LibraryTop => "the top of your library",
+            PlayZone::GraveyardOrExile => "your graveyard or exile",
         };
         sentences.push(format!("{lead} {object} from {zone}."));
         sentences.extend(

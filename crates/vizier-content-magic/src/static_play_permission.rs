@@ -133,7 +133,10 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                     | PlayPermissionCards::OwnCard
                     | PlayPermissionCards::Granted
                     | PlayPermissionCards::Marked(_),
-                    PlayZone::Graveyard | PlayZone::Exile | PlayZone::LibraryTop,
+                    PlayZone::Graveyard
+                    | PlayZone::Exile
+                    | PlayZone::LibraryTop
+                    | PlayZone::GraveyardOrExile,
                 ) => false,
             };
             cards
