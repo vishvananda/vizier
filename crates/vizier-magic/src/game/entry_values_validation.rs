@@ -191,6 +191,15 @@ pub(in crate::game) fn validate_answers(
             previous = chosen.as_ref();
             continue;
         }
+        if let EntryValueChoice::Stored(stored) = choice {
+            let valid = matches!(chosen, Some(TypedValue::Integer(number))
+                if (stored.minimum..=stored.maximum).contains(&number.get()));
+            if !valid {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            previous = chosen.as_ref();
+            continue;
+        }
         if matches!(choice, EntryValueChoice::CopyHost) {
             let valid = if let Some(TypedValue::Object(ObjectReference::Live(host))) = chosen {
                 engine.state.objects().get(*host).is_some()
