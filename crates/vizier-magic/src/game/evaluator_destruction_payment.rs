@@ -30,6 +30,9 @@ pub(super) fn evaluate_object_set_zone_change(
     let mode = int_value(registers, mode.index)?;
     let procedure = match (ObjectSetZoneChangeMode::from_operand(mode), operands) {
         (Some(ObjectSetZoneChangeMode::Discard), []) => ObjectSetZoneChange::Discard,
+        (Some(ObjectSetZoneChangeMode::SacrificeAndDiscard), []) => {
+            ObjectSetZoneChange::SacrificeAndDiscard
+        }
         (Some(ObjectSetZoneChangeMode::ExileAndDraw), []) => ObjectSetZoneChange::ExileAndDraw,
         (Some(ObjectSetZoneChangeMode::OnTopOfOwnersLibraries), []) => {
             ObjectSetZoneChange::IntoOwnersLibraries {
@@ -62,7 +65,8 @@ pub(super) fn evaluate_object_set_zone_change(
                 | ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep
                 | ObjectSetZoneChangeMode::OnTopOfOwnersLibraries
                 | ObjectSetZoneChangeMode::AtBottomOfOwnersLibraries
-                | ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries,
+                | ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries
+                | ObjectSetZoneChangeMode::SacrificeAndDiscard,
             ),
             _,
         ) => {

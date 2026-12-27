@@ -259,10 +259,13 @@ pub(in crate::oracle_node) fn gathering(
             .map(Some)
             .ok_or(())
     };
+    // A payment that can be either keeps one set for both, which one action
+    // takes (rule 101.4).
+    let both = sacrifices && discards && into.discards.is_none();
     let sets = own(sacrifices, into.sacrifices, GATHERED_OBJECTS_CAPTURE).and_then(|sacrifices| {
-        own(discards, into.discards, GATHERED_DISCARDS_CAPTURE).map(|discards| Taken {
+        own(discards && !both, into.discards, GATHERED_DISCARDS_CAPTURE).map(|discards| Taken {
             sacrifices,
-            discards,
+            discards: if both { sacrifices } else { discards },
         })
     });
     let Ok(taken) = sets else {
@@ -471,6 +474,15 @@ fn join(scope: &mut Scope, capture_tag: u16, value: Register) {
 
 /// Take what the visits gathered: each set with one action.
 pub(in crate::oracle_node) fn take_gathered(scope: &mut Scope, taken: Taken) {
+    if let Some(tag) = taken.sacrifices
+        && taken.discards == Some(tag)
+    {
+        let set = receipt::load(scope, tag, ValueType::ObjectSet);
+        let mode = i64::from(ObjectSetZoneChangeMode::SacrificeAndDiscard.tag());
+        let mode = scope.emitter.constant(mode);
+        apply(scope, ActionKind::ObjectSetZoneChange, [set, mode]);
+        return;
+    }
     // Sacrifices go first, so that no discard sees a permanent that leaves
     // at the same time.
     if let Some(tag) = taken.sacrifices {
