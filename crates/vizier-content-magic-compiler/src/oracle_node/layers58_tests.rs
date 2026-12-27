@@ -22,3 +22,15 @@ fn two_saga_chapters_grant_an_ability() {
     let song = "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"\nIII — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn.";
     assert!(compiles("Enchantment — Saga", song));
 }
+
+/// "He's a 7/7 Dragon God creature" sets the card type (rule 205.1a).
+#[test]
+fn a_planeswalker_becomes_only_a_creature() {
+    let becomes = "As long as Printed Reading has seven or more loyalty counters on him, he's a 7/7 Dragon God creature with flying and indestructible.";
+    assert!(compiles("Legendary Planeswalker — Bahamut", becomes));
+    let chosen = becomes.replace(
+        "flying and indestructible",
+        "flying and protection from the chosen color",
+    );
+    assert!(!compiles("Legendary Planeswalker — Bahamut", &chosen));
+}
