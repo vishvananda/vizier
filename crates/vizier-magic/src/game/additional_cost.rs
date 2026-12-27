@@ -1322,6 +1322,17 @@ impl MagicEngine {
             );
         }
         let Some((source_controller, source)) = self.additional_cost_source(subject) else {
+            // A payment at resolution has no paying object. "You" is the payer
+            // there (rule 118.12a).
+            if matches!(predicate, TargetPredicate::PermanentCharacteristics { .. }) {
+                return super::query::permanent_characteristics_match(
+                    self.rules_query(),
+                    object,
+                    predicate,
+                    Some(player),
+                    None,
+                );
+            }
             return super::query::predicate_matches(
                 self,
                 predicate,
