@@ -8,8 +8,8 @@
   },
   "card_count": 50,
   "status_counts": {
-    "parsed": 41,
-    "unsupported": 9
+    "parsed": 42,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -325,19 +325,9 @@
     {
       "name": "Open the Way",
       "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pia Nalaar, Consul of Revival",
@@ -574,34 +564,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Open the Way",
-          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Open the Way",
-          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:this action on a filtered set]",
       "semantic_fragments": [
         "ability:activated"
@@ -628,7 +590,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].changes[{number}].grantability.limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -651,7 +613,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
       "semantic_fragments": [
@@ -674,7 +636,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -697,7 +659,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -720,7 +682,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -743,7 +705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -766,7 +728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
       "semantic_fragments": [
@@ -789,7 +751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
       "semantic_fragments": [
@@ -812,7 +774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -835,7 +797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -858,7 +820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -884,7 +846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -907,7 +869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -930,7 +892,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -953,7 +915,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].then[{number}] [engine:no static damage change of this event]",
       "semantic_fragments": [
@@ -991,7 +953,6 @@
         "activationlimits at abilities[{number}].changes[{number}].grantability.limits [engine:activation condition of this form]",
         "eventspec::filtered at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
         "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
-        "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
         "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
         "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
@@ -1007,9 +968,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8916,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7815,
       "blocked_cards": [
         {
           "name": "Arni Metalbrow",
@@ -1029,11 +990,6 @@
         {
           "name": "Ob Nixilis, Captive Kingpin",
           "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Open the Way",
-          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
           "remaining_blocker_count": 0
         },
         {
@@ -1069,10 +1025,6 @@
         {
           "name": "Ob Nixilis, Captive Kingpin",
           "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582"
-        },
-        {
-          "name": "Open the Way",
-          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
         },
         {
           "name": "Tazri, Stalwart Survivor",

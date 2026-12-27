@@ -8,8 +8,8 @@
   },
   "card_count": 341,
   "status_counts": {
-    "parsed": 313,
-    "unsupported": 28
+    "parsed": 314,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -1892,43 +1892,9 @@
     {
       "name": "Rampaging War Mammoth",
       "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rampant Growth",
@@ -3461,32 +3427,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rampaging War Mammoth",
-          "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:prevented damage in the damage event]",
       "semantic_fragments": [
         "ability:activated",
@@ -3515,7 +3455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3538,7 +3478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -3561,30 +3501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rampaging War Mammoth",
-          "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
       "semantic_fragments": [
@@ -3607,7 +3524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.destination [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3630,7 +3547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3653,7 +3570,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3676,7 +3593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3699,33 +3616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rampaging War Mammoth",
-          "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3748,7 +3639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:static ability grant to a recipient that is not a fixed permanent]",
       "semantic_fragments": [
@@ -3774,7 +3665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -3797,7 +3688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3820,7 +3711,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -3843,7 +3734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3866,7 +3757,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -3889,7 +3780,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -3912,7 +3803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3951,7 +3842,6 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:history of a window other than this turn]",
         "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.amount [engine:record of an earlier object]",
         "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
-        "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
@@ -3980,9 +3870,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 27,
+      "blocked_count": 26,
       "complete_unlock_count": 23,
-      "score": 25735,
+      "score": 25634,
       "blocked_cards": [
         {
           "name": "Archivist of Gondor",
@@ -4073,11 +3963,6 @@
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rampaging War Mammoth",
-          "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Rohirrim Chargers",
@@ -4279,32 +4164,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
-        "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 102,
-      "blocked_cards": [
-        {
-          "name": "Rampaging War Mammoth",
-          "oracle_id": "05e910aa-cf84-468c-8a48-256588cbbf08",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",

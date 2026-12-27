@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 159,
-    "unsupported": 6
+    "parsed": 161,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -974,19 +974,9 @@
     {
       "name": "Sage of Hours",
       "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::divide at abilities[{number}].body.instructions[{number}].operation [engine:computed number of extra turns]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Satyr Grovedancer",
@@ -1243,52 +1233,14 @@
     {
       "name": "Worst Fears",
       "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::divide at abilities[{number}].body.instructions[{number}].operation [engine:computed number of extra turns]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sage of Hours",
-          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sage of Hours",
-          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
       "semantic_fragments": [
@@ -1316,7 +1268,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].amount.countobjects [engine:targets of a stack object]",
       "semantic_fragments": [
@@ -1347,35 +1299,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Worst Fears",
-          "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Worst Fears",
-          "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18"
-        }
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -1398,7 +1322,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -1421,7 +1345,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -1444,7 +1368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1467,7 +1391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1497,20 +1421,18 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::divide at abilities[{number}].body.instructions[{number}].operation [engine:computed number of extra turns]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation [engine:several color choices in one mana trigger]",
         "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]"
+        "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5508,
+      "blocked_count": 3,
+      "complete_unlock_count": 3,
+      "score": 3306,
       "blocked_cards": [
         {
           "name": "Deicide",
@@ -1526,16 +1448,6 @@
           "name": "Market Festival",
           "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sage of Hours",
-          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Worst Fears",
-          "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1550,14 +1462,6 @@
         {
           "name": "Market Festival",
           "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81"
-        },
-        {
-          "name": "Sage of Hours",
-          "oracle_id": "bdbf70da-af38-4827-9b8b-39f553ebd34a"
-        },
-        {
-          "name": "Worst Fears",
-          "oracle_id": "face0a43-6604-4508-b511-81ab0bef7b18"
         }
       ]
     },

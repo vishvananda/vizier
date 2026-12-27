@@ -746,6 +746,13 @@
       "ruleset_hash": "6293b6c40f3e887461c783d3441cc962ec463f011bd1be65feaaeae8a653ac0e"
     },
     {
+      "oracle_id": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+      "structured_import_hash": "b55f5c56b4e4f419b58b67cbefd516c16222fc030b0563dbe566ede43ebd1ce9",
+      "catalog_hash": "03dfb577d420f29ff5f2f137e240ee085c3d0e578cc17cc0a338653c4971bb7b",
+      "semantic_catalog_hash": "320cfeacf02717cfe0121b1d39409b493e4b8c6aaba73347d743e6035006a7e5",
+      "ruleset_hash": "4eb73b4d6a369e116642b05e98a3e753f78294d84d137341fb923b737f72a483"
+    },
+    {
       "oracle_id": "525c0e33-f073-4bed-be8a-14e436a0bcf1",
       "structured_import_hash": "c97357f9c530f5b03f3277077852f85c46e91c440e49aedbed2f1f1b2e0e70cd",
       "catalog_hash": "3235dff37b4c9e1f3d84c5dcaa7a2fa76dcc596b95c5d3bad34b360edc78694f",
@@ -2393,6 +2400,27 @@
           "start": 40,
           "end": 56,
           "text": "Flashback {2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "03dfb577d420f29ff5f2f137e240ee085c3d0e578cc17cc0a338653c4971bb7b",
+        "location": "cost.suspend",
+        "span": {
+          "start": 172,
+          "end": 190,
+          "text": "Suspend 3—{1}{R}"
         }
       },
       {

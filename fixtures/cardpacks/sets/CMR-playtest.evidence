@@ -1229,6 +1229,13 @@
       "ruleset_hash": "fc5007bbfc43b779fcf30f75b5bd3b79d91e90995b461b0154226280620fad0f"
     },
     {
+      "oracle_id": "61f55e39-4028-4c91-910e-16b88c73beb5",
+      "structured_import_hash": "5d2064650d83fb5cfd651ab1eb1dbee3b3c8a55c4712c7ad6ab75fc57f31390c",
+      "catalog_hash": "5afa917df2b897d091b89ad01b607db2c4d2b9590e27ebf45f687b9f70db00c2",
+      "semantic_catalog_hash": "2b658d6f52354f67cae7c2afa49c5b1cf243c05950d7f23e0c450b435ba8148b",
+      "ruleset_hash": "4741637f978d4d7fe166843c8a6511c295ad5def203da7e6516052287212c314"
+    },
+    {
       "oracle_id": "622d783d-4201-4769-8a0f-442b358d8bf1",
       "structured_import_hash": "c809c2c0231e7dc7e150242c8e41bcdd6f41ee6bd8b425ca1f233c2a4b3c30ab",
       "catalog_hash": "1930788826503ace9283bea3c74cf2a4857114ac6882a50f83914b36058dba8c",
@@ -1290,6 +1297,13 @@
       "catalog_hash": "c254e0dbebd0d7615a960b9ec5771f558be8f45713c2f958a6c2113fbcbca7ac",
       "semantic_catalog_hash": "a26a37271bea425b2fdadb1a7b7beadf73aa8548f3a1c8ea1a7e37783a93b897",
       "ruleset_hash": "ceb904060f3cbca2b6440447c1733fd81f95d0b1f2cf56482a659600fa262e53"
+    },
+    {
+      "oracle_id": "65e15354-4258-411f-a8f1-f64f4ccb873b",
+      "structured_import_hash": "645532291e1da6d78fb5833aac9b6ba5e70c447ffe73039f17cc2ea4b4821ca4",
+      "catalog_hash": "970d6311b73d7a470ef8703f4f71b55ebc0fdef66e3471b81d1486b49c7ebce2",
+      "semantic_catalog_hash": "b3fb332b3b01fc1c18e58254a6815e7a12f0b77d49cdb0ea4b5ab7b0c4fccd53",
+      "ruleset_hash": "9ed570d0cf1c12dc932fac81fe29f7d835e6ab9d29f6752d85300619fbf08b25"
     },
     {
       "oracle_id": "66155010-cc2c-449a-85d5-92c95aade514",
@@ -1402,6 +1416,13 @@
       "catalog_hash": "7f1edf8e0ec2ab5a656ac1c761fa81a6fa6b0d36c012b9e3a995e20143a11b31",
       "semantic_catalog_hash": "4f4655e8ac13ebf83da2045b0f863406370a460b0b65875c57a3057b0762bdd2",
       "ruleset_hash": "c9505e517701de0d104994e1b1b234b9127e35b6f05df4be4308c65a5ce4acb2"
+    },
+    {
+      "oracle_id": "74d3277a-38e5-4732-afed-084a56148f20",
+      "structured_import_hash": "27cb3d5407bdcb0ba9383a26ec640190dabca2f24e54e923a51c61cf09998488",
+      "catalog_hash": "4151f65de91e9a89f59dbb6edf2dd5f66ec66573fde18cb0c669167fed1946d9",
+      "semantic_catalog_hash": "4d9513924d91db0e7424b945101d38eb4c75f8ec1967f780a99298da5999cf5e",
+      "ruleset_hash": "3824d34ab762892df3c7b6b946e6aa0b8dcbd8ab5830ff45e92607cd8319e14a"
     },
     {
       "oracle_id": "74fc88d5-19c3-4516-9a06-e9573d659caa",
@@ -3939,6 +3960,27 @@
         "span": {
           "start": 51,
           "end": 58,
+          "text": "Partner"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "65e15354-4258-411f-a8f1-f64f4ccb873b",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "970d6311b73d7a470ef8703f4f71b55ebc0fdef66e3471b81d1486b49c7ebce2",
+        "location": "deck-restriction.partner",
+        "span": {
+          "start": 74,
+          "end": 81,
           "text": "Partner"
         }
       },

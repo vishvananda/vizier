@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 5
+    "parsed": 260,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1147,19 +1147,9 @@
     {
       "name": "Midnight Oil",
       "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Rot",
@@ -2005,34 +1995,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Midnight Oil",
-          "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Midnight Oil",
-          "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
         "ability:activated"
@@ -2054,7 +2016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2077,7 +2039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2103,7 +2065,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2138,14 +2100,13 @@
       "ability_clauses": [
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
-        "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]"
+        "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 2,
-      "score": 2404,
+      "blocked_count": 3,
+      "complete_unlock_count": 1,
+      "score": 1303,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -2161,21 +2122,12 @@
           "name": "Dubious Challenge",
           "oracle_id": "f73bf7c5-e43d-4684-8588-2fb400f2ca31",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Midnight Oil",
-          "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        },
-        {
-          "name": "Midnight Oil",
-          "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2"
         }
       ]
     },

@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 284,
-    "unsupported": 22
+    "parsed": 285,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -1833,28 +1833,9 @@
     {
       "name": "Shark Typhoon",
       "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shefet Dunes",
@@ -3066,52 +3047,6 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shark Typhoon",
-          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shark Typhoon",
-          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -3133,7 +3068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3156,7 +3091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3179,7 +3114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3205,7 +3140,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3228,7 +3163,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3265,9 +3200,7 @@
         "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
         "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-        "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
-        "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
@@ -3285,9 +3218,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18821,
+      "blocked_count": 17,
+      "complete_unlock_count": 16,
+      "score": 17719,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -3365,11 +3298,6 @@
           "remaining_blocker_count": 4
         },
         {
-          "name": "Shark Typhoon",
-          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Silent-Blade Oni",
           "oracle_id": "4f515250-0f1f-4fb7-aa75-b703b81ccd4a",
           "remaining_blocker_count": 0
@@ -3436,10 +3364,6 @@
         {
           "name": "Rain of Riches",
           "oracle_id": "ef1e2d3d-e977-4729-9430-eba6242e5dfe"
-        },
-        {
-          "name": "Shark Typhoon",
-          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
         },
         {
           "name": "Silent-Blade Oni",

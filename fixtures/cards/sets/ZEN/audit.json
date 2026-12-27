@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 229,
-    "unsupported": 5
+    "parsed": 230,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1340,19 +1340,9 @@
     {
       "name": "Sorin Markov",
       "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul Stair Expedition",
@@ -1793,34 +1783,6 @@
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sorin Markov",
-          "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorin Markov",
-          "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1832,14 +1794,13 @@
       "ability_clauses": [
         "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
-        "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
         "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5504,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4403,
       "blocked_cards": [
         {
           "name": "Bloodchief Ascension",
@@ -1854,11 +1815,6 @@
         {
           "name": "Pyromancer Ascension",
           "oracle_id": "85845b6c-abb5-4591-b987-a375972cf25b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sorin Markov",
-          "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7",
           "remaining_blocker_count": 0
         },
         {
@@ -1879,10 +1835,6 @@
         {
           "name": "Pyromancer Ascension",
           "oracle_id": "85845b6c-abb5-4591-b987-a375972cf25b"
-        },
-        {
-          "name": "Sorin Markov",
-          "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7"
         },
         {
           "name": "World Queller",

@@ -8,8 +8,8 @@
   },
   "card_count": 115,
   "status_counts": {
-    "parsed": 107,
-    "unsupported": 8
+    "parsed": 108,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -665,19 +665,9 @@
     {
       "name": "Mystic Decree",
       "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}] [engine:keyword removal beside this other change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Narwhal",
@@ -956,34 +946,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}] [engine:keyword removal beside this other change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mystic Decree",
-          "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mystic Decree",
-          "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::namefirstprintedin at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:no expansion code for this first printing]",
       "semantic_fragments": [
         "ability:activated"
@@ -1010,7 +972,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -1038,7 +1000,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1066,7 +1028,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
       "semantic_fragments": [
@@ -1094,7 +1056,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:tap or untap within a sequence]",
       "semantic_fragments": [
@@ -1127,7 +1089,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -1150,7 +1112,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
       "semantic_fragments": [
@@ -1173,7 +1135,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1203,7 +1165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1229,7 +1191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1255,7 +1217,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -1285,7 +1247,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}] [engine:keyword removal beside this other change]",
         "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
         "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
         "objectfilter::namefirstprintedin at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:no expansion code for this first printing]",
@@ -1296,9 +1257,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5608,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4507,
       "blocked_cards": [
         {
           "name": "Apocalypse Chime",
@@ -1313,11 +1274,6 @@
         {
           "name": "Giant Albatross",
           "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mystic Decree",
-          "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc",
           "remaining_blocker_count": 0
         },
         {
@@ -1339,10 +1295,6 @@
         {
           "name": "Giant Albatross",
           "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        },
-        {
-          "name": "Mystic Decree",
-          "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc"
         },
         {
           "name": "Retribution",

@@ -270,6 +270,13 @@
       "ruleset_hash": "3e0c88e7719ad9ebb7843564d05330815e7669fb34bc74ca10120f1f7235ca4e"
     },
     {
+      "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+      "structured_import_hash": "6afdfece72c2e5d3ef8677bd62f10dc3529ab71f12704dfa53bf04f18ef36f28",
+      "catalog_hash": "d0efbb1f91499d4319f56f8c692ff2eba1f1ecb08ce3eb6278ef1d9a4ce37729",
+      "semantic_catalog_hash": "ff2847231b864db77cbc0e2a9d7c3bdd53c5ff026387f0dae84e24b06f6ba164",
+      "ruleset_hash": "df50285b14bc6c4d2f970710ab324bfa0efae0d1a990a3b17fc3f96f825e053e"
+    },
+    {
       "oracle_id": "44661108-d72f-4d02-9303-7e4b0ecf7e9c",
       "structured_import_hash": "0a102fa4b3e6ae5cce0e85cedec08fede4098770c18b8c5fd8ebb7aa3db7182e",
       "catalog_hash": "df68a98d4f56f6efc1fde27f8a1c089af7c284fb8cc42469080ba7c4ad7cd478",
@@ -1156,6 +1163,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.bestow.mana",
+        "carrier_hash": "d0efbb1f91499d4319f56f8c692ff2eba1f1ecb08ce3eb6278ef1d9a4ce37729",
+        "location": "cost.bestow",
+        "span": {
+          "start": 0,
+          "end": 16,
+          "text": "Bestow {2}{W}{W}"
+        }
+      },
       {
         "subject": {
           "oracle_id": "d2b29bb0-9fb5-46cd-a546-fa6c4ff6113c",

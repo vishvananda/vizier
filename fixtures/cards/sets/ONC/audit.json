@@ -8,8 +8,8 @@
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 135,
-    "unsupported": 9
+    "parsed": 136,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1058,28 +1058,9 @@
     {
       "name": "Tangleweave Armor",
       "oracle_id": "b9cec31a-9891-414f-b528-954612168832",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temple of Malady",
@@ -1319,52 +1300,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -1386,7 +1321,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -1409,7 +1344,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1432,7 +1367,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1455,7 +1390,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1478,7 +1413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1504,7 +1439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -1527,7 +1462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
       "semantic_fragments": [
@@ -1553,7 +1488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1584,8 +1519,6 @@
       ],
       "ability_clauses": [
         "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
-        "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-        "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
@@ -1600,9 +1533,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8814,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7712,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
@@ -1638,11 +1571,6 @@
           "name": "Synthesis Pod",
           "oracle_id": "55e42539-3fe2-4c84-9978-c071d6fc6aa0",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1673,10 +1601,6 @@
         {
           "name": "Synthesis Pod",
           "oracle_id": "55e42539-3fe2-4c84-9978-c071d6fc6aa0"
-        },
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
         }
       ]
     },

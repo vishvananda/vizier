@@ -5,8 +5,16 @@
   "collector_numbers": [
     "2868"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.JOU.sage-of-hours",
+    "set.JOU.sage-of-hours-all-ten",
+    "set.JOU.sage-of-hours-nine-counters",
+    "set.JOU.sage-of-hours-not-all"
+  ]
 }

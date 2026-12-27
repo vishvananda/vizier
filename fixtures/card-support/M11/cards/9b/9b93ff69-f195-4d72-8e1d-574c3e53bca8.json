@@ -6,7 +6,20 @@
     "73"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.M19.sleep",
+    "set.M19.sleep-control",
+    "set.M19.sleep-creature",
+    "set.M19.sleep-later",
+    "set.M19.sleep-once",
+    "set.M19.sleep-player",
+    "set.M19.sleep-self",
+    "set.M19.sleep-three",
+    "set.M19.sleep-twice"
+  ]
 }

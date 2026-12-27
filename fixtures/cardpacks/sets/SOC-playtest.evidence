@@ -620,6 +620,13 @@
       "ruleset_hash": "2f4ecfff71d8ad17235a8909e9031e67eff18aab441fec96e2c560d333092e7f"
     },
     {
+      "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+      "structured_import_hash": "df0e05b20ed96e520f2cdcf5ec6ee7fe4807d866133c8e602b28d86fae6ebadd",
+      "catalog_hash": "dd0886dda9400687242846040fb78f8fd7622f0b3df7e8efd99a13663b764a51",
+      "semantic_catalog_hash": "ff2847231b864db77cbc0e2a9d7c3bdd53c5ff026387f0dae84e24b06f6ba164",
+      "ruleset_hash": "df50285b14bc6c4d2f970710ab324bfa0efae0d1a990a3b17fc3f96f825e053e"
+    },
+    {
       "oracle_id": "4507df69-6bf7-43d6-a609-c032b61835d5",
       "structured_import_hash": "724f951ae9047043779005b34cf407b7b5ddff32a22a767646e74f434c16d3bb",
       "catalog_hash": "a67971e1e2445c5d86178572fcdf8e1e3565169af5bcfa5c976923eec65162b8",
@@ -674,6 +681,13 @@
       "catalog_hash": "76823a542b87b5b1bed75fc6c6b06d0d30ba9db2dc3f346f683454e0c1feec18",
       "semantic_catalog_hash": "2bb9ebd5c175362d80c38abea89349e28c49adc200b3860e8c08abe90b5e1354",
       "ruleset_hash": "22e6681f2760fd26f56ded606186c4da3b17b064d151200963662749d061b725"
+    },
+    {
+      "oracle_id": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+      "structured_import_hash": "bd3bcc7ee33185f62606e3ef00c10568ce00f8bbf667b35069b1495da5953e1c",
+      "catalog_hash": "d9e23ea56cb36d044824c53f0932cf31f4a464b9adb283605fd53fd8c480340a",
+      "semantic_catalog_hash": "320cfeacf02717cfe0121b1d39409b493e4b8c6aaba73347d743e6035006a7e5",
+      "ruleset_hash": "4eb73b4d6a369e116642b05e98a3e753f78294d84d137341fb923b737f72a483"
     },
     {
       "oracle_id": "535f405d-94df-4f45-aedc-b331103720b7",
@@ -1325,6 +1339,13 @@
       "catalog_hash": "f6b64d0a8efa47c7fdca3d1638aa65b17e208e952408ae5ccbed6f1c665e7781",
       "semantic_catalog_hash": "158015e56c0d446454a5b74c8b153df970195554450da19cb67256926644325f",
       "ruleset_hash": "3f0678a6d09b739fca67aded491498113f6dfad5e232b7417e76fa071bc24931"
+    },
+    {
+      "oracle_id": "977f9390-e01d-4e9d-8e9c-e543b1266972",
+      "structured_import_hash": "9f006f2c27fa44477f6ba8e40281a62ed786c2194f4ce7a4bee479b5f44b34ea",
+      "catalog_hash": "117827f433d654edfa956fe2bf921b813404990fbb3abaf90a10e0ef16da86ae",
+      "semantic_catalog_hash": "74c952e264bba0e9adae61667b8cf965bbbc293f44a2b82a77a3daccd34b268f",
+      "ruleset_hash": "54c558e9316b3b37b6a054f479fe336fdae214afef0eca8e831a026d6ea9d6d8"
     },
     {
       "oracle_id": "9a8f6e5e-6cde-49df-861c-a26cb09c9b12",
@@ -2013,6 +2034,13 @@
       "ruleset_hash": "05dfd65d6a94528bad32850b49df9c9e991b0ff659c6224de64cf54a5716b43e"
     },
     {
+      "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+      "structured_import_hash": "fa4cc14d42dc61244cfc7420d561d825ac584260322f782395957331c59d080a",
+      "catalog_hash": "d4fec8a99a36eb026bdabc05fdcf5ccb74869e6fc5e4b3c4348d713f588c9650",
+      "semantic_catalog_hash": "71f5e28a13792640c85a46cfaa82974d55ce813bf1748f716969c60460d767ec",
+      "ruleset_hash": "916ee88a3762e869d9ee801eeb2bf4ec91aa9010dc31b298669531b8541622bd"
+    },
+    {
       "oracle_id": "e3444fcf-70ed-4d6e-aea9-030af15cad56",
       "structured_import_hash": "53d877fbe8166bd54d60af2335ba6de1e903973f0b93c268d1eb475dc0c7b420",
       "catalog_hash": "fda85e7a5c91b5179a371bce91dbbbc8d54fb32f753190c1b0fb60192c977059",
@@ -2649,6 +2677,48 @@
       },
       {
         "subject": {
+          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.bestow.mana",
+        "carrier_hash": "dd0886dda9400687242846040fb78f8fd7622f0b3df7e8efd99a13663b764a51",
+        "location": "cost.bestow",
+        "span": {
+          "start": 0,
+          "end": 16,
+          "text": "Bestow {2}{W}{W}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "d9e23ea56cb36d044824c53f0932cf31f4a464b9adb283605fd53fd8c480340a",
+        "location": "cost.suspend",
+        "span": {
+          "start": 172,
+          "end": 190,
+          "text": "Suspend 3—{1}{R}"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "579cbd92-797f-4cdf-91ed-fca7a523eae5",
           "binding": {
             "kind": "frame",
@@ -2687,6 +2757,29 @@
           "start": 250,
           "end": 299,
           "text": "Quintorius, History Chaser can be your commander."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+          "binding": {
+            "kind": "ability",
+            "definition": 0,
+            "face_index": 0,
+            "ordinal": 1,
+            "clause_index": 0,
+            "syntax_form": "oracle.spell",
+            "mechanic_id": "oracle.spell",
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.context.variable.maximum",
+        "carrier_hash": "d4fec8a99a36eb026bdabc05fdcf5ccb74869e6fc5e4b3c4348d713f588c9650",
+        "location": "variable.maximum",
+        "span": {
+          "start": 0,
+          "end": 58,
+          "text": "X can't be greater than the number of players in the game."
         }
       },
       {

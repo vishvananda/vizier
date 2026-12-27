@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 135,
-    "unsupported": 8
+    "parsed": 136,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -639,19 +639,9 @@
     {
       "name": "Long-Term Plans",
       "oracle_id": "d1dfb359-d8f9-491e-88f7-95193b220200",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mercurial Kite",
@@ -1172,34 +1162,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Long-Term Plans",
-          "oracle_id": "d1dfb359-d8f9-491e-88f7-95193b220200"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Long-Term Plans",
-          "oracle_id": "d1dfb359-d8f9-491e-88f7-95193b220200"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].condition.filter [engine:candidate history of another event]",
       "semantic_fragments": [
         "ability:activated"
@@ -1226,7 +1188,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1257,7 +1219,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
       "semantic_fragments": [
@@ -1285,7 +1247,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:step observation passes its permanent to one instruction]",
       "semantic_fragments": [
@@ -1313,7 +1275,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1336,7 +1298,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::ontostack at abilities[{number}].ability.event [engine:observer of everything that is put onto the stack]",
       "semantic_fragments": [
@@ -1359,7 +1321,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1382,7 +1344,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1408,7 +1370,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -1443,7 +1405,6 @@
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
         "eventspec::ontostack at abilities[{number}].ability.event [engine:observer of everything that is put onto the stack]",
-        "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
         "objectfilter::condition at abilities[{number}].condition.filter [engine:candidate history of another event]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
@@ -1451,9 +1412,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4607,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3506,
       "blocked_cards": [
         {
           "name": "Forgotten Ancient",
@@ -1468,11 +1429,6 @@
         {
           "name": "Lingering Death",
           "oracle_id": "53463d3d-fa97-46fb-a73b-35bb0e0dac72",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Long-Term Plans",
-          "oracle_id": "d1dfb359-d8f9-491e-88f7-95193b220200",
           "remaining_blocker_count": 0
         },
         {
@@ -1494,10 +1450,6 @@
         {
           "name": "Lingering Death",
           "oracle_id": "53463d3d-fa97-46fb-a73b-35bb0e0dac72"
-        },
-        {
-          "name": "Long-Term Plans",
-          "oracle_id": "d1dfb359-d8f9-491e-88f7-95193b220200"
         },
         {
           "name": "Rock Jockey",

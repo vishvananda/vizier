@@ -8,8 +8,8 @@
   },
   "card_count": 242,
   "status_counts": {
-    "parsed": 231,
-    "unsupported": 11
+    "parsed": 232,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -864,28 +864,9 @@
     {
       "name": "Jet, Rebel Leader",
       "oracle_id": "b9ca8ead-c267-4170-a6c8-04498330c82b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Join the Dance",
@@ -2176,29 +2157,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jet, Rebel Leader",
-          "oracle_id": "b9ca8ead-c267-4170-a6c8-04498330c82b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -2223,7 +2181,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2244,29 +2202,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jet, Rebel Leader",
-          "oracle_id": "b9ca8ead-c267-4170-a6c8-04498330c82b"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2280,19 +2215,17 @@
         "change::setcardtypes at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
         "costpart::waterbend at abilities[{number}].ability [engine:a waterbend amount that x fixes]",
         "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event.event [engine:turn history of object events]",
-        "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:top card after the library changed]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8911,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7809,
       "blocked_cards": [
         {
           "name": "Bison Whistle",
@@ -2307,11 +2240,6 @@
         {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jet, Rebel Leader",
-          "oracle_id": "b9ca8ead-c267-4170-a6c8-04498330c82b",
           "remaining_blocker_count": 0
         },
         {
@@ -2352,10 +2280,6 @@
         {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8"
-        },
-        {
-          "name": "Jet, Rebel Leader",
-          "oracle_id": "b9ca8ead-c267-4170-a6c8-04498330c82b"
         },
         {
           "name": "Princess Yue",

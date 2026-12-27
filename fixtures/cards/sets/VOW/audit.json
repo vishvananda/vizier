@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 21
+    "parsed": 253,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -498,19 +498,9 @@
     {
       "name": "Circle of Confinement",
       "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cloaked Cadet",
@@ -1210,19 +1200,9 @@
     {
       "name": "Jacob Hauken, Inspector // Hauken's Insight",
       "oracle_id": "16d2a56a-7181-4ef3-866b-10dd8615d9e9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
@@ -2423,34 +2403,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Circle of Confinement",
-          "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Circle of Confinement",
-          "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2477,7 +2429,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2505,7 +2457,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -2540,7 +2492,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2568,35 +2520,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Jacob Hauken, Inspector // Hauken's Insight",
-          "oracle_id": "16d2a56a-7181-4ef3-866b-10dd8615d9e9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jacob Hauken, Inspector // Hauken's Insight",
-          "oracle_id": "16d2a56a-7181-4ef3-866b-10dd8615d9e9"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability [engine:damage trigger inputs beyond controller and total]",
       "semantic_fragments": [
@@ -2629,7 +2553,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].body.instructions[{number}].operation.abilities[{number}] [engine:emblem trigger capture]",
       "semantic_fragments": [
@@ -2652,7 +2576,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
       "semantic_fragments": [
@@ -2675,7 +2599,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
       "semantic_fragments": [
@@ -2698,7 +2622,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
       "semantic_fragments": [
@@ -2721,7 +2645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2744,7 +2668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2767,7 +2691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2790,7 +2714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2813,7 +2737,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].unpaid.body.instructions[{number}].operation.objects.one [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2836,7 +2760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2864,7 +2788,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2887,7 +2811,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2910,7 +2834,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
       "semantic_fragments": [
@@ -2940,7 +2864,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -2963,7 +2887,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2986,7 +2910,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3012,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3055,7 +2979,6 @@
         "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
         "objectevent::trains at abilities[{number}].event.object [engine:training event observer]",
         "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
-        "objectfilter::allof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
@@ -3067,14 +2990,13 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
         "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]"
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 16,
-      "score": 17924,
+      "blocked_count": 17,
+      "complete_unlock_count": 14,
+      "score": 15722,
       "blocked_cards": [
         {
           "name": "Alchemist's Gambit",
@@ -3112,11 +3034,6 @@
           "remaining_blocker_count": 2
         },
         {
-          "name": "Circle of Confinement",
-          "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Creepy Puppeteer",
           "oracle_id": "7bb3c3b8-25b7-4c48-aa41-dcdcebbc3d5e",
           "remaining_blocker_count": 0
@@ -3134,11 +3051,6 @@
         {
           "name": "Hiveheart Shaman",
           "oracle_id": "c3780529-d47e-48dc-86f6-c1a282c3b656",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jacob Hauken, Inspector // Hauken's Insight",
-          "oracle_id": "16d2a56a-7181-4ef3-866b-10dd8615d9e9",
           "remaining_blocker_count": 0
         },
         {
@@ -3194,10 +3106,6 @@
           "oracle_id": "fa53cc50-f06f-44b0-850f-cfa6e0caa4c5"
         },
         {
-          "name": "Circle of Confinement",
-          "oracle_id": "d1cd7a93-4b83-4755-90bc-17cb64bfb131"
-        },
-        {
           "name": "Creepy Puppeteer",
           "oracle_id": "7bb3c3b8-25b7-4c48-aa41-dcdcebbc3d5e"
         },
@@ -3208,10 +3116,6 @@
         {
           "name": "Hiveheart Shaman",
           "oracle_id": "c3780529-d47e-48dc-86f6-c1a282c3b656"
-        },
-        {
-          "name": "Jacob Hauken, Inspector // Hauken's Insight",
-          "oracle_id": "16d2a56a-7181-4ef3-866b-10dd8615d9e9"
         },
         {
           "name": "Lantern Flare",

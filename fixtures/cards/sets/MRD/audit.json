@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 19
+    "parsed": 274,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -1141,19 +1141,9 @@
     {
       "name": "Mindslaver",
       "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mindstorm Crown",
@@ -2113,28 +2103,9 @@
     {
       "name": "Thought Prison",
       "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thoughtcast",
@@ -2540,34 +2511,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::skip at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -2594,7 +2537,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of coin flips]",
       "semantic_fragments": [
@@ -2622,7 +2565,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
@@ -2650,7 +2593,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -2673,7 +2616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2696,7 +2639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
       "semantic_fragments": [
@@ -2719,7 +2662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2742,7 +2685,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2765,7 +2708,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2788,7 +2731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -2816,30 +2759,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Thought Prison",
-          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
       "semantic_fragments": [
@@ -2862,7 +2782,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2888,7 +2808,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
       "semantic_fragments": [
@@ -2911,7 +2831,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2934,7 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2957,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2980,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::theother at abilities[{number}].body.instructions.objects.one [engine:the other of two objects]",
       "semantic_fragments": [
@@ -3003,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a set difference]",
       "semantic_fragments": [
@@ -3026,7 +2946,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3049,7 +2969,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3072,7 +2992,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -3102,7 +3022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -3125,7 +3045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
       "semantic_fragments": [
@@ -3148,7 +3068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -3174,7 +3094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no players who may repeat a process]",
       "semantic_fragments": [
@@ -3197,7 +3117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
       "semantic_fragments": [
@@ -3220,30 +3140,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Thought Prison",
-          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
@@ -3267,7 +3164,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -3295,7 +3192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -3341,7 +3238,6 @@
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
-        "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
         "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
@@ -3356,17 +3252,15 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no players who may repeat a process]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
         "operation::revealuntil at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
-        "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::skip at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of coin flips]",
         "spellcostmodifier::increase at abilities[{number}] [engine:counted amount of a spell cost change]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 16,
-      "complete_unlock_count": 15,
-      "score": 16629,
+      "blocked_count": 14,
+      "complete_unlock_count": 13,
+      "score": 14426,
       "blocked_cards": [
         {
           "name": "Disarm",
@@ -3409,11 +3303,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Mindstorm Crown",
           "oracle_id": "0ad26c65-bc2c-4aa7-8c5d-e4c8f0629cb7",
           "remaining_blocker_count": 0
@@ -3436,11 +3325,6 @@
         {
           "name": "Spoils of the Vault",
           "oracle_id": "ef86f861-1fdf-4be0-9497-8adc064af3de",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Thought Prison",
-          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804",
           "remaining_blocker_count": 0
         },
         {
@@ -3479,10 +3363,6 @@
           "oracle_id": "4f88ddfa-5478-426a-a978-dfc64c687db1"
         },
         {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
-        },
-        {
           "name": "Mindstorm Crown",
           "oracle_id": "0ad26c65-bc2c-4aa7-8c5d-e4c8f0629cb7"
         },
@@ -3501,10 +3381,6 @@
         {
           "name": "Spoils of the Vault",
           "oracle_id": "ef86f861-1fdf-4be0-9497-8adc064af3de"
-        },
-        {
-          "name": "Thought Prison",
-          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804"
         },
         {
           "name": "Timesifter",

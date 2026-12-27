@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 157,
-    "unsupported": 8
+    "parsed": 158,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -256,19 +256,9 @@
     {
       "name": "Eidolon of Countless Battles",
       "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elite Skirmisher",
@@ -1288,34 +1278,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Eidolon of Countless Battles",
-          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Eidolon of Countless Battles",
-          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -1342,7 +1304,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
@@ -1370,7 +1332,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1398,7 +1360,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
       "semantic_fragments": [
@@ -1426,7 +1388,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].ability.changes[{number}].rule [engine:block only by every creature of the defending player]",
       "semantic_fragments": [
@@ -1454,7 +1416,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -1477,7 +1439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
       "semantic_fragments": [
@@ -1500,7 +1462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1526,7 +1488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
       "semantic_fragments": [
@@ -1552,7 +1514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -1585,7 +1547,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
@@ -1596,18 +1557,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6708,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5607,
       "blocked_cards": [
         {
           "name": "Crypsis",
           "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eidolon of Countless Battles",
-          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
           "remaining_blocker_count": 0
         },
         {
@@ -1640,10 +1596,6 @@
         {
           "name": "Crypsis",
           "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
-        },
-        {
-          "name": "Eidolon of Countless Battles",
-          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec"
         },
         {
           "name": "Ephara, God of the Polis",

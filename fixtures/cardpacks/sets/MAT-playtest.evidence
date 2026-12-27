@@ -256,6 +256,13 @@
       "ruleset_hash": "3bfe839bdb25691ac714cb703b72cf0e3ebfc919cd8e3fe629da4b0cf372bde2"
     },
     {
+      "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+      "structured_import_hash": "6924732ea7270c3511cbb6cf1ef8afdcdc516a2a22441af5f1da3c3a03aa3491",
+      "catalog_hash": "50b61699202c0607d62a3a78c5fef4b2e655091274b070546ee853b4e5a2c958",
+      "semantic_catalog_hash": "71f5e28a13792640c85a46cfaa82974d55ce813bf1748f716969c60460d767ec",
+      "ruleset_hash": "916ee88a3762e869d9ee801eeb2bf4ec91aa9010dc31b298669531b8541622bd"
+    },
+    {
       "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653",
       "structured_import_hash": "3ccfb1289d277113ed58271af3f63029e7c309d6c46b6428bc21b04c245ae9d7",
       "catalog_hash": "30face81dd4f0c82c6e099c9f949783fca7257996773562b2887911de7511e92",
@@ -552,6 +559,29 @@
           "start": 196,
           "end": 210,
           "text": "Madness {2}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0",
+          "binding": {
+            "kind": "ability",
+            "definition": 0,
+            "face_index": 0,
+            "ordinal": 1,
+            "clause_index": 0,
+            "syntax_form": "oracle.spell",
+            "mechanic_id": "oracle.spell",
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.context.variable.maximum",
+        "carrier_hash": "50b61699202c0607d62a3a78c5fef4b2e655091274b070546ee853b4e5a2c958",
+        "location": "variable.maximum",
+        "span": {
+          "start": 0,
+          "end": 58,
+          "text": "X can't be greater than the number of players in the game."
         }
       }
     ]

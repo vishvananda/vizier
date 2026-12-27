@@ -1830,15 +1830,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2159,6 +2150,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "costpart::move at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Dominion Bracelet",
+          "oracle_id": "c017f8ae-9103-4965-a07a-f259f44a157d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Dominion Bracelet",
+          "oracle_id": "c017f8ae-9103-4965-a07a-f259f44a157d"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
         "ability:activated"
@@ -2185,7 +2204,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
       "semantic_fragments": [
@@ -2213,7 +2232,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
       "semantic_fragments": [
@@ -2241,7 +2260,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].then[{number}] [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -2274,7 +2293,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::tapcostusestoughness at abilities[{number}].changes[{number}].rule [engine:tap cost paid with another value than power plus a bonus]",
       "semantic_fragments": [
@@ -2306,7 +2325,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
       "semantic_fragments": [
@@ -2334,7 +2353,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}] [engine:a damage trigger on the attached object]",
       "semantic_fragments": [
@@ -2357,29 +2376,6 @@
         {
           "name": "Pain for All",
           "oracle_id": "4eedf21c-0ad1-48da-a9fe-2ffdbf8371e9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::move at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a cost that names the object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Dominion Bracelet",
-          "oracle_id": "c017f8ae-9103-4965-a07a-f259f44a157d"
         }
       ],
       "unlocked_cards": []
@@ -2436,29 +2432,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Dominion Bracelet",
-          "oracle_id": "c017f8ae-9103-4965-a07a-f259f44a157d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2480,7 +2453,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -2503,7 +2476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2542,7 +2515,6 @@
         "expr::eventhistory at abilities[{number}].ability.condition.anyof[{number}].left [engine:characteristic that a move does not record]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
         "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation [engine:record of the attachment as the source entered]",
-        "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
         "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
@@ -2552,7 +2524,7 @@
       "provisional_route": "B",
       "blocked_count": 9,
       "complete_unlock_count": 8,
-      "score": 8911,
+      "score": 8910,
       "blocked_cards": [
         {
           "name": "Broodguard Elite",

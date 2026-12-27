@@ -333,6 +333,13 @@
       "ruleset_hash": "fd9923bf19b4513dd488b8a1ed6467dd927ba94ced30e47da58ce64e4012b4cd"
     },
     {
+      "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+      "structured_import_hash": "5b8408134f33288da93a63ced02342997e49d2f5b35977e3fbc72a59bfa7aa42",
+      "catalog_hash": "4822e8b0932371f491568b534173e6c634362b3af74ce368276ae665ae2540bf",
+      "semantic_catalog_hash": "ff2847231b864db77cbc0e2a9d7c3bdd53c5ff026387f0dae84e24b06f6ba164",
+      "ruleset_hash": "df50285b14bc6c4d2f970710ab324bfa0efae0d1a990a3b17fc3f96f825e053e"
+    },
+    {
       "oracle_id": "45d939d1-e9ca-4b4b-a0a9-59b936210a5b",
       "structured_import_hash": "25d18f8330fb509cad3f44dc42df5220351c4268f4978b48c818d7560ed8c0fe",
       "catalog_hash": "fd28e64f8b05566a31c4ae302dc2bcd0d855a8577dccc88aec662d42ce7b20bd",
@@ -1427,6 +1434,27 @@
           "start": 0,
           "end": 13,
           "text": "Bestow {5}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "441b51b0-ecd0-466d-9ca8-e754eb563aec",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.bestow.mana",
+        "carrier_hash": "4822e8b0932371f491568b534173e6c634362b3af74ce368276ae665ae2540bf",
+        "location": "cost.bestow",
+        "span": {
+          "start": 0,
+          "end": 16,
+          "text": "Bestow {2}{W}{W}"
         }
       },
       {

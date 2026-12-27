@@ -354,6 +354,13 @@
       "ruleset_hash": "3a4dbaac6dc9410ec978c5457bde2266fa9dbf1bb784d2fae45c22d780cfd286"
     },
     {
+      "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054",
+      "structured_import_hash": "806c2c16b133b2b9f5dcc3be36b86f6e12c44d1fc6376337df5dc22bb38746df",
+      "catalog_hash": "9272e4a17730b203ca7638b31ed8a72072f952a98a1e1839971a0e24109592fd",
+      "semantic_catalog_hash": "3ddd17a3382a7694be732d871460b043ce5b08a7effba2850bc66a145468d2de",
+      "ruleset_hash": "5a2a7b75a3401cd4c8b3cab94a5257c8658ac509773bcf89c82e3fccbc401b70"
+    },
+    {
       "oracle_id": "537ebea5-f805-4f78-9151-58eb43c4a62d",
       "structured_import_hash": "4b60470a6a0dd695d6e3b9512c9c436bc51f8519612e69d24816eb037507fbd7",
       "catalog_hash": "bb3365b3f0274b237ef3e3e8072300a9ddfa5c957dc5b41e8e89b24e993f7cba",
@@ -1259,6 +1266,27 @@
           "start": 0,
           "end": 24,
           "text": "Kicker {1}{R} and/or {G}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "9272e4a17730b203ca7638b31ed8a72072f952a98a1e1839971a0e24109592fd",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 34,
+          "text": "Kicker—{2}{R}, Sacrifice a land."
         }
       },
       {

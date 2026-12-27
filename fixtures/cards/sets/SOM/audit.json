@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 228,
-    "unsupported": 6
+    "parsed": 229,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -875,19 +875,9 @@
     {
       "name": "Mindslaver",
       "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Molder Beast",
@@ -1801,34 +1791,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
       "semantic_fragments": [
         "ability:activated"
@@ -1850,7 +1812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1873,7 +1835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1896,7 +1858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -1919,7 +1881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
       "semantic_fragments": [
@@ -1945,7 +1907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -1981,14 +1943,13 @@
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
         "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
-        "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
-        "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]"
+        "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 5,
-      "score": 5608,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4507,
       "blocked_cards": [
         {
           "name": "Fulgent Distraction",
@@ -1998,11 +1959,6 @@
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e",
           "remaining_blocker_count": 0
         },
         {
@@ -2029,10 +1985,6 @@
         {
           "name": "Leonin Arbiter",
           "oracle_id": "a33f6070-590c-4be8-9180-b1ac2608cbc4"
-        },
-        {
-          "name": "Mindslaver",
-          "oracle_id": "a806f4ee-f48a-46c3-8772-5aaabebe4c7e"
         },
         {
           "name": "Molten Psyche",
