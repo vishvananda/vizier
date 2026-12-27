@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers60.clone-before-the-flip";
+case = "A Clone of Nezumi Shortfang before it flips is Nezumi Shortfang";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Nezumi Shortfang // Stabwhisker the Odious", "Clone"];
+covers = ["707.2", "110.5"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { black: 1, blue: 1, colorless: 4 };
+card oracle "45c8e860-5ce5-4a1c-aebe-97ddffcb2f74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+A cast $clone hold;
+A pass priority;
+B pass priority;
+A choose for $clone choice 0 = $card;
+}

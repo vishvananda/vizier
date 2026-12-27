@@ -182,9 +182,8 @@ fn copied_values(
         .reference_object(copied)
         .ok_or(EngineFault::InvalidResolutionEffect)?;
     let catalog = engine.pack.catalog();
-    let mut values =
-        crate::state::copiable_values_for_object(object, catalog, engine.characteristic_rules)
-            .map_err(|_| EngineFault::Characteristics)?;
+    let mut values = crate::state::values_to_copy(object, catalog, engine.characteristic_rules)
+        .map_err(|_| EngineFault::Characteristics)?;
     if let Some(definition) = definition {
         let token = catalog
             .token(definition)

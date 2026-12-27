@@ -549,12 +549,9 @@ fn plan_copy_count_after(
         .rules_query()
         .reference_object(target)
         .ok_or(EngineFault::Characteristics)?;
-    let mut copiable = crate::state::copiable_values_for_object(
-        object,
-        engine.pack.catalog(),
-        &engine.characteristic_rules,
-    )
-    .map_err(|_| EngineFault::Characteristics)?;
+    let mut copiable =
+        crate::state::values_to_copy(object, engine.pack.catalog(), &engine.characteristic_rules)
+            .map_err(|_| EngineFault::Characteristics)?;
     let token = engine
         .pack
         .catalog()

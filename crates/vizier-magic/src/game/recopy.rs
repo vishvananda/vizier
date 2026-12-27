@@ -29,11 +29,14 @@ pub(super) fn push_mutation(
         .card_like()
         .ok_or(EngineFault::Characteristics)?;
     let before = source_card.copy.as_deref().cloned();
-    let mut copiable = derive_copiable_values(
-        &engine.state,
+    let mut copiable = crate::state::values_to_copy(
+        engine
+            .state
+            .objects()
+            .get(*target)
+            .ok_or(EngineFault::Characteristics)?,
         engine.pack.catalog(),
         &engine.characteristic_rules,
-        *target,
     )
     .map_err(|_| EngineFault::Characteristics)?;
     if !copy_colors {
