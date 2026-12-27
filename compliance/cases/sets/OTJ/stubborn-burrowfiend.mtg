@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.stubborn-burrowfiend";
+case = "Stubborn Burrowfiend mills two and grows as it becomes saddled, and a second saddle of the turn does neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Stubborn Burrowfiend"];
+covers = ["603.2", "702.171b", "701.17a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "24bc7bd5-f262-45a2-8e94-377fef2ba5d5" as $fiend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spent; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A activate $fiend ability printed 2 choosing { sacrifice = $h1; };
+  A activate $fiend ability printed 2 choosing { sacrifice = $h2; };
+}

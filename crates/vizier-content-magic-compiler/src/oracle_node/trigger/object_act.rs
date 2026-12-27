@@ -38,6 +38,7 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
         ir::ObjectEvent::Connives => Some(ObjectAct::Connives),
         ir::ObjectEvent::Fights => Some(ObjectAct::Fights),
         ir::ObjectEvent::Evolves => Some(ObjectAct::Evolves),
+        ir::ObjectEvent::BecomesSaddled => Some(ObjectAct::BecomesSaddled),
         ir::ObjectEvent::LeavesBattlefield
         | ir::ObjectEvent::Attacks
         | ir::ObjectEvent::AttacksAlone
@@ -57,7 +58,6 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
         | ir::ObjectEvent::LeavesWithoutDying
         | ir::ObjectEvent::PhasesIn
         | ir::ObjectEvent::PhasesOut
-        | ir::ObjectEvent::BecomesSaddled
         | ir::ObjectEvent::Devoured
         | ir::ObjectEvent::Destroyed
         | ir::ObjectEvent::Sacrificed
