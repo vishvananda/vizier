@@ -140,6 +140,7 @@ fn quality_words(
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -222,6 +223,7 @@ fn adjective(
             | ObjectPredicate::Keyword(_)
             | ObjectPredicate::ControlledBy(_)
             | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::ControlledByMonarch
             | ObjectPredicate::OwnedBy(_)
             | ObjectPredicate::OwnedByOpponentOf(_)
             | ObjectPredicate::SameObject(_)
@@ -296,6 +298,7 @@ fn adjective(
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

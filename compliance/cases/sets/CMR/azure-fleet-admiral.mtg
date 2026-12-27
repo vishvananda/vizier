@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMR.azure-fleet-admiral";
+case = "Its controller becomes the monarch and draws at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Azure Fleet Admiral"];
+covers = ["725.1", "725.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b39f228f-d146-49c6-bab4-5304e0f742d8" as $fleet { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $la0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $la1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $la2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb2; }
+}
+
+actions {
+  A cast $fleet;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

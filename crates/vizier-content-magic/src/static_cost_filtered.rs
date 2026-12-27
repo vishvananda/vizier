@@ -139,9 +139,9 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool
             .iter()
             .all(|member| target_supported(member, controllers, chosen)),
         ObjectPredicate::Not(member) => target_supported(member, controllers, chosen),
-        ObjectPredicate::ControlledBy(_) | ObjectPredicate::ControlledByOpponentOf(_) => {
-            controllers
-        }
+        ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch => controllers,
         ObjectPredicate::ChosenBySource { kind, .. } => chosen && chosen_quality_supported(*kind),
         ObjectPredicate::SameObject(_)
         | ObjectPredicate::CardTypes(_)
@@ -290,7 +290,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
@@ -604,6 +604,7 @@ pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> 
         | ObjectPredicate::State(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::Compare { .. }

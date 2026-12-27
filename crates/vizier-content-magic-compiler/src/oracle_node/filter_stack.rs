@@ -327,7 +327,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::Colorless
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::ChosenBySource { .. }

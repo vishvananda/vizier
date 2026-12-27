@@ -500,7 +500,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Modified

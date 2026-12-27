@@ -213,7 +213,7 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::Subtype(_)
             | ObjectPredicate::Colorless
             | ObjectPredicate::ControlledBy(_)
-            | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
             | ObjectPredicate::SameObject(_)
             | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
             | ObjectPredicate::Token
