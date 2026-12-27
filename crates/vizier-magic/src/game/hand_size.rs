@@ -302,7 +302,7 @@ pub(super) fn resume(
         return faulted(error);
     }
     engine.in_flight = Some(cursor);
-    let outcome = engine.execute(stored.meta, &stored.command);
+    let outcome = super::turn_end::replay_boundary(engine, stored.meta, &stored.command);
     engine.record_resumed_outcome(key, meta, command, outcome)
 }
 
