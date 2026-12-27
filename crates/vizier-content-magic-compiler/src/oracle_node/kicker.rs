@@ -237,7 +237,7 @@ pub(super) fn declared(
     ability: &ir::Ability,
     cost: &ir::Cost,
 ) -> Lowered<(ManaCostExpr, Vec<AdditionalCostSpec>)> {
-    let part = match cost.parts.as_slice() {
+    let (mana, part) = match cost.parts.as_slice() {
         [ir::CostPart::Mana(_)] | [] => {
             let mana = super::mechanic_cast::declared_cost(
                 lowering,
@@ -250,7 +250,33 @@ pub(super) fn declared(
             )?;
             return Ok((mana, Vec::new()));
         }
-        [part] => part,
+        [part] => (
+            ManaCostExpr {
+                symbols: Vec::new(),
+            },
+            part,
+        ),
+        // "Kicker—{2}{R}, Sacrifice a land": the kicked cast pays the mana
+        // and the component.
+        [ir::CostPart::Mana(symbols), part] => {
+            let mut symbols_of = Vec::with_capacity(symbols.len());
+            for symbol in symbols {
+                symbols_of.push(super::mechanic_cast::mana_symbol(lowering, symbol)?);
+            }
+            if symbols_of.contains(&crate::ManaSymbol::Variable) {
+                return Err(lowering.refuse(
+                    "Cost",
+                    cost,
+                    NodeCapability::Engine("a kicker cost of several components"),
+                ));
+            }
+            (
+                ManaCostExpr {
+                    symbols: symbols_of,
+                },
+                part,
+            )
+        }
         parts @ [_, _, ..] => {
             let gap = if parts
                 .iter()
@@ -289,12 +315,7 @@ pub(super) fn declared(
                     NodeCapability::Engine("a kicker cost that the card face cannot print"),
                 ));
             }
-            Ok((
-                ManaCostExpr {
-                    symbols: Vec::new(),
-                },
-                components,
-            ))
+            Ok((mana, components))
         }
         Some(_) => Err(lowering.refuse("Cost", cost, HIDDEN_CARD)),
         None => Err(lowering.refuse("Cost", cost, super::cost_gaps::printed(part))),

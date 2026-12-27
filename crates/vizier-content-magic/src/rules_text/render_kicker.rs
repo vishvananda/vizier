@@ -12,6 +12,17 @@ pub(super) fn block(
     };
     if !face.kicker_additional_costs.is_empty() {
         let mut tokens = vec![RulesTextToken::Text("Kicker\u{2014}".to_owned())];
+        // "Kicker—{2}{R}, Sacrifice a land": the mana comes first.
+        if catalog
+            .cost(cost.mana_cost)
+            .is_some_and(|mana| !mana.symbols.is_empty())
+        {
+            tokens.extend(super::super::fragments::mana_cost_tokens(
+                catalog,
+                cost.mana_cost,
+            )?);
+            tokens.push(RulesTextToken::Text(", ".to_owned()));
+        }
         tokens.extend(super::super::fragments::additional_cost_tokens(
             catalog,
             &face.kicker_additional_costs,
