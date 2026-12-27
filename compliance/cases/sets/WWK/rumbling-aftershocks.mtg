@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WWK.rumbling-aftershocks";
+case = "A spell kicked twice deals 2 damage and an unkicked spell triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Rumbling Aftershocks"];
+covers = ["702.33c", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "851a2214-5f87-4e5b-b099-1c5c90784a97" as $aft { owner = A; controller = A; zone = battlefield; }
+  card oracle "0a79237e-0811-4a8a-bd4d-db3ca91bff22" as $plain { owner = A; zone = hand; }
+  card oracle "0a79237e-0811-4a8a-bd4d-db3ca91bff22" as $kicked { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = 0; };
+  A cast $kicked hold choosing { choice 0 = 2; };
+  A choose for $aft choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $aft choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

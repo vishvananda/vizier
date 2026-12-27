@@ -1279,6 +1279,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::spell_announced_x(&self.query, object)
     }
+    fn object_times_kicked(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_times_kicked(&self.query, object)
+    }
 
     fn damage_until_lethal(
         &self,

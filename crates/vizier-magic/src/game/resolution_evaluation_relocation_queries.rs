@@ -399,6 +399,9 @@ impl RuntimeQueries for Queries<'_> {
     fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
         self.query.spell_announced_x(object)
     }
+    fn object_times_kicked(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.object_times_kicked(object)
+    }
     fn damage_until_lethal(&self, target: &TargetRef, source: &ObjectReference) -> Option<i64> {
         self.query.damage_until_lethal(target, source)
     }

@@ -101,6 +101,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         ),
         QueryKind::ObjectManaValue
         | QueryKind::SpellAnnouncedX
+        | QueryKind::ObjectTimesKicked
         | QueryKind::ObjectToughness
         | QueryKind::ObjectPower
         | QueryKind::ObjectChosenBasicLandType

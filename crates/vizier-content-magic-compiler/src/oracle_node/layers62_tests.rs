@@ -34,3 +34,13 @@ fn commanders_are_a_described_group() {
         "Commander spells you cast cost {1} less to cast."
     ));
 }
+
+/// "That spell" of a cast trigger states how often it was kicked, which a
+/// spell that left the stack still states (rules 608.2h and 702.33e).
+#[test]
+fn a_cast_trigger_counts_the_kicks_of_its_spell() {
+    assert!(compiles(
+        "Enchantment",
+        "Whenever you cast a kicked spell, you may have this enchantment deal damage to any target equal to the number of times that spell was kicked."
+    ));
+}

@@ -334,6 +334,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::EmergeSacrificeToughness
         | QueryKind::ObjectManaValue
         | QueryKind::SpellAnnouncedX
+        | QueryKind::ObjectTimesKicked
         | QueryKind::ObjectToughness
         | QueryKind::ObjectPower
         | QueryKind::PlayerHandSize

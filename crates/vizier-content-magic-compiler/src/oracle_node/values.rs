@@ -500,6 +500,23 @@ fn times_kicked(
     expr: &ir::Expr,
     object: &ir::ObjectRef,
 ) -> Lowered<Register> {
+    // "The number of times that spell was kicked": the spell of the cast
+    // trigger, as it is or last was on the stack.
+    if matches!(
+        object,
+        ir::ObjectRef::EventSubject | ir::ObjectRef::EventStackObject
+    ) && scope.subject_role == super::event_subject::Role::CastSpell
+    {
+        let spell = super::next_spell::changed_spell(lowering, scope, object)?;
+        scope.emitter.require(Capability::StateQuery);
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::ObjectTimesKicked,
+            inputs: vec![spell],
+        });
+        return Ok(out);
+    }
     if !matches!(object, ir::ObjectRef::Source) {
         return Err(lowering.refuse(
             "Expr",

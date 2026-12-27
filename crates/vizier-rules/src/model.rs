@@ -549,6 +549,8 @@ tagged_kinds! {
         /// The X announced for a spell, and 0 for an object that is no
         /// spell (rules 107.3a and 107.3i).
         SpellAnnouncedX = 248,
+        /// How many times the spell in the input was kicked (rule 702.33e).
+        ObjectTimesKicked = 149,
         /// The one object that a spell on the stack targets, however many
         /// times, as a set of at most one (rules 115.1 and 707.10d). It is
         /// empty for a spell that targets a player or several objects.

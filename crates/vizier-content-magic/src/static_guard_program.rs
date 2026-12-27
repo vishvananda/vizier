@@ -84,6 +84,7 @@ fn before_types(operations: &[Operation]) -> bool {
                 | QueryKind::RegionObjectCount
                 // A casting choice, which no layer changes.
                 | QueryKind::SpellAnnouncedX
+                | QueryKind::ObjectTimesKicked
                 | QueryKind::TurnWindow
         ),
         Operation::Select { selector, .. } => matches!(
@@ -472,6 +473,7 @@ const fn settled_query(kind: QueryKind) -> bool {
             // Mutations are a record of the permanent (rule 702.140).
             | QueryKind::ObjectTimesMutated
             | QueryKind::SpellAnnouncedX
+            | QueryKind::ObjectTimesKicked
             | QueryKind::OpponentCount
             | QueryKind::OpponentsDamageThisTurn
             | QueryKind::OpponentsCardsDrawnThisTurn
