@@ -225,6 +225,14 @@ fn post_boundary_command_matches(in_flight: &InFlightAction, stored: &StoredOutc
                 | crate::InFlightStage::DiscardPlacementChoice { .. }
                 | crate::InFlightStage::DamageOrder { .. }
         );
+    // A modal trigger of an attack or a block chooses its mode as the
+    // declaration that made it commits (rule 603.3c).
+    let declared_trigger_modes =
+        matches!(
+            stored.command,
+            MagicCommand::DeclareAttackers { .. } | MagicCommand::DeclareBlockers { .. }
+        ) && matches!(in_flight.subject, InFlightSubject::ResolutionAbility(_))
+            && matches!(in_flight.stage, crate::InFlightStage::Modes { .. });
     stored.meta.match_id == in_flight.meta.match_id
         && stored.meta.command_id == in_flight.meta.command_id
         && stored.meta.actor == in_flight.meta.actor
@@ -232,6 +240,7 @@ fn post_boundary_command_matches(in_flight: &InFlightAction, stored: &StoredOutc
         && stored.meta.origin == in_flight.meta.origin
         && (state_based_object_choice
             || refreshed_spell_choice
+            || declared_trigger_modes
             || instructed_play(in_flight, stored)
             || trigger_targets::pending_targets(
                 in_flight.subject,
