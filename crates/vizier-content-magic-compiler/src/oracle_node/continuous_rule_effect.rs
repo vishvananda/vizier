@@ -6,7 +6,10 @@ use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::objects::{self, Objects};
 use super::super::rule_change::Temporary;
 use super::live::{self, Stated};
-use super::{Effect, apply_rule, lower_duration, prohibition, stable_attack_rule_subject};
+use super::{
+    Effect, apply_rule, guarded, lower_duration, prohibition, source_presence,
+    stable_attack_rule_subject,
+};
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, CapturedRuleKind, DurationKind, IterationAuthority, LiveRule, Operation, Register,
@@ -454,7 +457,10 @@ pub(super) fn skip_next_untap(
     })?;
     // The resolution frame supplies the identity that owns the effect.
     scope.ability();
-    match affected {
+    // "For as long as this remains on the battlefield" never starts once
+    // the source has left (rule 611.2b).
+    let present = source_presence(lowering, scope, effect.duration, &duration)?;
+    guarded(scope, present, |scope| match affected {
         Objects::One(object) => {
             let target = objects::as_target(scope, object);
             restrict_untap(scope, target, duration);
@@ -473,7 +479,7 @@ pub(super) fn skip_next_untap(
                 operations,
             });
         }
-    }
+    });
     Ok(())
 }
 
