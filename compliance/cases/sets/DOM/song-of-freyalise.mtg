@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.song-of-freyalise";
+case = "The first chapter of Song of Freyalise lets a creature of its controller tap for the red mana of a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Song of Freyalise"];
+covers = ["714.2b", "714.3a", "613.1f", "605.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; controller = A; zone = hand; }
+  card oracle "9fe1f3ef-2c30-4ccc-9a67-5349e98e2502" as $song { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $song;
+  A pass priority; B pass priority;
+  A cast $shock targeting B;
+}
