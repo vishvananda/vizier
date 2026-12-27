@@ -1314,7 +1314,10 @@ fn learn(
     let final_step =
         scope.extent == Extent::Step && scope.final_step && scope.resolution == Resolution::Spell;
     if !(scope.extent == Extent::Whole || final_step)
-        || !matches!(scope.resolution, Resolution::Spell | Resolution::Triggered)
+        || !matches!(
+            scope.resolution,
+            Resolution::Spell | Resolution::Triggered | Resolution::Activated
+        )
         || !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
         || scope.optional_resolution
         || scope.payment.is_some()
