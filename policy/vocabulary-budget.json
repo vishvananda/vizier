@@ -1620,6 +1620,15 @@
         "\"If you don't or can't make an exchange\" (`oracle_node/exchange_payment.rs`).",
         "`ExchangeControl` reports no result, and a comparison of controllers does not see a prohibited change of control."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ExileResolvingSpellWithCounters",
+      "operation": "Exile the resolving instant or sorcery with a number of counters of one kind (rules 122.6 and 608.2n).",
+      "consumers": [
+        "All Hallow's Eve exiles itself with scream counters (`oracle_node/spell_self.rs`).",
+        "`ExileResolvingSpell` takes only a number of time counters; another operand would change every program that has it."
+      ]
     }
   ]
 }
