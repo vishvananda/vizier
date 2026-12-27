@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MBC.the-weaver-king";
+case = "The Weaver King mills the damaged player for its damage and takes a creature card milled this turn from each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "The Weaver King"];
+covers = ["510.2", "701.17a", "603.2", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { blue: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "ed1a6d06-436b-45c0-979c-7802246eeb9e" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $bbolt; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cdeep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old; }
+}
+
+actions {
+  A cast $scour targeting C;
+  A attack [$king] at B;
+  A choose for $king choice 0 = [$bgiant, $cbear];
+}
