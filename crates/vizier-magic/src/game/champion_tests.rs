@@ -105,9 +105,8 @@ pub(super) fn champion_choice_checkpoint_exiles_shroud_and_return_uses_exact_lin
     driver.checkpoint(&engine);
     driver.commit(&mut engine, PlayerId(1), decision.choose(donor).unwrap());
     assert!(
-        super::return_mutations(&engine, &wrong_link)
-            .unwrap()
-            .is_empty(),
+        super::returning(&engine, &wrong_link)
+            .is_ok_and(|(ended, moved)| ended.is_empty() && moved.is_empty()),
         "a different ability definition with the same group number must not return this card"
     );
     assert_eq!(
