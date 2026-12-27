@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M11.fire-servant-salve";
+case = "The damaged player orders doubling before the prevention";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {white: 1};
+  card oracle "dbf64afa-ace6-44b9-b47f-750c7e52cc29" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s targeting B hold;
+  A pass priority;
+  B cast $h choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $f choice 0 = 2;
+}

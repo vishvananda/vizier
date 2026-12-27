@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w37.order_with_an_effect_for_the_player_who_puts";
+case = "The controller of a permanent chooses the order when one effect changes the counters that this player would put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 6};
+  mana B = {};
+  card oracle "70987216-f84d-43b9-8d75-bb21ff37747b" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c665544f-557b-4631-a1dc-39571470ca2e" as $v { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $p ability printed 3;
+  A activate $w ability printed 2 targeting $c;
+  A choose for $v choice 0 = true;
+}

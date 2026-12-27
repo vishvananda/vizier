@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMT.michelangelo-weirdness-to-11-riot";
+case = "Michelangelo with a riot counter does not raise its own counter, and raises the counter of a later creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 2};
+  mana B = {};
+  card oracle "bd655e8b-f192-4635-9e23-357b6f89ef8f" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "170ab932-9d50-4ce7-9a42-08e1edce7e7c" as $c { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c hold;
+  A pass priority;
+  B pass priority;
+  A choose for $c choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $d hold;
+  A pass priority;
+  B pass priority;
+  A choose for $d choice 0 = 1;
+}

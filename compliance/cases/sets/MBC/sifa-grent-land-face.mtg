@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.sifa-grent-land-face";
+case = "Minus six lets A play the land face of one exiled card and cast a half of another for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Sifa Grent"];
+covers = ["305.1", "709.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9a3d148c-e1bb-4e7a-a588-00a24041ebf7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $y; card oracle "81036c9f-fe0a-45a7-bcd5-0d344f31055a" as $x; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A play $x face back;
+  A cast $y choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.caradora-heart-of-alacria-spark-double";
+case = "A Spark Double copy of Caradora enters with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT"];
+covers = ["614.12", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a9d60d80-bcef-45e0-8ded-d70bd3c2780f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $s { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $s;
+  A choose for $s choice 0 = $card;
+}

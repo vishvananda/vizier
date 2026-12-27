@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NCC.kess-dissident-mage-back-face";
+case = "Kess casts the sorcery back face of a modal double-faced card from the graveyard and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Kess, Dissident Mage"];
+covers = ["712.11b", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, red: 1, colorless: 6};
+  mana B = {};
+  card oracle "f5092c14-eec4-472c-999c-ba96c36b2fbb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0b299983-9f0f-404a-acd1-8f142572b1f1" as $x { owner = A; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $x face back choosing { variable x = 0; };
+}

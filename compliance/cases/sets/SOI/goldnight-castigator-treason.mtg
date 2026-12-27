@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOI.goldnight-castigator-treason";
+case = "The player who gains control of the Castigator takes double damage and the owner does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI"];
+covers = ["109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 3, colorless: 2};
+  card oracle "d46a6e0b-d39e-42ad-b95f-6902e1b72e62" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $a { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $a targeting $f;
+  B cast $s targeting B;
+  B cast $t targeting A;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w37.copy_of_a_spell_cast_for_warp";
+case = "The copy of a permanent spell cast for its warp cost is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10", "702.185a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "43febbcd-ecbe-4edb-ad90-7fc6dc381d05" as $card { owner = A; zone = hand;  }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $l { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A cast $card hold choosing { mode_group 1 = [mode 2]; };
+ A activate $l ability printed 3 targeting $card;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A attack [] at B;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+
+}

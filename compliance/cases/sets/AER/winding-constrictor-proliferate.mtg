@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AER.winding-constrictor-proliferate";
+case = "The opponent proliferates your poison and energy and you get one more of each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; counters = {"poison": 1, "energy": 3}; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {colorless: 4};
+  card oracle "c9404d7d-a026-4082-9fcb-1ab571a136b5" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9fb8cd81-403a-4988-8f1c-b8eccf8abd9c" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $b ability printed 2;
+  B choose for $b choice 0 = [A];
+}

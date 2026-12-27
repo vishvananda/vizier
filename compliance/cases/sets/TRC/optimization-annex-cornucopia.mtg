@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.optimization-annex-cornucopia";
+case = "An artifact that enters with a charge counter gets one more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "9f38914f-7870-44bf-887e-ee893e98989c" as $n { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bc42024-52da-4d93-8b47-544f0a4a72a1" as $c { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c choosing { variable x = 1; };
+}

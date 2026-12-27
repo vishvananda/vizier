@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TRK.brad-boimler-eager-ensign-twice";
+case = "Two resolutions in one turn add two counters to each creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK"];
+covers = ["614.5", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10af9cd9-1700-48f9-97e1-61e239536fef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f78af825-023a-42e9-8374-5c52303a1417" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A attack [$card] at B;
+ A cast $t targeting $card;
+ A activate $ship ability printed 1 choosing { sacrifice = $card; };
+ A activate $e ability printed 3;
+
+}

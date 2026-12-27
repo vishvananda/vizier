@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.calamity-bearer-changeling";
+case = "A changeling attacker is a Giant source and deals double damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM"];
+covers = ["702.73a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3f7c4ac-b788-4307-9bc3-d99ce310e07c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$c] at B;
+}

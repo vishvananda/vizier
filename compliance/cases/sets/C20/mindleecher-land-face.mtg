@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C20.mindleecher-land-face";
+case = "A plays the land face of an exiled modal double-faced card of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Mindleecher"];
+covers = ["305.1", "712.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 4};
+  mana B = {};
+  card oracle "4864cc98-4fde-4010-81e9-ea4944347e7e" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "81036c9f-fe0a-45a7-bcd5-0d344f31055a" as $x; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$b]; };
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A play $x face back;
+}

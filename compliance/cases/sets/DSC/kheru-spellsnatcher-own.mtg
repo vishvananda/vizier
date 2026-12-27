@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSC.kheru-spellsnatcher-own";
+case = "Kheru Spellsnatcher counters a spell of its own controller, who casts the card again for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Kheru Spellsnatcher"];
+covers = ["701.6a", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 7, red: 1};
+  mana B = {};
+  card oracle "c01411e0-77b2-4e65-a369-5dbe13745769" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $s targeting B hold;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $s;
+  A pass priority;
+  B pass priority;
+  A cast $s targeting B;
+}

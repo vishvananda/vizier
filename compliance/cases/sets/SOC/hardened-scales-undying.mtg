@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.hardened-scales-undying";
+case = "A creature returns with undying and two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting $w;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M11.fire-servant-two";
+case = "Two Fire Servants make a Lightning Bolt deal 12";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "dbf64afa-ace6-44b9-b47f-750c7e52cc29" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dbf64afa-ace6-44b9-b47f-750c7e52cc29" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting B;
+  B choose for $f choice 0 = 1;
+}

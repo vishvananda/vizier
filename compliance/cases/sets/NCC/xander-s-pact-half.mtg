@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NCC.xander-s-pact-half";
+case = "A casts one half of a split card of B and pays only the mana value of that half";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Xander's Pact"];
+covers = ["709.3b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 4};
+  mana B = {};
+  card oracle "3df11e5c-19aa-441c-a889-6b40eb3fdabf" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $x; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $x choosing { mode_group 1 = [mode 1]; };
+}

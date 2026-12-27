@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BOK.toshiro-umezawa-flashback";
+case = "Toshiro casts a card with flashback for its mana cost and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Toshiro Umezawa"];
+covers = ["118.9", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 2, blue: 1};
+  mana B = {};
+  card oracle "11838086-db2f-4588-ae18-4129c9e2b67d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $x { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $m targeting $b;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+}

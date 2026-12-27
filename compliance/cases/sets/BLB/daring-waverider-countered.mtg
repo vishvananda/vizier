@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BLB.daring-waverider-countered";
+case = "The spell that the Waverider cast is countered and is exiled instead of going to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Daring Waverider"];
+covers = ["614.1a", "701.6a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { blue: 2 };
+  card oracle "e4d52559-7624-48b2-96ba-e52ada6c507a" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A pass priority;
+  B cast $cs targeting $shock;
+}

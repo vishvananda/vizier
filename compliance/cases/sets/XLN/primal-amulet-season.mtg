@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.primal-amulet-season";
+case = "With Doubling Season two spells give four charge counters and the Amulet transforms";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN"];
+covers = ["614.1a", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting B;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NCC.wrexial-the-risen-deep-zenith";
+case = "A sorcery that shuffles itself into its library is not exiled when Wrexial casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC"];
+covers = ["608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd36cc16-d3d9-4c9d-9d28-bbe7e5459d75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "038c0165-32b6-4e81-8180-604b49905207" as $z { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $z;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $z;
+  A choose for $z choice 0 = 0;
+  A pass priority; B pass priority;
+}

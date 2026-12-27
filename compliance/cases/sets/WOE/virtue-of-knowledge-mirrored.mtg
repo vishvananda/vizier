@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WOE.virtue-of-knowledge-mirrored";
+case = "A Mirage Mirror that copies Virtue of Knowledge adds a third instance of the enters trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE"];
+covers = ["603.2d", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f0bbcabf-29e7-4c7e-893f-86b64d3620a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $mm ability printed 1 targeting $card;
+  A cast $mem;
+  A choose for $warden choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

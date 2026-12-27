@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.the-water-crystal-bruvac-add-first";
+case = "The milled opponent applies the Crystal before Bruvac and mills twelve for two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN"];
+covers = ["616.1", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 4, blue: 2};
+  mana B = {};
+  card oracle "f8d2a94f-7be1-4b17-8556-398dde531360" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "274b999f-f193-48fd-9a4a-0fdaf535e6c3" as $br { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b13; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  B choose for $card choice 0 = true;
+}

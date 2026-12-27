@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOC.uncivil-unrest-gone";
+case = "A source that has died keeps its counter for the doubling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {black: 2, colorless: 1};
+  card oracle "bd655e8b-f192-4635-9e23-357b6f89ef8f" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3cbd4c8e-fe3f-4a7c-90a5-7bc656d7bb10" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $h { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $g ability printed 1 targeting B hold;
+  A pass priority;
+  B cast $h targeting $g;
+}

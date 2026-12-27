@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.the-wind-crystal-exchange";
+case = "A life total that goes up by an exchange is gained and doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN"];
+covers = ["119.7"];
+
+state {
+  player A { life = 3; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "240f0835-36af-4ad8-9336-d6d3d816d293" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c ability printed 1 choosing { target_group 1 = [A, B]; };
+}

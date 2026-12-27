@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTC.nashi-moon-sage-s-scion-split";
+case = "A casts the Flotsam half of a split card of B and pays 2 life, the mana value of that half";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Nashi, Moon Sage's Scion"];
+covers = ["709.3b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d04b6c2c-50fc-464d-9991-230efec70d2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $b1 choosing { mode_group 1 = [mode 1]; };
+}

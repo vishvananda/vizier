@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BOK.toshiro-umezawa-xpaid";
+case = "Toshiro casts an instant with X from the graveyard and its controller chooses and pays X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Toshiro Umezawa"];
+covers = ["601.2b", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 3, red: 1};
+  mana B = {};
+  card oracle "11838086-db2f-4588-ae18-4129c9e2b67d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b6d61d96-a56a-4f4c-a196-05e03fe16ed2" as $x { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $m targeting $b;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $x;
+  A choose for $x choice 0 = 2;
+  A choose for $x choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $m;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+}

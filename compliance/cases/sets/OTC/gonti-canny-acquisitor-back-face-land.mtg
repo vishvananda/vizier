@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.gonti-canny-acquisitor-back-face-land";
+case = "The exiled double-faced card may be played as its land back face, and it stays owned by the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Gonti, Canny Acquisitor"];
+covers = ["712.12", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7923ef4a-b1be-4f6a-b17b-4eab101390de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "81036c9f-fe0a-45a7-bcd5-0d344f31055a" as $sf; }
+}
+
+actions {
+  A attack [$card] at B;
+  A play $sf face back;
+}

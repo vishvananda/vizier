@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.daring-waverider-split-total";
+case = "A split card with total mana value five is no legal target, although each half has three or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Daring Waverider"];
+covers = ["202.3d", "709.4b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e4d52559-7624-48b2-96ba-e52ada6c507a" as $card { owner = A; zone = hand; }
+  card oracle "d7158101-f6ac-4d61-9570-a3adc3c8b583" as $split { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $split;
+}

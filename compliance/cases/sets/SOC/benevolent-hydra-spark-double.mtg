@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.benevolent-hydra-spark-double";
+case = "A Spark Double copy of the Hydra enters with two counters and the original keeps one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $s { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $s;
+  A choose for $s choice 0 = $card;
+}

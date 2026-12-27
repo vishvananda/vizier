@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AER.winding-constrictor-infect";
+case = "An infect creature of the opponent gives you one more poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER"];
+covers = ["614.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c9404d7d-a026-4082-9fcb-1ab571a136b5" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $n { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$n] at A hold;
+  A block [];
+}

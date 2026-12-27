@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBS.red-sun-s-zenith-player";
+case = "Red Sun's Zenith deals its damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 3};
+  mana B = {};
+  card oracle "82e61db8-4625-488f-8a5f-66ace9bbf34a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; variable x = 3; };
+}

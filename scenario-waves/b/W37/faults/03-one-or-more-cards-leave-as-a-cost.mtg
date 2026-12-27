@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w37.one_or_more_cards_leave_as_a_cost";
+case = "Six cards exiled for one cost leave the graveyard at the same time and trigger once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f00bc101-8082-4459-b987-f0c4b7a12344" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1a0e129-27f0-4a09-b00d-497e18777306" as $oc { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g4 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g5 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g6 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $oc choosing { exile = $g1; exile = $g2; exile = $g3; exile = $g4; exile = $g5; exile = $g6; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.brad-boimler-eager-ensign-cost";
+case = "The loyalty counter of a cost gets one more after Brad was tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK"];
+covers = ["614.1a", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10af9cd9-1700-48f9-97e1-61e239536fef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f78af825-023a-42e9-8374-5c52303a1417" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $e ability printed 2;
+}

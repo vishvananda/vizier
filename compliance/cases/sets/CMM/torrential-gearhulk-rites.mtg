@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.torrential-gearhulk-rites";
+case = "Gearhulk casts Village Rites from the graveyard and is itself sacrificed for the additional cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Torrential Gearhulk"];
+covers = ["118.8", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 4};
+  mana B = {};
+  card oracle "a6395447-677d-4c39-8eda-2d57e527c94e" as $card { owner = A; zone = hand;  }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $x { owner = A; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $x;
+  A choose for $x choice 0 = [$card];
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

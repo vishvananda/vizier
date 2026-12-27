@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SCG.goblin-psychopath-battle";
+case = "After a lost flip the combat damage for a Siege is dealt to the controller instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG"];
+covers = ["614.9", "310.5", "705.2"];
+seed = 4;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 3};
+  mana B = {};
+  card oracle "9369f131-3356-4926-9a9f-88a636305bd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4f0bcfe5-7e52-4249-a26a-482619716f18" as $s { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $s;
+  A choose for $s choice 0 = B;
+  A choose for $s choice 1 = [];
+  A pass priority; B pass priority;
+  A attack [$card -> $s] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  B block [];
+}

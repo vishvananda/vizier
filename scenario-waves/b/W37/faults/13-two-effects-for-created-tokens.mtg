@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w37.two_effects_for_created_tokens";
+case = "The player who creates a token chooses which of two effects applies first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9573c85a-e574-4b4e-aae0-2165c45fd27e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "12a6cad9-eb42-43bd-9e68-aaf862cd83db" as $adrix { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $inn;
+}

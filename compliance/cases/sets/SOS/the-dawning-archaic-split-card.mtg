@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.the-dawning-archaic-split-card";
+case = "A split card in the graveyard lowers the cost of the Archaic by one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "The Dawning Archaic"];
+covers = ["709.4", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 8};
+  mana B = {};
+  card oracle "a3e10b9b-9349-4b44-a46c-c825293dbd05" as $card { owner = A; zone = hand;  }
+  card oracle "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784" as $x { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $y { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $card;
+}

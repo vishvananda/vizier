@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w37.kicked_search_spell_is_not_offered";
+case = "A spell whose kicker changes the search may be cast while an ability resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2b", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 5};
+  mana B = {};
+  card oracle "f21ce158-2925-4658-ab7b-b73718d31965" as $card { owner = A; zone = hand; }
+  card oracle "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb" as $w { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$w];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $w;
+}
