@@ -44,7 +44,9 @@ pub(super) fn cost_id(
         return Some(cost);
     }
     let announced = engine.selected_spell_face(object)?;
-    Some(engine.pack.catalog().face(announced)?.mana_cost)
+    let cost = engine.pack.catalog().face(announced)?.mana_cost;
+    // A face with no mana cost has none to pay (rule 118.6).
+    (!engine.pack.catalog().cost(cost)?.symbols.is_empty()).then_some(cost)
 }
 
 fn cost_of(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {

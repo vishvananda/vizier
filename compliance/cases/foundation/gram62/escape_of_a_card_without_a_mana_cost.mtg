@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.gram62.escape_of_a_card_without_a_mana_cost";
+case = "Underworld Breach gives Living End escape, and it cannot be cast for a cost that does not exist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "27e0948b-9916-473b-8d8c-a51bdfbc7457" as $breach { owner = A; controller = A; zone = battlefield; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $le { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $le choosing { exile = $f1; exile = $f2; exile = $f3; };
+}

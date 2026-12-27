@@ -67,6 +67,16 @@ fn keeps(
         })
 }
 
+/// The mana cost of a card as the price that a granted ability asks. A card
+/// with no mana cost has no such price: a cost that does not exist cannot be
+/// paid (rule 118.6).
+fn own_mana_cost(pack: &CardPack, face: &FaceDefinition) -> Option<CostExprId> {
+    pack.catalog()
+        .cost(face.mana_cost)
+        .is_some_and(|cost| !cost.symbols.is_empty())
+        .then_some(face.mana_cost)
+}
+
 /// The flashback cost of the card: the printed one, or the card's mana cost
 /// for a granted one (rule 702.34a).
 pub(crate) fn flashback(
@@ -79,7 +89,8 @@ pub(crate) fn flashback(
         .or_else(|| {
             granted(pack, current)
                 .any(|grant| grant == GrantedCasting::Flashback)
-                .then_some(face.mana_cost)
+                .then(|| own_mana_cost(pack, face))
+                .flatten()
         })
 }
 
@@ -94,10 +105,9 @@ pub(crate) fn escape(
         .filter(|_| keeps(pack, face, current, "Escape"))
         .or_else(|| {
             granted(pack, current).find_map(|grant| match grant {
-                GrantedCasting::Escape { exile_count } => Some(EscapeDefinition {
-                    cost: face.mana_cost,
-                    exile_count,
-                }),
+                GrantedCasting::Escape { exile_count } => {
+                    own_mana_cost(pack, face).map(|cost| EscapeDefinition { cost, exile_count })
+                }
                 GrantedCasting::Flashback
                 | GrantedCasting::Retrace
                 | GrantedCasting::JumpStart
@@ -135,7 +145,8 @@ pub(crate) fn harmonize(
         .or_else(|| {
             granted(pack, current)
                 .any(|grant| grant == GrantedCasting::Harmonize)
-                .then_some(face.mana_cost)
+                .then(|| own_mana_cost(pack, face))
+                .flatten()
         })
 }
 
