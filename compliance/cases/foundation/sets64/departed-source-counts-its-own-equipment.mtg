@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.sets64.departed_source_counts_its_own_equipment";
+case = "A destroyed Tetsuo counts only the Equipment that it had, not the Equipment of another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets64-departed_source_equipment"];
+covers = ["608.2h", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = { colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "1111e042-0bce-4819-ab42-9912aed4d930" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dba35ac5-7ad3-488a-a006-6b9a1d54eea5" as $hammer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $hammer ability printed 2 targeting $bear;
+  A activate $splitter ability printed 2 targeting $card;
+  A attack [$card] at C hold;
+  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = C;
+  A pass priority;
+  B cast $murder targeting $card;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

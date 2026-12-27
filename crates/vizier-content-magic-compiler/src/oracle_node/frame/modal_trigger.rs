@@ -213,24 +213,31 @@ impl Visitor for EventRead {
 /// Record that `source` is the source of the ability, which the engine reads
 /// from the source capture and not from the objects of the event.
 fn hold_source(program: &mut Program, source: Register) -> bool {
-    let held = CaptureSpec {
-        tag: 0,
+    let held = |capture: &CaptureSpec| {
+        capture.kind == CaptureKind::SourceAtCreation
+            && program.operations.iter().any(|operation| {
+                matches!(operation, Operation::Capture { capture_tag, value }
+                    if *capture_tag == capture.tag && *value == source)
+            })
+    };
+    if program.captures.iter().any(held) {
+        return true;
+    }
+    // Another value of the mode can hold the first tag: a permission to cast
+    // keeps the controller of the ability.
+    let Some(tag) = (0..8).find(|tag| program.captures.iter().all(|capture| capture.tag != *tag))
+    else {
+        return false;
+    };
+    program.captures.push(CaptureSpec {
+        tag,
         kind: CaptureKind::SourceAtCreation,
         value_type: ValueType::Object,
-    };
-    if program.captures.contains(&held) {
-        return program.operations.iter().any(|operation| {
-            matches!(operation, Operation::Capture { capture_tag: 0, value } if *value == source)
-        });
-    }
-    if program.captures.iter().any(|capture| capture.tag == 0) {
-        return false;
-    }
-    program.captures.push(held);
+    });
     program.operations.insert(
         0,
         Operation::Capture {
-            capture_tag: 0,
+            capture_tag: tag,
             value: source,
         },
     );
