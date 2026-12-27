@@ -1,5 +1,5 @@
 use super::{EngineFault, MagicEngine, PlayerId, ProgramEffect, SpellResolutionPlan, TargetRef};
-use crate::state::{ObjectReference, SpellState};
+use crate::state::{ObjectReference, SpellState, ZoneChangeRequest};
 
 pub(super) fn plan_created_replacement_effect(
     engine: &MagicEngine,
@@ -142,6 +142,18 @@ pub(super) fn plan_life_exchange(
     Ok(())
 }
 
+/// Each effect is planned on the state before the first. An earlier one may
+/// already move this object, which is then a new object that the later
+/// instruction does not know (rule 400.7). Work: one pass over the moves
+/// planned so far, within the bound of one resolution's objects.
+fn not_yet_moved(plan: &SpellResolutionPlan, request: &ZoneChangeRequest) -> bool {
+    !plan
+        .before_requests
+        .iter()
+        .flatten()
+        .any(|earlier| earlier.object == request.object)
+}
+
 pub(super) fn plan_zone_move(
     engine: &MagicEngine,
     movement: &crate::state::EvaluatedZoneMove,
@@ -149,7 +161,9 @@ pub(super) fn plan_zone_move(
 ) -> Result<(), EngineFault> {
     let request =
         super::super::entry_effects::plan_move(engine.rules_query(), &plan.arrivals, movement)?;
-    if let Some(mut request) = request {
+    if let Some(mut request) = request
+        && not_yet_moved(plan, &request)
+    {
         super::super::zone_move::mark_mills(engine, None, std::slice::from_mut(&mut request))?;
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
@@ -168,6 +182,7 @@ pub(super) fn plan_zone_move_batch(
 ) -> Result<(), EngineFault> {
     let mut requests =
         super::super::entry_effects::plan_batch(engine.rules_query(), &plan.arrivals, moves)?;
+    requests.retain(|request| not_yet_moved(plan, request));
     super::super::zone_move::mark_mills(engine, None, &mut requests)?;
     for request in &requests {
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
