@@ -34,3 +34,17 @@ fn an_instruction_names_the_players_that_it_affected() {
         compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// "For each opponent dealt damage" counts the players of one damage event
+/// (CR 603.2c). Their total damage is still no amount of one player.
+#[test]
+fn a_damage_trigger_counts_the_damaged_players() {
+    let head = "Whenever one or more Pirates you control deal damage to your opponents,";
+    let text = format!(
+        "{head} you create a Treasure token for each opponent dealt damage. (It's an artifact with \"{{T}}, Sacrifice this token: Add one mana of any color.\")"
+    );
+    compile("Creature — Siren Pirate", &text).unwrap_or_else(|error| panic!("{error}"));
+    let text = format!("{head} you gain that much life.");
+    let found = compile("Creature — Siren Pirate", &text).expect_err(&text);
+    assert!(found.contains("several damaged players"), "{found}");
+}

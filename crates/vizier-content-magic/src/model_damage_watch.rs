@@ -15,6 +15,9 @@ pub enum DamageWatchGrouping {
     EachRecipient,
     /// One for the whole event.
     Batch,
+    /// One for the whole event, whose amount is the number of players that it
+    /// damaged ("for each opponent dealt damage").
+    BatchPlayers,
 }
 
 /// The players whose damage an observer counts.
@@ -104,6 +107,8 @@ const PLAYERS: [DamagedPlayers; 8] = [
     DamagedPlayers::MoreLands,
 ];
 const PLAYERS_HIGH: usize = 2048;
+/// Set beside the grouping bits of `Batch` for `BatchPlayers`.
+const COUNTS_PLAYERS: usize = 8192;
 /// The first four take the two bits of the first payload layout; a later kind
 /// sets the bit of weight `KINDS_HIGH` as well.
 const KINDS: [DamageKindFilter; 5] = [
@@ -155,7 +160,12 @@ impl DamageWatch {
                 | DamagedPlayers::SourceOwner
                 | DamagedPlayers::MoreLands,
             )
-            | (DamageWatchGrouping::EachSource | DamageWatchGrouping::Batch, _) => None,
+            | (
+                DamageWatchGrouping::EachSource
+                | DamageWatchGrouping::Batch
+                | DamageWatchGrouping::BatchPlayers,
+                _,
+            ) => None,
         }
     }
 
@@ -184,7 +194,12 @@ impl DamageWatch {
     /// Stable payload of `CODED_TAG`.
     #[must_use]
     pub fn code(self) -> u16 {
-        let grouping = GROUPINGS.iter().position(|value| *value == self.grouping);
+        let (grouping, counts) = if self.grouping == DamageWatchGrouping::BatchPlayers {
+            (DamageWatchGrouping::Batch, COUNTS_PLAYERS)
+        } else {
+            (self.grouping, 0)
+        };
+        let grouping = GROUPINGS.iter().position(|value| *value == grouping);
         let players = PLAYERS.iter().position(|value| *value == self.players);
         let kind = KINDS.iter().position(|value| *value == self.kind);
         let dealer = DEALERS.iter().position(|value| *value == self.dealer);
@@ -196,27 +211,43 @@ impl DamageWatch {
             + 32 * (kind.unwrap_or(0) % 4)
             + KINDS_HIGH * (kind.unwrap_or(0) / 4)
             + 128 * dealer.unwrap_or(0)
-            + 512 * recorded.unwrap_or(0);
+            + 512 * recorded.unwrap_or(0)
+            + counts;
         u16::try_from(index).unwrap_or(u16::MAX)
     }
 
     /// Decode a payload. A watch has one encoding, and it has a recipient.
     #[must_use]
     pub fn from_code(code: u16) -> Option<Self> {
-        let index = usize::from(code);
-        if index >= 2 * KINDS_HIGH {
+        let counts = usize::from(code) / COUNTS_PLAYERS;
+        let index = usize::from(code) % COUNTS_PLAYERS;
+        if counts > 1 || index >= 2 * KINDS_HIGH {
             return None;
         }
+        let grouping = match (counts, GROUPINGS[index % 4]) {
+            (0, grouping) => grouping,
+            (_, DamageWatchGrouping::Batch) => DamageWatchGrouping::BatchPlayers,
+            (
+                _,
+                DamageWatchGrouping::EachPair
+                | DamageWatchGrouping::EachSource
+                | DamageWatchGrouping::EachRecipient
+                | DamageWatchGrouping::BatchPlayers,
+            ) => return None,
+        };
         let watch = Self {
-            grouping: GROUPINGS[index % 4],
+            grouping,
             players: *PLAYERS.get((index / 4) % 4 + 4 * ((index / PLAYERS_HIGH) % 2))?,
             permanents: (index / 16) % 2 == 1,
             kind: *KINDS.get((index / 32) % 4 + 4 * (index / KINDS_HIGH))?,
             dealer: DEALERS[(index / 128) % 4],
             recorded: *RECORDED.get((index % PLAYERS_HIGH) / 512)?,
         };
-        (watch.has_recipient() && watch.excess_is_named() && watch.fixed_tag().is_none())
-            .then_some(watch)
+        (watch.has_recipient()
+            && watch.excess_is_named()
+            && watch.counts_named_players()
+            && watch.fixed_tag().is_none())
+        .then_some(watch)
     }
 
     /// Whether the watch counts excess damage.
@@ -243,12 +274,18 @@ impl DamageWatch {
                 )
     }
 
+    /// A count of damaged players watches damage to players only.
+    #[must_use]
+    pub fn counts_named_players(self) -> bool {
+        self.grouping != DamageWatchGrouping::BatchPlayers
+            || !self.permanents && self.players != DamagedPlayers::Excluded
+    }
+
     #[must_use]
     pub fn has_recipient(self) -> bool {
         self.permanents || self.players != DamagedPlayers::Excluded
     }
 
-    /// Whether each observation stores the one damaged player.
     /// Whether each observation has one source of damage (rule 603.2c).
     #[must_use]
     pub const fn stores_dealer(self) -> bool {

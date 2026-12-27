@@ -308,6 +308,8 @@ pub struct NodeBody {
     pub(super) prior_casts: Option<crate::PriorCasts>,
     pub(super) restores_linked_exile_mana: bool,
     pub(super) event_amount_read: bool,
+    /// The amount is the number of damaged players.
+    pub(super) counts_damaged_players: bool,
     pub(super) event_successor_read: bool,
     /// The resolution reads the opposite member of a combined block pair.
     pub(super) combined_pair_read: bool,
@@ -411,6 +413,7 @@ impl NodeBody {
             prior_casts: None,
             restores_linked_exile_mana: false,
             event_amount_read: false,
+            counts_damaged_players: false,
             event_successor_read: false,
             combined_pair_read: false,
             pair_members_read: false,
@@ -2824,11 +2827,8 @@ fn lower_frame_once(
         reads_noted_mana_kind: scope.reads_noted_mana_kind,
         prior_casts: scope.prior_casts.map(|read| read.casts),
         restores_linked_exile_mana: scope.restores_linked_exile_mana,
-        event_amount_read: matches!(
-            scope.damage_amount,
-            super::bindings::EventAmount::Read(_)
-                | super::bindings::EventAmount::Prevented { read: Some(_), .. }
-        ),
+        event_amount_read: scope.damage_amount.is_read(),
+        counts_damaged_players: scope.damage_amount.counts_players(),
         event_successor_read: scope.aura_schedule_complete
             || scope.arrival_paid
             || scope.event_card.is_bound(),

@@ -495,6 +495,7 @@ fn body(
         keyword_actions: lowered.keyword_actions.clone(),
         tokens: lowered.tokens.clone(),
         event_amount_read: lowered.event_amount_read,
+        counts_damaged_players: lowered.counts_damaged_players,
         scheduled: lowered
             .scheduled
             .clone()

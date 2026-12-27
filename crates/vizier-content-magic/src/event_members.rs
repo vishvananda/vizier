@@ -41,7 +41,9 @@ pub fn groups_dealers(watch: DamageWatch) -> bool {
     watch.recorded == DamageRecorded::Nothing
         && matches!(
             watch.grouping,
-            DamageWatchGrouping::EachRecipient | DamageWatchGrouping::Batch
+            DamageWatchGrouping::EachRecipient
+                | DamageWatchGrouping::Batch
+                | DamageWatchGrouping::BatchPlayers
         )
 }
 

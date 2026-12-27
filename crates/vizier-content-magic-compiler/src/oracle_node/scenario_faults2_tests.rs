@@ -1,27 +1,6 @@
 //! Faults that the scenario writers found on printed cards.
 
-use super::NodeCapability;
-use super::tests::{audit, probe_source};
-
-/// Rule 120.1. One damage event damages several opponents, and each card asks
-/// for their number. The lowering names what it cannot count yet.
-#[test]
-fn a_number_of_damaged_opponents_names_its_engine_gap() {
-    for text in [
-        "Whenever one or more Pirates you control deal damage to your opponents, you create a Treasure token for each opponent dealt damage.",
-        "Whenever one or more Zombies you control deal combat damage to one or more of your opponents, you may draw cards equal to the number of opponents dealt damage this way. If you do, discard that many cards.",
-    ] {
-        let audits = audit("Creature", text);
-        let gap = NodeCapability::Engine("players that an object damaged, for this instruction");
-        assert!(
-            audits
-                .iter()
-                .flat_map(|audit| &audit.refusals)
-                .any(|refusal| refusal.capability == gap),
-            "{text} {audits:?}"
-        );
-    }
-}
+use super::tests::probe_source;
 
 #[test]
 fn an_amount_for_one_damaged_player_and_a_group_without_an_amount_lower() {
@@ -30,6 +9,10 @@ fn an_amount_for_one_damaged_player_and_a_group_without_an_amount_lower() {
     for text in [
         "Whenever one or more creatures you control with trample deal combat damage to a player, create an X/X green Dinosaur Beast creature token with trample, where X is the amount of damage those creatures dealt to that player.",
         "Whenever one or more Pirates you control deal damage to your opponents, you create a Treasure token.",
+        // One damage event damages several opponents (rule 120.1), and the
+        // text asks for their number.
+        "Whenever one or more Pirates you control deal damage to your opponents, you create a Treasure token for each opponent dealt damage.",
+        "Whenever one or more Zombies you control deal combat damage to one or more of your opponents, you may draw cards equal to the number of opponents dealt damage this way. If you do, discard that many cards.",
     ] {
         let (_, result) = grammar.compile_with_path(&probe_source("Creature", text), &rules);
         assert!(result.is_ok(), "{text}: {result:?}");
