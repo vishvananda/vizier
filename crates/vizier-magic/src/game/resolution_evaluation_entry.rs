@@ -316,7 +316,10 @@ fn runs_only_here(
 ) -> bool {
     (super::reads_committed_results(&program.operations)
         || vizier_content_magic::any_operation(&program.operations, &|operation| {
-            matches!(operation, vizier_rules::Operation::Choose { .. })
+            matches!(
+                operation,
+                vizier_rules::Operation::Choose { .. } | vizier_rules::Operation::PayCost { .. }
+            )
         }))
         && crate::game::triggers::stack_parameters(
             engine,
