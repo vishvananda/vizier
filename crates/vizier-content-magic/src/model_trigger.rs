@@ -1255,6 +1255,9 @@ pub enum TriggerObservationCondition {
     /// One placement raises the source's counters of the watched kind from
     /// below this number to it or above (CR 122.6 and 603.2).
     CounterTotalReaches(u32),
+    /// The loss of life is exactly this amount (rule 119.3). The triggers of
+    /// one event that the ability has for several players are one (603.2c).
+    LifeLostExactly(u32),
     /// The player who puts the counters stands in this relation to the
     /// ability's controller (rule 122.6).
     CountersBy(TriggerControllerScope),

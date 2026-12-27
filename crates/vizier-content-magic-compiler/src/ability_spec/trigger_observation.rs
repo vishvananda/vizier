@@ -36,6 +36,7 @@ pub enum TriggerObservationCondition {
     ExceptFirstDrawOfDrawStep,
     ManaSpentReaches(u32),
     CounterTotalReaches(u32),
+    LifeLostExactly(u32),
     CountersBy(vizier_content_magic::TriggerControllerScope),
     LeavesWithoutDying,
     /// The tap is not an attack declaration.
@@ -128,6 +129,7 @@ impl TriggerObservationCondition {
             | Self::ExceptFirstDrawOfDrawStep
             | Self::ManaSpentReaches(_)
             | Self::CounterTotalReaches(_)
+            | Self::LifeLostExactly(_)
             | Self::CountersBy(_)
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield
@@ -198,6 +200,7 @@ impl TriggerObservationCondition {
             | Self::ExceptFirstDrawOfDrawStep
             | Self::ManaSpentReaches(_)
             | Self::CounterTotalReaches(_)
+            | Self::LifeLostExactly(_)
             | Self::CountersBy(_)
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield
@@ -261,6 +264,7 @@ impl TriggerObservationCondition {
             | Self::ExceptFirstDrawOfDrawStep
             | Self::ManaSpentReaches(_)
             | Self::CounterTotalReaches(_)
+            | Self::LifeLostExactly(_)
             | Self::CountersBy(_)
             | Self::LeavesWithoutDying
             | Self::OriginNotBattlefield

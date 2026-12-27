@@ -76,3 +76,13 @@ fn an_unpaid_group_entry_is_tested_member_by_member() {
     let text = format!("{head} if none of them were cast, draw a card.");
     assert!(compile(&text).is_err(), "{text}");
 }
+
+/// Rules 119.3 and 603.2c: an observer of losses of exactly one amount tests
+/// each loss. A test of at least an amount is not read.
+#[test]
+fn a_loss_of_exactly_one_amount_is_tested_for_each_player() {
+    let text = "Whenever one or more opponents each lose exactly 1 life, draw a card.";
+    compile(text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    let text = "Whenever one or more opponents each lose 3 or more life, draw a card.";
+    assert!(compile(text).is_err(), "{text}");
+}

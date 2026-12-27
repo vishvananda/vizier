@@ -11,7 +11,7 @@ use super::{NodeTrigger, TYPE, moves, other_object_event, other_zone_change, spe
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::{event_attack, filter, group_trigger, targets};
-use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+use crate::{AbilityZone, TriggerEventKind, TriggerObservationCondition, TriggerSubject};
 
 /// A group of attackers, or one with a count or a named member, has its own
 /// owner. The others group here.
@@ -110,6 +110,20 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
             players,
             objects,
         } => super::moves::milled(lowering, *event, players, objects.as_ref()),
+        // "One or more opponents each lose exactly 1 life": each loss is
+        // tested by its own amount, and the engine joins the triggers of one
+        // event.
+        ir::EventSpec::Filtered { event, condition }
+            if matches!(
+                event.as_ref(),
+                ir::EventSpec::Player {
+                    event: ir::PlayerEvent::LosesLife,
+                    ..
+                }
+            ) =>
+        {
+            life_member(lowering, member, event, condition)
+        }
         // The engine joins the events of the tokens of one change.
         ir::EventSpec::Player {
             event: ir::PlayerEvent::EntersUnderControl,
@@ -323,6 +337,38 @@ fn zone_member(
             | ir::EventZone::PlanarDeck,
         ) => Err(ungrouped(lowering, member)),
     }
+}
+
+/// Losses of life of exactly the printed amount.
+fn life_member(
+    lowering: &mut Lowering,
+    member: &ir::EventSpec,
+    event: &ir::EventSpec,
+    condition: &ir::Condition,
+) -> Lowered<NodeTrigger> {
+    let ir::Condition::Compare {
+        left: ir::Expr::EventAmount,
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(amount),
+            },
+    } = condition
+    else {
+        return Err(ungrouped(lowering, member));
+    };
+    let mut trigger = super::lower_event(lowering, event)?;
+    let amount = u32::try_from(*amount).ok().filter(|amount| *amount > 0);
+    let (Some(amount), TriggerEventKind::LifeChange, None, true) = (
+        amount,
+        trigger.spec.event,
+        trigger.spec.observation_condition.as_ref(),
+        trigger.alternatives.is_empty(),
+    ) else {
+        return Err(ungrouped(lowering, member));
+    };
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::LifeLostExactly(amount));
+    Ok(trigger)
 }
 
 /// Permanents that enter. An observer of another event does not group them.

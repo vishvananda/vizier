@@ -67,6 +67,10 @@ pub(super) fn hash(
             });
         }
         Some(crate::TriggerObservationCondition::NotDeclaredAsAttacker) => hash.tag(241),
+        Some(crate::TriggerObservationCondition::LifeLostExactly(amount)) => {
+            hash.tag(254);
+            hash.u32(*amount);
+        }
         Some(crate::TriggerObservationCondition::CounterTotalReaches(total)) => {
             hash.tag(205);
             hash.u32(*total);

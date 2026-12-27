@@ -1,7 +1,7 @@
 //! Rule 603.2c: one trigger of a "one or more" ability for a group that the
 //! engine commits as several events of one change: counters on several
-//! permanents, created tokens, other permanents that enter and the dice of
-//! one roll.
+//! permanents, created tokens, other permanents that enter, the dice of one
+//! roll and the losses of life of several players.
 //!
 //! Work: one pass over the triggers that the change added, and one move of
 //! each value that a later event adds.
@@ -10,7 +10,9 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
-use vizier_content_magic::{AbilityZone, PlayerAction, TriggerEventKind, TriggerSubject};
+use vizier_content_magic::{
+    AbilityZone, PlayerAction, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
+};
 use vizier_core::EventSeq;
 
 use super::EngineFault;
@@ -99,9 +101,14 @@ fn any_counters(observed: &ObservedTrigger) -> bool {
 }
 
 fn spans_events(observed: &ObservedTrigger) -> bool {
-    // Counters of several kinds are several events of one change.
+    // Counters of several kinds are several events of one change, and so are
+    // the losses of life of several players.
     any_counters(observed)
         || observed.ability.trigger.as_ref().is_some_and(|trigger| {
+            matches!(
+                trigger.observation_condition,
+                Some(TriggerObservationCondition::LifeLostExactly(_))
+            ) ||
             // A trigger on a result has one trigger for each die (rule 706).
             trigger.event == TriggerEventKind::PlayerAction(PlayerAction::RollDie)
                 && !observed

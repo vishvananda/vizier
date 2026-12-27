@@ -162,6 +162,10 @@ pub(super) fn hash(
             });
         }
         crate::TriggerObservationCondition::NotDeclaredAsAttacker => hash.tag(241),
+        crate::TriggerObservationCondition::LifeLostExactly(amount) => {
+            hash.tag(254);
+            hash.u32(*amount);
+        }
         crate::TriggerObservationCondition::CounterTotalReaches(total) => {
             hash.tag(205);
             hash.u32(*total);

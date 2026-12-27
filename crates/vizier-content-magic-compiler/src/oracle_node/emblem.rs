@@ -487,6 +487,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::CardPlayedOutsideHand
             | TriggerObservationCondition::ManaSpentReaches(_)
             | TriggerObservationCondition::CounterTotalReaches(_)
+            | TriggerObservationCondition::LifeLostExactly(_)
             | TriggerObservationCondition::LeavesWithoutDying
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent

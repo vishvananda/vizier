@@ -159,6 +159,9 @@ pub(super) fn lower(
         crate::TriggerObservationCondition::CountersBy(scope) => {
             Ok(vizier_content_magic::TriggerObservationCondition::CountersBy(*scope))
         }
+        crate::TriggerObservationCondition::LifeLostExactly(amount) => Ok(
+            vizier_content_magic::TriggerObservationCondition::LifeLostExactly(*amount),
+        ),
         crate::TriggerObservationCondition::CounterTotalReaches(total) => Ok(
             vizier_content_magic::TriggerObservationCondition::CounterTotalReaches(*total),
         ),

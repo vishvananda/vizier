@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MAT.ob-nixilis-captive-kingpin-ping";
+case = "One opponent that loses 1 life to damage causes the trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Ob Nixilis, Captive Kingpin"];
+covers = ["120.3a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player C { life = 20; }
+  mana A = {  };
+  card oracle "55b6434b-1542-40fd-b12a-697d40976582" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC5 { owner = C; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC4 { owner = C; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC3 { owner = C; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC2 { owner = C; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC1 { owner = C; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lC0 { owner = C; } }
+}
+
+actions {
+  A activate $p ability printed 1 targeting B;
+}

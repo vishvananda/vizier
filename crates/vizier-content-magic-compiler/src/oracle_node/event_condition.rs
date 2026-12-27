@@ -388,6 +388,7 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
                     | TriggerObservationCondition::DeclaredAttackers { .. }
                     | TriggerObservationCondition::CounterTotalReaches(_)
+                    | TriggerObservationCondition::LifeLostExactly(_)
                     | TriggerObservationCondition::LeavesWithoutDying
                     | TriggerObservationCondition::OriginNotBattlefield
                     | TriggerObservationCondition::CausedByOpponent

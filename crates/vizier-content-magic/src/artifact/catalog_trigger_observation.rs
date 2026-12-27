@@ -166,6 +166,11 @@ pub(super) fn encode(
             encoder.u8(241);
             Ok(())
         }
+        TriggerObservationCondition::LifeLostExactly(amount) => {
+            encoder.u8(254);
+            encoder.u32(*amount);
+            Ok(())
+        }
         TriggerObservationCondition::CounterTotalReaches(total) => {
             encoder.u8(205);
             encoder.u32(*total);
@@ -299,6 +304,7 @@ pub(super) fn decode(
         )),
         241 => Ok(TriggerObservationCondition::NotDeclaredAsAttacker),
         207 => Ok(TriggerObservationCondition::OriginNotBattlefield),
+        254 => Ok(TriggerObservationCondition::LifeLostExactly(decoder.u32()?)),
         205 => Ok(TriggerObservationCondition::CounterTotalReaches(
             decoder.u32()?,
         )),

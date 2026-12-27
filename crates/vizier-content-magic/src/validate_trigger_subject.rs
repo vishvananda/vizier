@@ -512,6 +512,14 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
                 ..
             })
         );
+    // The losses of life of one event.
+    let life = trigger.event == crate::TriggerEventKind::LifeChange
+        && from.is_none()
+        && to.is_none()
+        && matches!(
+            trigger.observation_condition,
+            Some(crate::TriggerObservationCondition::LifeLostExactly(_))
+        );
     // Permanents that enter, and the tokens that a player creates.
     let entry = zone_change
         && to == Some(AbilityZone::Battlefield)
@@ -578,7 +586,7 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
         && (trigger.captures.is_empty()
             || crate::event_members::keeps(trigger)
             || attack && attack_group_capture(trigger))
-        && (departure || cards || blocked || discard || milled || attack || entry || tokens)
+        && (departure || cards || blocked || discard || milled || attack || entry || tokens || life)
 }
 
 /// A grouped declaration can keep the one player that it names: the attacking

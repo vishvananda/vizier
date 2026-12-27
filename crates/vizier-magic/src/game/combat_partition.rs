@@ -1069,6 +1069,7 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::ExceptFirstDrawOfDrawStep
             | vizier_content_magic::TriggerObservationCondition::ManaSpentReaches(_)
             | vizier_content_magic::TriggerObservationCondition::CounterTotalReaches(_)
+            | vizier_content_magic::TriggerObservationCondition::LifeLostExactly(_)
             | vizier_content_magic::TriggerObservationCondition::LeavesWithoutDying
             | vizier_content_magic::TriggerObservationCondition::OriginNotBattlefield
             | vizier_content_magic::TriggerObservationCondition::CausedByOpponent

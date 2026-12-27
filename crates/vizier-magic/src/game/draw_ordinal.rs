@@ -37,6 +37,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::OnlyOnceEachTurn
             | TriggerObservationCondition::ManaSpentReaches(_)
             | TriggerObservationCondition::CounterTotalReaches(_)
+            | TriggerObservationCondition::LifeLostExactly(_)
             | TriggerObservationCondition::LeavesWithoutDying
             | TriggerObservationCondition::OriginNotBattlefield
             | TriggerObservationCondition::CausedByOpponent

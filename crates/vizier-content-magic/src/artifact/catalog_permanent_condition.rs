@@ -923,6 +923,21 @@ fn keyword_state_trigger(
         && trigger.intervening_condition.is_none()
 }
 
+/// Whether the trigger watches losses of exactly this amount of life.
+fn exact_life_loss(
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+    amount: u32,
+) -> bool {
+    ability.kind == crate::AbilityKind::Triggered
+        && trigger.event == crate::TriggerEventKind::LifeChange
+        && trigger.subject == crate::TriggerSubject::SimultaneousMatching
+        && amount > 0
+        && trigger.additional_events.is_empty()
+        && trigger.condition_program.is_none()
+        && trigger.intervening_condition.is_none()
+}
+
 pub(super) fn validate_trigger(
     catalog: &DefinitionCatalog,
     ability: &crate::AbilityDefinition,
@@ -1074,6 +1089,11 @@ pub(super) fn validate_trigger(
             && trigger.intervening_condition.is_none())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
+    }
+    if let crate::TriggerObservationCondition::LifeLostExactly(amount) = condition {
+        return exact_life_loss(ability, trigger, *amount)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::CounterTotalReaches(total) = condition {
         return (ability.kind == crate::AbilityKind::Triggered

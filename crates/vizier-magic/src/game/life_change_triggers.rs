@@ -7,7 +7,8 @@
 //! while every other life change arrives as a `LifeChanged` event.
 
 use vizier_content_magic::{
-    SourceTapCondition, TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+    SourceTapCondition, TriggerCapture, TriggerControllerScope, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject,
 };
 use vizier_core::{EventSeq, PlayerId};
 
@@ -190,16 +191,38 @@ fn observe(
         || trigger.activation_cost_filter != vizier_content_magic::TriggerActivationCostFilter::Any
         || trigger.activation_kind_filter != vizier_content_magic::TriggerActivationKindFilter::Any
         || trigger.exclude_source
-        || trigger.subject != TriggerSubject::Any
         || trigger.object_filter.is_some()
         || !matches!(
-            trigger.observation_condition,
-            None | Some(vizier_content_magic::TriggerObservationCondition::StackCause { .. })
+            (trigger.subject, &trigger.observation_condition),
+            (
+                TriggerSubject::Any,
+                None | Some(TriggerObservationCondition::StackCause { .. })
+            ) | (
+                TriggerSubject::SimultaneousMatching,
+                Some(TriggerObservationCondition::LifeLostExactly(_))
+            )
         )
     {
         return Err(EngineFault::TriggerConditionProgramUnhandled);
     }
-    if trigger.observation_condition.is_some() && !caused(query, ability, source, controller)? {
+    if let Some(TriggerObservationCondition::LifeLostExactly(exactly)) =
+        trigger.observation_condition
+    {
+        // The damage of one event reports a loss for each player, and one
+        // trigger stands for all of them (rule 603.2c).
+        if amount.get() != i64::from(exactly)
+            || output.iter().any(|seen| {
+                seen.caused_by == caused_by
+                    && seen.address == query.address()
+                    && seen.ability.id == ability.id
+                    && seen.source == *source
+            })
+        {
+            return Ok(());
+        }
+    } else if trigger.observation_condition.is_some()
+        && !caused(query, ability, source, controller)?
+    {
         return Ok(());
     }
     let mut captured = match (event, trigger.captures.as_slice()) {
