@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CLB.undercellar-sweep-third";
+case = "A player who is not attacked holds the initiative, so the attack makes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Undercellar Sweep"];
+covers = ["603.4", "726.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  mana C = { white: 1 };
+  card oracle "2a747cdb-afbe-451d-8b1b-9458401a5419" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $aunder; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b" as $hunter { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = C; zone = hand; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = dungeon "Undercity";
+  A pass priority; B pass priority; C pass priority;
+  A choose for $created_ability_1 choice 0 = $aland;
+  A pass priority;
+  B pass priority;
+  C cast $shift targeting $hunter;
+  C choose for $hunter choice 0 = dungeon "Undercity";
+  A pass priority; B pass priority; C pass priority;
+  C choose for $created_ability_1 choice 0 = $land;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+}
