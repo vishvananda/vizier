@@ -129,24 +129,24 @@ fn derive_requests<'a>(
             .card_like()
             .map(|card| &card.substrate)
             && aura_subtype.is_some_and(|subtype| current.type_line.subtypes.contains(&subtype))
-        {
-            // A token copy of an Aura has the enchant ability it copies.
-            let copied = object
+            // The state-based check of every permanent covers a token copy
+            // (`valid_aura_attachment`). A copy of a permanent that became an
+            // Aura has the enchant ability of that effect, not a copied one.
+            && object
                 .representation
                 .card_like()
-                .is_some_and(|card| card.copy.is_some());
-            let ability = if copied {
-                queries.query(state).aura_spell_ability(aura)
-            } else {
-                pack.catalog().token(*definition).and_then(|token| {
+                .is_some_and(|card| card.copy.is_none())
+        {
+            let predicate = pack
+                .catalog()
+                .token(*definition)
+                .and_then(|token| {
                     token
                         .abilities
                         .iter()
                         .filter_map(|id| pack.catalog().ability(*id))
                         .find(|ability| ability.traits.contains(&AbilityTrait::AuraSpell))
                 })
-            };
-            let predicate = ability
                 .and_then(|ability| ability.targets.first())
                 .map(|target| &target.predicate);
             let valid = match predicate {

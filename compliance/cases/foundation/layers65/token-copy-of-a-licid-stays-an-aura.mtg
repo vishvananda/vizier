@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers65.a_token_copy_of_a_licid";
+case = "A token copy of Convulsing Licid becomes an Aura and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "layers65"];
+covers = ["707.2", "704.5m", "303.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "893c88cb-72ba-4f54-809c-bfac4d6efb74" as $licid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a34b7416-cfe3-4a1e-a8c1-a3056b747519" as $kiki { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $kiki ability printed 2 targeting $licid;
+  A activate $created_token_1 ability printed 1 targeting $wurm;
+}
