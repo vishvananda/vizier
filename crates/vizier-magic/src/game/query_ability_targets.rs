@@ -1417,16 +1417,7 @@ impl AbilityTargetQueries<'_> {
         else {
             return true;
         };
-        definition.chooser != vizier_content_magic::TargetChooser::OpponentChosenByAbilityController
-            || !matches!(
-                definition.predicate,
-                vizier_content_magic::TargetPredicate::PermanentCharacteristics {
-                    controller:
-                        vizier_content_magic::TargetControllerRelation::OpponentOfSourceController,
-                    ..
-                }
-            )
-            || self.query.controller(*object) == Some(chooser)
+        !stays_with_its_chooser(definition) || self.query.controller(*object) == Some(chooser)
     }
 
     /// "One target card of each color", read for one target (rule 608.2b). A
@@ -1844,4 +1835,17 @@ impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for Abilit
             && self.keeps_a_class(definition.1, target)
             && crate::game::opponent_target_groups::legal(self.query, definition.0, target))
     }
+}
+
+/// Whether the group says "they control" about the player who chooses it.
+pub(in crate::game) fn stays_with_its_chooser(definition: &TargetGroupDefinition) -> bool {
+    definition.chooser == vizier_content_magic::TargetChooser::OpponentChosenByAbilityController
+        && matches!(
+            definition.predicate,
+            vizier_content_magic::TargetPredicate::PermanentCharacteristics {
+                controller:
+                    vizier_content_magic::TargetControllerRelation::OpponentOfSourceController,
+                ..
+            }
+        )
 }
