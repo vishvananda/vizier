@@ -16,6 +16,7 @@ use vizier_rules::{
 
 use super::bindings::{EventPlayer, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
+use super::performed;
 
 pub(super) fn toward_player(
     lowering: &mut Lowering,
@@ -967,6 +968,8 @@ pub(super) enum PlayerTest {
     /// The first player declared an attack on the member this turn.
     AttackedThisTurnBy(Register),
     Other(Register),
+    /// The member is in this set of players.
+    Among(Register),
     /// A printed test of the member, lowered once and placed in the loop.
     Holds {
         reads: Vec<Operation>,
@@ -1023,6 +1026,8 @@ pub(super) fn visited_players(
         | ir::PlayerSet::OpponentsOf(..)
         | ir::PlayerSet::OthersThan(..)
         | ir::PlayerSet::OpponentsAttackedBy { .. }
+        | ir::PlayerSet::DamagedBy(..)
+        | ir::PlayerSet::GainedLifeBy(..)
         | ir::PlayerSet::Matching { .. } => {
             let (mut member, mut tests) = (None, Vec::new());
             player_test(lowering, scope, players, &mut member, &mut tests)?;
@@ -1033,9 +1038,7 @@ pub(super) fn visited_players(
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::Targets(..)
-        | ir::PlayerSet::DamagedBy(..)
         | ir::PlayerSet::Scoped
-        | ir::PlayerSet::GainedLifeBy(..)
         | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::PlaneAffiliation { .. }
         | ir::PlayerSet::SuggestedIn(..)
@@ -1043,6 +1046,30 @@ pub(super) fn visited_players(
             lower_single_player(lowering, scope, players).map(Visited::One)
         }
     }
+}
+
+/// The players that an earlier instruction of this resolution damaged, or
+/// that gained life by it (rule 608.2c).
+fn affected(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    players: &ir::PlayerSet,
+) -> Lowered<Register> {
+    let read = if let ir::PlayerSet::DamagedBy(result) = players {
+        performed::affected_players(scope, result.0, performed::AffectedPlayers::Damaged)
+    } else if let ir::PlayerSet::GainedLifeBy(result) = players {
+        performed::affected_players(scope, result.0, performed::AffectedPlayers::GainedLife)
+    } else {
+        None
+    };
+    read.ok_or_else(|| {
+        let gap = if matches!(players, ir::PlayerSet::GainedLifeBy(..)) {
+            "players who gained life, for this instruction"
+        } else {
+            "players that an object damaged, for this instruction"
+        };
+        lowering.refuse("PlayerSet", players, NodeCapability::Engine(gap))
+    })
 }
 
 /// The register of one test of `item`, and whether the player passes when it
@@ -1059,6 +1086,9 @@ fn test_of(scope: &mut Scope, test: PlayerTest, item: Register) -> (Register, bo
             false,
         ),
         PlayerTest::Other(player) => (compare(scope, QueryKind::SamePlayer, player, item), true),
+        PlayerTest::Among(players) => {
+            (compare(scope, QueryKind::PlayerInSet, item, players), false)
+        }
         PlayerTest::Holds {
             reads,
             holds,
@@ -1155,6 +1185,13 @@ fn player_test(
                 tests,
             )
         });
+    }
+    if matches!(
+        players,
+        ir::PlayerSet::DamagedBy(..) | ir::PlayerSet::GainedLifeBy(..)
+    ) {
+        tests.push(PlayerTest::Among(affected(lowering, scope, players)?));
+        return Ok(());
     }
     let test = if let ir::PlayerSet::OpponentsAttackedBy { attacker, window } = players {
         if !matches!(window, ir::HistoryWindow::ThisTurn) {

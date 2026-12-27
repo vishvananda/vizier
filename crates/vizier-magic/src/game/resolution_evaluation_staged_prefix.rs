@@ -887,6 +887,7 @@ fn left_unseen(engine: &MagicEngine, reference: &ObjectReference) -> bool {
 fn is_empty_record(value: &EvaluationValue) -> bool {
     matches!(value, EvaluationValue::Int(0))
         || matches!(value, EvaluationValue::ObjectSet(cards) if cards.is_empty())
+        || matches!(value, EvaluationValue::PlayerSet(players) if players.is_empty())
 }
 
 fn canonical(
