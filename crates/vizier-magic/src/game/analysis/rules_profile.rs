@@ -930,6 +930,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::AddTurnPhases,
     vizier_rules::ActionKind::MillUntilAndReanimate,
     vizier_rules::ActionKind::ReturnCardTransformed,
+    vizier_rules::ActionKind::PlotExiledCards,
 ];
 
 pub(super) fn core_hash(pack: &CardPack) -> Result<Hash256, CombatAnalysisError> {
