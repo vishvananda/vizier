@@ -138,7 +138,7 @@ pub(super) fn execute(
     meta: MagicCommandMeta,
     object: ObjectId,
 ) -> MagicOutcome {
-    if engine.can_play_card_from_hand_or_exile(object, meta.player) {
+    if castable_from_here(engine, meta.player, object) {
         cast_face_down(engine, meta, object)
     } else {
         turn_face_up(engine, meta, object)
@@ -150,7 +150,7 @@ pub(super) fn execute(
 pub(super) fn is_cast_subject(engine: &MagicEngine, activation: AbilityActivation) -> bool {
     matches!(
         engine.source_ability_zone(activation.source),
-        Some(ZoneKind::Hand | ZoneKind::Exile)
+        Some(ZoneKind::Hand | ZoneKind::Exile | ZoneKind::Library | ZoneKind::Graveyard)
     ) && is_morph_action(engine, activation)
 }
 
@@ -167,7 +167,7 @@ pub(super) fn valid_cast_cursor(engine: &MagicEngine, cursor: &InFlightAction) -
 
 pub(super) fn cast_allowed(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     !super::airbend::can_cast(engine, object, player)
-        && engine.can_play_card_from_hand_or_exile(object, player)
+        && castable_from_here(engine, player, object)
         && (engine.sorcery_timing(player) || engine.face_down_flash_permitted(player, object))
         && engine.card_definition(object).is_some_and(|definition| {
             engine.casting_restrictions_allow_any_face(player, definition)
@@ -177,6 +177,15 @@ pub(super) fn cast_allowed(engine: &MagicEngine, player: PlayerId, object: Objec
                     == Some(true)
                 && engine.original_expansion_action_allowed(definition).ok() == Some(true)
         })
+}
+
+/// Whether `player` may start to cast this card face down from where it is.
+/// The face-down spell has its own characteristics (rule 702.37c), so from
+/// the library or the graveyard only a permission that names no kind of card
+/// is taken from the card's face.
+fn castable_from_here(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    engine.can_play_card_from_hand_or_exile(object, player)
+        || super::play_permission::names_no_kind(engine, player, object, true)
 }
 
 pub(super) fn cast_requirements() -> Vec<ManaRequirement> {
@@ -221,7 +230,7 @@ pub(super) fn cast_face_down(
         return rejected(CommandRejection::NoPriority);
     }
     if super::airbend::can_cast(engine, object, meta.player)
-        || !engine.can_play_card_from_hand_or_exile(object, meta.player)
+        || !castable_from_here(engine, meta.player, object)
     {
         return rejected(CommandRejection::NotInHand);
     }
