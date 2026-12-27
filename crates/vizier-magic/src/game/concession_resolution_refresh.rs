@@ -17,10 +17,12 @@ pub(super) fn refresh(
     }
     let stage = match &cursor.stage {
         InFlightStage::ObjectChoice { .. } => {
+            let object = cursor.subject.object();
             let Some(candidates) = crate::game::resolution_resource_payment::current_candidates(
                 engine.rules_query(),
-                cursor.subject.object(),
-            ) else {
+                object,
+            )
+            .or_else(|| crate::game::optional_resolution::current_candidates(engine, object)) else {
                 return Ok(None);
             };
             InFlightStage::ObjectChoice {
