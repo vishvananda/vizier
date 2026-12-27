@@ -13,8 +13,9 @@ use std::collections::VecDeque;
 use vizier_core::ObjectId;
 
 use super::core_action_plan::{CoreActionSink, CoreActionSource};
+use super::in_flight::InFlightSubject;
 use super::query::RulesQuery;
-use super::{EngineFault, MagicEngine};
+use super::{EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     CommittedEvent, Duration, MagicEventKind, ObjectReference, ObjectRole, PhaseKind,
     RegionPlacement, RulesSource, StepKind, ZoneChangeRequest, ZoneDestination, ZoneKind,
@@ -155,4 +156,23 @@ pub(super) fn waiting(engine: &MagicEngine) -> bool {
         && engine
             .objects_in(engine.location(ZoneKind::Stack, None))
             .is_empty()
+}
+
+/// Go on with a turn boundary after one of its choices. A boundary runs its
+/// command again, but the command that ended a turn is already committed, so
+/// the advance starts itself there (rule 724.1d).
+pub(super) fn replay_boundary(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    command: &MagicCommand,
+) -> MagicOutcome {
+    let at_boundary = engine
+        .in_flight
+        .as_ref()
+        .is_some_and(|cursor| cursor.subject == InFlightSubject::TurnBoundary);
+    if at_boundary && waiting(engine) {
+        super::skip_replacement::begin_turn(engine, meta)
+    } else {
+        engine.execute(meta, command)
+    }
 }
