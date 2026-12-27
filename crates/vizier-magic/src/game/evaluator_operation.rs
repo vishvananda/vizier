@@ -312,7 +312,7 @@ pub(super) fn evaluate_operation(
             }
             PlayPermissionCards::OwnCard
             | PlayPermissionCards::ZoneCards
-            | PlayPermissionCards::ExiledWith
+            | PlayPermissionCards::ExiledWith(_)
             | PlayPermissionCards::Marked(_) => {
                 return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
             }

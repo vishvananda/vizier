@@ -150,5 +150,5 @@ fn looks_at_exiled(rules: &[NodePart]) -> bool {
 
 fn plays_exiled(rule: &NodePart) -> bool {
     matches!(emitted(rule), Some(Operation::EmitPlayPermission { permission, .. })
-        if permission.cards == PlayPermissionCards::ExiledWith)
+        if matches!(permission.cards, PlayPermissionCards::ExiledWith(_)))
 }
