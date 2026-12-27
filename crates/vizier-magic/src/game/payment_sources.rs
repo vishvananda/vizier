@@ -274,7 +274,7 @@ impl<'a, 'b> Rules<'a, 'b> {
     }
 }
 impl SourceRules for Rules<'_, '_> {
-    type Source = (ObjectId, bool);
+    type Source = delve::SourceKey;
     type Selection = ManaAbilityActivation;
     type Unit = ManaUnit;
     type Error = CommandRejection;
