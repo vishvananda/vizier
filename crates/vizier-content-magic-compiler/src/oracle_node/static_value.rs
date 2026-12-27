@@ -89,6 +89,44 @@ pub(super) fn apart(changes: &[ir::Change]) -> bool {
                 .any(|change| matches!(change, ir::Change::CreatureTypesOf { .. })))
 }
 
+/// "Gets +X/+Y, where X is that card's power and Y is its toughness": one
+/// change for each axis, as each reads its own number (rule 613.4c).
+pub(super) fn split_axes(changes: &[ir::Change]) -> Option<Vec<ir::Change>> {
+    let [ir::Change::Pump { power, toughness }] = changes else {
+        return None;
+    };
+    let (
+        ir::Expr::Aggregate {
+            objects: first,
+            property: ir::Property::Power,
+            ..
+        },
+        ir::Expr::Aggregate {
+            objects: second,
+            property: ir::Property::Toughness,
+            ..
+        },
+    ) = (power, toughness)
+    else {
+        return None;
+    };
+    // Both numbers are of one set of objects.
+    if serde_json::to_value(first).ok()? != serde_json::to_value(second).ok()? {
+        return None;
+    }
+    let nothing = ir::Expr::Constant(0);
+    Some(vec![
+        ir::Change::Pump {
+            power: power.clone(),
+            toughness: nothing.clone(),
+        },
+        ir::Change::Pump {
+            power: nothing,
+            toughness: toughness.clone(),
+        },
+    ])
+}
+
 /// The card that "the last creature card exiled with this" names.
 pub(super) fn named_card(
     lowering: &mut Lowering,

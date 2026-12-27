@@ -529,6 +529,9 @@ fn lower_contributions(
     if counted_value::apart(changes) {
         return each_change_apart(lowering, kind, affected, changes, host);
     }
+    if let Some(split) = counted_value::split_axes(changes) {
+        return each_change_apart(lowering, kind, affected, &split, host);
+    }
     if let Some(lowered) = rewrites::spending(lowering, ability, host) {
         return lowered;
     }
