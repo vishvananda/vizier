@@ -27,3 +27,11 @@ fn a_void_history_is_a_condition_of_a_cost() {
         "Void — This spell costs {2} less to cast if a nonland permanent left the battlefield this turn or a spell was warped this turn.\nDraw a card."
     ));
 }
+
+#[test]
+fn a_state_of_the_controller_keeps_every_member_of_a_group() {
+    assert!(admitted(
+        "Creature",
+        "Whenever one or more creatures deal combat damage to you while you're the monarch, tap those creatures and put a stun counter on each of them."
+    ));
+}
