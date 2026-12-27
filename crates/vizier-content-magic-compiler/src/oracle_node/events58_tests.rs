@@ -24,3 +24,10 @@ fn an_ability_alone_can_be_the_cause_of_a_target() {
         "Whenever a creature you control becomes the target of a backup ability, copy that ability. You may choose new targets for the copy. This ability triggers only once each turn."
     ));
 }
+
+#[test]
+fn a_counted_reduction_can_be_of_the_first_spell_of_a_turn() {
+    assert!(admitted(
+        "The first spell you cast with {X} in its mana cost each turn costs {1} less to cast for each +1/+1 counter on this creature."
+    ));
+}

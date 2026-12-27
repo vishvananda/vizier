@@ -579,14 +579,34 @@ fn counted_reduction(
     modifier: &ir::SpellCostModifier,
     amount: &ir::Expr,
 ) -> Lowered<NodeAbility> {
-    let guarded = lowering
-        .spell_cost_guard
-        .take()
-        .map(|condition| ir::Expr::Conditional {
-            condition,
-            then: Box::new(amount.clone()),
-            otherwise: Box::new(ir::Expr::Constant(0)),
-        });
+    // "The first spell you cast with {X}": the described spells, while no
+    // earlier one of them was cast this turn.
+    let (spells, place) = if let ir::ObjectFilter::NthCast {
+        ordinal,
+        spells: described,
+        by,
+        scope,
+    } = spells
+    {
+        let place = super::ordinal_cost::ordinal_condition(
+            lowering,
+            players,
+            spells,
+            (ordinal, described, by.as_ref(), *scope),
+        )?;
+        (described.as_ref(), Some(place))
+    } else {
+        (spells, None)
+    };
+    let guard = match (lowering.spell_cost_guard.take().map(|guard| *guard), place) {
+        (Some(guard), Some(place)) => Some(ir::Condition::AllOf(vec![guard, place])),
+        (guard, place) => guard.or(place),
+    };
+    let guarded = guard.map(Box::new).map(|condition| ir::Expr::Conditional {
+        condition,
+        then: Box::new(amount.clone()),
+        otherwise: Box::new(ir::Expr::Constant(0)),
+    });
     let Some((per, value)) = casting::scaled(guarded.as_ref().unwrap_or(amount)) else {
         return Err(refuse(lowering, modifier));
     };
