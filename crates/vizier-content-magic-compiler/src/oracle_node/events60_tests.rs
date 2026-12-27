@@ -36,3 +36,10 @@ fn a_permanent_that_becomes_saddled_is_watched() {
         "Whenever this creature becomes saddled for the first time each turn, you gain 2 life.\nSaddle 2 (Tap any number of other creatures you control with total power 2 or more: This Mount becomes saddled until end of turn. Saddle only as a sorcery.)"
     ));
 }
+
+#[test]
+fn a_permanent_turned_face_up_takes_a_use_limit() {
+    assert!(admitted(
+        "Whenever this creature or another permanent you control is turned face up, scry 1, then draw a card. This ability triggers only once each turn."
+    ));
+}
