@@ -655,12 +655,12 @@ impl MagicEngine {
                 })
                 .map(|object| projection.handle(object))
                 .collect();
-        } else if !self.blocks_declarable_by(combat, viewer).is_empty()
-            && self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
+        } else if self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
+            && let covered = self.blocks_offered_to(combat, viewer)
+            && !covered.is_empty()
         {
             // A player declares only the blocks that are theirs to declare.
-            let covered = self.blocks_declarable_by(combat, viewer);
             let candidates = self
                 .creatures()
                 .into_iter()

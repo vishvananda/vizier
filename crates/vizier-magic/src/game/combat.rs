@@ -632,6 +632,24 @@ impl MagicEngine {
         }
     }
 
+    /// The defending players whose blocks the view offers to `viewer`: those
+    /// that `viewer` can declare now, and none before the turn of `viewer`
+    /// among the declarers (rule 802.4).
+    pub(super) fn blocks_offered_to(
+        &self,
+        combat: &CombatState,
+        viewer: PlayerId,
+    ) -> Vec<PlayerId> {
+        let in_turn = self
+            .blocker_due(combat)
+            .is_none_or(|due| super::rule_query_effect::block_declarer(self, due) == viewer);
+        if in_turn {
+            self.blocks_declarable_by(combat, viewer)
+        } else {
+            Vec::new()
+        }
+    }
+
     /// Whether the player has a creature that could block a creature which
     /// attacks that player or one of its permanents.
     fn can_block_any(&self, combat: &CombatState, player: PlayerId) -> bool {
