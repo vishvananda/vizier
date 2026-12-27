@@ -40,6 +40,7 @@ pub(crate) fn minimum(ability: &ir::Ability) -> Option<i64> {
         },
         announcement,
         body,
+        resolution_exception: None,
     } = ability
     else {
         return None;

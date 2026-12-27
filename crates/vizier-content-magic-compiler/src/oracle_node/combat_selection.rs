@@ -28,6 +28,7 @@ pub(super) fn lower(
         announcement,
         limits,
         intervening_if: None,
+        resolution_exception: None,
     } = ability
     else {
         return None;

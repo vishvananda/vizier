@@ -213,6 +213,13 @@ pub(super) fn defender(
                 NodeCapability::Engine("atom for an attacker of a described permanent"),
             ));
         }
+        D::PlayersAttackedAlone(..) => {
+            return Err(lowering.refuse(
+                "AttackDefenders",
+                defenders,
+                NodeCapability::Engine("atom for the one attacker of a player"),
+            ));
+        }
     };
     // The atom names one player, or the opponents of one player. Another
     // set of players needs a set input.

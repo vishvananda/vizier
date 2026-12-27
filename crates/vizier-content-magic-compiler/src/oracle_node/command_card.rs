@@ -189,6 +189,7 @@ pub(super) fn first_upkeep(lowering: &Lowering, ability: &ir::Ability) -> Option
         limits,
         announcement,
         body,
+        resolution_exception: None,
     } = ability
     else {
         return None;
@@ -210,5 +211,6 @@ pub(super) fn first_upkeep(lowering: &Lowering, ability: &ir::Ability) -> Option
         },
         announcement: announcement.clone(),
         body: body.clone(),
+        resolution_exception: None,
     })
 }

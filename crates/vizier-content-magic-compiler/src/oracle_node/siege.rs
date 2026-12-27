@@ -55,6 +55,7 @@ fn program() -> ir::Ability {
                 },
             ],
         },
+        resolution_exception: None,
     }
 }
 

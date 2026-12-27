@@ -11,9 +11,27 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.35.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.0-r4)
+uses AST schema 247, Oracle IR 0.24.0 and Oracle IR Contract 0.27.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.34.1, 5 of 34,896 faces have a changed
+reading; the other faces change only in the schema number and in an empty
+field of each triggered ability. The release closes the issues
+[156](https://github.com/vishvananda/oracle-grammar/issues/156) to
+[159](https://github.com/vishvananda/oracle-grammar/issues/159).
+
+- `PlayersAttackedAlone` tests a player that exactly one creature attacks
+  (Jiang Yanggu, Alone and Yuriko, Blade of the Mighty).
+- A triggered ability states an exception to its check on resolution. The
+  ability of Gilded Drake resolves although its target became illegal.
+- Tiana, Ship's Caretaker asks at the beginning of the next end step.
+- The card that Vraska, the Silencer returns keeps its abilities.
+
 ## Oracle Grammar 0.34.1
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.1-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.1-r4)
 keeps AST schema 246 and uses Oracle IR 0.23.1 and Oracle IR Contract 0.26.1.
 The [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.34.0, 10 of 34,896 faces have a changed

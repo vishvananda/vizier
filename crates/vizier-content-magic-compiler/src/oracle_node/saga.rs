@@ -183,6 +183,7 @@ mod tests {
                     },
                 }],
             },
+            resolution_exception: None,
         }
     }
 

@@ -99,6 +99,7 @@ pub(super) fn ability(count: i64) -> ir::Ability {
                 },
             }],
         },
+        resolution_exception: None,
     }
 }
 

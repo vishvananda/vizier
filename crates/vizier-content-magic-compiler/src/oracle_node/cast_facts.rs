@@ -351,6 +351,7 @@ pub(super) fn entry_branches(ability: &ir::Ability) -> Option<[ir::Ability; 2]> 
                 total: None,
             },
         body,
+        resolution_exception: None,
     } = ability
     else {
         return None;
@@ -385,6 +386,7 @@ pub(super) fn entry_branches(ability: &ir::Ability) -> Option<[ir::Ability; 2]> 
         intervening_if: Some(condition),
         limits: limits.clone(),
         body: body.clone(),
+        resolution_exception: None,
     };
     Some([
         branch(condition.clone(), then),

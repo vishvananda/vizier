@@ -225,6 +225,7 @@ fn attack_rule(rule: &ir::PlayerRule) -> Option<(Option<&ir::ObjectFilter>, Live
             ir::PlayerRef::AbilityController,
         )) => LiveRule::AttacksOtherThanControllerIfAble,
         ir::AttackDefenders::Players(..)
+        | ir::AttackDefenders::PlayersAttackedAlone(..)
         | ir::AttackDefenders::PlayersAndPlaneswalkers(..)
         | ir::AttackDefenders::DefendingPlayers(..)
         | ir::AttackDefenders::Objects(..) => return None,

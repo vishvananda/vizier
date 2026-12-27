@@ -118,6 +118,7 @@ pub(super) fn attached(
         announcement,
         limits,
         body,
+        resolution_exception: None,
     } = ability
     else {
         return None;

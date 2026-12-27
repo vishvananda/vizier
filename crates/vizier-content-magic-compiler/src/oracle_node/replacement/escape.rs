@@ -170,5 +170,6 @@ fn escaped_entry(body: ir::Program) -> ir::Ability {
         limits: ir::TriggerLimits::default(),
         announcement: ir::Announcement::empty(),
         body,
+        resolution_exception: None,
     }
 }

@@ -51,6 +51,7 @@ pub(super) fn lower(
             modes: None,
         },
         body: body.clone(),
+        resolution_exception: None,
     };
     // The linked ability is not an ability of the permanent, so the zones of
     // the mana ability do not restrict what it observes.

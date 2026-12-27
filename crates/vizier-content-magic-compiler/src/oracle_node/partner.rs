@@ -121,6 +121,7 @@ fn search_trigger(name: &str) -> ir::Ability {
                 },
             }],
         },
+        resolution_exception: None,
     }
 }
 
