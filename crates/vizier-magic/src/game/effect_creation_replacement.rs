@@ -204,13 +204,15 @@ fn replacement_effect_event<'a>(
                 created_at: engine.next_timestamp(),
                 duration: effect_duration(engine, duration.clone(), source, controller),
                 program: program_id,
-                kind: EffectKind::Query(RuleQueryEffect {
-                    kind: RuleQueryKind::Restriction,
-                    query: super::damage_redirection::ACTIVATED_UNBLOCKED_DAMAGE_REDIRECTION,
-                    predicate: None,
-                    priority: 0,
+                kind: EffectKind::Replacement(ReplacementEffect {
+                    proposal_kind: ProposalKind::Damage,
+                    predicate: Some(
+                        crate::state::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE,
+                    ),
+                    priority: crate::state::DAMAGE_PREVENTION_REPLACEMENT_CLASS,
+                    remaining: None,
                 }),
-                captured: Vec::new(),
+                captured: vec![TypedValue::Player(controller)],
             })))
         }
         vizier_content_magic::CreatedReplacement::CreatureDamageToController => {

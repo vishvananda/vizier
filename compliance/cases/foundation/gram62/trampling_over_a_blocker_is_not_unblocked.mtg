@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.gram62.trampling_over_a_blocker_is_not_unblocked";
+case = "The excess damage of a blocked creature with trample is not redirected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["509.1h", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8137e765-4df9-469f-a527-dee91d58fb7e" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2a8fcf9-2ec2-40a9-9955-90f8605b11a3" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $g ability printed 1;
+  B attack [$x] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$b -> $x];
+  B pass priority;
+  A pass priority;
+  B assign combat_damage from $x = [$b: 2, A: 1];
+}

@@ -128,24 +128,7 @@ impl MagicEngine {
             if power == CheckedI64::ZERO {
                 continue;
             }
-            let redirectors = match (attacker.block_status, attacker.current_defender.as_ref()) {
-                (BlockStatus::Unblocked, Some(DefenderRef::Player(defender))) => {
-                    self.unblocked_damage_redirectors(*defender)?
-                }
-                _ => Vec::new(),
-            };
-            if redirectors.len() <= 1 && self.assigns_as_unblocked(attacker.attacker) {
-                continue;
-            }
-            if redirectors.len() > 1 {
-                let DefenderRef::Player(defender) = attacker
-                    .current_defender
-                    .as_ref()
-                    .ok_or(EngineFault::CombatHasNoDefender)?
-                else {
-                    return Err(EngineFault::UnsupportedCombatRecipient);
-                };
-                authorities.insert(attacker.attacker, *defender);
+            if self.assigns_as_unblocked(attacker.attacker) {
                 continue;
             }
             if let Some(blocker) = combat.blockers.iter().find(|blocker| {
@@ -292,18 +275,6 @@ impl MagicEngine {
         {
             return Ok((blocker.attackers.clone(), Vec::new()));
         }
-        if let Some(attacker) = combat
-            .attackers
-            .iter()
-            .find(|assignment| assignment.attacker == source)
-            && attacker.block_status == BlockStatus::Unblocked
-            && let Some(DefenderRef::Player(defender)) = attacker.current_defender.as_ref()
-        {
-            let redirectors = self.unblocked_damage_redirectors(*defender)?;
-            if !redirectors.is_empty() {
-                return Ok((redirectors, Vec::new()));
-            }
-        }
         let mut blockers = blockers_for_attacker(combat, source);
         if let Some(defender) = self.as_unblocked_defender(combat, source) {
             return Ok(match defender {
@@ -418,27 +389,12 @@ impl MagicEngine {
                         // CR 506.4: still attacking, but no longer attacking a defender.
                         continue;
                     };
-                    let redirectors = match (&attacker.block_status, &defender) {
-                        (BlockStatus::Unblocked, DefenderRef::Player(player)) => self
-                            .unblocked_damage_redirectors(*player)
-                            .map_err(CombatAssignmentError::Faulted)?,
-                        _ => Vec::new(),
-                    };
-                    if let [redirector] = redirectors.as_slice() {
-                        record_combat_division(
-                            &mut assignments,
-                            attacker.attacker,
-                            CombatDamageRecipient::Object(ObjectReference::Live(*redirector)),
-                            power,
-                        );
-                    } else {
-                        record_combat_division(
-                            &mut assignments,
-                            attacker.attacker,
-                            CombatDamageRecipient::Defender(defender),
-                            power,
-                        );
-                    }
+                    record_combat_division(
+                        &mut assignments,
+                        attacker.attacker,
+                        CombatDamageRecipient::Defender(defender),
+                        power,
+                    );
                 }
                 continue;
             }

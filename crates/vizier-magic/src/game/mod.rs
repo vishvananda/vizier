@@ -390,7 +390,6 @@ mod damage_life_loss;
 mod damage_order;
 mod damage_outcome;
 mod damage_prevention_prohibition;
-mod damage_redirection;
 mod damage_result_life_gain;
 mod damage_result_tap;
 mod damage_toxic;

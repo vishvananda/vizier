@@ -170,6 +170,7 @@ pub(super) fn inapplicable_proposals(
                                 | CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE
                                 | DAMAGE_REDIRECTION_TO_PLAYER_PREDICATE
                                 | TARGET_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE
+                                | crate::state::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE
                         )))
                 })
             })

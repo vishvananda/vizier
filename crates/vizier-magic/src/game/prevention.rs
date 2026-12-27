@@ -47,6 +47,8 @@ mod deathtouch;
 mod source_characteristics;
 #[path = "prevention_target_chosen_source.rs"]
 mod target_chosen_source;
+#[path = "prevention_unblocked_redirection.rs"]
+mod unblocked_redirection;
 
 #[cfg(test)]
 pub(super) use source_characteristics::tests::{
@@ -624,6 +626,25 @@ impl RulesQuery<'_> {
                 }
                 EffectKind::Replacement(replacement)
                     if replacement.proposal_kind == ProposalKind::Damage
+                        && replacement.predicate
+                            == Some(crate::state::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE) =>
+                {
+                    let Some(redirection) = self.created_unblocked_redirection(effect) else {
+                        continue;
+                    };
+                    if !self.unblocked_redirection_applies(damage, redirection)? {
+                        continue;
+                    }
+                    candidates.push(PreventionCandidate {
+                        interception,
+                        affected: DamageAffected::Player(redirection.0),
+                        priority: replacement.priority,
+                        kind: DamageInterceptionKind::Redirection,
+                        source: live_rules_source(&effect.source),
+                    });
+                }
+                EffectKind::Replacement(replacement)
+                    if replacement.proposal_kind == ProposalKind::Damage
                         && matches!(
                             replacement.predicate,
                             Some(
@@ -821,6 +842,28 @@ impl RulesQuery<'_> {
                     (restriction.source, restriction.program),
                     rule,
                 )?;
+                continue;
+            }
+            if restriction.restriction == StaticRestriction::RedirectUnblockedCombatDamageToSource {
+                let interception = DamageInterception::StaticAbility {
+                    source: restriction.source,
+                    program: restriction.program,
+                };
+                let Some(redirection) = self.standing_unblocked_redirection(restriction.source)
+                else {
+                    continue;
+                };
+                if !consumed.contains(&interception)
+                    && self.unblocked_redirection_applies(damage, redirection)?
+                {
+                    candidates.push(PreventionCandidate {
+                        interception,
+                        affected: DamageAffected::Player(redirection.0),
+                        priority: DAMAGE_PREVENTION_REPLACEMENT_CLASS,
+                        kind: DamageInterceptionKind::Redirection,
+                        source: Some(restriction.source),
+                    });
+                }
                 continue;
             }
             let StaticRestriction::DamageInterception {
@@ -1264,6 +1307,12 @@ impl RulesQuery<'_> {
             .find(|restriction| restriction.source == source && restriction.program == program)
             .map(|restriction| &restriction.restriction)
             .ok_or(EngineFault::ProgramEvaluation)?;
+        if *restriction == StaticRestriction::RedirectUnblockedCombatDamageToSource {
+            let redirection = self
+                .standing_unblocked_redirection(source)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            return self.redirect_unblocked_damage(damage, redirection);
+        }
         let StaticRestriction::DamageInterception {
             source: damage_source,
             recipient: recipient_kind,
@@ -1469,6 +1518,14 @@ impl RulesQuery<'_> {
         }
         if replacement.predicate == Some(CHOSEN_SOURCE_DAMAGE_REFLECTION_PREDICATE) {
             return self.apply_chosen_source_damage_reflection(damage, before, mutations);
+        }
+        if replacement.predicate
+            == Some(crate::state::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE)
+        {
+            let redirection = self
+                .created_unblocked_redirection(&before)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            return self.redirect_unblocked_damage(damage, redirection);
         }
         if matches!(
             replacement.predicate,

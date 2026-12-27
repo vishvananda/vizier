@@ -86,6 +86,9 @@ pub const ATTACKING_CREATURE_WITHOUT_FLYING_DAMAGE_PREVENTION_PREDICATE: Predica
     PredicateId(21);
 pub const CHOSEN_SOURCE_DAMAGE_REDIRECTION_TO_TARGET_PREDICATE: PredicateId = PredicateId(23);
 pub const TARGET_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE: PredicateId = PredicateId(22);
+/// Combat damage that unblocked creatures would deal to the captured player
+/// is dealt to the source of the effect instead (rule 614.9).
+pub const UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE: PredicateId = PredicateId(50);
 /// A damage effect that a resolution creates: its captured values name the
 /// damage, what happens instead, both sides and one rider.
 pub const CREATED_DAMAGE_EFFECT_PREDICATE: PredicateId = PredicateId(30);

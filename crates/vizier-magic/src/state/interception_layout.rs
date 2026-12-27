@@ -165,7 +165,10 @@ pub fn interception_layout<O, T, I, E>(
             ) => Some(&[Object]),
             (
                 DAMAGE_PREVENTION_REPLACEMENT_CLASS,
-                Some(CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE),
+                Some(
+                    CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE
+                    | super::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE,
+                ),
             ) => Some(&[Player]),
             (
                 UNTAP_STEP_RESTRICTION_CLASS,

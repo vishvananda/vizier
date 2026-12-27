@@ -496,24 +496,23 @@ fn private_effect_payment_keeps_departed_redirection_source() {
             .engine
             .semantic_reference_graph(PlayerId(1))
             .unwrap();
-        let effect = graph.effects.iter().find(|effect| matches!(&effect.kind,
-            EffectKind::Query(query)
-                if query.query == crate::game::damage_redirection::ACTIVATED_UNBLOCKED_DAMAGE_REDIRECTION
-        )).expect("Royal Guard's recorded rule persists until end of turn");
+        let effect = graph
+            .effects
+            .iter()
+            .find(|effect| {
+                matches!(&effect.kind,
+                    EffectKind::Replacement(replacement)
+                        if replacement.predicate == Some(
+                            crate::state::UNBLOCKED_COMBAT_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE)
+                )
+            })
+            .expect("Royal Guard's recorded rule persists until end of turn");
         assert!(
             matches!(
                 effect.source,
                 crate::SemanticCostSource::Object(crate::SemanticObjectReference::Snapshot(_))
             ),
             "redirection retains its departed source occurrence"
-        );
-        assert!(
-            game.fixture
-                .engine
-                .unblocked_damage_redirectors(PlayerId(1))
-                .unwrap()
-                .is_empty(),
-            "the retained Royal Guard source is natively inert"
         );
         let result = game.payment();
         if let Some(previous) = &previous {

@@ -251,11 +251,6 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         {
             &[CaptureLayout::Fixed(&[Player])]
         }
-        (Restriction, tag)
-            if tag == super::damage_redirection::ACTIVATED_UNBLOCKED_DAMAGE_REDIRECTION =>
-        {
-            &[CaptureLayout::Fixed(&[])]
-        }
         (Restriction, tag) if tag == partition && tag == sanctuary => &[
             CaptureLayout::Fixed(&[Player]),
             CaptureLayout::Pairs([Object, Bool]),
