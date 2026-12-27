@@ -984,10 +984,12 @@ impl Driver {
             }
             return Ok(ActionStatus::Committed);
         }
+        // As in an open combat, any player in the game can settle one whose
+        // attacking player left (rule 800.4j).
         let attacker = crate::fixture_projection::rules_view(engine, defender)
             .turn
             .active_player
-            .ok_or_else(|| ComplianceError::fault("declared combat has no active player"))?;
+            .unwrap_or(defender);
         self.finish_unblocked_combat(engine, attacker, defender)?;
         // A trigger can choose its targets while combat settles.
         if matches!(engine.open_decision(), Some(OpenDecision::Targets(_))) {
