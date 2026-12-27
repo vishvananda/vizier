@@ -299,7 +299,9 @@ impl ObjectStateFact {
     #[must_use]
     pub const fn last_known(self) -> bool {
         match self {
-            Self::Commander
+            // Kept as a relation of the departed object (rule 701.54a).
+            Self::RingBearer
+            | Self::Commander
             | Self::FaceDown
             | Self::PowerBelowToughness
             | Self::PowerEqualsToughness
@@ -347,8 +349,6 @@ impl ObjectStateFact {
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::AttackingAlone
-            // The designation ends when the creature leaves (rule 701.54a).
-            | Self::RingBearer
             | Self::Goaded
             | Self::NoAbilities => false,
         }

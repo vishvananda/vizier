@@ -402,6 +402,9 @@ pub enum RelationKind {
     /// also one whose attacker had left combat (rule 509.1g). The player is the
     /// controller without continuous effects, and no rule reads it.
     CombatBlocking,
+    /// Only in last known information: the creature was the Ring-bearer of
+    /// the player (rule 701.54e).
+    RingBearer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

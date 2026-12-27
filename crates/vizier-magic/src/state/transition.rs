@@ -877,7 +877,28 @@ pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<
         to: RelationEndpoint::Player(player),
     }));
     snapshots.extend(blocking_snapshot(state, object));
+    snapshots.extend(ring_bearer_snapshots(state, object));
     snapshots
+}
+
+/// The players whose Ring-bearer the creature is (rule 701.54e). A game in
+/// which the Ring tempted nobody has no such designation to read.
+fn ring_bearer_snapshots(
+    state: &MagicState,
+    object: ObjectId,
+) -> impl Iterator<Item = RelationSnapshot> + '_ {
+    state
+        .objects()
+        .get(object)
+        .and_then(|found| state.instances.get(found.game))
+        .into_iter()
+        .flat_map(|game| game.players.iter())
+        .filter(move |(_, player)| super::ring::bearer(&player.designations) == Some(object))
+        .map(move |(_, player)| RelationSnapshot {
+            kind: super::RelationKind::RingBearer,
+            from: RelationEndpoint::Object(object),
+            to: RelationEndpoint::Player(player.id),
+        })
 }
 
 fn blocking_snapshot(state: &MagicState, object: ObjectId) -> Option<RelationSnapshot> {

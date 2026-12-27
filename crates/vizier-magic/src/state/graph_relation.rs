@@ -45,7 +45,8 @@ pub(crate) const fn relation_endpoints_match<O: Copy>(
         RelationKind::Protector
         | RelationKind::Goad
         | RelationKind::CombatAttacking
-        | RelationKind::CombatBlocking => {
+        | RelationKind::CombatBlocking
+        | RelationKind::RingBearer => {
             matches!(from, RelationEndpoint::Object(_)) && matches!(to, RelationEndpoint::Player(_))
         }
     }
