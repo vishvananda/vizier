@@ -118,6 +118,9 @@ impl MagicEngine {
                 self.graveyard_top_object(player) == Some(object)
                     && self.exile_graveyard_object_matches(object, &[], None, None)
             }
+            AdditionalCostDefinition::GraveyardCardsToLibraryBottom { source, .. } => {
+                self.library_bottom_cost_matches(player, subject, *source, object)
+            }
             AdditionalCostDefinition::ExilePermanent(predicate) => {
                 self.exile_cost_object_matches(player, subject, predicate, object)
             }

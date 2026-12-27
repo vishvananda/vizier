@@ -19,6 +19,10 @@ pub(super) fn append(
         }
         return super::super::evidence::append(engine, player, subject, objects, context);
     }
+    if let AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } = cost {
+        let cards = (*count, *source);
+        return engine.append_library_bottom_cost(player, subject, cards, objects, context);
+    }
     if matches!(
         cost,
         AdditionalCostDefinition::ReturnPermanentsToHand { .. }

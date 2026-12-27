@@ -139,3 +139,15 @@ fn a_timed_rule_keeps_spells_of_named_colors_from_targeting() {
         NodeCapability::Engine("targeting restriction for a duration"),
     );
 }
+
+#[test]
+fn a_cost_puts_graveyard_cards_on_the_bottom_of_the_library() {
+    lowers(
+        "Creature \u{2014} Centaur",
+        "Threshold \u{2014} Put three cards from your graveyard on the bottom of your library: This creature gets +3/+3 until end of turn. Activate only once each turn and only if there are seven or more cards in your graveyard.",
+    );
+    lowers(
+        "Creature \u{2014} Human Advisor",
+        "{2}, Put this card from your graveyard on the bottom of your library: You gain 2 life.",
+    );
+}

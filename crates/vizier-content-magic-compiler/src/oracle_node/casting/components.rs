@@ -455,6 +455,12 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::ExileTopTypedCardOfYourGraveyard(_) => {
                 objects(1, CostListAct::Graveyard)
             }
+            Extension::GraveyardCardsToLibraryBottom { count, source } => {
+                if *source {
+                    return None;
+                }
+                objects(*count, CostListAct::Graveyard)
+            }
             Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             // The cards stay, so no list states where they arrive.

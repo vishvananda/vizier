@@ -228,6 +228,9 @@ impl MagicEngine {
                     .into_iter()
                     .collect()
             }
+            AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } => {
+                self.library_bottom_cost_candidates(player, (*count, *source), choices)
+            }
             AdditionalCostDefinition::SacrificeTokenSubtype(_)
             | AdditionalCostDefinition::TapPermanent(_)
             | AdditionalCostDefinition::TapPermanentCount { .. }

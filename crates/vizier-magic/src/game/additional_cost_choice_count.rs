@@ -81,7 +81,8 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::RemoveAnyCounters { .. }
             | AdditionalCostDefinition::GainLife { .. }
             | AdditionalCostDefinition::PayPlayerCounters { .. }
-            | AdditionalCostDefinition::PayLife(_),
+            | AdditionalCostDefinition::PayLife(_)
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { source: true, .. },
         ] => Some(0),
         [AdditionalCostDefinition::SacrificePermanents { count, .. }] => Some(usize::from(*count)),
         [AdditionalCostDefinition::ReturnPermanentsToHand { count, .. }] => {
@@ -118,7 +119,8 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::DiscardMatching { count, .. }
             | AdditionalCostDefinition::RevealCardsFromHand { count, .. }
             | AdditionalCostDefinition::RemoveCountersExact { count, .. }
-            | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, .. },
+            | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, .. }
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, .. },
         ] => (*count > 0).then_some(usize::from(*count)),
         [
             AdditionalCostDefinition::TapPermanentCount { count, .. }

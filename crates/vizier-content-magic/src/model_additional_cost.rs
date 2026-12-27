@@ -281,6 +281,13 @@ pub enum AdditionalCostDefinition {
     /// Exile the card of this type that is nearest the top of the payer's
     /// graveyard (rules 118.3 and 404.2).
     ExileTopTypedCardOfYourGraveyard(CardTypeId),
+    /// Put cards from the payer's graveyard on the bottom of the payer's
+    /// library (rules 118.3 and 401.4): `count` cards that the payer chooses,
+    /// or with `source` the card that has this ability.
+    GraveyardCardsToLibraryBottom {
+        count: u16,
+        source: bool,
+    },
     /// Sacrifice the object that granted this ability (rules 113.7a and
     /// 701.21a).
     SacrificeGrantingObject,
@@ -383,6 +390,7 @@ impl AdditionalCostDefinition {
             | Self::ExileCardsFromSingleGraveyard { .. }
             | Self::ExileTopCardOfYourGraveyard
             | Self::ExileTopTypedCardOfYourGraveyard(_)
+            | Self::GraveyardCardsToLibraryBottom { .. }
             | Self::SacrificeGrantingObject
             | Self::UnattachGrantingObject
             | Self::PutOpponentExiledCardIntoGraveyard

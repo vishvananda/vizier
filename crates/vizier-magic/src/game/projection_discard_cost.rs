@@ -586,6 +586,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
             | AdditionalCostDefinition::TapPermanent(_)
@@ -678,6 +679,7 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             | AdditionalCostDefinition::Blight(_)
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => (1, false),
             AdditionalCostDefinition::SacrificePermanents { count, .. }
