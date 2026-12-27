@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.events59.face_up_with_choice_gives_priority";
+case = "After Gift of Doom is turned face up and its player passes, the other player gets priority again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events59", "persistence:events59-face_up_with_choice_gives_priority"];
+covers = ["117.3c", "117.4", "116.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "2dd1450e-902e-480a-9c42-1c47549d2eeb" as $gift { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+actions {
+  A activate $gift ability printed 3;
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  checkpoint;
+  A activate $gift ability printed 3 hold choosing { sacrifice = $fodder; };
+  A choose for $gift choice 0 = [$bear];
+  A pass priority;
+  B cast $s2 targeting A;
+}

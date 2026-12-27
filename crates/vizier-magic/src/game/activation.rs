@@ -1019,6 +1019,9 @@ impl MagicEngine {
         if source_plan.zone_change_batches.iter().all(Vec::is_empty) {
             source_plan.mutations.append(&mut turned);
         }
+        // The player receives priority again, and the passes from before
+        // do not count (rules 116.3 and 117.3c).
+        turned.push(self.reset_priority_mutation(meta.player));
         let outcome = self.commit_plan(
             meta,
             RulesSource::Object(ObjectReference::Live(source)),
