@@ -18,6 +18,7 @@ state {
 actions {
   A cast $unsummon targeting $commander hold;
   A pass priority; B pass priority;
+  A choose for $unsummon choice 0 = [];
   checkpoint;
   A pass priority; B pass priority;
 }
