@@ -80,7 +80,37 @@ fn of_object(object: &ir::ObjectRef, filter: &ir::ObjectFilter) -> Option<ir::Co
             test: test.clone(),
         });
     }
-    None
+    of_granting_counters(object, filter)
+}
+
+/// "Then if it has no task counters on it": the counters of the object that
+/// granted the ability.
+fn of_granting_counters(
+    object: &ir::ObjectRef,
+    filter: &ir::ObjectFilter,
+) -> Option<ir::Condition> {
+    let (
+        ir::ObjectRef::GrantingObject,
+        ir::ObjectFilter::Counters {
+            kind,
+            comparison,
+            value,
+        },
+    ) = (object, filter)
+    else {
+        return None;
+    };
+    Some(ir::Condition::Compare {
+        left: ir::Expr::CountCounters {
+            recipients: Box::new(ir::Recipients::Objects(ir::ObjectSet::One(object.clone()))),
+            kind: kind.clone(),
+            information: ir::Information::CurrentOrLastKnown,
+        },
+        test: ir::NumberTest::Compare {
+            comparison: comparison.clone(),
+            value: value.clone(),
+        },
+    })
 }
 
 /// "If a card is put into exile this way": the new object of the earlier
