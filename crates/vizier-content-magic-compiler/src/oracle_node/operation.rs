@@ -1735,9 +1735,37 @@ fn set_life_total(
     players: &ir::PlayerSet,
     amount: &ir::Expr,
 ) -> Lowered<()> {
+    // "Up to one target player": a group that holds one player at most keeps
+    // the order of the reads, and nothing happens if the group is empty.
+    if let ir::PlayerSet::Targets(slot) = players
+        && let Some((id, targets, 1)) = scope.bindings.player_targets
+        && id == slot.0
+    {
+        let group = players::Visited::Each(players::Membership::Targeted {
+            targets,
+            maximum: 1,
+        });
+        return players::each_player(scope, group, players::Timing::TurnOrder, |scope, player| {
+            // Inside the visit, the one player of the group is this one.
+            scope.bindings.visit_player_target(id, Some(player));
+            let result = set_total(lowering, scope, players, amount, player);
+            scope.bindings.visit_player_target(id, None);
+            result
+        });
+    }
     let player = lowering.field("players", |lowering| {
         players::lower_single_player(lowering, scope, players)
     })?;
+    set_total(lowering, scope, players, amount, player)
+}
+
+fn set_total(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    players: &ir::PlayerSet,
+    amount: &ir::Expr,
+    player: Register,
+) -> Lowered<()> {
     // Doubling a player's own total changes it by that total. This also
     // avoids overflow in the unnecessary intermediate multiplication.
     let same_player = |other: &ir::PlayerRef| match (players, other) {

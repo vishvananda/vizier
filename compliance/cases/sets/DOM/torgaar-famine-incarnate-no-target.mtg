@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.torgaar-famine-incarnate-no-target";
+case = "No creature is sacrificed for the full price and no player is targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Torgaar, Famine Incarnate"];
+covers = ["115.6", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 27; }
+  player B { life = 4; }
+  mana A = { black: 2, colorless: 6 };
+  card oracle "4229140f-fa5b-4727-a16a-cbbd756d979e" as $torgaar { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $torgaar choosing { variable x = 0; };
+  A choose for $torgaar choice 0 = [];
+  A pass priority; B pass priority;
+}

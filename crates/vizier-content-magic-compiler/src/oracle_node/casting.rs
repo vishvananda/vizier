@@ -1160,6 +1160,13 @@ impl NodeDeclaration {
             // The cast record keeps whether the part was taken (rule 601.2b),
             // which "if its additional cost was paid" reads.
             "casting.additional_cost"
+        } else if matches!(
+            costs.as_slice(),
+            [AdditionalCostSpec::Extension(Cost::Counted { reduces, .. })] if *reduces > 0
+        ) {
+            // "Sacrifice any number of creatures. This spell costs {2} less
+            // for each": the payment only lowers the price (rule 601.2f).
+            "casting.additional_cost"
         } else if !costs.is_empty() && costs.iter().all(paid_as_announced) {
             "casting.additional_cost"
         } else {

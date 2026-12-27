@@ -1,5 +1,5 @@
 //! Attacked players, halved life totals and counted sacrifices on a
-//! permanent spell: what lowers.
+//! permanent spell: what lowers and its near misses.
 use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
 
 fn compile(type_line: &str, oracle_text: &str) -> Result<crate::CompiledCard, String> {
@@ -22,5 +22,21 @@ fn compile(type_line: &str, oracle_text: &str) -> Result<crate::CompiledCard, St
 #[test]
 fn a_filter_for_creatures_that_attack_a_player_lowers() {
     let text = "Whenever Flow Probe attacks, each creature you control attacking a player gets +1/+0 until end of turn for each creature that player controls.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// The life total of up to one player becomes half the starting total
+/// (CR 119.5).
+#[test]
+fn up_to_one_player_gets_a_halved_life_total() {
+    let text = "When Flow Probe enters, up to one target player's life total becomes half their starting life total, rounded down.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// A permanent spell takes the sacrifice that only lowers its price
+/// (CR 118.8 and 601.2f).
+#[test]
+fn a_permanent_spell_takes_a_counted_sacrifice_that_reduces_its_cost() {
+    let text = "As an additional cost to cast this spell, you may sacrifice any number of creatures. This spell costs {2} less to cast for each creature sacrificed this way.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
 }

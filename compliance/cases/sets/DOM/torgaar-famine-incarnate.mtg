@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.torgaar-famine-incarnate";
+case = "Two sacrificed creatures take four off the price and a player at four life goes up to ten";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Torgaar, Famine Incarnate"];
+covers = ["118.8", "601.2f", "119.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 4; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "4229140f-fa5b-4727-a16a-cbbd756d979e" as $torgaar { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $torgaar choosing { variable x = 2; sacrifice = $one; sacrifice = $two; };
+  A choose for $torgaar choice 0 = [B];
+  A pass priority; B pass priority;
+}
