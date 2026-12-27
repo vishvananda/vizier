@@ -62,7 +62,8 @@ impl Driver {
             return None;
         };
         let value = choice.value.as_ref()?.kind.as_ref()?;
-        (next.actor != action.actor && *value == proto::value::Kind::Boolean(true))
+        let chose = matches!(&action.kind, Some(proto::action::Kind::Choose(_)));
+        ((chose || next.actor != action.actor) && *value == proto::value::Kind::Boolean(true))
             .then(|| self.players.get(next.actor.as_deref()?).copied())?
     }
 }
