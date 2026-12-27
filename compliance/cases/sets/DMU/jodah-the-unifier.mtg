@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DMU.jodah-the-unifier";
+case = "A legendary spell finds a legendary card with lesser mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Jodah, the Unifier"];
+covers = ["603.2", "701.13a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, blue: 1, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "490a8045-e160-4ccf-a05e-658ad2b7ac2d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "523cca7d-7d21-45de-b82d-58e777bf7f72" as $jedit { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; }
+    card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; }
+    card oracle "523cca7d-7d21-45de-b82d-58e777bf7f72" as $same { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; }
+  }
+}
+
+actions {
+  A cast $bear;
+  A cast $jedit hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $isa;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
