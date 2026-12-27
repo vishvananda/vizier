@@ -35,7 +35,68 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     ))
 }
 
+/// "You attack with exactly two creatures": the declaration of at least that
+/// many, and a count of the attacking creatures as the event happens (rules
+/// 508.1m and 603.2). `None` for another form of the count.
+fn exact_declaration(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+) -> Option<Lowered<NodeTrigger>> {
+    let ir::EventSpec::Batch {
+        event: inner,
+        per: ir::BatchPer::Whole,
+        count: Some(count),
+        including: None,
+    } = event
+    else {
+        return None;
+    };
+    let &(ir::Comparison::Equal, ir::Expr::Constant(number)) = count else {
+        return None;
+    };
+    let ir::EventSpec::Attack {
+        attackers: ir::ObjectFilter::CardType(CardType::Creature),
+        by: Some(by @ ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        defenders: ir::AttackDefenders::Any,
+    } = inner.as_ref()
+    else {
+        return None;
+    };
+    let at_least = ir::EventSpec::Batch {
+        event: inner.clone(),
+        per: ir::BatchPer::Whole,
+        count: Some((ir::Comparison::GreaterOrEqual, ir::Expr::Constant(number))),
+        including: None,
+    };
+    let attacking = ir::ObjectSet::Zone {
+        filter: ir::ObjectFilter::AllOf(vec![
+            ir::ObjectFilter::CardType(CardType::Creature),
+            ir::ObjectFilter::ControlledBy(by.clone()),
+            ir::ObjectFilter::Attacking,
+        ]),
+        kind: ir::ObjectKind::Permanent,
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+    };
+    let exact = ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(attacking)),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::Equal,
+            value: ir::Expr::Constant(number),
+        },
+    };
+    Some(declaration(lowering, &at_least).and_then(|mut trigger| {
+        let mut guard = super::event_condition::state(lowering, &exact)?;
+        if let Some(program) = super::event_condition::take(&mut guard.spec) {
+            super::event_condition::attach(&mut trigger.spec, program);
+        }
+        Ok(trigger)
+    }))
+}
+
 fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    if let Some(trigger) = exact_declaration(lowering, event) {
+        return trigger;
+    }
     // The player-Aura collector groups a declaration by the directly
     // attacked player and retains the appropriate participant.
     if lowering.enchanted_controller.is_some()
