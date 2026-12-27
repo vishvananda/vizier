@@ -665,16 +665,8 @@ pub(in crate::game) fn finalize(
         None => prepend(engine, cursor, sources, payment, requirements),
     };
     contribution.is_some()
-        && super::delve::settle(
-            engine,
-            meta,
-            player,
-            subject,
-            sources,
-            Some(&mut payment.record),
-        )
-        .is_ok()
-        && super::spell_assistance::finalize(payment, engine.state.next_event)
+        && super::delve::settle(engine, meta, player, subject, sources).is_ok()
+        && super::spell_assistance::finalize(payment)
 }
 
 /// Canonical contributions for the bot's bounded payment domain. Every candidate

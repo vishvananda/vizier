@@ -578,7 +578,7 @@ impl MagicEngine {
             return rejected(CommandRejection::CannotPay);
         };
         self.in_flight = None;
-        super::payment::waterbend::finalize(&mut payment, self.state.next_event);
+        super::payment::waterbend::finalize(&mut payment);
         if activation_costs_conflict(&ability, activation.source, choices, &source_plan) {
             self.in_flight = suspended;
             return rejected(CommandRejection::CannotPay);

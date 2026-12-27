@@ -160,11 +160,8 @@ pub(in crate::game) fn assert_delve_generic_payment_and_atomic_exile() {
     else {
         panic!("spell role")
     };
-    assert_eq!(spell.payment.payments.len(), 2);
-    assert!(spell.payment.payments.iter().all(|entry| matches!(
-        entry.source,
-        RulesSource::Object(ObjectReference::LastKnown(_))
-    )));
+    // No mana was spent for the generic part that delve paid (702.66a).
+    assert!(spell.payment.payments.is_empty());
     assert!(
         cards
             .iter()
@@ -284,25 +281,17 @@ fn delve_records_the_graveyard_incarnation_of_a_mana_sacrifice() {
     let ObjectRole::Spell(spell) = &engine.state.objects().get(stack[0]).unwrap().role else {
         panic!("stack spell");
     };
-    assert_eq!(spell.payment.payments.len(), 2);
-    let captured = |kind| {
-        let entry = spell
-            .payment
-            .payments
-            .iter()
-            .find(|entry| entry.kind == kind)
-            .unwrap();
-        let RulesSource::Object(ObjectReference::LastKnown(id)) = entry.source else {
-            panic!("departed source snapshot");
-        };
-        &engine.state.last_known.get(id).unwrap().object
+    // Only the mana of the sacrifice was spent (702.66a).
+    let [paid] = spell.payment.payments.as_slice() else {
+        panic!("one mana was spent: {:?}", spell.payment);
     };
-    assert_eq!(captured(ManaKind::Black).id, permanent);
-    let delved = captured(ManaKind::Colorless);
-    assert_ne!(delved.id, permanent);
+    assert_eq!(paid.kind, ManaKind::Black);
+    let RulesSource::Object(ObjectReference::LastKnown(id)) = paid.source else {
+        panic!("departed source snapshot");
+    };
     assert_eq!(
-        delved.location,
-        engine.location(ZoneKind::Graveyard, Some(player))
+        engine.state.last_known.get(id).unwrap().object.id,
+        permanent
     );
     assert!(engine.player(player).unwrap().mana.is_empty());
     let replay = MagicEngine::production_replay(engine.initial_state().clone(), engine.batches())

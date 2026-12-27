@@ -242,13 +242,13 @@ pub(in crate::game) fn unit(activation: ManaAbilityActivation) -> ManaUnit {
     }
 }
 
-pub(in crate::game) fn finalize(payment: &mut super::super::mana::ManaPayment, event: EventSeq) {
+/// Tapping to waterbend pays generic mana and spends none (rule 701.67a).
+pub(in crate::game) fn finalize(payment: &mut super::super::mana::ManaPayment) {
     payment.remaining.retain(|unit| !is_waterbend_unit(unit));
-    for unit in &mut payment.record.payments {
-        if unit.produced_by == WATERBEND_PAYMENT_EVENT {
-            unit.produced_by = event;
-        }
-    }
+    payment
+        .record
+        .payments
+        .retain(|entry| entry.produced_by != WATERBEND_PAYMENT_EVENT);
 }
 
 /// Whether `maximum` reads the X of this activation from the payment cursor:
