@@ -639,10 +639,13 @@ fn once_each(scope: &mut Scope, set: Register) -> Register {
     out
 }
 
-/// The choosers of a loop: a set of players, or "that player" of the event
-/// alone.
+/// The choosers of a loop: a set of players, or one named player alone,
+/// "that player" of the event or "target player".
 fn loop_choosers(domain: &ir::PlayerSet) -> Option<ChoosingPlayers> {
-    if matches!(domain, ir::PlayerSet::One(ir::PlayerRef::EventSubject)) {
+    if matches!(
+        domain,
+        ir::PlayerSet::One(ir::PlayerRef::EventSubject | ir::PlayerRef::Target { .. })
+    ) {
         return Some(ChoosingPlayers::Named);
     }
     choosing_players(domain)

@@ -118,6 +118,17 @@ pub(super) fn evaluate_operation(
                     vizier_rules::SELECTED_OBJECTS_CAPTURE,
                     RuntimeValue::ObjectSet(Vec::new()),
                 );
+            } else if *kind == vizier_rules::ActionKind::PlayersObjectSelection {
+                // A player who is no legal target chooses nothing (rule
+                // 608.2b). The later instructions read empty choices.
+                for tag in [
+                    vizier_rules::SELECTED_OBJECTS_CAPTURE,
+                    vizier_rules::UNSELECTED_OBJECTS_CAPTURE,
+                ] {
+                    state
+                        .captures
+                        .insert(tag, RuntimeValue::ObjectSet(Vec::new()));
+                }
             }
         }
         Operation::Return => return Ok(true),
