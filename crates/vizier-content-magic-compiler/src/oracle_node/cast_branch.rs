@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, Operation, Program, QueryKind, Register, ValueType, is_validated_target,
+    ActionKind, Capability, Operation, Program, QueryKind, Register, ValueType, is_validated_target,
 };
 
 use super::cast_forms;
@@ -275,6 +275,7 @@ fn combine(
     if paid_ops.pop() != Some(Operation::Return) || unpaid_ops.pop() != Some(Operation::Return) {
         return None;
     }
+    let exit = shared_exit(&mut unpaid_ops, &mut paid_ops);
     program.required_capabilities.insert(Capability::StateQuery);
     program.operations = vec![
         Operation::Query {
@@ -287,9 +288,65 @@ fn combine(
             then_operations: paid_ops,
             else_operations: unpaid_ops,
         },
-        Operation::Return,
     ];
+    if let Some((kind, operands)) = exit {
+        let mut index = next;
+        let mut inputs = Vec::with_capacity(operands.len());
+        for value in operands {
+            index = index.checked_add(1)?;
+            let out = Register::new(index, ValueType::Int);
+            program.operations.push(Operation::ConstInt { out, value });
+            inputs.push(out);
+        }
+        program.operations.push(Operation::ApplyAction {
+            kind,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        });
+    }
+    program.operations.push(Operation::Return);
     Some(())
+}
+
+/// Both bodies end with the same exit of the resolving spell ("Exile this
+/// spell."). That step is one instruction of the spell and needs a step of its
+/// own, so take it out of both arms. The result states the exit.
+fn shared_exit(
+    unpaid: &mut Vec<Operation>,
+    paid: &mut Vec<Operation>,
+) -> Option<(ActionKind, Vec<i64>)> {
+    let exit = spell_exit(unpaid)?;
+    if spell_exit(paid).as_ref() != Some(&exit) {
+        return None;
+    }
+    unpaid.pop();
+    paid.pop();
+    Some(exit)
+}
+
+/// The exit of the resolving spell that ends `operations`, with the constants
+/// that it reads.
+fn spell_exit(operations: &[Operation]) -> Option<(ActionKind, Vec<i64>)> {
+    let Some(Operation::ApplyAction { kind, inputs, .. }) = operations.last() else {
+        return None;
+    };
+    if !kind.is_resolving_spell_exit() {
+        return None;
+    }
+    let constant = |register: &Register| {
+        operations.iter().find_map(|operation| {
+            if let Operation::ConstInt { out, value } = operation
+                && out == register
+            {
+                Some(*value)
+            } else {
+                None
+            }
+        })
+    };
+    let values: Option<Vec<i64>> = inputs.iter().map(constant).collect();
+    Some((*kind, values?))
 }
 
 /// The registers of `program` for the definition and player parameters of the

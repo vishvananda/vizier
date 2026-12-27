@@ -53,3 +53,14 @@ fn the_parity_that_the_source_chose_reads_both_ways() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn an_exit_of_the_spell_follows_both_casting_arms() {
+    let audit = super::tests::audit(
+        "Sorcery",
+        "Kicker {2}{W}\n\
+         Draw a card. If this spell was kicked, you gain 2 life.\n\
+         Exile Node Probe.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
