@@ -1000,16 +1000,16 @@ impl Driver {
         let Some(combat) = view.combat.as_ref() else {
             return Ok(());
         };
-        let attacker = view
-            .turn
-            .active_player
-            .ok_or_else(|| ComplianceError::fault("combat has no active player"))?;
         let defender = combat
             .defenders
             .first()
             .copied()
             .ok_or_else(|| ComplianceError::fault("combat has no defending player"))?;
-        self.finish_unblocked_combat(engine, attacker, defender)
+        // The turn of a player who left goes on without an active player
+        // (rule 800.4j). Every attacker left with that player, so any player
+        // still in the game gives the view that settles the combat.
+        let viewer = view.turn.active_player.unwrap_or(defender);
+        self.finish_unblocked_combat(engine, viewer, defender)
     }
     fn declare_attackers(
         &self,
