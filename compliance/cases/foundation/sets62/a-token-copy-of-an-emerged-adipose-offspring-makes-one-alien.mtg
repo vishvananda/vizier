@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets62.a-token-copy-of-an-emerged-adipose-offspring-makes-one-alien";
+case = "A token copy of an emerged Adipose Offspring had no emerge cost paid and makes one Alien";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Cackling Counterpart", "Adipose Offspring"];
+covers = ["707.2", "702.119a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 4 };
+  card oracle "1e21e57e-3bc9-41a8-9746-57b583a5ad63" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+  A cast $s targeting $x;
+  A pass priority; B pass priority;
+}
