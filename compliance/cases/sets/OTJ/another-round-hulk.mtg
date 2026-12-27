@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.another-round-hulk";
+case = "A transformed Hulk returns front face up as Bruce Banner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Another Round"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 4, red: 2, green: 2};
+  mana B = {};
+  card oracle "8095ca78-db19-4724-a6ff-eacc85fa2274" as $card { owner = A; zone = hand; }
+  card oracle "b6c0ee14-2028-4e8b-9acd-ff78821bca9b" as $hulk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $hulk face back;
+  A cast $card choosing { variable x = 0; };
+  A choose for $card choice 0 = [$hulk];
+}

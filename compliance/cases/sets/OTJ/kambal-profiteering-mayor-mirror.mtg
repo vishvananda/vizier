@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.kambal-profiteering-mayor-mirror";
+case = "Two Kambals copy the tokens of the other player once each, so A has four Soldiers and B has two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Kambal, Profiteering Mayor"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "619e0686-e88c-4238-8364-75395e733533" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "619e0686-e88c-4238-8364-75395e733533" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $al { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $al;
+}

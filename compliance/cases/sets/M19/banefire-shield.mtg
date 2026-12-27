@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M19.banefire-shield";
+case = "Unpreventable damage does not use up the Healing Salve shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Banefire"];
+covers = ["615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = { white: 1 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 5; target_group 1 = [B]; };
+  A pass priority;
+  B cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cast $shock targeting B;
+}

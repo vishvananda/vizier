@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CNS.brago-s-favor-giant-name";
+case = "The name of the creature card does not make its Adventure cheaper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Brago's Favor"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "395b312b-8fe6-4c28-b91d-620b5fcb9e6d" as $card { owner = A; zone = command; agenda = ["Bonecrusher Giant"]; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

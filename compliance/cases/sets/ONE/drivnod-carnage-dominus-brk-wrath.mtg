@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.drivnod-carnage-dominus-brk-wrath";
+case = "Drivnod dies together with the creature whose dies ability still triggers twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {  };
+  card oracle "51780f71-bf60-4208-94ea-76fa84790fb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $teddy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $wrath { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $wrath;
+  A choose for $teddy choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

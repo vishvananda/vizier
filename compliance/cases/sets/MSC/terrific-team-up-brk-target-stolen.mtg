@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.terrific-team-up-brk-target-stolen";
+case = "When its caster takes the creature of the opponent in response the two are pumped and deal no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6, red: 2 };
+  mana B = {  };
+  card oracle "431c5b04-7387-4724-adfa-d1eb7874e79e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5114f3e0-339d-46d6-9d44-97fa0afbd7c5" as $v { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b80d2841-03b0-42d3-ac9b-51e793b1dc24" as $w { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$a, $b]; target_group 2 = [$v]; };
+  A cast $w targeting $v;
+}

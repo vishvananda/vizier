@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.franklin-richards-ascendant-room-card";
+case = "A Room card has the mana value of both doors and is passed by discover 6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Franklin Richards, Ascendant"];
+covers = ["701.57a", "709.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {  };
+  card oracle "af20f452-5cb9-47cc-9a81-71f23204ddd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "a341eb75-e6a0-468b-8c83-61102249c648" as $room; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $sh targeting B;
+  A attack [] at B;
+  A choose for $card choice 0 = [];
+}

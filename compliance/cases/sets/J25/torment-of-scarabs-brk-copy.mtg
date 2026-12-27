@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.J25.torment-of-scarabs-brk-copy";
+case = "A Copy Enchantment copy of the Curse may enchant another player, who then pays or loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, blue: 1, colorless: 5 };
+  mana B = {  };
+  mana C = {  };
+  card oracle "4ba5bcee-fc95-4d05-965e-b1762529ec5f" as $card { owner = A; zone = hand; }
+  card oracle "87bc0b1f-49ef-4c06-9049-2c148b467882" as $ce { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [C]; };
+  A cast $ce;
+  A choose for $ce choice 0 = $card;
+  A choose for $ce choice 0 = B;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+}

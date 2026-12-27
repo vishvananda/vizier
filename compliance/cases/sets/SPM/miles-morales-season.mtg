@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SPM.miles-morales-season";
+case = "Doubling with Doubling Season puts the counters on a second time, so each kind becomes three times as many";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Miles Morales // Ultimate Spider-Man"];
+covers = ["701.10e", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be48c721-bdc6-4f2c-96d6-82d934b31615" as $card { owner = A; controller = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$spider] at B;
+}

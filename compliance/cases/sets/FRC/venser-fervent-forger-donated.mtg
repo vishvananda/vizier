@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FRC.venser-fervent-forger-donated";
+case = "At the end step A cannot sacrifice the token that B controls, so it stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Venser, Fervent Forger"];
+covers = ["701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6, blue: 1 };
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "9b1ae6d8-0cf3-4a67-9241-37f4bc5ddbdd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A cast $d choosing { target_group 1 = [B]; target_group 2 = [$created_token_1]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

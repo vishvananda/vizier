@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C14.deep-sea-kraken-instant-speed";
+case = "A Kraken can be suspended only when it could be cast, not in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Deep-Sea Kraken"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {blue: 3};
+  mana B = {};
+  card oracle "54de4a7f-86f4-4029-80f7-bc25d6509cc8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+}

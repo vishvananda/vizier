@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NPH.postmortem-lunge-flicker";
+case = "The returned creature that leaves and comes back is a new object and is not exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Postmortem Lunge"];
+covers = ["603.7c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, white: 1 };
+  mana B = {};
+  card oracle "aacd1aae-1bf0-43e4-99f4-c6d738af812c" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $t { owner = A; zone = graveyard; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$t]; };
+  A cast $shift targeting $t;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

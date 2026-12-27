@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BRC.machine-god-s-effigy-copy-of-copy";
+case = "Sculpting Steel copies the Effigy that copied a creature and gets the artifact copy with its abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Machine God's Effigy"];
+covers = ["707.2", "707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "64ebdd6f-acde-4aab-a86b-2798bad5f70c" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sorc;
+  A cast $steel;
+  A choose for $steel choice 0 = $card;
+  A activate $steel ability printed 2 choosing { target_group 1 = [B]; };
+}

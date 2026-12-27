@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MAT.spark-rupture-p-older-humility";
+case = "Spark Rupture that enters after Humility sets the size from the loyalty counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Spark Rupture"];
+covers = ["613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $hum { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "82e5642a-0803-432c-85d3-091fca75c82f" as $card { owner = A; zone = hand;  }
+  card oracle "0b768f8f-2213-45b9-bced-8fb1bbb441c3" as $tib { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+A cast $card;
+}

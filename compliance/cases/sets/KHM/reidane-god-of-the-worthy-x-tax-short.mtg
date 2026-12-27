@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.reidane-god-of-the-worthy-x-tax-short";
+case = "Banefire with X three has mana value four on the stack and costs two more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Reidane, God of the Worthy // Valkmira, Protector's Shield"];
+covers = ["202.3e", "601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $bf { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  B cast $bf choosing { variable x = 3; target_group 1 = [A]; };
+}

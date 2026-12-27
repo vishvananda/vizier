@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.UNF.dee-kay-finder-of-the-lost-brk-gone";
+case = "An opponent leaves with the trigger of a rolled 2 on the stack and the other one still loses 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF"];
+covers = ["608.2"];
+
+seed = 15;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = {  };
+  mana C = {  };
+  card oracle "e4a338d5-8cd5-4583-893b-ebbede2280c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $die { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $die ability printed 2 hold;
+  A pass priority; B pass priority; C pass priority;
+  C concede;
+  A pass priority; B pass priority;
+}

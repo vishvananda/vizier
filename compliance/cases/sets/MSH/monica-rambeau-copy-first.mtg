@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSH.monica-rambeau-copy-first";
+case = "The transform ability itself is countered first, and its copy still turns Monica into Photon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Monica Rambeau // Photon, Living Light"];
+covers = ["707.10", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 4 };
+  mana B = { blue: 1 };
+  card oracle "8dd929cb-0fe1-4cb3-bc8d-96ca37f194f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $stifle { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 hold;
+  A activate $engine ability printed 1 hold targeting $created_ability_1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $stifle targeting $created_ability_1;
+}

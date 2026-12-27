@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSC.the-fantastic-four-p-taken";
+case = "The mode that A chose cannot be chosen again by the player who takes control of The Fantastic Four that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "The Fantastic Four"];
+covers = ["700.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 2, colorless: 5 };
+  mana A = { red: 1, colorless: 3 };
+  card oracle "a2281c99-3f45-441b-8e78-7f1f29bf1dcd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3a51485b-31b2-4fa5-824a-a919f9d28ca8" as $boil { owner = A; zone = hand;  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand;  }
+  card oracle "3a51485b-31b2-4fa5-824a-a919f9d28ca8" as $boil2 { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+B pass priority;
+A cast $boil;
+A choose for $card choice 0 = 4;
+A pass priority; B pass priority;
+B pass priority; A pass priority;
+B cast $treason targeting $card;
+B cast $boil2;
+B choose for $card choice 0 = 4;
+}

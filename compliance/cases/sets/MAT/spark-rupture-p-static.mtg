@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MAT.spark-rupture-p-static";
+case = "A planeswalker under Spark Rupture has lost its static ability too and the opponent gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Spark Rupture"];
+covers = ["613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "82e5642a-0803-432c-85d3-091fca75c82f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0b768f8f-2213-45b9-bced-8fb1bbb441c3" as $tib { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand;  }
+}
+
+actions {
+A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

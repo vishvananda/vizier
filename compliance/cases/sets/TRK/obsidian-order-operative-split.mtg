@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.obsidian-order-operative-split";
+case = "Casting one half of a split card drains nobody, and the modal spell after it drains for one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Obsidian Order Operative"];
+covers = ["700.2", "709.3a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, white: 1 };
+  mana B = {};
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "7145e1b7-b991-4651-b21d-0620cb017090" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "212af747-2ac1-4d33-9456-8b3cc8988f5d" as $find { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $find choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

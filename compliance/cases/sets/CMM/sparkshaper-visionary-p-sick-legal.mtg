@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.sparkshaper-visionary-p-sick-legal";
+case = "The same Bird of a planeswalker that A has controlled since the turn began attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sparkshaper Visionary"];
+covers = ["302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5e674793-6586-44a4-b936-a71203c5850a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0b768f8f-2213-45b9-bced-8fb1bbb441c3" as $tib { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+A pass priority; B pass priority;
+A choose for $card choice 0 = [$tib];
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+A attack [$tib] at B;
+}

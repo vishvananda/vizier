@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BOK.disrupting-shoal-brk-copy";
+case = "A copy of a Shoal cast for the exiled card keeps X and counters the same spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "2912d93d-ed51-41ef-b64f-3cb6581c09e5" as $card { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = B; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $g hold choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$g]; variable x = 2; exile = $crow; };
+  A cast $tw hold targeting $card;
+  A pass priority; B pass priority;
+  A choose for $tw choice 0 = $g;
+  B pass priority; A pass priority;
+}

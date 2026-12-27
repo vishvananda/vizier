@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TRC.s-s-botany-bay-taken";
+case = "A new controller of the Spacecraft gets back their own creature card that it exiled for another player, not that player's card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "S.S. Botany Bay"];
+covers = ["607.2a", "108.3", "608.2c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8284c6ae-d86e-4f72-81da-7d3f9861fd12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r3 { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  B choose for $card choice 0 = $theirs;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mine;
+  B cast $treason targeting $card;
+  B attack [$card] at A;
+}

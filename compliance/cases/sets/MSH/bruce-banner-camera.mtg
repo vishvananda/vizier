@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.bruce-banner-camera";
+case = "A copy of the transform ability turns Banner into the Hulk, and the ability itself then does not turn him back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Bruce Banner // The Incredible Hulk"];
+covers = ["701.27f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, green: 2, colorless: 4};
+  mana B = {};
+  card oracle "b6c0ee14-2028-4e8b-9acd-ff78821bca9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10777360-c046-43e3-ab44-9d0b926fbbf8" as $cam { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"film": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2 hold;
+  A activate $cam ability printed 2 targeting $created_ability_1;
+}

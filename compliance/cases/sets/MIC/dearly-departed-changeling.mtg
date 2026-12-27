@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIC.dearly-departed-changeling";
+case = "A changeling is a Human and enters with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dearly Departed"];
+covers = ["702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 1};
+  mana B = {};
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = A; zone = graveyard; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $ch { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ch;
+}

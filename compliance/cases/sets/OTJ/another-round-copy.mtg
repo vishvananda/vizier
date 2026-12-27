@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTJ.another-round-copy";
+case = "A copy of Another Round with X = 1 does the process twice too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Another Round"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 2, colorless: 4};
+  mana B = {};
+  card oracle "8095ca78-db19-4724-a6ff-eacc85fa2274" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; };
+  A cast $tw targeting $card;
+  A choose for $card choice 0 = [$crab];
+  A choose for $card choice 0 = [$crab];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$crab];
+  A choose for $card choice 0 = [$crab];
+}

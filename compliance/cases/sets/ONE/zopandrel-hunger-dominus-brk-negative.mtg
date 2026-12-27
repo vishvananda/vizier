@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ONE.zopandrel-hunger-dominus-brk-negative";
+case = "A creature with power minus two is doubled to power minus four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "b168e4e6-f572-4d9f-b98f-95b2611354cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $d1 { owner = B; zone = hand; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $d2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $d1 hold;
+  B pass priority; A pass priority;
+  B choose for $d1 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $d2 hold;
+  B pass priority; A pass priority;
+  B choose for $d2 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MAT.calix-guided-by-fate-second";
+case = "Declining the copy for the first creature leaves it open for the second creature of the same combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Calix, Guided by Fate"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1};
+  mana B = {};
+  card oracle "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $hs { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $hs targeting $host;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A attack [$card, $host] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $anthem;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.the-lord-of-pain-p-exchange";
+case = "An exchange of life totals does not happen when an opponent of The Lord of Pain would end higher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "The Lord of Pain"];
+covers = ["119.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana B = {};
+  player B { life = 5; }
+  mana A = { colorless: 6 };
+  card oracle "b194f277-5045-4391-8b48-d555a6d657a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $conduit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A activate $conduit ability printed 1 choosing { target_group 1 = [A, B]; };
+}

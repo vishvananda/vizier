@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.eddie-brock-room-partner";
+case = "With X = 6 the same sacrifice draws six cards and lets a card with mana value 5 enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Eddie Brock // Venom, Lethal Protector"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 3 };
+  mana B = {  };
+  card oracle "fe01c96b-eb78-4477-bec2-944b2a28c778" as $card { owner = A; zone = hand; }
+  card oracle "af20f452-5cb9-47cc-9a81-71f23204ddd0" as $fr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a341eb75-e6a0-468b-8c83-61102249c648" as $gh { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l7; }
+}
+
+actions {
+  A cast $card face back;
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $fr;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $angel;
+}

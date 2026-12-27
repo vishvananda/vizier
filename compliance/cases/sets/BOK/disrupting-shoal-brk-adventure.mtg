@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.disrupting-shoal-brk-adventure";
+case = "An Adventure spell has the mana value of the Adventure, so X equal to two counters Stomp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "2912d93d-ed51-41ef-b64f-3cb6581c09e5" as $card { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $g hold choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$g]; variable x = 2; exile = $crow; };
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLB.nalfeshnee-countered";
+case = "The creature spell from exile is countered above its trigger and the copy is still made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nalfeshnee"];
+covers = ["603.2", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { blue: 2 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "97a85a3e-258e-49b7-8ebe-7efee808da7a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $g hold;
+  A pass priority;
+  B cast $cs targeting $g;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

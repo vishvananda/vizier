@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDM.furious-forebear-borrowed";
+case = "A creature that you control and the opponent owns dies and Forebear returns for {1}{W}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Furious Forebear"];
+covers = ["603.10a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3, red: 1, white: 2 };
+  mana B = {  };
+  card oracle "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $tr { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tr targeting $bear;
+  A cast $mu targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+}

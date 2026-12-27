@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TSB.defiant-vanguard-attacker-flickered";
+case = "A blocked attacker that left and returned is a new object and is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Defiant Vanguard"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $bear];
+  B pass priority; A pass priority;
+  B cast $shift targeting $bear;
+}

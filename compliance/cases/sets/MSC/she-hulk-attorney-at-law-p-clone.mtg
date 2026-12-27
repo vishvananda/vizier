@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.she-hulk-attorney-at-law-p-clone";
+case = "A copy of She-Hulk that entered this turn reduces the power-up by the copied mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "She-Hulk, Attorney-at-Law"];
+covers = ["707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 7 };
+  mana B = {};
+  card oracle "db99d52b-bbe6-4a48-8f2c-bf77912dc0a9" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand;  }
+}
+
+actions {
+A cast $clone;
+A choose for $clone choice 0 = $card;
+A activate $clone ability printed 2;
+}

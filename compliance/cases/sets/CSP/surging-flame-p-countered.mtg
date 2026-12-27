@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CSP.surging-flame-p-countered";
+case = "Surging Flame that is countered before its ripple resolves still ripples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Surging Flame"];
+covers = ["702.60a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card oracle "3c51b991-f6fa-44d2-81a3-0894939f3c22" as $card { owner = A; zone = hand;  }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x4; card oracle "3c51b991-f6fa-44d2-81a3-0894939f3c22" as $two; }
+}
+
+actions {
+A cast $card hold targeting B;
+A pass priority;
+B cast $cs targeting $card hold;
+B pass priority; A pass priority;
+A pass priority; B pass priority;
+A choose for $card choice 0 = true;
+A choose for $card choice 0 = $two;
+A choose for $two choice 0 = B;
+A choose for $card choice 0 = ordered [$x2, $x3, $x4];
+A pass priority; B pass priority;
+A choose for $two choice 0 = false;
+A pass priority; B pass priority;
+}

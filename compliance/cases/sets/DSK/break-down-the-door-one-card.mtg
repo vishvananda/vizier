@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.break-down-the-door-one-card";
+case = "With one card in the library it is put onto the battlefield face down and nothing goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Break Down the Door"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "a11d8372-87fb-40a2-b638-314c6a5af03b" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; };
+  A choose for $card choice 0 = $top;
+}

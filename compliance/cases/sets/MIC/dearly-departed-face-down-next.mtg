@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIC.dearly-departed-face-down-next";
+case = "A manifested Human card is no Human and gets no counter, while a Human that is cast after it does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dearly Departed"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 1};
+  mana B = {};
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = A; zone = graveyard; }
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $ss { owner = A; zone = hand; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $h { owner = A; zone = hand; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $ss;
+  A cast $h;
+}

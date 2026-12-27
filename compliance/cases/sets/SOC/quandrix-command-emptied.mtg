@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOC.quandrix-command-emptied";
+case = "All targeted cards are exiled in response, and the targeted player still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Quandrix Command"];
+covers = ["700.2", "608.2b", "701.24d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$mine]; target_group 2 = [B]; target_group 3 = [$g1]; };
+  A pass priority;
+  B activate $crypt ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+}

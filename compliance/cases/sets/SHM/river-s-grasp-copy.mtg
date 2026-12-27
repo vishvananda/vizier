@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SHM.river-s-grasp-copy";
+case = "A copy of the spell had no mana spent for it, so it neither returns a creature nor makes a player discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "River's Grasp"];
+covers = ["707.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f671583f-bd22-4d3e-bf19-fb740c607f8f" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$bear]; target_group 2 = [B]; };
+  A cast $tw hold targeting $card;
+  A pass priority;
+  B pass priority;
+  A choose for $tw choice 0 = $bear;
+  A choose for $tw choice 1 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.she-hulk-attorney-at-law-p-season";
+case = "With Doubling Season the one counter and the doubling are each doubled again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "She-Hulk, Attorney-at-Law"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, white: 1 };
+  mana B = {};
+  card oracle "db99d52b-bbe6-4a48-8f2c-bf77912dc0a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A activate $card ability printed 2;
+}

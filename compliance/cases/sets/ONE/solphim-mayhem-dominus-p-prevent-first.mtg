@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.solphim-mayhem-dominus-p-prevent-first";
+case = "The damaged opponent applies the prevention before the doubling and takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Solphim, Mayhem Dominus"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { white: 1 };
+  card oracle "895f23a2-55b7-4cc0-8939-2efaaf097e6f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand;  }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand;  }
+}
+
+actions {
+A cast $s1 targeting B hold;
+A pass priority;
+B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+B choose for $salve choice 0 = 1;
+}
