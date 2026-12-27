@@ -2427,7 +2427,8 @@ impl RuntimeQueries for RulesQuery<'_> {
     ) -> Option<i64> {
         // A creator that left has no counters for its tokens to read, and an
         // object that no effect created has no creator.
-        match crate::game::object_provenance::creator(*self, token)? {
+        self.reference_object(token)?;
+        match crate::game::object_provenance::creator(*self, token) {
             Some(creator @ crate::state::ObjectReference::Live(id)) => {
                 // A permanent that is gone, or phased out (rule 702.26b),
                 // does not exist.

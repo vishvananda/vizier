@@ -88,7 +88,7 @@ pub(super) fn reask(
     }
     Some(match wait {
         Kept::Discover | Kept::Reveal => {
-            resolving_again(engine, meta, departure, object, cursor, evaluation)
+            resolving_again(engine, meta, departure, object, &cursor, evaluation)
         }
         Kept::SpellEntry | Kept::UnstartedMay => {
             ask_unstarted_again(engine, meta, departure, cursor, evaluation)
@@ -112,7 +112,7 @@ fn resolving_again(
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
     object: ObjectId,
-    cursor: InFlightAction,
+    cursor: &InFlightAction,
     evaluation: Option<ProgramEvaluation>,
 ) -> MagicOutcome {
     let mut plan: BoundaryPlan = super::resolution_prefix(engine, object);
@@ -142,7 +142,7 @@ fn resolving_again(
         stage,
         mana_abilities: Vec::new(),
         special_mana: Vec::new(),
-        answers: ResolutionAnswers::from_cursor(&cursor),
+        answers: ResolutionAnswers::from_cursor(cursor),
         evaluation,
     };
     engine.commit_resolution_pause(meta, RulesSource::Rule(RuleTag(104)), plan, decision)

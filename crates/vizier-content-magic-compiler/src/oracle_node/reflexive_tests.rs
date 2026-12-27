@@ -229,12 +229,11 @@ fn a_reflexive_trigger_reads_a_condition_and_the_payment_of_its_creator() {
 
 #[test]
 fn unproved_results_of_the_creator_are_refused() {
-    for text in [
-        // A partly possible removal is not a removal of two counters.
+    // A partly possible removal is not a removal of two counters.
+    refuses(
+        "Creature — Construct",
         "Whenever this creature attacks, remove two +1/+1 counters from it. When you do, tap target creature.",
-    ] {
-        refuses("Creature — Construct", text);
-    }
+    );
 }
 
 /// The result is read in the branch that holds the instruction: the body of

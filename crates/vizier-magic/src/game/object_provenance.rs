@@ -11,7 +11,7 @@ pub(super) fn creator_of_copy<'a>(
     source: &ObjectReference,
 ) -> Option<ObjectReference> {
     let query = query.into();
-    let creator = creator(query, source)??;
+    let creator = creator(query, source)?;
     let ObjectReference::Live(id) = creator else {
         return None;
     };
@@ -19,32 +19,22 @@ pub(super) fn creator_of_copy<'a>(
 }
 
 /// The object whose effect created the token `object`, or for a copy the one
-/// of the values that it took; nothing for an object that no effect created.
-/// `None` is an object that does not exist.
+/// of the values that it took. An object that no effect created has none.
 pub(super) fn creator<'a>(
     query: impl Into<RulesQuery<'a>>,
     object: &ObjectReference,
-) -> Option<Option<ObjectReference>> {
+) -> Option<ObjectReference> {
     let object = query.into().reference_object(object)?;
-    let card = object.representation.card_like();
-    if let Some(copy) = card.and_then(|card| card.copy.as_ref()) {
-        return Some(copy.creator.clone());
+    let card = object.representation.card_like()?;
+    if let Some(copy) = &card.copy {
+        return copy.creator.clone();
     }
-    Some(
-        match object
-            .representation
-            .card_like()
-            .map(|card| &card.substrate)
-        {
-            Some(CardSubstrate::Token { created_by, .. }) => Some(created_by.clone()),
-            Some(
-                CardSubstrate::Components { .. }
-                | CardSubstrate::Opaque { .. }
-                | CardSubstrate::Virtual { .. },
-            )
-            | None => None,
-        },
-    )
+    match &card.substrate {
+        CardSubstrate::Token { created_by, .. } => Some(created_by.clone()),
+        CardSubstrate::Components { .. }
+        | CardSubstrate::Opaque { .. }
+        | CardSubstrate::Virtual { .. } => None,
+    }
 }
 
 pub(super) fn created_by<'a>(

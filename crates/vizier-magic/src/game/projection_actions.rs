@@ -737,10 +737,7 @@ impl MagicEngine {
             && !sources.is_empty()
         {
             for source in sources {
-                let Ok((recipients, players)) = self.combat_damage_recipients(combat, source)
-                else {
-                    continue;
-                };
+                let (recipients, players) = self.combat_damage_recipients(combat, source);
                 builder.push_selection(
                     VisibleActionKind::AssignCombatDamage,
                     "Assign combat damage",

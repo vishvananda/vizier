@@ -267,17 +267,17 @@ impl MagicEngine {
         &self,
         combat: &crate::state::CombatState,
         source: ObjectId,
-    ) -> Result<(Vec<ObjectId>, Vec<PlayerId>), EngineFault> {
+    ) -> (Vec<ObjectId>, Vec<PlayerId>) {
         if let Some(blocker) = combat
             .blockers
             .iter()
             .find(|assignment| assignment.blocker == source)
         {
-            return Ok((blocker.attackers.clone(), Vec::new()));
+            return (blocker.attackers.clone(), Vec::new());
         }
         let mut blockers = blockers_for_attacker(combat, source);
         if let Some(defender) = self.as_unblocked_defender(combat, source) {
-            return Ok(match defender {
+            return match defender {
                 DefenderRef::Player(player) => (blockers, vec![player]),
                 DefenderRef::Planeswalker(ObjectReference::Live(object))
                 | DefenderRef::Battle(ObjectReference::Live(object)) => {
@@ -286,7 +286,7 @@ impl MagicEngine {
                 }
                 DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
                 | DefenderRef::Battle(ObjectReference::LastKnown(_)) => (blockers, Vec::new()),
-            });
+            };
         }
         let players = combat
             .attackers
@@ -303,7 +303,7 @@ impl MagicEngine {
             })
             .unwrap_or_default();
         blockers.extend(self.trampled_permanent(combat, source));
-        Ok((blockers, players))
+        (blockers, players)
     }
 
     pub(super) fn combat_assignments(
@@ -464,9 +464,7 @@ impl MagicEngine {
                 assignments.extend(assignment.map_err(CombatAssignmentError::Rejected)?);
                 continue;
             }
-            let (mut objects, players) = self
-                .combat_damage_recipients(combat, source)
-                .map_err(CombatAssignmentError::Faulted)?;
+            let (mut objects, players) = self.combat_damage_recipients(combat, source);
             if let Some(
                 DefenderRef::Planeswalker(ObjectReference::Live(object))
                 | DefenderRef::Battle(ObjectReference::Live(object)),

@@ -1293,6 +1293,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query
             .object_reference_counter_count(object, counter_kind)
     }
+    fn creator_counter_count(
+        &self,
+        token: &crate::state::ObjectReference,
+        counter_kind: i64,
+    ) -> Option<i64> {
+        self.query.creator_counter_count(token, counter_kind)
+    }
     fn object_counter_kind_count(&self, object: vizier_core::ObjectId) -> Option<usize> {
         self.query.object_counter_kind_count(object)
     }

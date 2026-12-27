@@ -48,7 +48,7 @@ pub(super) fn effect(
             }
         })
         .ok_or(EngineFault::Characteristics)?;
-    let mut captured = vec![TypedValue::Player(player)];
+    let mut values = vec![TypedValue::Player(player)];
     let stated = engine
         .pack
         .catalog()
@@ -66,7 +66,7 @@ pub(super) fn effect(
                 }
             })
             .ok_or(EngineFault::Characteristics)?;
-        captured.push(TypedValue::CardName(name));
+        values.push(TypedValue::CardName(name));
     }
     Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
@@ -83,7 +83,7 @@ pub(super) fn effect(
             predicate: None,
             priority: 0,
         }),
-        captured,
+        captured: values,
     })))
 }
 

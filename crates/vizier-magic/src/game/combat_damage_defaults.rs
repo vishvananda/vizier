@@ -62,7 +62,7 @@ impl MagicEngine {
                 amount: self.power(source)?.get().max(0),
             }]);
         }
-        let (mut objects, players) = self.combat_damage_recipients(combat, source).ok()?;
+        let (mut objects, players) = self.combat_damage_recipients(combat, source);
         // Excess damage can go past the blockers to the permanent attacked.
         let permanent = self.trampled_permanent(combat, source);
         objects.retain(|object| Some(*object) != permanent);

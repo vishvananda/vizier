@@ -277,21 +277,18 @@ fn a_required_mana_payment_compiles() {
 /// A payment can read the mana cost of an object (rules 107.3g and 118.6).
 #[test]
 fn a_payment_of_an_object_s_mana_cost_compiles() {
-    let text = "Enchant creature\nEnchanted creature has \"At the beginning of your upkeep, \
-                sacrifice this creature unless you pay its mana cost.\"";
-    let source = probe_source("Enchantment — Aura", text);
-    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
-    let rules = crate::default_ruleset().unwrap();
-    let (_, card) = compiler.compile_with_path(&source, &rules);
-    assert!(card.is_ok(), "{text}: {:?}", compiler.audit_nodes(&source));
-    // The grammar binds "its" here to what the artifact is attached to, which
-    // is not the artifact.
-    refused(
-        "Enchantment — Aura",
-        "Enchant artifact\nEnchanted artifact has \"At the beginning of your upkeep, sacrifice \
-         this artifact unless you pay its mana cost.\"",
-        "mana cost of a target",
-    );
+    for text in [
+        "Enchant creature\nEnchanted creature has \"At the beginning of your upkeep, sacrifice this \
+         creature unless you pay its mana cost.\"",
+        "Enchant artifact\nEnchanted artifact has \"At the beginning of your upkeep, sacrifice this \
+         artifact unless you pay its mana cost.\"",
+    ] {
+        let source = probe_source("Enchantment — Aura", text);
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let (_, card) = compiler.compile_with_path(&source, &rules);
+        assert!(card.is_ok(), "{text}: {:?}", compiler.audit_nodes(&source));
+    }
 }
 
 /// In turn order each player pays any amount, and the instructions that

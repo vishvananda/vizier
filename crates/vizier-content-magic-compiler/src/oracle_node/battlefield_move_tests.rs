@@ -98,26 +98,31 @@ fn a_tapped_countered_return_adds_the_tapped_operand() {
 #[test]
 fn a_countered_set_is_one_action() {
     let relocation = ActionKind::CounteredObjectRelocation;
-    for (mana_cost, type_line, text) in [
+    for (mana_cost, type_line, text, operands) in [
+        // The move of one target puts at most one card into exile, so its
+        // return names one object.
         (
             "{1}{U}",
             "Instant",
             "Exile target artifact or creature, then return that card to the battlefield under its owner's control with a +1/+1 counter on it.",
+            10,
         ),
         (
             "{1}{W}",
             "Instant — Arcane",
             "Exile target creature. At the beginning of the next end step, return that card to the battlefield under its owner's control with a +1/+1 counter on it.",
+            5,
         ),
         (
             "{4}{B}{B}",
             "Sorcery",
             "Put one, two, or three target creature cards from graveyards onto the battlefield under your control. Each of them enters with an additional -1/-1 counter on it.",
+            5,
         ),
     ] {
         assert_eq!(
             lowered(mana_cost, type_line, text, relocation),
-            [5],
+            [operands],
             "{text}"
         );
     }

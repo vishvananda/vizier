@@ -146,22 +146,17 @@ fn banding_damage_waits_for_active_and_defending_authorities() {
         },
     );
     driver.pass_window(&mut engine);
-    let active_sources = engine
-        .project(PlayerId(1))
-        .actions
-        .iter()
-        .filter(|offer| offer.kind == VisibleActionKind::AssignCombatDamage)
-        .filter_map(|offer| offer.source)
-        .collect::<Vec<_>>();
-    let defending_sources = engine
-        .project(PlayerId(2))
-        .actions
-        .iter()
-        .filter(|offer| offer.kind == VisibleActionKind::AssignCombatDamage)
-        .filter_map(|offer| offer.source)
-        .collect::<Vec<_>>();
-    assert_eq!(active_sources.len(), 1);
-    assert_eq!(defending_sources.len(), 2);
+    let sources = |engine: &MagicEngine, player| {
+        let view = engine.project(PlayerId(player));
+        let offers = view.actions.iter();
+        offers
+            .filter(|offer| offer.kind == VisibleActionKind::AssignCombatDamage)
+            .filter_map(|offer| offer.source)
+            .count()
+    };
+    // The defending player divides after the active player (rule 101.4).
+    assert_eq!(sources(&engine, 1), 1);
+    assert_eq!(sources(&engine, 2), 0);
 
     driver.commit(
         &mut engine,
@@ -190,6 +185,7 @@ fn banding_damage_waits_for_active_and_defending_authorities() {
             .iter()
             .all(|event| !matches!(event.kind, MagicEventKind::DamageDealt(_)))
     );
+    assert_eq!(sources(&engine, 2), 2);
     driver.commit(
         &mut engine,
         PlayerId(2),

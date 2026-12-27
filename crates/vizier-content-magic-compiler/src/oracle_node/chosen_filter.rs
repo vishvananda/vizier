@@ -70,10 +70,10 @@ pub(super) fn read(
             return Ok(Read::Color(chosen));
         }
     }
-    if matches!(kind, K::CardName | K::Name) {
-        if let Some(chosen) = card_name(scope) {
-            return Ok(Read::CardName(chosen));
-        }
+    if matches!(kind, K::CardName | K::Name)
+        && let Some(chosen) = card_name(scope)
+    {
+        return Ok(Read::CardName(chosen));
     }
     if matches!(kind, K::CardType | K::PermanentType)
         && let Some(register) = scope.chosen_card_type

@@ -500,7 +500,8 @@ fn graveyard_land_permission_refuses_unrepresented_operands() {
     let mut timed = valid;
     timed["args"]["changes"][0]["args"]["PlayPermission"]["terms"] =
         lurrus["args"]["changes"][0]["args"]["PlayPermission"]["terms"].clone();
-    changes.push(timed);
+    // "During each of your turns, you may play a land from your graveyard."
+    assert!(lower_permission(timed).is_ok());
     for value in changes {
         assert!(lower_permission(value.clone()).is_err(), "{value}");
     }
