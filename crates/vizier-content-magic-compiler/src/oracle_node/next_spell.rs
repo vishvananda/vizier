@@ -327,7 +327,7 @@ fn returns_to_hand<'a>(
     })
 }
 
-fn one_plus_one(counter: &ir::Operand) -> bool {
+pub(super) fn one_plus_one(counter: &ir::Operand) -> bool {
     matches!(counter, ir::Operand::Term { family, form, operands }
         if family == "CounterType"
             && form == "PTCounter"

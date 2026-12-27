@@ -56,3 +56,11 @@ fn the_next_spell_from_the_hand_returns_to_it() {
                 resolves.";
     assert_eq!(compile("Creature", text), Ok(()));
 }
+
+#[test]
+fn a_spell_gains_a_counter_and_an_ability_as_its_mana_is_spent() {
+    let text = "{T}: Add {G}. When you spend this mana to cast a Dragon creature spell, it \
+                enters with an additional +1/+1 counter on it and gains hexproof until your \
+                next turn.";
+    assert_eq!(compile("Artifact", text), Ok(()));
+}
