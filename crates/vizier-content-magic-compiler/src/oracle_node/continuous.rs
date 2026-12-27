@@ -1971,7 +1971,9 @@ fn lower_change(
             if matches!(
                 unscoped(ability),
                 ir::Ability::Replacement { .. } | ir::Ability::Conditional { .. }
-            ) && triggered_grant::is_rule(lowering, ability) =>
+            ) && triggered_grant::is_rule(lowering, ability)
+                || matches!(unscoped(ability), ir::Ability::Conditional { .. })
+                    && triggered_grant::is_modifier(lowering, ability) =>
         {
             triggered_grant::lower(lowering, scope, change, ability)
         }

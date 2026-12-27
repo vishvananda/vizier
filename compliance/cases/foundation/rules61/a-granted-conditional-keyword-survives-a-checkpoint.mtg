@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules61.a_granted_conditional_keyword_survives_a_checkpoint";
+case = "A first strike that the animated land grants itself is still there after a stop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules61", "persistence:rules61-a-granted-conditional-keyword"];
+covers = ["611.2a", "613.1f", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  card oracle "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  checkpoint;
+  A attack [$card] at B hold;
+  checkpoint;
+  B block [$giant -> $card];
+  A pass priority; B pass priority;
+}

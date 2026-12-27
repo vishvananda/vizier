@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRC.restless-spire-blocks";
+case = "On the other turn the Spire has no first strike and trades with the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Restless Spire"];
+covers = ["602.2b", "702.7b", "510.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9" as $q { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $p ability printed 2 producing blue;
+  A activate $q ability printed 2 producing red;
+  A activate $card ability printed 3;
+  B attack [$bear] at A hold;
+  A block [$card -> $bear];
+  B pass priority; A pass priority;
+}

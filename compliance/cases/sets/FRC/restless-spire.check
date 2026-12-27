@@ -1,0 +1,14 @@
+legal;
+$new.tapped = true;
+$p.tapped = true;
+$q.tapped = true;
+$card.power = 2;
+$card.toughness = 1;
+$card.colors = [blue, red];
+$card.subtypes = ["Elemental"];
+$card.card_types = ["Land", "Creature"];
+$card.zone = battlefield;
+$under.zone = A.hand;
+$top.zone = A.library;
+$bear.zone = B.graveyard;
+B.life = 20;
