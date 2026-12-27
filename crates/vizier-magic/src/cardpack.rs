@@ -321,6 +321,10 @@ impl CardPack {
         self.runtime_index.has_standing_spell_rules()
     }
 
+    pub(crate) fn states_goad(&self, ability: vizier_content_magic::AbilityDefId) -> bool {
+        self.runtime_index.states_goad(ability)
+    }
+
     pub(crate) fn has_goaders(&self) -> bool {
         self.runtime_index.has_goaders()
     }

@@ -161,7 +161,8 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     rules.daybound = pack.bound_keywords[0];
     rules.land_type = pack.land_type();
     rules.hone = pack.puts_hone_counters();
-    rules.pack = pack.guards_static_abilities().then(|| pack.clone());
+    // A departing creature of a pack that can goad is asked who goaded it.
+    rules.pack = (pack.guards_static_abilities() || pack.has_goaders()).then(|| pack.clone());
     register_counter_rules(&mut rules);
     super::licid::register(&mut rules);
     super::aura_reincarnation::register(&mut rules);

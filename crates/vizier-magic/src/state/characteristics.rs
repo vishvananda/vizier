@@ -113,7 +113,9 @@ pub(crate) use static_selector::{is_modified, static_selector_matches};
 mod combat_grants;
 #[path = "characteristics/required_blocking.rs"]
 mod required_blocking;
-pub(crate) use required_blocking::{goaders, required_block_instances, static_combat_requirements};
+pub(crate) use required_blocking::{
+    goaders, may_be_goaded, required_block_instances, static_combat_requirements,
+};
 #[path = "characteristics/count_scaled.rs"]
 mod count_scaled;
 mod domain_count;

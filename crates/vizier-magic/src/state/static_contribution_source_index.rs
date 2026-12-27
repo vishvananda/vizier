@@ -112,6 +112,20 @@ impl MagicState {
         Ok(sources)
     }
 
+    /// Whether an object of the game can have a static ability that another
+    /// object or an effect gave it.
+    pub(crate) fn static_abilities_may_be_granted(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Result<bool, CharacteristicError> {
+        let granters = self.with_static_source_index(game, catalog, rules, |index| {
+            !index.static_granters.is_empty()
+        })?;
+        Ok(granters || self.characteristic_effects_may_grant_abilities(game, rules)?)
+    }
+
     /// Whether `object` is a static contribution source as the index of its
     /// game has it, or `None` when that index is absent or out of date.
     pub(crate) fn known_static_source(&self, object: ObjectId) -> Option<bool> {
