@@ -19,6 +19,17 @@ pub(super) fn matches(
     // Transfigure searches for a creature card only (rule 702.71a).
     let creature =
         *predicate == TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue;
+    // A choice during a resolution is made for the controller of the ability,
+    // so "you control" in its test names that player (rule 109.5).
+    if matches!(predicate, TargetPredicate::PermanentCharacteristics { .. }) {
+        return matches!(target, TargetRef::Object(object) if super::query::permanent_characteristics_match(
+            query,
+            *object,
+            predicate,
+            Some(controller),
+            Some(source),
+        ));
+    }
     if !creature && *predicate != TargetPredicate::SourceControllerLibraryCardWithSourceManaValue {
         return super::query::predicate_matches(query, predicate, controller, None, target);
     }

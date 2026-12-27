@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow63.amass_with_two_armies_asks_which_one";
+case = "A controls two changelings and casts Lazotep Reaver, and A chooses which of the two gets the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["701.47a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "85643f9b-49ea-434b-9f27-c1431064345e" as $x { owner = A; zone = hand;  }
+  card oracle "2977aae2-225d-4f3f-8bf7-535f542a7391" as $b { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "2977aae2-225d-4f3f-8bf7-535f542a7391" as $d { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $x;
+  A choose for $x choice 0 = $b;
+}
