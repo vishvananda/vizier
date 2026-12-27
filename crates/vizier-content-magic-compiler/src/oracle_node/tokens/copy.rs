@@ -236,7 +236,12 @@ pub(super) fn of_set(
         ));
     }
     let set = lowering.field("objects", |lowering| match members {
-        Members::Each => set_of(lowering, scope, objects),
+        // Each member of a grouped event is copied, also one that left, as
+        // it last existed (rule 608.2h).
+        Members::Each => match super::super::event_members::all(lowering, scope, objects) {
+            Some(all) => Ok((all, vizier_rules::MAXIMUM_BOUNDED_ITEMS)),
+            None => set_of(lowering, scope, objects),
+        },
         Members::Chosen => chosen(lowering, scope, players, objects),
     })?;
     each_of(lowering, scope, players, token, entry, set.0, exceptions)
