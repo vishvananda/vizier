@@ -372,6 +372,9 @@ pub(super) fn read(
 
 fn narrow(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lowered<Register> {
     let depth = scope.emitter.depth();
+    if let Some(rest) = still_there(lowering, scope, set) {
+        return rest;
+    }
     if scope.card_sets.unsure || scope.card_sets.branch.is_some_and(|branch| depth < branch) {
         return Err(lowering.refuse(
             "ObjectSet",
@@ -424,6 +427,36 @@ fn narrow(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lo
         return exclude(lowering, scope, cards, excluding);
     }
     Err(lowering.refuse("ObjectSet", set, NodeCapability::Slot("card set")))
+}
+
+/// "If it's still in your library": after a branch moved them or not, the
+/// cards of a looked-at set that are still in the zone of one player are read
+/// from the game, so what the branch did need not be known (rule 400.7).
+/// `None` is another set, or no such branch.
+fn still_there(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    node: &ir::ObjectSet,
+) -> Option<Lowered<Register>> {
+    let depth = scope.emitter.depth();
+    if scope.card_sets.unsure || scope.card_sets.branch.is_none_or(|branch| depth >= branch) {
+        return None;
+    }
+    let ir::ObjectSet::InZone { objects, zone } = node else {
+        return None;
+    };
+    let result = whole(objects)?;
+    if scope.card_sets.spent.contains(&result) || scope.card_sets.departed.contains(&result) {
+        return None;
+    }
+    let set = scope.card_sets.sets.get(&result)?;
+    let (Some(owner), of) = (set.owner, set.zone) else {
+        return None;
+    };
+    if !is_zone(of, zone) {
+        return None;
+    }
+    Some(held(lowering, scope, node, result).map(|cards| in_zone(scope, of, owner, cards)))
 }
 
 /// The revealed cards of several players that the filter takes, after a draw
