@@ -35,6 +35,13 @@ pub(super) fn castable_cards(
         .filter(move |&object| can_cast(engine, player, object))
 }
 
+/// The casts from the command zone of the commander cards of this object.
+pub(super) fn casts(engine: &MagicEngine, object: ObjectId) -> Option<u32> {
+    let state = engine.state.objects().get(object)?;
+    let game = engine.state.active_instance();
+    u32::try_from(commander::casts_of(&engine.state, game, state)?).ok()
+}
+
 pub(super) fn tax(
     engine: &MagicEngine,
     subject: InFlightSubject,

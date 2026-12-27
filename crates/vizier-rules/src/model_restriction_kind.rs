@@ -364,6 +364,9 @@ tagged_kinds! {
         /// its delayed trigger (rules 103.6b and 603.7g). The operand is one
         /// if a trigger of its own waits for each opponent.
         RevealFromOpeningHand = 192,
+        /// A commander that the controller designated costs {1} less for each
+        /// time it was cast from the command zone this game.
+        CommanderSpellCostReductionPerCast = 252,
     }
 }
 
@@ -585,6 +588,7 @@ impl RestrictionKind {
             | Self::CantAttackUnlessControllerSacrificesLand
             | Self::ControllerChangeToOtherPlayer
             | Self::SpellSacrificeSwampPerBlackManaSymbol
+            | Self::CommanderSpellCostReductionPerCast
             | Self::ActivatedAbilitySacrificeSwampPerBlackManaSymbol
             | Self::AttacksAlone
             | Self::PermanentsEnterTapped
@@ -666,6 +670,7 @@ impl RestrictionKind {
             | Self::NonmanaActivationCostReduction
             | Self::MorphCostIncrease
             | Self::SpellSacrificeSwampPerBlackManaSymbol
+            | Self::CommanderSpellCostReductionPerCast
             | Self::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
                 Some(CapabilityIr::CostCalculation)
             }

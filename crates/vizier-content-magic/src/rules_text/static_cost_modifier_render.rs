@@ -307,6 +307,9 @@ pub(super) fn drought_text(modifier: crate::StaticCostModifier<'_>) -> &'static 
         | crate::StaticCostModifier::ActivationAdjustment { .. } => {
             unreachable!("generic cost modifiers render in the caller")
         }
+        crate::StaticCostModifier::CommanderSpellReductionPerCast => {
+            "Your commander costs {1} less to cast for each time it's been cast from the command zone this game."
+        }
         crate::StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol => {
             "Spells cost an additional \"Sacrifice a Swamp\" to cast for each black mana symbol in their mana costs."
         }
