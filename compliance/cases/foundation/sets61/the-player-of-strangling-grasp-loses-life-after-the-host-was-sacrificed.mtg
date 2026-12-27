@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.sets61.the-player-of-strangling-grasp-loses-life-after-the-host-was-sacrificed";
+case = "The player who sacrifices the creature enchanted with Strangling Grasp loses 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets61-grasp-host-sacrificed"];
+covers = ["608.2h", "608.2c"];
+
+state {
+mana A = {};
+turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+mana B = { black: 2, colorless: 1 };
+card oracle "ffc1fe11-0ecb-4497-a266-0817c79477e9" as $strangler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+B cast $murder targeting $strangler hold;
+checkpoint;
+B pass priority;
+A pass priority;
+A choose for $strangler choice 0 = $jace;
+B pass priority;
+A pass priority;
+B attack [] at A;
+B pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+A pass priority;
+B pass priority;
+}

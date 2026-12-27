@@ -621,15 +621,28 @@ fn controller_of(
             source,
         ));
     }
+    // "Enchanted permanent's controller sacrifices a permanent, then that
+    // player loses 1 life": the host can be what leaves. The second mention
+    // is the player that the first one read (rules 608.2c and 608.2h).
+    let of_host = matches!(object, ir::ObjectRef::AttachedToCurrentOrLastKnown(aura)
+        if matches!(aura.as_ref(), ir::ObjectRef::Source))
+        && scope.emitter.depth() == 0;
+    if of_host && let Some(player) = scope.host_controller {
+        return Ok(player);
+    }
     let object = lowering.field("ControllerOf", |lowering| {
         super::objects::lower_object(lowering, scope, object)
     })?;
-    Ok(query_player(
+    let player = query_player(
         scope,
         QueryKind::TargetController,
         Capability::StateQuery,
         object,
-    ))
+    );
+    if of_host {
+        scope.host_controller = Some(player);
+    }
+    Ok(player)
 }
 
 /// The owner of the object that `object` names (rule 108.3).
