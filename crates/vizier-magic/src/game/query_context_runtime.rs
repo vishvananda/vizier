@@ -1297,6 +1297,15 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn object_is_blocking(&self, object: &ObjectReference) -> Option<bool> {
         self.reference_object(object)?;
+        // A departed creature was blocking if its snapshot says so.
+        if let ObjectReference::LastKnown(id) = object {
+            let relations = &self.last_known(*id)?.relations;
+            return Some(
+                relations
+                    .iter()
+                    .any(|relation| relation.kind == RelationKind::CombatBlocking),
+            );
+        }
         let ObjectReference::Live(object) = object else {
             return Some(false);
         };

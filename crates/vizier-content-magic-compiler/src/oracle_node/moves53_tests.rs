@@ -369,17 +369,16 @@ fn a_rule_about_present_objects_reads_the_sides_of_a_block() {
 
 /// Last known information keeps the identity of a permanent, so a trigger
 /// can tell the departed source from another object (rules 400.7 and 608.2h).
-/// It keeps no side of a block.
+/// It keeps that a creature was blocking, but no pair of a block.
 #[test]
 fn a_departed_permanent_keeps_its_identity() {
     for text in [
         "Whenever another creature you control or a land you control is put into a graveyard from the battlefield, put a +1/+1 counter on target creature you control.",
         "Whenever this creature or another creature is returned to your hand from the battlefield, create a 1/1 white Soldier creature token.",
+        "Whenever a blocking creature an opponent controls dies, draw a card.",
     ] {
         assert!(compiled("Creature — Advisor", text).is_some(), "{text}");
     }
-    let blocking = "Whenever a blocking creature an opponent controls dies, draw a card.";
-    assert!(compiled("Creature — Advisor", blocking).is_none());
 }
 
 /// A static change of a later layer selects by what is attached to each

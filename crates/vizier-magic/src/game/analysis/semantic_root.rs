@@ -1067,6 +1067,7 @@ fn relations_recorded<'a>(
                 crate::state::RelationKind::CombatOpponent
                     | crate::state::RelationKind::CombatBandmate
                     | crate::state::RelationKind::CombatAttacking
+                    | crate::state::RelationKind::CombatBlocking
             ) || graph.relations.iter().any(|record| {
                 record.kind == relation.kind
                     && record.from == relation.from

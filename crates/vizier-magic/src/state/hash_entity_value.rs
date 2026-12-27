@@ -244,6 +244,7 @@ pub(in crate::state) fn hash_relation_kind<H: StateHasher>(hash: &mut H, value: 
         RelationKind::CombatOpponent => 6,
         RelationKind::CombatBandmate => 7,
         RelationKind::CombatAttacking => 8,
+        RelationKind::CombatBlocking => 9,
     });
 }
 

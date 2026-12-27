@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFC.death-tyrant-returns";
+case = "Death Tyrant returns from the graveyard tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Death Tyrant"];
+covers = ["110.5b", "602.2", "113.6b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "fa944633-e078-41bb-9c7d-4f6b669c27a5" as $tyrant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $tyrant ability printed 3;
+}
