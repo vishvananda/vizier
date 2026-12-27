@@ -631,14 +631,15 @@ pub(super) fn plan(
     let mut planned = choices.clone();
     planned.ordered_objects = objects.to_vec();
     let matched = Matched::new(engine, player, subject, &list, &planned)?;
-    let mut discarding = false;
+    let mut moving = None;
     for (position, reference) in objects.iter().enumerate() {
         let ObjectReference::Live(object) = reference else {
             return None;
         };
         let object = *object;
-        let cost = &costs[*list.slots.get(*matched.slot_of.get(&object)?)?];
-        let Some((request, discard)) = departure(engine, cost, object)? else {
+        let part = *list.slots.get(*matched.slot_of.get(&object)?)?;
+        let cost = &costs[part];
+        let Some(request) = departure(engine, cost, object)? else {
             stay(
                 engine,
                 player,
@@ -648,7 +649,7 @@ pub(super) fn plan(
                 preceding_mutations,
                 mutations,
             )?;
-            discarding = false;
+            moving = None;
             continue;
         };
         let prior_moves = context.requests.iter().map(Vec::len).sum::<usize>();
@@ -658,12 +659,12 @@ pub(super) fn plan(
             .len()
             .checked_add(context.preceding_zone_changes)?
             .checked_add(prior_moves)?;
-        // The cards of one discard cost are one event (rule 603.2c).
+        // The objects of one part of a cost are one event (rule 603.2c).
         match context.requests.last_mut() {
-            Some(batch) if discard && discarding => batch.push(request),
+            Some(batch) if moving == Some(part) => batch.push(request),
             Some(_) | None => context.requests.push(vec![request]),
         }
-        discarding = discard;
+        moving = Some(part);
         context.locked_choices.ordered_objects[position] =
             ObjectReference::LastKnown(LastKnownId::from_index(u32::try_from(index).ok()?));
     }
@@ -684,8 +685,8 @@ pub(super) fn plan(
     Some(())
 }
 
-/// The zone change that pays one slot, and whether it discards. The inner
-/// `None` is a component whose object stays.
+/// The zone change that pays one slot. The inner `None` is a component whose
+/// object stays.
 #[allow(
     clippy::option_option,
     reason = "The outer value is a failed payment, the inner one an object that stays"
@@ -694,40 +695,34 @@ fn departure(
     engine: &MagicEngine,
     cost: &AdditionalCostDefinition,
     object: ObjectId,
-) -> Option<Option<(crate::state::ZoneChangeRequest, bool)>> {
+) -> Option<Option<crate::state::ZoneChangeRequest>> {
     let owner = engine.owner(object)?;
     let request = match cost {
         AdditionalCostDefinition::SacrificePermanent(_)
         | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
         | AdditionalCostDefinition::SacrificeTokenSubtype(_)
         | AdditionalCostDefinition::SacrificeAttachedCreature
-        | AdditionalCostDefinition::SacrificePermanents { .. } => (
-            engine
-                .additional_cost_move(object, owner)
-                .with_reason(ZoneMoveReason::Sacrifice),
-            false,
-        ),
+        | AdditionalCostDefinition::SacrificePermanents { .. } => engine
+            .additional_cost_move(object, owner)
+            .with_reason(ZoneMoveReason::Sacrifice),
         AdditionalCostDefinition::DiscardChosenCard
         | AdditionalCostDefinition::DiscardCard { .. }
         | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
-        | AdditionalCostDefinition::DiscardMatching { .. } => (
-            engine
-                .additional_cost_move(object, owner)
-                .with_reason(ZoneMoveReason::Discard(DiscardCause::Cost)),
-            true,
-        ),
+        | AdditionalCostDefinition::DiscardMatching { .. } => engine
+            .additional_cost_move(object, owner)
+            .with_reason(ZoneMoveReason::Discard(DiscardCause::Cost)),
         AdditionalCostDefinition::ReturnPermanentsToHand { .. } => {
-            (engine.additional_cost_return_move(object, owner), false)
+            engine.additional_cost_return_move(object, owner)
         }
         AdditionalCostDefinition::ExilePermanent(_)
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
         | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_) => {
-            (engine.additional_cost_exile_move(object), false)
+            engine.additional_cost_exile_move(object)
         }
         AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. } => {
-            (engine.library_bottom_cost_move(object, owner), false)
+            engine.library_bottom_cost_move(object, owner)
         }
         // A reveal or a grantor is the only part of its cost.
         AdditionalCostDefinition::RevealCardsFromHand { .. }
@@ -774,7 +769,7 @@ fn departure(
         // The card goes to the graveyard of its owner.
         AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => {
-            (engine.additional_cost_move(object, owner), false)
+            engine.additional_cost_move(object, owner)
         }
         AdditionalCostDefinition::TapPermanent(_)
         | AdditionalCostDefinition::TapPermanentCount { .. }
