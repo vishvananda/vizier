@@ -12,7 +12,7 @@
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     CardSubstrate, CommittedEvent, DamageRecipient, EvaluationValue, MagicEventKind,
-    ObjectReference, ProgramEvaluation, ZoneKind,
+    ObjectReference, ObjectRole, ProgramEvaluation, StackChoices, TargetRef, ZoneKind,
 };
 use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
@@ -243,23 +243,19 @@ pub(super) fn observe(
     Ok(())
 }
 
-/// The draws of an event body count for each instruction that waits for it:
-/// a body in place of a draw makes the later draws of that instruction
-/// (rules 608.2c and 614.11). A program reads its total before and after one
-/// instruction, so a draw that a body makes during another instruction is in
-/// no difference. Work: one pass over the events for each waiting frame.
+/// A body in place of a draw makes that draw, and the later draws of the
+/// instruction. The cards that the drawing player draws there count for each
+/// instruction that waits for the body (rules 608.2c, 614.6 and 614.11). The
+/// player of such an instruction is its controller or a player that it
+/// targets; another player's cards were not drawn this way (rule 614.6). A
+/// program reads its total before and after one instruction, so a draw that a
+/// body makes during another instruction is in no difference. Work: one pass
+/// over the events for each waiting frame.
 fn observe_waiting_draws(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
     events: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
-    if evaluation.caller.is_none() {
-        return Ok(());
-    }
-    let drawn = cards_drawn(events)?;
-    if drawn == 0 {
-        return Ok(());
-    }
     let mut next = evaluation.caller.as_deref_mut();
     while let Some(frame) = next {
         let program = engine
@@ -269,26 +265,37 @@ fn observe_waiting_draws(
             .ok_or(EngineFault::AbilityProgram)?;
         let tag = vizier_rules::PERFORMED_DRAWS_CAPTURE;
         if program.captures.iter().any(|capture| capture.tag == tag) {
-            let entry = frame
-                .evaluation
-                .continuation
-                .state
-                .captures
-                .entry(tag)
-                .or_insert(EvaluationValue::Int(0));
-            let EvaluationValue::Int(total) = entry else {
-                return Err(EngineFault::ProgramEvaluation);
-            };
-            *total = add(*total, drawn)?;
+            let drawn = cards_drawn(engine, frame.object, events)?;
+            if drawn != 0 {
+                let entry = frame
+                    .evaluation
+                    .continuation
+                    .state
+                    .captures
+                    .entry(tag)
+                    .or_insert(EvaluationValue::Int(0));
+                let EvaluationValue::Int(total) = entry else {
+                    return Err(EngineFault::ProgramEvaluation);
+                };
+                *total = add(*total, drawn)?;
+            }
         }
         next = frame.evaluation.caller.as_deref_mut();
     }
     Ok(())
 }
 
-fn cards_drawn(events: &[CommittedEvent]) -> Result<i64, EngineFault> {
+/// The cards that the controller of `waiting`, or a player that it targets,
+/// drew.
+fn cards_drawn(
+    engine: &MagicEngine,
+    waiting: ObjectId,
+    events: &[CommittedEvent],
+) -> Result<i64, EngineFault> {
     events.iter().try_fold(0, |drawn, event| {
-        if let MagicEventKind::CardsDrawn { cards, .. } = &event.kind {
+        if let MagicEventKind::CardsDrawn { player, cards, .. } = &event.kind
+            && is_drawer(engine, waiting, *player)
+        {
             let count = i64::try_from(cards.transitions.len())
                 .map_err(|_| EngineFault::ProgramEvaluation)?;
             add(drawn, count)
@@ -296,6 +303,25 @@ fn cards_drawn(events: &[CommittedEvent]) -> Result<i64, EngineFault> {
             Ok(drawn)
         }
     })
+}
+
+fn is_drawer(engine: &MagicEngine, waiting: ObjectId, player: PlayerId) -> bool {
+    let query = engine.rules_query();
+    let targeted = |choices: &StackChoices| {
+        choices
+            .targets()
+            .any(|target| *target == TargetRef::Player(player))
+    };
+    query.controller(waiting) == Some(player)
+        || query.object(waiting).is_some_and(|object| {
+            if let ObjectRole::Spell(spell) = &object.role {
+                targeted(&spell.choices)
+            } else if let ObjectRole::StackAbility(ability) = &object.role {
+                targeted(&ability.choices)
+            } else {
+                false
+            }
+        })
 }
 
 fn extend(
