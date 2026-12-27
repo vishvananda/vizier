@@ -682,10 +682,18 @@ fn evaluate_basic_action(
             ));
             Ok(())
         }
-        (ActionKind::ControlPlayerNextTurn, [controller, player]) => {
+        (
+            kind @ (ActionKind::ControlPlayerNextTurn | ActionKind::ControlPlayerNextCombat),
+            [controller, player],
+        ) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::ControlPlayer {
                 controller: player_value(registers, controller.index)?,
                 player: player_value(registers, player.index)?,
+                span: if kind == ActionKind::ControlPlayerNextCombat {
+                    crate::state::ControlSpan::NextCombat
+                } else {
+                    crate::state::ControlSpan::NextTurn
+                },
             }));
             Ok(())
         }

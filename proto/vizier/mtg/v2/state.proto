@@ -1163,6 +1163,7 @@ message TurnMachineState {
 enum PlayerControlSpan {
   PLAYER_CONTROL_SPAN_UNSPECIFIED = 0;
   PLAYER_CONTROL_SPAN_NEXT_TURN = 1;
+  PLAYER_CONTROL_SPAN_NEXT_COMBAT = 2;
 }
 
 message PlayerControl {

@@ -39,27 +39,21 @@ pub(super) fn toward_player(
         ir::PlayerPairAction::Heist => {
             super::heist::lower(lowering, scope, operation, actor, player)
         }
-        // No decision authority lasts for a combat of another player yet
-        // (rule 723).
-        ir::PlayerPairAction::ControlNextTurn => {
+        // Rule 723: the control waits for the named turn or combat phase.
+        ir::PlayerPairAction::ControlNextTurn | ir::PlayerPairAction::ControlNextCombat => {
             let actor = lowering.field("actor", |lowering| {
                 lower_single_player(lowering, scope, actor)
             })?;
             let player =
                 lowering.field("player", |lowering| lower_player(lowering, scope, player))?;
-            super::operation::apply(
-                scope,
-                ActionKind::ControlPlayerNextTurn,
-                vec![actor, player],
-                1,
-            );
+            let kind = if matches!(action, ir::PlayerPairAction::ControlNextCombat) {
+                ActionKind::ControlPlayerNextCombat
+            } else {
+                ActionKind::ControlPlayerNextTurn
+            };
+            super::operation::apply(scope, kind, vec![actor, player], 1);
             Ok(())
         }
-        ir::PlayerPairAction::ControlNextCombat => Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("control of a player during their combat"),
-        )),
     }
 }
 

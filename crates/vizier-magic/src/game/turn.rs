@@ -110,9 +110,9 @@ pub(super) fn push_player_control(
     turn: &mut TurnMachineState,
     controller: PlayerId,
     player: PlayerId,
+    span: crate::state::ControlSpan,
     source: ObjectReference,
 ) {
-    let span = crate::state::ControlSpan::NextTurn;
     let controls = &mut turn.schedule_mut().controls;
     controls.retain(|held| held.active || held.controlled != player || held.span != span);
     controls.push(crate::state::PlayerControl {

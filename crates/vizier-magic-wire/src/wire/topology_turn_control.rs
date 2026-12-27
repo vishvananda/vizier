@@ -15,6 +15,7 @@ pub(super) fn encode(controls: &[PlayerControl]) -> Vec<wire::PlayerControl> {
             controlled: Some(encode_player(control.controlled)),
             span: match control.span {
                 ControlSpan::NextTurn => wire::PlayerControlSpan::NextTurn as i32,
+                ControlSpan::NextCombat => wire::PlayerControlSpan::NextCombat as i32,
             },
             active: control.active,
             source: Some(encode_reference(&control.source)),
@@ -28,6 +29,7 @@ pub(super) fn decode(values: Vec<wire::PlayerControl>) -> Result<Vec<PlayerContr
         .map(|value| {
             let span = match wire::PlayerControlSpan::try_from(value.span) {
                 Ok(wire::PlayerControlSpan::NextTurn) => ControlSpan::NextTurn,
+                Ok(wire::PlayerControlSpan::NextCombat) => ControlSpan::NextCombat,
                 Ok(wire::PlayerControlSpan::Unspecified) | Err(_) => {
                     return Err(WireError::new(
                         super::super::super::WireErrorKind::InvalidDomain,
