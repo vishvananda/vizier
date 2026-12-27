@@ -75,6 +75,34 @@ pub(in crate::oracle_node) fn keeps_out_opponents(written: &ir::ObjectFilter) ->
     terms.opponents && !terms.spell && !terms.not_spell && !terms.ability && terms.source.is_empty()
 }
 
+/// The color bits of "can't be the targets of blue or black spells", with
+/// whether only those of opponents count. `None` for every other filter.
+pub(in crate::oracle_node) fn keeps_out_colored_spells(
+    written: &ir::ObjectFilter,
+) -> Option<(u8, bool)> {
+    let mut terms = Terms::default();
+    terms.read(written);
+    if !terms.spell || terms.not_spell || terms.ability {
+        return None;
+    }
+    let [source] = terms.source.as_slice() else {
+        return None;
+    };
+    let named = if let ir::ObjectFilter::AnyOf(parts) = source {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(source)
+    };
+    let mut colors = vizier_content_magic::ColorSet::default();
+    for part in named {
+        let ir::ObjectFilter::Color(color) = part else {
+            return None;
+        };
+        colors.insert(crate::oracle_node::vocabulary::fixed_color(color)?);
+    }
+    (colors.bits() != 0).then_some((colors.bits(), terms.opponents))
+}
+
 /// The program of a targeting rule, or `None` for every other rule and for a
 /// filter that this rule cannot state exactly.
 pub(in crate::oracle_node) fn lower(

@@ -180,6 +180,11 @@ pub enum ProhibitedAct {
     ReplaceCount,
     /// Cards in graveyards can't be the targets of spells or abilities.
     TargetedInGraveyards,
+    /// The objects that receive a timed rule can't be the targets of spells
+    /// that have one of these colors (rules 115.4 and 608.2b). With
+    /// `opponents`, only of those that an opponent of the rule's controller
+    /// controls. The bits of `colors` are those of a color set.
+    KeptFromColoredSpells { colors: u8, opponents: bool },
     /// Damage can't be prevented (rule 615.12): all damage, or with
     /// `of_recipient` the damage that the object which receives the rule
     /// deals. With `combat_only`, only combat damage.
@@ -799,6 +804,9 @@ const TAX_TAG: u8 = 98;
 
 /// The act tag of the live rules, below the activation prohibitions.
 const LIVE_TAG: u8 = 15;
+const COLORED_SPELLS_TAG: u8 = 220;
+/// The number of color sets, which the five color bits make.
+const COLORS: u8 = 32;
 /// Set in the second tag of a live rule whose own tag is 16 or more. The low
 /// four bits and this one hold the rule, and the two between them the window.
 const LIVE_HIGH_RULES: u8 = 64;
@@ -1048,6 +1056,10 @@ impl ProhibitedAct {
             Self::DemandsAttack { of_controller } => (46, if of_controller { 15 } else { 14 }),
             Self::ReplaceCount => (47, 0),
             Self::TargetedInGraveyards => (50, 0),
+            Self::KeptFromColoredSpells { colors, opponents } => (
+                COLORED_SPELLS_TAG,
+                colors + if opponents { COLORS } else { 0 },
+            ),
             Self::DamageUnpreventable {
                 combat_only,
                 of_recipient,
@@ -1195,6 +1207,16 @@ impl ProhibitedAct {
                 (42, 0) => Some(Self::DamageRemoval),
                 (45, 0) => Some(Self::UntapInOtherSteps),
                 _ => None,
+            };
+        }
+        if act == COLORED_SPELLS_TAG {
+            return if !players.is_multiple_of(COLORS) && players < 2 * COLORS {
+                Some(Self::KeptFromColoredSpells {
+                    colors: players % COLORS,
+                    opponents: players >= COLORS,
+                })
+            } else {
+                None
             };
         }
         if act == 43 || act == 44 {

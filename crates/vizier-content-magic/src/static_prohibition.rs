@@ -341,7 +341,8 @@ pub(crate) fn restriction(
         // The count rules have their own decoder.
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::Live(..)
-        | ProhibitedAct::Tax(..) => false,
+        | ProhibitedAct::Tax(..)
+        | ProhibitedAct::KeptFromColoredSpells { .. } => false,
         ProhibitedAct::AttachOnlyTo => value
             .predicate
             .as_ref()
@@ -572,7 +573,11 @@ pub(crate) fn captured_matching_rule(
     let [
         constants @ ..,
         Operation::EmitProhibition {
-            act: act @ (ProhibitedAct::Block | ProhibitedAct::Live(..) | ProhibitedAct::Tax(..)),
+            act:
+                act @ (ProhibitedAct::Block
+                | ProhibitedAct::Live(..)
+                | ProhibitedAct::Tax(..)
+                | ProhibitedAct::KeptFromColoredSpells { .. }),
             predicate: Some(members),
             inputs,
         },
