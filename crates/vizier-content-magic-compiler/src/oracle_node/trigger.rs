@@ -1554,95 +1554,6 @@ fn join_source_and_others(
     Ok(merged)
 }
 
-/// A permanent put into a graveyard from the battlefield goes to
-/// its owner's graveyard (rule 400.3). Quantifying over all owners
-/// leaves the event subject unchanged. Keep narrower filters intact.
-fn any_owner(filter: &ir::ObjectFilter) -> bool {
-    matches!(filter, ir::ObjectFilter::OwnedBy(ir::PlayerSet::All))
-}
-
-/// The event names a single object and has no other restrictions.
-fn named_object(objects: &ir::ObjectFilter) -> Option<&ir::ObjectRef> {
-    if let ir::ObjectFilter::AllOf(filters) = objects {
-        let mut restrictions = filters.iter().filter(|filter| !any_owner(filter));
-        let object = restrictions.next()?;
-        return restrictions
-            .next()
-            .is_none()
-            .then(|| named_object(object))
-            .flatten();
-    }
-    if let ir::ObjectFilter::SameObject(object) = objects {
-        return Some(object);
-    }
-    None
-}
-
-/// "This creature of yours": the source, owned by the ability's controller.
-fn own_source(objects: &ir::ObjectFilter) -> bool {
-    let ir::ObjectFilter::AllOf(filters) = objects else {
-        return false;
-    };
-    matches!(
-        filters.as_slice(),
-        [
-            ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
-            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
-        ] | [
-            ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
-            ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
-        ]
-    )
-}
-
-/// "Is put into your graveyard from the battlefield": a permanent goes to the
-/// graveyard of its owner, so the controller must own it (rule 404.2).
-fn source_to_controller_graveyard(
-    objects: &ir::ObjectFilter,
-    from: Option<&ir::EventZone>,
-    to: &ir::EventZone,
-) -> bool {
-    matches!(from, Some(ir::EventZone::Battlefield))
-        && matches!(to, ir::EventZone::Graveyard)
-        && own_source(objects)
-}
-
-/// "Is put into your graveyard from your library", from your hand or from
-/// anywhere: a card
-/// goes to the graveyard of its owner, who controls the ability in that
-/// graveyard (rules 400.3 and 113.8).
-fn source_to_own_graveyard(
-    objects: &ir::ObjectFilter,
-    from: Option<&ir::EventZone>,
-    to: &ir::EventZone,
-) -> bool {
-    matches!(
-        from,
-        None | Some(ir::EventZone::Hand | ir::EventZone::Library)
-    ) && matches!(to, ir::EventZone::Graveyard)
-        && own_source(objects)
-}
-
-/// The source's predecessor must have belonged to the controller's graveyard.
-fn source_from_controller_graveyard(
-    objects: &ir::ObjectFilter,
-    from: Option<&ir::EventZone>,
-    to: &ir::EventZone,
-) -> bool {
-    matches!(from, Some(ir::EventZone::Graveyard))
-        && matches!(to, ir::EventZone::Battlefield)
-        && own_source(objects)
-}
-
-pub(super) fn is_source(objects: &ir::ObjectFilter) -> bool {
-    matches!(named_object(objects), Some(ir::ObjectRef::Source))
-}
-
-pub(super) fn is_attached_host(objects: &ir::ObjectFilter) -> bool {
-    matches!(named_object(objects), Some(ir::ObjectRef::AttachedTo(attachment))
-        if matches!(attachment.as_ref(), ir::ObjectRef::Source))
-}
-
 /// The source enters the battlefield (rule 603.6a) or dies (rule 700.4).
 fn zone_change(
     lowering: &mut Lowering,
@@ -2792,6 +2703,12 @@ use spell::{spell_alternatives, spell_filter, spell_observation};
 mod object_condition;
 pub(super) use object_condition::{departed_subject, hits_a_player, supplies_event_object};
 
+mod source_filter;
+use source_filter::{
+    any_owner, source_from_controller_graveyard, source_to_controller_graveyard,
+    source_to_own_graveyard,
+};
+pub(super) use source_filter::{is_attached_host, is_source};
 mod subject;
 use subject::{SubjectView, refuse_subject, subject, zone_subject};
 pub(super) use subject::{last_known, retention_gap};
