@@ -138,8 +138,10 @@ impl OfferTerms {
     const MANDATORY: i64 = 2 * Self::LIFE;
     /// The place of the parts of an alternative cost, above the terms.
     const PARTS: i64 = 2 * Self::MANDATORY;
-    /// Above each set of parts.
-    const END: i64 = OfferedParts::END * Self::PARTS;
+    /// The place of the mana spending term, above the parts.
+    const MANA: i64 = OfferedParts::END * Self::PARTS;
+    /// Above each term.
+    const END: i64 = 4 * Self::MANA;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -155,6 +157,12 @@ impl OfferTerms {
             | (if self.terms.life { Self::LIFE } else { 0 })
             | (if self.mandatory { Self::MANDATORY } else { 0 })
             | (self.parts.code() * Self::PARTS)
+            | (match self.terms.mana {
+                crate::GrantMana::Normal => 0,
+                crate::GrantMana::AnyColor => 1,
+                crate::GrantMana::AnyType => 2,
+                crate::GrantMana::ColorlessAsAnyColor => 3,
+            } * Self::MANA)
     }
 
     /// The terms of a code. An unknown bit gives no terms.
@@ -167,7 +175,7 @@ impl OfferTerms {
         if code < 0
             || code >= Self::END
             || (code & Self::LIFE != 0 && code & Self::PAID == 0)
-            || (code >= Self::PARTS && code & Self::PAID != 0)
+            || (code % Self::MANA >= Self::PARTS && code & Self::PAID != 0)
         {
             return None;
         }
@@ -175,12 +183,17 @@ impl OfferTerms {
             lands: code & Self::LANDS != 0,
             one_per_owner: code & Self::ONE_PER_OWNER != 0,
             mandatory: code & Self::MANDATORY != 0,
-            parts: OfferedParts::from_code(code / Self::PARTS),
+            parts: OfferedParts::from_code(code % Self::MANA / Self::PARTS),
             copies: ((code % Self::ONE_PER_OWNER) / Self::COPIES) as u8,
             terms: PlayTerms {
                 free: code & Self::PAID == 0,
                 life: code & Self::LIFE != 0,
-                mana: crate::GrantMana::Normal,
+                mana: match code / Self::MANA {
+                    0 => crate::GrantMana::Normal,
+                    1 => crate::GrantMana::AnyColor,
+                    2 => crate::GrantMana::AnyType,
+                    _ => crate::GrantMana::ColorlessAsAnyColor,
+                },
                 exiles: code & Self::EXILES != 0,
                 entry: crate::EntryTerm::None,
             },

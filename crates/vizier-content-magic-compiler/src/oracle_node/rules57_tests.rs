@@ -53,3 +53,23 @@ fn a_maximum_hand_size_may_be_a_number_of_the_game() {
         );
     }
 }
+
+#[test]
+fn an_offered_cast_keeps_its_mana_spending_term() {
+    lowers(
+        "Legendary Creature — Human Soldier Rogue",
+        "When this creature enters, you may cast target instant or sorcery card from a graveyard, and mana of any type can be spent to cast that spell. If that spell would be put into a graveyard, exile it instead.",
+    );
+    let offer = vizier_rules::OfferTerms {
+        terms: vizier_rules::PlayTerms {
+            mana: vizier_rules::GrantMana::AnyType,
+            exiles: true,
+            ..vizier_rules::PlayTerms::NORMAL
+        },
+        ..vizier_rules::OfferTerms::default()
+    };
+    assert_eq!(
+        vizier_rules::OfferTerms::from_code(offer.code()),
+        Some(offer)
+    );
+}
