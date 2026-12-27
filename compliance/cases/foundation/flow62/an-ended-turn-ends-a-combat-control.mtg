@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.flow62.an_ended_turn_ends_a_combat_control";
+case = "The controlled player's turn is ended in the controlled combat and the control ends with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["723.1", "724.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "743fa824-18cb-4225-ba7b-5b0bbc3c8d41" as $secret { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55bc6a7e-2356-48f0-a93a-8bf19044ee4b" as $stop { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2;
+  }
+}
+
+actions {
+  A cast $secret choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bear] at A hold;
+  B cast $stop;
+}
