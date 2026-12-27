@@ -652,7 +652,10 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
                 })
             })
         }
-        ir::Ability::Static { .. } => lower_static(lowering, ability),
+        ir::Ability::Static { .. } => match super::crew_price::activation(ability) {
+            Some(crew) => super::cost_alternatives::activated(lowering, &crew),
+            None => lower_static(lowering, ability),
+        },
         ir::Ability::PayToIgnore {
             subjects,
             rules,

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.gram63.crew_price_with_an_own_planeswalker";
+case = "The controller of the Heart removes a counter from their planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.9", "118.3", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {}; mana B = {}; mana C = {};
+  player A { } player B { } player C { }
+  card oracle "e2ee410f-2467-4f1f-84a0-8a79faedc0b3" as $heart { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_A; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_A; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_B; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_B; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_C; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_C; }
+}
+
+actions {
+  A activate $heart ability printed 3 choosing { sacrifice = $jace; };
+}

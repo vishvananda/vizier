@@ -150,6 +150,7 @@ pub(crate) mod craft_vocabulary;
 mod created_tests;
 #[cfg(test)]
 mod created_triggers_tests;
+mod crew_price;
 pub(crate) mod damage_payment;
 #[cfg(test)]
 mod damage_replacement_tests;
@@ -217,6 +218,8 @@ mod gram60_tests;
 mod gram61_tests;
 #[cfg(test)]
 mod gram62_tests;
+#[cfg(test)]
+mod gram63_tests;
 mod granted_static;
 mod hand_size_rule;
 #[cfg(test)]
