@@ -262,6 +262,11 @@ fn object_member(
             },
             TriggerSubject::SimultaneousMatching,
         ),
+        // The two creatures of a fight are events of one change, and the
+        // engine joins their triggers.
+        ir::ObjectEvent::Fights => {
+            super::object_act::object_event(lowering, member, object_event, objects)
+        }
         // Each permanent becomes tapped in an event of its own.
         ir::ObjectEvent::BecomesTapped => Err(lowering.refuse(
             TYPE,
@@ -283,7 +288,6 @@ fn object_member(
         | ir::ObjectEvent::PhasesIn
         | ir::ObjectEvent::PhasesOut
         | ir::ObjectEvent::Connives
-        | ir::ObjectEvent::Fights
         | ir::ObjectEvent::BecomesRenowned
         | ir::ObjectEvent::BecomesSaddled
         | ir::ObjectEvent::Evolves

@@ -347,6 +347,11 @@ fn plain_source_event(trigger: &crate::TriggerDefinition) -> bool {
 fn object_act(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
     let subject = match trigger.subject {
         crate::TriggerSubject::Any | crate::TriggerSubject::Source => true,
+        // "One or more creatures you control fight."
+        crate::TriggerSubject::SimultaneousMatching => {
+            trigger.event == crate::TriggerEventKind::ObjectAct(crate::ObjectAct::Fights)
+                && trigger.observation_condition.is_none()
+        }
         crate::TriggerSubject::AttachedObject => {
             ability.traits.contains(&AbilityTrait::UsesAttachedObject)
         }

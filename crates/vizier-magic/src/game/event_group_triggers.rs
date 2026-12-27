@@ -1,6 +1,6 @@
 //! Rule 603.2c: one trigger of a "one or more" ability for a group that the
 //! engine commits as several events of one change: counters on several
-//! permanents, created tokens, other permanents that enter, the dice of one
+//! permanents, fights, created tokens, other permanents that enter, the dice of one
 //! roll and the losses of life of several players.
 //!
 //! Work: one pass over the triggers that the change added, and one move of
@@ -11,7 +11,8 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
 use vizier_content_magic::{
-    AbilityZone, PlayerAction, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
+    AbilityZone, ObjectAct, PlayerAction, TriggerEventKind, TriggerObservationCondition,
+    TriggerSubject,
 };
 use vizier_core::EventSeq;
 
@@ -117,6 +118,7 @@ fn spans_events(observed: &ObservedTrigger) -> bool {
                     .any(|value| matches!(value, TypedValue::Integer(_)))
                 || trigger.subject == TriggerSubject::SimultaneousMatching
                     && (trigger.watches_counters()
+                        || trigger.event == TriggerEventKind::ObjectAct(ObjectAct::Fights)
                         || trigger.event == TriggerEventKind::ZoneChange
                             && trigger.to_zone == Some(AbilityZone::Battlefield)
                         || trigger.event

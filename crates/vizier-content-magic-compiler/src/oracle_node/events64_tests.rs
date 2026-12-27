@@ -86,3 +86,15 @@ fn a_loss_of_exactly_one_amount_is_tested_for_each_player() {
     let text = "Whenever one or more opponents each lose 3 or more life, draw a card.";
     assert!(compile(text).is_err(), "{text}");
 }
+
+/// Rule 603.2c: a fight and a block of creatures are two changes, so one line
+/// can hold a group of each.
+#[test]
+fn a_group_of_fights_stands_beside_a_group_of_blocks() {
+    for text in [
+        "Whenever one or more creatures you control fight or become blocked, draw a card.",
+        "Whenever one or more creatures you control become blocked, draw a card.",
+    ] {
+        compile(text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

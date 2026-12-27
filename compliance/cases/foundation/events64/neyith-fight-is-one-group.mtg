@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events64.neyith_fight_is_one_group";
+case = "A fight of two creatures of one controller is one group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:events64-neyith_fight_is_one_group"];
+covers = ["603.2c", "701.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 4 };
+  card oracle "aba04455-c13f-48f7-9674-56803b39a42b" as $n { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc401d42-80fa-4a17-937a-c230e9317543" as $u { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
+}
+
+actions {
+  checkpoint;
+  A cast $u choosing { target_group 1 = [$n]; target_group 2 = [$k]; };
+}

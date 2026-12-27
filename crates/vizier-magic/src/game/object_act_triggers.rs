@@ -223,7 +223,8 @@ fn matches(
         .as_ref()
         .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
     let subject = match trigger.subject {
-        TriggerSubject::Any => true,
+        // The merge of one change keeps one trigger of the grouped observer.
+        TriggerSubject::Any | TriggerSubject::SimultaneousMatching => true,
         TriggerSubject::Source => act.first == source,
         TriggerSubject::AttachedObject => query.attached_object(source) == Some(act.first),
         TriggerSubject::MatchingDamage(_)
@@ -231,7 +232,6 @@ fn matches(
         | TriggerSubject::ControlledCreatureTokensCombatDamage
         | TriggerSubject::ControlledEnchantedCreatureCombatDamage
         | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
-        | TriggerSubject::SimultaneousMatching
         | TriggerSubject::EnteredTappedPermanent
         | TriggerSubject::TargetedPlayer
         | TriggerSubject::SourceOrMatching

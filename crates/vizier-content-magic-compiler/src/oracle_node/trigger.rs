@@ -694,6 +694,25 @@ fn leave_different_zones<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bo
     true
 }
 
+/// A group of fights and a group of blocked creatures are two changes, so no
+/// group sees both (rule 603.2c).
+fn fight_beside_block<'a>(specs: impl Iterator<Item = &'a TriggerSpec>) -> bool {
+    let (mut fights, mut blocks) = (0, 0);
+    for spec in specs {
+        if spec.subject != TriggerSubject::SimultaneousMatching {
+            return false;
+        }
+        if spec.event == TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights) {
+            fights += 1;
+        } else if spec.event == TriggerEventKind::BecomesBlocked {
+            blocks += 1;
+        } else {
+            return false;
+        }
+    }
+    fights == 1 && blocks == 1
+}
+
 /// Lower the event a triggered ability waits for.
 pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     let trigger = event_part(lowering, event)?;
@@ -706,6 +725,7 @@ pub(super) fn lower_event(lowering: &mut Lowering, event: &ir::EventSpec) -> Low
         && !(specs().all(|spec| spec.event == TriggerEventKind::ZoneChange)
             && (specs().all(|spec| spec.subject == TriggerSubject::SimultaneousMatching)
                 || leave_different_zones(specs())))
+        && !fight_beside_block(specs())
     {
         return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("shared event group")));
     }
@@ -1320,7 +1340,16 @@ fn alternatives(
         let unbound_mill = next.spec.zone_change_reason == ZoneChangeReasonFilter::MillByEachPlayer
             && next.captures.as_ref().is_some_and(Vec::is_empty);
         unbound_members |= unbound_mill;
-        if next.captures.is_some() && !unbound_mill {
+        // "Fight or become blocked": two groups of different changes, and
+        // neither keeps a member.
+        let unbound_combat = next.spec.subject == TriggerSubject::SimultaneousMatching
+            && matches!(
+                next.spec.event,
+                TriggerEventKind::BecomesBlocked
+                    | TriggerEventKind::ObjectAct(vizier_content_magic::ObjectAct::Fights)
+            )
+            && next.captures.as_ref().is_some_and(Vec::is_empty);
+        if next.captures.is_some() && !unbound_mill && !unbound_combat {
             return Err(lowering.refuse(
                 TYPE,
                 event,
