@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.5DN.disruption-aura-zero-x";
+case = "An artifact with X in its mana cost can be kept for zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Disruption Aura"];
+covers = ["303.4a", "603.2", "118.12", "701.21a", "107.3h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "af8fba92-f7e5-485d-a1da-a30c46a3992e" as $aura { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $draw { owner = B; zone = library; }
+  card oracle "95fd897e-9086-42c4-8e0d-61bb02333c5f" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $ring;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+}
