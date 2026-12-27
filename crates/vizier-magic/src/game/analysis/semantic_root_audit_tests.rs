@@ -501,6 +501,7 @@ fn semantic_root_restores_chosen_copiable_characteristics() {
                 established_at: engine.state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             })),
         }],
         PlayerId(1),

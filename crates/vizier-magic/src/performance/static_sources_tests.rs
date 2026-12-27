@@ -254,6 +254,7 @@ fn temporary_static_ability_grants_expand_warm_candidates_until_removed() {
                 established_at,
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             })),
         },
     );

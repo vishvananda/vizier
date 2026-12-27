@@ -353,6 +353,7 @@ fn role_candidates_include_attached_nontoken_copies() {
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         })),
     };
     apply(&mut engine, event);

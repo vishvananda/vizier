@@ -59,6 +59,7 @@ pub(in crate::game) fn assert_global_entry_tap_matches_both_controllers_and_only
         established_at: engine.state.next_timestamp,
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     };
     assert!(
         query

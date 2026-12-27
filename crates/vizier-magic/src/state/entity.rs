@@ -350,6 +350,10 @@ pub struct CopyState<O = ObjectReference, T = Timestamp> {
     /// those of the face that is up (rule 707.8a). Absent for all other
     /// copies.
     pub other_face: Option<Box<CopiableValues>>,
+    /// The two faces are those of a nonmodal double-faced card, so the back
+    /// face has the mana value of the front (rule 712.8e). A modal face has
+    /// its own (rule 712.8f).
+    pub other_face_nonmodal: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

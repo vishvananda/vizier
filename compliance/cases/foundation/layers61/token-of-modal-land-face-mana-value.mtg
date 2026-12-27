@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers61.a_token_of_a_modal_land_face_has_no_front_value";
+case = "A token copy of Kazandu Valley has mana value 0, so Torrent of Fire deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["202.3b", "712.8e", "712.8f", "707.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 2, colorless: 5 };
+  card oracle "2ac1c95c-2a9d-40bc-9cad-9cadfa3f19f7" as $land { owner = B; controller = B; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $mythos { owner = A; zone = hand; }
+  card oracle "00181784-9213-492a-ba8c-2028969b049e" as $torrent { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mythos targeting $land;
+  A cast $torrent targeting B;
+}

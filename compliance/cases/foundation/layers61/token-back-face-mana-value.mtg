@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers61.a_turned_token_copy_keeps_the_front_mana_value";
+case = "A token copy of Duskwatch Recruiter that has transformed has mana value 2, so Ratchet Bomb with two counters destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["202.3b", "712.8e", "707.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, blue: 4, colorless: 8 };
+  card oracle "87c43776-dd98-4e12-9b95-82d2b8f4f1ab" as $recruiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "255d752a-8251-4e4c-99d6-4a1648de1474" as $bomb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $counterpart { owner = A; zone = hand; }
+  card oracle "2c306e87-e3c8-4066-9be5-570e2f2d6bad" as $moonmist { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $counterpart targeting $recruiter;
+  A cast $moonmist;
+  A activate $bomb ability printed 2;
+}

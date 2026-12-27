@@ -289,17 +289,18 @@ pub(super) fn hash_copy_state<H: StateHasher>(hash: &mut H, value: &CopyState) {
             hash_copiable(hash, &layer.copiable);
             hash_object_reference(hash, &layer.copied_from);
             hash.timestamp(layer.established_at);
-            hash_other_face(hash, layer.other_face.as_deref());
+            hash_other_face(hash, layer);
         }
     }
-    hash_other_face(hash, value.other_face.as_deref());
+    hash_other_face(hash, value);
 }
 
 /// A token without a second face keeps its earlier encoding.
-fn hash_other_face<H: StateHasher>(hash: &mut H, value: Option<&CopiableValues>) {
-    if let Some(value) = value {
+fn hash_other_face<H: StateHasher>(hash: &mut H, layer: &CopyState) {
+    if let Some(value) = &layer.other_face {
         hash.tag(2);
         hash_copiable(hash, value);
+        hash.bool(layer.other_face_nonmodal);
     }
 }
 

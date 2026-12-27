@@ -77,6 +77,7 @@ pub(super) fn plan(
             established_at: timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         };
         let after = if timed {
             layer.above(before.as_ref())

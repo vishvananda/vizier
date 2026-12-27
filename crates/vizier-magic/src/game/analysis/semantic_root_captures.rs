@@ -377,6 +377,7 @@ pub(super) fn copy_state<H>(
                         )?,
                         beneath: Vec::new(),
                         other_face: layer.other_face.clone(),
+                        other_face_nonmodal: layer.other_face_nonmodal,
                     })
                 })
                 .collect::<Result<Vec<_>, _>>()?;
@@ -386,6 +387,7 @@ pub(super) fn copy_state<H>(
                 established_at: SemanticEffectBinder::timestamp(binder, copy.established_at)?,
                 beneath,
                 other_face: copy.other_face.clone(),
+                other_face_nonmodal: copy.other_face_nonmodal,
             })
         })
         .transpose()?;

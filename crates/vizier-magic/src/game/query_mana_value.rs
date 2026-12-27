@@ -217,10 +217,16 @@ impl RulesQuery<'_> {
                     .get(),
                 _ => 0,
             };
+            // The back face of a nonmodal double-faced token has the mana
+            // value of its front face (rule 712.8e).
+            let front = card.face.orientation == crate::state::FaceOrientation::Transformed
+                && copy.other_face_nonmodal;
+            let cost = match copy.other_face.as_deref().filter(|_| front) {
+                Some(front) => front.mana_cost,
+                None => copy.copiable.mana_cost,
+            };
             return Some(
-                copy.copiable
-                    .mana_cost
-                    .map_or(Some(0), |cost| self.pack.catalog().cost_mana_value(cost, x))?
+                cost.map_or(Some(0), |cost| self.pack.catalog().cost_mana_value(cost, x))?
                     .into(),
             );
         }
@@ -434,6 +440,7 @@ pub(crate) mod meld_value {
                 established_at: state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             }));
             let query = RulesQuery::new(&copied, pack, rules);
             assert_eq!(

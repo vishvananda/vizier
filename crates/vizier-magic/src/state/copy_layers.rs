@@ -12,6 +12,7 @@ impl CopyState {
             established_at: self.established_at,
             beneath: Vec::new(),
             other_face: self.other_face.clone(),
+            other_face_nonmodal: self.other_face_nonmodal,
         }
     }
 

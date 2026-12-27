@@ -588,12 +588,11 @@ struct CopiedValues {
 impl CopiedValues {
     fn of(engine: &MagicEngine, object: &ObjectState) -> Result<Self, EngineFault> {
         let (catalog, rules) = (engine.pack.catalog(), &engine.characteristic_rules);
-        Ok(Self {
-            up: crate::state::values_to_copy(object, catalog, rules)
-                .map_err(|_| EngineFault::Characteristics)?,
-            other: crate::state::other_face_to_copy(object, catalog, rules)
-                .map_err(|_| EngineFault::Characteristics)?,
-        })
+        let up = crate::state::values_to_copy(object, catalog, rules)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let other = crate::state::other_face_to_copy(object, catalog, rules)
+            .map_err(|_| EngineFault::Characteristics)?;
+        Ok(Self { up, other })
     }
 
     /// A change of the copy effect applies to both faces.
@@ -647,6 +646,7 @@ fn plan_with_copiable_values(
     super::battle::add_entry_counters(&mut counters, copiable.defense);
     // A copy of a double-faced object with its back face up enters so.
     let back_up = other.as_ref().is_some_and(|other| other.back_up);
+    let nonmodal = other.as_ref().is_some_and(|other| other.nonmodal);
     let other_face = other.map(|other| Box::new(other.values));
     let entry = CopyEntry {
         copy: CopyState {
@@ -655,6 +655,7 @@ fn plan_with_copiable_values(
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face,
+            other_face_nonmodal: nonmodal,
         },
         counters,
         back_up,

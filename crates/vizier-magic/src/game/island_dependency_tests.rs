@@ -229,6 +229,7 @@ fn copied_state_trigger(cards: &str, mode: crate::ExecutionMode, depart: bool) {
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         })),
     };
     engine = state_trigger_checkpoint(&engine);

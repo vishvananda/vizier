@@ -1217,6 +1217,7 @@ fn zone_change_rewrites_copy_source_to_last_known_information() {
         established_at: Timestamp(0),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
     state.validate().expect("valid copy setup");
 

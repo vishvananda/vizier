@@ -22,6 +22,7 @@ pub(super) fn copy(
             copied_from: ObjectReference::Live(object),
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         },
     };
     copy.copiable.power = Some(power);

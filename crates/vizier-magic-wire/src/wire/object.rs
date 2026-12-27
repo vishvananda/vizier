@@ -359,6 +359,7 @@ pub(crate) fn encode_copy_state(value: &CopyState) -> wire::CopyState {
         established_at,
         beneath,
         other_face,
+        other_face_nonmodal,
     } = value;
     wire::CopyState {
         copiable: Some(encode_copiable(copiable)),
@@ -366,6 +367,7 @@ pub(crate) fn encode_copy_state(value: &CopyState) -> wire::CopyState {
         established_at: established_at.0,
         beneath: beneath.iter().map(encode_copy_state).collect(),
         other_face: other_face.as_deref().map(encode_copiable),
+        other_face_nonmodal: *other_face_nonmodal,
     }
 }
 
@@ -393,6 +395,7 @@ pub(crate) fn decode_copy_state(value: wire::CopyState) -> Result<CopyState, Wir
             .map(decode_copiable)
             .transpose()?
             .map(Box::new),
+        other_face_nonmodal: value.other_face_nonmodal,
     })
 }
 

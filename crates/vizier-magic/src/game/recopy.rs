@@ -63,6 +63,7 @@ pub(super) fn push_mutation(
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         })),
     });
     Ok(())

@@ -113,6 +113,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
                 established_at: engine.state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             })])
             .unwrap();
         let old = batch.transitions[0].successors[0].object.id;

@@ -166,6 +166,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
             established_at: Timestamp(0),
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         }));
         let copied = derive_copiable_values(
             &state,
@@ -222,6 +223,7 @@ fn copy_source(
         established_at: Timestamp(0),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
 
     (flying, ability)
