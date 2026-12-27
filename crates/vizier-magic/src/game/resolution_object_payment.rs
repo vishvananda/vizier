@@ -196,11 +196,20 @@ pub(super) fn resume(
 
 /// The order question waits for a plan that is not committed. It keeps the
 /// permanents of the payment, so that the same plan is made again.
-fn keep(engine: &mut MagicEngine, selections: Vec<ObjectGroupSelection>) {
+pub(super) fn keep(engine: &mut MagicEngine, selections: Vec<ObjectGroupSelection>) {
     if let Some(cursor) = engine.in_flight.as_mut() {
         cursor.object_group_selections = selections;
         cursor.refresh_hash();
     }
+}
+
+/// The payment that the resolving `object` asks for.
+pub(super) fn answered_choice(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
+    current_choice(engine, object)
+        .or_else(|| super::resolution_discard::whole_choice(engine.rules_query(), object))
 }
 
 /// Make the plan of an answered payment again (rule 608.2c).
@@ -210,7 +219,12 @@ pub(super) fn pay_again(
     object: ObjectId,
     paid: ObjectGroupSelection,
 ) -> MagicOutcome {
-    let outcome = finish(engine, meta, object, Some(&paid.objects));
+    let outcome = match super::resolution_discard::whole_choice(engine.rules_query(), object) {
+        Some((player, _)) => {
+            super::resolution_discard::pay(engine, meta, object, player, paid.objects.clone())
+        }
+        None => finish(engine, meta, object, Some(&paid.objects)),
+    };
     if matches!(outcome, MagicOutcome::SuspendedReplacement(_)) {
         keep(engine, vec![paid]);
     }

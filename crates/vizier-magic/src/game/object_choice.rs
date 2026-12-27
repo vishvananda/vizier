@@ -631,6 +631,14 @@ impl MagicEngine {
         // Commit staged boundaries under that retained transaction identity
         // so batches, idempotency, and the next continuation agree.
         let boundary_meta = staged_transaction_meta.unwrap_or(meta);
+        // A discard payment whose plan asks for the order of two rules keeps
+        // the chosen cards (rule 616.1).
+        let discarded = (context == ObjectChoiceContext::ResolutionDiscard)
+            .then(|| {
+                let cards = chosen.iter().copied().chain(object).collect::<Vec<_>>();
+                super::resolution_discard::answer(self.rules_query(), subject.object(), &cards)
+            })
+            .flatten();
         let outcome = self.finish_object_choice(
             boundary_meta,
             context,
@@ -690,6 +698,8 @@ impl MagicEngine {
             next.meta.origin = stored.meta.origin;
             next.refresh_hash();
         }
+        let asks_order =
+            discarded.is_some() && matches!(outcome, MagicOutcome::SuspendedReplacement(_));
         let controlled_play_suspended = matches!(
             context,
             ObjectChoiceContext::ControlledHandCardPlay
@@ -706,7 +716,9 @@ impl MagicEngine {
         );
         let attacker_payment_suspended = context == ObjectChoiceContext::AttackerPaymentOrder
             && matches!(outcome, MagicOutcome::SuspendedPayment(_));
-        if super::entry_values::retain_origin(self, suspended.as_ref()) {
+        if asks_order {
+            super::resolution_object_payment::keep(self, discarded.into_iter().collect());
+        } else if super::entry_values::retain_origin(self, suspended.as_ref()) {
             // Prepared copy entry continues with the copied value declarations.
         } else if controlled_play_suspended || next_exile_play {
             // The instructed cast installed its own normal cast continuation.

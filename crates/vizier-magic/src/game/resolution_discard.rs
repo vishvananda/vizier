@@ -2,10 +2,13 @@ use vizier_content_magic::{ResolutionPaymentCost, ResolutionPaymentOutcome};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::faulted;
+use super::in_flight::ObjectGroupSelection;
 use super::query::RulesQuery;
 use super::{
-    EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingObjectChoiceDecision,
+    EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, ObjectGroupChoiceKind,
+    PendingObjectChoiceDecision,
 };
+use crate::ObjectGroupChoiceSpec;
 use crate::state::{
     DiscardCause, ObjectRole, RegionPlacement, StackAbilityState, ZoneChangeRequest, ZoneKind,
     ZoneMoveReason,
@@ -144,13 +147,25 @@ pub(super) fn finish(
             candidates,
         });
     }
-    let requests = chosen
+    pay(engine, meta, object, in_flight.decision_player, chosen)
+}
+
+/// Discard the chosen cards and go on with the resolution (rule 118.12).
+pub(super) fn pay(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    player: PlayerId,
+    cards: Vec<ObjectId>,
+) -> MagicOutcome {
+    let query = engine.rules_query();
+    let requests = cards
         .into_iter()
         .map(|card| {
             ZoneChangeRequest::move_to(
                 card,
                 query.address().game,
-                query.location(ZoneKind::Graveyard, Some(in_flight.decision_player)),
+                query.location(ZoneKind::Graveyard, Some(player)),
                 RegionPlacement::Top,
                 ObjectRole::ZoneCard,
             )
@@ -163,4 +178,42 @@ pub(super) fn finish(
         ResolutionPaymentOutcome::Paid,
         requests,
     )
+}
+
+/// The discard that the resolving `object` asks for, as one answer over all
+/// its cards.
+pub(super) fn whole_choice(
+    engine: RulesQuery<'_>,
+    object: ObjectId,
+) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
+    let ObjectRole::StackAbility(ability) = &engine.object(object)?.role else {
+        return None;
+    };
+    let (player, count, candidates) = all_candidates(engine, ability)?;
+    let count = u32::try_from(count).ok()?;
+    Some((
+        player,
+        ObjectGroupChoiceSpec {
+            source: Some(object),
+            kind: ObjectGroupChoiceKind::CostPayment,
+            minimum: count,
+            maximum: count,
+            ordered: false,
+            candidates,
+        },
+    ))
+}
+
+/// The answer that an order question keeps (rule 616.1), from the cards that
+/// were chosen one at a time.
+pub(super) fn answer(
+    engine: RulesQuery<'_>,
+    object: ObjectId,
+    chosen: &[ObjectId],
+) -> Option<ObjectGroupSelection> {
+    let (_, choice) = whole_choice(engine, object)?;
+    Some(ObjectGroupSelection {
+        choice,
+        objects: chosen.to_vec(),
+    })
 }

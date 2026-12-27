@@ -138,7 +138,7 @@ fn restored_payment(
     }
     let invalid = SimulationError::InvalidObservation;
     let (_, choice) =
-        crate::game::resolution_object_payment::current_choice(engine, object).ok_or(invalid)?;
+        crate::game::resolution_object_payment::answered_choice(engine, object).ok_or(invalid)?;
     let objects = paid
         .iter()
         .map(|handle| bindings.get(handle).copied().ok_or(invalid))

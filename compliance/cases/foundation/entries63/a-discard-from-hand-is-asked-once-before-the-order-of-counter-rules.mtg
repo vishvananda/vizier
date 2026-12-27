@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries63.a_discard_from_hand_is_asked_once_before_the_order_of_counter_rules";
+case = "The card that was discarded from the hand is chosen once before the order of two counter rules";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries63-hand-discard-order"];
+covers = ["608.2c", "616.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 }; mana B = {};
+  card oracle "4ec8a5ea-b750-4711-8843-2bc98f4ce060" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pay { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $keep { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $hs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pay;
+  checkpoint;
+  A choose for $hs choice 0 = true;
+}
