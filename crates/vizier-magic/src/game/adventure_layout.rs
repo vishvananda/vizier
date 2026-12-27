@@ -114,7 +114,7 @@ pub(super) fn is_granted_adventure(
             adventure,
             &StackChoices::default(),
         )
-        .allows_one()
+        .allows_cast()
 }
 
 /// A static rule can give flash to one face of the card only. The player

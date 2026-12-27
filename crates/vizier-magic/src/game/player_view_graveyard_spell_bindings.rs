@@ -43,6 +43,6 @@ pub(super) fn allows(
         .filter(|(handle, ability, program)| {
             !recipient_spent(graph, player, *handle, *ability, *program)
         });
-    // Native currently issues only an unambiguous grant-backed announcement.
-    grants.next().is_some() && grants.next().is_none()
+    // Where several grants allow the cast, the announcement names one.
+    grants.next().is_some()
 }

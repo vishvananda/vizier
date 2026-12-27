@@ -382,7 +382,7 @@ pub(super) fn grants(
     let mut grants = every_grant(engine, player, card, face, announced);
     let elected = announced
         .offered
-        .filter(|ability| super::play_rider::has(&engine.pack, *ability));
+        .filter(|ability| super::play_rider::is_permission(&engine.pack, *ability));
     if elected.is_some() || !grants.termed.is_empty() {
         let plain = plain_library_cast(engine, player, card, face);
         let gives = |ability| super::play_rider::has(&engine.pack, ability);
@@ -391,9 +391,9 @@ pub(super) fn grants(
     grants
 }
 
-/// Whether nothing but two or more gifts allows this cast, so that the player
-/// chooses one as they announce it.
-pub(super) fn gifts_only(
+/// Whether nothing but two or more permissions that the player chooses
+/// between allows this cast, so that they name one as they announce it.
+pub(super) fn permission_choice_only(
     engine: &super::MagicEngine,
     player: PlayerId,
     card: ObjectId,
@@ -401,13 +401,12 @@ pub(super) fn gifts_only(
     announced: &crate::state::StackChoices,
 ) -> bool {
     announced.offered.is_none()
-        && gift_choices(engine, player, card, face, announced).len() > 1
+        && permission_choices(engine, player, card, face, announced).len() > 1
         && !grants(engine, player, card, face, announced).allows_one()
 }
 
-/// The permissions with a gift that the player can choose for this cast in
-/// place of a plain one.
-pub(super) fn gift_choices(
+/// The permissions that the player can name for this cast.
+pub(super) fn permission_choices(
     engine: &super::MagicEngine,
     player: PlayerId,
     card: ObjectId,
@@ -415,7 +414,7 @@ pub(super) fn gift_choices(
     announced: &crate::state::StackChoices,
 ) -> Vec<AbilityDefId> {
     let grants = every_grant(engine, player, card, face, announced);
-    if grants.termed.is_empty() {
+    if grants.once.len() + grants.termed.len() == 0 {
         return Vec::new();
     }
     super::play_rider::choosable(
@@ -526,9 +525,8 @@ fn permanent_grants(
 
 /// Whether the available source can open an ordinary graveyard announcement.
 /// The exact announced face and paid mana value are checked again before commit.
-/// Limited permissions of two abilities are ambiguous: the engine has no
-/// choice between them, so the card is not offered. Two gifts are chosen between as
-/// the cast is announced.
+/// Limited permissions of two abilities are chosen between as the cast is
+/// announced.
 pub(super) fn can_start(
     engine: &super::MagicEngine,
     player: PlayerId,
@@ -540,7 +538,7 @@ pub(super) fn can_start(
         && super::play_permission::announced_face(engine, card, back).is_some_and(|face| {
             let grants = grants(engine, player, card, face, choices);
             grants.allows_one() && payable_with_added_costs(engine, face, &grants)
-                || gifts_only(engine, player, card, face, choices)
+                || permission_choice_only(engine, player, card, face, choices)
         })
 }
 
@@ -694,10 +692,9 @@ pub(super) fn bind_paid_request(
     }
     // A permission to cast card types from the library has no use limit.
     if library
-        && !spell
-            .choices
-            .offered
-            .is_some_and(|ability| super::play_rider::has(query.pack, ability))
+        // A named permission is not one of card types.
+        && (spell.choices.offered.is_none()
+            || super::offered_cost::cost_of(query.pack, &spell.choices).is_some())
         && super::library_top_permission::type_permission_allows(
             engine,
             spell.controller,

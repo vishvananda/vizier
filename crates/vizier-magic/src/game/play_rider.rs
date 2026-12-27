@@ -46,6 +46,21 @@ pub(super) fn has(pack: &CardPack, ability: AbilityDefId) -> bool {
     of(pack, ability).is_some()
 }
 
+/// Whether `ability` is a play permission that a player can name as the one
+/// that they use (rule 601.2b).
+pub(super) fn is_permission(pack: &CardPack, ability: AbilityDefId) -> bool {
+    has(pack, ability)
+        || super::graveyard_spell_permission::decode_grant(pack, ability).is_some()
+        || pack.catalog().ability(ability).is_some_and(|ability| {
+            ability
+                .programs
+                .continuous
+                .iter()
+                .filter_map(|id| pack.catalog().program(*id))
+                .any(vizier_content_magic::has_static_play_permission)
+        })
+}
+
 /// Leave the permissions that this cast can use. `elected` is the permission
 /// with a gift that the player chose, and `plain` says whether something else
 /// than the listed permissions allows the cast.
@@ -55,9 +70,19 @@ pub(super) fn settle(
     gives: impl Fn(AbilityDefId) -> bool,
     plain: bool,
 ) {
-    if let Some(elected) = elected {
+    // An ability can offer a cost beside a permission without a limit. Its
+    // choice is then that of the cost, and the permissions stay.
+    if let Some(elected) = elected
+        && (gives(elected)
+            || grants.once.iter().any(|key| key.ability == elected)
+            || grants
+                .termed
+                .iter()
+                .any(|termed| termed.key.ability == elected))
+    {
         grants.unlimited = false;
-        grants.once.clear();
+        grants.once.retain(|key| key.ability == elected);
+        grants.once.truncate(1);
         grants.timed.clear();
         grants.termed.retain(|termed| termed.key.ability == elected);
         grants.termed.truncate(1);
@@ -82,13 +107,30 @@ pub(super) fn settle(
     }
 }
 
-/// The permissions with a gift that the player can choose between, one for
-/// each ability: beside a plain permission, or among two that differ.
+/// The permissions that the player can choose between, one for each ability:
+/// a gift beside a plain permission, two gifts that differ, or two limited
+/// permissions that differ.
 pub(super) fn choosable(
     grants: &Grants,
     gives: impl Fn(AbilityDefId) -> bool,
     plain: bool,
 ) -> Vec<AbilityDefId> {
+    // Without a gift, the player chooses between limited permissions of
+    // different abilities, and an unlimited one asks nothing.
+    if !grants.termed.iter().any(|termed| gives(termed.key.ability)) {
+        let mut found = grants
+            .once
+            .iter()
+            .map(|key| key.ability)
+            .chain(grants.termed.iter().map(|termed| termed.key.ability))
+            .collect::<Vec<_>>();
+        found.sort_unstable();
+        found.dedup();
+        if plain || grants.unlimited || !grants.timed.is_empty() || found.len() < 2 {
+            found.clear();
+        }
+        return found;
+    }
     let plain = plain
         || grants.unlimited
         || !grants.once.is_empty()

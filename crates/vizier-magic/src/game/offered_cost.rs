@@ -38,9 +38,8 @@ const EVIDENCE: ModeId = collect_evidence_cast::MODES[1];
 const FREE_RULE: ModeId = ModeId(701_593);
 /// The first offered cost. The others follow in the order of the list.
 const FIRST_OFFER: u32 = 701_600;
-/// The first permission with a gift that a cast can use in place of a plain
-/// permission. The others follow.
-const FIRST_GIFT: u32 = 701_700;
+/// The first permission that the caster can name. The others follow.
+const FIRST_PERMISSION: u32 = 701_700;
 
 /// One offered cost: the permanent and its ability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -241,17 +240,29 @@ fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> V
         .collect()
 }
 
-/// The offered cost that `choices` name. The choice of a play permission
-/// with a gift is kept in the same place, and is no cost.
+/// The offered cost that `choices` name. The choice of a play permission is
+/// kept in the same place, and is no cost.
 pub(super) fn cost_of(pack: &crate::CardPack, choices: &StackChoices) -> Option<AbilityDefId> {
-    choices
-        .offered
-        .filter(|ability| !super::play_rider::has(pack, *ability))
+    choices.offered.filter(|ability| {
+        !super::play_rider::has(pack, *ability)
+            && (!super::play_rider::is_permission(pack, *ability)
+                || pack.catalog().ability(*ability).is_some_and(|ability| {
+                    ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .filter_map(|id| pack.catalog().program(*id))
+                        .any(|program| decode_spell_cost_offer(program).is_some())
+                }))
+    })
 }
 
-/// The permissions with a gift that this cast can use in place of a plain
-/// one.
-fn gifts(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<AbilityDefId> {
+/// The permissions that the player can name for this cast.
+fn named_permissions(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Vec<AbilityDefId> {
     let object = subject.object();
     let back = matches!(subject, InFlightSubject::CastBack(_));
     // Only a card of a graveyard or the top of a library has such a
@@ -262,7 +273,7 @@ fn gifts(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Ve
     let Some(face) = super::play_permission::announced_face(engine, object, back) else {
         return Vec::new();
     };
-    super::graveyard_spell_permission::gift_choices(
+    super::graveyard_spell_permission::permission_choices(
         engine,
         player,
         object,
@@ -282,16 +293,16 @@ pub(super) fn election(
     subject: InFlightSubject,
 ) -> Option<Vec<ModeId>> {
     let back = matches!(subject, InFlightSubject::CastBack(_));
-    // Where two gifts are all that allows the cast, no other way is one.
-    let gifts = gifts(engine, player, subject);
-    let gift_modes = (FIRST_GIFT..)
-        .take(gifts.len())
+    // Where a choice between permissions is all that allows the cast, no other way is one.
+    let named = named_permissions(engine, player, subject);
+    let named_modes = (FIRST_PERMISSION..)
+        .take(named.len())
         .map(ModeId)
         .collect::<Vec<_>>();
-    if gifts.len() > 1
+    if named.len() > 1
         && super::play_permission::announced_face(engine, subject.object(), back).is_some_and(
             |face| {
-                super::graveyard_spell_permission::gifts_only(
+                super::graveyard_spell_permission::permission_choice_only(
                     engine,
                     player,
                     subject.object(),
@@ -301,7 +312,7 @@ pub(super) fn election(
             },
         )
     {
-        return Some(gift_modes);
+        return Some(named_modes);
     }
     let mut modes = vec![PRINTED];
     match timed::waiver(engine, player, subject.object(), back) {
@@ -314,7 +325,7 @@ pub(super) fn election(
     }
     let offered = u32::try_from(offers(engine, player, subject).len()).ok()?;
     modes.extend((0..offered).map(|index| ModeId(FIRST_OFFER + index)));
-    modes.extend(gift_modes);
+    modes.extend(named_modes);
     (modes.len() > 1).then_some(modes)
 }
 
@@ -323,7 +334,7 @@ pub(super) fn is_election(modes: &[ModeId]) -> bool {
     modes.len() > 1
         && modes
             .first()
-            .is_some_and(|first| *first == PRINTED || first.0 == FIRST_GIFT)
+            .is_some_and(|first| *first == PRINTED || first.0 == FIRST_PERMISSION)
 }
 
 pub(super) fn begin(
@@ -392,8 +403,8 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
     if mode == FREE_RULE {
         return "Cast without paying its mana cost".to_owned();
     }
-    if let Some(index) = mode.0.checked_sub(FIRST_GIFT) {
-        return gift_label(engine, cursor, index);
+    if let Some(index) = mode.0.checked_sub(FIRST_PERMISSION) {
+        return permission_label(engine, cursor, index);
     }
     let source = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
         super::keyword_offer::offer(engine, cursor.meta.player, activation)
@@ -424,12 +435,12 @@ fn card_name(engine: &MagicEngine, definition: vizier_content_magic::CardDefId) 
     Some(&name.external_id)
 }
 
-/// The label of a permission with a gift, by the card that states it.
-fn gift_label(engine: &MagicEngine, cursor: &InFlightAction, index: u32) -> String {
+/// The label of a chosen permission, by the card that states it.
+fn permission_label(engine: &MagicEngine, cursor: &InFlightAction, index: u32) -> String {
     usize::try_from(index)
         .ok()
         .and_then(|index| {
-            gifts(engine, cursor.meta.player, cursor.subject)
+            named_permissions(engine, cursor.meta.player, cursor.subject)
                 .get(index)
                 .copied()
         })
@@ -442,7 +453,7 @@ fn gift_label(engine: &MagicEngine, cursor: &InFlightAction, index: u32) -> Stri
             engine.pack.catalog().registries.card_names.get(face.name)
         })
         .map_or_else(
-            || "Use the permission with a gift".to_owned(),
+            || "Use this permission".to_owned(),
             |name| format!("Use the permission of {}", name.external_id),
         )
 }
@@ -551,11 +562,12 @@ fn take(
     if *selected == EVIDENCE {
         return collect_evidence_cast::choose_evidence(engine, meta, subject);
     }
-    if let Some(index) = selected.0.checked_sub(FIRST_GIFT) {
-        let Some(ability) = usize::try_from(index)
-            .ok()
-            .and_then(|index| gifts(engine, meta.player, subject).get(index).copied())
-        else {
+    if let Some(index) = selected.0.checked_sub(FIRST_PERMISSION) {
+        let Some(ability) = usize::try_from(index).ok().and_then(|index| {
+            named_permissions(engine, meta.player, subject)
+                .get(index)
+                .copied()
+        }) else {
             return rejected(CommandRejection::CannotPay);
         };
         let choices = StackChoices {

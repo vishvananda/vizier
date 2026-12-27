@@ -77,12 +77,18 @@ impl Grants {
         }
     }
 
-    /// Whether the cast has one permission to use. The engine has no choice
-    /// between limited or termed permissions of two abilities, so it offers
-    /// neither.
+    /// Whether the cast has one permission to use.
     pub fn allows_one(&self) -> bool {
         self.unlimited
             || self.once.len() + self.termed.len() + usize::from(!self.timed.is_empty()) == 1
+    }
+
+    /// Whether these permissions let the player announce the cast: one of
+    /// them serves, or the player chooses between limited permissions of
+    /// different abilities (rule 601.2b). The effects of resolutions have no
+    /// ability to choose.
+    pub fn allows_cast(&self) -> bool {
+        self.allows_one() || self.timed.is_empty() && self.once.len() + self.termed.len() > 1
     }
 }
 
