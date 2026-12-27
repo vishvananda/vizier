@@ -296,6 +296,16 @@ pub fn lower_object(
         {
             super::event_subject::permanent_operand(lowering, scope, object)
         }
+        // "A creature blocks or becomes blocked by this creature": one
+        // observer of both directions, whose subject is the other creature
+        // of the pair (rules 509.3a and 509.3d).
+        ir::ObjectRef::EventSubject
+            if scope.pair == Some(crate::TriggerSubject::Any)
+                && scope.event_subject.is_none()
+                && let Some(other) = pair_object(scope, &ir::BlockRole::Other) =>
+        {
+            Ok(as_target(scope, other))
+        }
         // Every event of the trigger happens to the source, so "it" is the
         // source where no observation binds another object.
         ir::ObjectRef::EventSubject
