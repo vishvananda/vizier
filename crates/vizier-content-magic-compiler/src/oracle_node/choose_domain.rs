@@ -754,7 +754,9 @@ fn seen(
                 // also when each mention reads them anew.
                 ir::EventZone::Hand
                     if matches!(players, ir::PlayerSet::One(owner)
-                        if players::same_player(owner, chooser.named)) =>
+                        // "An opponent" chooses anew at each mention.
+                        if !matches!(owner, ir::PlayerRef::OneOf(_))
+                            && players::same_player(owner, chooser.named)) =>
                 {
                     Ok(())
                 }
