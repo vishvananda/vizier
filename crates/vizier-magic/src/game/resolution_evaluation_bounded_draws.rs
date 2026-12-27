@@ -355,6 +355,33 @@ pub(super) fn validate(
     }
 }
 
+/// A player who left has no row: the choices and draws of the others stay
+/// (rule 800.4a). Work: one pass of the participants.
+pub(super) fn remove_departed(evaluation: &mut ProgramEvaluation, leaving: PlayerId) {
+    let Some(batch) = batch_mut(evaluation) else {
+        return;
+    };
+    let progress = &mut batch.progress;
+    let Some(index) = progress
+        .participants
+        .iter()
+        .position(|row| row.player == leaving)
+    else {
+        return;
+    };
+    progress.participants.remove(index);
+    for next in [&mut progress.next_choice, &mut progress.next_draw] {
+        if usize::from(*next) > index {
+            *next -= 1;
+        }
+    }
+    if let Some(payoff) = &mut progress.payoff_index
+        && usize::from(*payoff) > index
+    {
+        *payoff -= 1;
+    }
+}
+
 pub(in crate::game) fn rebuild(
     engine: &MagicEngine,
     object: ObjectId,

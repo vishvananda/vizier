@@ -501,6 +501,7 @@ fn drop_departed_candidates(
     evaluation: &mut ProgramEvaluation,
     leaving: vizier_core::PlayerId,
 ) {
+    super::bounded_draws::remove_departed(evaluation, leaving);
     if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front_mut() {
         request
             .candidates
