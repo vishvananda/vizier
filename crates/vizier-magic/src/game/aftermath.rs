@@ -81,6 +81,7 @@ pub(super) fn replace_stack_departures(
                 .get(spell.cast_from.region)
                 .is_none_or(|region| region.kind != ZoneKind::Graveyard)
             || !(spell.cast_via == CastMethod::Alternative(super::jump_start::JUMP_START_CAST)
+                || spell.cast_via == CastMethod::Alternative(super::flashback::FLASHBACK_CAST)
                 || spell.cast_via
                     == CastMethod::Alternative(super::graveyard_power_cast::HARMONIZE_CAST)
                 || object
@@ -108,6 +109,8 @@ pub(super) fn replace_stack_departures(
         *location = exile;
         *placement = RegionPlacement::Top;
         **role = ObjectRole::ZoneCard;
+        // A place in a library says nothing about the exile.
+        request.library_placement = None;
     }
     requests
 }
