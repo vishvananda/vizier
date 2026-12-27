@@ -1,6 +1,6 @@
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use vizier_core::ObjectId;
 
@@ -84,6 +84,11 @@ struct CharacteristicEffectIndex {
     retained_static: Vec<EffectId>,
 }
 
+static EMPTY_CHARACTERISTIC_INDEX: LazyLock<Arc<CharacteristicEffectIndex>> =
+    LazyLock::new(|| Arc::new(CharacteristicEffectIndex::default()));
+static EMPTY_ATTACHMENTS: LazyLock<Arc<Attachments>> =
+    LazyLock::new(|| Arc::new(Attachments::default()));
+
 impl MagicState {
     /// Only build the lookup if a selector asks for attachments.
     /// Store relation endpoints only. Phasing, control and type are live.
@@ -130,6 +135,9 @@ impl MagicState {
             .instances
             .runtime(game)
             .ok_or(CharacteristicError::UnknownObject)?;
+        if runtime.relations.is_empty() {
+            return Ok(&EMPTY_ATTACHMENTS);
+        }
         Ok(runtime.indexes.characteristics.attachments.get_or_init(|| {
             let mut attachments = Attachments::default();
             for (_, relation) in self.relations().in_game(game) {
@@ -215,7 +223,18 @@ impl MagicState {
             .runtime(game)
             .ok_or(CharacteristicError::UnknownObject)?;
         let cache = &runtime.indexes.characteristics;
-        if cache.index.borrow().is_none() {
+        if runtime.effects.is_empty() {
+            if cache.index.borrow().is_none() {
+                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_CHARACTERISTIC_INDEX));
+            }
+            return Ok(read(&EMPTY_CHARACTERISTIC_INDEX));
+        }
+        if cache
+            .index
+            .borrow()
+            .as_ref()
+            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_CHARACTERISTIC_INDEX))
+        {
             let index = CharacteristicEffectIndex::build(self, game, false)?;
             *cache.index.borrow_mut() = Some(Arc::new(index));
         }
@@ -285,7 +304,11 @@ impl MagicState {
                 .index
                 .borrow_mut();
             if let Some(index) = cached.as_ref() {
-                if **index != complete {
+                if Arc::ptr_eq(index, &EMPTY_CHARACTERISTIC_INDEX)
+                    && complete != **EMPTY_CHARACTERISTIC_INDEX
+                {
+                    *cached = Some(Arc::new(complete));
+                } else if **index != complete {
                     return Ok(false);
                 }
             } else {

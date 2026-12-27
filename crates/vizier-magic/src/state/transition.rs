@@ -763,6 +763,9 @@ fn relation_transitions(
     state: &MagicState,
     transitions: &[ZoneTransition],
 ) -> Vec<RelationTransition> {
+    if state.relations().is_empty() {
+        return Vec::new();
+    }
     state
         .relations()
         .iter()
@@ -783,6 +786,9 @@ fn record_transitions(
     state: &MagicState,
     zone_transitions: &[ZoneTransition],
 ) -> Result<Vec<RecordTransition>, ZoneChangeError> {
+    if state.records().is_empty() {
+        return Ok(Vec::new());
+    }
     vizier_engine::record_lifecycle::plan(
         &records::RecordRules(state),
         state.records().iter(),
@@ -791,17 +797,21 @@ fn record_transitions(
 }
 
 pub(crate) fn relation_snapshots(state: &MagicState, object: ObjectId) -> Vec<RelationSnapshot> {
-    let mut snapshots = state
-        .relations()
-        .iter()
-        .filter_map(|(_, relation)| {
-            relation_touches(relation, object).then_some(RelationSnapshot {
-                kind: relation.kind,
-                from: relation.from,
-                to: relation.to,
+    let mut snapshots = if state.relations().is_empty() {
+        Vec::new()
+    } else {
+        state
+            .relations()
+            .iter()
+            .filter_map(|(_, relation)| {
+                relation_touches(relation, object).then_some(RelationSnapshot {
+                    kind: relation.kind,
+                    from: relation.from,
+                    to: relation.to,
+                })
             })
-        })
-        .collect::<Vec<_>>();
+            .collect::<Vec<_>>()
+    };
     let Some(object_state) = state.objects().get(object) else {
         return snapshots;
     };

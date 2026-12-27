@@ -190,6 +190,9 @@ struct Release<'a> {
 
 /// The first marker that releases now. One read of each active effect.
 fn releasable(state: &MagicState) -> Option<Release<'_>> {
+    if state.effects().is_empty() {
+        return None;
+    }
     state.active_effects().find_map(|(effect_id, effect)| {
         let EffectKind::Scheduled(scheduled) = &effect.kind else {
             return None;

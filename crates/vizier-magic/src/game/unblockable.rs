@@ -200,6 +200,9 @@ pub(super) fn timed_object_rules<'a>(
     object: ObjectId,
 ) -> Vec<StaticRestriction> {
     let engine = engine.into();
+    if !engine.has_effects() {
+        return Vec::new();
+    }
     engine
         .effects()
         .filter(|(_, effect)| {
@@ -225,6 +228,9 @@ pub(super) fn described_blockers_prohibit<'a>(
     attacker: ObjectId,
 ) -> bool {
     let engine = engine.into();
+    if !engine.has_effects() {
+        return false;
+    }
     engine.effects().any(|(_, effect)| {
         matches!(&effect.kind, EffectKind::Query(value)
             if value.kind == RuleQueryKind::Restriction

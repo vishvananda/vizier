@@ -353,6 +353,16 @@ impl GameInstances {
         }
     }
 
+    pub(super) fn live_runtimes(&self) -> impl Iterator<Item = &GameRuntime> {
+        self.records
+            .values()
+            .iter()
+            .filter_map(|record| match record {
+                GameInstanceRecord::Live(runtime) => Some(runtime.as_ref()),
+                GameInstanceRecord::Retired(_) => None,
+            })
+    }
+
     /// A copy with every live runtime's derived indexes dropped: what a
     /// record carries, since an index is a cache and not state.
     pub(super) fn without_indexes(&self) -> Self {

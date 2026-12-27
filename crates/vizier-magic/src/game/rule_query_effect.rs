@@ -383,6 +383,9 @@ fn effect(
 /// Whether this player has an active, well-formed spell-only Flash permission.
 pub(super) fn cast_spells_as_flash(engine: &crate::game::MagicEngine, player: PlayerId) -> bool {
     let query = engine.rules_query();
+    if !query.has_effects() {
+        return false;
+    }
     query.effects().any(|(_, effect)| {
         let crate::state::EffectKind::Query(rule) = &effect.kind else {
             return false;
@@ -400,6 +403,9 @@ pub(super) fn cast_spells_as_flash(engine: &crate::game::MagicEngine, player: Pl
 /// Whether a captured-player restriction is active in this flow. Source
 /// identity is provenance; a resolved spell may have already left the stack.
 pub(super) fn player_has_rule(query: RulesQuery<'_>, player: PlayerId, tag: RuleTag) -> bool {
+    if !query.has_effects() {
+        return false;
+    }
     query.effects().any(|(_, effect)| {
         let EffectKind::Query(rule) = &effect.kind else { return false; };
         rule.kind == RuleQueryKind::Restriction && rule.query == tag
@@ -418,6 +424,9 @@ pub(super) fn blocker_controller<'a>(
     defender: PlayerId,
 ) -> Option<PlayerId> {
     let engine = engine.into();
+    if !engine.has_effects() {
+        return attacking_player_chooses(engine);
+    }
     engine
         .effects()
         .filter_map(|(_, effect)| {

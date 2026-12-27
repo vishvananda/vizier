@@ -146,37 +146,43 @@ fn binding_acts<'a>(
     untapping: Option<PlayerId>,
     wants: impl Fn(ProhibitedAct) -> bool + 'a,
 ) -> impl Iterator<Item = (ProhibitedAct, &'a EffectState)> + 'a {
-    engine.effects().filter_map(move |(_, effect)| {
-        if !matches!(&effect.kind, EffectKind::Query(value)
+    engine
+        .has_effects()
+        .then(|| engine.effects())
+        .into_iter()
+        .flatten()
+        .filter_map(move |(_, effect)| {
+            if !matches!(&effect.kind, EffectKind::Query(value)
             if value.kind == RuleQueryKind::Restriction && value.query == LIVE_RULE)
-            || !engine.duration_active(&effect.duration)
-        {
-            return None;
-        }
-        let operation = engine
-            .pack
-            .catalog()
-            .program(effect.program)
-            .and_then(|program| decode_static_operation(program).ok());
-        let Some(StaticOperation::RuleMatching {
-            act,
-            members,
-            operands,
-            ..
-        }) = operation
-        else {
-            return wants(ProhibitedAct::Block).then_some((ProhibitedAct::Block, effect));
-        };
-        if !wants(act) {
-            return None;
-        }
-        if let ProhibitedAct::Live(_, window) = act
-            && !in_window(engine, window, effect, untapping)
-        {
-            return None;
-        }
-        describes(engine, &members, &operands, &effect.captured, object).then_some((act, effect))
-    })
+                || !engine.duration_active(&effect.duration)
+            {
+                return None;
+            }
+            let operation = engine
+                .pack
+                .catalog()
+                .program(effect.program)
+                .and_then(|program| decode_static_operation(program).ok());
+            let Some(StaticOperation::RuleMatching {
+                act,
+                members,
+                operands,
+                ..
+            }) = operation
+            else {
+                return wants(ProhibitedAct::Block).then_some((ProhibitedAct::Block, effect));
+            };
+            if !wants(act) {
+                return None;
+            }
+            if let ProhibitedAct::Live(_, window) = act
+                && !in_window(engine, window, effect, untapping)
+            {
+                return None;
+            }
+            describes(engine, &members, &operands, &effect.captured, object)
+                .then_some((act, effect))
+        })
 }
 
 /// A predicate that cannot be read describes the object, so a restriction
