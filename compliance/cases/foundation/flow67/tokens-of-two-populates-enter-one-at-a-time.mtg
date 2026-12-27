@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.flow67.tokens_of_two_populates_enter_one_at_a_time";
+case = "Two populates of a Soul Warden token give three triggers to the tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.6a", "608.2c", "701.36a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 12, green: 6 };
+  card oracle "fb60739e-1dc3-481d-a056-ad72e665c680" as $r { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb3328b5-a759-4c30-8b1f-202980bb6f6d" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $r targeting $w1 choosing { choice 0 = false; };
+  A cast $f choosing { variable x = 2; };
+  A choose for $f choice 0 = $created_token_1;
+  A choose for $f choice 0 = $created_token_1;
+  A choose for $w1 choice 0 = ordered [1, 2, 3, 4, 5];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
