@@ -64,3 +64,13 @@ fn a_copy_sets_card_types_once() {
     let text = "{6}: Create a token that's a copy of target creature card in a graveyard, except it's a 6/6 green Dinosaur creature with trample.";
     assert!(compiles("Artifact", text));
 }
+
+/// The granting symbol of a Station card gates a play permission too
+/// (rule 721.2a).
+#[test]
+fn a_station_stage_holds_a_cast_permission() {
+    let permission = "Station\n8+ | Flying\nOnce during each of your turns, you may cast a permanent spell from your graveyard by sacrificing a land in addition to paying its other costs.";
+    assert!(compiles("Artifact — Spacecraft", permission));
+    let other_rule = "Station\n8+ | You have no maximum hand size.";
+    assert!(!compiles("Artifact — Spacecraft", other_rule));
+}
