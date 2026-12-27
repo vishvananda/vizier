@@ -194,6 +194,7 @@ mod counter_designation;
 mod counter_destruction_replacement;
 mod counter_duplicate;
 mod counter_kind;
+mod counter_limit;
 mod counter_move;
 mod counter_placement_triggers;
 #[cfg(test)]

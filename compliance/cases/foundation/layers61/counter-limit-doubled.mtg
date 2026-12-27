@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers61.a_counter_limit_holds_after_doubling";
+case = "Clockwork Steed with one counter and Doubling Season gets three more and has four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["101.2"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d6a1dab-8724-4b07-b109-c6ba2a7ea1ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+0": 1}; }
+}
+
+actions {
+  A activate $card ability printed 4 choosing { variable x = 3; };
+  A variables y = 3;
+}
