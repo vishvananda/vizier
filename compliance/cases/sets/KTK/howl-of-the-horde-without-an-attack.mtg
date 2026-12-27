@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.KTK.howl-of-the-horde-without-an-attack";
+case = "Without an attack Howl of the Horde copies only the next instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Howl of the Horde"];
+covers = ["603.7b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76d9c310-9d06-43e8-87a9-fb03318a6cb8" as $howl { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $howl;
+  A cast $bears;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $howl choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting B;
+}

@@ -320,10 +320,11 @@ fn create(
     } else {
         vizier_content_magic::CREATED_WATCH_LINK_ROLE
     };
-    scope.scheduled = Some(Box::new(group::part(
+    let part = group::part(
         NodeAbility::Triggered(watcher),
         group::PartRole::CreatedWatch(role),
-    )));
+    );
+    share(lowering, scope, operation, part)?;
     if let Some(set) = dealers {
         let members = lowering.field("set", |lowering| {
             objects::counted_set(lowering, scope, &set)
@@ -351,6 +352,23 @@ fn create(
         objects::as_target(scope, controller)
     };
     register(scope, subject, until);
+    Ok(())
+}
+
+/// Creations of one resolution that make the same ability, with the same
+/// trigger, program and captures, arm one ability of the card. Each arms it
+/// on its own, so each waits and triggers apart (rule 603.7b).
+fn share(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    part: group::NodePart,
+) -> Lowered<()> {
+    match &scope.scheduled {
+        None => scope.scheduled = Some(Box::new(part)),
+        Some(held) if **held == part => {}
+        Some(_) => return Err(refuse(lowering, operation, "second created ability")),
+    }
     Ok(())
 }
 
@@ -632,8 +650,6 @@ fn check_creation(
         } else if scope.mana_productions != 0 && scope.resolution != Resolution::Activated {
             // Only the payment of an activated mana ability creates one.
             "created trigger in a mana ability"
-        } else if scope.scheduled.is_some() {
-            "second created ability"
         } else if scope.bindings.announces()
             && !scope.emitter.has_no_captures()
             && scope.bindings.single_target().is_none()
