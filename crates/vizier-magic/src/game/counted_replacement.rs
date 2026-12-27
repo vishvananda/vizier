@@ -246,6 +246,18 @@ pub(in crate::game) fn scried_number(
     CountRules::gather(query)?.scries(query, player, count)
 }
 
+/// Whether `player` draws cards in place of a scry (rule 614.1a). A pack
+/// without count rules reads nothing.
+pub(in crate::game) fn scry_is_drawn(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<bool, EngineFault> {
+    if !query.pack.has_count_rules() {
+        return Ok(false);
+    }
+    Ok(CountRules::gather(query)?.draws_instead_of_scry(query, player))
+}
+
 /// The number of cards that `player` mills when a mill of `count` cards
 /// would happen (rules 614.1a, 616.1 and 701.17a). The player who mills
 /// orders the rules where two orders differ. `question` asks that of a
@@ -757,11 +769,24 @@ impl CountRules {
             .iter()
             .filter(|rule| {
                 rule.event == CountEvent::Scry
+                    && rule.change != CountChange::Instead
                     && rule
                         .players
                         .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
             })
             .try_fold(count, |count, rule| changed(count, rule.change))
+    }
+
+    /// Whether `player` draws the cards of a scry instead. The added numbers
+    /// apply first: no player is asked for that order.
+    fn draws_instead_of_scry(&self, query: RulesQuery<'_>, player: PlayerId) -> bool {
+        self.rules.iter().any(|rule| {
+            rule.event == CountEvent::Scry
+                && rule.change == CountChange::Instead
+                && rule
+                    .players
+                    .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+        })
     }
 
     /// What a loss of `amount` life by `player` becomes (rules 119.3 and

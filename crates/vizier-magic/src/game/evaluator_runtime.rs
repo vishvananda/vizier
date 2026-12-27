@@ -919,6 +919,10 @@ pub(in crate::game) trait RuntimeQueries {
     fn scried_number(&self, _player: PlayerId, _count: i64) -> Option<i64> {
         None
     }
+    /// Whether `player` draws cards in place of a scry.
+    fn scry_is_drawn(&self, _player: PlayerId) -> Option<bool> {
+        None
+    }
     /// The number of times that `player` proliferates for one instruction to
     /// proliferate `times` times.
     fn proliferated_number(&self, _player: PlayerId, _times: i64) -> Option<i64> {

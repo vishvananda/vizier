@@ -63,7 +63,8 @@ pub enum CountChange {
     Also,
     /// Those tokens plus a fixed number of the rule's token.
     AlsoFixed(u32),
-    /// That many of the rule's token in place of those tokens.
+    /// That many of the rule's token in place of those tokens. Scry: that
+    /// many cards are drawn in place of the scry.
     Instead,
     /// In place of each token, one of each of the rule's tokens.
     Each,
@@ -358,7 +359,7 @@ impl CountRule {
                     && !self.effect_only
             }
             CountEvent::Scry => {
-                matches!(self.change, CountChange::Plus(_))
+                matches!(self.change, CountChange::Plus(_) | CountChange::Instead)
                     && self.players.is_some()
                     && !self.permanents
                     && self.counter.is_none()
