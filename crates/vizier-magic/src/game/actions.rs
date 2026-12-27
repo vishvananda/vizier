@@ -179,7 +179,73 @@ impl MagicEngine {
         )
     }
 
+    pub(in crate::game) fn plain_hand_spell_info(
+        &self,
+        player: Option<PlayerId>,
+        object: ObjectId,
+    ) -> Option<crate::cardpack::runtime_index::FaceSpellInfo> {
+        if self.active_flow().stack.resolving.is_some()
+            || !self.state.active_instance().designations.is_empty()
+            || !self.rules_query().has_stable_battlefield()
+            || !self
+                .objects_in(self.location(ZoneKind::Command, None))
+                .is_empty()
+        {
+            return None;
+        }
+        let state = self.state.active_object(object)?;
+        if !state.designations.is_empty() {
+            return None;
+        }
+        let region = self
+            .state
+            .active_instance()
+            .regions
+            .get(state.location.region)?;
+        if region.kind != ZoneKind::Hand {
+            return None;
+        }
+        let crate::state::RegionScope::Player(owner) = region.scope else {
+            return None;
+        };
+        if let Some(player) = player
+            && owner != player
+        {
+            return None;
+        }
+        if self
+            .player(owner)
+            .is_some_and(|player_state| !player_state.designations.is_empty())
+        {
+            return None;
+        }
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() {
+            return None;
+        }
+        let top = card.top_component();
+        let (crate::state::CardSubstrate::Components { definition, .. }
+        | crate::state::CardSubstrate::Virtual { definition, .. }) = &top.substrate
+        else {
+            return None;
+        };
+        let info = self.pack.face_spell_info(top.face.face)?;
+        (info.card == *definition && info.is_plain_hand_spell).then_some(info)
+    }
+
     pub(super) fn begin_cast(&mut self, meta: MagicCommandMeta, object: ObjectId) -> MagicOutcome {
+        if self
+            .plain_hand_spell_info(Some(meta.player), object)
+            .is_some()
+        {
+            return self.begin_cast_selected_face(
+                meta,
+                object,
+                false,
+                StackChoices::default(),
+                false,
+            );
+        }
         let subject = super::in_flight::InFlightSubject::Cast(object);
         if let Some(modes) = super::offered_cost::election(self, meta.player, subject) {
             return super::offered_cost::begin(self, meta, subject, modes);
@@ -192,6 +258,18 @@ impl MagicEngine {
         meta: MagicCommandMeta,
         object: ObjectId,
     ) -> MagicOutcome {
+        if self
+            .plain_hand_spell_info(Some(meta.player), object)
+            .is_some()
+        {
+            return self.begin_cast_selected_face(
+                meta,
+                object,
+                false,
+                StackChoices::default(),
+                false,
+            );
+        }
         if super::blitz::can_elect(self, object, meta.player) {
             return super::blitz::begin(self, meta, object);
         }

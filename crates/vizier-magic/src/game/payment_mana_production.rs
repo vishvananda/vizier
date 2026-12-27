@@ -224,6 +224,26 @@ impl MagicEngine {
         &self,
         activation: ManaAbilityActivation,
     ) -> Result<ManaProductionQuery, EngineFault> {
+        if !crate::state::verifying_memos()
+            && activation.mana_kind.is_none()
+            && activation.sacrifice.is_none()
+            && activation.counters_removed.is_none()
+            && self.characteristic_rules.no_rooms
+            && self.rules_query().has_stable_battlefield()
+            && let Some(simple) = self.simple_tap_mana_source(activation)
+        {
+            return Ok(ManaProductionQuery::Single(ManaUnit {
+                kind: simple.kind,
+                amount: simple.amount.into(),
+                source: ObjectReference::Live(activation.source),
+                produced_by: self.state.next_event,
+                restrictions: Vec::new(),
+                riders: Vec::new(),
+                snow: simple.is_snow,
+                cast_only: None,
+                expires: ManaExpiry::Step,
+            }));
+        }
         let Some(effects) = self.mana_effects(activation, None)? else {
             return Ok(ManaProductionQuery::NoProduction);
         };
@@ -243,6 +263,38 @@ impl MagicEngine {
         self.replace_land_mana_units(activation, &mut units)?;
         self.multiply_tapped_mana(activation, &mut units)?;
         Ok(classify_mana_production(units))
+    }
+
+    pub(in crate::game) fn simple_tap_mana_source(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Option<crate::cardpack::runtime_index::SimpleTapMana> {
+        let state = self.state.active_object(activation.source)?;
+        if !state.designations.is_empty() {
+            return None;
+        }
+        let crate::state::ObjectRole::Permanent(permanent) = &state.role else {
+            return None;
+        };
+        if permanent.phased_out {
+            return None;
+        }
+        let card = state.representation.card_like()?;
+        if card.copy.is_some() || card.face.face_down.is_some() {
+            return None;
+        }
+        let top = card.top_component();
+        let (crate::state::CardSubstrate::Components { definition, .. }
+        | crate::state::CardSubstrate::Virtual { definition, .. }) = &top.substrate
+        else {
+            return None;
+        };
+        let face_info = self.pack.face_spell_info(top.face.face)?;
+        if face_info.card != *definition {
+            return None;
+        }
+        let simple = face_info.simple_tap_mana?;
+        (simple.ordinal == activation.ability_ordinal).then_some(simple)
     }
 
     pub(in crate::game) fn mana_effects(

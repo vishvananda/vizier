@@ -2,11 +2,13 @@
 //! Derived purely from the admitted catalog on load; never serialized or hashed.
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityKind, AbilityTrait, AdditionalCostDefinition, CardDefId, CatalogTable,
-    DefinitionCatalog, FaceDefId, Layout, StaticCostModifier, StaticOperation, StaticRestriction,
-    TriggerEventKind, decode_affinity, decode_static_cost_modifier, decode_static_operation,
+    AbilityDefId, AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ActivationAuthority,
+    ActivationSourceDisposition, ActivationTiming, ActivationTracking, AdditionalCostDefinition,
+    CardDefId, CatalogTable, DefinitionCatalog, FaceDefId, Layout, StaticCostModifier,
+    StaticOperation, StaticRestriction, TriggerEventKind, decode_affinity,
+    decode_static_cost_modifier, decode_static_operation,
 };
-use vizier_rules::{CapturedRuleKind, Operation, Program};
+use vizier_rules::{ActionKind, CapturedRuleKind, Operation, Program, ProgramKind, ValueType};
 
 /// Whether the program makes a rule that goads.
 fn goads(program: &Program) -> bool {
@@ -46,6 +48,16 @@ const HAS_WARD_OR_TARGET_TRIGGERS: u64 = 1 << 15;
 const HAS_CLASS_OR_MONSTROSITY_TRIGGERS: u64 = 1 << 16;
 const HAS_LEGENDARY: u64 = 1 << 17;
 const HAS_GOADERS: u64 = 1 << 18;
+const HAS_MIRACLE: u64 = 1 << 19;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct SimpleTapMana {
+    pub(crate) ordinal: u32,
+    pub(crate) kind: crate::state::ManaKind,
+    pub(crate) amount: i64,
+    pub(crate) is_snow: bool,
+    pub(crate) is_creature: bool,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[expect(
@@ -62,6 +74,10 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) has_affinity_or_undaunted: bool,
     pub(crate) has_counted_additional_cost: bool,
     pub(crate) has_simple_mana_cost: bool,
+    pub(crate) is_plain_hand_spell: bool,
+    pub(crate) has_distinct_printed_ordinals: bool,
+    pub(crate) has_mana_ability: bool,
+    pub(crate) simple_tap_mana: Option<SimpleTapMana>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -201,12 +217,37 @@ impl PackRuntimeIndex {
             flags |= HAS_GOADERS;
         }
         let undaunted = catalog.registries.keywords.id_for("Undaunted");
+        let snow_supertype = catalog.registries.supertypes.id_for("Snow");
+        let creature_type = catalog.registries.card_types.id_for("Creature");
+        let safe_evergreen_keywords = [
+            "Flying",
+            "First strike",
+            "Double strike",
+            "Deathtouch",
+            "Haste",
+            "Hexproof",
+            "Indestructible",
+            "Lifelink",
+            "Menace",
+            "Reach",
+            "Trample",
+            "Vigilance",
+            "Defender",
+            "Flash",
+            "Shroud",
+        ]
+        .into_iter()
+        .filter_map(|name| catalog.registries.keywords.id_for(name))
+        .collect::<Vec<_>>();
         let face_spell_info = catalog.faces.map(|face| {
             if face.madness_cost.is_some() {
                 flags |= HAS_MADNESS;
             }
             if face.suspend.is_some() {
                 flags |= HAS_SUSPEND;
+            }
+            if face.miracle_cost.is_some() {
+                flags |= HAS_MIRACLE;
             }
             let card_def = catalog.card(face.card);
             let is_split = card_def.is_some_and(|card| card.layout == Layout::Split);
@@ -217,6 +258,10 @@ impl PackRuntimeIndex {
             let mut has_affinity_or_undaunted =
                 undaunted.is_some_and(|keyword| face.keywords.contains(&keyword));
             let mut has_counted_additional_cost = false;
+            let mut has_mana_ability = false;
+            let mut mana_ability_count = 0_usize;
+            let mut sole_mana_ability = None;
+            let has_distinct_printed_ordinals = distinct_printed_ordinals(catalog, &face.abilities);
             let mut has_simple_mana_cost = card_def
                 .is_some_and(|card| card.layout == Layout::Normal)
                 && !is_split
@@ -249,9 +294,15 @@ impl PackRuntimeIndex {
                     has_simple_mana_cost = false;
                     continue;
                 };
+                if is_mana_ability(ability) {
+                    has_mana_ability = true;
+                    mana_ability_count += 1;
+                    sole_mana_ability = Some(ability);
+                }
                 if has_simple_mana_cost
                     && (ability.kind != AbilityKind::Spell
                         || ability.activation.is_some()
+                        || ability.trigger.is_some()
                         || !ability.additional_costs.is_empty()
                         || ability.target_count_cost_increase.is_some()
                         || ability.mode_choice.is_some()
@@ -294,6 +345,28 @@ impl PackRuntimeIndex {
                     }
                 }
             }
+            let is_plain_hand_spell = has_simple_mana_cost
+                && face.gift.is_none()
+                && !has_self_cost_modifier
+                && !has_affinity_or_undaunted
+                && !has_counted_additional_cost
+                && face
+                    .keywords
+                    .iter()
+                    .all(|keyword| safe_evergreen_keywords.contains(keyword));
+            let is_snow =
+                snow_supertype.is_some_and(|snow| face.type_line.supertypes.contains(&snow));
+            let is_creature =
+                creature_type.is_some_and(|creature| face.type_line.card_types.contains(&creature));
+            let simple_tap_mana = (card_def.is_some_and(|card| card.layout == Layout::Normal)
+                && has_distinct_printed_ordinals
+                && mana_ability_count == 1)
+                .then(|| {
+                    sole_mana_ability.and_then(|ability| {
+                        decode_simple_tap_mana(catalog, ability, is_snow, is_creature)
+                    })
+                })
+                .flatten();
             FaceSpellInfo {
                 card: face.card,
                 spell_ability,
@@ -304,6 +377,10 @@ impl PackRuntimeIndex {
                 has_affinity_or_undaunted,
                 has_counted_additional_cost,
                 has_simple_mana_cost,
+                is_plain_hand_spell,
+                has_distinct_printed_ordinals,
+                has_mana_ability,
+                simple_tap_mana,
             }
         });
         Self {
@@ -415,11 +492,141 @@ impl PackRuntimeIndex {
     }
 
     #[must_use]
+    pub(crate) const fn has_miracle(&self) -> bool {
+        self.flags & HAS_MIRACLE != 0
+    }
+
+    #[must_use]
     pub(crate) fn face_spell_info(&self, face: FaceDefId) -> Option<FaceSpellInfo> {
         self.face_spell_info
             .get(usize::try_from(face.index()).ok()?)
             .copied()
     }
+}
+
+fn distinct_printed_ordinals(catalog: &DefinitionCatalog, abilities: &[AbilityDefId]) -> bool {
+    if abilities.len() > 8 {
+        return false;
+    }
+    let mut ordinals = [0_u32; 8];
+    for (index, id) in abilities.iter().enumerate() {
+        let Some(ability) = catalog.ability(*id) else {
+            return false;
+        };
+        if ordinals[..index].contains(&ability.ordinal) {
+            return false;
+        }
+        ordinals[index] = ability.ordinal;
+    }
+    true
+}
+
+fn is_mana_ability(ability: &AbilityDefinition) -> bool {
+    ability.kind == AbilityKind::Activated
+        && ability.traits.contains(&AbilityTrait::ManaAbility)
+        && ability
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.is_mana_ability)
+}
+
+fn decode_simple_tap_mana(
+    catalog: &DefinitionCatalog,
+    ability: &AbilityDefinition,
+    is_snow: bool,
+    is_creature: bool,
+) -> Option<SimpleTapMana> {
+    if !ability
+        .active_zones
+        .zones
+        .contains(&AbilityZone::Battlefield)
+        || crate::mana_ability_needs_activation(ability)
+        || !ability.additional_costs.is_empty()
+        || ability.programs.condition.is_some()
+        || ability.activation_time_source_counter_payment().is_some()
+        || ability.mode_choice.is_some()
+    {
+        return None;
+    }
+    let activation = ability.activation.as_ref()?;
+    if !activation.is_mana_ability
+        || !activation.taps_source
+        || activation.untaps_source
+        || activation.loyalty_cost.is_some()
+        || activation.mana_cost.is_some()
+        || activation.dynamic_mana_cost.is_some()
+        || activation.variable_mana_cost_counter.is_some()
+        || activation.source_disposition != ActivationSourceDisposition::None
+        || activation.source_counter_cost.is_some()
+        || activation.notes_mana_kind_slot.is_some()
+        || !activation.mana_spend_restrictions.is_empty()
+        || !activation.conditions.is_empty()
+        || activation.timing != ActivationTiming::Any
+        || activation.tracking != ActivationTracking::None
+        || activation.authority != ActivationAuthority::Controller
+        || activation.cost_adjustment.is_some()
+        || !activation.mana_kind_choices.is_empty()
+        || activation.mana_colors_among.is_some()
+    {
+        return None;
+    }
+    let program = catalog.program(ability.programs.resolution?)?;
+    if !program.captures.is_empty()
+        || !matches!(
+            program.kind,
+            ProgramKind::ActivatedCost | ProgramKind::Resolution
+        )
+    {
+        return None;
+    }
+    let [player] = program.parameters.as_slice() else {
+        return None;
+    };
+    if player.value_type != ValueType::Player {
+        return None;
+    }
+    let [
+        Operation::ConstInt {
+            out: kind_reg,
+            value: kind_val,
+        },
+        Operation::ConstInt {
+            out: amount_reg,
+            value: amount_val,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::AddResource,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if inputs.as_slice() != [*player, *kind_reg, *amount_reg]
+        || *amount_val <= 0
+        || u32::try_from(*amount_val).is_err()
+    {
+        return None;
+    }
+    let kind = match *kind_val {
+        0 => crate::state::ManaKind::White,
+        1 => crate::state::ManaKind::Blue,
+        2 => crate::state::ManaKind::Black,
+        3 => crate::state::ManaKind::Red,
+        4 => crate::state::ManaKind::Green,
+        5 => crate::state::ManaKind::Colorless,
+        _ => return None,
+    };
+    Some(SimpleTapMana {
+        ordinal: ability.ordinal,
+        kind,
+        amount: *amount_val,
+        is_snow,
+        is_creature,
+    })
 }
 
 pub(crate) fn is_self_spell_cost_reduction(program: &vizier_rules::Program) -> bool {

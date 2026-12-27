@@ -178,11 +178,51 @@ impl MagicEngine {
         // the graph must use the same ordered resource offers. Keep query
         // failures visible to the checked boundary instead of treating them
         // as a proven empty production.
+        let stable_simple_mana = !crate::state::verifying_memos()
+            && self.characteristic_rules.no_rooms
+            && self.rules_query().has_stable_battlefield();
         sources.retain(|source| {
+            if stable_simple_mana
+                && source.mana_kind.is_none()
+                && source.sacrifice.is_none()
+                && source.counters_removed.is_none()
+                && self.simple_tap_mana_source(*source).is_some()
+            {
+                return true;
+            }
             !self
                 .mana_production(*source)
                 .is_ok_and(|production| production.units().is_empty())
         });
+        if let super::in_flight::InFlightSubject::Cast(object) = in_flight.subject
+            && let super::in_flight::InFlightStage::Payment(choices) = &in_flight.stage
+            && in_flight.assist.is_none()
+            && in_flight.cast_face.is_none()
+            && choices.has_no_cost_elections()
+            && choices.ordered_objects.is_empty()
+            && self
+                .plain_hand_spell_info(Some(in_flight.decision_player), object)
+                .is_some()
+        {
+            return Some(PendingManaPaymentDecision {
+                teamwork_available: super::TeamworkAvailability::Unavailable,
+                replicate_available: Vec::new(),
+                bargain_available: false.into(),
+                buyback_available: false,
+                kicker_available: false,
+                second_kicker_available: false,
+                id: in_flight.decision,
+                player: in_flight.decision_player,
+                authority: self.decision_authority(in_flight.decision_player)?,
+                subject: super::PaymentSubject::Spell(object),
+                sources,
+                special_sources: Vec::new(),
+                sacrifices: Vec::new(),
+                counters: Vec::new(),
+                expected_revision: in_flight.decision_revision,
+                cancelable: true,
+            });
+        }
         let mut result = PendingManaPaymentDecision {
             teamwork_available: match &in_flight.stage { super::in_flight::InFlightStage::Payment(choices) => super::teamwork_announcement::offer(self, in_flight.subject, choices), _ => super::TeamworkAvailability::Unavailable },
             replicate_available: super::replicate::available(self, in_flight.subject),

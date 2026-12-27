@@ -314,7 +314,9 @@ impl MagicEngine {
             after: Vec::new(),
             mana_activations: Vec::new(),
         };
-        if let Some(outcome) = super::miracle::draw::begin_turn(self, meta, plan.clone()) {
+        if self.pack.has_miracle()
+            && let Some(outcome) = super::miracle::draw::begin_turn(self, meta, plan.clone())
+        {
             return outcome;
         }
         self.commit_with_state_based_plan(meta, RulesSource::Rule(RuleTag(12)), plan, active)

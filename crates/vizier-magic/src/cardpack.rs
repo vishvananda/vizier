@@ -395,6 +395,10 @@ impl CardPack {
         self.runtime_index.has_legendary()
     }
 
+    pub(crate) fn has_miracle(&self) -> bool {
+        self.runtime_index.has_miracle()
+    }
+
     pub(crate) fn face_spell_info(
         &self,
         face: vizier_content_magic::FaceDefId,

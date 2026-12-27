@@ -12,6 +12,17 @@ impl MagicEngine {
         subject: InFlightSubject,
         choices: &StackChoices,
     ) -> Option<Vec<AdditionalCostDefinition>> {
+        if let InFlightSubject::Cast(object) = subject
+            && choices.has_no_cost_elections()
+            && choices.ordered_objects.is_empty()
+            && self
+                .in_flight
+                .as_ref()
+                .is_none_or(|cursor| cursor.cast_face.is_none())
+            && let Some(face_info) = self.plain_hand_spell_info(None, object)
+        {
+            return face_info.spell_ability.is_some().then(Vec::new);
+        }
         // A resolving ability's payment states its own parts; the ability's
         // activation or casting costs are already paid.
         if let Some(parts) = super::composite::resolution_parts(self, subject) {

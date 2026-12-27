@@ -348,8 +348,25 @@ impl MagicEngine {
         requirements: &mut Vec<ManaRequirement>,
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
-        let sources = self.static_cost_source_candidates();
         let caster = self.cost_caster(subject);
+        if !self.pack.has_static_cost_modifiers()
+            || (!crate::state::verifying_memos()
+                && self.rules_query().has_stable_battlefield()
+                && self
+                    .objects_in(self.location(crate::state::ZoneKind::Command, None))
+                    .is_empty()
+                && self.stack_objects().is_empty())
+        {
+            return self.apply_static_cost_modifiers_from_sources_with_choices(
+                subject,
+                choices,
+                requirements,
+                &[],
+                caster,
+                target_choices,
+            );
+        }
+        let sources = self.static_cost_source_candidates();
         self.apply_static_cost_modifiers_from_sources_with_choices(
             subject,
             choices,

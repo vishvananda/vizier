@@ -62,6 +62,22 @@ pub(super) fn select(
     player: PlayerId,
     suspend_stack: Option<ObjectId>,
 ) -> CastMethod {
+    if suspend_stack.is_none()
+        && engine.active_flow().stack.resolving.is_none()
+        && engine.state.effects().is_empty()
+        && !super::bestow::selected(engine, object)
+        && engine.state.active_object(object).is_some_and(|state| {
+            state.designations.is_empty()
+                && engine
+                    .state
+                    .active_instance()
+                    .regions
+                    .get(state.location.region)
+                    .is_some_and(|region| region.kind == crate::state::ZoneKind::Hand)
+        })
+    {
+        return CastMethod::Normal;
+    }
     if let Some(resolving) = super::cascade::cast_context(engine, object, player) {
         let energy = engine
             .rules_query()

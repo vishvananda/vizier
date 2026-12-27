@@ -429,7 +429,12 @@ impl MagicEngine {
         if !self.additional_costs_satisfied(decision_player, subject, &choices) {
             return rejected(CommandRejection::CannotPay);
         }
-        if pays_life_on_resolution(self, subject) {
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::ResolutionAbility(_)
+                | super::in_flight::InFlightSubject::ResolutionSpell(_)
+        ) && pays_life_on_resolution(self, subject)
+        {
             return self.finish_paid_subject(origin, decision_player, subject, &choices, &[]);
         }
         if let Err(code) = self.choose_floating_with(&selection.floating, &[]) {
@@ -522,7 +527,12 @@ impl MagicEngine {
         if !self.additional_costs_satisfied(decision_player, subject, &choices) {
             return rejected(CommandRejection::CannotPay);
         }
-        if pays_life_on_resolution(self, subject) {
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::ResolutionAbility(_)
+                | super::in_flight::InFlightSubject::ResolutionSpell(_)
+        ) && pays_life_on_resolution(self, subject)
+        {
             return self.finish_paid_subject(origin, decision_player, subject, &choices, &[]);
         }
         if phyrexian_cast::applies(self, subject, &choices) {
