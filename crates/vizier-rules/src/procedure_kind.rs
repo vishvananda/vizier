@@ -78,6 +78,9 @@ tagged_kinds! {
         AtBottomOfOwnersLibraries = 6,
         /// As `AtBottomOfOwnersLibraries`, in a random order (rule 401.4).
         AtRandomBottomOfOwnersLibraries = 7,
+        /// Each selected card in a hand is discarded and each selected
+        /// permanent is sacrificed, all as one event (rule 101.4).
+        SacrificeAndDiscard = 27,
     }
 }
 
