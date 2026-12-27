@@ -27,6 +27,7 @@ pub(super) fn permits(
                 | StaticOperation::AttachOnlyTo { .. }
                 | StaticOperation::RequiredBlockers { .. }
                 | StaticOperation::DraggedAttackers { .. }
+                | StaticOperation::RequiredCompanion { .. }
                 | StaticOperation::ByPlayer { .. }
                 | StaticOperation::AdditionalBlockCapacity { .. }
                 | StaticOperation::AssignCombatDamageUsingToughness

@@ -366,6 +366,7 @@ fn perform(
         | StaticOperation::AttachOnlyTo { .. }
         | StaticOperation::RequiredBlockers { .. }
         | StaticOperation::DraggedAttackers { .. }
+        | StaticOperation::RequiredCompanion { .. }
         | StaticOperation::CantBeTargetedBy { .. }
         | StaticOperation::ByPlayer { .. }
         | StaticOperation::CantBeBlockedByObjects { .. }

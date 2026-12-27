@@ -494,6 +494,14 @@ pub enum StaticOperation {
         attackers: vizier_rules::ObjectPredicate,
         operands: Vec<crate::RuleOperand>,
     },
+    /// "It can't attack (or block) unless one of those creatures also does"
+    /// (rules 508.1c and 509.1b). `act` is `AttackNeedsCompanion` or
+    /// `BlockNeedsCompanion`.
+    RequiredCompanion {
+        act: vizier_rules::ProhibitedAct,
+        companions: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
     /// "If it attacks, those creatures attack if able" (rule 508.1d).
     DraggedAttackers {
         followers: vizier_rules::ObjectPredicate,

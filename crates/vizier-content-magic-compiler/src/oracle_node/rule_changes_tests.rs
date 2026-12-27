@@ -196,11 +196,6 @@ fn a_requirement_or_limit_that_no_declaration_reads_is_refused() {
         "Equipped creature gets +3/+1 and must be blocked by a creature with power equal to this Equipment's mana value if able.",
         NodeCapability::Engine("block requirement by described creatures"),
     );
-    refused(
-        "Creature — Cat",
-        "This creature can't attack unless a black or green creature also attacks.",
-        NodeCapability::Engine("companion requirement over described creatures"),
-    );
 }
 
 #[test]

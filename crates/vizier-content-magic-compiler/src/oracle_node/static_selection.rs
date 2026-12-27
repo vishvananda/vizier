@@ -66,6 +66,9 @@ pub(super) fn static_block(
             .trial(|lowering| described(lowering, followers, ProhibitedAct::DragsAttackers))
             .flatten());
     }
+    if let Some(program) = companions(lowering, rule) {
+        return Ok(Some(program));
+    }
     if let ir::RuleChange::RequireCombat {
         action: ir::ObjectAction::BeBlocked(blockers),
         amount,
@@ -95,6 +98,37 @@ pub(super) fn static_block(
     Ok(lowering
         .trial(|lowering| described(lowering, attackers, ProhibitedAct::BlockByAffected))
         .flatten())
+}
+
+/// "Can't attack unless a black or green creature also attacks" (rules
+/// 508.1c and 509.1b). A minimum of any other creatures keeps the closed
+/// form of the rule.
+fn companions(lowering: &mut Lowering, rule: &ir::RuleChange) -> Option<Program> {
+    let ir::RuleChange::CombatGroup {
+        role,
+        participants,
+        others_only: true,
+        comparison: ir::Comparison::Greater,
+        amount: ir::Expr::Constant(0),
+    } = rule
+    else {
+        return None;
+    };
+    if matches!(
+        participants,
+        ir::ObjectFilter::Any
+            | ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature)
+    ) {
+        return None;
+    }
+    let act = match role {
+        ir::CombatRole::Attacker => ProhibitedAct::AttackNeedsCompanion,
+        ir::CombatRole::Blocker => ProhibitedAct::BlockNeedsCompanion,
+        ir::CombatRole::BlockedAttacker => return None,
+    };
+    lowering
+        .trial(|lowering| described(lowering, participants, act))
+        .flatten()
 }
 
 /// "This Equipment can be attached only to a creature with ..." (rules 301.5
@@ -867,6 +901,7 @@ fn reads_after_every_layer(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBlockDescribed { .. }
             | StaticOperation::RequiredBlockers { .. }
             | StaticOperation::DraggedAttackers { .. }
+            | StaticOperation::RequiredCompanion { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::AdditionalBlockCapacity { .. }
             | StaticOperation::AssignCombatDamageUsingToughness

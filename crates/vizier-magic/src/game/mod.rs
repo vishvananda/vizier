@@ -143,6 +143,7 @@ mod combat_attack_payment;
 mod combat_banding;
 mod combat_blocker_count;
 mod combat_casting_restriction;
+mod combat_companion;
 mod combat_declaration_payment;
 mod combat_effect;
 #[cfg(test)]

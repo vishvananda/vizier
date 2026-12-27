@@ -47,3 +47,15 @@ fn a_granted_cost_taps_or_exiles_the_object_that_grants_it() {
         NodeCapability::Engine("a cost that names the object that granted the ability"),
     );
 }
+
+#[test]
+fn a_creature_needs_a_described_companion_to_attack_or_block() {
+    lowers(
+        "Creature \u{2014} Cat",
+        "This creature can't attack unless a black or green creature also attacks.",
+    );
+    lowers(
+        "Creature \u{2014} Goblin",
+        "This creature can't block unless a creature with greater power also blocks.",
+    );
+}

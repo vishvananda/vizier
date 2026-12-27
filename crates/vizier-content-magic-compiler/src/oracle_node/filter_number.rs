@@ -47,9 +47,14 @@ pub(super) fn bound(
     if let ir::Expr::Constant(value) = value {
         return Ok(Bound::Printed(*value));
     }
-    let mut candidate = NamesCandidate(false);
+    // In a static rule about its own source, the affected object is that
+    // source.
+    let mut candidate = NamesCandidate {
+        found: false,
+        affected_is_source: reads.rule_numbers && lowering.affected_is_source,
+    };
     value.walk(&mut candidate);
-    if candidate.0 {
+    if candidate.found {
         return Err(lowering.field("value", |lowering| {
             lowering.refuse(
                 "Expr",
@@ -89,14 +94,15 @@ pub(super) fn bound(
 /// Whether an expression names the object a filter tests, or an object that
 /// only the surrounding row or characteristic change identifies. Such a value
 /// differs from one candidate to the next.
-struct NamesCandidate(bool);
+struct NamesCandidate {
+    found: bool,
+    affected_is_source: bool,
+}
 
 impl Visitor for NamesCandidate {
     fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
-        self.0 |= matches!(
-            object,
-            ir::ObjectRef::Candidate | ir::ObjectRef::Affected | ir::ObjectRef::Scoped
-        );
-        !self.0
+        self.found |= matches!(object, ir::ObjectRef::Candidate | ir::ObjectRef::Scoped)
+            || matches!(object, ir::ObjectRef::Affected) && !self.affected_is_source;
+        !self.found
     }
 }

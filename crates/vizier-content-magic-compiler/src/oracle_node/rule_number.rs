@@ -18,7 +18,7 @@ pub(super) fn lower(
     scope: &mut Scope,
     value: &ir::Expr,
 ) -> Option<Register> {
-    if let Some(register) = source_stat(scope, value) {
+    if let Some(register) = source_stat(scope, value, lowering.affected_is_source) {
         return Some(register);
     }
     if scope.bindings.source != SourceBinding::Available {
@@ -29,7 +29,7 @@ pub(super) fn lower(
     lowering.trial(|lowering| super::values::lower_int(lowering, scope, value))
 }
 
-fn source_stat(scope: &mut Scope, value: &ir::Expr) -> Option<Register> {
+fn source_stat(scope: &mut Scope, value: &ir::Expr, affected: bool) -> Option<Register> {
     let ir::Expr::ObjectProperty {
         object, property, ..
     } = value
@@ -48,7 +48,9 @@ fn source_stat(scope: &mut Scope, value: &ir::Expr) -> Option<Register> {
         ir::ObjectRef::AttachedTo(attachment)
             if matches!(attachment.as_ref(), ir::ObjectRef::Source)
     );
-    if !host && !matches!(object, ir::ObjectRef::Source) {
+    let source = matches!(object, ir::ObjectRef::Source)
+        || affected && matches!(object, ir::ObjectRef::Affected);
+    if !host && !source {
         return None;
     }
     let mut read = scope.source_object()?;

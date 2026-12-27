@@ -268,6 +268,10 @@ pub(super) fn has_joint_restrictions(engine: &MagicEngine, combat: &CombatState)
                 matches!(restriction,
                     vizier_content_magic::StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
                     | vizier_content_magic::StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
+                    | vizier_content_magic::StaticRestriction::DescribedBlock {
+                        act: vizier_rules::ProhibitedAct::BlockNeedsCompanion,
+                        ..
+                    }
                 )
             })
         })

@@ -58,6 +58,7 @@ pub(super) fn permits(
             | StaticOperation::MustBeBlockedByAllFlying
             | StaticOperation::RequiredBlockers { .. }
             | StaticOperation::DraggedAttackers { .. }
+            | StaticOperation::RequiredCompanion { .. }
     ) {
         return true;
     }

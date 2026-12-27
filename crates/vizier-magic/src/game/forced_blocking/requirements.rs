@@ -4,6 +4,7 @@
 //! independent capacity bounds pruning branches that cannot improve it.
 
 use crate::game::MagicEngine;
+use crate::game::combat_companion::{self, Declared, Need};
 use crate::state::{CombatState, ZoneKind};
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::{ObjectId, PlayerId};
@@ -33,6 +34,8 @@ struct Blocker {
     edges: Vec<Edge>,
     capacity: usize,
     companions: usize,
+    /// What the block needs of the other blockers (rule 509.1b).
+    needs: Vec<Need>,
     /// Requirements that any one block by this creature meets.
     any: usize,
 }
@@ -49,6 +52,10 @@ struct Search {
     most_blockers: usize,
     other_active: usize,
     other_minimum: usize,
+    /// The blockers of the other defending players.
+    other_blockers: Vec<ObjectId>,
+    /// The blockers that the declaration under search takes.
+    selected: Vec<bool>,
     /// The described requirements that each edge meets.
     matches: Vec<Vec<usize>>,
     /// The chosen blockers that meet each described requirement.
@@ -212,6 +219,7 @@ fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Sear
             object: blocker,
             capacity: engine.block_capacity(blocker).min(edges.len()),
             companions: minimum_companions(engine, blocker),
+            needs: combat_companion::needs(engine, blocker, Declared::Block),
             any,
             edges,
         });
@@ -322,6 +330,8 @@ fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Sear
             .unwrap_or(usize::MAX),
         other_active: others.len(),
         other_minimum: minimum,
+        other_blockers: others.iter().map(|assignment| assignment.blocker).collect(),
+        selected: Vec::new(),
         matches,
         met: vec![0; described.len()],
         own,
@@ -343,7 +353,7 @@ pub(super) fn satisfied(engine: &MagicEngine, player: PlayerId, combat: &CombatS
         && search
             .blockers
             .iter()
-            .all(|blocker| blocker.companions == 0)
+            .all(|blocker| blocker.companions == 0 && blocker.needs.is_empty())
     {
         // With no coupled restrictions, the independent capacity bound is
         // attainable. Ordinary Lure boards need no combinatorial search.
@@ -431,6 +441,7 @@ impl Search {
         }
         if score > self.submitted
             && active >= minimum
+            && self.accompanied()
             && self.groups.iter().zip(&self.counts).all(|(group, count)| {
                 crate::game::combat_blocker_count::count_allowed(*count, group.minimum)
             })
@@ -440,6 +451,7 @@ impl Search {
         }
         if blocker == self.blockers.len() {
             return active >= minimum
+                && self.accompanied()
                 && self.groups.iter().zip(&self.counts).all(|(group, count)| {
                     crate::game::combat_blocker_count::count_allowed(*count, group.minimum)
                 });
@@ -532,7 +544,32 @@ impl Search {
         } else {
             minimum
         };
-        self.better_declaration(blocker + 1, score, active + usize::from(selected), minimum)
+        self.select(blocker, selected);
+        let better =
+            self.better_declaration(blocker + 1, score, active + usize::from(selected), minimum);
+        self.select(blocker, false);
+        better
+    }
+
+    fn select(&mut self, blocker: usize, selected: bool) {
+        self.selected.resize(self.blockers.len(), false);
+        self.selected[blocker] = selected;
+    }
+
+    /// Whether each taken blocker has the companions that it needs.
+    fn accompanied(&self) -> bool {
+        let taken = |index: &usize| self.selected.get(*index) == Some(&true);
+        (0..self.blockers.len()).filter(taken).all(|index| {
+            let blocker = &self.blockers[index];
+            blocker.needs.is_empty() || {
+                let others = (0..self.blockers.len())
+                    .filter(|other| *other != index && taken(other))
+                    .map(|other| self.blockers[other].object)
+                    .chain(self.other_blockers.iter().copied())
+                    .collect::<Vec<_>>();
+                combat_companion::met(&blocker.needs, others.iter())
+            }
+        })
     }
 }
 
@@ -572,6 +609,7 @@ pub(super) mod tests {
                     edges,
                     capacity: *capacity,
                     companions: 0,
+                    needs: Vec::new(),
                     any: 0,
                 }
             })
@@ -608,6 +646,8 @@ pub(super) mod tests {
             most_blockers: usize::MAX,
             other_active: 0,
             other_minimum: 0,
+            other_blockers: Vec::new(),
+            selected: Vec::new(),
             matches: vec![Vec::new()],
             met: Vec::new(),
         }

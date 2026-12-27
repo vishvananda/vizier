@@ -9,6 +9,7 @@
 
 use super::MagicEngine;
 use super::attack_cap::Caps;
+use super::combat_companion::{self, Need};
 use crate::state::{DefenderRef, ZoneKind};
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::BlockOperand;
@@ -73,7 +74,7 @@ impl Drags {
         declarations: &BTreeMap<ObjectId, DefenderRef>,
         caps: &Caps,
         alone: &[ObjectId],
-        accompanied: &[(ObjectId, usize)],
+        accompanied: &[(ObjectId, Vec<Need>)],
     ) -> bool {
         self.0.iter().all(|(object, follower)| {
             declarations.contains_key(object)
@@ -83,9 +84,9 @@ impl Drags {
                     .any(|attacker| declarations.contains_key(attacker))
                 || alone.contains(object)
                 || alone.iter().any(|other| declarations.contains_key(other))
-                || accompanied
-                    .iter()
-                    .any(|(other, minimum)| other == object && declarations.len() < *minimum)
+                || accompanied.iter().any(|(other, needs)| {
+                    other == object && !combat_companion::met(needs, declarations.keys())
+                })
                 || !follower
                     .ways
                     .iter()

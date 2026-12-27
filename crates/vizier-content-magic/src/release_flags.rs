@@ -1221,6 +1221,7 @@ fn counts_inline(program: &vizier_rules::Program) -> bool {
                     | StaticOperation::CantBlockDescribed { operands, .. }
                     | StaticOperation::RequiredBlockers { operands, .. }
                     | StaticOperation::DraggedAttackers { operands, .. }
+                    | StaticOperation::RequiredCompanion { operands, .. }
             ) if operands.iter().any(|operand| matches!(operand, RuleOperand::Counted { .. }))
         )
 }
