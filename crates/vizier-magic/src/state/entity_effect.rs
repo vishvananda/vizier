@@ -408,6 +408,9 @@ pub enum RelationKind {
     /// Only in last known information: the creature was attacking the player
     /// itself, not a planeswalker or a battle of the player.
     AttackingPlayer,
+    /// Only in last known information: the creature was goaded by the player
+    /// (rule 701.15a). One relation for each player who goaded it.
+    Goaded,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

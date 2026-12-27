@@ -148,7 +148,12 @@ pub(super) fn apply(
                     .get(object.game)
                     .and_then(|game| game.regions.get(object.location.region))
                     .is_some_and(|region| region.kind == super::ZoneKind::Hand)))
-        || snapshot.relations != super::transition::last_known_relations(state, object.id)
+        // Who goaded the object needs the catalog, so it is not derived again.
+        || snapshot
+            .relations
+            .iter()
+            .filter(|relation| relation.kind != super::RelationKind::Goaded)
+            .ne(super::transition::last_known_relations(state, object.id).iter())
     {
         return Err(EventApplyError::Precondition);
     }

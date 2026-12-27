@@ -2,6 +2,7 @@
 use std::sync::Arc;
 use vizier_core::PlayerId;
 
+use super::required_blocking::deferred_bound;
 use super::{
     AbilityKind, AbilityZone, CardSubstrate, CharacteristicError, CharacteristicRules,
     CurrentCharacteristics, DefinitionCatalog, MagicState, MatchingStaticContribution, ObjectId,
@@ -361,6 +362,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                 {
                     selector.to_mut().object_filter = None;
                 }
+                let bound = deferred_bound(catalog, contribution.program, &mut selector);
                 // A selector that reads present objects selects for layer 6
                 // and later alone, which the readers of granted abilities
                 // apply. Its test reads other objects before abilities, which
@@ -434,6 +436,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                         no_abilities_gated.push(contributions.len());
                     }
                     contributions.push(MatchingStaticContribution {
+                        bound: bound.clone(),
                         started_before_power_toughness,
                         excludes_creatures,
                         source: source_id,

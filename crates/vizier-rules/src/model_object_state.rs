@@ -302,6 +302,7 @@ impl ObjectStateFact {
             // Kept as a relation of the departed object (rule 701.54a).
             Self::RingBearer
             | Self::Commander
+            | Self::Goaded
             | Self::FaceDown
             | Self::PowerBelowToughness
             | Self::PowerEqualsToughness
@@ -349,7 +350,6 @@ impl ObjectStateFact {
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::AttackingAlone
-            | Self::Goaded
             | Self::NoAbilities => false,
         }
     }

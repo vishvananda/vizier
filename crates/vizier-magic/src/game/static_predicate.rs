@@ -74,8 +74,19 @@ pub(crate) fn selector_predicate_holds(
                 TargetPredicateInput::Controller => PredicateInput::Player(controller),
                 TargetPredicateInput::Subtype(subtype) => PredicateInput::Subtype(*subtype),
                 TargetPredicateInput::Counted { program, register } => {
+                    // A value that a guard cannot read is measured after
+                    // every layer. Only the reader of a requirement asks
+                    // for one (rule 613.8).
+                    let late = catalog
+                        .program(*program)
+                        .is_some_and(|found| !vizier_content_magic::guards_static_ability(found));
+                    let query = if late {
+                        view.raw.after_every_layer()
+                    } else {
+                        view.raw
+                    };
                     let value = super::condition_program::count(
-                        view.raw, *program, *register, &source, controller,
+                        query, *program, *register, &source, controller,
                     )
                     .map_err(|_| CharacteristicError::ConditionProgram)?;
                     PredicateInput::Int(value)

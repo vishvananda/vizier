@@ -63,6 +63,7 @@ pub(in crate::state::characteristics) fn matching<'a>(
         for (index, operation) in operations.iter().enumerate() {
             if retained_static::continues_after_departure(operation) {
                 result.push(MatchingStaticContribution {
+                    bound: None,
                     required_keyword: None,
                     started_before_power_toughness: true,
                     excludes_creatures: creature.is_some_and(|creature| {
