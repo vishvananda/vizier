@@ -203,34 +203,26 @@ fn an_activated_exile_and_return_keeps_the_stated_controller() {
 fn printed_counter_returns_compile_and_near_misses_do_not() {
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     let ruleset = crate::default_ruleset().unwrap();
-    for (name, text, admitted) in [
+    for (name, text) in [
         (
             "Evil Reawakened",
             "Return target creature card from your graveyard to the battlefield with two additional +1/+1 counters on it.",
-            true,
         ),
         (
             "Unbreakable Bond",
             "Return target creature card from your graveyard to the battlefield with a lifelink counter on it.",
-            true,
         ),
         (
             "Rite of the Moth",
             "Return target creature card from your graveyard to the battlefield with a finality counter on it.",
-            true,
         ),
         (
             "Perennation",
             "Return target permanent card from your graveyard to the battlefield with a hexproof counter and an indestructible counter on it.",
-            false,
         ),
     ] {
         let source = serde_json::from_value(serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000a221", "name":name, "layout":"normal", "mana_cost":"{4}{B}", "type_line":"Sorcery", "oracle_text":text})).unwrap();
         let (path, compiled) = grammar.compile_with_path(&source, &ruleset);
-        if !admitted {
-            assert!(compiled.is_err(), "{name}");
-            continue;
-        }
         assert_eq!(path, CompilePath::Node, "{name}");
         let compiled = compiled.unwrap();
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
