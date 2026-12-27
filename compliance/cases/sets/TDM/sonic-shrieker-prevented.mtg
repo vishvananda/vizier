@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDM.sonic-shrieker-prevented";
+case = "Damage to the player that is prevented makes nobody discard while the life is still gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sonic Shrieker"];
+covers = ["615.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, black: 1, colorless: 2 };
+  mana B = { white: 1 };
+  card oracle "d317e3f1-553f-44f6-8543-d6d4c42534ad" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $h2 { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

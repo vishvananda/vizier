@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FIN.reno-and-rude-gone";
+case = "Reno and Rude destroyed with the trigger on the stack still exiles the card and another creature can be sacrificed to play it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Reno and Rude"];
+covers = ["603.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f749a6d6-2c55-439f-bb02-e95fa54c2ef3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A cast $m targeting $card hold;
+  A payment activate $s1;
+  A payment activate $s2;
+  A payment activate $s3;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $fodder;
+  A cast $top targeting B;
+}

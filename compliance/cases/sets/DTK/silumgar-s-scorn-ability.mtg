@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DTK.silumgar-s-scorn-ability";
+case = "An activated ability is not a spell and cannot be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Silumgar's Scorn"];
+covers = ["112.1", "113.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "1fb3b5a3-ca4b-4cbf-ab58-71c960f3efd0" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $held { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rock_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $seal ability printed 1 hold targeting A;
+  B pass priority;
+  A cast $card choosing { variable x = 0; target_group 1 = [$created_ability_1]; };
+}

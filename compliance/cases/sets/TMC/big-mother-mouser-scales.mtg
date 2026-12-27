@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMC.big-mother-mouser-scales";
+case = "Hardened Scales adds one to the doubled counters, and the death makes that many Robots";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC"];
+covers = ["614.16", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94751968-e006-45d0-970b-0ed45d28e6cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $hs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $mu targeting $card;
+}

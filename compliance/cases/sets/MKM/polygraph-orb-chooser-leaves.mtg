@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MKM.polygraph-orb-chooser-leaves";
+case = "The first chooser concedes while the third player chooses and the third player still loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Polygraph Orb"];
+covers = ["800.4a", "101.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "bb039957-9e88-48cf-b41c-38d42eb87251" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $ev { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { exile = $ev; };
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$bbear];
+  B concede;
+  C choose for $card choice 0 = false;
+}

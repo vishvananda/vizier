@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.static-snare-conceded";
+case = "The Snare controller leaves a game of three and the exiled creature returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Static Snare"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "b5b742d2-f19b-47c9-84bd-e85d975900e6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority; C pass priority;
+  A concede;
+}

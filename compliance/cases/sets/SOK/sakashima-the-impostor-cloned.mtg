@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOK.sakashima-the-impostor-cloned";
+case = "A Clone of a Sakashima copy gets the name and the legend status, and its return ability brings it back at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK"];
+covers = ["707.2", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 12 };
+  mana B = {};
+  card oracle "a7243d25-22a2-4df5-adaf-1f40f5330ec1" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A cast $cl;
+  A choose for $cl choice 0 = $card;
+  A choose for $card choice 0 = $cl;
+  A activate $cl ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

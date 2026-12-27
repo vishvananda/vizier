@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M21.idol-of-endurance-flash";
+case = "A creature card with flash is cast with the Idol in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21"];
+covers = ["601.3b", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "6b946317-8a66-41b7-b902-308784d69b90" as $idol { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $idol;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $idol ability printed 2;
+  B pass priority;
+  A cast $viper;
+}

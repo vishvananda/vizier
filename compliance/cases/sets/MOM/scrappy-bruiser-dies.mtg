@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.scrappy-bruiser-dies";
+case = "A target that dies in combat stays in the graveyard at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Scrappy Bruiser"];
+covers = ["608.2b", "603.7c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2976f47b-9626-4934-bcee-7ee7f57944c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $bear];
+  A assign combat_damage from $bear = [$wall: 4, B: 0];
+}

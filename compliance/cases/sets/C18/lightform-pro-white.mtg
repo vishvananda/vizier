@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C18.lightform-pro-white";
+case = "A manifested protection from white creature that is turned face up sheds Lightform";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1, black: 2 };
+  mana B = {};
+  card oracle "f2df375c-3741-409f-91d1-21bf632b2e1d" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $top ability printed 1;
+}

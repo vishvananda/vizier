@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.VOW.ballista-watcher-source-gone-face";
+case = "The Wielder that returns to hand in response still deals its damage to a player and the other creature may block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Ballista Watcher // Ballista Wielder"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = {};
+card oracle "b6811c31-fcd3-4d00-89d5-cf974575a87c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A attack [$attacker] at B hold;
+A activate $card ability printed 1 hold choosing { target_group 1 = [B]; };
+A pass priority;
+B cast $unsummon targeting $card hold;
+B pass priority;
+A pass priority;
+A pass priority;
+B pass priority;
+B block [$giant -> $attacker];
+}

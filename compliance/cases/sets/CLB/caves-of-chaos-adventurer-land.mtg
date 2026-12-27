@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.caves-of-chaos-adventurer-land";
+case = "An exiled land can be played in the same turn and the card below stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Caves of Chaos Adventurer"];
+covers = ["305.1", "116.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e4d2dcbb-9910-482e-9e46-dfed2097509b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+  A play $top;
+}

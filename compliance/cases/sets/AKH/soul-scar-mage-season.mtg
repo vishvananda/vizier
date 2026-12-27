@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.soul-scar-mage-season";
+case = "The counters that replace the damage are doubled by the Doubling Season of the creature controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH"];
+covers = ["614.1a", "616.1g"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "009240f3-b7f8-4cbe-a3e9-974da66fb62c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = B; controller = B; zone = battlefield; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $big;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.FIN.sidequest-play-blitzball-attacker-gone";
+case = "The Sidequest transforms although the player has no creature left to attach it to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sidequest: Play Blitzball // World Champion, Celestial Weapon"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = {};
+card oracle "9c0255ff-6579-4ce4-810d-01df9922ab33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lb0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lb1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lb2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A pass priority;
+B pass priority;
+A choose for $card choice 0 = $wurm;
+A pass priority;
+B pass priority;
+A attack [$wurm] at B hold;
+A pass priority;
+B pass priority;
+B block [];
+A pass priority;
+B pass priority;
+A pass priority;
+B cast $murder targeting $wurm;
+A pass priority;
+B pass priority;
+}

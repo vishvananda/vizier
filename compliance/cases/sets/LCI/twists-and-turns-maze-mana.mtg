@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.twists-and-turns-maze-mana";
+case = "Mycoid Maze taps for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Twists and Turns // Mycoid Maze"];
+covers = ["605.3a", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "740aa9d9-91a9-431e-8bf9-1344e5273e27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $elves;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.drownyard-lurker-before";
+case = "The Spawn comes before the card of cycling is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Drownyard Lurker"];
+covers = ["702.29c", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7cf5c3dd-5c07-4eaf-8227-6f4e7f9b134d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 3 hold;
+  A pass priority; B pass priority;
+}

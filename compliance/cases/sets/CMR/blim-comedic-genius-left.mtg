@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.CMR.blim-comedic-genius-left";
+case = "The damaged player concedes with Blim's trigger waiting, and the third player still pays for the permanent not owned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR"];
+covers = ["800.4a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "c7cf9574-e2cf-4137-a224-73f76c5d11d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gift { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $held { owner = A; controller = C; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1 { owner = C; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2 { owner = C; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $gift;
+  B concede;
+  A pass priority;
+  C pass priority;
+  C choose for $card choice 0 = $c1;
+}

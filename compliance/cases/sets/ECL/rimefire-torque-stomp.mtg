@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ECL.rimefire-torque-stomp";
+case = "Rimefire Torque copies Stomp and the card can still be cast as Bonecrusher Giant from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Rimefire Torque"];
+covers = ["707.10", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c33e99c6-189e-4dcf-8b6a-64937dbad361" as $torque { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $torque ability printed 3;
+  A cast $giant hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  A choose for $torque choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $giant;
+}

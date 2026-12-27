@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.scorched-ruins-vesuva";
+case = "Vesuva entering as a copy of Scorched Ruins must sacrifice two untapped lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Scorched Ruins"];
+covers = ["614.12", "707.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6ee68855-c8c5-422b-88da-163c09a96416" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "4001b868-ada1-43f4-92e2-27ab0e80c913" as $ves { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $ves;
+  A choose for $ves choice 0 = $theirs;
+  A choose for $ves choice 0 = [1,2];
+}

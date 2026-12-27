@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.C18.cloudform-clone";
+case = "A Clone of the face-down creature that Cloudform enchants has no flying and can be blocked by a creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18"];
+covers = ["608.2"];
+
+state {
+  turn turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 4 };
+  mana B = {};
+  card oracle "2b9384a0-db2d-49e2-b121-6b81a0d77722" as $card { owner = A; zone = hand;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A cast $clone;
+  A choose for $clone choice 0 = $top;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$clone] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $clone];
+}

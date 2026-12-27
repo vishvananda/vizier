@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.covetous-urge-kicker";
+case = "Black mana pays the colored mana cost and the green kicker of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD"];
+covers = ["609.4b", "702.33a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 7 };
+  mana B = {};
+  card oracle "6f52008f-3365-4cf9-9cae-8e761d657902" as $card { owner = A; zone = hand;  }
+  card oracle "b0871e12-b156-4fa6-b01c-acaae222b3a5" as $gob { owner = B; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $gob;
+  A cast $gob choosing { choice 0 = true; };
+  A choose for $gob choice 0 = $l2;
+}

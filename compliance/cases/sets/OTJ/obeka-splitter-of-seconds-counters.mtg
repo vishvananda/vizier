@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.obeka-splitter-of-seconds-counters";
+case = "Three combat damage give three extra upkeeps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Obeka, Splitter of Seconds"];
+covers = ["603.2", "500.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d15a06f-5471-48f2-8c4a-9b0886bef5af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $honden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

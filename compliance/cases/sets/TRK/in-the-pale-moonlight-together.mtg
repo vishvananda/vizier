@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.in-the-pale-moonlight-together";
+case = "Both opponents sacrifice at the same time, so the creature of the first one sees the creature of the second one die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "In the Pale Moonlight"];
+covers = ["101.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "90c78f79-982f-4acd-a8ba-0c6ce115a248" as $card { owner = A; zone = hand; }
+  card oracle "cf9190e0-6f53-44fb-8afa-c16f5bf9829e" as $eu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

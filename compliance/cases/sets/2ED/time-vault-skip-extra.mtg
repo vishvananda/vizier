@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.2ED.time-vault-skip-extra";
+case = "Skipping the extra turn that the Vault gave untaps it, and the opponent takes the turn that follows";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Time Vault"];
+covers = ["614.10", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99d4d99d-cf56-45aa-aa39-a250695612f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

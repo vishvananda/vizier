@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FDN.scrawling-crawler-empty";
+case = "In a game of three an opponent with an empty library draws nothing and leaves, and the other opponent draws and loses one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Scrawling Crawler"];
+covers = ["121.4", "704.5b", "603.2c"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "1d60c80d-9a95-4051-bbf7-02ca51ee1be2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; C pass priority;
+}

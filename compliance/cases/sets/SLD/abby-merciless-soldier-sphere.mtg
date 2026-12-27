@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.abby-merciless-soldier-sphere";
+case = "Four mana spent make four tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Abby, Merciless Soldier"];
+covers = ["601.2f", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "09c96077-3804-4f12-a613-5bebc5e0413f" as $sphere { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e05efd01-0202-4bd6-bac6-c6210819d463" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+}

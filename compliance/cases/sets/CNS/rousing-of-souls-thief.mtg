@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CNS.rousing-of-souls-thief";
+case = "Under a Notion Thief of C the cards of A and B are drawn by C, and the Spirits are still those of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS"];
+covers = ["121.2", "101.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "e5e42293-ce01-4872-be2a-a79ff4312992" as $card { owner = A; zone = hand; }
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $thief { owner = C; controller = C; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c1; }
+}
+
+actions {
+  A cast $card;
+}

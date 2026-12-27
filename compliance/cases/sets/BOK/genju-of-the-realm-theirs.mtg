@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.genju-of-the-realm-theirs";
+case = "A land of the opponent can be enchanted and becomes a creature that stays under the control of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Genju of the Realm"];
+covers = ["303.4a", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1da3a0c0-43f0-4feb-b20a-414b023e710c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $f;
+  A activate $card ability printed 2;
+}

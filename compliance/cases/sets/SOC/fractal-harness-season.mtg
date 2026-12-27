@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.fractal-harness-season";
+case = "Doubling Season makes two Fractals with twice X counters, and the doubling on attack is doubled again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "09342fd7-3dad-431e-8b87-de8a9287e757" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = $created_token_1;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

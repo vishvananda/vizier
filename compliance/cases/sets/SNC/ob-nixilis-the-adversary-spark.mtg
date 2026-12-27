@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SNC.ob-nixilis-the-adversary-spark";
+case = "A Spark Double that copies the casualty token takes the chosen starting loyalty plus one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC"];
+covers = ["702.153a", "707.2", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, black: 1, red: 1, blue: 1 };
+  mana B = {};
+  card oracle "a6abb6af-7ea2-43f3-8718-2a077ad0c947" as $ob { owner = A; zone = hand;  }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A cast $ob choosing { mode_group 1 = [mode 2]; variable x = 2; sacrifice = $bear; };
+  A cast $sd;
+  A choose for $sd choice 0 = $created_token_1;
+}

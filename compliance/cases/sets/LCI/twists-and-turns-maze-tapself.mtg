@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.twists-and-turns-maze-tapself";
+case = "The Maze taps for the cost and cannot also make the green mana for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Twists and Turns // Mycoid Maze"];
+covers = ["602.5", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "740aa9d9-91a9-431e-8bf9-1344e5273e27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOM.war-trained-slasher-resonator";
+case = "A copy of the battle attack trigger doubles the power a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "War-Trained Slasher"];
+covers = ["603.3", "707.10", "701.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "bc89face-92b1-47d3-8cdb-360b7334d3b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $siege;
+  A attack [$card -> $siege] at B hold;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

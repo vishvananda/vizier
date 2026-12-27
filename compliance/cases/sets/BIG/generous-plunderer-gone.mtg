@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BIG.generous-plunderer-gone";
+case = "The Plunderer returns to hand with its attack trigger on the stack and the damage is still dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Generous Plunderer"];
+covers = ["113.7a", "508.5a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "91c835d1-22ca-4c90-9ba6-c8e01bbc0347" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B cast $un targeting $card hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

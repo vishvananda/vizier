@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.adaptive-training-post-season";
+case = "With Doubling Season the Post goes from two counters to four, and the next spell adds none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Adaptive Training Post"];
+covers = ["603.4", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; }
+  card oracle "a6657fcf-f08c-4b03-8ec8-cb0b194eb553" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting B;
+  A cast $s3 targeting B;
+}

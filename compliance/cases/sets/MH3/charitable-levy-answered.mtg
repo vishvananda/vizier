@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MH3.charitable-levy-answered";
+case = "Disenchant on a Levy with two counters makes it sacrifice itself first and only one card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Charitable Levy"];
+covers = ["603.3", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "8a628875-96c8-4a28-aaff-99fd99ae778e" as $levy { owner = A; controller = A; zone = battlefield; counters = {"collection": 2}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $dis targeting $levy hold;
+  B pass priority;
+  A pass priority;
+  A choose for $levy choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

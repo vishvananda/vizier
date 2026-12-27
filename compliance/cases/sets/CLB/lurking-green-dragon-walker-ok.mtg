@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.lurking-green-dragon-walker-ok";
+case = "a planeswalker whose controller has a flyer can be attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lurking Green Dragon"];
+covers = ["508.5", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = {  };
+  mana C = {  };
+  card oracle "262e1cf6-61c8-444d-a71b-050eebcaf932" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $myr { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c3; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+}

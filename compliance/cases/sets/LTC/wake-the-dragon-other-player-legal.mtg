@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LTC.wake-the-dragon-other-player-legal";
+case = "The artifact of the damaged player is a legal target of the Dragon token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Wake the Dragon"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, red: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "cfa5b168-d112-4b92-ac42-8bba30f15d77" as $card { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $third { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $created_ability_1 choice 0 = $theirs;
+}

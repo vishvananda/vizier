@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M12.chandra-s-phoenix-dying-walker";
+case = "A red planeswalker that dies to the cost of its damage ability still brings the Phoenix back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12"];
+covers = ["608.2h", "704.5i"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "65ddd04c-7207-4f6c-ae1b-c5e02a520a51" as $phoenix { owner = A; zone = graveyard; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $walker { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 2}; }
+}
+
+actions {
+  A activate $walker ability printed 3 targeting B;
+}

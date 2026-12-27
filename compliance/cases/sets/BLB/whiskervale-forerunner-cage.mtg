@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.whiskervale-forerunner-cage";
+case = "A creature that cannot enter from the library goes to the hand although it is the turn of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["608.2c", "614.17"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "861e427f-cbb4-4ed5-8356-747ac638ac34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $cage { owner = B; controller = B; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

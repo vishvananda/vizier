@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DTK.scaleguard-sentinels-late-dragon";
+case = "A Dragon that enters after the spell was cast and before it resolves gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Scaleguard Sentinels"];
+covers = ["601.2i", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "5c0c01c1-c207-4348-aaec-fbefa77cfcd4" as $card { owner = A; zone = hand; }
+  card oracle "5c0c01c1-c207-4348-aaec-fbefa77cfcd4" as $second { owner = A; zone = hand; }
+  card oracle "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c" as $late { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 0; };
+  A cast $late hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second choosing { variable x = 0; };
+}

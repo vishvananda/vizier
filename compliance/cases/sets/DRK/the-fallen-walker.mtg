@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DRK.the-fallen-walker";
+case = "The Fallen deals 1 damage in the upkeep to a planeswalker that it dealt damage to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "The Fallen"];
+covers = ["120.3c", "503.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "19348c1e-b683-4d2c-b4eb-82e538b314b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 6}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A attack [$card -> $jace] at C;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

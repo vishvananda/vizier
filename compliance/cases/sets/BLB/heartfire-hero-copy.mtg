@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BLB.heartfire-hero-copy";
+case = "A copy of the spell of an opponent that gets Heartfire Hero as its new target triggers valiant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { green: 1 };
+  card oracle "49e1e202-37bf-46ed-93d1-1adb13726039" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $gg targeting $b hold;
+  B pass priority;
+  A cast $tw targeting $gg hold;
+  A pass priority; B pass priority;
+  A choose for $tw choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

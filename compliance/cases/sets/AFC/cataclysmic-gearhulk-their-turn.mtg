@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AFC.cataclysmic-gearhulk-their-turn";
+case = "When the Gearhulk enters in the opponent's turn, the opponent chooses first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Cataclysmic Gearhulk"];
+covers = ["101.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {white: 1};
+  mana B = {};
+  card oracle "2e4865c5-a590-4820-81ec-926014ddb8c4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $cs targeting $card;
+  B choose for $card choice 0 = $bg;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = $bear;
+}

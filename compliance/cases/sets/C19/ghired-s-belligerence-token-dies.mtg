@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C19.ghired-s-belligerence-token-dies";
+case = "A creature token that the spell kills cannot be copied by its own trigger, and another token is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Ghired's Belligerence"];
+covers = ["701.36a", "704.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d543cc69-4b8a-4c45-99e1-84143d663f25" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $summon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $summon;
+  A cast $alarm;
+  A cast $card choosing { variable x = 1; target_group 1 = [$created_token_3]; divisions 1 = [1]; };
+  A choose for $card choice 0 = $created_token_1;
+}

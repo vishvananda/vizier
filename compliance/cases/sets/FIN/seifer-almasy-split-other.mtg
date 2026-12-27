@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.seifer-almasy-split-other";
+case = "The mana value three sorcery beside it is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN"];
+covers = ["202.3", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7088a901-0489-41c3-9f2f-633939514de8" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "47543892-4d60-4c6b-a6a4-69b9172af01e" as $ins { owner = A; zone = graveyard;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $dv { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A attack [$k] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $k choice 0 = $dv;
+}

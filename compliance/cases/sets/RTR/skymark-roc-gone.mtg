@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.RTR.skymark-roc-gone";
+case = "Skymark Roc that attacks a planeswalker of the third player and returns to the hand with its trigger on the stack still returns that player's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Skymark Roc"];
+covers = ["508.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "b7564801-e35c-4d5c-afa9-99b33b35309c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A choose for $card choice 0 = $cbear;
+  A pass priority;
+  B cast $uns targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = true;
+}

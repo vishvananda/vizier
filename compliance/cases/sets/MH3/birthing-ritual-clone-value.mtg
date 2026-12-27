@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH3.birthing-ritual-clone-value";
+case = "A sacrificed Clone of a Craw Wurm has mana value six and not its own four, so a creature card of mana value six comes onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["608.2h", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "37a5ab64-12e4-4aad-9a09-46a26fe9953b" as $ritual { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $wurm;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ritual choice 0 = true;
+  A choose for $ritual choice 0 = $clone;
+  A choose for $ritual choice 0 = [$found];
+}

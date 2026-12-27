@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ECC.eventide-s-shadow-copy";
+case = "A Twincast copy and the original each count only the counters that they removed themselves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Eventide's Shadow"];
+covers = ["707.10", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $l8; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+}
+
+actions {
+  A cast $card hold;
+  A cast $twin targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 3;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 2;
+}

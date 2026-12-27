@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.branching-evolution-doubling";
+case = "An effect that doubles counters puts counters on the creature and is doubled again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Branching Evolution"];
+covers = ["122.1", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "28fe909b-06e0-424c-9f75-c824a25f5865" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14290772-ca17-4a55-86b2-7a638929b12d" as $v { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $v targeting $bear;
+}

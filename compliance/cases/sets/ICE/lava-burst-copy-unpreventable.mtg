@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ICE.lava-burst-copy-unpreventable";
+case = "A Twincast copy of Lava Burst also removes a shield counter and deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["707.2", "707.10", "615.12", "122.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { white: 1, blue: 2 };
+  card oracle "f7be3da5-55b2-46f2-a5aa-277dee242b94" as $burst { owner = A; zone = hand;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand;  }
+  card oracle "34f0beae-a8e2-4474-9f7f-4735d3f26863" as $boon { owner = B; zone = hand;  }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib; }
+}
+
+actions {
+  A cast $burst hold choosing { variable x = 2; target_group 1 = [$boar]; };
+  A pass priority;
+  B cast $boon targeting $boar hold;
+  B pass priority;
+  A pass priority;
+  B choose for $boon choice 0 = [];
+  A pass priority;
+  B cast $tw targeting $burst hold;
+  B pass priority;
+  A pass priority;
+  B cancel decision;
+  A pass priority;
+  B pass priority;
+}

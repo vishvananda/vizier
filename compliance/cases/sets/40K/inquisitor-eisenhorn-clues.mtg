@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.inquisitor-eisenhorn-clues";
+case = "Two combat damage to a player investigates twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Inquisitor Eisenhorn"];
+covers = ["510.1b", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "db07a3f9-c6d1-4cae-a899-12b3e8d94018" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.vivien-champion-of-the-wilds-stomp";
+case = "The permission for a creature spell does not allow the Adventure of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["715.3a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "146eb8c8-93d5-4dd5-af7a-46d5acd4a89d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $c2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $c2;
+  A choose for $card choice 0 = ordered [$c1, $c3];
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

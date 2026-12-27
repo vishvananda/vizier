@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.cemetery-puca-token";
+case = "Puca copies a token that died and is still a card, not a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Cemetery Puca"];
+covers = ["707.2", "111.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7e93ea61-bc16-4d22-a5e5-e6ba0f7ae14f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $r;
+  A cast $s targeting $created_token_1;
+  A payment auto;
+}

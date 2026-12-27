@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRF.wardscale-dragon-blocking";
+case = "While the Dragon blocks a flying creature, the attacking player casts spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Wardscale Dragon"];
+covers = ["509.1a", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1fb53b6a-b456-4252-9614-12ac72968113" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $att];
+  B cast $shock targeting A;
+}

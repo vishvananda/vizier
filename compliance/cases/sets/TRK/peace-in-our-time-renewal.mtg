@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.peace-in-our-time-renewal";
+case = "A draw that Enduring Renewal replaces still counts as done, and Peace in Our Time gets a peace counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b19ce6f2-7778-4779-8173-973eb7ee0b02" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47a080c4-ff04-4f52-aca0-2b8e4f4d931e" as $er { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOI.fevered-visions-gone";
+case = "With the Visions destroyed in response its trigger still draws the card and deals the 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Fevered Visions"];
+covers = ["113.7a", "608.2h"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  card oracle "70763549-4b4e-4cb8-8c02-0639ba18bb1a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; zone = hand;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B cast $dis targeting $card hold;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

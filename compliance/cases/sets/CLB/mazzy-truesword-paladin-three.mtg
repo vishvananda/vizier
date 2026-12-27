@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.mazzy-truesword-paladin-three";
+case = "An enchanted creature of one opponent that attacks the other opponent gets the bonus and one that attacks the controller of Mazzy does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Mazzy, Truesword Paladin"];
+covers = ["603.2", "802.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = { white: 2 };
+  mana C = {};
+  card oracle "9fa75b3c-a512-4318-9c03-e2d958acb6ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ata { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = B; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $h1 targeting $atc;
+  B cast $h2 targeting $ata;
+  B attack [$atc -> C, $ata -> A] at C hold;
+  B pass priority; C pass priority; A pass priority;
+  A block [];
+}

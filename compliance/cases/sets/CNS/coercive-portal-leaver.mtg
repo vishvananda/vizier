@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CNS.coercive-portal-leaver";
+case = "A player who concedes before their turn to vote does not vote, so one vote each is a tie and the Portal controller draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Coercive Portal"];
+covers = ["701.38a", "800.4a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "eea4feef-2595-4ed2-92a0-11ccb3e7d40e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; }
+}
+
+actions {
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = 1;
+  C concede;
+  B choose for $card choice 0 = 2;
+}

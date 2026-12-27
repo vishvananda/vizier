@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant-season";
+case = "With Doubling Season the Giant enters with four counters and dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE"];
+covers = ["614.1c", "704.5f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

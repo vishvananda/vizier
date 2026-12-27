@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.festival-of-embers-buyback";
+case = "A spell with buyback that is cast from the graveyard with the Festival returns to the hand when buyback is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Festival of Embers"];
+covers = ["702.27a", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "2de138b0-3159-4a0c-a474-a4e5600b2e51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4a8af4e-8686-45ba-94fd-ccf6cc8adaae" as $w { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d1; }
+}
+
+actions {
+  A cast $w choosing { choice 0 = true; };
+}

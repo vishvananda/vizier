@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2ED.animate-dead-protection";
+case = "A creature with protection from black returns, loses the Aura and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Animate Dead"];
+covers = ["702.16c", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c0d8fef4-65f4-4769-982d-b397d2b7e977" as $card { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $knight;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.kessig-naturalist-lord";
+case = "The night face gives other Wolves and Werewolves of its controller plus one plus one, not itself, not a Bear and not the opponent's Wolf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Kessig Naturalist // Lord of the Ulvenwald"];
+covers = ["613.4c", "702.145g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54f8acb1-58f3-49d1-bff8-c1b578245936" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02847b0d-03a1-4e30-902e-60bdf6952c58" as $were { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

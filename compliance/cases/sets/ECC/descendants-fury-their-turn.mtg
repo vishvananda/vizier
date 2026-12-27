@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ECC.descendants-fury-their-turn";
+case = "After its controller has used it, an attack by a creature of the opponent gives no trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Descendants' Fury"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "97079964-7a2e-42c5-ad4a-9015c18a1e97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $hit; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A attack [$bear] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+}

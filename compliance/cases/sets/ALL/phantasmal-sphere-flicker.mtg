@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ALL.phantasmal-sphere-flicker";
+case = "A Sphere flickered with its upkeep trigger on the stack leaves an Orb for its two counters and the new Sphere gets no counter and is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Phantasmal Sphere"];
+covers = ["603.10a", "400.7"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4230c7a3-4591-411e-afab-d2bfb58446de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A cast $shift hold targeting $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

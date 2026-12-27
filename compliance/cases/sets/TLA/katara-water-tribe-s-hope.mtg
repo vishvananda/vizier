@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TLA.katara-water-tribe-s-hope";
+case = "Katara enters with an Ally token, and a waterbend of four gives the creatures of A base power and toughness four, paid partly by tapping creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Katara, Water Tribe's Hope"];
+covers = ["603.2", "602.2b", "613.4b", "701.67a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "234fb291-0b62-4092-9071-81311c71bd53" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $up { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 choosing { variable x = 4; };
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment activate $m1;
+  A payment activate $created_token_1;
+  A payment commit;
+  A cast $late;
+}

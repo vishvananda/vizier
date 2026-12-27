@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DMU.garna-bloodfist-of-keld-together";
+case = "Garna destroyed with two other creatures deals one damage for each of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU"];
+covers = ["603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3fb83218-e18d-405d-91c8-46b5e4e672a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $d { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x;
+  }
+}
+
+actions {
+  A cast $d;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

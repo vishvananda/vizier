@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.WHO.the-sound-of-drums-prevented";
+case = "The damaged player orders the doubling before the prevention of three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["616.1", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0afcc646-cb34-4c0e-b3f5-4115ad4faa8e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+A cast $card targeting $bear;
+A attack [$bear] at B hold;
+A pass priority;
+B cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+B pass priority;
+A pass priority;
+A pass priority;
+B pass priority;
+B block [];
+A pass priority;
+B pass priority;
+B choose for $card choice 0 = 2;
+}

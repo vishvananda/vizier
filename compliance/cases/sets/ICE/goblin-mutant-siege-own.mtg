@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ICE.goblin-mutant-siege-own";
+case = "An untapped creature with power 3 of the controller of a Siege does not stop Goblin Mutant from attacking it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Goblin Mutant"];
+covers = ["508.5", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "540e1371-baa9-412f-a17a-22ea833ea3e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"defense": 9}; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card -> $siege] at B;
+}

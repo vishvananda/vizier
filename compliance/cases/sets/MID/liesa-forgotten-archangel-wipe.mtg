@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.liesa-forgotten-archangel-wipe";
+case = "Liesa and the other creatures are destroyed at once: her own Bears still returns and the opposing Bears is still exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID"];
+covers = ["603.10a", "614.12", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "efcaadbe-24e3-4dfc-b08c-a910f003d427" as $l { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $doj { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $doj;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

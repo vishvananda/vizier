@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOC.veyran-voice-of-duality-two";
+case = "With Veyran and a Spark Double copy of it, one Shock makes each magecraft ability trigger three times";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $double { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $double;
+  A choose for $double choice 0 = $card;
+  A cast $shock targeting B;
+  A choose for $card choice 0 = ordered [1, 2, 3, 4, 5, 6];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

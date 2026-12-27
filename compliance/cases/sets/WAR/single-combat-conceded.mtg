@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.WAR.single-combat-conceded";
+case = "The caster leaves after Single Combat resolved and the opponent still cannot cast a creature spell in the turn that comes next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR"];
+covers = ["800.4a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A, B, C]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "822ef47e-3f1b-40a6-8c5c-fea3d7deba5b" as $card { owner = A; zone = hand;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padC0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padC1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padC2; }
+}
+
+actions {
+  A cast $card;
+  A concede;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B cast $gob;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.isareth-the-awakener-zero";
+case = "Paying zero returns a creature card with mana value zero with a corpse counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Isareth the Awakener"];
+covers = ["603.12", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7af0e2da-9163-42d9-bf69-439cc61cd28d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A payment commit;
+  A choose for $card choice 0 = $zero;
+  A pass priority; B pass priority;
+}

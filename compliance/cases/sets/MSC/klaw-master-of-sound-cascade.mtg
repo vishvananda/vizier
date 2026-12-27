@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSC.klaw-master-of-sound-cascade";
+case = "A spell cast from exile with cascade makes Klaw indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Klaw, Master of Sound"];
+covers = ["702.85a", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "8eaa8833-ab9e-4bd8-92de-63e195b8d912" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f7e85cf-afee-4041-9436-1fb69b4ec292" as $nm { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; }
+}
+
+actions {
+  A cast $nm;
+  A choose for $nm choice 0 = $hit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $nm choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $m targeting $card;
+}

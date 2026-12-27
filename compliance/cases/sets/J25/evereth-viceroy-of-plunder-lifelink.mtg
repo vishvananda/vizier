@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J25.evereth-viceroy-of-plunder-lifelink";
+case = "The death trigger of an Evereth that had lifelink gains life for the damage to two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Evereth, Viceroy of Plunder"];
+covers = ["113.7a", "702.15b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {black: 2, colorless: 2, red: 1};
+  mana B = {};
+  mana C = {};
+  
+  card oracle "55b8c81b-f26b-4ae1-94ba-30b19e6a944e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $tr; };
+  A cast $mu targeting $card;
+  A payment auto;
+  A pass priority; B pass priority; C pass priority;
+}

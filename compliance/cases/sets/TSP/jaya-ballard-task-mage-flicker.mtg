@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TSP.jaya-ballard-task-mage-flicker";
+case = "A damaged creature that is flickered is a new object and regenerates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP"];
+covers = ["400.7", "701.19"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 2 };
+  mana B = { white: 1 };
+  card oracle "cbbad3da-695e-4527-9678-0942f3751287" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fodder { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "87aa466e-7985-40ff-bef6-dcae35fe0106" as $troll { owner = B; controller = B; zone = battlefield; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $fodder; target_group 1 = [$troll]; };
+  A pass priority;
+  B cast $shift targeting $troll;
+  A cast $murder targeting $troll;
+}

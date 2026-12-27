@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PCY.rhystic-lightning-twincast";
+case = "The copy aimed at A asks A, who pays two and takes two, and the original asks B, who declines and takes four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "f6d371e6-e25e-4820-8cf7-f692a4d9be11" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold targeting B;
+  A pass priority;
+  B cast $tw hold targeting $card;
+  B pass priority;
+  A pass priority;
+  B choose for $tw choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

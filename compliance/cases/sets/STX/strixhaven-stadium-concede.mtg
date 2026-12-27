@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.STX.strixhaven-stadium-concede";
+case = "The damaged player concedes with the trigger on the stack, and the tenth counter is still put and removes them all";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX"];
+covers = ["800.4a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "2ed0c6fc-b8b4-47da-a04b-1d995bdeecb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"point": 9}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$m] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  B concede;
+  A pass priority; C pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DTK.self-inflicted-wound-arbor";
+case = "The third player's Dryad Arbor is a green creature; it is exiled by Rest in Peace when sacrificed and that player still loses 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Self-Inflicted Wound"];
+covers = ["701.21a", "614.6", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "28956db0-985c-402d-abae-1075c68b97e7" as $card { owner = A; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = A; controller = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting C;
+  C choose for $card choice 0 = [$arbor];
+}

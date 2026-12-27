@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH3.flare-of-malice-turn-order";
+case = "On the turn of C, C chooses before B among its tied permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Flare of Malice"];
+covers = ["101.4", "101.4a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "4ce156f8-6b0b-41ce-9e8f-b2735c757406" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c2 { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  C pass priority;
+  A cast $card;
+  C choose for $card choice 0 = [$c2];
+  B choose for $card choice 0 = [$b1];
+}

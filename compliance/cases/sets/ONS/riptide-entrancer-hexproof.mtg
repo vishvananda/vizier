@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ONS.riptide-entrancer-hexproof";
+case = "A target that gets hexproof in response stops the ability, and the Entrancer is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $isl { owner = B; controller = B; zone = battlefield; }
+  card oracle "d0bf59a2-347c-4c3e-85cf-b27a2af77192" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "49aa87c7-034b-409d-b37f-50db6a42e533" as $guard { owner = B; zone = hand;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B cast $guard choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+}

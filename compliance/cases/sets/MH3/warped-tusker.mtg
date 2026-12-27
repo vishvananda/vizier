@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.warped-tusker";
+case = "Casting the Tusker creates a Spawn before the spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Warped Tusker"];
+covers = ["603.2", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "0a994401-d37c-4e30-9410-422e7ae5a715" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

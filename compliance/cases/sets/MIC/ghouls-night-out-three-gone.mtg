@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MIC.ghouls-night-out-three-gone";
+case = "A takes a creature card of B and of C and concedes: the creatures of B and C are exiled and do not go back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC"];
+covers = ["800.4a", "101.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "cc9f9f14-a11c-4e33-9e11-8bf6ef13cf2b" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+  A choose for $card choice 0 = $drake;
+  A concede;
+}

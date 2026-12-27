@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARN.aladdin-s-lamp-drawstep";
+case = "Activated in the upkeep with X above the size of the library it replaces the draw of the draw step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Aladdin's Lamp"];
+covers = ["614.11", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "2aa2f96b-5784-4767-b9ea-b8d9222cb1de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 5; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$deep];
+}

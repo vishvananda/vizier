@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOC.hateful-eidolon-aura-gone-before";
+case = "An Aura that was destroyed before the enchanted creature died is not counted, only the one still attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hateful Eidolon"];
+covers = ["603.10a", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "a3b39590-34b7-4fd0-877f-748e6df30e88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $hs { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; } }
+}
+
+actions {
+  A cast $hs targeting $bear;
+  A cast $pac targeting $bear;
+  A cast $dis targeting $pac;
+  A pass priority;
+  B cast $murder targeting $bear;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ONE.furnace-punisher-three";
+case = "A snow basic land and Wastes keep the second player safe, and a basic Forest beside a Tundra does not protect the third one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Furnace Punisher"];
+covers = ["205.4c", "603.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "606af824-e711-4957-99c0-d02b0f6c729d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $s { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = B; controller = B; zone = battlefield; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t { owner = C; controller = C; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = C; controller = C; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  C pass priority; A pass priority; B pass priority;
+}

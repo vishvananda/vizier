@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MBC.the-weaver-king-dies";
+case = "The Weaver King dies with its trigger on the stack and still mills and takes the creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "The Weaver King"];
+covers = ["113.7a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "ed1a6d06-436b-45c0-979c-7802246eeb9e" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bbolt; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cdeep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; }
+  mana C = {};
+}
+
+actions {
+  A attack [$k] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority;
+  B cast $m targeting $k hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $k choice 0 = [$bgiant];
+}

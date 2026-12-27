@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.PLS.dark-suspicions-donated";
+case = "Donated to C, Dark Suspicions takes from B the difference to the hand of C, and nothing in the upkeep of C";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS"];
+covers = ["109.5", "108.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "cf5cf174-d976-4cd8-9721-c30fe784fb70" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $d { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h0 { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hb0 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hb1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hb2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; }
+}
+
+actions {
+  A cast $d choosing { target_group 1 = [C]; target_group 2 = [$card]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [] at C;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}

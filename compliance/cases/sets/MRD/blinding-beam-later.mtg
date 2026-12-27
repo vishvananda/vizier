@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MRD.blinding-beam-later";
+case = "A creature that entered after the spell resolved stays tapped in the next untap step of the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Blinding Beam"];
+covers = ["502.3", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 1, colorless: 2, red: 1 };
+  card oracle "0766cf02-ea55-4271-8c73-213c93b0baac" as $card { owner = A; zone = hand;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  A cast $goblin;
+  A attack [$goblin] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

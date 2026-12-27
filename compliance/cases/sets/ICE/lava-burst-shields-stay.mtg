@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ICE.lava-burst-shields-stay";
+case = "Lava Burst removes the shield counter of a creature and damages it, and the Healing Salve shield is left for the next damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["615.12", "122.1c", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { white: 2 };
+  card oracle "f7be3da5-55b2-46f2-a5aa-277dee242b94" as $burst { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+  card oracle "34f0beae-a8e2-4474-9f7f-4735d3f26863" as $boon { owner = B; zone = hand;  }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand;  }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib; }
+}
+
+actions {
+  A cast $burst hold choosing { variable x = 2; target_group 1 = [$boar]; };
+  A pass priority;
+  B cast $boon targeting $boar hold;
+  B pass priority;
+  A pass priority;
+  B choose for $boon choice 0 = [];
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [$boar]; };
+  A cast $shock targeting $boar;
+}

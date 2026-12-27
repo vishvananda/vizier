@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RNA.captive-audience-zombies";
+case = "The third mode gives five black Zombies to the opponent of the player who controls it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Captive Audience"];
+covers = ["700.2", "111.4", "102.2"];
+
+state {
+  mana A = {};
+  mana B = {};
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  card oracle "fc25ca51-f351-4877-a092-525fb48524a1" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = 3;
+  B pass priority;
+  A pass priority;
+}

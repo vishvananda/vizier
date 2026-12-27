@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CLB.elturel-survivors-unsummon-myriad";
+case = "returned with myriad on the stack, the token still enters attacking the third player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Elturel Survivors"];
+covers = ["702.116a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = {  };
+  mana C = {  };
+  card oracle "373ccd23-5c98-4368-995a-e6503cd0dbd8" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ci { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; zone = battlefield; controlled_since = before_current_turn; controller = B;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B cast $u targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = C;
+}

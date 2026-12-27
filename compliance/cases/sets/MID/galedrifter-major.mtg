@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.galedrifter-major";
+case = "A Double Major copy of the disturbed spell becomes a Waildrifter token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Galedrifter // Waildrifter"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 2, green: 1, colorless: 4 };
+  card oracle "ba88575a-4b9a-40cd-abbc-4539912c9455" as $card { owner = A; zone = graveyard; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back hold;
+  A cast $dm targeting $card;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.chandra-torch-of-defiance-colorless";
+case = "The damage of the emblem is from a colorless source, so protection from red does not stop it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Chandra, Torch of Defiance"];
+covers = ["114.5", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "12cc800c-c7be-4811-8207-fd01a99cc892" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = A; zone = hand; }
+  card oracle "3552eea9-aee9-4555-b3cb-8e4fc5b728cc" as $whale { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A cast $myr;
+  A choose for $created_ability_1 choice 0 = $whale;
+  A pass priority;
+  B pass priority;
+}

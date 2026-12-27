@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.GPT.spelltithe-enforcer-taken";
+case = "Taken by the other player, it taxes the spells of its first controller and not those of the new one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Spelltithe Enforcer"];
+covers = ["603.3a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 1, red: 1, colorless: 4 };
+  card oracle "0da4988f-47ca-4786-ac33-edbc9cfd6785" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = A; controller = A; zone = battlefield; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $ray targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $ashock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

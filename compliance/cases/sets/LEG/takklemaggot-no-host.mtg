@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LEG.takklemaggot-no-host";
+case = "With only a creature with protection from black left, it returns as an enchantment that damages the dead creature's controller in that player's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Takklemaggot"];
+covers = ["702.16c", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "31d01633-86f8-4a3f-9c28-f6968e056ba3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $murder targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

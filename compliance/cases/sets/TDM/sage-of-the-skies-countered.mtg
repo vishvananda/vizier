@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.sage-of-the-skies-countered";
+case = "A countered spell was still cast, so the Sage is copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sage of the Skies"];
+covers = ["603.4", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cfc7cef7-0a95-49f8-970f-abff2cacd82d" as $card { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $cs targeting $shock;
+  A cast $card;
+}

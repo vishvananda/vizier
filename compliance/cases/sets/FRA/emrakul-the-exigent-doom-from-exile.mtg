@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.emrakul-the-exigent-doom-from-exile";
+case = "Cast from exile with the granted mana Emrakul untaps the land, which has lost the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Emrakul, the Exigent Doom"];
+covers = ["611.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 11 };
+  mana B = {};
+  card oracle "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f" as $e { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A activate $e ability printed 4 targeting $land;
+  A cast $e hold;
+  A payment activate $land;
+  A payment spend colorless; A payment spend colorless; A payment spend colorless; A payment spend colorless; A payment spend colorless; A payment spend colorless; A payment spend colorless; A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $bone;
+}

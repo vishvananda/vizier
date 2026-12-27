@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DTK.foul-tongue-invocation-three";
+case = "With three players only the targeted player sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Foul-Tongue Invocation"];
+covers = ["115.1", "701.21a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { black: 1, colorless: 2 };
+  card oracle "fbf27d1b-2b2a-49f3-abcd-20a6c79c44ee" as $card { owner = A; zone = hand;  }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 0; target_group 1 = [C]; };
+}

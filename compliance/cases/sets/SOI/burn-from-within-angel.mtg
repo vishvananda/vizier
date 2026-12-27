@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOI.burn-from-within-angel";
+case = "Damage that Empyrial Archangel takes in place of its controller sends it to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 8 };
+  mana B = {};
+  card oracle "8a1ccbdb-3d89-42fb-a731-6db4241acf24" as $card { owner = A; zone = hand; }
+  card oracle "3a105959-dfce-4202-b37f-ae635dfcb30b" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; variable x = 8; };
+}

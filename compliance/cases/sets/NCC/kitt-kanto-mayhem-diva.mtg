@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.NCC.kitt-kanto-mayhem-diva";
+case = "Kitt Kanto creates a Citizen and on her controller's turn taps two creatures so that one gets plus two and trample and must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Kitt Kanto, Mayhem Diva"];
+covers = ["603.6a", "603.12", "701.15b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b6e3af71-0d68-4bf0-b886-c29dae15e9ae" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$created_token_1, $helper];
+  A choose for $card choice 0 = $runner;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$runner] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $runner];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $runner = [$blocker: 1, B: 3];
+}

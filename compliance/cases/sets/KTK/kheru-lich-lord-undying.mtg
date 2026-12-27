@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.KTK.kheru-lich-lord-undying";
+case = "A returned creature with undying that is destroyed is exiled and does not return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Kheru Lich Lord"];
+covers = ["614.6", "702.93a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e4cbfd1-2393-4643-bc05-022d06b30210" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $w; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment activate $s1;
+  A payment activate $s2;
+  A payment activate $s3;
+  A payment commit;
+  A cast $m targeting $w;
+  A payment activate $s4;
+  A payment activate $s5;
+  A payment activate $s6;
+  A payment commit;
+}

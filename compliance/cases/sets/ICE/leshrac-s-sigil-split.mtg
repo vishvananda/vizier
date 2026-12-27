@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ICE.leshrac-s-sigil-split";
+case = "The black and red half of Hit and Run is no green spell and does not trigger the Sigil, and Giant Growth after it does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["709.3b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2 };
+  mana B = { black: 1, red: 1, colorless: 1, green: 1 };
+  card oracle "98388eba-31ab-4302-be9e-ea67ea2b8c1a" as $sigil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2554a591-8592-4a9f-a4dc-eb9a7e6dc3eb" as $hit { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $hit hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  B pass priority; A pass priority;
+  B cast $gg targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A choose for $sigil choice 0 = $keep;
+  B pass priority; A pass priority;
+}

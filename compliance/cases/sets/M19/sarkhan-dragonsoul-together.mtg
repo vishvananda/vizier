@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M19.sarkhan-dragonsoul-together";
+case = "A changeling and Bloomvine Regent that Sarkhan puts onto the battlefield enter together, so the Regent sees both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Sarkhan, Dragonsoul"];
+covers = ["603.6a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2c1e44c-2a19-466f-a6d5-4cb71a940b86" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  zone A.library bottom_to_top { card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $ch; card oracle "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b" as $reg; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$ch, $reg];
+  A choose for $reg choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

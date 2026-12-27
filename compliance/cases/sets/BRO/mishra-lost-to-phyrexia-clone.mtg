@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BRO.mishra-lost-to-phyrexia-clone";
+case = "A Clone of the melded Mishra of an opponent enters as Mishra and chooses three modes of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mishra, Lost to Phyrexia"];
+covers = ["707.2", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3989308a-4c0f-493a-b38f-cb4f5019dfe7" as $mishra { owner = B; controller = B; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $mishra;
+  A choose for $clone choice 0 = [2, 4, 5];
+  A choose for $clone choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $alarm;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.traumatic-revelation-season";
+case = "With Doubling Season incubate 3 gives two Incubators with six counters each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Traumatic Revelation"];
+covers = ["701.53a", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e47253d1-9b12-4989-80c0-604906c88b5e" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = false;
+}

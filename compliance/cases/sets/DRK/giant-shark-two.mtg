@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DRK.giant-shark-two";
+case = "Giant Shark blocked by two damaged creatures gets the bonus twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Giant Shark"];
+covers = ["603.2c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "44a10a63-be9c-4f1d-aad6-b5337112bda5" as $shark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $c1;
+  A cast $s2 targeting $c2;
+  A attack [$shark] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $shark, $c2 -> $shark];
+  A choose for $shark choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $shark = [$c1: 4, $c2: 4];
+}

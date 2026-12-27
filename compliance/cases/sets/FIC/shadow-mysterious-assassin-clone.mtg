@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FIC.shadow-mysterious-assassin-clone";
+case = "Shadow leaves before its trigger resolves and a Clone of Grizzly Bears is sacrificed for two cards and two life from each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Shadow, Mysterious Assassin"];
+covers = ["608.2h", "707.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "13ca49a2-8a78-4be4-976a-b684086864bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $bear;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority;
+  B cast $unsummon targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $clone;
+}

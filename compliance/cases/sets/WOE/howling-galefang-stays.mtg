@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.howling-galefang-stays";
+case = "Haste holds while the Adventure card stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE"];
+covers = ["611.3a", "302.6"];
+
+state {
+  turn { number = 5; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f12c2b65-4a04-4fab-ae77-973fe5cc823d" as $gale { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $gale;
+  A attack [$gale] at B;
+}

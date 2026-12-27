@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.dire-flail-other-blunderbuss";
+case = "A second Dire Blunderbuss is an artifact that the first one may sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Dire Flail // Dire Blunderbuss"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { colorless: 1 };
+card oracle "5a043512-fa56-4361-bb92-0a0f229f34d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+card oracle "5a043512-fa56-4361-bb92-0a0f229f34d3" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A activate $card ability printed 2 targeting $bear;
+A attack [$bear] at B hold;
+A pass priority;
+B pass priority;
+A choose for $bear choice 0 = true;
+A choose for $bear choice 0 = $wurm;
+A pass priority;
+B pass priority;
+}

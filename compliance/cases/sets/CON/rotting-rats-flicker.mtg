@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CON.rotting-rats-flicker";
+case = "Unearthed Rats that Cloudshift returns are a new object that stays past the end step and makes each player discard again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Rotting Rats"];
+covers = ["400.7", "702.84a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, white: 1 };
+  mana B = {};
+  card oracle "1f361ae9-98a2-40ff-a579-fa5b9f510df4" as $card { owner = A; zone = graveyard; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$a1];
+  B choose for $card choice 0 = [$b1];
+  A cast $shift targeting $card;
+  A choose for $card choice 0 = [$a2];
+  B choose for $card choice 0 = [$b2];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

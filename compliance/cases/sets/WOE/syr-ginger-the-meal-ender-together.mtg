@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.syr-ginger-the-meal-ender-together";
+case = "An artifact that dies together with Syr Ginger still makes its player scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE"];
+covers = ["603.10a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "2eb16535-718f-4b88-92bc-96429d796327" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $d { owner = A; zone = hand;  }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s;
+    card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $t;
+  }
+}
+
+actions {
+  A cast $d;
+  A choose for $card choice 0 = ordered [$t];
+  A cast $m;
+}

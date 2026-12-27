@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FRF.torrent-elemental-gone";
+case = "Torrent Elemental that attacks a planeswalker of the third player and is exiled with its trigger on the stack still taps that player's creatures and no other ones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Torrent Elemental"];
+covers = ["508.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0335e7db-5e0e-4271-8ae7-437a1d2c16ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority;
+  B cast $swords targeting $card;
+  A pass priority; B pass priority; C pass priority;
+}

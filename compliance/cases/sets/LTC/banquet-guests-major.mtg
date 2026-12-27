@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTC.banquet-guests-major";
+case = "A copy of the Banquet Guests spell keeps X and enters with twice X counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC"];
+covers = ["707.10", "608.3f", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7f2579ef-0422-4cb1-a0f8-6ad0d942515b" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 2; };
+  A cast $major targeting $card;
+  A pass priority;
+  B pass priority;
+}

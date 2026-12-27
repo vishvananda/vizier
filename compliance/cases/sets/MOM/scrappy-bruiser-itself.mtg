@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.scrappy-bruiser-itself";
+case = "Bruiser targets itself, hits as a 5/4 with trample and returns to hand at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Scrappy Bruiser"];
+covers = ["603.7a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2976f47b-9626-4934-bcee-7ee7f57944c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$chump -> $card];
+  A assign combat_damage from $card = [$chump: 1, B: 4];
+}

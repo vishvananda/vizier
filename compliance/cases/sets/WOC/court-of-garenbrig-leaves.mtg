@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WOC.court-of-garenbrig-leaves";
+case = "The monarch concedes in the own turn, the next player becomes monarch and the Court of the second player then doubles counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOC", "Court of Garenbrig"];
+covers = ["725.4", "800.4a", "701.10e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "1f3f6336-6f99-4181-be3c-1814f7b8ef36" as $card { owner = A; zone = hand; }
+  card oracle "1f3f6336-6f99-4181-be3c-1814f7b8ef36" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A concede;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B choose for $second choice 0 = division [$bear: 2];
+  B pass priority; C pass priority;
+}

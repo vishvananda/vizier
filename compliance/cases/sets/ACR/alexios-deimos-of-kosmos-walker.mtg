@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ACR.alexios-deimos-of-kosmos-walker";
+case = "The new controller of Alexios may attack a planeswalker of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Alexios, Deimos of Kosmos"];
+covers = ["508.1b", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81c6c4f0-81ad-463c-a42b-60a73e6d70f3" as $alex { owner = A; controller = A; zone = battlefield; }
+  card oracle "1601e553-31c2-4e04-9f0c-bc17e49eeff7" as $basri { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 6}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$alex -> $basri] at A;
+}

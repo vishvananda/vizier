@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.postmortem-professor-three-players";
+case = "With two opponents each loses 1 life and the controller gains only 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Postmortem Professor"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0859d16e-2a1f-4b48-8687-99af8a8bdb38" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

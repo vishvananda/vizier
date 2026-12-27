@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DMU.yotia-declares-war-equipment";
+case = "chapter III turns an attached Equipment into a 4/4 creature that unattaches, and it does not return afterwards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Yotia Declares War"];
+covers = ["301.5c", "704.5p", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {  };
+  card oracle "4ce785b9-aee0-4ac6-ab20-ee20d0551be4" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $bear;
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = [$sword];
+  A pass priority; B pass priority;
+}

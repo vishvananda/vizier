@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M11.protean-hydra-season";
+case = "With Doubling Season each of the two return triggers puts four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["614.1a", "603.2c", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "6e32b958-70d3-4f3d-b10e-d6c8cb27dd93" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $s targeting $h;
+  A choose for $h choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $h choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

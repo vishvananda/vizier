@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOT.soundwave-sonic-spy-copy";
+case = "A Sculpting Steel copy of Superior Captain cannot convert and so creates no Ravage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Soundwave, Sonic Spy // Soundwave, Superior Captain"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 1, colorless: 3 };
+  card oracle "cc18e782-a965-404f-96f1-348f3ed799fd" as $card { owner = B; controller = B; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $odd { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $steel;
+  A choose for $steel choice 0 = $card;
+  A cast $odd targeting B;
+}

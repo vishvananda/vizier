@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EMN.impetuous-devils-walker";
+case = "Impetuous Devils attacks a planeswalker of a third player, whose creature must block, and tramples over it onto the planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Impetuous Devils"];
+covers = ["509.1c", "702.19b", "508.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "01add64a-205d-4c0e-a393-89e7a1a0ea44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = C; controller = C; zone = battlefield; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A choose for $card choice 0 = [$b1];
+  A pass priority; B pass priority; C pass priority;
+  C block [$b1 -> $card];
+  A assign combat_damage from $card = [$b1: 2, $jace: 4];
+  A pass priority; B pass priority; C pass priority;
+}

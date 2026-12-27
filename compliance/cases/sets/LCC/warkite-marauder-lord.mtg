@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCC.warkite-marauder-lord";
+case = "A Goblin King that loses all abilities to Warkite Marauder no longer gives the other Goblin +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Warkite Marauder"];
+covers = ["613.1f", "613.6", "613.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b566757-e5e4-4d47-b5ef-80ed7d853679" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $king;
+  A pass priority; B pass priority;
+}

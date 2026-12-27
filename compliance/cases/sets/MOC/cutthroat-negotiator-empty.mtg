@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOC.cutthroat-negotiator-empty";
+case = "With three players a land of B and an empty library of C make no Treasure, and C loses on the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC"];
+covers = ["121.4", "704.5b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "af14101a-9cc0-4bd3-a9f9-2726353e40ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $at { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bt { owner = B; zone = library; }
+  zone C.library bottom_to_top {  }
+}
+
+actions {
+  A attack [$card] at B;
+}

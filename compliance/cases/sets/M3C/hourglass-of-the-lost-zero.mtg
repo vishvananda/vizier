@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M3C.hourglass-of-the-lost-zero";
+case = "X = 0 returns the cards with mana value 0 and no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["107.3a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf89bd6d-aa6c-4fd8-9278-151529ab0e62" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $end; }
+}
+
+actions {
+  A activate $h ability printed 2 choosing { variable x = 0; };
+}

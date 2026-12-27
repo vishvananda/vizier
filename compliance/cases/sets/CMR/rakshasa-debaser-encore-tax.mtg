@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMR.rakshasa-debaser-encore-tax";
+case = "With Propaganda in front of one opponent both encore tokens may attack the other opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Rakshasa Debaser"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {black: 2, colorless: 6};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "db286eef-f0df-4f7c-8e06-957447166950" as $card { owner = A; zone = graveyard; }
+  card oracle "ea9709b6-4c37-4d5a-b04d-cd4c42e4f9dd" as $prop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1 -> C, $created_token_2 -> C] at B hold;
+  A choose for $created_token_1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+}

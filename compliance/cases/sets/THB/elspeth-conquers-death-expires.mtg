@@ -1,0 +1,59 @@
+compliance = 5;
+id = "set.THB.elspeth-conquers-death-expires";
+case = "The departed player's cost increase makes a Shock cost two more in the turn of the next player and has ended when the next turn of the departed player would have begun";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Elspeth Conquers Death"];
+covers = ["800.4a", "611.2a"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "40c88392-2aa7-4e12-86a4-8d680219e670" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $h1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $h2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; }
+  
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A concede;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B cast $t targeting C;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B attack [] at C;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  C pass priority; B pass priority;
+  C pass priority; B pass priority;
+  C pass priority; B pass priority;
+  C pass priority; B pass priority;
+  C attack [] at B;
+  C pass priority; B pass priority;
+  C pass priority; B pass priority;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  B cast $s targeting C;
+}

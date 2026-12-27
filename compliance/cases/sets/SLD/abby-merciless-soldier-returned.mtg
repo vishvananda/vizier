@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.abby-merciless-soldier-returned";
+case = "Abby returned from a graveyard enters under the opponent's control and makes no tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Abby, Merciless Soldier"];
+covers = ["616.1b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e05efd01-0202-4bd6-bac6-c6210819d463" as $card { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $zom targeting $card;
+  A choose for $zom choice 0 = B;
+}

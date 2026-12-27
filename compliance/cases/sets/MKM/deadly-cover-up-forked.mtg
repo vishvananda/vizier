@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKM.deadly-cover-up-forked";
+case = "A copy of a spell for which evidence was collected also exiles and searches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM"];
+covers = ["707.10", "701.59a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 2, red: 2, colorless: 3 };
+  card oracle "04e2afbe-0c08-42bc-93e6-662066a958bf" as $card { owner = A; zone = hand; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; exile = $six; };
+  A cast $fork targeting $card;
+  A choose for $created_copy_1 choice 0 = [$g1];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$g2];
+}

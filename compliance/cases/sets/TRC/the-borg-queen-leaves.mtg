@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.the-borg-queen-leaves";
+case = "The assimilated creature keeps its counter and types after the Borg Queen has left, without the +2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "The Borg Queen"];
+covers = ["611.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "b03d6bc2-d9f1-4d03-b1b3-77993bec6547" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B cast $m1 targeting $card;
+}

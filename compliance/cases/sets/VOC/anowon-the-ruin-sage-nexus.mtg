@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.VOC.anowon-the-ruin-sage-nexus";
+case = "With Maskwood Nexus every creature of B is a Vampire and stays, while C chooses a creature and A sacrifices the only other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC"];
+covers = ["205.3m", "613.1d", "101.4", "701.21a"];
+
+state {
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0c201f79-9eca-48c8-88ba-a20fa6918a07" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $nexus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  C choose for $card choice 0 = [$c1];
+}

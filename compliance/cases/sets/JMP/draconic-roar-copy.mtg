@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JMP.draconic-roar-copy";
+case = "A copy gets no bonus from a controlled Dragon, so only the original damages the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Draconic Roar"];
+covers = ["707.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 0; target_group 1 = [$crab]; };
+  A cast $twin targeting $card;
+  A choose for $twin choice 0 = [$crab];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

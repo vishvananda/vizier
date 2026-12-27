@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BLB.sunspine-lynx-gone";
+case = "Sunspine Lynx destroyed before its enters trigger resolves still deals the damage and life can be gained again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sunspine Lynx"];
+covers = ["608.2h", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { black: 2, colorless: 1, white: 1 };
+  card oracle "479adf64-f42c-4cb6-bf25-648c044bca8b" as $lynx { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $lynx hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $lynx hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.2ED.siren-s-call-treason";
+case = "A creature that the active player takes after Siren's Call and that does not attack is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED"];
+covers = ["508.1d", "302.6"];
+
+state {
+  turn turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "269fc857-a052-4f0a-9759-467ccf42bebb" as $call { owner = A; zone = hand;  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B pass priority;
+  A cast $call;
+  B cast $treason targeting $sorc;
+  B activate $sorc ability printed 1 targeting A;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

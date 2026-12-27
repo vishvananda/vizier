@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDM.naga-fleshcrafter-arbor";
+case = "A legendary creature that becomes a copy of Dryad Arbor is a nonlegendary land creature that can tap for green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM"];
+covers = ["707.2", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a4f8012e-9880-45b0-9eba-d74c207d3242" as $card { owner = A; controller = A; zone = graveyard; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "5f04d4b0-2c75-4f2d-97d5-96220b624b17" as $q { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $arbor;
+  A cast $gg targeting $arbor;
+  A payment activate $q;
+  A payment commit;
+}

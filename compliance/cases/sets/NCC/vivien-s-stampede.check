@@ -1,0 +1,11 @@
+legal;
+$a.power = 3;
+$a.toughness = 3;
+$a.tapped = false;
+B.life = 18;
+$blocker.zone = B.graveyard;
+$idle.power = 1;
+A.cards_drawn = 1;
+$d1.zone = A.hand;
+turn.phase = postcombat_main;
+stack.objects = [];

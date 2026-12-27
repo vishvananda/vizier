@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.papalymo-totolymo-countered";
+case = "The trigger resolves although the noncreature spell is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC"];
+covers = ["603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+  card oracle "334e83cd-b513-4bd4-89a2-86875667e6c4" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $counter targeting $shock;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C17.kindred-charge-legend";
+case = "The token copy of a legendary Giant can be the one that is kept, attacks at once and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Kindred Charge"];
+covers = ["704.5j", "707.2", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "eb0b5b5f-54d3-49c6-9ad8-d44a5551acdb" as $card { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Giant;
+  A choose for $lady choice 0 = $created_token_1;
+  A attack [$created_token_1] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

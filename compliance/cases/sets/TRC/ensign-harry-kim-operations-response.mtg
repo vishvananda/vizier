@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRC.ensign-harry-kim-operations-response";
+case = "Kim made bigger in response leaves that ability with nothing to do, and a still greater creature then counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Ensign Harry Kim, Operations"];
+covers = ["603.4", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "d9bc0f83-c522-44c9-baa6-fffdeb02a0f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 hold;
+  A pass priority;
+  B pass priority;
+  A cast $g targeting $card;
+  A cast $big;
+}

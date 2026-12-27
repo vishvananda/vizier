@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCI.dire-flail-copy";
+case = "A Sculpting Steel that copies Dire Flail and is crafted stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Dire Flail // Dire Blunderbuss"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { red: 2, colorless: 6 };
+card oracle "5a043512-fa56-4361-bb92-0a0f229f34d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel { owner = A; zone = hand; }
+card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $steel hold;
+A pass priority;
+B pass priority;
+A choose for $steel choice 0 = $card;
+A activate $steel ability printed 3 choosing { exile = $memnite; };
+}

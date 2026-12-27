@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THB.polukranos-unchained-unpreventable";
+case = "Damage that can't be prevented is marked on Polukranos and still removes that many +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Polukranos, Unchained"];
+covers = ["615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1 };
+  mana B = {};
+  card oracle "649e7237-b38b-43e9-83f4-763751fb1bea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 6}; }
+  card oracle "84050a10-e1f1-413e-aa21-5c1f47bb2a64" as $whip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $whip ability printed 1 targeting $card;
+  A cast $shock targeting $card;
+}

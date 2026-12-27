@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TRC.the-borg-queen-stolen";
+case = "A taken Borg Queen pumps the artifact creatures of its new controller, who assimilates from the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "The Borg Queen"];
+covers = ["613.1b", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 2 };
+  card oracle "b03d6bc2-d9f1-4d03-b1b3-77993bec6547" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  B cast $act targeting $card;
+  B attack [$card] at A hold;
+  B choose for $card choice 0 = A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+}

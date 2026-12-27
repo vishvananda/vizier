@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.obosh-the-preypiercer-stomp";
+case = "Stomp has mana value 2 on the stack although its card has mana value 3, so it deals 2 damage while Shock of mana value 1 deals 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO"];
+covers = ["715.3b", "202.3", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "6985c8a9-9299-461b-8bef-bd2b2c739c11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+actions {
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $s targeting B;
+}

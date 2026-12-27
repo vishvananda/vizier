@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.JMP.draconic-roar-target-gone";
+case = "When the creature leaves in response, no damage is dealt to its controller either";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Draconic Roar"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $card { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $pre { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $pre choosing { variable x = 0; target_group 1 = [$giant]; };
+  A cast $card hold choosing { variable x = 0; target_group 1 = [$crab]; };
+  A pass priority;
+  B cast $unsummon targeting $crab;
+  A pass priority;
+  B pass priority;
+}

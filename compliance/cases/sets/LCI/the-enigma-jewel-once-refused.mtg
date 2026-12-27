@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LCI.the-enigma-jewel-once-refused";
+case = "A granted ability of Locus cannot be activated a second time in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI"];
+covers = ["602.5b", "702.167a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9, blue: 1 };
+  mana B = {};
+  card oracle "c0d2bdd9-1e68-4d3a-83f8-ec2ba440a494" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $one { owner = A; zone = graveyard;  }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $two { owner = A; zone = graveyard;  }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $three { owner = A; zone = graveyard;  }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $four { owner = A; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A activate $host ability printed 3 choosing { exile = $one; exile = $two; exile = $three; exile = $four; };
+  A activate $host ability printed 3;
+  A activate $key ability printed 1 targeting $host;
+  A choose for $host choice 0 = $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $host ability printed 3;
+}

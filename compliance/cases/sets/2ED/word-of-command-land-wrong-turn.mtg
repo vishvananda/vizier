@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2ED.word-of-command-land-wrong-turn";
+case = "A land chosen with Word of Command in the turn of the caster cannot be played by its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED"];
+covers = ["305.3", "720.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "e8ad3a77-b293-4d69-b080-27ca9f95d443" as $word { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $word targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $word choice 0 = $forest;
+}

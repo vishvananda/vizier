@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SOC.mirrorwing-dragon-gone";
+case = "A Dragon sacrificed with its trigger on the stack still leaves a copy for each other creature of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["603.10", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "9ea14a03-c6a2-49ec-953d-4249a2c27e1d" as $card { owner = B; controller = B; zone = battlefield; }
+  card oracle "edad60c6-80de-4033-af1b-a703ac332983" as $gb { owner = B; controller = B; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $g hold targeting $card;
+  A pass priority;
+  B activate $gb ability printed 1 hold choosing { sacrifice = $card; target_group 1 = [A]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$one, $two];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

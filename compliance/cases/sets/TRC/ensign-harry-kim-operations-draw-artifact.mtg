@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.ensign-harry-kim-operations-draw-artifact";
+case = "Counters on a noncreature artifact cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Ensign Harry Kim, Operations"];
+covers = ["602.2b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d9bc0f83-c522-44c9-baa6-fffdeb02a0f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $card; sacrifice = $ring; };
+}

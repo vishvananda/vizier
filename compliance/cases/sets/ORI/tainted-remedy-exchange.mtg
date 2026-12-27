@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ORI.tainted-remedy-exchange";
+case = "In an exchange of 20 and 12 life the opponent who would gain 8 loses 8, and the controller goes down to 12";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI"];
+covers = ["701.12c", "119.5", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "51b114cd-c174-4d74-a854-07c68b41fc9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $con { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 12; }
+}
+actions {
+  A activate $con ability printed 1 choosing { target_group 1 = [A, B]; };
+}

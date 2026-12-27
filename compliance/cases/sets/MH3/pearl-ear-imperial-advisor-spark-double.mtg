@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.pearl-ear-imperial-advisor-spark-double";
+case = "With a Spark Double copy of Pearl-Ear both affinity instances count one Aura, so Doubling Season costs two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Pearl-Ear, Imperial Advisor"];
+covers = ["702.41a", "707.9", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5, green: 2 };
+  mana B = {};
+  card oracle "9bdc1e63-1cf9-4ddb-a7d5-f2a2eb91bdfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $l1 { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $card;
+  A cast $l1 targeting $f;
+  A cast $ds;
+}

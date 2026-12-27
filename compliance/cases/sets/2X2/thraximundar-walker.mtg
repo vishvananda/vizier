@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.2X2.thraximundar-walker";
+case = "Attacking a planeswalker of the third player makes that player sacrifice and Thraximundar gets a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2"];
+covers = ["508.5", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9e0e4217-fefe-48dd-9153-032460192b19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cb { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card -> $jace] at B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

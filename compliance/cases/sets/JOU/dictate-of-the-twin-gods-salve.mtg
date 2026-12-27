@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JOU.dictate-of-the-twin-gods-salve";
+case = "B doubles the Shock first and then prevents three of the four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU"];
+covers = ["616.1", "615.7", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { white: 1 };
+  card oracle "3d960d33-623a-4415-ae00-f8cffbc15f5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $shock targeting B;
+  B choose for $card choice 0 = 2;
+}

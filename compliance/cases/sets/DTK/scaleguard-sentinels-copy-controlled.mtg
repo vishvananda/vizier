@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DTK.scaleguard-sentinels-copy-controlled";
+case = "The copy of a spell cast while controlling a Dragon gets no counter, the original does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Scaleguard Sentinels"];
+covers = ["707.10", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5c0c01c1-c207-4348-aaec-fbefa77cfcd4" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 0; };
+  A activate $engine ability printed 3 targeting $card;
+}

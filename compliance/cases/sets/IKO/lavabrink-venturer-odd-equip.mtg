@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.IKO.lavabrink-venturer-odd-equip";
+case = "With odd chosen an Equipment of mana value one of its controller cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Lavabrink Venturer"];
+covers = ["702.16b", "702.16d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ea66ffa3-d084-434f-91a6-fdff49806285" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A activate $sword ability printed 2 targeting $card;
+}

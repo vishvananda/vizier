@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.interdict-enchantment";
+case = "The ability of an enchantment that was sacrificed as its cost can be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Interdict"];
+covers = ["701.6a", "602.5", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "93771480-2672-4bc7-81a8-011d3b8878b0" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $sf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $sf ability printed 1 targeting A hold;
+  B pass priority;
+  A cast $card targeting $created_ability_1;
+}

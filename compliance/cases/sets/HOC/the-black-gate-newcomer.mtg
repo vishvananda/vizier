@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.HOC.the-black-gate-newcomer";
+case = "A creature that enters after the ability resolved cannot block, although its player no longer has the most life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC"];
+covers = ["611.2c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "40eb9904-dea3-47cf-963a-04821f98ba64" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $g ability printed 3 targeting $a;
+  A choose for $g choice 0 = B;
+  A cast $shock targeting B;
+  A attack [$a] at B hold;
+  A pass priority;
+  B cast $viper hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$viper -> $a];
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.SNC.riveteers-ascendancy-two-copies";
+case = "Each of two Ascendancies returns a creature card for one sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { black: 1 };
+  card oracle "71f3168d-9eeb-4570-8437-a3ffc39667e9" as $riv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "71f3168d-9eeb-4570-8437-a3ffc39667e9" as $riv2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $rites hold choosing { sacrifice = $angel; };
+  A choose for $riv choice 0 = ordered [1, 2];
+  A choose for $riv choice 0 = [$bear];
+  A choose for $riv2 choice 0 = [$elf];
+  A pass priority; B pass priority;
+  A choose for $riv2 choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $riv choice 0 = true;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.glimpse-the-impossible-adventure";
+case = "A card cast as an Adventure goes to exile again and is not put into the graveyard at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["400.7", "715.3d", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7b70696e-b09e-4bc9-8438-d31075d78c0c" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $c1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A cast $card;
+  A cast $c1 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

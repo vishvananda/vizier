@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.the-akroan-war-lifelink";
+case = "Chapter three makes a tapped creature with lifelink deal damage to itself, and its controller gains that life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["702.15b", "120.3f"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8c0b9596-c44f-44fb-89c9-056da0db33d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stay { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

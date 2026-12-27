@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C20.ukkima-stalking-shadow-stolen";
+case = "A stolen Ukkima that leaves the battlefield deals damage and gains life for the player who controlled it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Ukkima, Stalking Shadow"];
+covers = ["603.3a", "603.10a", "108.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 1, colorless: 2, blue: 1};
+  
+  card oracle "b8c3cb84-0a30-420d-8fc3-bb85ce69b5e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $act targeting $card;
+  B cast $un targeting $card;
+  B choose for $card choice 0 = A;
+  B pass priority; A pass priority;
+}

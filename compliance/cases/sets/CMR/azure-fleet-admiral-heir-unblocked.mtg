@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CMR.azure-fleet-admiral-heir-unblocked";
+case = "After the monarch leaves in the own turn the next player draws as monarch and takes the Admiral damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Azure Fleet Admiral"];
+covers = ["725.4", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "b39f228f-d146-49c6-bab4-5304e0f742d8" as $fleet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b39f228f-d146-49c6-bab4-5304e0f742d8" as $bfleet { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4; }
+  mana C = {};
+}
+
+actions {
+  B cast $bfleet;
+  B concede;
+  C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; 
+  C attack [] at A;
+  C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; 
+  A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; A pass priority; C pass priority; 
+  A attack [$fleet] at C hold;
+  A pass priority; C pass priority;
+  C block [];
+  A pass priority; C pass priority;
+}

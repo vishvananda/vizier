@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOB.gollum-riddle-master-even";
+case = "With even chosen a spell of mana value two triggers and one of mana value one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gollum, Riddle Master"];
+covers = ["603.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { red: 3 };
+  card oracle "514b451b-814d-45fb-a2ba-8fe6f0bdad60" as $card { owner = A; zone = hand;  }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $two { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $one { owner = B; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B cast $two targeting $ring;
+  A choose for $card choice 0 = 1;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $one targeting A;
+}

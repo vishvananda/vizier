@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LEG.nova-pentacle-spell";
+case = "A creature spell chosen as the source stays the source as the permanent it becomes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Nova Pentacle"];
+covers = ["609.7b", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {colorless: 3};
+  mana B = {red: 1};
+  card oracle "db121503-8a34-498a-829c-72c33798369b" as $nova { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $gob hold;
+  B pass priority;
+  A activate $nova ability printed 1 hold;
+  B choose for $nova choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $nova choice 0 = $gob;
+  B pass priority;
+  A pass priority;
+  B attack [$gob] at A;
+}

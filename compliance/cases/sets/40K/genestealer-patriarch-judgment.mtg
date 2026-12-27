@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.genestealer-patriarch-judgment";
+case = "The Patriarch dies together with an infected creature and still makes the Tyranid copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K"];
+covers = ["603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "785ef850-4cd7-4e7d-88f2-7b6368c91a9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"infection": 1}; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $doj { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $doj;
+}

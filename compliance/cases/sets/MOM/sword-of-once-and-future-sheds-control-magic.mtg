@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.sword-of-once-and-future-sheds-control-magic";
+case = "Equipping the Sword gives protection from blue, so Control Magic leaves and the creature returns to its owner still equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM"];
+covers = ["702.16c", "704.5m", "301.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = A; zone = hand; }
+  card oracle "1e0cf860-6be6-4b4b-9a67-0c19b6018ae1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $cm targeting $bear;
+A activate $card ability printed 3 targeting $bear;
+}

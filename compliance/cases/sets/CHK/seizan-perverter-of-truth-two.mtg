@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CHK.seizan-perverter-of-truth-two";
+case = "Under A and under B two Seizans each trigger in the upkeep of the third player, who loses four life and draws four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK"];
+covers = ["603.3b", "704.5j"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "04d0d20f-720e-4cb6-a3ad-ea2b57bb7efa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "04d0d20f-720e-4cb6-a3ad-ea2b57bb7efa" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc6; }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

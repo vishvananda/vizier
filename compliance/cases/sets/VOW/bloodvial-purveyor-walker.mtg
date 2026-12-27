@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.VOW.bloodvial-purveyor-walker";
+case = "Attacking a planeswalker the Purveyor counts the Blood tokens of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW"];
+covers = ["506.2", "508.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7292272d-6511-466b-aadd-c4fe7ed8df09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting A;
+  A pass priority;
+  B cast $s2 targeting A;
+  A attack [$card -> $jace] at B;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.GTC.sepulchral-primordial-wardens";
+case = "Two creatures returned at the same time each see the other enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Sepulchral Primordial"];
+covers = ["603.6a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "480454a0-fb10-432b-a963-8b0c0ffc6680" as $p { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $wb { owner = B; zone = graveyard; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $wc { owner = C; zone = graveyard; }
+  mana C = {};
+}
+
+actions {
+  A cast $p;
+  A choose for $p choice 0 = [$wb, $wc];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $p choice 0 = [$wb, $wc];
+  A choose for $wb choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

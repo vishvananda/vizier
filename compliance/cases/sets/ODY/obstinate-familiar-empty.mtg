@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ODY.obstinate-familiar-empty";
+case = "With an empty library its controller skips the draw and does not lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY"];
+covers = ["614.10", "704.5b", "121.4"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "fbfa8b3f-58a7-44ca-8c22-6747b56fdcb9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = A; zone = hand; }
+}
+actions {
+  A cast $m;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.victor-timely-wily-tycoon-countered";
+case = "An artifact spell cast by Victor Timely and countered is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["614.1a","701.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2ad77eb7-9466-432f-87b4-e80e4b66e143" as $card { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x { owner = A; zone = graveyard;  }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B cast $counter targeting $x;
+}

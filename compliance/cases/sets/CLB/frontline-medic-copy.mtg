@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.frontline-medic-copy";
+case = "A copy of a spell with X is countered by the Medic and only the original deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["707.10", "202.1", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1, blue: 2 };
+  card oracle "36a3c910-95b8-45a2-9f84-5681336d868c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fl { owner = B; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $fl hold choosing { variable x = 1; };
+  B cast $tw targeting $fl hold;
+  B pass priority; A pass priority;
+  A activate $card ability printed 2 targeting $created_copy_1;
+  B payment cancel;
+  A pass priority; B pass priority;
+}

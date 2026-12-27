@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.evereth-viceroy-of-plunder-flicker";
+case = "A flickered Evereth gets neither the counter nor lifelink from the ability of the old object";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Evereth, Viceroy of Plunder"];
+covers = ["400.7", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1};
+  mana B = {};
+  
+  card oracle "55b8c81b-f26b-4ae1-94ba-30b19e6a944e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 hold choosing { sacrifice = $tr; };
+  A cast $cs hold targeting $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

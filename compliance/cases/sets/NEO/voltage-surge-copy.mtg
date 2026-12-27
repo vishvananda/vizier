@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.voltage-surge-copy";
+case = "A copy of a Voltage Surge whose sacrifice was paid also deals 4 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO"];
+covers = ["707.2", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2 };
+  mana B = {};
+  card oracle "1779af8e-38fc-4043-b5fa-ee16a7ea840c" as $card { owner = A; zone = hand;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; sacrifice = $r; target_group 1 = [$g]; };
+  A cast $tw targeting $card hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

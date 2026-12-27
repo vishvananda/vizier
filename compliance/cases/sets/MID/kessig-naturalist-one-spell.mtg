@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.kessig-naturalist-one-spell";
+case = "One spell in the turn keeps it night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Kessig Naturalist // Lord of the Ulvenwald"];
+covers = ["731.2b", "502.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54f8acb1-58f3-49d1-bff8-c1b578245936" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r3; }
+}
+
+actions {
+  A cast $m1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

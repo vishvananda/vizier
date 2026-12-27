@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOS.magmablood-archaic-red";
+case = "Three red mana are one color, so Magmablood Archaic enters with one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Magmablood Archaic"];
+covers = ["207.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "c6a5adc8-ee57-421e-8235-0b3160f44568" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

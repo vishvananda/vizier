@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.DST.spellbinder-additional-cost";
+case = "The copy of an exiled card with an additional cost asks for that cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST"];
+covers = ["601.2b", "601.2f", "707.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "da50989e-4fd4-4353-afd5-9c1354330ec2" as $card { owner = A; zone = hand; }
+  card oracle "bfb3d862-d92d-4a4f-9a22-671b55d954fd" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $card;
+A choose for $card choice 0 = true;
+A choose for $card choice 0 = $spell;
+A activate $card ability printed 3 targeting $bear;
+A attack [$bear] at B hold;
+A pass priority;
+B pass priority;
+B block [];
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+A choose for $card choice 0 = 1;
+A choose for $spell choice 0 = $giant;
+A choose for $created_copy_1 choice 0 = [$seal];
+A payment commit;
+A pass priority;
+B pass priority;
+}

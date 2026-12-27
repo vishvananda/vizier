@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MMQ.crooked-scales-no-own";
+case = "Without a creature of its own the ability cannot be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Crooked Scales"];
+covers = ["601.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "49c47768-fcc7-4091-b06d-d8a2bd7d1cc9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$theirs]; target_group 2 = []; };
+}

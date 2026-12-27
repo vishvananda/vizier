@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOC.crimson-honor-guard-borrowed";
+case = "In the end step of the third player a commander of the second player that this one controls keeps the damage away";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Crimson Honor Guard"];
+covers = ["903.3", "603.2", "513.1a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "3e638aa1-31ff-4e57-9e4e-444211031eb5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $cmd { owner = B; controller = C; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+}

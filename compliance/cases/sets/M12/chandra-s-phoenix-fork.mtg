@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M12.chandra-s-phoenix-fork";
+case = "A copy of the opponent's Shock that the Phoenix owner controls and points back returns the Phoenix";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12"];
+covers = ["707.10", "119.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "65ddd04c-7207-4f6c-ae1b-c5e02a520a51" as $phoenix { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $fork targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $fork choice 0 = [B];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

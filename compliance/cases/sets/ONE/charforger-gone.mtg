@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.charforger-gone";
+case = "The card exiled by Charforger can be cast although Charforger was destroyed with the ability on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Charforger"];
+covers = ["113.7a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d6ded5b0-1309-4f1e-be10-d84ca0a5dd20" as $forger { owner = A; controller = A; zone = battlefield; counters = {"oil": 3}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A activate $forger ability printed 3 hold;
+  A cast $murder targeting $forger;
+  A cast $top targeting B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.blitz-of-the-thunder-raptor-zero";
+case = "With no instant or sorcery card in the graveyard the Blitz does not kill a creature with 1 toughness and still exiles it when it dies later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Blitz of the Thunder-Raptor"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1, black: 2, green: 1 };
+  mana B = {};
+  card oracle "d2db3f9c-26fe-487b-bbb7-8bc6f33456f1" as $card { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $gy { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $memnite;
+  A cast $m targeting $memnite;
+}

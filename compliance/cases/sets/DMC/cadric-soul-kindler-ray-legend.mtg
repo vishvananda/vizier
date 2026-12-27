@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMC.cadric-soul-kindler-ray-legend";
+case = "The entering legend that the opponent takes in response is still copied for the player of Cadric";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "739bbf44-9169-4749-abea-21c20823915f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand;  }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $dog hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $ray targeting $dog;
+  A payment auto;
+}

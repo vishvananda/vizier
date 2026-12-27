@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ICE.cloak-of-confusion-gone";
+case = "The ability of a Cloak destroyed in response still stops the damage and makes the defender discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5d258409-28d3-4eac-9f1a-3e494db818bf" as $card { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A activate $seal ability printed 1 targeting $card;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+}

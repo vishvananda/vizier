@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.custodi-squire-concede";
+case = "The vote goes on after a player concedes, and the remaining votes decide";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Custodi Squire"];
+covers = ["800.4a", "701.38a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {white: 1, colorless: 4};
+  mana B = {};
+  mana C = {};
+  
+  card oracle "07c7193e-f591-4aee-a3cc-3a2c52a38f9b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $g1;
+  B concede;
+  C choose for $card choice 0 = $g2;
+}

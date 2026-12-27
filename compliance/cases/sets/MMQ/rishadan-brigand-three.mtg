@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MMQ.rishadan-brigand-three";
+case = "Each of the two opponents chooses its own permanent to sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Rishadan Brigand"];
+covers = ["101.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "ae2db472-c699-4c39-aa35-c359ac42df4e" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2 { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $b2;
+  C choose for $card choice 0 = $c2;
+}

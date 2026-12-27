@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.assimilation-assessor-three";
+case = "With three players only the graveyard of the targeted opponent is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Assimilation Assessor"];
+covers = ["115.1", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "48848570-00c4-4a89-a84c-e3df47a8b0d2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+}

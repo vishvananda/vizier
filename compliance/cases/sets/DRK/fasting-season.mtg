@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DRK.fasting-season";
+case = "With Doubling Season the third hunger counter and a fourth arrive together and the fifth condition is met";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK"];
+covers = ["608.2"];
+
+state {
+  turn turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d787c6b-ab82-42c5-b840-8f3a09af30ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hunger": 3}; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

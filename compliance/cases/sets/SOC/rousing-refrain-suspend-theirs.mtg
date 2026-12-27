@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.rousing-refrain-suspend-theirs";
+case = "It cannot be suspended in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rousing Refrain"];
+covers = ["702.62a", "307.1"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "515c522f-51d5-4f6d-b9b1-ea3c7f6a378e" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $keep { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $keep2 { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.AFC.fiend-of-the-shadows-stolen";
+case = "The player who takes control of the Fiend does not get the permission for the card it exiled, and its first controller keeps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC"];
+covers = ["608.2"];
+
+state {
+  turn turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3891a3b6-d8ac-4cd3-b2f6-d6d786e89a67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i4 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $cm targeting $card;
+  B pass priority;
+  A cast $shock targeting B;
+}

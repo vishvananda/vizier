@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.descendants-fury-no-match";
+case = "With no card that shares a type, the library is revealed and stays, and the sacrificed creature is still gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Descendants' Fury"];
+covers = ["701.16a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "97079964-7a2e-42c5-ad4a-9015c18a1e97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $other; }
+}
+
+actions {
+  A attack [$memnite] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $memnite;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.mimeoplasm-revered-one-twice";
+case = "As a copy it keeps the ability and can then become a copy of the other card exiled with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Mimeoplasm, Revered One"];
+covers = ["707.9a", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "2b8c2882-dbca-466a-a0af-dd1d65edfe7c" as $card { owner = A; zone = hand; }
+  card oracle "f44fb61a-9aa5-4178-b958-5115d62a7f50" as $vore { owner = A; zone = graveyard; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = [$vore, $knight];
+  A activate $card ability printed 2 targeting $vore;
+  A activate $card ability printed 2 targeting $knight;
+}

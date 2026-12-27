@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.JMP.draconic-roar";
+case = "A revealed Dragon card adds 3 damage to the creature's controller and stays in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Draconic Roar"];
+covers = ["601.2b", "701.20a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $card { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $held { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; sacrifice = $held; target_group 1 = [$crab]; };
+}

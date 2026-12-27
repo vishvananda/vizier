@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.dr-mccoy-surly-surgeon-judgment";
+case = "McCoy saves another creature from the same Day of Judgment that destroys McCoy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK"];
+covers = ["614.1a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "df8a0737-5841-4c17-b567-e9296541c3c9" as $mccoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $doj { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $doj;
+}

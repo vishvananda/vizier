@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CNS.reign-of-the-pit-lord";
+case = "The Demon counts the lord bonus of a Goblin sacrificed with Goblin King and the power of a creature exiled instead of dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS"];
+covers = ["608.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "3e1a6337-bb29-450f-bf29-ff71b357a983" as $card { owner = A; zone = hand;  }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ce807ee3-a27c-4f3b-92a4-37faaca42aa1" as $e { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+}

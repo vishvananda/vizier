@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.STH.shaman-en-kor-blast";
+case = "When one source damages both, the protected creature takes no damage and Shaman en-Kor dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH"];
+covers = ["614.9", "615.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "4d9d5dbb-25ab-41a5-a277-3ee5f9ef579b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f2b4f37b-270b-4746-83b3-51ff88ee3491" as $s { owner = B; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $s hold;
+  B pass priority;
+  A activate $card ability printed 2 hold targeting $g;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $s;
+  A pass priority; B pass priority;
+}

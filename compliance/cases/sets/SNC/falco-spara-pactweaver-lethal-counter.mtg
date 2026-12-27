@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SNC.falco-spara-pactweaver-lethal-counter";
+case = "The counter that is removed may be the last one of a 0/0 Hydra which then dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC"];
+covers = ["601.2h", "704.5f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b9c1ca24-5696-4777-8465-13a8f78e4fb5" as $f { owner = A; controller = A; zone = battlefield; }
+  card oracle "a2196bc3-2fe6-49d4-8c79-d6beb3d6c5d8" as $hydra { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $top;
+  A payment remove "+1/+1" from $hydra;
+  A payment spend green;
+  A payment spend colorless;
+  A payment commit;
+}

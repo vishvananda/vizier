@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ICE.gangrenous-zombies-omen";
+case = "A Snow-Covered Forest that Prismatic Omen makes a Swamp raises the damage to two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Gangrenous Zombies"];
+covers = ["205.4a", "613.1d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "d0d844f2-6cf4-49f2-95db-64e932a15b17" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $sf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d90882ae-6572-4214-8d9c-0bdfb75f9be2" as $om { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.malignant-growth-thief";
+case = "Extra draws that Notion Thief takes are not drawn by the opponent and deal no damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Malignant Growth"];
+covers = ["614.6"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3235d21-ce52-4a99-a2fe-99b0fe7cc8bc" as $growth { owner = A; controller = A; zone = battlefield; counters = {"growth": 2}; }
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $thief { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

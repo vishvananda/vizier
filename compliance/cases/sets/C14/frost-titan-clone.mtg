@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C14.frost-titan-clone";
+case = "The trigger of an opposing Clone of Frost Titan that targets Frost Titan is countered when two is not paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14"];
+covers = ["603.2", "707.2", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 5 };
+  card oracle "4c5a2443-a038-44d3-83a4-5e9a6db7b1a7" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $cl;
+  B choose for $cl choice 0 = $card;
+  B choose for $cl choice 0 = $card;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

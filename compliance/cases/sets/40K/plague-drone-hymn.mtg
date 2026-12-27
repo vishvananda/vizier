@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.plague-drone-hymn";
+case = "A life total that becomes 5 higher for the opponent with Invincible Hymn takes 5 life from that player instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K"];
+covers = ["119.5", "614.1a"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2, colorless: 6 };
+  card oracle "9552fc97-9e6d-4307-bf58-30bf956356bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc7d99e8-f9dc-47d3-b6c0-e9308d33c3c0" as $h { owner = B; zone = hand; }
+  player B { life = 7; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b9; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3; }
+}
+actions {
+  B cast $h;
+}

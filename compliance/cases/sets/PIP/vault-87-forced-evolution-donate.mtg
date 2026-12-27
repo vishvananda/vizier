@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.PIP.vault-87-forced-evolution-donate";
+case = "Vault 87 donated to the opponent gives the stolen creature back, which keeps the Short Sword that was equipped to it meanwhile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 87: Forced Evolution"];
+covers = ["611.2a", "611.2b", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "1eb22223-edd4-42bf-a127-e16191cbd1c1" as $card { owner = A; zone = hand; }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $donate { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A activate $sword ability printed 2 targeting $giant;
+  A cast $donate choosing { target_group 1 = [B]; target_group 2 = [$card]; };
+}

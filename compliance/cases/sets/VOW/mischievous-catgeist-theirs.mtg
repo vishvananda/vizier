@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.VOW.mischievous-catgeist-theirs";
+case = "Curiosity on the opponent's creature gives the ability to that creature, so its controller draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Mischievous Catgeist // Catlike Curiosity"];
+covers = ["601.2"];
+
+state {
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d0a0027-53b3-45a1-8736-f0ac86b19342" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+}
+
+actions {
+  A cast $card face back targeting $bears;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bears] at A;
+}

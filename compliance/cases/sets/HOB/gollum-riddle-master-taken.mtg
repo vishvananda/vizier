@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOB.gollum-riddle-master-taken";
+case = "Given to the opponent it triggers for spells of its former controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gollum, Riddle Master"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 1, blue: 1, colorless: 3, red: 1 };
+  card oracle "514b451b-814d-45fb-a2ba-8fe6f0bdad60" as $card { owner = A; zone = hand;  }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $gift { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $gift choosing { target_group 1 = [B]; target_group 2 = [$card]; };
+  A cast $mine targeting B;
+  B choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

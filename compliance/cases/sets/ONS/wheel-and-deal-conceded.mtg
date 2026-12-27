@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONS.wheel-and-deal-conceded";
+case = "A spell whose only target left the game draws nothing for its caster while the next one does its work";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS"];
+covers = ["800.4a", "608.2b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  mana C = {};
+  card oracle "a7c6f07c-3cc3-4271-bbc7-9f7d5bbed3e8" as $card { owner = A; zone = hand; }
+  card oracle "a7c6f07c-3cc3-4271-bbc7-9f7d5bbed3e8" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+actions {
+  A cast $card targeting B hold;
+  B concede;
+  A pass priority; C pass priority;
+  A cast $second targeting C;
+}

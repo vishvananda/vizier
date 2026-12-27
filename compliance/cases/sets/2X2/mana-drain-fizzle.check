@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$second.zone = A.graveyard;
+$bolt.zone = B.graveyard;
+A.life = 20;
+turn.phase = postcombat_main;
+A.mana[0].amount = 1;
+A.mana[1].amount = absent;
+stack.objects = [];

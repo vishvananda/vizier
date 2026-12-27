@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SPM.shadow-of-the-goblin-cascade";
+case = "A cascade spell cast from the hand deals nothing, and the spell that cascade casts from exile deals one damage to each of two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Shadow of the Goblin"];
+covers = ["603.2", "702.85a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "f343b6f9-41c3-419b-a57c-a7b08603ef5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f7e85cf-afee-4041-9436-1fb69b4ec292" as $marine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $marine;
+  A choose for $marine choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

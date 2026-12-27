@@ -1,0 +1,9 @@
+legal;
+turn.active_player = C;
+turn.step = draw;
+$card.zone = battlefield;
+B.cards_drawn = 0;
+C.cards_drawn = 2;
+$b1.zone = B.library;
+$c1.zone = C.library;
+stack.objects = [];

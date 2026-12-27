@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PCY.psychic-theft-adventure";
+case = "A creature card with an instant Adventure is no instant card in the hand and cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "probe"];
+covers = ["715.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "66953dfd-d908-41d3-abb4-309c6a165dc3" as $card { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $giant;
+}

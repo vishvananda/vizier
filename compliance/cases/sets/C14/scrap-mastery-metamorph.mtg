@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C14.scrap-mastery-metamorph";
+case = "A Phyrexian Metamorph returned by Scrap Mastery copies a creature that stayed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Scrap Mastery"];
+covers = ["614.12a", "707.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 3};
+  mana B = {};
+  
+  card oracle "62dac700-49f7-4745-af67-37d2a81dcebc" as $card { owner = A; zone = hand; }
+  card oracle "340bbe8b-e987-4c3e-ab4e-9dee63e57d4f" as $meta { owner = A; zone = graveyard; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+}

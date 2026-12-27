@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.kaya-intangible-slayer-three";
+case = "With two opponents each loses 3 life and A gains 3 life once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Kaya, Intangible Slayer"];
+covers = ["119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9260ae3d-59bf-4e46-a13e-930754c3f0d2" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

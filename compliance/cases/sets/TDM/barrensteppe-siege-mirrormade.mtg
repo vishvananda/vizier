@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.barrensteppe-siege-mirrormade";
+case = "A Mirrormade that copies a Siege chooses Abzan as it enters and puts a counter on its creature at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Barrensteppe Siege"];
+covers = ["707.5", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "79a71fe5-38ce-4bb5-aea0-c9b9a856d397" as $mm { owner = A; zone = hand; }
+  card oracle "228d3307-69a9-45ce-a610-77754ed50877" as $card { owner = A; zone = hand; }
+  card oracle "228d3307-69a9-45ce-a610-77754ed50877" as $orig { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mm;
+  A choose for $mm choice 0 = $orig;
+  A choose for $mm choice 0 = 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

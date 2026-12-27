@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BLB.season-of-loss-three";
+case = "B sacrifices first on the turn of B, and A draws for a creature of C that died under the control of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["101.4", "701.21a", "700.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = C; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $akeep { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c2 { owner = C; controller = C; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  B pass priority; C pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1, mode 2, mode 2]; };
+  A pass priority; B pass priority; C pass priority;
+  B choose for $card choice 0 = [$b1];
+  C choose for $card choice 0 = [$c1];
+  A choose for $card choice 0 = [$stolen];
+}

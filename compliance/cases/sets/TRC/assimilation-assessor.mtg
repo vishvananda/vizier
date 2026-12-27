@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TRC.assimilation-assessor";
+case = "The Assessor exiles the graveyard of B and, attacking, assimilates the creature card from it with a counter, as a Borg artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Assimilation Assessor"];
+covers = ["603.6a", "406.6", "607.2a", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "48848570-00c4-4a89-a84c-e3df47a8b0d2" as $card { owner = A; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $treason targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bbear;
+  B block [];
+}

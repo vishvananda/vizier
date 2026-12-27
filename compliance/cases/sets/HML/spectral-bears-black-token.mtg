@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.HML.spectral-bears-black-token";
+case = "Spectral Bears that attacks a player whose only black permanent is a token stays tapped through its controller's next untap step, although the third player has a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Spectral Bears"];
+covers = ["508.5", "603.4", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = { blue: 1, colorless: 1 };
+  card oracle "539899f3-f3f2-4f7a-a6f6-e80d4a39f753" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba0082fb-2d4c-489e-8140-93a6fa693fd0" as $plating { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C cast $plating;
+  A attack [$card] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C20.selective-adaptation-others";
+case = "Selective Adaptation takes one card each for double strike, hexproof, indestructible, lifelink, menace, trample and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Selective Adaptation"];
+covers = ["702.4a", "702.11a", "702.12a", "702.15a", "702.111a", "702.19a", "702.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b68df6d7-d69e-446f-9b1b-7a6ca56efbec" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $patrol;
+    card oracle "e4c96980-31ed-494e-89db-c0a0f1fd23fd" as $goliath;
+    card oracle "fb9af562-7384-4575-93bb-34f1ada23735" as $strangler;
+    card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $orderly;
+    card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr;
+    card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $hermit;
+    card oracle "142d2063-d692-42a6-b828-42d998914589" as $billy;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$billy, $hermit, $myr, $orderly, $strangler, $goliath, $patrol];
+  A choose for $card choice 0 = $goliath;
+}

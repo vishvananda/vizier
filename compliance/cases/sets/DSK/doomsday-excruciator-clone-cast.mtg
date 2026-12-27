@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.doomsday-excruciator-clone-cast";
+case = "A Clone that is cast and enters as a copy of an Excruciator was cast, so it exiles the libraries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Doomsday Excruciator"];
+covers = ["707.2", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ad0db433-a406-4ef0-8ffa-416af610c4e7" as $orig { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa3 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa4 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa5 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa6 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa7 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb2 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb3 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb4 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb5 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb6 { owner = B; } }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $orig;
+  A pass priority; B pass priority;
+}

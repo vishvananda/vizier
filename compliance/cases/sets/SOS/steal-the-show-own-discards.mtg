@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.steal-the-show-own-discards";
+case = "Instants and sorceries that the caster discards with the first mode count for the second mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS"];
+covers = ["608.2c", "700.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 1, colorless: 2 };
+  card oracle "de403543-e61a-44fc-85e1-1e621d90ca8b" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [A]; target_group 2 = [$wurm]; };
+  A choose for $spell choice 0 = [$d1, $d2];
+}

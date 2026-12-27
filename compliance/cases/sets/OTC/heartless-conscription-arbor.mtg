@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.heartless-conscription-arbor";
+case = "A Dryad Arbor exiled by Heartless Conscription is played as a land by the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Heartless Conscription"];
+covers = ["305.1", "601.3", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "cb9b317b-bb31-4c19-8b78-0fb9a61324b3" as $card { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A play $arbor;
+}

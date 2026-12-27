@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOB.gollum-riddle-master-own";
+case = "A spell of the controller does not trigger it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Gollum, Riddle Master"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  mana B = { red: 1 };
+  card oracle "514b451b-814d-45fb-a2ba-8fe6f0bdad60" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $mine targeting B;
+  A pass priority;
+  B cast $s1 targeting A;
+  A choose for $card choice 0 = 2;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

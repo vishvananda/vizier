@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.loki-lord-of-misrule-swamp";
+case = "Choosing an animated Swamp makes the other creatures copies of the printed Swamp, which are lands and not creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Loki, Lord of Misrule"];
+covers = ["707.2", "613.2a", "205.4"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 2 };
+  card oracle "20ec130f-05b4-4fbf-a54f-5874ae7ef90f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "f6c9c0e6-b851-4ede-8d7a-190c7cfd9051" as $genju { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $genju targeting $swamp;
+  A activate $genju ability printed 2;
+  A activate $card ability printed 1 targeting $swamp;
+}

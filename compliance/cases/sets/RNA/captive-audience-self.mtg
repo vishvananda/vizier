@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RNA.captive-audience-self";
+case = "The controller cannot choose to give it to themself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Captive Audience"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 1, red: 1, colorless: 5 };
+  card oracle "fc25ca51-f351-4877-a092-525fb48524a1" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+}

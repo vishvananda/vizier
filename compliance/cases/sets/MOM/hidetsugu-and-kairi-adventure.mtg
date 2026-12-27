@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.hidetsugu-and-kairi-adventure";
+case = "An exiled Adventure creature card drains its mana value of three and is not offered for casting as Stomp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Hidetsugu and Kairi"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "18591d9e-c9f5-4ae8-aee1-8580bc8fa600" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $top; }
+}
+
+actions {
+  A cast $m targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

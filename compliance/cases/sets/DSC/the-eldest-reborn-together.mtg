@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.the-eldest-reborn-together";
+case = "Both opponents sacrifice at the same time under The Eldest Reborn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "The Eldest Reborn"];
+covers = ["101.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "44ed4c0c-a012-4895-a547-b04150553bba" as $card { owner = A; zone = hand; }
+  card oracle "cf9190e0-6f53-44fb-8afa-c16f5bf9829e" as $eu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MBC.euru-acorn-scrounger-two-players-hit";
+case = "Squirrels that deal combat damage to two players trigger once for each, and each trigger takes its own token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Euru, Acorn Scrounger"];
+covers = ["603.2c", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "b01657ad-120f-4d00-a367-fd112d403700" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $sq { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a338863-d599-46e7-9c30-e11b898ae1b0" as $spit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A attack [$card -> B, $sq -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = [$created_token_1];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = [$created_token_1];
+}

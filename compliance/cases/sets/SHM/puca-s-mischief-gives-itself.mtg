@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SHM.puca-s-mischief-gives-itself";
+case = "Puca's Mischief exchanges itself for a creature of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM"];
+covers = ["701.12b", "202.3"];
+
+state {
+  mana A = {};
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "a8e6655c-e63f-4a60-98f6-9d5bf8631488" as $puca { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $puca choice 0 = [$puca, $giant];
+  A pass priority; B pass priority;
+  A choose for $puca choice 0 = true;
+}

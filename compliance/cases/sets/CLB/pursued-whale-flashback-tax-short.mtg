@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CLB.pursued-whale-flashback-tax-short";
+case = "With six untapped Mountains the third player cannot cast the flashback spell that targets the Whale";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Pursued Whale"];
+covers = ["601.2f", "616.1", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+
+  mana C = {};
+  card oracle "6de2d53c-06e3-4c56-a5cf-c9cb2db42527" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $gf { owner = C; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m6 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  C cast $gf targeting $card;
+}

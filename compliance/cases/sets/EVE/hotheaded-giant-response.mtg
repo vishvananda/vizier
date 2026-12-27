@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant-response";
+case = "A returned Giant gets counters and one that resolves after a Shock cast in response gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE"];
+covers = ["614.1c", "601.2i"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand; }
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $first { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $zombify targeting $first;
+  A cast $card hold;
+  A cast $shock targeting B;
+}

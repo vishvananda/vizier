@@ -1,0 +1,10 @@
+legal;
+$ring.power = 0;
+$ring.toughness = 4;
+$ring.card_types = ["Artifact", "Creature"];
+$ring.subtypes = ["Wall"];
+$ring.controller = B;
+$other.card_types = ["Artifact"];
+$card.zone = battlefield;
+$card.counter["lore"] = 1;
+A.mana[0].amount = absent;

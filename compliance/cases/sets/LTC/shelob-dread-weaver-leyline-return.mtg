@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTC.shelob-dread-weaver-leyline-return";
+case = "The card that Leyline of the Void exiled again cannot be returned by Shelob";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC"];
+covers = ["400.7", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { red: 1, black: 4, colorless: 12 };
+  card oracle "7eade76f-92e4-4d26-9eb8-d3d954845c04" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $one { owner = A; zone = hand; }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $ley { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; }
+}
+
+actions {
+  A cast $one targeting $bear;
+  A cast $ley;
+  A activate $card ability printed 2 choosing { exile = $bear; };
+  A activate $card ability printed 3 choosing { variable x = 2; target_group 1 = [$bear]; };
+}

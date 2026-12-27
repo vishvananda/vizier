@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.USG.veiled-apparition-clone";
+case = "A Clone that copies the animated Apparition is the printed enchantment and no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Veiled Apparition"];
+covers = ["707.2", "613.1"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1, blue: 1, colorless: 3 };
+  card oracle "4187fd6d-5660-4ea7-a9dd-402487ec8721" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = B; zone = hand;  }
+}
+
+actions {
+  B cast $shock targeting A;
+  B cast $clone;
+  B choose for $clone choice 0 = $card;
+}

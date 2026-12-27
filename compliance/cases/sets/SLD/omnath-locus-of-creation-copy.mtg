@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.omnath-locus-of-creation-copy";
+case = "a copy of the first landfall ability counts as a resolution, so the original adds four colors of mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Omnath, Locus of Creation"];
+covers = ["707.10", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {  };
+  card oracle "cd133d30-51ff-4114-a7d7-029345f0f0d7" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+}
+
+actions {
+  A play $f1;
+  A activate $res ability printed 1 targeting $created_ability_1;
+}

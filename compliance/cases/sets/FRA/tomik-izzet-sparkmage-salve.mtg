@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.tomik-izzet-sparkmage-salve";
+case = "An opponent who prevents the damage first takes none, and Tomik adds nothing to damage that is gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Tomik, Izzet Sparkmage"];
+covers = ["616.1", "120.8", "614.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {white: 1};
+  
+  card oracle "16604fee-cd8d-41e4-8269-3c7ff756613d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $b hold targeting B;
+  A pass priority;
+  B cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $salve choice 0 = 1;
+}

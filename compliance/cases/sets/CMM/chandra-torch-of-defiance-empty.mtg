@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.chandra-torch-of-defiance-empty";
+case = "With an empty library nothing is cast, and each of the two opponents takes 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Chandra, Torch of Defiance"];
+covers = ["608.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "12cc800c-c7be-4811-8207-fd01a99cc892" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.deadly-cover-up-destroyed-card";
+case = "A creature that the spell destroyed can be the card exiled from the graveyard of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM"];
+covers = ["608.2c", "701.59a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 2, colorless: 3 };
+  card oracle "04e2afbe-0c08-42bc-93e6-662066a958bf" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; exile = $six; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$theirs];
+  A choose for $card choice 0 = [$h1];
+}

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.KHC.ruthless-winnower-player-leaves";
+case = "B concedes with the trigger of the own upkeep on the stack: nothing of A or C is sacrificed for it, and C sacrifices in the upkeep of C";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHC"];
+covers = ["800.4a", "603.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "61f68cf6-e083-4264-89b4-cc17749b2a8b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $akeep { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cgo { owner = C; controller = C; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ckeep { owner = C; controller = C; zone = battlefield; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  B concede;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C choose for $card choice 0 = [$cgo];
+}

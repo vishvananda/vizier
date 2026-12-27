@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C20.selective-adaptation-short-library";
+case = "With only three cards in the library all are revealed, the only chosen card goes onto the battlefield and nobody loses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Selective Adaptation"];
+covers = ["609.3", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b68df6d7-d69e-446f-9b1b-7a6ca56efbec" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$drake];
+  A choose for $card choice 0 = $drake;
+}

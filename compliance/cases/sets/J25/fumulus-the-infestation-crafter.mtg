@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.J25.fumulus-the-infestation-crafter";
+case = "Fumulus is sacrificed together with a creature of each opponent and triggers for all three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Fumulus, the Infestation"];
+covers = ["603.10a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "c75f8365-71f1-415f-8bbc-9bacb8ddba0b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b" as $crafter { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A cast $crafter;
+  A choose for $crafter choice 0 = $card;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

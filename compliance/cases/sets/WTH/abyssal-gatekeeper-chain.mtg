@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.WTH.abyssal-gatekeeper-chain";
+case = "An Abyssal Gatekeeper that B sacrifices to the first one makes each of three players sacrifice again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH"];
+covers = ["101.4", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = { red: 1 };
+  mana C = {};
+  card oracle "4954181c-cb46-4cac-adc3-2c8b7693a211" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4954181c-cb46-4cac-adc3-2c8b7693a211" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; }
+}
+
+actions {
+  B cast $bolt targeting $card;
+  B choose for $card choice 0 = [$g2];
+  C choose for $card choice 0 = [$c1];
+  A choose for $card choice 0 = [$a1];
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C choose for $g2 choice 0 = [$c2];
+  A choose for $g2 choice 0 = [$a2];
+}

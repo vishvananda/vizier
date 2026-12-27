@@ -1,0 +1,15 @@
+legal;
+$mine.counter["+1/+1"] = 1;
+$mine.power = 3;
+$theirs.counter["-1/-1"] = 1;
+$theirs.power = 0;
+$ring.counter["charge"] = 1;
+A.cards_drawn = 4;
+B.cards_drawn = 0;
+$l1.zone = A.hand;
+$l4.zone = A.hand;
+$l5.zone = A.library;
+A.life = 16;
+B.life = 20;
+$card.zone = A.graveyard;
+stack.objects = [];

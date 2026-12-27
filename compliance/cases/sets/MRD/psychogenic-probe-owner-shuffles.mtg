@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MRD.psychogenic-probe-owner-shuffles";
+case = "A spell of A shuffles a land of B into the library of B, and B takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Psychogenic Probe"];
+covers = ["603.2", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1beb81a8-b4aa-4964-93d2-2b5414fc6ce3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "40b0b93d-4075-42d6-bcd8-b2f9910cc7d2" as $swap { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $swap choosing { mode_group 1 = [mode 1]; target_group 1 = [$land]; };
+}

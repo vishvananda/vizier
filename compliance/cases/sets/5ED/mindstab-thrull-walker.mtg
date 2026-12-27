@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.5ED.mindstab-thrull-walker";
+case = "Attacking a planeswalker of C and not blocked, the sacrificed Thrull makes C discard three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Mindstab Thrull"];
+covers = ["508.5", "509.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "43abe1f3-7b92-411a-bf93-e158f949685c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2 { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3 { owner = C; zone = hand; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = $card;
+  C choose for $card choice 0 = [$c1, $c2, $c3];
+}

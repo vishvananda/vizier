@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.cephalid-facetaker-legend";
+case = "The Facetaker copies the controller's own Daxos, the old Daxos goes by the legend rule, and the copy has the damage trigger of Daxos";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC"];
+covers = ["704.5j", "707.9b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4cf10cb6-b082-4c0d-89e9-43cd39716201" as $dax { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb41a2b-4d8b-47e3-a074-95a1bd502227" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $top; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $dax;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $dax choice 0 = $card;
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+}

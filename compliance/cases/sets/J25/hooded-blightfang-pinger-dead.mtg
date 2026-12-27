@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J25.hooded-blightfang-pinger-dead";
+case = "A pinger with deathtouch that is destroyed before its damage still destroys the planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Hooded Blightfang"];
+covers = ["702.2e", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "342eb666-838c-43d0-bf52-2f704f2a80e3" as $fang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ef2aa67a-9531-495c-85c7-7f745bc19ce1" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $mage ability printed 2 targeting $p;
+  A activate $p ability printed 1 targeting $walker hold;
+  A pass priority;
+  B cast $m targeting $p;
+  A pass priority;
+  B pass priority;
+}

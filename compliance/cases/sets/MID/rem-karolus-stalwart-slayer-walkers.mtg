@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.rem-karolus-stalwart-slayer-walkers";
+case = "A Bolt deals four to a planeswalker of the opponent and nothing to the own planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID"];
+covers = ["614.1a", "615.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "21971c8b-ff9b-40f8-8c9a-93d26c2615b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand;  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand;  }
+  card oracle "89a6e876-0b00-4671-9652-766fd7ef9bf2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+}
+
+actions {
+  A cast $b2 targeting $theirs;
+  A pass priority;
+  B cast $b1 targeting $mine;
+}

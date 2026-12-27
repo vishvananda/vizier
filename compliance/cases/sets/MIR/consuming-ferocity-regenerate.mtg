@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MIR.consuming-ferocity-regenerate";
+case = "A regeneration shield does not save the creature that Consuming Ferocity destroys";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR"];
+covers = ["701.19c", "701.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8efbe68c-622c-4986-a375-7e0bf780eb2e" as $fer { owner = A; zone = hand;  }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+0": 2}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+   zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $fer targeting $skel;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A activate $skel ability printed 1;
+}

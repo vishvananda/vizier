@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LEG.tempest-efreet-cannot-pay";
+case = "C at 9 life cannot pay 10 life: the card of C goes to A with no payment and the Efreet to the graveyard of C";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG"];
+covers = ["119.4", "118.3"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 9; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "272016e1-df1e-4376-9851-af8b1ecba2f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ante { owner = A; controller = A; zone = ante; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $taken { owner = C; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting C;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ZNR.angel-of-destiny-flickered-after-attack";
+case = "An Angel that left and returned after its attack has attacked nobody, so nobody loses in the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Angel of Destiny"];
+covers = ["400.7", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 40; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cc0 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cc1 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cc2 { owner = C; } }
+  card oracle "02f46271-c90d-4318-9004-74e7bee64a89" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$angel] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+  A cast $shift targeting $angel;
+ A pass priority; B pass priority; C pass priority;
+ A pass priority; B pass priority; C pass priority;
+}

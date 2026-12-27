@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.2X2.wasitora-nekoru-queen-blocker-dies";
+case = "The only creature of the player dies from the same combat damage, so the player cannot sacrifice and a token is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2"];
+covers = ["510.2", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "13fc4168-fcc2-4011-804f-211d5d86b7dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sp -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$sp: 1, B: 4];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSC.alicia-masters-skilled-sculptor-before";
+case = "A countered spell cast before Alicia entered still gives the Treasure, and at the end step the creature of the third player goes home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Alicia Masters, Skilled Sculptor"];
+covers = ["603.4", "601.2i", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 3 };
+  mana B = { blue: 2 };
+  mana C = {};
+  card oracle "223504ba-174a-46f2-a4a2-5d663a82dfd3" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lent { owner = C; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $counter targeting $shock;
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.THB.underworld-fires-land";
+case = "A damaged creature that became a land and a damaged planeswalker that dies from a loyalty cost are exiled, a creature whose damage was prevented is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Underworld Fires"];
+covers = ["614.1a", "700.4", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ed3d113d-f2c3-4ef3-8bdd-ed4824a22ab0" as $card { owner = A; zone = hand; }
+  card oracle "339a7418-9a29-4eae-a3c2-ea590d175936" as $moon { owner = A; zone = hand; }
+  card oracle "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab" as $sink { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $out { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  mana A = { red: 1, blue: 1, black: 4, colorless: 4 };
+  mana B = {};
+}
+
+actions {
+  A cast $card;
+  A activate $jace ability printed 2 targeting A;
+  A cast $moon targeting $bear;
+  A cast $sink targeting $bear;
+  A cast $murder targeting $out;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCI.ojer-axonil-deepest-might-furnace";
+case = "With Furnace of Rath the player who is damaged chooses to double first, so an Ojer with power three no longer applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Ojer Axonil, Deepest Might // Temple of Power"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { red: 1 };
+card oracle "d3b7b541-6f05-46c1-8031-c848c4bd4635" as $ojer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+A cast $shock targeting B hold;
+A pass priority;
+B pass priority;
+B choose for $furnace choice 0 = 1;
+}

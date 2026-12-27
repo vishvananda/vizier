@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TDC.will-of-the-jeskai-thief";
+case = "With Notion Thief the opponent who accepts discards and draws nothing while the Thief controller draws five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC"];
+covers = ["614.6", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2c3e6377-d09c-46b6-8a83-ada4a2930b14" as $card { owner = A; zone = hand;  }
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $nt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = B; zone = hand;  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b0;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = false;
+  B choose for $card choice 0 = true;
+}

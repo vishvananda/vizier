@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALL.kjeldoran-outpost-vesuva";
+case = "Vesuva entering as a copy of the Outpost must sacrifice a Plains and goes to the graveyard without one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Kjeldoran Outpost"];
+covers = ["614.12", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b370db5-dfb9-4ea0-9017-bae3e767b041" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4001b868-ada1-43f4-92e2-27ab0e80c913" as $v { owner = A; zone = hand; }
+}
+
+actions {
+  A play $v;
+  A choose for $v choice 0 = $card;
+}

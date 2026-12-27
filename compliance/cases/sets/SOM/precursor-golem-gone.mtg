@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOM.precursor-golem-gone";
+case = "A Golem sacrificed with the trigger on the stack still leaves a copy for each other Golem, a changeling among them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM"];
+covers = ["608.2h", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "668fc293-1b8f-4870-9784-4ac660925e30" as $card { owner = B; controller = B; zone = battlefield; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = B; controller = B; zone = battlefield; }
+  card oracle "edad60c6-80de-4033-af1b-a703ac332983" as $gb { owner = B; controller = B; zone = battlefield; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sp hold targeting $auto;
+  A pass priority;
+  B activate $gb ability printed 1 hold choosing { sacrifice = $auto; target_group 1 = [A]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

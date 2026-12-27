@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FDN.angel-of-vitality-rescue";
+case = "Lifelink damage dealt at the same time as damage to the Angel takes A to 25, and the Angel survives as a 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["614.1a", "120.3f", "704.5g", "611.3a"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "635fe908-6f58-4c9e-ac55-0775a7c6f278" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "98c059ed-d749-4f66-bda1-6352976198f0" as $troll { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63d846e2-4bef-4911-9508-273c75a4a040" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 22; }
+}
+actions {
+  B attack [$giant, $bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $giant, $dog -> $bear];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOU.imaginary-threats-stolen-attacks";
+case = "A creature that B takes from A after Imaginary Threats has resolved is one that B controls and must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU"];
+covers = ["508.1d", "611.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "b1bc4498-43c0-461c-afba-ef81d743e5aa" as $card { owner = A; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; C pass priority;
+  A cast $card targeting B;
+  B cast $treason targeting $giant;
+  B attack [] at C;
+}

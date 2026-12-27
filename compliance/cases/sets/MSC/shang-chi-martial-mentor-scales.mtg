@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.shang-chi-martial-mentor-scales";
+case = "With Hardened Scales the controller may apply the doubling first for seven counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Shang-Chi, Martial Mentor"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 5};
+  mana B = {};
+  card oracle "14d3e014-9c4f-4864-8f1e-a45ac27e4dbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $scales { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+}

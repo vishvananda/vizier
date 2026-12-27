@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.queen-allenal-of-ruadach-double";
+case = "With a Spark Double copy of the Queen two Soldiers are added, one by each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU"];
+covers = ["614.5", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3, white: 2 };
+  mana B = {};
+  card oracle "5f04d4b0-2c75-4f2d-97d5-96220b624b17" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $card;
+  A cast $ra;
+}

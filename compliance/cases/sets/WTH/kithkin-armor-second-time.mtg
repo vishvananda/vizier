@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.WTH.kithkin-armor-second-time";
+case = "Kithkin Armor prevents only the first damage of a chosen double strike creature, which deals its second damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH"];
+covers = ["615.8", "510.4", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "35e2730e-b3aa-4080-aae8-7b3ad1e59848" as $armor { owner = A; zone = hand;  }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $rider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $armor targeting $boar;
+  A attack [$boar] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$rider -> $boar];
+  A activate $armor ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $armor choice 0 = $rider;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M19.sleep-later";
+case = "A creature that enters after Sleep resolved is not one of those creatures and untaps as usual";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Sleep"];
+covers = ["611.2c", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = {};
+  card oracle "9b93ff69-f195-4d72-8e1d-574c3e53bca8" as $card { owner = A; zone = hand; }
+  card oracle "49aa87c7-034b-409d-b37f-50db6a42e533" as $approach { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; }
+}
+
+actions {
+  A cast $card targeting B;
+  A pass priority;
+  B cast $late;
+  A cast $approach choosing { mode_group 1 = [mode 1]; target_group 1 = [$late]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

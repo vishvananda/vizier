@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.mineshaft-spider-one-card-no";
+case = "After the first Spider milled two, the second one finds one card and cannot mill it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Mineshaft Spider"];
+covers = ["701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "e5aa32b6-2eaf-4b48-81cc-cd3db976513d" as $card { owner = A; zone = hand; }
+  card oracle "e5aa32b6-2eaf-4b48-81cc-cd3db976513d" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $last; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $second;
+}

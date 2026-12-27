@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M3C.bismuth-mindrender-stomp";
+case = "An exiled Adventure card is cast as Stomp for two life, the mana value of the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["715.3a", "202.3", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "12b859f8-36f3-43cd-b537-6e07857b247e" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f; }
+}
+
+actions {
+  A attack [$m] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $m choice 0 = $g;
+  A choose for $g choice 0 = 264002;
+  A choose for $g choice 0 = B;
+  A pass priority; B pass priority;
+}

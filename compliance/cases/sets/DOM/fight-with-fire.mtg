@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DOM.fight-with-fire";
+case = "Unkicked Fight with Fire deals five to a creature, the kicked one divides ten damage among a creature, a player and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Fight with Fire"];
+covers = ["702.33a", "601.2d", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 9 };
+  mana B = {};
+  card oracle "202b275e-e0c4-482d-abe9-c5e6360208f3" as $f1 { owner = A; zone = hand; }
+  card oracle "202b275e-e0c4-482d-abe9-c5e6360208f3" as $f2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $f1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$c1]; };
+  A cast $f2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$c2, B, $jace]; divisions 1 = [3, 5, 2]; };
+}

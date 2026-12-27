@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C14.raving-dead-walker";
+case = "Raving Dead cannot attack a planeswalker of the chosen player instead of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30e5d70e-6547-483a-a4ab-4c2eed296543" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+A pass priority;
+B pass priority;
+  A attack [$card -> $jace] at B;
+}

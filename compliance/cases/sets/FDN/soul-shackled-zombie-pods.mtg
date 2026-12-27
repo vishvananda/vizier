@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.soul-shackled-zombie-pods";
+case = "With three players each of the two opponents loses 2 life and you gain 2 once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["102.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "f81ca3a5-356d-4b5d-afc2-a33aa774816b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = C; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear, $sh];
+  A pass priority; B pass priority; C pass priority;
+}

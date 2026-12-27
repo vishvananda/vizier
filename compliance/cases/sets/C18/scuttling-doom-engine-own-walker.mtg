@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C18.scuttling-doom-engine-own-walker";
+case = "the dying Engine may deal its damage to a planeswalker of its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Scuttling Doom Engine"];
+covers = ["115.1", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "72ccdcef-5c84-45ba-bda3-3dc014e1585c" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A; counters = {"loyalty": 8}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+}
+
+actions {
+  A activate $seer ability printed 1 choosing { sacrifice = $card; };
+  A choose for $card choice 0 = $jace;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $seer choice 0 = [];
+}

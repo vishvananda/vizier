@@ -1,0 +1,9 @@
+legal;
+$card.controller = A;
+$card.zone = battlefield;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_2.subtypes = ["Soldier"];
+$created_token_3.zone = absent;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+C.participation = conceded;
+turn.number = 4;

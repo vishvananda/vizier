@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOR.maralen-of-the-mornsong-asmodeus";
+case = "Under Maralen the draws of Asmodeus do not happen and its replacement exiles no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR"];
+covers = ["614.17c", "121.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "0b40032b-711d-499f-8bb9-87855f1fce9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e4032f6-9741-4845-9325-781c9e489172" as $asm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $asm ability printed 2;
+}

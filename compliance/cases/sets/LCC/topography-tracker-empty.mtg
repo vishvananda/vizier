@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCC.topography-tracker-empty";
+case = "With an empty library both explores give a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Topography Tracker"];
+covers = ["701.44a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0171861e-98d5-4e58-834f-899d8ad7acea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "021428b1-005c-40ed-9d47-fb5aa970598b" as $scout { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scout;
+}

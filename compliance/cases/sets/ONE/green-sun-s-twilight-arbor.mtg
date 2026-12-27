@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.green-sun-s-twilight-arbor";
+case = "Dryad Arbor and a Forest are chosen as the creature card and the land card and both enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE"];
+covers = ["205.2b", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, colorless: 5 };
+  card oracle "0221330a-3e7a-40aa-9c78-85c88a4c1a53" as $gst { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $gst choosing { variable x = 5; };
+  A choose for $gst choice 0 = [$arbor, $land];
+  A choose for $gst choice 0 = 1;
+}

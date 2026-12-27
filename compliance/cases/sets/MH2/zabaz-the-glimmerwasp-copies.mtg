@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MH2.zabaz-the-glimmerwasp-copies";
+case = "Zabaz and a second Spark Double copy each raise the modular move of the first copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2"];
+covers = ["616.1", "702.43a", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "549dc9f3-1fda-4ad3-87bc-8a990800380b" as $zabaz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; controller = A; zone = battlefield; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $double { owner = A; zone = hand; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $other { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $double;
+  A choose for $double choice 0 = $zabaz;
+  A cast $other;
+  A choose for $other choice 0 = $zabaz;
+  A cast $bolt targeting $double hold;
+  A pass priority;
+  B pass priority;
+  A choose for $double choice 0 = $orn;
+  A pass priority;
+  B pass priority;
+  A choose for $double choice 0 = $double;
+}

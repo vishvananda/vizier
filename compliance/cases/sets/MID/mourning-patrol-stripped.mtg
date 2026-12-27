@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.mourning-patrol-stripped";
+case = "A Morning Apparition without its abilities goes to the graveyard when it is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Mourning Patrol // Morning Apparition"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  card oracle "600db821-4210-4996-a3f7-e05a143e50c2" as $card { owner = A; zone = graveyard; }
+  card oracle "20dbfc9a-172e-4065-bfde-d40de3131787" as $will { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 3, black: 2 };
+}
+
+actions {
+  A cast $card face back;
+  A activate $will ability printed 1 choosing { target_group 1 = [$card]; };
+  A cast $murder targeting $card;
+}

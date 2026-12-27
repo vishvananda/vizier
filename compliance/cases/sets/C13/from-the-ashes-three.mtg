@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.C13.from-the-ashes-three";
+case = "From the Ashes on the turn of B with three players and Rest in Peace: B declines, C searches for two cards and A for none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13"];
+covers = ["101.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "3e229329-65e4-4240-959a-b97b26908c0e" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = A; controller = A; zone = battlefield; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $btundra { owner = B; controller = B; zone = battlefield; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $ctundra { owner = C; controller = C; zone = battlefield; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $stolen { owner = A; controller = C; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aforest { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c3; }
+}
+
+actions {
+  B pass priority; C pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $card choice 0 = false;
+  C choose for $card choice 0 = true;
+  C choose for $card choice 0 = [$c1, $c2];
+}

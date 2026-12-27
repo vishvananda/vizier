@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CHK.cut-the-tethers-three";
+case = "With three players each owner pays for the own Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Cut the Tethers"];
+covers = ["118.12a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = { colorless: 3 };
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "9af9b8de-eff6-48da-979b-4125e7965a11" as $card { owner = A; zone = hand;  }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $third { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [];
+  C choose for $card choice 0 = [$third];
+  C payment auto;
+}

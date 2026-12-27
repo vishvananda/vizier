@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GTC.one-thousand-lashes-mana-legal";
+case = "A Llanowar Elves that is not enchanted pays for a spell beside the enchanted one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC"];
+covers = ["602.5", "605.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d3b259e9-f9c7-4830-91fa-6e3d9f4cc1e3" as $aura { owner = A; zone = hand;  }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $hand { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $aura targeting $elves;
+  A cast $hand;
+}

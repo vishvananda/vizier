@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ULG.treacherous-link-shield";
+case = "The controller of the creature may apply the Link before the shield counter, which then stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Treacherous Link"];
+covers = ["616.1", "122.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, red: 1};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"shield": 1}; }
+  card oracle "b7902113-9ddf-4d81-a76a-b54b8a36c154" as $link { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $link targeting $bear;
+  A cast $shock targeting $bear;
+  B choose for $link choice 0 = true;
+}

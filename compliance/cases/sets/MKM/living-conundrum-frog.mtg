@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKM.living-conundrum-frog";
+case = "The Conundrum skips a draw from the empty library, and after it became a Frog the next such draw loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM"];
+covers = ["614.1b", "613.1f", "704.5b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = {};
+  card oracle "378ae023-04d3-44cc-9248-3d787796ed6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67" as $frog { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $n { owner = A; zone = hand; }
+}
+actions {
+  A cast $n;
+  A cast $frog targeting $card;
+  A cast $m;
+}

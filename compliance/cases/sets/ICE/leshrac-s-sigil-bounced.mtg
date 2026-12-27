@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ICE.leshrac-s-sigil-bounced";
+case = "Returned to hand in response to its trigger, the Sigil still makes the third player who cast the green spell discard the chosen card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["603.3", "113.7a", "608.2c"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 4 };
+  mana B = {};
+  mana C = { green: 1 };
+  card oracle "98388eba-31ab-4302-be9e-ea67ea2b8c1a" as $sigil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = C; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = C; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2 { owner = C; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1 { owner = B; zone = hand; }
+}
+
+actions {
+  C cast $gg targeting $bear hold;
+  C pass priority;
+  A activate $sigil ability printed 2 hold;
+  A pass priority; B pass priority; C pass priority;
+  C pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A choose for $sigil choice 0 = $c2;
+  C pass priority;
+  A pass priority; B pass priority;
+}

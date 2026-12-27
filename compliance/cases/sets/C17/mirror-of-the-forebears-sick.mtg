@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C17.mirror-of-the-forebears-sick";
+case = "A Mirror that entered this turn cannot attack as the creature it copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Mirror of the Forebears"];
+covers = ["302.6", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "9eaeb54b-73a8-43cc-b4d8-ed8b5eb19646" as $card { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $war { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A activate $card ability printed 2 targeting $war;
+  A attack [$card] at B;
+}

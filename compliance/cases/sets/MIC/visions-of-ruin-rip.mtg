@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIC.visions-of-ruin-rip";
+case = "Under Rest in Peace the sacrificed artifact is exiled and still counts for a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC"];
+covers = ["701.21a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3570001c-844f-4319-9850-ab997d62a83b" as $card { owner = A; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

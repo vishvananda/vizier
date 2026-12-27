@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.the-borg-queen-no-creature";
+case = "A library without a creature card is exiled and put back, and nothing is assimilated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "The Borg Queen"];
+covers = ["701.13a", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b03d6bc2-d9f1-4d03-b1b3-77993bec6547" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo; card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $op; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

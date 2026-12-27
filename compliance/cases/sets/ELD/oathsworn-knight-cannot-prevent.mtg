@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ELD.oathsworn-knight-cannot-prevent";
+case = "With damage that cannot be prevented the Knight takes the damage and still loses one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD"];
+covers = ["615.12", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "16c293c8-bd1d-4db9-b197-da14f2f37cb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "2608df54-dfbe-417d-aef5-49afbdfb03da" as $ley { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $s targeting $card;
+}

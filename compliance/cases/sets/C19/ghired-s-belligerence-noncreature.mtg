@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.ghired-s-belligerence-noncreature";
+case = "An artifact is no target of Ghired's Belligerence";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Ghired's Belligerence"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "d543cc69-4b8a-4c45-99e1-84143d663f25" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $summon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $summon;
+  A cast $card choosing { variable x = 4; target_group 1 = [$bear, $ring]; divisions 1 = [2, 2]; };
+}

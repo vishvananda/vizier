@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.2ED.lich-stolen";
+case = "A stolen Lich that goes to the graveyard makes its controller lose, not its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Lich"];
+covers = ["603.3a", "603.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 5; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = { blue: 2, white: 1, colorless: 5 };
+  mana C = {};
+  card oracle "5b7515f2-7a5a-4e2a-9784-6cbacd768172" as $lich { owner = A; controller = A; zone = battlefield; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $conf { owner = B; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $conf targeting $lich;
+  B cast $dis targeting $lich;
+}

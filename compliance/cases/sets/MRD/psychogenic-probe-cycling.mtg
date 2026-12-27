@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MRD.psychogenic-probe-cycling";
+case = "Mountaincycling, an ability of a card in hand, shuffles and its player takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Psychogenic Probe"];
+covers = ["702.29e", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "1beb81a8-b4aa-4964-93d2-2b5414fc6ce3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gigas { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1; }
+}
+
+actions {
+  A activate $gigas ability printed 2;
+  A choose for $gigas choice 0 = $m1;
+  A pass priority; B pass priority;
+}

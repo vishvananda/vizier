@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.M11.wild-evocation-rites";
+case = "The third player casts the revealed Village Rites, sacrifices the only creature for it and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["601.3", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9cf1af53-ab9f-4cce-bdb5-2c13b805523d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $r { owner = C; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $am { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc4; }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C choose for $card choice 0 = $r;
+  C choose for $r choice 0 = [$m];
+  C payment commit;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

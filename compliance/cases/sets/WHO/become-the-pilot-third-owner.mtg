@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WHO.become-the-pilot-third-owner";
+case = "With three players a stolen creature that attacks its owner can be blocked by that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["509.1b"];
+
+state {
+  turn turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "7e079dd3-3397-491f-a6c5-7be5ade687d3" as $pilot { owner = A; zone = hand;  }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+   player A { life = 20; }
+   player B { life = 20; }
+   player C { life = 20; }
+}
+
+actions {
+  A cast $pilot targeting $host;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$crab -> $host];
+}

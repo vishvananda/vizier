@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.systems-override-solemnity";
+case = "When Solemnity lets no counters be put on the stolen Spacecraft nothing triggers at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE"];
+covers = ["614.6", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c9d9d47-1eb6-4981-ba83-d5ec04906e71" as $override { owner = A; zone = hand; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = A; controller = A; zone = battlefield; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+}
+actions {
+  A cast $override targeting $target;
+  A attack [] at B;
+  A pass priority; B pass priority;
+}

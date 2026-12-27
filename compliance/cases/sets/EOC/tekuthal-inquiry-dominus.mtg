@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOC.tekuthal-inquiry-dominus";
+case = "A proliferate of its controller happens twice, each time with its own choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Tekuthal, Inquiry Dominus"];
+covers = ["701.34a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  player B { life = 20; counters = {"poison": 1}; }
+  card oracle "4716ab91-30e6-4c63-8389-a9db8f9414d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $sphere { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sphere;
+  A choose for $sphere choice 0 = true;
+  A choose for $sphere choice 0 = [$mine, B];
+  A choose for $sphere choice 0 = [$mine];
+}

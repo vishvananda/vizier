@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOR.leaf-crowned-elder-lignify";
+case = "A kindred Treefolk Aura on top is revealed and cast free by kinship";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR"];
+covers = ["205.3","608.2g"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9416fd24-15a2-46d0-8b5f-55f5e7b65465" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare; card oracle "63625b26-3a19-4c3c-b18a-91247bb2a40c" as $lig; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $lig;
+  A choose for $lig choice 0 = $other;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DSC.spiteful-visions-two";
+case = "Two cards drawn by a spell with two Visions of different players in the game deal four damage to the player who draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Spiteful Visions"];
+covers = ["121.2", "603.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = { blue: 1, colorless: 2 };
+  card oracle "922cf963-2b1b-43ad-819e-6e49133e6aae" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "922cf963-2b1b-43ad-819e-6e49133e6aae" as $two { owner = B; controller = B; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = C; zone = hand; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; }
+}
+
+actions {
+  C cast $div;
+  A choose for $one choice 0 = ordered [1, 2];
+  B choose for $two choice 0 = ordered [1, 2];
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+}

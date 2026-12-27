@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C18.djinn-of-wishes-instant-speed";
+case = "On the turn of B A plays a creature that the Djinn reveals, although Murder has destroyed the Djinn in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18"];
+covers = ["608.2g", "113.7a", "118.9"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a34c3012-f787-4998-93c7-89c4decaa1ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"wish": 3}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top; }
+}
+actions {
+  B pass priority;
+  A activate $card ability printed 3 hold;
+  A pass priority;
+  B activate $s1 ability printed 1;
+  B activate $s2 ability printed 1;
+  B activate $s3 ability printed 1;
+  B cast $murder targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $top;
+  B pass priority;
+  A pass priority;
+}

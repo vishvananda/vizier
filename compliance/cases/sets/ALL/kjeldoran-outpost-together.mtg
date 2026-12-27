@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ALL.kjeldoran-outpost-together";
+case = "A Plains that enters at the same time cannot be sacrificed for the Outpost, which goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Kjeldoran Outpost"];
+covers = ["614.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c235015e-a7a9-4f8d-bf4a-cf68b3847f83" as $scape { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "8b370db5-dfb9-4ea0-9017-bae3e767b041" as $card; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; }
+}
+
+actions {
+  A cast $scape;
+  A choose for $scape choice 0 = [$f1, $f2];
+  A choose for $scape choice 0 = [$card, $plains];
+}

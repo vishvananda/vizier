@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.twinflame-tyrant-gone";
+case = "The ping of a Prodigal Sorcerer of A that was destroyed is still doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["608.2h", "113.7a", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "321b5cc6-8df6-4292-97a0-a6a3a22f3b55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+actions {
+  A activate $tim ability printed 1 hold targeting B;
+  A pass priority;
+  B cast $murder targeting $tim;
+}

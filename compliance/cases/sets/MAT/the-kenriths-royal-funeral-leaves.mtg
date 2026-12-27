@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MAT.the-kenriths-royal-funeral-leaves";
+case = "A commander that the Funeral exiled counts for the draw, and from the command zone it costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e" as $card { owner = A; zone = hand;  }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $cmd { owner = A; zone = graveyard; commander = A; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$cmd];
+  A pass priority;
+  B pass priority;
+  A choose for $cmd choice 0 = [$cmd];
+  A cast $cmd;
+}

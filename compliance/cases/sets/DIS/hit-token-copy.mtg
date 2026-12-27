@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DIS.hit-token-copy";
+case = "The token copy that the target player made in response has the mana value of the card it copies, and Furnace of Rath doubles that damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS"];
+covers = ["701.21a", "707.2", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 1 };
+  card oracle "2554a591-8592-4a9f-a4dc-eb9a7e6dc3eb" as $hit { owner = A; zone = hand;  }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = B; zone = hand;  }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $fur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A cast $hit hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast $cc hold targeting $wurm;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $hit choice 0 = [$created_token_1];
+}

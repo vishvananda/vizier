@@ -1,0 +1,12 @@
+legal;
+battlefield.objects = [$card, $created_token_1];
+$created_token_1.subtypes = ["Map"];
+$a1.zone = A.hand;
+$c1.zone = C.hand;
+$a2.zone = A.library;
+$c2.zone = C.library;
+A.cards_drawn = 1;
+C.cards_drawn = 1;
+B.participation = lost;
+result.ended = false;
+stack.objects = [];

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FIN.genji-glove-two";
+case = "Two Genji Gloves on one creature give two additional combat phases";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "8242cd78-6675-43b5-8924-0a88c3aa6f76" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d9aaa70-b2cc-424c-8095-a0b2fa272db3" as $shield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8242cd78-6675-43b5-8924-0a88c3aa6f76" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A activate $second ability printed 3 targeting $bear;
+  A activate $shield ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A attack [$bear] at B;
+  A attack [$bear] at B;
+}

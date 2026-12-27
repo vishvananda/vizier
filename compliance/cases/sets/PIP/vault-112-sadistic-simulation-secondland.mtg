@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PIP.vault-112-sadistic-simulation-secondland";
+case = "Chapter three does not let A play an exiled land after the land play of the turn is used";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 112: Sadistic Simulation"];
+covers = ["305.2b", "714.2b", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  player A { counters = {"energy": 3}; }
+  card oracle "480967df-a967-4093-a999-b71f6ee70688" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $anat { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; }
+}
+
+actions {
+  A play $held;
+  A cast $anat hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $anat choice 0 = true;
+  A choose for $anat choice 0 = [$card];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $mtn;
+}

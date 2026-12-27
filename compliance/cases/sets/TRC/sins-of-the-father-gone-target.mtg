@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRC.sins-of-the-father-gone-target";
+case = "When the target of chapter three concedes, the other opponent loses no life and the Saga is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Sins of the Father"];
+covers = ["608.2b", "800.4a", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "bce974a2-d9ad-4ef5-bc2e-7aa2833a39f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = B;
+  B concede;
+  A pass priority; C pass priority;
+}

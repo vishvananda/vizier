@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.invoke-despair-enchantment-creature";
+case = "An enchantment creature that is sacrificed as the creature cannot be the enchantment as well";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Invoke Despair"];
+covers = ["608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 1 };
+  mana B = {};
+  card oracle "f9ee4c80-20fb-4322-be02-1c78d37d7a99" as $card { owner = A; zone = hand; }
+  card oracle "c4d1a78f-0cca-4042-862c-8f322ee25d50" as $monk { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = [$monk];
+}

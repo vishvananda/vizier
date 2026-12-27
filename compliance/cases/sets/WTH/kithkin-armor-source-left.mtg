@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WTH.kithkin-armor-source-left";
+case = "Kithkin Armor prevents the damage of the chosen Prodigal Sorcerer after that Sorcerer has returned to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH"];
+covers = ["609.7a", "608.2h", "615.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { blue: 1 };
+  card oracle "35e2730e-b3aa-4080-aae8-7b3ad1e59848" as $armor { owner = A; zone = hand;  }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $armor targeting $boar;
+  A pass priority;
+  B activate $sorc ability printed 1 hold targeting $boar;
+  B pass priority;
+  A activate $armor ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $armor choice 0 = $sorc;
+  A pass priority;
+  B cast $unsummon targeting $sorc;
+}

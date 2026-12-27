@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.the-cyber-controller-peace";
+case = "Under Rest in Peace the milled creature card is found in exile and put onto the battlefield face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Cyber-Controller"];
+covers = ["701.17c", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "06c25d71-f3f4-4089-b9bc-de96fbad73a5" as $cc { owner = A; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $peace { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $cc choosing { variable x = 2; };
+}

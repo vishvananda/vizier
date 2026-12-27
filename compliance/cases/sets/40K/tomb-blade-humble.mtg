@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.40K.tomb-blade-humble";
+case = "An unearthed Tomb Blade without abilities is still exiled when it would die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Tomb Blade"];
+covers = ["702.84a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 7 };
+  mana B = {};
+  card oracle "c857de66-f4e0-4e97-ad01-fac623af8225" as $blade { owner = A; controller = A; zone = graveyard; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $hum { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $blade ability printed 3;
+  A cast $murder targeting $blade;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PIP.feral-ghoul-together";
+case = "Feral Ghoul that dies together with another creature gives rad counters for its power without the new counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Feral Ghoul"];
+covers = ["603.10a", "608.2h"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { white: 2, colorless: 2 };
+mana B = {};
+card oracle "284db94d-e583-4355-89fd-6c0906f9d17e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $dj { owner = A; zone = hand; }
+}
+
+actions {
+A cast $dj;
+A choose for $card choice 0 = ordered [1, 2];
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

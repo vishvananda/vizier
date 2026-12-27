@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M21.liliana-waker-of-the-dead-leave";
+case = "When A leaves, the creature of B that the emblem put under A's control is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Liliana, Waker of the Dead"];
+covers = ["800.4a", "800.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $created_ability_1 choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A concede;
+}

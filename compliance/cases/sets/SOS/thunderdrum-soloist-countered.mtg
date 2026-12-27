@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.thunderdrum-soloist-countered";
+case = "A countered five mana spell still makes the Soloist deal three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Thunderdrum Soloist"];
+covers = ["603.3", "608.2h", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 4};
+  mana B = {blue: 2};
+  
+  card oracle "43b5794a-4ed6-471d-bc45-22fac486895d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $axe hold targeting B;
+  A pass priority;
+  B cast $cs hold targeting $axe;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

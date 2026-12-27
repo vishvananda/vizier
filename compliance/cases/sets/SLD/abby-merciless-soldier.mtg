@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SLD.abby-merciless-soldier";
+case = "Abby enters under the control of the opponent and its caster gets three Cordyceps Infected for three mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Abby, Merciless Soldier"];
+covers = ["603.3", "111.3", "616.1b", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e05efd01-0202-4bd6-bac6-c6210819d463" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+}

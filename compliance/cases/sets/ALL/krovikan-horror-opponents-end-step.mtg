@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALL.krovikan-horror-opponents-end-step";
+case = "Krovikan Horror also returns at the end step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL"];
+covers = ["513.1a"];
+
+state {
+  mana A = {};
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; }
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  turn { number = 3; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  zone A.graveyard bottom_to_top { card oracle "a4c15223-784f-43a7-8626-30f96ccfdcaf" as $card; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+}

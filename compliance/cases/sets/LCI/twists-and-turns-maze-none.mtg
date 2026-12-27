@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.twists-and-turns-maze-none";
+case = "The controller may reveal no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Twists and Turns // Mycoid Maze"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, colorless: 3, blue: 1 };
+  card oracle "740aa9d9-91a9-431e-8bf9-1344e5273e27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $deep; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $d; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [];
+  A cast $draw;
+}

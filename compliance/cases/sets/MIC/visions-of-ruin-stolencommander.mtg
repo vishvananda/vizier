@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIC.visions-of-ruin-stolencommander";
+case = "A commander that you own lowers the flashback cost while another player controls it, and the commander of that player that you control does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC"];
+covers = ["601.2f", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3570001c-844f-4319-9850-ab997d62a83b" as $card { owner = A; zone = graveyard; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $mine { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  A cast $card;
+}

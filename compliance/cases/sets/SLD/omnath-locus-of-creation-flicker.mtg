@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SLD.omnath-locus-of-creation-flicker";
+case = "a flickered Omnath is a new object, so the next landfall is its first resolution and gains life again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Omnath, Locus of Creation"];
+covers = ["400.7", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {  };
+  card oracle "cd133d30-51ff-4114-a7d7-029345f0f0d7" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $ex { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; zone = hand;  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+}
+
+actions {
+  A play $f1;
+  A pass priority; B pass priority;
+  A cast $cs targeting $card;
+  A play $f2;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.ayesha-tanaka-armorer-steel";
+case = "Sculpting Steel put onto the battlefield together with another artifact cannot copy it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC"];
+covers = ["614.12", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "59fcd09c-4633-457e-b36a-488e94c1c941" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct; card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$construct, $steel];
+}

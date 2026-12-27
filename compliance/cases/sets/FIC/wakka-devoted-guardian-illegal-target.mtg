@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIC.wakka-devoted-guardian-illegal-target";
+case = "When the artifact is gone as the trigger resolves Wakka gets no counter and the end step gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC"];
+covers = ["608.2b", "603.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "fbd37284-35ff-4409-b6d5-f813c06c4931" as $wakka { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$wakka] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $wakka choice 0 = [$theirs];
+  A pass priority;
+  B cast $shatter targeting $theirs;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

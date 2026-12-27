@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C17.orator-of-ojutai-copy-controlled";
+case = "The copy was not cast so a controlled Dragon gives the bonus only to the original";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Orator of Ojutai"];
+covers = ["707.10", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, green: 1, blue: 1 };
+  mana B = {};
+  card oracle "fbed6f1a-e224-413c-b13e-3555caaef02a" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 0; };
+  A cast $major targeting $card;
+}

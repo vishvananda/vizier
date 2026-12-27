@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.chandra-acolyte-of-flame-countered";
+case = "A spell cast with minus two that is countered is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Chandra, Acolyte of Flame"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "626e8acc-20da-496c-9a79-bfbf7529c01d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4};}
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $spell;
+  A choose for $card choice 0 = $spell;
+  A choose for $spell choice 0 = B;
+  A pass priority;
+  B cast $counter targeting $spell;
+}

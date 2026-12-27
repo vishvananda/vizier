@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.victor-timely-wily-tycoon-dies";
+case = "An artifact cast by Victor Timely that resolved goes to the graveyard when it is destroyed later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["614.1a","400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "2ad77eb7-9466-432f-87b4-e80e4b66e143" as $card { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $x { owner = A; zone = graveyard;  }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $x;
+  A pass priority; B pass priority;
+  A cast $dis targeting $x;
+}

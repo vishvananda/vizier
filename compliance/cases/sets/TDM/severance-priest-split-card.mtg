@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.severance-priest-split-card";
+case = "The Spirit for an exiled split card has the sum of both halves as power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Severance Priest"];
+covers = ["709.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, green: 1 };
+  mana B = {};
+  card oracle "3a38bf69-511f-4851-870f-8a65641d832e" as $card { owner = A; zone = hand; }
+  card oracle "9a378964-2c04-4d60-a905-c819d37ed4c3" as $split { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$split];
+  A cast $uns targeting $card;
+}

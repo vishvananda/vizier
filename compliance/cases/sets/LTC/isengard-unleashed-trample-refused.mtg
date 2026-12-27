@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTC.isengard-unleashed-trample-refused";
+case = "Two damage is not lethal for the assignment although it would be six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "probe"];
+covers = ["702.19b", "510.1c", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, green: 1 };
+  mana B = {};
+  card oracle "2b947703-751a-4d95-b5de-e2d6b1fcb502" as $card { owner = A; zone = hand; }
+  card oracle "7e24b4da-9728-43a0-8af4-f513a3e1104b" as $charge { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $blocker { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $charge targeting $wurm;
+  A attack [$wurm] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $wurm];
+  A assign combat_damage from $wurm = [$blocker: 2, B: 4];
+}

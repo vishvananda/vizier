@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MRD.psychogenic-probe-each-player";
+case = "Field of Ruin makes each player shuffle and each takes two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Psychogenic Probe"];
+covers = ["603.2c", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1beb81a8-b4aa-4964-93d2-2b5414fc6ce3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f825c98f-a327-440b-8c0d-ebe02e23bfb7" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6587a463-a108-4854-b6d1-944e89b8c8a4" as $nonbasic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fa; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $fb; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib; }
+}
+
+actions {
+  A activate $field ability printed 2 targeting $nonbasic;
+  A choose for $field choice 0 = $fa;
+  B choose for $field choice 0 = $fb;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.2ED.animate-dead-taken";
+case = "The player who has taken the reanimated creature sacrifices it when Animate Dead leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Animate Dead"];
+covers = ["603.7", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { blue: 1, white: 1, colorless: 4 };
+  card oracle "c0d8fef4-65f4-4769-982d-b397d2b7e977" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = graveyard; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A pass priority;
+  B cast $ray targeting $bear;
+  A pass priority;
+  B cast $dis targeting $card;
+}

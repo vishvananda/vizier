@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.magmablood-archaic-copy";
+case = "A copy of a spell is not cast, so only Shock and Twincast pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Magmablood Archaic"];
+covers = ["707.10", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2 };
+  mana B = {};
+  card oracle "c6a5adc8-ee57-421e-8235-0b3160f44568" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A cast $twin targeting $shock;
+  A choose for $twin choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

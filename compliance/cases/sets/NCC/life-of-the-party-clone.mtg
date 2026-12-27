@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NCC.life-of-the-party-clone";
+case = "A Clone that enters as Life of the Party is no token and gives its opponents a copy each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Life of the Party"];
+covers = ["707.2", "603.4", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "b2d1f87b-a11f-43eb-8b89-b48945320d73" as $card { owner = B; controller = B; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A pass priority; B pass priority; C pass priority;
+}

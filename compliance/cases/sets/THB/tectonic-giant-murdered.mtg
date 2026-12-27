@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.THB.tectonic-giant-murdered";
+case = "A spell that destroys the Giant makes it deal three damage to each of two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Tectonic Giant"];
+covers = ["616.1"];
+
+state {
+mana A = {};
+player A { life = 20; }
+player B { life = 20; }
+player C { life = 20; }
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+mana C = {};
+mana B = { black: 2, colorless: 1 };
+card oracle "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+A pass priority;
+B cast $murder targeting $card hold;
+A choose for $card choice 0 = 1;
+B pass priority;
+C pass priority;
+A pass priority;
+A pass priority;
+B pass priority;
+C pass priority;
+}

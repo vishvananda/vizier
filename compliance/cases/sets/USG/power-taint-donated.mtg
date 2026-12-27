@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.USG.power-taint-donated";
+case = "Power Taint follows the enchanted enchantment to its new controller, who loses 2 life in the own upkeep when paying nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG"];
+covers = ["108.4a", "603.2", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "585a1c82-8a6c-4770-be9c-3a4916b74a9f" as $taint { owner = A; zone = hand;  }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $donate { owner = A; zone = hand;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib1; }
+}
+
+actions {
+  A cast $taint targeting $anthem;
+  A cast $donate choosing { target_group 1 = [B]; target_group 2 = [$anthem]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

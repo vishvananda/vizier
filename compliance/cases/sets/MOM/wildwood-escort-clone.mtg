@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.wildwood-escort-clone";
+case = "A Clone of Wildwood Escort returns a creature card as it enters and is exiled when it is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM"];
+covers = ["707.2", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "ce807ee3-a27c-4f3b-92a4-37faaca42aa1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $cl hold;
+  A pass priority; B pass priority;
+  A choose for $cl choice 0 = $card;
+  A choose for $cl choice 0 = $g;
+  A pass priority; B pass priority;
+  A cast $mu targeting $cl;
+}

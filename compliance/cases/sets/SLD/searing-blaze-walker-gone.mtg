@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SLD.searing-blaze-walker-gone";
+case = "The planeswalker leaves before Searing Blaze resolves and the creature still takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Searing Blaze"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { blue: 2 };
+  card oracle "74b08a70-b0bb-4340-98a0-b1d5b7c9d2cc" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$jace]; target_group 2 = [$c1]; };
+  A pass priority;
+  B cast $boom targeting $jace hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

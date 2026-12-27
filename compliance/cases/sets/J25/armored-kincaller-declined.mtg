@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.armored-kincaller-declined";
+case = "Without another Dinosaur and without a reveal nothing is gained, itself does not count; a second Kincaller counts the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Armored Kincaller"];
+covers = ["603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "6aad6906-96ec-4994-bfc3-9a76f893bc8c" as $card { owner = A; zone = hand; }
+  card oracle "6aad6906-96ec-4994-bfc3-9a76f893bc8c" as $second { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $second;
+  A choose for $second choice 0 = false;
+}

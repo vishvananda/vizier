@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WHO.run-for-your-life-returned";
+case = "A flickered target is a new object and can be blocked by a creature without haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Run for Your Life"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, white: 1 };
+  mana B = {};
+  card oracle "c95bedcc-911f-4c0f-a148-1cf5787e82bd" as $card { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A cast $card choosing { target_group 1 = [$gob, $mem]; };
+  A cast $cs targeting $gob;
+  A attack [$gob, $mem] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $gob];
+  A pass priority; B pass priority;
+}

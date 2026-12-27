@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.geyadrone-dihada-pinger";
+case = "A creature with a corruption counter cannot target Dihada with its damage ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Geyadrone Dihada"];
+covers = ["702.16b", "115.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e1105d84-86b5-44ef-9efc-d994ee1c35cc" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"corruption": 1}; }
+}
+
+actions {
+  B activate $tim ability printed 1 targeting $card;
+}

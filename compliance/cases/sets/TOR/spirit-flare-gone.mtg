@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TOR.spirit-flare-gone";
+case = "Spirit Flare still taps the own creature when the attacker left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Spirit Flare"];
+covers = ["608.2b"];
+
+state {
+mana B = {};
+turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+mana A = {};
+card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; }
+card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; }
+card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; }
+card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; }
+card oracle "d19a2c28-8d09-40bf-aeb1-e699672b009f" as $card { owner = A; zone = hand; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = B; controller = B; zone = battlefield; }
+card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+B attack [$bark] at A hold;
+B pass priority;
+A cast $card hold choosing { target_group 1 = [$mine]; target_group 2 = [$bark]; };
+A pass priority;
+B cast $un targeting $bark;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCC.cruel-celebrant-stolen";
+case = "A stolen Cruel Celebrant that dies drains the opponent of its last controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC"];
+covers = ["603.10a", "603.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4 };
+  card oracle "3ee78cfc-0e9e-4737-a7e2-b42f94228040" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $t targeting $card;
+  B cast $sh targeting $card;
+}

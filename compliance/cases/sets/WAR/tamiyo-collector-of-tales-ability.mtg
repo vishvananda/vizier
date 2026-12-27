@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.tamiyo-collector-of-tales-ability";
+case = "A triggered ability of an opponent cannot make the controller discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Tamiyo, Collector of Tales"];
+covers = ["101.2", "701.9a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "75d56a0a-2f64-4e80-b83e-85942d3e6dd7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  card oracle "1a7e0e55-41c3-4fd8-b718-55b59b5cab90" as $specter { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $specter;
+}

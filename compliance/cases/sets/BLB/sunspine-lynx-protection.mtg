@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLB.sunspine-lynx-protection";
+case = "Sunspine Lynx deals its combat damage to a blocker with protection from red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sunspine Lynx"];
+covers = ["615.12", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "479adf64-f42c-4cb6-bf25-648c044bca8b" as $lynx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $scout { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$lynx] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$scout -> $lynx];
+}

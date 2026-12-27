@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JOU.armament-of-nyx-ping-prevented";
+case = "Noncombat damage of an enchanted creature that is no enchantment is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU"];
+covers = ["615.1", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1a4d16eb-343e-41ca-9363-90dc79da4769" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $card targeting $tim;
+A pass priority;
+B activate $tim ability printed 1 targeting A;
+}

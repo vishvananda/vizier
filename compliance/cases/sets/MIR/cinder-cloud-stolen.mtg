@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MIR.cinder-cloud-stolen";
+case = "The damage goes to the controller of the creature and not to its owner and its power counts its pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR"];
+covers = ["608.2h", "108.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { white: 5 };
+  card oracle "f64ea1a7-0e10-4549-8056-25ebc2ce0175" as $cloud { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60033841-71c7-4370-a2bc-e570a5c100ea" as $swell { owner = B; zone = hand; }
+}
+actions {
+  A pass priority;
+  B cast $swell;
+  A cast $cloud targeting $lions;
+}

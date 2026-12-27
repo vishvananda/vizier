@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ICE.enduring-renewal-itself";
+case = "Enduring Renewal that Opalescence made a creature returns itself to its owner's hand when it is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "47a080c4-ff04-4f52-aca0-2b8e4f4d931e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59489b46-9d02-4f3c-bcd0-884e7605e9a5" as $op { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+}

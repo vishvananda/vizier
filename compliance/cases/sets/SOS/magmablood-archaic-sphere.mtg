@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOS.magmablood-archaic-sphere";
+case = "The mana of an additional cost counts for the colors of converge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Magmablood Archaic"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1 };
+  mana B = {};
+  card oracle "09c96077-3804-4f12-a613-5bebc5e0413f" as $sphere { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6a5adc8-ee57-421e-8235-0b3160f44568" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

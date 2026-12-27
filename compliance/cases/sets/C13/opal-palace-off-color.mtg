@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C13.opal-palace-off-color";
+case = "Opal Palace adds no color outside the identity of the commander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13"];
+covers = ["106.1b", "903.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "aa6723a2-75da-49f5-a1ba-cbfa82c55301" as $palace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A activate $palace ability printed 2 producing red;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.ark-of-hunger-rest-in-peace";
+case = "With Rest in Peace the milled card can still be cast from exile, and casting it deals no damage and gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Ark of Hunger"];
+covers = ["701.17c", "614.6", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "2c654772-c786-4966-a46e-9556bbf31d7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $top targeting C;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C17.fractured-identity-aura";
+case = "A copy of a Pacifism token is attached to a creature as it enters under the player who creates it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17"];
+covers = ["303.4f", "303.4g", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  card oracle "1515b0c2-1b55-4cd4-ad81-fb6b1f3e8188" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $pac targeting $bear;
+A cast $card targeting $pac;
+B choose for $card choice 0 = $giant;
+}

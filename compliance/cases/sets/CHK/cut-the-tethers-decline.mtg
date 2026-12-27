@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.cut-the-tethers-decline";
+case = "The owner may keep the mana and lose both Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Cut the Tethers"];
+covers = ["118.12a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { colorless: 6 };
+  card oracle "9af9b8de-eff6-48da-979b-4125e7965a11" as $card { owner = A; zone = hand;  }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [];
+  B choose for $card choice 0 = [];
+}

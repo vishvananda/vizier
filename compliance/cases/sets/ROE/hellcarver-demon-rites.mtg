@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ROE.hellcarver-demon-rites";
+case = "Village Rites cast from the exiled cards takes Hellcarver Demon itself as its cost and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "90514aa5-84b6-4be7-b6d0-b05529c97140" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $rites;
+  A choose for $rites choice 0 = [$card];
+  A payment commit;
+  A pass priority; B pass priority;
+}

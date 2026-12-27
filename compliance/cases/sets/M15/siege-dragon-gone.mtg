@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.M15.siege-dragon-gone";
+case = "Siege Dragon attacks a planeswalker and is returned to hand, and the creature without flying of that player takes 2 damage although another opponent has a Wall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Siege Dragon"];
+covers = ["508.5", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "206539a6-0e60-4986-bc57-c2b89e08b9f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 6}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = C; controller = C; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = C; controller = C; zone = battlefield; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $bwall { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bcrab { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority;
+  B cast $unsummon targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

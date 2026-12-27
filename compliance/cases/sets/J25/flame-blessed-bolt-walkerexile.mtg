@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.flame-blessed-bolt-walkerexile";
+case = "A planeswalker that loses its last loyalty to Flame-Blessed Bolt is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25"];
+covers = ["614.6", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "6a521eed-0965-4fce-8a11-190dc2863da8" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $w { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 2}; }
+}
+
+actions {
+  A cast $card targeting $w;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ZNR.anticognition-left-opponent";
+case = "Eight cards in the graveyard of an opponent who has left do not count for Anticognition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Anticognition"];
+covers = ["800.4a", "608.2h"];
+
+state {
+turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+player A { life = 20; }
+player B { life = 20; }
+player C { life = 20; }
+mana C = {};
+mana A = { blue: 1, colorless: 1 };
+mana B = { green: 1, colorless: 3 };
+card oracle "4728e320-d29b-4019-8ab5-e45319c77c40" as $card { owner = A; zone = hand; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g5 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g6 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g7 { owner = C; zone = graveyard; }
+card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g8 { owner = C; zone = graveyard; }
+}
+
+actions {
+B cast $bear hold;
+C concede;
+B pass priority;
+A cast $card targeting $bear;
+B payment auto;
+B pass priority;
+A pass priority;
+}

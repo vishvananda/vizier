@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.EMA.xantid-swarm-walker-other";
+case = "After Xantid Swarm that attacked a planeswalker of the third player left with its trigger on the stack, the other opponent still casts a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Xantid Swarm"];
+covers = ["508.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "13ba9ef8-2010-4d3f-8c62-85b7c5620031" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bi { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bbolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $cbolt { owner = C; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cm { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority;
+  B cast $uns targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority;
+  B cast $bbolt targeting A;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

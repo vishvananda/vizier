@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.CMM.fall-from-favor-crown-leaves";
+case = "B holds the crown and concedes on the own turn: C becomes the monarch, and the enchanted creature of C untaps in the untap step of C and C draws in the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM"];
+covers = ["725.4", "502.3", "800.4a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "e89e1fae-bac3-4cc0-a233-24b9e08a5290" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; }
+}
+
+actions {
+  A cast $card targeting $foe;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [$att -> A] at A hold;
+  B pass priority; C pass priority; A pass priority;
+  A block [];
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B concede;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+  C attack [] at A;
+  C pass priority; A pass priority;
+  C pass priority; A pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZNR.scourge-of-the-skyclaves-leader-leaves";
+case = "When the player with the highest life concedes, the Scourge in hand and on the battlefield takes the highest remaining total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Scourge of the Skyclaves"];
+covers = ["604.3", "800.4a", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 12; }
+  player B { life = 14; }
+  player C { life = 25; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "c6dfc91f-bfac-40c2-99e5-0cec981f7f1f" as $card { owner = A; zone = hand; }
+  card oracle "c6dfc91f-bfac-40c2-99e5-0cec981f7f1f" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  C concede;
+  A cast $card choosing { choice 0 = false; };
+}

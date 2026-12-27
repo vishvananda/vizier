@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.hawkeye-young-avenger-zero";
+case = "An Earthquake with X zero is not raised while the Shock after it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH"];
+covers = ["120.8", "614.1a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $quake choosing { variable x = 0; };
+  A cast $shock targeting B;
+}

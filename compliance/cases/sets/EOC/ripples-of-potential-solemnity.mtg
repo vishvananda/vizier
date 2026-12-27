@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.ripples-of-potential-solemnity";
+case = "With Solemnity nothing gets a counter so nothing can phase out";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC"];
+covers = ["614.6", "608.2c", "702.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "45bcebd0-5e93-4433-b92f-b4c161d04bd6" as $spell { owner = A; zone = hand; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$mine];
+}

@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.BOT.soundwave-sonic-spy-two";
+case = "Two triggers for two damaged players: the second copy is cast after the conversion, so Superior Captain sees it and converts back with Ravage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Soundwave, Sonic Spy // Soundwave, Superior Captain"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 1, colorless: 1 };
+  card oracle "cc18e782-a965-404f-96f1-348f3ed799fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $haste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sb { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sc { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $raise;
+  A attack [$created_token_1 -> B, $created_token_2 -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $sb;
+  A choose for $card choice 0 = $sc;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.FDN.quilled-greatwurm-minus-counters";
+case = "Counters of any kind pay for the Greatwurm, so -1/-1 counters that are removed count too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Quilled Greatwurm"];
+covers = ["601.2h", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "01635d21-aeda-4754-9d94-68fcd0cd6556" as $q { owner = A; zone = graveyard; }
+  card oracle "6d972501-4174-4bf0-a26b-2edef31b3a0c" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $q;
+  A payment remove "-1/-1" from $w;
+  A payment remove "-1/-1" from $w;
+  A payment remove "+1/+1" from $one;
+  A payment remove "+1/+1" from $one;
+  A payment remove "+1/+1" from $one;
+  A payment remove "+1/+1" from $one;
+  A payment spend green;
+  A payment spend green;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
+  A pass priority; B pass priority;
+}

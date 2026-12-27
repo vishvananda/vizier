@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C21.geometric-nexus-countered";
+case = "A countered Earthquake with X three still gives Geometric Nexus four counters beside two for the counter spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Geometric Nexus"];
+covers = ["608.2h", "202.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "935bcf49-ec8b-4ad6-b12d-77dc7cccf1d4" as $nexus { owner = A; controller = A; zone = battlefield; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $quake hold choosing { variable x = 3; };
+  A pass priority;
+  B cast $counter targeting $quake hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

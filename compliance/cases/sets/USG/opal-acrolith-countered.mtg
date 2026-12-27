@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.USG.opal-acrolith-countered";
+case = "The creature spell is countered and the enchantment has still become a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Opal Acrolith"];
+covers = ["603.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d08b8dd6-3a44-4e86-8ce8-2d0a014a9aa8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08aaafc7-5fc0-4c28-a361-2a22536ec080" as $mirror { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $mem;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

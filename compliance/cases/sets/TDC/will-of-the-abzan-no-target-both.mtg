@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.will-of-the-abzan-no-target-both";
+case = "With no opponent chosen for the first mode the second mode still returns the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC"];
+covers = ["115.6", "700.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 1, colorless: 3 };
+  card oracle "1ae29791-aa7c-4050-bf72-dd0f739b11b8" as $w { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $w choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = []; target_group 2 = [$d]; };
+}

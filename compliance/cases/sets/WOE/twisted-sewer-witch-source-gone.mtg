@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WOE.twisted-sewer-witch-source-gone";
+case = "The tokens are made although the Witch is destroyed with the trigger on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Twisted Sewer-Witch"];
+covers = ["113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "99c9920a-f84b-4626-9fe5-d94cc62cd277" as $card { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $card;
+  A pass priority;
+  B pass priority;
+}

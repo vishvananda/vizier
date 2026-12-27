@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.IKO.porcuparrot-cast";
+case = "Cast for its mana cost it is a 3/4 that has not mutated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Porcuparrot"];
+covers = ["702.140a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e1efd99f-d918-4cd1-b85f-b90b106c3c88" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

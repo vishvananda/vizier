@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.wren-s-run-hydra-scales";
+case = "With Hardened Scales a Hydra with X zero still dies while one with X one gets two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2"];
+covers = ["107.1b", "704.5f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a2196bc3-2fe6-49d4-8c79-d6beb3d6c5d8" as $hydra { owner = A; zone = hand; }
+  card oracle "a2196bc3-2fe6-49d4-8c79-d6beb3d6c5d8" as $second { owner = A; zone = hand; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $scales { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $hydra choosing { variable x = 0; };
+  A cast $second choosing { variable x = 1; };
+}

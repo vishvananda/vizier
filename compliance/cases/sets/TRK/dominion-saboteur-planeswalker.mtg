@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.dominion-saboteur-planeswalker";
+case = "A copy of an animated Gideon enters with its printed loyalty and as many loyalty counters again as Gideon has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dominion Saboteur"];
+covers = ["306.5b", "614.1c", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5 };
+  mana B = {};
+  card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $gid { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "af03149b-9307-443c-aefa-69bda52607ba" as $ds { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $gid ability printed 1;
+  A cast $ds;
+  A choose for $ds choice 0 = $gid;
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.C20.ukkima-stalking-shadow-negative";
+case = "An Ukkima with negative power leaving the battlefield deals no damage and gives no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Ukkima, Stalking Shadow"];
+covers = ["107.1b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {blue: 3, colorless: 2};
+  
+  card oracle "b8c3cb84-0a30-420d-8fc3-bb85ce69b5e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $d1 { owner = B; zone = hand; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $d2 { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $d1;
+  B choose for $d1 choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $d2;
+  B choose for $d2 choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $un targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

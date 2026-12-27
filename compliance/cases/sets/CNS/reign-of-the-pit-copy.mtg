@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CNS.reign-of-the-pit-copy";
+case = "A copy of an X/X Demon made under Doubling Season keeps the power and toughness X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS"];
+covers = ["707.2", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3e1a6337-bb29-450f-bf29-ff71b357a983" as $card { owner = A; zone = hand;  }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A cast $cc targeting $created_token_1;
+}

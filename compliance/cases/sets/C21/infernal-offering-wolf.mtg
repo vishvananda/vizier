@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C21.infernal-offering-wolf";
+case = "A Young Wolf that is sacrificed and returned by the same spell gets no undying counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "348201c4-79de-4278-9896-d8b1567cc5cc" as $card { owner = A; zone = hand; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = $wolf;
+  A pass priority; B pass priority;
+}

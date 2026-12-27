@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EXO.oath-of-ghouls-third-legal";
+case = "In the upkeep of C the controller of Oath of Ghouls is a legal target although the other opponent has hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Oath of Ghouls"];
+covers = ["702.11c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "b9490b52-6c3f-437b-b2c2-9e81c4b43b61" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $teyo { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; zone = graveyard; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib; }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C choose for $card choice 0 = A;
+}

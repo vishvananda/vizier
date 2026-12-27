@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLE.storm-of-memories-split";
+case = "A split card has the combined mana value of both halves, so Storm of Memories takes the Shock and leaves Invert // Invent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "probe"];
+covers = ["709.4b", "202.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 };
+  mana B = {};
+  card oracle "6f8ca795-d6fd-4e3e-911c-c621a942acbb" as $card { owner = A; zone = hand; }
+  card oracle "9a378964-2c04-4d60-a905-c819d37ed4c3" as $split { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

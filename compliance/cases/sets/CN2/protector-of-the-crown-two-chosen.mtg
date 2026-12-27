@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CN2.protector-of-the-crown-two-chosen";
+case = "The controller of two Protectors chooses that the second one takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Protector of the Crown"];
+covers = ["616.1"];
+
+state {
+mana A = {};
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = { red: 1 };
+card oracle "f1052b21-ba96-499f-b9e6-9dba4ed82e1e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "f1052b21-ba96-499f-b9e6-9dba4ed82e1e" as $prot2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+A pass priority;
+B cast $s targeting A;
+A choose for $prot2 choice 0 = 2;
+}

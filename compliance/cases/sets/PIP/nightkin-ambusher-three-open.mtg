@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.PIP.nightkin-ambusher-three-open";
+case = "With three players the Ambusher that attacks the planeswalker of the player without rad counters can be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Nightkin Ambusher"];
+covers = ["509.1a", "508.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "2808d652-907d-4071-b386-814507a1549e" as $card { owner = A; zone = hand; }
+  card oracle "2808d652-907d-4071-b386-814507a1549e" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 6}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $bjace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 6}; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = C;
+  A attack [$old -> $bjace] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [$bbear -> $old];
+}

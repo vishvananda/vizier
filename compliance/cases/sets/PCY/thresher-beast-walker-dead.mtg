@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.PCY.thresher-beast-walker-dead";
+case = "blocked while attacking a planeswalker and killed in response, its controller still sacrifices a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Thresher Beast"];
+covers = ["508.5", "509.1h", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = {  };
+  mana C = {  };
+  card oracle "e88915fd-7867-45e6-b4b9-ca0af1823c0d" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand;  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt2 { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C; counters = {"loyalty": 5}; }
+  card oracle "3a2bb47d-228d-499e-a34b-9e10d99e9b2c" as $wall { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; zone = battlefield; controlled_since = before_current_turn; controller = B;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c3; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [$wall -> $card];
+  A cast $bolt targeting $card hold;
+  A pass priority; B pass priority; C pass priority;
+  A cast $bolt2 targeting $card hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,8 @@
+legal;
+$crab.damage = 3;
+$idle.damage = 0;
+battlefield.objects = [$crab, $idle];
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+A.mana[1].amount = absent;
+stack.objects = [];

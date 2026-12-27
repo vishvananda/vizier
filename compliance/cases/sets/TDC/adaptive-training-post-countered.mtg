@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDC.adaptive-training-post-countered";
+case = "The spell is countered with the copy trigger still waiting, and the copy is made all the same";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Adaptive Training Post"];
+covers = ["603.7a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+  card oracle "a6657fcf-f08c-4b03-8ec8-cb0b194eb553" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $shock targeting B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $counter targeting $shock hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

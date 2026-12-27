@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.twinblade-geist-blink";
+case = "Twinblade Invocation is exiled when its creature is exiled and returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Twinblade Geist // Twinblade Invocation"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 2, colorless: 2 };
+  card oracle "4db96d32-b4c2-44e9-a73f-aca7dad279b6" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back targeting $b;
+  A cast $cs targeting $b;
+}

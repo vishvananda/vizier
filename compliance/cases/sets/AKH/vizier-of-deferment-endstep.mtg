@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.AKH.vizier-of-deferment-endstep";
+case = "A Vizier that enters in an end step does not return the exiled card in that end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Vizier of Deferment"];
+covers = ["603.7b", "513.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "008d5896-6fc9-4aaa-8c6f-a44c2feb98bb" as $card { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af3; }
+  
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf3; }
+}
+
+actions {
+  A attack [$g] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $card;
+  B choose for $card choice 0 = $g;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = true;
+}

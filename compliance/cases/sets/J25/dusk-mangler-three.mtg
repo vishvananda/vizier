@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.dusk-mangler-three";
+case = "A player who is at four life loses the game, and the dies trigger of the creature that this player sacrificed never happens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Dusk Mangler"];
+covers = ["800.4a", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 4; }
+  player C { life = 20; }
+  card oracle "74de3356-9779-40f9-9881-fe795a1d5bbd" as $card { owner = A; zone = hand; }
+  card oracle "7c3ff360-461a-44f3-a8f2-eb061b149cf5" as $spawn { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hc { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  C choose for $card choice 0 = $hc;
+}

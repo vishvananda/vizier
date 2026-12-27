@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.traveling-chocobo-wan-shi-tong";
+case = "A Bird with X cast from the top triggers its enters ability twice, each with the same X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN"];
+covers = ["603.2d", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2e5675d3-3fb0-43b5-a65c-95aacbe48bf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59" as $wan; }
+}
+
+actions {
+  A cast $wan choosing { variable x = 2; };
+  A choose for $wan choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOW.kindly-ancestor-twice";
+case = "A second instance of lifelink from the Embrace gains no additional life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Kindly Ancestor // Ancestor's Embrace"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 1, colorless: 1 };
+  card oracle "ee049bf3-b31c-4dcc-996f-bb076848432b" as $card { owner = A; zone = graveyard; }
+  card oracle "ee049bf3-b31c-4dcc-996f-bb076848432b" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back targeting $front;
+  A attack [$front] at B;
+}

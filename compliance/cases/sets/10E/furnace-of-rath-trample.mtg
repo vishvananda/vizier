@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.10E.furnace-of-rath-trample";
+case = "A trampling attacker with two damage on the blocker and one on the player deals four and two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Furnace of Rath"];
+covers = ["702.19b", "702.19c", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "360f7bfd-3b4c-4e87-a251-fd55c8a62320" as $pal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$pal] at B hold;
+  A pass priority; B pass priority;
+  B block [$block -> $pal];
+  A assign combat_damage from $pal = [$block: 2, B: 1];
+}

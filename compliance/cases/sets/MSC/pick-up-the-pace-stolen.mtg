@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.MSC.pick-up-the-pace-stolen";
+case = "The player who took the enchantment may cast the card that it exiled, in a turn in which that player attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Pick Up the Pace"];
+covers = ["607.2a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "873e739c-edf4-46a7-9024-5caaf87f507e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $bgob { owner = B; zone = hand; }
+  card oracle "8bb51dd2-cc62-48ea-ae8e-52351073a8c9" as $thief { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v7 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v8 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $v9 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A cast $gob;
+  A attack [$gob] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $thief choosing { target_group 65537 = [$card]; };
+  B cast $bgob;
+  B attack [$bgob] at A;
+  B cast $top targeting A;
+}

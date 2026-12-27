@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BFZ.ulamog-the-ceaseless-hunger-countered";
+case = "Ulamog that is countered with its cast trigger on the stack still has the two targets exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Ulamog, the Ceaseless Hunger"];
+covers = ["603.2", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = { blue: 2 };
+  card oracle "0bfa4512-e35a-4c93-b324-80ec659f5a97" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A choose for $card choice 0 = [$b1, $b2];
+  A pass priority;
+  B cast $counter targeting $card;
+}

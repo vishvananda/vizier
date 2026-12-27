@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.disruptor-flute-giant-named";
+case = "With Bonecrusher Giant named, Stomp still costs two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["201.4", "715.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d6c46906-1339-4440-8cd0-2bb9890d4975" as $card { owner = A; zone = hand;  }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Bonecrusher Giant";
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

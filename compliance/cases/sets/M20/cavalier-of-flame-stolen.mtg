@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.M20.cavalier-of-flame-stolen";
+case = "a stolen Cavalier that dies counts the thief's lands and hits the owner, the third player and their planeswalkers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Flame"];
+covers = ["603.3a", "603.10a", "120.3c"];
+
+state {
+  turn turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = { red: 1, colorless: 2 };
+  mana C = {  };
+  card oracle "98b19afc-7696-46b9-96f0-7f7c60003e1c" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; zone = graveyard;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; zone = graveyard;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; zone = graveyard;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $ja { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jc { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C; counters = {"loyalty": 5}; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = B; zone = battlefield; controlled_since = before_current_turn; controller = B;  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c3; }
+}
+
+actions {
+  B cast $act targeting $card;
+  B activate $seer ability printed 1 choosing { sacrifice = $card; };
+  B choose for $seer choice 0 = [];
+  B pass priority; C pass priority; A pass priority;
+}

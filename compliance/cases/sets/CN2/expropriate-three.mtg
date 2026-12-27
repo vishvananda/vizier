@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CN2.expropriate-three";
+case = "With three voters each money vote takes a permanent that the voter owns, also from another player's control, and one time vote gives one extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Expropriate"];
+covers = ["701.38a", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { blue: 2, colorless: 7 };
+  mana B = {};
+  card oracle "a69265b2-0e37-4d86-866e-e4a923233b4d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $theirs { owner = B; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cm { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  B choose for $card choice 0 = 2;
+  C choose for $card choice 0 = 1;
+  A choose for $card choice 0 = [$mine];
+  A choose for $card choice 0 = [$theirs];
+}

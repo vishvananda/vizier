@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.conduit-of-worlds-cascade";
+case = "A spell with cascade cast by the Conduit cannot cast the card that its cascade exiles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Conduit of Worlds"];
+covers = ["101.2", "702.85a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ed14be15-8f8d-4fe3-a147-f5da8ed873bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f7e85cf-afee-4041-9436-1fb69b4ec292" as $marine { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $marine;
+  A choose for $card choice 0 = $marine;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $marine choice 0 = B;
+  A pass priority; B pass priority;
+}

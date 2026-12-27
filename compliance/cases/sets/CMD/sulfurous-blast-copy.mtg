@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMD.sulfurous-blast-copy";
+case = "A copy of a Sulfurous Blast cast in a main phase deals only 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "f2b4f37b-270b-4746-83b3-51ff88ee3491" as $card { owner = A; zone = hand;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $tw targeting $card;
+  A pass priority; B pass priority;
+}

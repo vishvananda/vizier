@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WTH.manta-ray-stolen";
+case = "Control Magic gives the Ray to a player without an Island, who sacrifices it to its owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH"];
+covers = ["608.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "d5129531-e4b6-454e-9c67-dae925c8f2ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ai { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $cm targeting $card;
+}

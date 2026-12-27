@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIR.tainted-specter-leyline";
+case = "A card that is exiled instead of going to the graveyard was still discarded, so the damage is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Tainted Specter"];
+covers = ["701.9a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "fc638800-6aec-4a48-ad2c-c9a5ce93c236" as $specter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $ley { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $specter ability printed 2 targeting B;
+  B choose for $specter choice 0 = false;
+  B choose for $specter choice 0 = $h;
+}

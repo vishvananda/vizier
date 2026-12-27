@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DIS.demonfire-hellbent-late";
+case = "Hellbent applies when the hand is empty as Counterspell resolves, although a card was there as Demonfire was cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS"];
+covers = ["702.45a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 };
+  mana B = { blue: 2 };
+  card oracle "314a5c76-1a68-433b-a383-1834400254a8" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+A cast $card hold choosing { variable x = 3; target_group 1 = [B]; };
+A cast $shock targeting B hold;
+A pass priority;
+B cast $cs targeting $card hold;
+B pass priority;
+A pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

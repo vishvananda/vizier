@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ICE.infernal-denizen-bounced";
+case = "Denizen returned to the hand with its tap ability on the stack never gets the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Infernal Denizen"];
+covers = ["611.2b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "168336e2-d795-4b75-bf21-ce128b0dd7b0" as $mentor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f33aced-c737-4b3c-ba25-aff7b340c2d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $un targeting $card hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

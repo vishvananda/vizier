@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.bitter-chill-cloudshift";
+case = "A creature that left and returned with the trigger on the stack is not tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "be0dcad2-8e84-4e9f-b69c-837b40b8fb83" as $card { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $cs targeting $bear;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

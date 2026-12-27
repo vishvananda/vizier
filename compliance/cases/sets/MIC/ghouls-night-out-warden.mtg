@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MIC.ghouls-night-out-warden";
+case = "A Soul Warden from the graveyard of B sees the Hill Giant of C that enters with it, and A without a creature card gets nothing from the own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC"];
+covers = ["603.6a", "101.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "cc9f9f14-a11c-4e33-9e11-8bf6ef13cf2b" as $card { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $warden;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority; C pass priority;
+}

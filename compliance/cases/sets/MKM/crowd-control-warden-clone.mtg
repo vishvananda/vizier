@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKM.crowd-control-warden-clone";
+case = "A Clone of the Warden counts the first Warden and the Bears as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM"];
+covers = ["707.5", "614.1c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "439e59ab-0350-4729-9352-60e697eaa78d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C21.geometric-nexus-stomp";
+case = "Stomp gives Geometric Nexus two counters, the mana value of the Adventure and not of the Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Geometric Nexus"];
+covers = ["715.3b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "935bcf49-ec8b-4ad6-b12d-77dc7cccf1d4" as $nexus { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

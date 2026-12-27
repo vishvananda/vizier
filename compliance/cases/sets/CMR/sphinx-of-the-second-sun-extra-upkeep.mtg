@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMR.sphinx-of-the-second-sun-extra-upkeep";
+case = "The upkeep of the added beginning phase triggers Doomsday Excruciator again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Sphinx of the Second Sun"];
+covers = ["500.8", "503.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "516101be-be39-4d84-8fee-d8a79930dd0a" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ad0db433-a406-4ef0-8ffa-416af610c4e7" as $ex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa3 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa4 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb2 { owner = B; } }
+}
+
+actions {
+  A attack [] at B;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+ A pass priority; B pass priority;
+}

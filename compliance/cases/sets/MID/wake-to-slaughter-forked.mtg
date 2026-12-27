@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MID.wake-to-slaughter-forked";
+case = "A copy under the control of the opponent takes new targets from the graveyard of that player and the caster chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID"];
+covers = ["707.10", "707.10c", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc" as $wake { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.graveyard bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub; }
+}
+actions {
+  A cast $wake hold choosing { target_group 1 = [$giant, $bear]; };
+  A pass priority;
+  B cast $tw targeting $wake hold;
+  B pass priority; A pass priority;
+  B choose for $tw choice 0 = [$theirs, $cub];
+  A pass priority; B pass priority;
+  B choose for $created_copy_1 choice 0 = A;
+  A choose for $created_copy_1 choice 0 = [$cub];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.lavabrink-venturer-even-sorcerer";
+case = "With even chosen an ability of a source of mana value three can target and damage it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Lavabrink Venturer"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ea66ffa3-d084-434f-91a6-fdff49806285" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $card;
+}

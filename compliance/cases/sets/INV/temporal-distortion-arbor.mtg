@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.temporal-distortion-arbor";
+case = "A tapped Dryad Arbor gets one hourglass counter and a second order to tap it gives no more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Temporal Distortion"];
+covers = ["603.2e", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b0a16783-31c2-4b2a-835d-774dc385f99a" as $dist { owner = B; controller = B; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+  A cast $twiddle targeting $arbor;
+  A choose for $twiddle choice 0 = tap;
+}

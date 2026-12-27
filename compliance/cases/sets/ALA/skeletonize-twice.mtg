@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ALA.skeletonize-twice";
+case = "Two copies of Skeletonize on one creature give two tokens when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Skeletonize"];
+covers = ["603.7a", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "2a4cde8f-38e0-439b-9928-95ab23317f70" as $card { owner = A; zone = hand; }
+  card oracle "2a4cde8f-38e0-439b-9928-95ab23317f70" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $second targeting $crab;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

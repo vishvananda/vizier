@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JOU.godhunter-octopus-walker-other";
+case = "With three players the Octopus cannot attack a planeswalker when its controller has no enchantment, although the other opponent has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Godhunter Octopus"];
+covers = ["508.1c", "508.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "930b48b8-dbd1-4109-9eaa-7d7e9a04fa5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card -> $jace] at C;
+}

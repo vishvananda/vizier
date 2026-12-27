@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ARN.eye-for-an-eye-two";
+case = "Two Eyes for an Eye on one Shock reflect two damage each, once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Eye for an Eye"];
+covers = ["609.7a", "614.5", "616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = { red: 1 };
+  card oracle "22647b1a-5a7c-41b5-b820-b2e9f49c7aad" as $eye { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "22647b1a-5a7c-41b5-b820-b2e9f49c7aad" as $eye2 { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $eye hold;
+  A pass priority; B pass priority;
+  A choose for $eye choice 0 = $shock;
+  A cast $eye2 hold;
+  A pass priority; B pass priority;
+  A choose for $eye2 choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $eye choice 0 = 1;
+}

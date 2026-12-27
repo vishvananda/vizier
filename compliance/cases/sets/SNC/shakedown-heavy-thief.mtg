@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.shakedown-heavy-thief";
+case = "The draw that the defending player offers is taken by that player's Notion Thief, and Shakedown Heavy still untaps and leaves combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Shakedown Heavy"];
+covers = ["118.11", "118.12", "506.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "77b24f10-93af-44b9-af78-3a2f5ab32251" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $thief { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atop; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

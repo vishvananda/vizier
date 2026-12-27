@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CHK.nezumi-shortfang-empty-hand";
+case = "An opponent with no cards discards nothing and the creature still flips";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Nezumi Shortfang // Stabwhisker the Odious"];
+covers = ["616.1"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { black: 1, colorless: 1 };
+card oracle "45c8e860-5ce5-4a1c-aebe-97ddffcb2f74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A activate $card ability printed 1 targeting B;
+}

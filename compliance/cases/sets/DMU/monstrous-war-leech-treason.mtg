@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.monstrous-war-leech-treason";
+case = "A stolen War-Leech is sized by the graveyard of its new controller with Act of Treason in it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU"];
+covers = ["604.3", "704.3", "608.2n"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b92f2a4c-36dc-40a6-a874-7405fc97fb7a" as $leech { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = graveyard; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $act { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $act targeting $leech;
+}

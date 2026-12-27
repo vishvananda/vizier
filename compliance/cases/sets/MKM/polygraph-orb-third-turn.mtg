@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MKM.polygraph-orb-third-turn";
+case = "In the turn of the third player that player chooses first and then the second player, and each does what was chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Polygraph Orb"];
+covers = ["101.4", "602.2b", "701.59a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "bb039957-9e88-48cf-b41c-38d42eb87251" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $chand { owner = C; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bhand { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $ev { owner = A; zone = graveyard; }
+}
+
+actions {
+  C pass priority;
+  A activate $card ability printed 2 hold choosing { exile = $ev; };
+  A pass priority; B pass priority; C pass priority;
+  C choose for $card choice 0 = true;
+  C choose for $card choice 0 = [$bear];
+  B choose for $card choice 0 = false;
+}

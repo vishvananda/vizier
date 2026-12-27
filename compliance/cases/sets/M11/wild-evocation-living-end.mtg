@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.M11.wild-evocation-living-end";
+case = "Living End, which has no mana cost, is cast for the third player without paying it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["601.3", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9cf1af53-ab9f-4cce-bdb5-2c13b805523d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $le { owner = C; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $cg { owner = C; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ag { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libc4; }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C choose for $card choice 0 = $le;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.WTH.goblin-vandal-walker";
+case = "attacking a planeswalker, the Vandal destroys an artifact of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Goblin Vandal"];
+covers = ["508.5", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {  };
+  mana B = {  };
+  mana C = {  };
+  card oracle "50bebbb9-01b7-4eb6-8efd-307c9bcd2517" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring2 { owner = B; zone = battlefield; controlled_since = before_current_turn; controller = B;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; zone = battlefield; controlled_since = before_current_turn; controller = C; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_c3; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+  A choose for $card choice 0 = $ring;
+  A pass priority; B pass priority; C pass priority;
+  A payment activate $m;
+  A payment commit;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.EOC.tekuthal-inquiry-dominus-counter";
+case = "Three counters from a creature, an artifact and a planeswalker pay the cost, and the indestructible counter keeps Tekuthal alive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Tekuthal, Inquiry Dominus"];
+covers = ["602.2b", "122.1b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4716ab91-30e6-4c63-8389-a9db8f9414d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+  card oracle "03dafab4-841f-41cb-8f2e-8188f5177837" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A payment spend blue;
+  A payment spend blue;
+  A payment spend colorless;
+  A payment remove "+1/+1" from $bear;
+  A payment remove "oil" from $sac;
+  A payment remove "loyalty" from $jace;
+  A payment commit;
+  A pass priority;
+  B cast $murder targeting $card;
+}

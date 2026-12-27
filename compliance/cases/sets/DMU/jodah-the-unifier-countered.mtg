@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMU.jodah-the-unifier-countered";
+case = "The trigger still finds and casts a card after the legendary spell was countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU"];
+covers = ["603.3", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; }
+  mana A = { white: 1, black: 1 };
+  mana B = { blue: 2 };
+  card oracle "490a8045-e160-4ccf-a05e-658ad2b7ac2d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "334e83cd-b513-4bd4-89a2-86875667e6c4" as $spell { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $counter targeting $spell hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $isa;
+  A pass priority; B pass priority;
+}

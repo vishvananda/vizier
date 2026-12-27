@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.custodi-squire-response";
+case = "The vote takes place with the Squire gone and returns the chosen card to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Custodi Squire"];
+covers = ["113.7a", "701.38a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 4};
+  mana B = {blue: 1};
+  
+  card oracle "07c7193e-f591-4aee-a3cc-3a2c52a38f9b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $un targeting $card;
+  A choose for $card choice 0 = $g1;
+  B choose for $card choice 0 = $g1;
+}

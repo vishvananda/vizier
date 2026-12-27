@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ACR.haytham-kenway-copy";
+case = "A copy of the enters ability with new targets exiles more creatures and all come back when Haytham is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Haytham Kenway"];
+covers = ["707.10c", "610.3", "115.7d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {white: 1, blue: 1, colorless: 4, black: 3};
+  mana B = {};
+  mana C = {};
+  
+  card oracle "ee6a9bac-cf5b-4edd-8cb2-874d8dd0e62a" as $card { owner = A; zone = hand; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$b1];
+  A choose for $card choice 1 = [$c1];
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $res choice 0 = [$b2];
+  A choose for $res choice 1 = [$c2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A cast $mu targeting $card;
+}

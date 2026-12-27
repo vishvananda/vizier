@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JUD.battlefield-scrounger-flickered";
+case = "A flickered Scrounger is a new object and may use threshold again in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD"];
+covers = ["400.7", "602.5b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "92ac7531-10bb-47a2-9dd0-378d547b4ed6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g10; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { exile = $g1; exile = $g2; exile = $g3; };
+  A cast $shift targeting $card;
+  A activate $card ability printed 1 choosing { exile = $g4; exile = $g5; exile = $g6; };
+}

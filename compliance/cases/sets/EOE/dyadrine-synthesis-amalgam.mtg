@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOE.dyadrine-synthesis-amalgam";
+case = "Dyadrine cast with X equal to three enters with five counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Dyadrine, Synthesis Amalgam"];
+covers = ["601.2h", "614.12", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "618a2272-62e0-4d0e-834d-7b81719eba12" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

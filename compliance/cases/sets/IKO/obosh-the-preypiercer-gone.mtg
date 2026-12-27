@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.obosh-the-preypiercer-gone";
+case = "The ping of a Prodigal Sorcerer that was destroyed is still doubled by its last known mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO"];
+covers = ["608.2h", "113.7a", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "6985c8a9-9299-461b-8bef-bd2b2c739c11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+actions {
+  A activate $tim ability printed 1 hold targeting B;
+  A pass priority;
+  B cast $murder targeting $tim;
+}

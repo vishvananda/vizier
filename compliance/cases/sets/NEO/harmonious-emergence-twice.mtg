@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.harmonious-emergence-twice";
+case = "With two Emergences one destruction costs only one of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Harmonious Emergence"];
+covers = ["616.1", "614.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 8};
+  mana B = {black: 3};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ad8fd4e9-f6ae-4f24-b806-4509c8f4ee47" as $aura { owner = A; zone = hand; }
+  card oracle "ad8fd4e9-f6ae-4f24-b806-4509c8f4ee47" as $aura2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A cast $aura2 targeting $land;
+  A pass priority;
+  B cast $murder targeting $land;
+  A choose for $murder choice 0 = 2;
+}

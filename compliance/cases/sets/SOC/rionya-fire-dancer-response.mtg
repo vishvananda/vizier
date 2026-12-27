@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOC.rionya-fire-dancer-response";
+case = "An instant cast while the combat trigger is on the stack is counted, so Rionya makes two copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rionya, Fire Dancer"];
+covers = ["608.2h", "603.3", "707.2"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "be4f47e9-1bd2-4aa9-bc85-3f203ad21639" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bear;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

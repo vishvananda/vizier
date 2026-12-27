@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.the-animus-legend";
+case = "A legendary creature that becomes a copy of a legend you control makes the legend rule apply";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR"];
+covers = ["704.5j","707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e0062fb-aff8-4c41-96eb-1af656d8b195" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $jori { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $x { owner = A; zone = exile; counters = {"memory": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$jori]; target_group 2 = [$x]; };
+  A choose for $isa choice 0 = $isa;
+}

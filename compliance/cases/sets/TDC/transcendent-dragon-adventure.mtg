@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDC.transcendent-dragon-adventure";
+case = "A countered Adventure is exiled and the Dragon player casts the creature half free under their control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC"];
+covers = ["715.3", "608.2g"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "e83a629e-2d74-48e2-ad4d-f390067cc51a" as $dragon { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  B pass priority;
+  A cast $dragon hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dragon choice 0 = $spell;
+  B pass priority;
+  A pass priority;
+  A choose for $dragon choice 0 = $spell;
+  A choose for $spell choice 0 = 264001;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,7 @@
+legal;
+$card.name = "Absorbing Man";
+$card.card_types = ["Creature", "Enchantment"];
+$card.subtypes = ["Human", "Saga", "Villain"];
+$card.zone = battlefield;
+B.life = 16;
+battlefield.objects = [$card, $x];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WTH.zombie-scavengers-blocks";
+case = "Regenerated as a blocker the Scavengers survive lethal damage and become tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH"];
+covers = ["701.19a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8c5298da-6759-444e-8870-6c96d226c940" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $high; }
+}
+
+actions {
+  B attack [$giant] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$z -> $giant];
+  B pass priority;
+  A activate $z ability printed 1 choosing { exile = $high; };
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ICE.winter-s-chill-concede";
+case = "In a game of three the player who cast Winter's Chill concedes before the end of combat, and the unpaid attacker is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["800.4a", "800.4d", "603.7"];
+
+state {
+  turn turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "ae78d498-11c7-427f-9d13-3f1b7096f803" as $chill { owner = C; zone = hand;  }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $snow { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+   player A { life = 20; }
+   player B { life = 20; }
+   player C { life = 20; }
+}
+
+actions {
+  A attack [$boar] at B hold;
+  A pass priority;
+  B pass priority;
+  C cast $chill choosing { variable x = 1; target_group 1 = [$boar]; };
+  A payment cancel;
+  A payment cancel;
+  C concede;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

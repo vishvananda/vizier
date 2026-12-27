@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.wake-to-slaughter-target-reclaimed";
+case = "With one of two targets gone the other one goes to the hand and nothing returns to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc" as $wake { owner = A; zone = hand; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $rec { owner = A; controller = A; zone = battlefield; }
+  zone A.graveyard bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+actions {
+  A cast $wake hold choosing { target_group 1 = [$giant, $bear]; };
+  A activate $rec ability printed 1 targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $wake choice 0 = B;
+  B choose for $wake choice 0 = [$giant];
+}

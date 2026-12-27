@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.gratuitous-violence-gone";
+case = "The damage of a creature that has been destroyed with its ability on the stack is still doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Gratuitous Violence"];
+covers = ["608.2h", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "7c340a39-4ee0-4ba1-bb66-6674f8020fda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sor ability printed 1 hold targeting B;
+  A cast $m targeting $sor hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

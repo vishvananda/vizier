@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.flame-blessed-bolt-prevented";
+case = "A creature whose damage was prevented is still exiled when it is destroyed later that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25"];
+covers = ["608.2c", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "6a521eed-0965-4fce-8a11-190dc2863da8" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab hold;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [$crab]; };
+  A cast $murder targeting $crab;
+}

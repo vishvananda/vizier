@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FUT.oriss-samite-guardian-own-attack";
+case = "Creatures of the other player still attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Oriss, Samite Guardian"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d6e0dab-400a-4761-8343-92c7eb7e8735" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8d6e0dab-400a-4761-8343-92c7eb7e8735" as $dup { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $dup; target_group 1 = [B]; };
+  A attack [$b] at B;
+}

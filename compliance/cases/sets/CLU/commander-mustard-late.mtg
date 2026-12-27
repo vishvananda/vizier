@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLU.commander-mustard-late";
+case = "A Soldier token that appears after the activation of Commander Mustard does not get the attack trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Commander Mustard"];
+covers = ["611.2c", "702.10b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3fdbe867-63cd-42c5-9843-46b0992b9628" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $alarm;
+  A attack [$card, $created_token_1] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

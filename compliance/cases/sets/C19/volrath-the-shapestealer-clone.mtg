@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C19.volrath-the-shapestealer-clone";
+case = "A Clone of Volrath that copies a Wurm is 7/5 and can become a copy of something else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19"];
+covers = ["707.3","707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a70d8e3d-a62d-4c4c-890b-e502e48c4475" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $drag { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand;  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $wurm;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 targeting $wurm;
+  A attack [] at B;
+  A cast $cl;
+  A choose for $cl choice 0 = $card;
+  A activate $cl ability printed 2 targeting $wurm;
+}

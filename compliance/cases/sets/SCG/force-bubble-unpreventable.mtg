@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SCG.force-bubble-unpreventable";
+case = "Damage that cannot be prevented is still replaced by depletion counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG"];
+covers = ["614.6", "120.3f"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "655ae8e7-372b-4d8d-b33f-4aca46831abb" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2608df54-dfbe-417d-aef5-49afbdfb03da" as $l { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B attack [$m] at A;
+}

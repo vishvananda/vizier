@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMP.magnetic-web-must-block-that-one";
+case = "A magnet creature cannot block another attacker instead of the magnet attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Magnetic Web"];
+covers = ["509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c62c8006-5650-43cb-8247-da097aa42376" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"magnet": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"magnet": 1}; }
+}
+
+actions {
+  A attack [$att, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $other];
+}

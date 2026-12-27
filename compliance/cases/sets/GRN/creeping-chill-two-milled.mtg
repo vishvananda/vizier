@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GRN.creeping-chill-two-milled";
+case = "Two milled Chills each drain once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN"];
+covers = ["603.2", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, black: 1 };
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g7; card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $c1; card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $c2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $gl targeting A;
+  A choose for $c1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $c1 choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $c2 choice 0 = true;
+}

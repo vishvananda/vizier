@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ICE.snowblind-walker";
+case = "A creature attacking a planeswalker gets the minus from the snow lands of the controller of that planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["508.5", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3f8bfa3d-7490-4259-a403-d13585ed2f66" as $aura { owner = A; zone = hand;  }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $aura targeting $att;
+  A attack [$att -> $jace] at B;
+}

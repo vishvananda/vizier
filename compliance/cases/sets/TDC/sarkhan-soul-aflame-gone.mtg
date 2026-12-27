@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDC.sarkhan-soul-aflame-gone";
+case = "Sarkhan becomes a copy of a Dragon that was destroyed with the trigger on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Sarkhan, Soul Aflame"];
+covers = ["608.2h", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "bbcae463-ba05-4cfe-9c25-13f2e64698c7" as $sarkhan { owner = A; controller = A; zone = battlefield; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $dragon hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $dragon hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $sarkhan choice 0 = true;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.baithook-angler-blink";
+case = "A disturbed Drifter that is exiled and returned comes back as Baithook Angler";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Baithook Angler // Hook-Haunt Drifter"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, white: 1, colorless: 1 };
+  card oracle "c6bb4b41-8dae-429a-b928-ae9d39c74711" as $card { owner = A; zone = graveyard; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A cast $cs targeting $card;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MKC.marvo-deep-operative-walker";
+case = "Marvo attacks a planeswalker of a third player, clashes with that player and casts Stomp free after winning";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Marvo, Deep Operative"];
+covers = ["508.5", "701.30d", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "317ab0b3-1163-4893-a881-4c397feb213d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 6}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atop; }
+  zone B.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $btop; }
+  zone C.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ctop; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = [$atop];
+  C choose for $card choice 0 = [];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = $giant;
+  A choose for $giant choice 0 = 264002;
+  A choose for $giant choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+}

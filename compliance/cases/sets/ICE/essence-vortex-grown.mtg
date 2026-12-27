@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ICE.essence-vortex-grown";
+case = "The controller pays life equal to the toughness that the creature has as Essence Vortex resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "ea38a211-a7b0-49fe-b5dc-7eca7610cccb" as $card { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold targeting $bear;
+  A pass priority;
+  B cast $gg hold targeting $bear;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+}

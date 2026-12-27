@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.C21.gideon-champion-of-justice-taken";
+case = "A creature Gideon under the other player's control can block one of the creatures that attack him, and the damage of both is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Gideon, Champion of Justice"];
+covers = ["506.3", "509.1a", "615.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "5843bf12-27db-4e7d-81ee-98874bea72c7" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $arm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $ray targeting $card;
+  A attack [$bear -> $card, $arm -> $card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $bear];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

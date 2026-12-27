@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.abby-merciless-soldier-blink";
+case = "When the controller of Abby blinks it, it enters under the control of that player's opponent, its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Abby, Merciless Soldier"];
+covers = ["614.12", "616.1b", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "e05efd01-0202-4bd6-bac6-c6210819d463" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shift targeting $card;
+  B choose for $shift choice 0 = A;
+}

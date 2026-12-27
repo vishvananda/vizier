@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.bubbling-beebles-siege";
+case = "The protector of an attacked Siege is the defending player, so the protector enchantment stops the block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Bubbling Beebles"];
+covers = ["508.5", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75903c3b-2dbe-4662-b6a8-39599e49adde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"defense": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card -> $siege] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$x -> $card];
+}

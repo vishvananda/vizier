@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTC.savvy-trader-commander";
+case = "The commander cast from the command zone costs one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c1aba8c7-d940-4d5d-a176-68cc226906de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $cmd { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $cmd;
+}

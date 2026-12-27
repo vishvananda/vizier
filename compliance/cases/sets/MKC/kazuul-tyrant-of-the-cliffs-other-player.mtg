@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKC.kazuul-tyrant-of-the-cliffs-other-player";
+case = "A creature that attacks a third player gives no trigger and one that attacks the controller gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Kazuul, Tyrant of the Cliffs"];
+covers = ["603.4", "508.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "f8bf3d91-cb50-48ce-88c6-cdcb37b64b57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$b1 -> A, $b2 -> C] at A;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.tomb-of-horrors-adventurer-aura";
+case = "The copy of an Aura spell may enchant another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tomb of Horrors Adventurer"];
+covers = ["707.10", "608.3"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { blue: 2, red: 1, colorless: 2 };
+mana B = {};
+card oracle "4f429b99-6aca-409f-9d2e-5743d81f1f22" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = A; zone = hand; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $s1 targeting B;
+A cast $cm targeting $bear hold;
+A pass priority;
+B pass priority;
+A choose for $card choice 0 = $mem;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

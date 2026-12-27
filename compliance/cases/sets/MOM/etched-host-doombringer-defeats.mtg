@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.etched-host-doombringer-defeats";
+case = "Removing the last defense counters defeats the battle and its controller may cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM"];
+covers = ["310.12b", "704.5v"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 2, colorless: 3 };
+  card oracle "85c799e9-74d5-459e-b168-b95ed78cd4e9" as $host { owner = A; zone = hand; }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"defense": 2}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+}
+
+actions {
+  A cast $host;
+  A choose for $host choice 0 = [2];
+  A choose for $host choice 0 = [$siege];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $siege choice 0 = [];
+}

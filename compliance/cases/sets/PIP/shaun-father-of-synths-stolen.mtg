@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.PIP.shaun-father-of-synths-stolen";
+case = "A stolen Shaun that dies does not exile the Synth token of its former controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Shaun, Father of Synths"];
+covers = ["603.3a", "109.5"];
+
+state {
+mana B = {};
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = {};
+card oracle "0bd11d6c-b707-4b37-b49c-a3274b2a5a81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = B; zone = hand; }
+card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; }
+card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = B; controller = B; zone = battlefield; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; }
+card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; }
+zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; }
+}
+
+actions {
+A attack [$bark] at B hold;
+A choose for $card choice 0 = $bark;
+A pass priority;
+B pass priority;
+A choose for $card choice 0 = true;
+B block [];
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B cast $cm targeting $card;
+B cast $murder targeting $card;
+}

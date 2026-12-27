@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EMN.conduit-of-storms-paid";
+case = "Partner with two red and three other mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Conduit of Storms // Conduit of Emrakul"];
+covers = ["602.2b", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 2, colorless: 3 };
+  card oracle "1c4cf7c9-9dc5-49da-8d43-1ecd41c74ad3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

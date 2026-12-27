@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.STX.devastating-mastery-copy";
+case = "A copy of the Mastery cast for the alternative cost lets an opponent of the copy's controller return a permanent before all are destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Devastating Mastery"];
+covers = ["707.10", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = { white: 2, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "07bfb7d2-f171-4ce1-876a-f9fb5c7cd11a" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $tw targeting $card;
+  B choose for $created_copy_1 choice 0 = A;
+  A choose for $created_copy_1 choice 0 = [$abear];
+}

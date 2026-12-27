@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BFZ.ulamog-the-ceaseless-hunger-short";
+case = "Ulamog that attacks a planeswalker of the third player exiles that player's whole library of two cards, and that player does not lose until a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Ulamog, the Ceaseless Hunger"];
+covers = ["508.5", "704.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0bfa4512-e35a-4c93-b324-80ec659f5a97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; }
+}
+
+actions {
+  A attack [$card -> $jace] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+  A pass priority; B pass priority; C pass priority;
+}

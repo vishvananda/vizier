@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.systems-override-doubled";
+case = "With Doubling Season twenty charge counters are put on the Spacecraft and only ten are removed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE"];
+covers = ["614.1", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c9d9d47-1eb6-4981-ba83-d5ec04906e71" as $override { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+}
+actions {
+  A cast $override targeting $target;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

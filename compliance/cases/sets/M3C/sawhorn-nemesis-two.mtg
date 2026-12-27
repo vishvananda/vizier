@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M3C.sawhorn-nemesis-two";
+case = "Two Nemeses that chose the same player quadruple the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["614.5", "616.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "2f9107c5-991a-4c20-9b77-2e2fb4b9dc53" as $card { owner = A; zone = hand; }
+  card oracle "2f9107c5-991a-4c20-9b77-2e2fb4b9dc53" as $other { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A cast $other;
+  A choose for $other choice 0 = B;
+  A cast $shock targeting B;
+  B choose for $card choice 0 = 1;
+}

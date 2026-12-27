@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LRW.pollen-lullaby-in-their-upkeep";
+case = "A clash won in the upkeep of the opponent holds their attacking creature tapped through the next untap step of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW"];
+covers = ["502.3", "611.2", "701.30d"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1f64d70d-ea38-4419-be91-8b68aab3401e" as $p { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+actions {
+  B pass priority;
+  A cast $p;
+  A choose for $p choice 0 = B;
+  B choose for $p choice 0 = [$b1];
+  A choose for $p choice 0 = [$a1];
+  B attack [$x] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B attack [] at A;
+}

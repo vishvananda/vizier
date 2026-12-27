@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C15.breath-of-darigaaz-copykicked";
+case = "A copy of a kicked Breath of Darigaaz is kicked too and each deals 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15"];
+covers = ["707.10", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3, blue: 2 };
+  mana B = {};
+  card oracle "1954994f-17bf-4ea5-af72-60f9bfcb6569" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { choice 0 = true; };
+  A cast $tw targeting $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

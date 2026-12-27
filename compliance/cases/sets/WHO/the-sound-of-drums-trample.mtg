@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WHO.the-sound-of-drums-trample";
+case = "Trample damage is assigned with the power and then doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["702.19b", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0afcc646-cb34-4c0e-b3f5-4115ad4faa8e" as $card { owner = A; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gigas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $card targeting $gigas;
+A attack [$gigas] at B hold;
+A pass priority;
+B pass priority;
+B block [$bear -> $gigas];
+A pass priority;
+B pass priority;
+A assign combat_damage from $gigas = [$bear: 2, B: 3];
+}

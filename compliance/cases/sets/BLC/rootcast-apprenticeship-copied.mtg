@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BLC.rootcast-apprenticeship-copied";
+case = "A copy by the opponent that keeps its targets cannot make that player sacrifice as an opponent of itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Rootcast Apprenticeship"];
+covers = ["707.10c", "608.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "ffe13100-99dd-41e3-82ba-eaead6fd0113" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 1, mode 1, mode 4]; target_group 1 = [$bear]; target_group 2 = [$bear]; target_group 3 = [B]; };
+  A pass priority;
+  B cast $tw targeting $card hold;
+  B pass priority; A pass priority;
+  B cancel decision;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = [$r1];
+}

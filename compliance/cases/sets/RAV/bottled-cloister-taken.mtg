@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.RAV.bottled-cloister-taken";
+case = "A player who takes the Cloister gets back only the own cards, and the cards of the first owner stay in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Bottled Cloister"];
+covers = ["607.2a", "109.5", "603.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1fd5e5e7-f23d-4891-86c4-268195ea09fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = hand; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $conf { owner = B; zone = hand; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l0 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l4 { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $l5 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $conf targeting $card;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

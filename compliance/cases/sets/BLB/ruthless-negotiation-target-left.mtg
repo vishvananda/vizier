@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLB.ruthless-negotiation-target-left";
+case = "A flashback Ruthless Negotiation whose only target left the game draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Ruthless Negotiation"];
+covers = ["800.4a", "608.2b", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {black: 1, colorless: 4};
+  mana B = {};
+  mana C = {};
+  
+  card oracle "a82ea8f2-e576-46cd-aa08-9c98d6029db4" as $card { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ch { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af3; }
+  
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf3; }
+  
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf3; }
+}
+
+actions {
+  A cast $card hold targeting C;
+  A pass priority; B pass priority;
+  C concede;
+  A pass priority; B pass priority;
+}

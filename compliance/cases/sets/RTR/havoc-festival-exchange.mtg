@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RTR.havoc-festival-exchange";
+case = "An exchange of life totals does not happen at all when one player would gain life by it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Havoc Festival"];
+covers = ["119.7", "701.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  player A { life = 5; }
+  player B { life = 15; }
+  card oracle "af0dd100-67f0-4d7c-a65b-b2c7149288f7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $conduit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $conduit ability printed 1 choosing { target_group 1 = [A, B]; };
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BBD.archfiend-of-despair-two-of-them";
+case = "Two Archfiends double the loss of each opponent twice with three players and leave their controller alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Archfiend of Despair"];
+covers = ["603.3b", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "9c36760b-57c5-488b-afc9-ef141942c6ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c36760b-57c5-488b-afc9-ef141942c6ab" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting A;
+  A cast $s2 targeting B;
+  A cast $s3 targeting C;
+  A cast $s4 targeting C;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

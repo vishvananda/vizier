@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.harmonious-emergence-ray";
+case = "An Aura on a land you control goes to the graveyard when another player takes control of that land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Harmonious Emergence"];
+covers = ["704.5m", "303.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 3};
+  mana B = {blue: 4};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ad8fd4e9-f6ae-4f24-b806-4509c8f4ee47" as $aura { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $land;
+  A pass priority;
+  B cast $ray targeting $land;
+}

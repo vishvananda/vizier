@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MKC.prisoner-s-dilemma-forked";
+case = "A copy controlled by an opponent asks the opponents of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC"];
+covers = ["707.10", "109.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana C = {};
+  mana A = { red: 2, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "fecbbc79-2f74-46b3-a049-45736f904f58" as $pd { owner = A; zone = hand; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib0 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib1 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib2 { owner = C; } }
+}
+
+actions {
+  A cast $pd hold;
+  A pass priority;
+  B cast $fork targeting $pd;
+  A choose for $created_copy_1 choice 0 = 1;
+  C choose for $created_copy_1 choice 0 = 1;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $pd choice 0 = 2;
+  C choose for $pd choice 0 = 1;
+}

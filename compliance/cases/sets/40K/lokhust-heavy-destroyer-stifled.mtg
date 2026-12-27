@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.40K.lokhust-heavy-destroyer-stifled";
+case = "With the delayed exile countered the unearthed Destroyer stays, and it is still exiled instead of dying later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Lokhust Heavy Destroyer"];
+covers = ["702.84a", "603.7", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "fd03f20a-d365-48fb-8b2a-ad4b502a0045" as $lok { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $stifle { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $lok ability printed 3;
+  A choose for $lok choice 0 = [$mine];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $stifle targeting $created_ability_1 hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $murder targeting $lok hold;
+  B pass priority; A pass priority;
+}

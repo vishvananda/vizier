@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M3C.aurora-shifter-legend";
+case = "The Shifter becomes a copy of a legendary creature of its controller and the legend rule leaves one of the two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["704.5j", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d499e473-aed8-4c8b-8cf0-a43bcc5f40cf" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3ed14ea7-ee62-4604-af3b-deafb00108c3" as $r { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; }
+}
+
+actions {
+  A cast $r;
+  A choose for $r choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $k choice 0 = 1;
+  A choose for $k choice 0 = $dog;
+  A pass priority; B pass priority;
+  A choose for $dog choice 0 = $k;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OGW.remorseless-punishment-damaged";
+case = "A creature with lethal damage once Elesh Norn is gone can still be sacrificed in the second run";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW"];
+covers = ["704.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "42e07167-b490-46ad-9b5c-b483a4bb64e3" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand;  }
+  card oracle "958d71ff-c9f7-46f0-96ca-79e7f4d65a16" as $lord { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padB2; }
+}
+
+actions {
+  A cast $sh targeting $bear;
+  A cast $card targeting B;
+  B choose for $card choice 0 = 2;
+  B choose for $card choice 0 = [$lord];
+  B choose for $card choice 0 = 2;
+  B choose for $card choice 0 = [$bear];
+}

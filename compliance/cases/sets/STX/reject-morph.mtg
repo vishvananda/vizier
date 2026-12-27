@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.STX.reject-morph";
+case = "A face-down creature spell is a legal target and is exiled face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { colorless: 3 };
+  card oracle "198fed4c-297e-41c0-a172-e471c7401fbb" as $card { owner = A; zone = hand; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $w { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $w ability printed 1 hold;
+  B pass priority;
+  A cast $card targeting $w;
+}

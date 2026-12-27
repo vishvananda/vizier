@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.mirrorwing-dragon-countered";
+case = "A spell countered before the Dragon's trigger resolves is still copied for the other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["707.10", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { blue: 2 };
+  card oracle "9ea14a03-c6a2-49ec-953d-4249a2c27e1d" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $g hold targeting $card;
+  A pass priority;
+  B cast $cs hold targeting $g;
+  B pass priority;
+  A pass priority;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

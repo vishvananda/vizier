@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C21.author-of-shadows-stomp";
+case = "The chosen Adventure card is cast as its Adventure with colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21"];
+covers = ["715.3", "609.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "8bad4e43-4375-4e7f-897e-d28be72308d7" as $card { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.wishing-well-solemnity";
+case = "With Solemnity no coin counter is put, so there is no cast trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Wishing Well"];
+covers = ["603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = B; controller = B; zone = battlefield; }
+  card oracle "78dbbc15-9304-4178-b9b2-1db6c64ca11a" as $w1 { owner = A; controller = A; zone = battlefield; counters = {"coin": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $av { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $w1 ability printed 1;
+}

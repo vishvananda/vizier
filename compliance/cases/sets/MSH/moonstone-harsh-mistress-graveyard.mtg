@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.moonstone-harsh-mistress-graveyard";
+case = "The same discard without Necrodominance can be played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH"];
+covers = ["611.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $tr ability printed 1 choosing { discard = $s; };
+  A choose for $m choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $s targeting B;
+}

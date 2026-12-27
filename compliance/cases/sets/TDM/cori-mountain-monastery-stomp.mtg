@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.cori-mountain-monastery-stomp";
+case = "An exiled Adventure card can be cast as its Adventure and afterwards as the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Cori Mountain Monastery"];
+covers = ["715.3", "715.3d", "601.3"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  card oracle "35c60b66-8c85-432e-90fe-99c19d21ed15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $top choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $top;
+}

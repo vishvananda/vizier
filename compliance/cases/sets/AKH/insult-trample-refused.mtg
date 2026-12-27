@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AKH.insult-trample-refused";
+case = "Under Insult one damage that will be doubled is not lethal for a 2/2 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Insult // Injury"];
+covers = ["601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 1, colorless: 2 };
+  card oracle "47543892-4d60-4c6b-a6a4-69b9172af01e" as $card { owner = A; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gigas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A attack [$gigas] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $gigas];
+  A assign combat_damage from $gigas = [$bears: 1, B: 4];
+}

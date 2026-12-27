@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RAV.flickerform-stolen";
+case = "A stolen creature returns under its owner and Control Magic returns attached and takes it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV"];
+covers = ["610.3", "303.4f", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, white: 3, colorless: 5 };
+  mana B = {};
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = A; zone = hand; }
+  card oracle "e5345c28-7046-4ff3-a5d6-eeb7a0fb230b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+A cast $cm targeting $bear;
+A cast $card targeting $bear;
+A activate $card ability printed 2;
+A attack [] at B;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

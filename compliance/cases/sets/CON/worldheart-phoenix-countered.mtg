@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CON.worldheart-phoenix-countered";
+case = "The countered Phoenix goes back to the graveyard and can be cast from there a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON"];
+covers = ["118.9", "701.6a", "614.1c"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, black: 2, red: 2, green: 2 };
+  mana B = { blue: 2 };
+  card oracle "67c50af9-bb8e-40b6-8b25-c209784b6865" as $card { owner = A; zone = graveyard; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c { owner = B; zone = hand; }
+}
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $c targeting $card;
+  A cast $card;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MSC.tri-sentinel-act-of-vengeance-gone";
+case = "A returned Tri-Sentinel still damages the chosen creature of one opponent, and a flickered creature of the other opponent takes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["113.7a", "608.2b", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { colorless: 7 };
+  mana B = { blue: 1 };
+  mana C = { white: 1 };
+  card oracle "d9cc9fc9-522e-4598-9a09-c95824d77acd" as $card { owner = A; zone = hand;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand;  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = C; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = [$b1];
+  A choose for $card choice 1 = [$c1];
+  A pass priority;
+  B cast $un targeting $card hold;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority;
+  C cast $cs targeting $c1 hold;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

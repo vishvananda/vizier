@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.invasion-of-new-phyrexia-token";
+case = "With no creature tapped Teferi can still shuffle away a token, whose mana value is zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of New Phyrexia // Teferi Akosa of Zhalfir"];
+covers = ["616.1"];
+
+state {
+mana A = {};
+mana B = { green: 1 };
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+card oracle "480ea052-87d7-4fea-ac97-b6121b78f863" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; face = back; }
+card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $alarm { owner = B; zone = hand; }
+card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A pass priority;
+B cast $alarm;
+A activate $card ability printed 3;
+A choose for $card choice 0 = true;
+A choose for $created_ability_1 choice 0 = [$created_token_1];
+A pass priority;
+B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.2ED.false-orders-other-player";
+case = "A blocker of B that False Orders removed cannot be made to block the creature that attacks C";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED"];
+covers = ["802.4a", "509.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; }
+  mana B = {};
+  mana C = {};
+  card oracle "38c5c952-8153-4d98-89b5-a75260383345" as $orders { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $atb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$atb -> B, $atc -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [$blocker -> $atb];
+  A cast $orders targeting $blocker hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $orders choice 0 = $atc;
+}

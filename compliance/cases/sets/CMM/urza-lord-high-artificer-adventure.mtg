@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.urza-lord-high-artificer-adventure";
+case = "Stomp is cast free from Urza's exile, and the Giant is then cast from exile for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Urza, Lord High Artificer"];
+covers = ["715.3d", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "e87906d2-db1a-4e19-b910-adb4eb339945" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $giant;
+}

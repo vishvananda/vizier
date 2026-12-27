@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.flaming-tyrannosaurus-sledge";
+case = "A Tyrannosaurus with a Behemoth Sledge that dies deals 7 damage, and its lifelink gives its controller 7 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO"];
+covers = ["608.2h", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "89505f24-6c96-4062-8171-1851f7e7395b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00573e77-8ff6-4acb-8683-8827d965288f" as $sl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sl ability printed 2 targeting $card;
+  A cast $mu targeting $card;
+}

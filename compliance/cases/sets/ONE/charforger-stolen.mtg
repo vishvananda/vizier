@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.charforger-stolen";
+case = "A stolen creature and an artifact creature dying each give Charforger exactly one oil counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Charforger"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "d6ded5b0-1309-4f1e-be10-d84ca0a5dd20" as $forger { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; controller = A; zone = battlefield; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $treason targeting $bear;
+  A cast $s1 targeting $bear;
+  A cast $s2 targeting $mite;
+}

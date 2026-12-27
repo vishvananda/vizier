@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NEM.parallax-wave-clone";
+case = "A Clone that returns from Parallax Wave chooses again what it copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM"];
+covers = ["607.2a", "614.12", "400.7"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "0accfb04-bc8b-4cab-997a-2337ac42db8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 3}; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = B; zone = hand; }
+  card oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $dis { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $cl;
+  B choose for $cl choice 0 = $m;
+  B pass priority;
+  A activate $card ability printed 2 targeting $cl;
+  B pass priority;
+  A cast $dis targeting $card;
+  B choose for $card choice 0 = $n;
+}

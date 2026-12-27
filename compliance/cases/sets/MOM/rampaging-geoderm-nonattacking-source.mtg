@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.rampaging-geoderm-nonattacking-source";
+case = "A Geoderm that does not attack puts the counter on another creature that attacks a battle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Rampaging Geoderm"];
+covers = ["508.3a", "310.5", "122.1a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "e536e0d2-7117-4ca8-bdb4-e7dd380113c6" as $rex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aa2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bb2 { owner = B; } }
+}
+
+actions {
+  A cast $siege;
+  A attack [$bear -> $siege] at B hold;
+  A choose for $rex choice 0 = $bear;
+  A pass priority; B pass priority;
+}

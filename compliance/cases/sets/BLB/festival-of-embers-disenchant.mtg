@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.festival-of-embers-disenchant";
+case = "A spell that destroys the Festival goes to the graveyard although the Festival is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Festival of Embers"];
+covers = ["614.6", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2de138b0-3159-4a0c-a474-a4e5600b2e51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dis targeting $card;
+}

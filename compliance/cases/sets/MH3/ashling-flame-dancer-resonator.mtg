@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MH3.ashling-flame-dancer-resonator";
+case = "A copy of Ashling's magecraft trigger counts as a resolution so the original then deals the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ashling, Flame Dancer"];
+covers = ["707.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6fe9fd59-9cac-4572-8f94-bc19bea44f94" as $ashling { owner = A; controller = A; zone = battlefield; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $ashling choice 0 = $f1;
+  A pass priority;
+  B pass priority;
+}

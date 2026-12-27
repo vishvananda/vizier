@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMU.yotia-declares-war-anthem";
+case = "chapter III sets the base power and toughness, a +1/+1 static still applies on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Yotia Declares War"];
+covers = ["613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "4ce785b9-aee0-4ac6-ab20-ee20d0551be4" as $card { owner = A; zone = hand;  }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $an { owner = A; zone = battlefield; controlled_since = before_current_turn; controller = A;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_b3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = [$myr];
+  A pass priority; B pass priority;
+}

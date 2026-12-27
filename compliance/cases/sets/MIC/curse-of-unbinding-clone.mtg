@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MIC.curse-of-unbinding-clone";
+case = "A revealed Clone enters under the Curse controller, who chooses the creature that it copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Curse of Unbinding"];
+covers = ["616.1", "707.5", "110.2a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  card oracle "7e79cb6c-df9a-46d1-b3c6-240297e7d47d" as $card { owner = A; zone = hand;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $hit; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top1; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $giant;
+}
