@@ -8,7 +8,8 @@ use vizier_rules::{ProgramKind, ValueType};
 
 use crate::{
     AbilityDefinition, AbilityKind, AbilityZone, DamageRecorded, DamageWatch, DamageWatchGrouping,
-    DefinitionCatalog, TriggerCapture, TriggerDefinition, TriggerEventKind, TriggerSubject,
+    DefinitionCatalog, TriggerCapture, TriggerDefinition, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject,
 };
 
 /// Whether the trigger stores the members of its event.
@@ -56,6 +57,17 @@ pub fn hides_members(from: Option<AbilityZone>, to: Option<AbilityZone>) -> bool
         )
 }
 
+/// "Whenever you cast a spell that targets one or more creatures": the
+/// members are the permanents of these types that the spell targets.
+fn targeted_by_spell(trigger: &TriggerDefinition) -> bool {
+    trigger.event == TriggerEventKind::SpellCast
+        && trigger.additional_events.is_empty()
+        && matches!(
+            trigger.observation_condition,
+            Some(TriggerObservationCondition::SpellTargetsPermanentTypes(_))
+        )
+}
+
 /// The one input that reads the members is the set input of the program.
 pub(crate) fn valid_capture(
     ability: &AbilityDefinition,
@@ -65,7 +77,8 @@ pub(crate) fn valid_capture(
     keeps(trigger)
         && ability.kind == AbilityKind::Triggered
         && (trigger.subject == TriggerSubject::SimultaneousMatching
-            || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch)))
+            || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch))
+            || targeted_by_spell(trigger))
         && trigger.intervening_condition.is_none()
         // A condition of the event alone is tested before the members are
         // stored, and it reads none of them.

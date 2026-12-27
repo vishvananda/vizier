@@ -7,11 +7,11 @@
 
 use std::collections::BTreeSet;
 
-use vizier_content_magic::AbilityDefinition;
+use vizier_content_magic::{AbilityDefinition, TargetPredicate, TriggerObservationCondition};
 
 use super::EngineFault;
-use super::query::RulesQuery;
-use crate::state::{ObjectReference, TypedValue};
+use super::query::{RulesQuery, TargetingContext, target_matches_with_context};
+use crate::state::{ObjectReference, ObjectRole, TargetRef, TypedValue};
 
 /// Whether the ability stores the members of its event.
 pub(super) fn keeps(ability: &AbilityDefinition) -> bool {
@@ -54,6 +54,43 @@ pub(super) fn capture(
         captured.push(TypedValue::Object(member));
     }
     Ok(captured)
+}
+
+/// The members of "a spell that targets one or more permanents": each
+/// permanent of the named types among the targets as they were chosen (rule
+/// 601.2c). A permanent that leaves later keeps its record (rule 608.2h).
+pub(super) fn targeted(
+    query: RulesQuery<'_>,
+    ability: &AbilityDefinition,
+    spell: &ObjectReference,
+) -> Result<Vec<TypedValue>, EngineFault> {
+    let Some(TriggerObservationCondition::SpellTargetsPermanentTypes(types)) = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.observation_condition.as_ref())
+    else {
+        return Err(EngineFault::ZoneTriggerMissingMetadata);
+    };
+    let Some(ObjectRole::Spell(cast)) = query.reference_object(spell).map(|object| &object.role)
+    else {
+        return Err(EngineFault::ZoneTriggerMissingMetadata);
+    };
+    let predicate = TargetPredicate::PermanentTypes(types.clone());
+    capture(cast.choices.targets().filter_map(|target| {
+        let TargetRef::Object(object) = target else {
+            return None;
+        };
+        target_matches_with_context(
+            query,
+            &predicate,
+            cast.controller,
+            spell,
+            None,
+            target,
+            TargetingContext::default(),
+        )
+        .then_some(ObjectReference::Live(*object))
+    }))
 }
 
 /// Whether stored captures are a list of members. The list is empty when no

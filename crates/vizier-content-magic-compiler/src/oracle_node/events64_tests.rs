@@ -48,3 +48,19 @@ fn a_first_event_of_a_turn_is_counted_for_the_kinds_that_are_kept() {
         assert!(compile(text).is_err(), "{text}");
     }
 }
+
+/// Rule 601.2c: the cast observer reads the announced targets, for one card
+/// type or for any permanent.
+#[test]
+fn a_spell_that_targets_permanents_offers_them_to_the_body() {
+    for text in [
+        "Whenever you cast a spell that targets one or more creatures, those creatures gain flying \
+         until end of turn.",
+        "Whenever you cast a spell that targets one or more creatures, draw a card.",
+    ] {
+        compile(text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Whenever you cast a spell that targets one or more creatures you control, those \
+                creatures gain flying until end of turn.";
+    assert!(compile(text).is_err(), "{text}");
+}

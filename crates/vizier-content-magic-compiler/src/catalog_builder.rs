@@ -56,7 +56,10 @@ mod target_values;
 mod targets;
 #[path = "catalog_builder_trigger_captures.rs"]
 mod trigger_captures;
-use targets::{card_type_ids, target_groups, target_predicate, target_predicate_reading};
+use targets::{
+    card_type_ids, target_groups, target_predicate, target_predicate_reading,
+    targeted_permanent_type_ids,
+};
 #[path = "catalog_builder_entwine.rs"]
 mod entwine;
 

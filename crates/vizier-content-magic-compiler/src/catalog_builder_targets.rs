@@ -887,6 +887,30 @@ pub(super) fn card_type_ids(
     )
 }
 
+/// The permanent types of a targeted permanent. No type names every
+/// permanent, a battle too.
+pub(super) fn targeted_permanent_type_ids(
+    registries: &SemanticRegistries,
+    permanent_types: &[PermanentType],
+) -> Result<Vec<crate::CardTypeId>, CatalogError> {
+    if !permanent_types.is_empty() {
+        return card_type_ids(registries, permanent_types);
+    }
+    // A pack registers only the card types that it holds, so a type with no
+    // identifier has no card in it.
+    let present = [
+        "Artifact",
+        "Battle",
+        "Creature",
+        "Enchantment",
+        "Land",
+        "Planeswalker",
+    ]
+    .into_iter()
+    .filter(|name| registries.card_types.id_for(name).is_some());
+    named_card_type_ids(registries, present)
+}
+
 fn named_card_type_ids<'a>(
     registries: &SemanticRegistries,
     names: impl IntoIterator<Item = &'a str>,

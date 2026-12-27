@@ -128,7 +128,7 @@ pub(super) fn lower(
         }
         crate::TriggerObservationCondition::SpellTargetsPermanentTypes(types) => Ok(
             vizier_content_magic::TriggerObservationCondition::SpellTargetsPermanentTypes(
-                super::card_type_ids(registries, types)?,
+                super::targeted_permanent_type_ids(registries, types)?,
             ),
         ),
         crate::TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(threshold) => {

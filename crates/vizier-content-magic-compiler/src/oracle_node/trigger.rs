@@ -1079,6 +1079,22 @@ fn spell_that_targets(
     spells: &ir::ObjectFilter,
     targets: &ir::ObjectSet,
 ) -> Lowered<NodeTrigger> {
+    if let (ir::ObjectFilter::Any, Some(types)) = (spells, targeted_permanents(targets)) {
+        let mut trigger = event_part(
+            lowering,
+            &ir::EventSpec::Spell {
+                event: ir::SpellEvent::Cast,
+                players: players.clone(),
+                spells: ir::ObjectFilter::Any,
+            },
+        )?;
+        if trigger.spec.observation_condition.is_none() {
+            trigger.spec.observation_condition = Some(
+                TriggerObservationCondition::SpellTargetsPermanentTypes(types),
+            );
+            return Ok(trigger);
+        }
+    }
     let targeting =
         ir::ObjectFilter::TargetsAny(Box::new(ir::Recipients::Objects(targets.clone())));
     let spells = if matches!(spells, ir::ObjectFilter::Any) {
@@ -1094,6 +1110,26 @@ fn spell_that_targets(
             spells,
         },
     )
+}
+
+/// The types of "one or more permanents" or "one or more creatures" on the
+/// battlefield, with no other quality. No type names every permanent.
+fn targeted_permanents(targets: &ir::ObjectSet) -> Option<Vec<PermanentType>> {
+    let ir::ObjectSet::Zone {
+        kind: ir::ObjectKind::Permanent,
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        filter,
+    } = targets
+    else {
+        return None;
+    };
+    if matches!(filter, ir::ObjectFilter::Any) {
+        return Some(Vec::new());
+    }
+    let ir::ObjectFilter::CardType(card_type) = filter else {
+        return None;
+    };
+    vocabulary::permanent_type(card_type).map(|kind| vec![kind])
 }
 
 /// "When you lose control of this artifact": another player gains control of
