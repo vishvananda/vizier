@@ -557,6 +557,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::ObjectCastTest, 155),
         (QueryKind::GrantingObject, 230),
         (QueryKind::ProtectedByOpponent, 208),
+        (QueryKind::ControlExchangePossible, 222),
         (QueryKind::ObjectColorMask, 122),
         (QueryKind::ObjectTimesMutated, 167),
         (QueryKind::ObjectAsTarget, 132),

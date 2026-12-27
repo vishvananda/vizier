@@ -153,6 +153,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectDealtDamageToOpponentThisTurn
             | QueryKind::ObjectExcessDamageThisTurn
             | QueryKind::ProtectedByOpponent
+            | QueryKind::ControlExchangePossible
             | QueryKind::TargetHasKeyword
             | QueryKind::PlayersAreOpponents
             | QueryKind::SamePlayer

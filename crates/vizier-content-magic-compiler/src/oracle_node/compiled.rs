@@ -397,6 +397,7 @@ fn compiled_node(
                             .resolution_mana_spend_restrictions
                             .extend(mana_restriction);
                         ability.trigger_optional = optional_resolution || body.optional_resolution;
+                        ability.resolves_with_illegal_targets = body.resolves_with_illegal_targets;
                         ability
                     })
                 })
@@ -1666,6 +1667,7 @@ fn compiled(
         payment_capture: None,
         entry_subtype: None,
         trigger_optional: false,
+        resolves_with_illegal_targets: false,
         uses_attached_object: false,
         resolution_number_choice: None,
         resolution_subgame: None,

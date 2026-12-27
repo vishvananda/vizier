@@ -141,6 +141,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::SpellProwlPaid
         | QueryKind::SpellUsedTeamwork
         | QueryKind::VoidCondition => (&[], ValueType::Bool, Some(Capability::StateQuery)),
+        QueryKind::ControlExchangePossible => state_query(&[ValueType::ObjectSet], ValueType::Bool),
         QueryKind::LibraryTopSharesSourceCreatureType
         | QueryKind::ObjectDealtDamageToOpponentThisTurn
         | QueryKind::ProtectedByOpponent

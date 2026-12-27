@@ -126,6 +126,12 @@ pub(in crate::game) trait RuntimeQueries {
         }
     }
 
+    /// Whether the two permanents of the set can exchange controllers.
+    fn control_exchange_possible(&self, objects: &[ObjectReference]) -> Option<bool> {
+        let _ = objects;
+        None
+    }
+
     /// Complete declared target groups are authoritative when the program
     /// validates some targets directly and selects other groups separately.
     fn declared_targets_all_illegal(&self) -> Option<bool> {
