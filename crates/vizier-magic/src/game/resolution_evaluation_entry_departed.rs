@@ -12,7 +12,7 @@ use super::inspect;
 use crate::game::in_flight::InFlightSubject;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, EntryIntegerInstruction,
+    ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, DefenderRef, EntryIntegerInstruction,
     EvaluationRequest, MagicEventKind, ProgramEvaluation, ResolutionMutation, TargetRef,
 };
 use vizier_core::{ObjectId, PlayerId};
@@ -100,6 +100,7 @@ fn remove(
     leaving: PlayerId,
 ) {
     retain(&mut request.mutations, gone);
+    redirect_attacks(view, &mut request.mutations, leaving);
     request.values.retain(|(object, _)| !gone.contains(object));
     request.answered.retain(|object| !gone.contains(object));
     request.defenders.retain(|(object, defender)| {
@@ -112,6 +113,54 @@ fn remove(
     });
     if let Some(recorded) = &mut request.recorded {
         recorded.retain(|object| !gone.contains(object));
+    }
+}
+
+/// The entry plan holds a defending player for each new attacker until its
+/// controller chooses. Where that player leaves, it holds the first one who
+/// stays; the controller is asked when more than one does (rule 508.4). A
+/// creature that its effect put attacking the player who leaves does not
+/// attack (rule 508.4a). Work: one pass over the attackers of the plan.
+fn redirect_attacks(view: &MagicEngine, mutations: &mut [ResolutionMutation], leaving: PlayerId) {
+    for mutation in mutations {
+        let ResolutionMutation::Events(events) = mutation else {
+            continue;
+        };
+        for event in events {
+            let MagicEventKind::CombatChanged {
+                before: Some(before),
+                after: Some(after),
+                ..
+            } = event
+            else {
+                continue;
+            };
+            let entered = |attacker| !before.attackers.iter().any(|old| old.attacker == attacker);
+            let mut given = Vec::new();
+            after.attackers.retain_mut(|assignment| {
+                if assignment.defending_player != leaving || !entered(assignment.attacker) {
+                    return true;
+                }
+                let stays = view
+                    .legal_defenders(assignment.controller)
+                    .into_iter()
+                    .find(|player| *player != leaving);
+                let Some(player) =
+                    stays.filter(|_| assignment.origin == crate::state::AttackOrigin::PutAttacking)
+                else {
+                    return false;
+                };
+                assignment.defending_player = player;
+                assignment.declared_defender = DefenderRef::Player(player);
+                assignment.current_defender = Some(DefenderRef::Player(player));
+                given.push(player);
+                true
+            });
+            after.defending_players.retain(|player| *player != leaving);
+            for player in given {
+                crate::game::ninjutsu::add_defending_player(after, player);
+            }
+        }
     }
 }
 

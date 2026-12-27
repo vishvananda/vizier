@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow58.new_attacker_when_a_player_concedes";
+case = "A new attacker attacks the player who is left when the other one concedes at the question";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["508.4", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "49471b65-be9d-4ded-b2e5-dfc81b306b54" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $block { owner = C; zone = battlefield; controller = C; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B concede;
+  A pass priority; C pass priority;
+  C block [];
+}
