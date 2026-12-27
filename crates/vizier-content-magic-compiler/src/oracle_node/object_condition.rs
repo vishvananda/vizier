@@ -102,6 +102,24 @@ impl Tested {
     }
 }
 
+/// "Attached to a creature you control" names the permanents of a kind. The
+/// kind is a test of the host itself, which its last known information
+/// answers also when the host left with the object (rule 608.2h).
+fn host_of_a_kind(filter: &ir::ObjectFilter) -> Option<ir::ObjectFilter> {
+    if let ir::ObjectFilter::AttachedTo(host) = filter
+        && let ir::ObjectFilter::InSet(set) = host.as_ref()
+        && let ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: kind,
+        } = set.as_ref()
+    {
+        Some(ir::ObjectFilter::AttachedTo(Box::new(kind.clone())))
+    } else {
+        None
+    }
+}
+
 /// Whether a known object answers the predicate also after it left. A trigger
 /// subject answers what its snapshot holds, and the shared quality atom reads
 /// each object as it last was (rule 608.2h).
@@ -721,6 +739,11 @@ fn test(
     } else {
         None
     };
+    // As the body starts, a target is still where it was chosen, so each of
+    // its facts can be read. A known object can have left.
+    let still_there = now && !matches!(tested, Tested::Known(_));
+    let host = (!still_there).then(|| host_of_a_kind(filter)).flatten();
+    let filter = host.as_ref().unwrap_or(filter);
     let selection = lowering.field("filter", |lowering| {
         if let Some(predicate) = kicked_with {
             return Ok(filter::Filter {
@@ -750,9 +773,6 @@ fn test(
     let Some(predicate) = selection.predicate.filter(|_| selection.zone.is_none()) else {
         return refuse("facts of a tested object that no register holds");
     };
-    // As the body starts, a target is still where it was chosen, so each of
-    // its facts can be read. A known object can have left.
-    let still_there = now && !matches!(tested, Tested::Known(_));
     if (!still_there && !tested.answers(&predicate))
         || (spell && matches!(tested, Tested::Card(_)) && filter::reads_adventure(&predicate))
     {
