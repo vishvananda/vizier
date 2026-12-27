@@ -29,3 +29,11 @@ fn a_condition_removes_colored_mana_from_an_activation_cost() {
         "{4}{B}: Each opponent loses 2 life and you gain 2 life. This ability costs {4}{B} less to activate if you've drawn three or more cards this turn. Activate only once each turn.",
     );
 }
+
+#[test]
+fn a_splice_cost_returns_a_creature_of_one_color() {
+    lowers(
+        "Instant \u{2014} Arcane",
+        "Target creature gains shroud until end of turn and can't be blocked this turn.\nSplice onto Arcane\u{2014}Return a blue creature you control to its owner's hand.",
+    );
+}

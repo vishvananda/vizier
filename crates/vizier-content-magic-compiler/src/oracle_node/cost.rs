@@ -837,6 +837,7 @@ fn controlled_move(
         let predicate = if matches!(filter, Filter::Any) {
             TargetSpecPredicate::Permanent
         } else if let TargetSpecPredicate::PermanentTypes(_)
+        | TargetSpecPredicate::PermanentTypeColors { .. }
         | TargetSpecPredicate::PermanentSubtype(_) = predicate
         {
             predicate
