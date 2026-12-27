@@ -333,6 +333,8 @@ const EXCESS_DAMAGE_AMOUNTS: u16 = 1 << 9;
 /// A trigger counts the events of a turn of a player, which are kept for no
 /// other program.
 const EVENT_TALLIES: u16 = 1 << 10;
+/// A trigger asks whether a permanent became tapped earlier in this turn.
+const TAP_ORDINALS: u16 = 1 << 11;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -343,6 +345,7 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | FIRST_DRAW_REVEALS
     | COUNTER_ACTORS
     | EXCESS_DAMAGE_AMOUNTS
+    | TAP_ORDINALS
     | EVENT_TALLIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -643,6 +646,12 @@ impl ReleaseFlags {
                 ) {
                     self.player_actions |= OBJECT_HAPPENINGS;
                 }
+                self.set_more(
+                    TAP_ORDINALS,
+                    *event == TriggerEventKind::PermanentTapped
+                        && trigger.observation_condition
+                            == Some(crate::TriggerObservationCondition::FirstForObjectThisTurn),
+                );
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {
                     self.player_actions |= OBJECT_ACTS;
                 }
@@ -728,6 +737,11 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn counts_turn_events(self) -> bool {
         self.more & EVENT_TALLIES != 0
+    }
+
+    #[must_use]
+    pub const fn watches_tap_ordinals(self) -> bool {
+        self.more & TAP_ORDINALS != 0
     }
 
     fn watch_counter_puts(&mut self, on: bool) {

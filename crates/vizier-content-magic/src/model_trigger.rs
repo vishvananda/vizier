@@ -1443,7 +1443,11 @@ impl TriggerDefinition {
                 || self.event == TriggerEventKind::PermanentTapped
                     && self.observation_condition
                         == Some(TriggerObservationCondition::NotDeclaredAsAttacker)
-                || (self.watches_counters() || self.event == TriggerEventKind::BecomesTarget)
+                || (self.watches_counters()
+                    || matches!(
+                        self.event,
+                        TriggerEventKind::BecomesTarget | TriggerEventKind::PermanentTapped
+                    ))
                     && self.observation_condition
                         == Some(TriggerObservationCondition::FirstForObjectThisTurn)
                 // The targeting observer tests the cause first.

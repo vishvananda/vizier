@@ -154,6 +154,44 @@ pub(super) fn all_attack(
     filtered(lowering, event, &declaration, &condition)
 }
 
+/// "Whenever a creature you control becomes tapped, if it is the first time":
+/// what the condition states about the tapped permanent is part of the
+/// description of the event, because the tap observer tests it as the event
+/// happens.
+fn described_taps(
+    inner: &ir::EventSpec,
+    condition: &ir::Condition,
+) -> Option<(ir::EventSpec, ir::Condition)> {
+    let ir::EventSpec::FirstForObjectEachTurn(counted) = inner else {
+        return None;
+    };
+    let ir::EventSpec::Object {
+        event: ir::ObjectEvent::BecomesTapped,
+        objects: ir::ObjectFilter::Any,
+    } = counted.as_ref()
+    else {
+        return None;
+    };
+    let ir::Condition::AllOf(parts) = condition else {
+        return None;
+    };
+    let [
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::EventSubject,
+            filter,
+        },
+        rest,
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    let described = ir::EventSpec::FirstForObjectEachTurn(Box::new(ir::EventSpec::Object {
+        event: ir::ObjectEvent::BecomesTapped,
+        objects: filter.clone(),
+    }));
+    Some((described, rest.clone()))
+}
+
 /// The same event with "their turn" in its players, for a first act of the
 /// turn that only your own turn counts.
 fn own_turn_first(inner: &ir::EventSpec, condition: &ir::Condition) -> Option<ir::EventSpec> {
@@ -201,6 +239,9 @@ pub(super) fn filtered(
     // of your own turn.
     if let Some(in_turn) = own_turn_first(inner, condition) {
         return lowering.field("event", |lowering| trigger::lower_event(lowering, &in_turn));
+    }
+    if let Some((described, rest)) = described_taps(inner, condition) {
+        return filtered(lowering, event, &described, &rest);
     }
     let mut observed = lowering.field("event", |lowering| trigger::lower_event(lowering, inner))?;
     if let ir::Condition::Not(excepted) = condition
@@ -375,30 +416,34 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
     }
     // These observations are read by their own observer contract, which
     // admits no program beside them.
-    let combines = spec.intervening_condition.is_none()
-        && !matches!(
-            spec.observation_condition,
-            Some(
-                TriggerObservationCondition::AtEvent { .. }
-                    | TriggerObservationCondition::OnceEachTurn(_)
-                    | TriggerObservationCondition::UseLimit(..)
-                    | TriggerObservationCondition::OnlyOnceEachTurn
-                    | TriggerObservationCondition::HauntedCreatureDies
-                    | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
-                    | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
-                    | TriggerObservationCondition::DeclaredAttackers { .. }
-                    | TriggerObservationCondition::CounterTotalReaches(_)
-                    | TriggerObservationCondition::LifeLostExactly(_)
-                    | TriggerObservationCondition::LeavesWithoutDying
-                    | TriggerObservationCondition::OriginNotBattlefield
-                    | TriggerObservationCondition::CausedByOpponent
-                    | TriggerObservationCondition::CausedByOpponentToOwnZone
-                    | TriggerObservationCondition::FirstAttackThisTurn
-                    | TriggerObservationCondition::FirstForObjectThisTurn
-                    | TriggerObservationCondition::CountersBy(_)
-                    | TriggerObservationCondition::Exploited
-            )
-        );
+    // The tap observer reads the first tap before it tests the condition.
+    let first_tap = spec.event == TriggerEventKind::PermanentTapped
+        && spec.observation_condition == Some(TriggerObservationCondition::FirstForObjectThisTurn);
+    let combines = first_tap
+        || (spec.intervening_condition.is_none()
+            && !matches!(
+                spec.observation_condition,
+                Some(
+                    TriggerObservationCondition::AtEvent { .. }
+                        | TriggerObservationCondition::OnceEachTurn(_)
+                        | TriggerObservationCondition::UseLimit(..)
+                        | TriggerObservationCondition::OnlyOnceEachTurn
+                        | TriggerObservationCondition::HauntedCreatureDies
+                        | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
+                        | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
+                        | TriggerObservationCondition::DeclaredAttackers { .. }
+                        | TriggerObservationCondition::CounterTotalReaches(_)
+                        | TriggerObservationCondition::LifeLostExactly(_)
+                        | TriggerObservationCondition::LeavesWithoutDying
+                        | TriggerObservationCondition::OriginNotBattlefield
+                        | TriggerObservationCondition::CausedByOpponent
+                        | TriggerObservationCondition::CausedByOpponentToOwnZone
+                        | TriggerObservationCondition::FirstAttackThisTurn
+                        | TriggerObservationCondition::FirstForObjectThisTurn
+                        | TriggerObservationCondition::CountersBy(_)
+                        | TriggerObservationCondition::Exploited
+                )
+            ));
     if !combines {
         return Err(lowering.refuse(
             "EventSpec",

@@ -40,6 +40,21 @@ pub(super) fn observe(
         }
     }
     counters(state, pack, rules, event, facts)?;
+    // Rule 603.2: the tap ordinals read the permanents that became tapped.
+    if pack.watches_tap_ordinals()
+        && let MagicEventKind::PermanentChanged {
+            object,
+            before,
+            after,
+            ..
+        } = event
+        && !before.tapped
+        && after.tapped
+        && let Some(tapped) = state.objects().get(*object)
+    {
+        let happening = (tapped.game, *object, Happening::Tapped);
+        record(state, pack, rules, happening, facts)?;
+    }
     for (game, attacker, player) in super::attack_ban::declared_players(event) {
         record(
             state,

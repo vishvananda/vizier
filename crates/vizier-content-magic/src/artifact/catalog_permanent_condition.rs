@@ -938,6 +938,18 @@ fn exact_life_loss(
         && trigger.intervening_condition.is_none()
 }
 
+/// The events whose history keeps a fact for each object: a tap, a placement
+/// of counters or a targeting.
+fn records_one_object(event: crate::TriggerEventKind) -> bool {
+    matches!(
+        event,
+        crate::TriggerEventKind::BecomesTarget
+            | crate::TriggerEventKind::PermanentTapped
+            | crate::TriggerEventKind::CountersPlaced(_)
+            | crate::TriggerEventKind::AnyCountersPlaced
+    )
+}
+
 pub(super) fn validate_trigger(
     catalog: &DefinitionCatalog,
     ability: &crate::AbilityDefinition,
@@ -1042,12 +1054,7 @@ pub(super) fn validate_trigger(
     // a separate test of the trigger (rule 603.4), so both can apply.
     if let crate::TriggerObservationCondition::FirstForObjectThisTurn = condition {
         return (ability.kind == crate::AbilityKind::Triggered
-            && matches!(
-                trigger.event,
-                crate::TriggerEventKind::BecomesTarget
-                    | crate::TriggerEventKind::CountersPlaced(_)
-                    | crate::TriggerEventKind::AnyCountersPlaced
-            )
+            && records_one_object(trigger.event)
             && trigger.additional_events.is_empty()
             && only_event_condition(catalog, trigger)
             && trigger.intervening_condition.is_none())

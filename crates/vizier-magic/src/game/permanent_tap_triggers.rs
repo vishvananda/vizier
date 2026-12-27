@@ -141,7 +141,9 @@ pub(super) fn collect_in_flow_with_removals(
             {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
-            if declared_attacker && excludes_declaration(trigger) {
+            if declared_attacker && excludes_declaration(trigger)
+                || tapped_before(query, tapped, trigger)
+            {
                 continue;
             }
             if !super::trigger_condition::boundary_holds(
@@ -276,6 +278,21 @@ fn excludes_declaration(trigger: &vizier_content_magic::TriggerDefinition) -> bo
         == Some(vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker)
 }
 
+/// Whether an ability that triggers the first time each turn has missed it:
+/// the permanent became tapped earlier in this turn. The record of this tap is
+/// made after the observation.
+fn tapped_before(
+    query: RulesQuery<'_>,
+    tapped: ObjectId,
+    trigger: &vizier_content_magic::TriggerDefinition,
+) -> bool {
+    trigger.observation_condition
+        == Some(vizier_content_magic::TriggerObservationCondition::FirstForObjectThisTurn)
+        && super::happenings::happened(query, tapped, |known| {
+            known == crate::state::Happening::Tapped
+        })
+}
+
 /// The created abilities that observe this tap or untap (rule 603.7). A
 /// described subject supplies no event player.
 fn collect_created(
@@ -295,7 +312,9 @@ fn collect_created(
             .trigger
             .as_ref()
             .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-        if declared_attacker && excludes_declaration(trigger) {
+        if declared_attacker && excludes_declaration(trigger)
+            || tapped_before(query, observation.object, trigger)
+        {
             continue;
         }
         let described = super::described_subjects::Watcher::of_created(query, &created);

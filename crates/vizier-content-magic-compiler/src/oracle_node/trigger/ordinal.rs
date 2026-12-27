@@ -50,6 +50,16 @@ pub(super) fn first_each_turn(
     event: &ir::EventSpec,
     counted: &ir::EventSpec,
 ) -> Lowered<NodeTrigger> {
+    // "This creature becomes tapped for the first time": the record of one
+    // permanent's taps.
+    if let ir::EventSpec::Object {
+        event: ir::ObjectEvent::BecomesTapped,
+        objects,
+    } = counted
+        && super::is_source(objects)
+    {
+        return first_for_object(lowering, event, counted);
+    }
     if !matches!(counted, ir::EventSpec::BecomesTarget { .. }) {
         return ordinal_value(lowering, event, counted, 1);
     }
@@ -59,8 +69,8 @@ pub(super) fn first_each_turn(
     first_for_object(lowering, event, counted)
 }
 
-/// "For the first time each turn" of the events of one object: a placement of
-/// counters or a targeting, which the engine records for each object.
+/// "For the first time each turn" of the events of one object: a tap, a
+/// placement of counters or a targeting, which the engine records for each object.
 pub(super) fn first_for_object(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
@@ -80,6 +90,7 @@ pub(super) fn first_for_object(
             TriggerEventKind::CountersPlaced(_)
                 | TriggerEventKind::AnyCountersPlaced
                 | TriggerEventKind::BecomesTarget
+                | TriggerEventKind::PermanentTapped
         ) && spec.observation_condition.is_none()
     };
     // One count of a whole group is not a count of each of its objects.
