@@ -1230,9 +1230,11 @@
         "id": "ActionKind::prefix:Exile",
         "members": [
           "ExileResolvingSpell",
+          "ExileResolvingSpellWithCounters",
           "ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps",
           "ExileTopForPlay"
-        ]
+        ],
+        "reason": "ExileResolvingSpell and ExileResolvingSpellWithCounters share one contract: the resolving spell exiles itself, and the second one also puts counters of a stated kind on the card. They are candidates to merge. The other two exile targets or cards of a library and have only the word in common."
       },
       {
         "id": "ActionKind::prefix:Flip",

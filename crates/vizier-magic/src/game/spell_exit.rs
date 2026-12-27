@@ -53,15 +53,17 @@ pub(super) fn resolved_move(
     // CR 702.34a: a spell cast with flashback is exiled instead of going
     // anywhere else.
     let flashback = spell.cast_via == CastMethod::Alternative(super::flashback::FLASHBACK_CAST);
-    let (zone, placement, time_counters) = match exit {
-        ResolvingSpellExit::Exile { time_counters } => {
-            (ZoneKind::Exile, RegionPlacement::Top, time_counters)
-        }
+    let (zone, placement, arrival) = match exit {
+        ResolvingSpellExit::Exile { counters, kind } => (
+            ZoneKind::Exile,
+            RegionPlacement::Top,
+            Some((kind, counters)),
+        ),
         ResolvingSpellExit::LibraryBottom | ResolvingSpellExit::LibraryShuffle => {
             if flashback {
-                (ZoneKind::Exile, RegionPlacement::Top, 0)
+                (ZoneKind::Exile, RegionPlacement::Top, None)
             } else {
-                (ZoneKind::Library, RegionPlacement::Bottom, 0)
+                (ZoneKind::Library, RegionPlacement::Bottom, None)
             }
         }
     };
@@ -73,10 +75,12 @@ pub(super) fn resolved_move(
         placement,
         ObjectRole::ZoneCard,
     );
-    if time_counters > 0 {
+    if let Some((kind, count)) = arrival
+        && count > 0
+    {
         request = request.with_counters(BTreeMap::from([(
-            super::TIME_COUNTER,
-            CheckedI64::new(i64::from(time_counters)),
+            super::counter_kind::kind_id(kind),
+            CheckedI64::new(i64::from(count)),
         )]));
     }
     // The bottom position is public. A shuffle hides it.

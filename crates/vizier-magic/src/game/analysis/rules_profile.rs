@@ -884,6 +884,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::ExileResolvingSpell,
     vizier_rules::ActionKind::PutResolvingSpellOnLibraryBottom,
     vizier_rules::ActionKind::ShuffleResolvingSpellIntoLibrary,
+    vizier_rules::ActionKind::ExileResolvingSpellWithCounters,
     vizier_rules::ActionKind::BecomeCopy,
     vizier_rules::ActionKind::RollDie,
     vizier_rules::ActionKind::RollKeepHighest,

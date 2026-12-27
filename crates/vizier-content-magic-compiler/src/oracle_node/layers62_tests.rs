@@ -90,3 +90,13 @@ fn a_trigger_sums_the_mana_value_of_the_cards_that_it_revealed() {
         "When you cast this spell, each player reveals the top card of their library. This creature enters with X +1/+1 counters on it, where X is the total mana value of all cards revealed this way."
     ));
 }
+
+/// A spell that exiles itself can arrive with counters of a kind other than
+/// time (rule 122.6).
+#[test]
+fn a_spell_exiles_itself_with_counters_of_another_kind() {
+    assert!(compiles(
+        "Sorcery",
+        "Exile Node Probe with two scream counters on it."
+    ));
+}

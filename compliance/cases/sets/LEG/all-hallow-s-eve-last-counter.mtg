@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.all-hallow-s-eve-last-counter";
+case = "The last counter returns the creature cards of each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "All Hallow's Eve"];
+covers = ["603.4", "608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "ebed900f-6de3-4ae7-9795-fae34882298d" as $e { owner = A; zone = exile; counters = {"scream": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ga { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $gb { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

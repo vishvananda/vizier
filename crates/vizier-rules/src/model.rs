@@ -1305,6 +1305,8 @@ tagged_kinds! {
         PutResolvingSpellOnLibraryBottom = 312 => crate::resolving_spell_exit::contract(kind),
         /// A resolving spell shuffles itself into its owner's library.
         ShuffleResolvingSpellIntoLibrary = 313 => crate::resolving_spell_exit::contract(kind),
+        /// The resolving spell is exiled with counters of one kind.
+        ExileResolvingSpellWithCounters = 1121 => crate::resolving_spell_exit::contract(kind),
         ElectEntryCost = 314 => entry_payment_contract(),
         ElectEntryObjects = 1000 => entry_objects_contract(),
         /// Players each choose objects of theirs; one later instruction acts
