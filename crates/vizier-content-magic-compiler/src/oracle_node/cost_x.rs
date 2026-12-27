@@ -9,13 +9,17 @@ use oracle_ir_grammar::model::ir;
 /// spell and one mandatory additional cost that announces X; its other
 /// abilities do not change what that spell pays.
 pub(super) fn binds_spell(ordinal: usize, abilities: &[ir::Ability]) -> bool {
+    use super::acquired::printed;
     if super::counted_cost::CountedPart::casting(ordinal, abilities).is_some() {
         return true;
     }
-    if !matches!(abilities.get(ordinal), Some(ir::Ability::Spell { .. })) {
+    if !matches!(
+        abilities.get(ordinal).map(printed),
+        Some(ir::Ability::Spell { .. })
+    ) {
         return false;
     }
-    let mut costs = abilities.iter().filter_map(|ability| {
+    let mut costs = abilities.iter().map(printed).filter_map(|ability| {
         let ir::Ability::Casting(ir::CastingRule::AdditionalCost {
             cost,
             optional: false,
@@ -28,7 +32,7 @@ pub(super) fn binds_spell(ordinal: usize, abilities: &[ir::Ability]) -> bool {
     });
     let spells = abilities
         .iter()
-        .filter(|ability| matches!(ability, ir::Ability::Spell { .. }))
+        .filter(|ability| matches!(printed(ability), ir::Ability::Spell { .. }))
         .count();
     spells == 1
         && costs.any(|cost| matches!(cost.parts.as_slice(), [part] if payment(part).is_some()))
@@ -64,6 +68,20 @@ pub(crate) fn payment(part: &ir::CostPart) -> Option<AdditionalCostSpec> {
         };
         return Some(AdditionalCostSpec::Extension(
             AdditionalCostExtension::DiscardXCards(permanent_type),
+        ));
+    }
+    // "Waterbend {X}" (rule 701.67a): X generic mana that helpers may pay.
+    if let CostPart::Waterbend(symbols) = part
+        && matches!(symbols.as_slice(), [ir::ManaSymbol::X])
+    {
+        return Some(AdditionalCostSpec::Extension(
+            AdditionalCostExtension::Counted {
+                each: Box::new(AdditionalCostSpec::Extension(
+                    AdditionalCostExtension::Waterbend(1),
+                )),
+                amount: vizier_content_magic::CostAmount::ChosenX,
+                reduces: 0,
+            },
         ));
     }
     if let CostPart::Life(Expr::AnnouncedX) = part {

@@ -794,6 +794,10 @@ fn append_x_cost(
         output.text("pay X {E}");
         return Ok(());
     }
+    if *each == crate::AdditionalCostDefinition::Waterbend(1) {
+        output.text("waterbend {X}");
+        return Ok(());
+    }
     let crate::AdditionalCostDefinition::SacrificePermanents {
         predicate,
         count: 1,

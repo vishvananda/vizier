@@ -346,7 +346,8 @@ impl AdditionalCostDefinition {
             | Self::RevealCardsFromHand { count: held, .. }
             | Self::RemoveCountersExact { count: held, .. }
             | Self::PayPlayerCounters { count: held, .. }
-            | Self::DiscardRandomCards(held) => *held = count,
+            | Self::DiscardRandomCards(held)
+            | Self::Waterbend(held) => *held = count,
             Self::ReturnPermanentsToHand { count: held, .. }
             | Self::RemoveSourceCounters { count: held, .. } => {
                 *held = NumberExpr::Constant(i64::from(count));
@@ -356,7 +357,6 @@ impl AdditionalCostDefinition {
             | Self::PutHandCardOnLibraryTop
             | Self::MoveLibraryTop { .. }
             | Self::CollectEvidence(_)
-            | Self::Waterbend(_)
             | Self::Flash(_)
             | Self::RemoveCounters { .. }
             | Self::PutSourceCounters { .. }

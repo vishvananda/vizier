@@ -52,7 +52,6 @@ pub(crate) mod tests {
         let base = crate::default_ruleset().unwrap();
         for clause in [
             "As an additional cost to cast this spell, waterbend {W}.",
-            "As an additional cost to cast this spell, waterbend {X}.",
             "As an additional cost to cast this spell, waterbend {2} sometimes.",
             "As an additional cost to cast this spell, waterbend {2}",
         ] {

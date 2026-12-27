@@ -80,15 +80,40 @@ pub(in crate::game) fn casting_cost_with(
         .additional_costs
         .iter()
         .chain(form.into_iter().flat_map(|form| &form.additional_costs))
-        .try_fold(None, |total, cost| {
-            if let vizier_content_magic::AdditionalCostDefinition::Waterbend(amount) = cost {
-                Some(Some(
-                    total.unwrap_or(0_u32).checked_add(u32::from(*amount))?,
-                ))
-            } else {
-                Some(total)
-            }
+        .try_fold(None, |total, cost| match stated_amount(cost, choices) {
+            Some(amount) => Some(Some(total.unwrap_or(0_u32).checked_add(amount)?)),
+            None => Some(total),
         })?
+}
+
+/// The waterbend amount of one part of a casting cost. A part that the
+/// announced X fixes has none before X is announced.
+fn stated_amount(
+    cost: &vizier_content_magic::AdditionalCostDefinition,
+    choices: Option<&StackChoices>,
+) -> Option<u32> {
+    use vizier_content_magic::{AdditionalCostDefinition as Cost, CostAmount};
+    if let Cost::Waterbend(amount) = cost {
+        return Some(u32::from(*amount));
+    }
+    let Cost::Counted {
+        each,
+        amount: CostAmount::ChosenX,
+        ..
+    } = cost
+    else {
+        return None;
+    };
+    let Cost::Waterbend(each) = **each else {
+        return None;
+    };
+    let x = choices?.variables.get(&crate::state::VariableId(0))?.get();
+    u32::try_from(x).ok()?.checked_mul(u32::from(each))
+}
+
+/// Every permanent that can help to pay a waterbend cost.
+pub(in crate::game) fn helper_count(engine: &MagicEngine, player: PlayerId) -> usize {
+    helpers(engine, player).len()
 }
 
 /// The generic mana that helpers can pay of the waterbend of a chosen form,
