@@ -68,6 +68,11 @@ pub enum TargetRelation<I> {
     /// Each takes a color of its own: "up to one card of each color". A
     /// colorless object takes none.
     OneOfEachColor,
+    /// "Who controls more creatures than you do as you activate this
+    /// ability": the test of the player that the relation wraps is made as
+    /// the target is chosen (rule 602.2b). As the ability resolves the
+    /// target only has to be an opponent still (rule 608.2b).
+    AtAnnouncement,
     /// "With equal or lesser mana value": the number of each is no greater
     /// than that of the target of the named earlier group.
     AtMostTargets {
@@ -106,6 +111,7 @@ impl<I> TargetRelation<I> {
             Self::SharesTypeWithTargets { .. } => 35,
             Self::AttachedToTargets { .. } => 15,
             Self::OneOfEachColor => 16,
+            Self::AtAnnouncement => 17,
             Self::AtMostTargets { .. } => 55,
         }
     }
@@ -123,6 +129,7 @@ impl<I> TargetRelation<I> {
             7 => Self::SharedCreatureType,
             8 => Self::OneOfEachCardType,
             16 => Self::OneOfEachColor,
+            17 => Self::AtAnnouncement,
             _ => return None,
         })
     }
@@ -153,6 +160,7 @@ impl<I> TargetRelation<I> {
             | Self::SharesTypeWithTargets { .. }
             | Self::AttachedToTargets { .. }
             | Self::OneOfEachColor
+            | Self::AtAnnouncement
             | Self::AtMostTargets { .. } => None,
         }
     }
@@ -175,6 +183,7 @@ impl<I> TargetRelation<I> {
             Self::SharedCreatureType => TargetRelation::SharedCreatureType,
             Self::OneOfEachCardType => TargetRelation::OneOfEachCardType,
             Self::OneOfEachColor => TargetRelation::OneOfEachColor,
+            Self::AtAnnouncement => TargetRelation::AtAnnouncement,
             Self::TotalAtMost { property, limit } => TargetRelation::TotalAtMost {
                 property: *property,
                 limit: match limit {

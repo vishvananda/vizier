@@ -2,7 +2,7 @@
 
 use super::CompilePath;
 
-fn program(type_line: &str, text: &str) -> vizier_rules::Program {
+fn ability(type_line: &str, text: &str) -> crate::CompiledAbility {
     let source: crate::CardSource = serde_json::from_value(serde_json::json!({
         "oracle_id":"00000000-0000-4000-8000-000000000056",
         "name":"Node Probe","layout":"normal","mana_cost":"{2}",
@@ -14,7 +14,11 @@ fn program(type_line: &str, text: &str) -> vizier_rules::Program {
     let (path, result) = grammar.compile_with_path(&source, &rules);
     assert_eq!(path, CompilePath::Node, "{text}: {result:?}");
     let compiled = result.unwrap();
-    compiled.abilities[0].program.clone()
+    compiled.abilities[0].clone()
+}
+
+fn program(type_line: &str, text: &str) -> vizier_rules::Program {
+    ability(type_line, text).program
 }
 
 fn granted_zones(program: &vizier_rules::Program) -> Vec<vizier_rules::PlayZone> {
@@ -54,4 +58,19 @@ fn a_permission_for_a_milled_card_covers_exile_too() {
         "{T}: Exile the top card of your library. You may play that card this turn.",
     );
     assert_eq!(granted_zones(&exiled), [vizier_rules::PlayZone::Exile]);
+}
+
+#[test]
+fn a_test_made_as_the_target_is_chosen_is_not_made_again() {
+    let targets = |test: &str| {
+        let text = format!(
+            "{{G}}, {{T}}: Choose target opponent{test}. Create a 2/2 green Beast creature token."
+        );
+        format!("{:?}", ability("Creature — Human Wizard", &text).spec)
+    };
+    assert!(
+        targets(" who controls more creatures than you do as you activate this ability")
+            .contains("AtAnnouncement")
+    );
+    assert!(!targets("").contains("AtAnnouncement"));
 }

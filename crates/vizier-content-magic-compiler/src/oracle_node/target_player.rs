@@ -23,6 +23,13 @@ pub(super) fn lower(
     target: &ir::TargetSpec,
     set: &ir::PlayerSet,
 ) -> Lowered<TargetSpecPredicate> {
+    if let Some(plain) = tested_as_chosen(set) {
+        let inner = lower(lowering, announcing, target, &plain)?;
+        return Ok(TargetSpecPredicate::Related {
+            relation: vizier_content_magic::TargetRelation::AtAnnouncement,
+            inner: Box::new(inner),
+        });
+    }
     // Offering the players must not tell the chooser what a hidden card is.
     let mut hidden = super::limits::HiddenCardRead(false);
     set.walk(&mut hidden);
@@ -72,4 +79,25 @@ pub(super) fn lower(
         })?;
     }
     Ok(TargetSpecPredicate::PlayerHolding(Box::new(program)))
+}
+
+/// "Target opponent who controls more creatures than you do as you activate
+/// this ability": the same set with its test in place, when the set is the
+/// opponents and one test that is made at the announcement. The engine knows
+/// no other set that a target keeps as the ability resolves.
+fn tested_as_chosen(set: &ir::PlayerSet) -> Option<ir::PlayerSet> {
+    let ir::PlayerSet::Intersection(parts) = set else {
+        return None;
+    };
+    let [
+        opponents @ ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+        ir::PlayerSet::AtAnnouncement(test),
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    Some(ir::PlayerSet::Intersection(vec![
+        opponents.clone(),
+        test.as_ref().clone(),
+    ]))
 }

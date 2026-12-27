@@ -100,8 +100,11 @@ impl RulesQuery<'_> {
             } => {
                 return self.numbers_of_chosen(u32::from(*target_group), *number, targets);
             }
-            // The offer reads this as its bounds.
-            Relation::ExactCount(_) => TargetGroupRule::TotalAtMost(i64::MAX),
+            // The offer reads this as its bounds. The player test of
+            // `AtAnnouncement` is that of each target.
+            Relation::ExactCount(_) | Relation::AtAnnouncement => {
+                TargetGroupRule::TotalAtMost(i64::MAX)
+            }
             Relation::OtherThanTargets { target_group } => {
                 return TargetGroupRelation {
                     rule: TargetGroupRule::OtherThanGroup(u32::from(*target_group)),
@@ -392,7 +395,8 @@ impl RulesQuery<'_> {
             | Relation::SharesTypeWithTargets { .. }
             | Relation::AttachedToTargets { .. }
             | Relation::AtMostTargets { .. }
-            | Relation::ExactCount(_) => Vec::new(),
+            | Relation::ExactCount(_)
+            | Relation::AtAnnouncement => Vec::new(),
         }
     }
 }
