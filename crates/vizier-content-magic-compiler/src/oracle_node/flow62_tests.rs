@@ -40,3 +40,11 @@ fn a_permanent_spell_takes_a_counted_sacrifice_that_reduces_its_cost() {
     let text = "As an additional cost to cast this spell, you may sacrifice any number of creatures. This spell costs {2} less to cast for each creature sacrificed this way.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// The mana symbols of a revealed set are counted for one color
+/// (CR 700.5 and 701.20a).
+#[test]
+fn the_mana_symbols_of_the_revealed_cards_lower() {
+    let text = "Reveal the top ten cards of your library. For each blue mana symbol in the mana costs of the revealed cards, target opponent mills a card. Then put the cards you revealed this way on the bottom of your library in any order.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+}

@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.EVE.sanity-grinding";
+case = "The opponent mills one card for each blue symbol of the ten revealed cards and the revealed cards go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Sanity Grinding"];
+covers = ["701.20a", "701.17a", "202.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  card oracle "bfa0ec94-8851-4518-92e7-ab9f1f90a051" as $grinding { owner = A; zone = hand; }
+  card oracle "a3e51a35-09df-4189-b131-08a21e6a557d" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3e51a35-09df-4189-b131-08a21e6a557d" as $eleventh;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i0;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i6;
+    card oracle "69fd4ddf-9ed8-4c56-bef3-9944daf05e4f" as $oracle_card;
+    card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter_one;
+    card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter_two;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7;
+  }
+}
+
+actions {
+  A cast $grinding choosing { target_group 1 = [B]; };
+  A choose for $grinding choice 0 = ordered [$counter_two, $counter_one, $oracle_card, $i6, $i5, $i4, $i3, $i2, $i1, $i0];
+}
