@@ -76,10 +76,13 @@ fn sum(
     }
     let mark = scope.emitter.begin_reading();
     let visited = players::visited_players(lowering, scope, set).map(|visited| {
-        players::each_player(
+        // Who did something stays counted after they leave (rule 800.4i).
+        let order = players::remembers_the_departed(set).then(|| players::of_the_game(scope));
+        players::each_player_with_order(
             scope,
             visited,
             players::Timing::TurnOrder,
+            order,
             |scope, player| {
                 let value = read(scope, player);
                 scope.emitter.push(Operation::CheckedAdd {

@@ -669,6 +669,7 @@ fn creature_type_selector_keeps_existing_selector_tags_distinct() {
         (64, SelectorKind::ObjectsInSetByRegionCardType),
         (65, SelectorKind::ObjectSetUnion),
         (66, SelectorKind::ObjectsInHandsOfPlayers),
+        (236, SelectorKind::PlayersOfTheGame),
         (240, SelectorKind::BottomObjectsInRegion),
         (241, SelectorKind::TopObjectsThroughMatch),
         (242, SelectorKind::TopObjectsThroughManaValue),

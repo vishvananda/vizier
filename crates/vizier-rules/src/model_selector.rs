@@ -213,6 +213,9 @@ pub enum SelectorKind {
     ObjectsExiledWithObject,
     /// Each player in turn order, starting with the given player.
     PlayersInTurnOrderFrom,
+    /// Each player of the game in turn order from the active player, also one
+    /// who has left. A count of what players did keeps them (rule 800.4i).
+    PlayersOfTheGame,
     /// The objects of a set in the turn order of their controllers, and then
     /// in the order of the set (rule 101.4).
     ObjectsByControllerInTurnOrder,
@@ -353,6 +356,7 @@ impl SelectorKind {
             Self::SourcesOfAbilities => 231,
             Self::ObjectsExiledWithObject => 178,
             Self::PlayersInTurnOrderFrom => 162,
+            Self::PlayersOfTheGame => 236,
             Self::ObjectsByControllerInTurnOrder => 163,
             Self::TargetsByControllerInTurnOrder => 164,
             Self::ColorSubsetOptions => 190,
@@ -453,6 +457,7 @@ impl SelectorKind {
             231 => Some(Self::SourcesOfAbilities),
             178 => Some(Self::ObjectsExiledWithObject),
             162 => Some(Self::PlayersInTurnOrderFrom),
+            236 => Some(Self::PlayersOfTheGame),
             163 => Some(Self::ObjectsByControllerInTurnOrder),
             164 => Some(Self::TargetsByControllerInTurnOrder),
             188 => Some(Self::PossibleBranchOptions),
