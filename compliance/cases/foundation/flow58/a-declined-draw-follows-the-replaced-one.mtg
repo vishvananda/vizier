@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow58.a_declined_draw_follows_the_replaced_one";
+case = "A second draw that Abundance does not replace comes after the cards that replaced the first, also where a card can be dredged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["121.2", "614.11a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "eccc9a54-2b56-4a02-9926-258d5b2e25fb" as $rule { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "686f4a37-b5e4-46d4-9e0e-11794b2d12cd" as $troll { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $div;
+  A choose for $rule choice 0 = true;
+  A choose for $rule choice 0 = 1;
+  A choose for $rule choice 0 = [$top];
+  A choose for $rule choice 0 = false;
+}

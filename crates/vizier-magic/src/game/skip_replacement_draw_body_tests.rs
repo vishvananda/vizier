@@ -67,7 +67,8 @@ fn one_doubler_among_a_thousand_others_draws_two_cards() {
         }],
         ..BoundaryPlan::default()
     };
-    let Ok(DrawReplacementPlan::Complete(plan)) = plan_draw_replacements(&engine, plan) else {
+    let Ok(DrawReplacementPlan::Complete(plan)) = plan_draw_replacements(&engine, plan, &mut 0)
+    else {
         panic!("one mandatory rule asks nothing");
     };
     assert!(plan.draws.is_empty());
