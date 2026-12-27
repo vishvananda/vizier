@@ -394,7 +394,7 @@ fn stand_cards<'a>(
                 placed,
                 engine.state.active_game_id(),
                 away.location,
-                RegionPlacement::Top,
+                resolving::visit_placement(engine, away.location),
                 away.role.clone(),
             )
             .with_counters(away.counters)])
@@ -981,10 +981,11 @@ fn stand_opaque<'a>(
         };
         let id = object.id;
         let home = object.location;
+        let placement = resolving::visit_placement(setup.engine(), home);
         setup
             .stage(vec![MagicEventKind::ObjectCreated {
                 object: Box::new(object),
-                placement: RegionPlacement::Top,
+                placement,
             }])
             .map_err(setup_error)?;
         if resolving == Some(snapshot.handle) {

@@ -196,10 +196,15 @@ fn stage_object<H>(
         created_at: engine.state.next_timestamp,
         entered_location_at: engine.state.next_timestamp,
     };
+    let placement = if retain_copy {
+        super::resolving::visit_placement(engine, location)
+    } else {
+        RegionPlacement::Top
+    };
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
             object: Box::new(object),
-            placement: RegionPlacement::Top,
+            placement,
         }])
         .map_err(setup_error)
 }
