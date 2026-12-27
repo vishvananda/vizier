@@ -92,7 +92,7 @@ impl Read {
 }
 
 /// Lower `property` of `object` into an integer register.
-pub(super) fn lower(
+pub(in crate::oracle_node) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
     expr: &ir::Expr,

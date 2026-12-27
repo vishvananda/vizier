@@ -263,12 +263,13 @@ fn a_group_reads_how_many_targets_it_can_hold() {
             "{text}: {found:?}"
         );
     }
-    // The X of a cycling cost is not an X of the triggered ability.
+    // The X of a cycling cost is the X of the ability that it triggers (rule
+    // 702.29c).
     let found = refusals(
         "Creature \u{2014} Elephant",
         "Cycling {X}{2}{R}\nWhen you cycle this card, destroy up to X target artifacts.",
     );
-    assert!(!found.is_empty());
+    assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]

@@ -245,6 +245,7 @@ mod offered_mana_tests;
 mod optional_cost;
 pub(crate) mod ordered_return;
 mod paid_amount;
+mod paid_x;
 mod participation;
 #[cfg(test)]
 mod pay_ignore_tests;
@@ -1021,6 +1022,7 @@ pub(crate) fn lower_printed<'a>(
             .any(|symbol| matches!(symbol, ir::ManaSymbol::X))
     });
     lowering.spell_x = lowering.mana_x || cost_x::binds_spell(ordinal, &card.abilities);
+    lowering.paid_x = paid_x::binds(ordinal, &card.abilities);
     // A later text reads the counted number as X, which an {X} of the mana
     // cost already states.
     lowering.counted_part =
@@ -1436,6 +1438,8 @@ mod rules55_tests;
 mod rules56_tests;
 #[cfg(test)]
 mod rules57_tests;
+#[cfg(test)]
+mod rules58_tests;
 #[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]

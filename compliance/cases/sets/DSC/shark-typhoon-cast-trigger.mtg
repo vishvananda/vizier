@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSC.shark-typhoon-cast-trigger";
+case = "A noncreature spell with mana value 2 makes a flying 2/2 Shark and a creature spell makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Shark Typhoon"];
+covers = ["603.2", "202.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "8c0520fa-276b-4d21-b4a9-dce1fce59f6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = hand; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $stone;
+  A pass priority;
+  B cast $plummet targeting $created_token_1;
+}

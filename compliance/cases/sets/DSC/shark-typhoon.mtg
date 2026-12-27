@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSC.shark-typhoon";
+case = "Cycling Shark Typhoon with X equal to 3 makes a 3/3 flying Shark that Plummet can destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Shark Typhoon"];
+covers = ["702.29c", "107.3a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "8c0520fa-276b-4d21-b4a9-dce1fce59f6b" as $card { owner = A; zone = hand; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3; };
+  A pass priority;
+  B cast $plummet targeting $created_token_1;
+  A pass priority;
+  B pass priority;
+}
