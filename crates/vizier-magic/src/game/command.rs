@@ -1317,6 +1317,7 @@ fn stage_boundary_events_with_buffer(
         drop(span_proposal);
         super::counter_actor::record(transaction.state(), context, &mut kind)?;
         counting.apply(transaction.state(), context.queries, &mut kind)?;
+        super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
         let (excess, lifelink, removals) = if let MagicEventKind::DamageDealt(damage) = &mut kind {
