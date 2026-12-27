@@ -84,19 +84,16 @@ pub(in crate::game) fn apply_changes(
                     .retain(|kind| !creature_types.contains(kind));
                 union(&mut values.type_line.subtypes, &line.subtypes);
             }
-            // Only a creature or kindred object can have a creature type
+            // The copy gains a subtype only if it has its card type
             // (205.3d).
             CopyChange::AddCreatureTypes => {
-                let typed = ["Creature", "Kindred"].iter().any(|name| {
-                    catalog
-                        .registries
-                        .card_types
-                        .id_for(name)
-                        .is_some_and(|kind| values.type_line.card_types.contains(&kind))
-                });
-                if typed {
-                    union(&mut values.type_line.subtypes, &line.subtypes);
-                }
+                let mut added = line.clone();
+                crate::state::characteristics::retain_subtypes_of(
+                    catalog,
+                    &mut added,
+                    &values.type_line.card_types,
+                );
+                union(&mut values.type_line.subtypes, &added.subtypes);
             }
             // The other subtypes and every card type stay (205.1a). Only
             // an artifact can have an artifact type (205.3d).

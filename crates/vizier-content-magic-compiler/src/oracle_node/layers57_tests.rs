@@ -49,3 +49,10 @@ fn kicked_entry_holds_a_computed_count() {
     let counted = "Kicker {3}\nIf this creature was kicked, it enters with a +1/+1 counter on it for each nonbasic land your opponents control.";
     assert!(compiles("Creature — Construct", counted));
 }
+
+/// An added subtype may belong to another card type (rule 205.1b).
+#[test]
+fn a_land_copy_adds_a_land_subtype() {
+    let text = "You may have this land enter tapped as a copy of any land card in a graveyard, except it's a Cave in addition to its other types.";
+    assert!(compiles("Land", text));
+}
