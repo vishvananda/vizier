@@ -1,4 +1,5 @@
-//! Searches of several players that end with each card on top.
+//! Searches of several players that end with each card on top, and Learn
+//! after other choices.
 use super::CompilePath;
 use super::tests::probe_source;
 
@@ -37,4 +38,30 @@ fn several_cards_of_one_searcher_on_top_stay_refused() {
         error.contains("order of several cards of each searcher"),
         "{error}"
     );
+}
+
+#[test]
+fn learn_follows_the_choices_of_earlier_instructions() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Search your library for a basic Forest card, put that card onto the battlefield \
+             tapped, then shuffle.\nLearn. (You may reveal a Lesson card you own from outside the \
+             game and put it into your hand, or discard a card to draw a card.)",
+        ),
+        (
+            "Instant",
+            "Target creature blocks this turn if able. You may have it gain reach until end of \
+             turn.\nLearn. (You may reveal a Lesson card you own from outside the game and put it \
+             into your hand, or discard a card to draw a card.)",
+        ),
+        (
+            "Instant",
+            "Return target spell or permanent with mana value 1 or greater to its owner's \
+             hand.\nLearn. (You may reveal a Lesson card you own from outside the game and put it \
+             into your hand, or discard a card to draw a card.)",
+        ),
+    ] {
+        compile(type_line, text).unwrap();
+    }
 }
