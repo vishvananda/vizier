@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.APC.dwarven-landslide-copy";
+case = "A copy of a kicked Dwarven Landslide is kicked and destroys both lands first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Dwarven Landslide"];
+covers = ["707.10", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 5 };
+  mana B = {};
+  card oracle "5231a7d6-b6cf-4fa8-8da8-f0ecf023e054" as $card { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $rev { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$b0]; target_group 2 = [$b1]; sacrifice = $a0; };
+  A cast $rev targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $rev choice 0 = $b0;
+  A choose for $rev choice 1 = $b1;
+  A pass priority;
+  B pass priority;
+}
