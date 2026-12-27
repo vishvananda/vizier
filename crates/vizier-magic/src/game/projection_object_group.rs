@@ -43,6 +43,7 @@ impl MagicEngine {
             | ObjectGroupChoiceKind::PutPermanentFromHand
             | ObjectGroupChoiceKind::PhaseOutSubset
             | ObjectGroupChoiceKind::CommanderReturn
+            | ObjectGroupChoiceKind::FaceUpHost
             | ObjectGroupChoiceKind::RevealHandCards => false,
         }
     }
@@ -129,6 +130,7 @@ impl MagicEngine {
                     .collect::<Vec<_>>();
                 if *kind == ObjectGroupChoiceKind::OpeningHandBottom
                     || *kind == ObjectGroupChoiceKind::CommanderReturn
+                    || *kind == ObjectGroupChoiceKind::FaceUpHost
                     || (*kind == ObjectGroupChoiceKind::PutPermanentFromHand && *ordered)
                     || resolution_evaluation::sorts_candidate_handles(self, *ordered)
                 {
@@ -300,6 +302,7 @@ impl MagicEngine {
             ObjectGroupChoiceKind::MiracleReveal => "Reveal this card for miracle",
             ObjectGroupChoiceKind::RevealHandCards => "Reveal matching cards from your hand",
             ObjectGroupChoiceKind::PhaseOutSubset => "Choose any number of targets to phase out",
+            ObjectGroupChoiceKind::FaceUpHost => "Choose a creature to attach this to",
             ObjectGroupChoiceKind::CommanderReturn => {
                 "Choose commanders to return to the command zone"
             }

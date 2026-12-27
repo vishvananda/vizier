@@ -42,11 +42,12 @@ pub(super) fn validate_pinned_wait(
     public_object_wait::validate_pinned(graph, pack)?;
     public_revealed_wait::validate_pinned(graph, pack)?;
     public_library_piles::validate_pinned(view, graph, pack)?;
-    if graph
-        .pending_object_group
-        .as_ref()
-        .is_some_and(|group| group.kind == ObjectGroupChoiceKind::CommanderReturn)
-        && !commander_return_group(graph)
+    if graph.pending_object_group.as_ref().is_some_and(|group| {
+        matches!(
+            group.kind,
+            ObjectGroupChoiceKind::CommanderReturn | ObjectGroupChoiceKind::FaceUpHost
+        )
+    }) && !public_boundary_group(graph)
     {
         return Err(Wrong("decision.object_group.commander_return"));
     }
@@ -356,7 +357,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
                 pending.resource_payment.is_some() && pending.candidates.is_empty()
             })
             || public_devour_wait::permitted(graph)
-            || commander_return_group(graph)
+            || public_boundary_group(graph)
             || public_revealed_wait::permitted(graph)
             || draw_cast_wait(graph)
             || exile_face_wait(graph)
@@ -613,7 +614,7 @@ fn validate_object_group(
     let Some(visible) = &view.object_group else {
         return if graph.pending_object_group.as_ref().is_some_and(|pending| {
             !(public_devour_wait::permitted(graph)
-                || (commander_return_group(graph)
+                || (public_boundary_group(graph)
                     && graph
                         .decision_control
                         .is_some_and(|control| control.authority != graph.viewer))
@@ -696,6 +697,32 @@ fn handles_match(visible: &[u64], bound: &[crate::AnalysisHandle]) -> bool {
         .iter()
         .copied()
         .eq(bound.iter().map(|handle| handle.0))
+}
+
+/// A boundary question whose candidates every player sees: the return of a
+/// commander, or the host of a permanent that was turned face up.
+fn public_boundary_group(graph: &SemanticReferenceGraph) -> bool {
+    commander_return_group(graph) || face_up_host_group(graph)
+}
+
+fn face_up_host_group(graph: &SemanticReferenceGraph) -> bool {
+    graph.pending_object_group.as_ref().is_some_and(|group| {
+        group.kind == ObjectGroupChoiceKind::FaceUpHost
+            && group.subject == SemanticPendingSubject::TurnBoundary
+            && group.minimum == 0
+            && group.maximum == 1
+            && !group.ordered
+            && !group.candidates.is_empty()
+            && group.source.is_none()
+            && group.mode_position.is_none()
+            && !group.optional_sacrifice_or_damage
+            && !group.mandatory_payment
+            && group.resource_payment.is_none()
+            && group.combat_declaration.is_none()
+            && group.prior.is_empty()
+            && group.prior_placements.is_empty()
+            && group.inspected.is_empty()
+    })
 }
 
 fn commander_return_group(graph: &SemanticReferenceGraph) -> bool {

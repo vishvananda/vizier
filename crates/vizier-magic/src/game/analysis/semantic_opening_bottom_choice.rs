@@ -48,6 +48,7 @@ pub(super) fn export(
         | ObjectGroupChoiceKind::MiracleReveal
         | ObjectGroupChoiceKind::RevealHandCards
         | ObjectGroupChoiceKind::CommanderReturn
+        | ObjectGroupChoiceKind::FaceUpHost
         | ObjectGroupChoiceKind::PhaseOutSubset => return Ok(None),
     };
     if cursor.subject != InFlightSubject::OpeningHand

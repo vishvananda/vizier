@@ -245,6 +245,9 @@ pub(super) fn validate(
                         && value.source == crate::state::RulesSource::Rule(PHASING_RULE))
             }
             TypedValue::Bool(prepared) => {
+                if crate::game::face_up_choice::is_record(value) {
+                    continue;
+                }
                 if crate::state::commander::return_answer(value).is_some() {
                     continue;
                 }

@@ -7,6 +7,7 @@ pub(crate) fn amplify_choice_tag_is_distinct_and_unknown_tags_are_refused() {
         (ObjectGroupChoiceKind::MiracleReveal, 9),
         (ObjectGroupChoiceKind::RevealHandCards, 10),
         (ObjectGroupChoiceKind::CommanderReturn, 11),
+        (ObjectGroupChoiceKind::FaceUpHost, 12),
     ] {
         assert_eq!(encode_object_group_choice_kind(kind), tag);
         assert_eq!(
@@ -14,7 +15,7 @@ pub(crate) fn amplify_choice_tag_is_distinct_and_unknown_tags_are_refused() {
             kind
         );
     }
-    for tag in [-1, 0, 12, i32::MAX] {
+    for tag in [-1, 0, 13, i32::MAX] {
         assert!(decode_object_group_choice_kind(tag, "amplify.choice").is_err());
     }
 }

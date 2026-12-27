@@ -223,6 +223,9 @@ impl MagicEngine {
             (ObjectGroupChoiceKind::CommanderReturn, in_flight::InFlightSubject::TurnBoundary) => {
                 crate::game::commander_return::validate(self, in_flight, &offered)
             }
+            (ObjectGroupChoiceKind::FaceUpHost, in_flight::InFlightSubject::TurnBoundary) => {
+                crate::game::face_up_choice::validate(self, in_flight, &offered)
+            }
             (
                 ObjectGroupChoiceKind::SacrificePermanents,
                 in_flight::InFlightSubject::TurnBoundary,
@@ -332,6 +335,7 @@ impl MagicEngine {
                 | ObjectGroupChoiceKind::CoordinatedLandSelection
                 | ObjectGroupChoiceKind::RevealHandCards
                 | ObjectGroupChoiceKind::CommanderReturn
+                | ObjectGroupChoiceKind::FaceUpHost
                 | ObjectGroupChoiceKind::PhaseOutSubset
                 | ObjectGroupChoiceKind::MiracleReveal,
                 _,

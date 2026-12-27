@@ -397,6 +397,7 @@ fn hash_object_group_choice(hash: &mut CanonicalHasher, choice: &ObjectGroupChoi
         ObjectGroupChoiceKind::PhaseOutSubset => 8,
         ObjectGroupChoiceKind::RevealHandCards => 10,
         ObjectGroupChoiceKind::CommanderReturn => 11,
+        ObjectGroupChoiceKind::FaceUpHost => 12,
         ObjectGroupChoiceKind::MiracleReveal => 9,
     });
     if let Some(source) = choice.source {
@@ -447,6 +448,7 @@ pub(super) fn hash_extended_choice_stage(
                 ObjectGroupChoiceKind::PhaseOutSubset => 8,
                 ObjectGroupChoiceKind::RevealHandCards => 10,
                 ObjectGroupChoiceKind::CommanderReturn => 11,
+                ObjectGroupChoiceKind::FaceUpHost => 12,
                 ObjectGroupChoiceKind::MiracleReveal => 9,
             });
             if let Some(source) = source {

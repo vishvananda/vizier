@@ -46,3 +46,14 @@ fn a_counted_number_is_read_for_entry_and_face_up() {
                 number of other creatures you control.";
     compiles("Creature — Centaur", text).unwrap();
 }
+
+/// Rules 614.1e and 708.11. The host that is chosen as the Aura is turned face
+/// up is a creature; another kind of host is not read.
+#[test]
+fn a_host_chosen_as_an_aura_turns_face_up_is_a_creature() {
+    let text = "As this Aura is turned face up, you may attach it to a creature.";
+    compiles("Enchantment — Aura", text).unwrap();
+    let text = "As this Aura is turned face up, you may attach it to a land.";
+    let refusal = compiles("Enchantment — Aura", text).unwrap_err();
+    assert!(refusal.contains("turns face up"), "{refusal}");
+}

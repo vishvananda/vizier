@@ -1449,6 +1449,15 @@
         "\"Move any number of counters from among creatures you control onto that creature\" (`operation/move_counters.rs`).",
         "TransferCounters takes one donor and one stated kind or every kind."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "AttachAsTurnedFaceUp",
+      "operation": "Offer the permanent's controller the creatures that it can be attached to as it is turned face up, and attach it to the chosen one (rules 614.1e, 708.11).",
+      "consumers": [
+        "\"As this Aura is turned face up, you may attach it to a creature\" (`replacement/turned_face_up.rs`).",
+        "PutTurnedFaceUpCounters places counters, and the attach actions of a resolution need a stack object that a special action does not have."
+      ]
     }
   ]
 }

@@ -30,6 +30,7 @@ pub(super) fn validate_object_group_request(
             | mtg::ObjectGroupChoiceKind::CoordinatedLandSelection
             | mtg::ObjectGroupChoiceKind::RevealHandCards
             | mtg::ObjectGroupChoiceKind::CommanderReturn
+            | mtg::ObjectGroupChoiceKind::FaceUpHost
             | mtg::ObjectGroupChoiceKind::PhaseOutSubset
             | mtg::ObjectGroupChoiceKind::MiracleReveal => {}
             mtg::ObjectGroupChoiceKind::Unspecified => {

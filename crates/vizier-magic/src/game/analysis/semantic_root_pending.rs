@@ -586,7 +586,10 @@ fn restore_object_group(
     if choice.combat_declaration.is_some() {
         return Err(Error::InvalidObservation);
     }
-    if choice.kind == crate::ObjectGroupChoiceKind::CommanderReturn {
+    if matches!(
+        choice.kind,
+        crate::ObjectGroupChoiceKind::CommanderReturn | crate::ObjectGroupChoiceKind::FaceUpHost
+    ) {
         return commander_return::restore(engine, bindings, choice);
     }
     if engine.decision_authority(choice.decision_player) == Some(graph.viewer)

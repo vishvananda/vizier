@@ -608,6 +608,8 @@ pub enum ObjectGroupChoiceKind {
     PhaseOutSubset,
     RevealHandCards,
     CommanderReturn,
+    /// The creature that a permanent is attached to as it is turned face up.
+    FaceUpHost,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingObjectGroupDecision {

@@ -205,9 +205,18 @@ fn instructed_play(in_flight: &InFlightAction, stored: &StoredOutcome) -> bool {
 
 fn post_boundary_command_matches(in_flight: &InFlightAction, stored: &StoredOutcome) -> bool {
     // Rule 704.5j opens its survivor choice from whatever command produced the
-    // duplicate legendary permanents, so it constrains the stage instead.
+    // duplicate legendary permanents, and rule 708.11 its host choice from
+    // whatever command turned a permanent face up, so they constrain the
+    // stage instead.
     let state_based_object_choice = matches!(in_flight.subject, InFlightSubject::TurnBoundary)
-        && matches!(in_flight.stage, crate::InFlightStage::ObjectChoice { .. });
+        && matches!(
+            in_flight.stage,
+            crate::InFlightStage::ObjectChoice { .. }
+                | crate::InFlightStage::ObjectGroupChoice {
+                    kind: crate::ObjectGroupChoiceKind::FaceUpHost,
+                    ..
+                }
+        );
     let refreshed_spell_choice = matches!(stored.command, MagicCommand::Concede)
         && matches!(in_flight.subject, InFlightSubject::ResolutionSpell(_))
         && matches!(

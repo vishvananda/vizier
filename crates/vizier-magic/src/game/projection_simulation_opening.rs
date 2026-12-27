@@ -47,6 +47,7 @@ impl MagicEngine {
                     | ObjectGroupChoiceKind::MiracleReveal
                     | ObjectGroupChoiceKind::RevealHandCards
                     | ObjectGroupChoiceKind::CommanderReturn
+                    | ObjectGroupChoiceKind::FaceUpHost
                     | ObjectGroupChoiceKind::PhaseOutSubset => {
                         return Err(SimulationError::UnsupportedTiming);
                     }

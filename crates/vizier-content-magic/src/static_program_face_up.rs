@@ -1,5 +1,4 @@
-//! Strict decoding of the counters that a permanent puts on itself as it is
-//! turned face up.
+//! Strict decoding of what a permanent does as it is turned face up.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{StaticOperation, StaticProgramError};
@@ -7,6 +6,27 @@ use crate::CounterKind;
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
+    if let [
+        Operation::ApplyAction {
+            kind: ActionKind::AttachAsTurnedFaceUp,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        return if program.kind == ProgramKind::Replacement
+            && program.captures.is_empty()
+            && program.parameters.len() == 1
+            && program.parameters[0].value_type == ValueType::Target
+            && *inputs == program.parameters
+        {
+            Ok(Some(StaticOperation::TurnedFaceUpAttach))
+        } else {
+            Err(StaticProgramError)
+        };
+    }
     let [
         Operation::ConstInt {
             out: kind,

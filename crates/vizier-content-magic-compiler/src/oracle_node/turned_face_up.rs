@@ -4,7 +4,7 @@
 //! moment it is face up, so no ability sees it face up without them.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
@@ -49,6 +49,9 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
             ability,
             "replacement of an event other than entry",
         ));
+    }
+    if may_attach_to_a_creature(actions) {
+        return Ok(replacement(attach_program()));
     }
     let Some(count) = plus_one_counters(actions) else {
         return Err(refuse(
@@ -164,6 +167,53 @@ fn term<'a>(operand: &'a ir::Operand, family: &str, form: &str) -> Option<&'a [i
         return None;
     };
     (written == family && named == form).then_some(operands.as_slice())
+}
+
+/// "You may attach it to a creature": the one instruction, which may be
+/// declined, over the creatures on the battlefield.
+fn may_attach_to_a_creature(actions: &ir::Operand) -> bool {
+    let ir::Operand::List(actions) = actions else {
+        return false;
+    };
+    let [action] = actions.as_slice() else {
+        return false;
+    };
+    let Some([attach]) = term(action, "FaceUpAction", "MayActions") else {
+        return false;
+    };
+    let Some([source, hosts]) = term(attach, "FaceUpAction", "AttachPermanentToAPermanent") else {
+        return false;
+    };
+    matches!(source, ir::Operand::Object(ir::ObjectRef::Source))
+        && matches!(
+            hosts,
+            ir::Operand::Objects(ir::ObjectSet::Zone {
+                filter: ir::ObjectFilter::CardType(CardType::Creature),
+                kind: ir::ObjectKind::Permanent,
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            })
+        )
+}
+
+fn attach_program() -> Program {
+    let incoming = Register::new(0, ValueType::Target);
+    Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::Replacement,
+        parameters: vec![incoming],
+        captures: Vec::new(),
+        required_capabilities: [Capability::CoreAction(ActionKind::AttachAsTurnedFaceUp)].into(),
+        operations: vec![
+            Operation::ApplyAction {
+                kind: ActionKind::AttachAsTurnedFaceUp,
+                inputs: vec![incoming],
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ],
+    }
 }
 
 fn program(counter: crate::CounterKind, count: i64) -> Program {

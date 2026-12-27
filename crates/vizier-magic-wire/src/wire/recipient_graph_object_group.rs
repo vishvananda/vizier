@@ -214,11 +214,12 @@ pub(super) fn semantic_pending_object_group(
 }
 
 fn validate_commander_return(value: &SemanticPendingObjectGroup) -> Wired<()> {
-    if value.kind == vizier_magic::ObjectGroupChoiceKind::CommanderReturn
+    let host = value.kind == vizier_magic::ObjectGroupChoiceKind::FaceUpHost;
+    if (host || value.kind == vizier_magic::ObjectGroupChoiceKind::CommanderReturn)
         && (value.subject != SemanticPendingSubject::TurnBoundary
             || value.source.is_some()
             || value.minimum != 0
-            || value.maximum as usize != value.candidates.len()
+            || value.maximum as usize != if host { 1 } else { value.candidates.len() }
             || value.candidates.is_empty()
             || value.ordered
             || !value.prior.is_empty()

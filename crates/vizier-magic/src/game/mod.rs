@@ -239,6 +239,7 @@ mod entry_values;
 mod equipment_mana_tests;
 #[cfg(test)]
 mod evolve_tests;
+mod face_up_choice;
 #[cfg(test)]
 mod full_game_tests;
 mod game_action;

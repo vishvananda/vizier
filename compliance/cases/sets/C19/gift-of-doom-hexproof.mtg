@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.gift-of-doom-hexproof";
+case = "It is attached to an opposing creature with hexproof, which it does not target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Gift of Doom"];
+covers = ["708.11", "702.11b", "702.2b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "2dd1450e-902e-480a-9c42-1c47549d2eeb" as $gift { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "385c1208-bfea-44e2-b236-4f38bc90db9f" as $scout { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $gift ability printed 3;
+  A activate $gift ability printed 3 choosing { sacrifice = $fodder; };
+  A choose for $gift choice 0 = [$scout];
+  A attack [$bear] at B hold;
+  B block [$scout -> $bear];
+}
