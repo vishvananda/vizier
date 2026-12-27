@@ -94,3 +94,11 @@ fn each_player_has_hexproof() {
         NodeCapability::Engine("hexproof of this player set"),
     );
 }
+
+#[test]
+fn a_life_gain_rule_with_a_condition() {
+    lowers(
+        "Artifact",
+        "If you would gain life while you have 5 or less life, you gain twice that much life instead.",
+    );
+}

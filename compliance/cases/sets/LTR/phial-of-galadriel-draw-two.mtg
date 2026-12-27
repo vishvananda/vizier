@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.phial-of-galadriel-draw-two";
+case = "Two Phials turn one draw with an empty hand into three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Phial of Galadriel"];
+covers = ["616.1", "614.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {  };
+  card oracle "08f17ebc-c0fd-493f-84b3-e9250694543e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "08f17ebc-c0fd-493f-84b3-e9250694543e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7c9c3060-ca9d-4868-84c6-2a95b0fa8885" as $gallery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "326ba371-124c-4949-a048-3a0c8962e567" as $moor { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; }
+}
+
+actions {
+  A activate $moor ability printed 3;
+}
