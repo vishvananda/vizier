@@ -87,3 +87,12 @@ fn a_token_counts_the_graveyard_of_its_controller() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn each_creature_counts_its_own_colors() {
+    let audit = super::tests::audit(
+        "Creature — Human",
+        "Each other multicolored creature you control gets +1/+1 for each of its colors.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

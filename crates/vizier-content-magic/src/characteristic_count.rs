@@ -53,6 +53,7 @@ impl CharacteristicCount {
             Self::OtherCreaturesSharingCreatureType => 58,
             Self::OtherControlledCreaturesSharingName => 59,
             Self::AttachedEquipment => 60,
+            Self::OwnColors => 61,
         }
     }
 
@@ -136,6 +137,7 @@ impl CharacteristicCount {
             58 => Some(Self::OtherCreaturesSharingCreatureType),
             59 => Some(Self::OtherControlledCreaturesSharingName),
             60 => Some(Self::AttachedEquipment),
+            61 => Some(Self::OwnColors),
             _ => None,
         }
     }
@@ -221,6 +223,7 @@ mod tests {
             CharacteristicCount::OtherCreaturesSharingCreatureType,
             CharacteristicCount::OtherControlledCreaturesSharingName,
             CharacteristicCount::AttachedEquipment,
+            CharacteristicCount::OwnColors,
         ];
         let mut tags = values
             .map(CharacteristicCount::runtime_tag)

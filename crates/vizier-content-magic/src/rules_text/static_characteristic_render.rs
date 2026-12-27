@@ -389,5 +389,6 @@ fn render_count(
         CharacteristicCount::AttachedEquipment => {
             output.text("Equipment attached to it");
         }
+        CharacteristicCount::OwnColors => output.text("of its colors"),
     }
 }

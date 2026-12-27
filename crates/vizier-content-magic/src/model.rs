@@ -246,6 +246,8 @@ pub enum CharacteristicCount {
     OtherControlledCreaturesSharingName,
     /// Equipment permanents attached to this object (rule 301.5).
     AttachedEquipment,
+    /// The colors of this object, which layer 5 sets (rules 105.2 and 613.1).
+    OwnColors,
 }
 
 /// A numeric value derived while an object's characteristics are evaluated.

@@ -140,6 +140,7 @@ pub(super) fn render(
                     Some("other creature you control with the same name as that creature")
                 }
                 CharacteristicCount::AttachedEquipment => Some("Equipment attached to it"),
+                CharacteristicCount::OwnColors => Some("of its colors"),
                 CharacteristicCount::OwnManaSymbols(_)
                 | CharacteristicCount::ControllerGraveyardManaSymbols(_)
                 | CharacteristicCount::ControllerPermanentManaSymbols(_)

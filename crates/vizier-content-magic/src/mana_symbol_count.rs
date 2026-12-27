@@ -95,6 +95,10 @@ pub(crate) mod tag_tests {
             CharacteristicCount::from_runtime_tag(60),
             Some(CharacteristicCount::AttachedEquipment)
         );
-        assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
+        assert_eq!(
+            CharacteristicCount::from_runtime_tag(61),
+            Some(CharacteristicCount::OwnColors)
+        );
+        assert_eq!(CharacteristicCount::from_runtime_tag(62), None);
     }
 }

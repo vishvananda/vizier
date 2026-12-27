@@ -95,6 +95,18 @@ fn measure(expr: &ir::Expr) -> Option<PumpMeasure> {
             CharacteristicCount::OwnManaSymbols(color),
         )));
     }
+    if matches!(
+        expr,
+        ir::Expr::ObjectProperty {
+            object: ir::ObjectRef::Affected,
+            property: ir::Property::ColorCount,
+            information: ir::Information::CurrentOrLastKnown,
+        }
+    ) {
+        return Some(PumpMeasure::Count(Measure::Subject(
+            CharacteristicCount::OwnColors,
+        )));
+    }
     if let ir::Expr::CountCounters {
         recipients,
         kind: Some(kind),
@@ -395,7 +407,8 @@ pub(super) fn combine(
                         CharacteristicCount::OwnManaSymbols(_)
                             | CharacteristicCount::OtherCreaturesSharingCreatureType
                             | CharacteristicCount::OtherControlledCreaturesSharingName
-                            | CharacteristicCount::AttachedEquipment,
+                            | CharacteristicCount::AttachedEquipment
+                            | CharacteristicCount::OwnColors,
                     )) | PumpMeasure::Counters(_, crate::ability_spec::CounterCountSource::Source)
                         | PumpMeasure::OwnCounters(_)
                 ))
@@ -420,6 +433,7 @@ pub(super) fn combine(
                     | CharacteristicCount::OtherCreaturesSharingCreatureType
                     | CharacteristicCount::OtherControlledCreaturesSharingName
                     | CharacteristicCount::AttachedEquipment
+                    | CharacteristicCount::OwnColors
             ) && selected.object_relation != StaticObjectRelation::AttachedToSource =>
         {
             return Err(refuse(lowering));
