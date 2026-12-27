@@ -1190,6 +1190,7 @@ impl MagicEngine {
                 | StaticRestriction::SourceToLibraryShuffled
                 | StaticRestriction::SourceLeavesBattlefieldExile
                 | StaticRestriction::RegeneratesWhenDestroyed
+                | StaticRestriction::CountersReplaceDestruction
                 | StaticRestriction::RollExtraDie
                 | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }

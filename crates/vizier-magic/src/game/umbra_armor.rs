@@ -23,6 +23,8 @@ pub(super) enum Protection {
     DamageRemoval(EffectId),
     /// The shield counters of the permanent that would be destroyed.
     ShieldCounter,
+    /// The permanent whose rule removes counters instead.
+    CounterRemoval(ObjectId),
 }
 
 #[derive(Debug)]
@@ -61,6 +63,7 @@ pub(super) enum Replacement {
     DamageRemoval(ObjectId),
     Regeneration(ObjectId),
     ShieldCounter(ObjectId),
+    CounterRemoval(ObjectId),
 }
 
 pub(super) struct Destruction<'a> {
@@ -133,6 +136,12 @@ impl Rules for Destruction<'_> {
         {
             options.push(Protection::ShieldCounter);
         }
+        options.extend(
+            super::counter_destruction_replacement::sources(query, target)?
+                .into_iter()
+                .filter(|source| !applied.contains(&Replacement::CounterRemoval(*source)))
+                .map(Protection::CounterRemoval),
+        );
         let can_regenerate = regeneration_allowed
             && !applied.contains(&Replacement::Regeneration(target))
             && !super::regeneration_prohibition::cant_be_regenerated(query, target);
@@ -210,6 +219,19 @@ impl Rules for Destruction<'_> {
                 )?],
                 destroy: None,
             }),
+            Protection::CounterRemoval(source) => {
+                let mut mutations = vec![super::counter_destruction_replacement::remove_counters(
+                    query, target,
+                )];
+                if self.cleared.insert(target) {
+                    mutations.extend(remove_damage(query, target));
+                }
+                Ok(Step::Replace {
+                    key: Replacement::CounterRemoval(source),
+                    mutations,
+                    destroy: None,
+                })
+            }
             Protection::DamageRemoval(shield) => {
                 let mut mutations = super::destruction_replacement::apply_damage_removal_shield(
                     query, target, shield,
@@ -257,6 +279,7 @@ fn append_shields(
             Protection::Aura(_)
             | Protection::AuraIndestructible { .. }
             | Protection::ShieldCounter
+            | Protection::CounterRemoval(_)
             | Protection::StaticRegeneration(_) => unreachable!(),
         };
         (query.effect(shield).map(|effect| effect.created_at), shield)

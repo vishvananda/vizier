@@ -409,6 +409,7 @@ fn restriction_place(
         | R::SourceToLibraryShuffled
         | R::SourceLeavesBattlefieldExile
         | R::RegeneratesWhenDestroyed
+        | R::CountersReplaceDestruction
         | R::RollExtraDie
         | R::ReplaceLifeGain { .. }
         | R::OpponentsPermanentTypesEnterTapped { .. }
