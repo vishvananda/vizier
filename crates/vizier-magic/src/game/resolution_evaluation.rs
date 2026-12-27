@@ -1337,7 +1337,7 @@ pub(in crate::game) fn run(
         baseline: initial_remaining,
         state: engine.state.clone(),
         cause: CauseRef::Command(meta.command_id),
-        available: u64::from(engine.work_budget),
+        available: crate::game::commander_redirect::evaluation_credit(engine),
         cursor: (prefix.is_some()
             || !evaluation.requests.is_empty()
             || evaluation.awaits_discard_placement)

@@ -186,6 +186,44 @@ pub(super) fn plan(
     Ok(Redirect::Complete)
 }
 
+/// The work that a resolution may do before it yields. The replay after an
+/// owner's answer runs at once: the answers stay on the cursor, and a yield
+/// ends it. That work was done once before the question.
+pub(super) fn evaluation_credit(engine: &MagicEngine) -> u64 {
+    if pending_choice(engine).is_some() {
+        u64::MAX
+    } else {
+        u64::from(engine.work_budget)
+    }
+}
+
+/// Ask an owner before a slice of a resolution that yielded moves their
+/// commander, while no earlier slice has changed anything.
+pub(super) fn ask_in_work(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    initial: &InitialPlan,
+) -> Result<Option<MagicOutcome>, EngineFault> {
+    // Most resolutions move no commander. They copy no plan.
+    let moves_a_commander = initial.mutations.iter().any(|mutation| {
+        matches!(mutation, ResolutionMutation::ZoneChanges(requests)
+            if requests.iter().any(|request| redirected(engine, request).is_some()))
+    });
+    if !moves_a_commander {
+        return Ok(None);
+    }
+    let source = RulesSource::Object(ObjectReference::Live(object));
+    Ok(match plan(engine, &source, &mut initial.clone())? {
+        Redirect::Complete => None,
+        Redirect::Ask {
+            subject,
+            player,
+            spec,
+        } => Some(suspend(engine, meta, subject, player, spec)),
+    })
+}
+
 pub(super) fn suspend(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow63.a_returned_commander_is_asked_about_after_a_long_resolution";
+case = "Echoing Truth returns a commander, and its owner puts it into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow63-a_returned_commander_is_asked_about_after_a_long_resolution"];
+covers = ["903.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ef100544-3e6d-4661-a1d1-8b02e58c059c" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+}
+
+actions {
+  A cast $card targeting $lady;
+  checkpoint;
+  B choose for $lady choice 0 = [$lady];
+}
