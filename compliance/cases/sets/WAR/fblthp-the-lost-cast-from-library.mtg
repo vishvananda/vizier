@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WAR.fblthp-the-lost-cast-from-library";
+case = "Cast from the top of the library, Fblthp draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Fblthp, the Lost"];
+seed = 2;
+covers = ["400.7d", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $fblthp; }
+  zone B.library bottom_to_top { card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b1; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b2; }
+}
+
+actions {
+  A cast $fblthp;
+  A pass priority; B pass priority;
+}

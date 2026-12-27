@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WAR.fblthp-the-lost-removed";
+case = "Removed while its trigger waits, Fblthp from the library still draws two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Fblthp, the Lost"];
+seed = 2;
+covers = ["603.4", "608.2h", "400.7d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 3, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6789a170-f2c5-4fc0-8a45-2b2361e67410" as $chord { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $fblthp; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b1; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b2; }
+}
+
+actions {
+  A cast $chord choosing { variable x = 2; };
+  A choose for $chord choice 0 = $fblthp;
+  A cast $bolt targeting $fblthp;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

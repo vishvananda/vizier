@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.fblthp-the-lost-cast-from-exile";
+case = "Exiled from the library and cast from exile, Fblthp draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Fblthp, the Lost"];
+seed = 2;
+covers = ["400.7d", "601.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "19ad338a-c89f-406d-ad1a-222c22044e1b" as $act { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $fblthp; }
+  zone B.library bottom_to_top { card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b1; card oracle "ba5a7ac0-b625-42e9-af05-2680a01a95ed" as $b2; }
+}
+
+actions {
+  A cast $act;
+  A cast $fblthp;
+  A pass priority; B pass priority;
+}
