@@ -618,6 +618,7 @@ impl InFlightAction {
         object: ObjectId,
         decision_player: vizier_core::PlayerId,
         groups: Vec<PendingTargetGroup>,
+        choices: StackChoices,
     ) -> Result<Self, EngineFault> {
         meta.base_revision = state.revision;
         Self::new(
@@ -625,10 +626,7 @@ impl InFlightAction {
             meta,
             decision_player,
             InFlightSubject::ResolutionAbility(object),
-            InFlightStage::Targets {
-                groups,
-                choices: StackChoices::default(),
-            },
+            InFlightStage::Targets { groups, choices },
         )
     }
 

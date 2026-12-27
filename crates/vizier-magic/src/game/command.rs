@@ -972,7 +972,7 @@ impl MagicEngine {
         if self.in_flight.is_some() {
             return;
         }
-        let Some((object, controller, groups)) = self
+        let Some((object, controller, choices, groups)) = self
             .stack_objects()
             .iter()
             .copied()
@@ -989,7 +989,12 @@ impl MagicEngine {
                     (
                         object,
                         ability.controller,
-                        self.legal_target_groups_for_subject(subject),
+                        // A drawn mode is already on the ability.
+                        ability.choices.clone(),
+                        self.legal_target_groups_for_subject_with_choices(
+                            subject,
+                            &ability.choices,
+                        ),
                     )
                 })
             })
@@ -1002,7 +1007,7 @@ impl MagicEngine {
         let subject = super::in_flight::InFlightSubject::ResolutionAbility(object);
         let controller_groups = self.target_groups_with_chooser(
             subject,
-            &crate::state::StackChoices::default(),
+            &choices,
             &groups,
             vizier_content_magic::TargetChooser::AbilityController,
             None,
@@ -1013,11 +1018,7 @@ impl MagicEngine {
         // this boundary may have been a priority pass by another player, so its
         // origin stays in `meta` while target authority is derived separately.
         if controller_groups.is_empty() {
-            let _ = self.suspend_for_opponent_target_groups(
-                meta,
-                subject,
-                crate::state::StackChoices::default(),
-            );
+            let _ = self.suspend_for_opponent_target_groups(meta, subject, choices);
         } else {
             self.in_flight = super::in_flight::InFlightAction::for_trigger_targets(
                 &self.state,
@@ -1025,6 +1026,7 @@ impl MagicEngine {
                 object,
                 controller,
                 controller_groups,
+                choices,
             )
             .ok();
         }
