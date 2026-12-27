@@ -913,6 +913,25 @@ fn evaluate_special_action(
             });
             Ok(())
         })()),
+        (ActionKind::RollKeepHighest, [player, sides, dice]) => Some((|| {
+            let player = player_value(registers, player.index)?;
+            let sides = int_value(registers, sides.index)?;
+            let sides = u32::try_from(sides)
+                .ok()
+                .filter(|sides| *sides > 0)
+                .ok_or(EvaluationError::InvalidActionCount(sides))?;
+            let dice = int_value(registers, dice.index)?;
+            let dice = u16::try_from(dice)
+                .ok()
+                .filter(|dice| *dice <= item_bound)
+                .ok_or(EvaluationError::InvalidActionCount(dice))?;
+            effects.push(ProgramEffect::RollDie {
+                player,
+                sides,
+                dice,
+            });
+            Ok(())
+        })()),
         (ActionKind::RollDie, [player, sides]) => Some((|| {
             // Only the sides decide the draw. The roll records the roller.
             let player = player_value(registers, player.index)?;
@@ -921,7 +940,11 @@ fn evaluate_special_action(
                 .ok()
                 .filter(|sides| *sides > 0)
                 .ok_or(EvaluationError::InvalidActionCount(sides))?;
-            effects.push(ProgramEffect::RollDie { player, sides });
+            effects.push(ProgramEffect::RollDie {
+                player,
+                sides,
+                dice: 1,
+            });
             Ok(())
         })()),
         (ActionKind::SampleUncalledCoinsPerObject, [objects, regeneration]) => Some((|| {

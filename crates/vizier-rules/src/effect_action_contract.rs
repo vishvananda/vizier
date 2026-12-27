@@ -11,7 +11,9 @@ use super::{
 pub(super) const fn contract(kind: ActionKind) -> ActionContract {
     match kind {
         ActionKind::Embalm => crate::embalm_action_contract::contract(),
-        ActionKind::RollDice => coins_or_dice(&[ValueType::Player, ValueType::Int, ValueType::Int]),
+        ActionKind::RollDice | ActionKind::RollKeepHighest => {
+            coins_or_dice(&[ValueType::Player, ValueType::Int, ValueType::Int])
+        }
         ActionKind::FlipUntilLoss => coins_or_dice(&[ValueType::Player]),
         ActionKind::FlipCoins | ActionKind::FlipCalledCoins | ActionKind::RollDie => {
             coins_or_dice(&[ValueType::Player, ValueType::Int])

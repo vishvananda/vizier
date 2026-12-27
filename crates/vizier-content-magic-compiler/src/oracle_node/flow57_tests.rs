@@ -67,3 +67,11 @@ fn the_creature_that_an_instruction_took() {
     let text = "Each player sacrifices a creature or planeswalker of their choice. If you sacrificed a permanent this way, you may return another permanent card from your graveyard to your hand.";
     assert!(compile("Sorcery", text).is_err(), "{text}");
 }
+
+/// Dice of which only the highest counts are one roll with one result
+/// (CR 706.6).
+#[test]
+fn a_roll_that_keeps_the_highest_die_has_one_result() {
+    let text = "Cast this spell only before combat or during combat before blockers are declared.\nRoll two d20 and ignore the lower roll.\n1\u{2014}14 | Choose any number of creatures. They block this turn if able.\n15\u{2014}20 | You choose which creatures block this turn and how those creatures block.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

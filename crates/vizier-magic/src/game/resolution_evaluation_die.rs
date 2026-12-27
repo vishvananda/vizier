@@ -16,39 +16,52 @@ use crate::state::{
     CauseRef, EvaluationValue, MagicEventKind, PerformedKeywordAction, ProgramEvaluation, ZoneKind,
 };
 
-/// Draw one face, stage the outcome and capture the number shown.
+/// Draw the faces of one roll that keeps one result, stage the outcomes and
+/// capture the number shown. A roll of no dice is no roll and shows 0.
 pub(super) fn step(
     view: &MagicEngine,
     object: ObjectId,
     evaluation: &mut ProgramEvaluation,
     cause: CauseRef,
-    (player, sides): (PlayerId, u32),
+    (player, sides, dice): (PlayerId, u32, u16),
 ) -> Result<Step, EngineFault> {
     let mut plan = resolution_prefix(view, object);
     let mut rng = view.state.rng;
-    let mut highest = 0;
+    let mut highest = None;
+    let draws = if dice == 0 {
+        0
+    } else {
+        u32::from(dice)
+            .checked_add(extra_dice(view, player)?)
+            .ok_or(EngineFault::ProgramEvaluation)?
+    };
     // Work is one read of each battlefield ability source and one draw for
-    // each extra die.
-    for _ in 0..=extra_dice(view, player)? {
+    // each die.
+    for _ in 0..draws {
         let (index, after, outcome) =
             random_outcome::index(view.state.active_game_id(), rng, u64::from(sides))?;
         rng = after;
-        highest = highest.max(index);
+        highest = highest.max(Some(index));
         plan.before.push(outcome);
     }
-    let result = i64::try_from(highest)
-        .ok()
-        .and_then(|index| index.checked_add(1))
-        .ok_or(EngineFault::ProgramEvaluation)?;
-    // The observers of a roll read who made it (rule 706).
-    plan.before.push(MagicEventKind::KeywordActionPerformed {
-        game: view.state.active_game_id(),
-        player,
-        action: PerformedKeywordAction::RollDie,
-        amount: u64::try_from(result).map_err(|_| EngineFault::ProgramEvaluation)?,
-        object: None,
-        other: None,
-    });
+    let result = match highest {
+        Some(index) => i64::try_from(index)
+            .ok()
+            .and_then(|index| index.checked_add(1))
+            .ok_or(EngineFault::ProgramEvaluation)?,
+        None => 0,
+    };
+    if highest.is_some() {
+        // The observers of a roll read who made it (rule 706).
+        plan.before.push(MagicEventKind::KeywordActionPerformed {
+            game: view.state.active_game_id(),
+            player,
+            action: PerformedKeywordAction::RollDie,
+            amount: u64::try_from(result).map_err(|_| EngineFault::ProgramEvaluation)?,
+            object: None,
+            other: None,
+        });
+    }
     if result == i64::from(sides) {
         plan.before.push(highest_natural(view, player, sides));
     }

@@ -885,6 +885,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::ShuffleResolvingSpellIntoLibrary,
     vizier_rules::ActionKind::BecomeCopy,
     vizier_rules::ActionKind::RollDie,
+    vizier_rules::ActionKind::RollKeepHighest,
     vizier_rules::ActionKind::RollDice,
     vizier_rules::ActionKind::FlipCoins,
     vizier_rules::ActionKind::FlipCalledCoins,
