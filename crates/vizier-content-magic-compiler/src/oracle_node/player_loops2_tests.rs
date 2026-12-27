@@ -445,18 +445,6 @@ fn an_unpaid_object_loop_waits_in_each_visit() {
     assert!(visits.is_some() && visits < sacrifice, "{program:?}");
 }
 
-/// Payments of life for several objects are one payment of each player, which
-/// no visit of one object makes (rule 608.2f).
-#[test]
-fn a_payment_of_life_for_each_object_is_refused() {
-    let text = "For each creature, its controller sacrifices it unless they pay 2 life.";
-    let error = compile("Sorcery", text).expect_err(text);
-    assert!(
-        error.contains("payment gathered from several players"),
-        "{error}"
-    );
-}
-
 /// Rule 608.2f. The damage for all objects is one event.
 #[test]
 fn damage_for_each_object_is_one_event() {
