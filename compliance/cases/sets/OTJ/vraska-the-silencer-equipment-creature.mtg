@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.vraska-the-silencer-equipment-creature";
+case = "A returned artifact creature that is an Equipment loses the Equipment subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Vraska, the Silencer"];
+covers = ["205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e7c5a568-3855-4a20-9edf-01a8a6a4ba97" as $vraska { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "f6314e50-a610-4fff-8f60-803d23460ff0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $murder targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}
