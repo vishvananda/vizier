@@ -38,6 +38,18 @@ impl GraveyardExileRule {
         self.body
     }
 
+    /// The counters that the object has as it arrives in exile.
+    pub(crate) fn counters(&self) -> Option<crate::state::CounterBag> {
+        let (kind, count) = self.rule.counters?;
+        Some(
+            std::iter::once((
+                super::counter_kind::kind_id(kind),
+                crate::state::GameInt::new(i64::from(count)),
+            ))
+            .collect(),
+        )
+    }
+
     /// The rule of the object itself, which applies wherever the object is.
     pub(crate) fn of_source_anywhere(&self) -> bool {
         self.rule.of_source_anywhere()

@@ -44,3 +44,24 @@ fn a_cast_trigger_counts_the_kicks_of_its_spell() {
         "Whenever you cast a kicked spell, you may have this enchantment deal damage to any target equal to the number of times that spell was kicked."
     ));
 }
+
+/// Counters that a replaced move to exile states are part of the arrival
+/// (rule 122.6), from a change of the move or from an instruction that puts
+/// them on the exiled card.
+#[test]
+fn an_exile_replacement_states_the_counters_of_the_arrival() {
+    assert!(compiles(
+        "Creature — Dragon",
+        "If this creature would die, instead exile it with three egg counters on it."
+    ));
+    assert!(compiles(
+        "Creature — Elf",
+        "If a creature an opponent controls would die, instead exile it and put a hit counter on it."
+    ));
+    // Another instruction is a body, which only a move from the battlefield
+    // has.
+    assert!(!compiles(
+        "Creature — Elf",
+        "If a card would be put into an opponent's graveyard from anywhere, instead exile it and you gain 1 life."
+    ));
+}

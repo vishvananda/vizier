@@ -67,6 +67,7 @@ pub(super) fn replace_requests<'a>(
         }
         let mut by = None;
         let mut body = None;
+        let mut arrival = None;
         if !exiled {
             let rules = match battlefield.entry(*game) {
                 Entry::Occupied(found) => found.into_mut(),
@@ -83,6 +84,7 @@ pub(super) fn replace_requests<'a>(
             };
             if let Some(rule) = exiling_rule(&moving, rules)? {
                 by = Some(rule.source());
+                arrival = rule.counters();
                 body = rule.body().map(|ability| (rule.source(), ability));
                 exiled = true;
             }
@@ -114,11 +116,16 @@ pub(super) fn replace_requests<'a>(
         let ZoneDestination::Move {
             location,
             placement,
+            counters,
             ..
         } = &mut request.destination
         else {
             unreachable!("checked move")
         };
+        // The replaced move states the counters of the arrival (rule 122.6).
+        if let Some(arrival) = arrival {
+            *counters = arrival;
+        }
         *location = ObjectLocation {
             region,
             container: None,
@@ -208,6 +215,8 @@ pub(crate) struct DyingExile {
     pub(crate) source: ObjectId,
     /// The ability of the rule, when it has an event body.
     pub(crate) body: Option<AbilityDefId>,
+    /// The counters that the card has as it arrives in exile.
+    pub(crate) counters: Option<crate::state::CounterBag>,
 }
 
 impl DyingExiles {
@@ -230,6 +239,7 @@ impl DyingExiles {
             found.push(DyingExile {
                 source: id,
                 body: None,
+                counters: None,
             });
         }
         let instance = state
@@ -261,6 +271,7 @@ impl DyingExiles {
                 found.push(DyingExile {
                     source: rule.source(),
                     body: rule.body(),
+                    counters: rule.counters(),
                 });
             }
         }

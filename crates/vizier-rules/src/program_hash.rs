@@ -339,6 +339,7 @@ pub fn hash_operation<Q: Copy + CanonicalEncode, A: ProgramAction, C: Copy + Can
             inputs,
             cards_only,
             from_battlefield,
+            counters,
         } => {
             hash.tag(51);
             hash.bool(predicate.is_some());
@@ -348,6 +349,10 @@ pub fn hash_operation<Q: Copy + CanonicalEncode, A: ProgramAction, C: Copy + Can
             hash_registers(hash, inputs);
             hash.bool(*cards_only);
             hash.bool(*from_battlefield);
+            if let Some((kind, count)) = counters {
+                hash.tag(kind.tag());
+                hash.tag(*count);
+            }
         }
         Operation::EmitDamageRule { rule } => {
             hash.tag(49);

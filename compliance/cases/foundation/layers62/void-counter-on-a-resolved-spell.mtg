@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers62.void-counter-on-a-resolved-spell";
+case = "A resolved instant of an opponent is exiled with a void counter instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["614.1a", "122.6", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1 };
+  card oracle "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786" as $d { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s targeting A hold;
+  B pass priority; A pass priority;
+}

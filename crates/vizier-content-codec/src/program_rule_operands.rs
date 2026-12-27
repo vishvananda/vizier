@@ -9,6 +9,20 @@ use crate::encode_vec;
 use crate::program_predicate::{decode_predicate, encode_predicate};
 use crate::program_values::encode_registers;
 
+/// Where a graveyard exile applies and the counters of the arrival. Bit 0 is
+/// a move from the battlefield only, and bit 1 states that counters follow.
+pub(crate) fn encode_exile_arrival<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    from_battlefield: bool,
+    counters: Option<(vizier_rules::CounterKind, u8)>,
+) {
+    encoder.u8(u8::from(from_battlefield) | u8::from(counters.is_some()) << 1);
+    if let Some((kind, count)) = counters {
+        encoder.u8(kind.tag());
+        encoder.u8(count);
+    }
+}
+
 pub(crate) fn encode_damage_rule<E: From<CodecError>>(
     encoder: &mut Encoder<E>,
     rule: &DamageRule<Register>,
@@ -185,12 +199,30 @@ pub(crate) fn decode<Q, A, C, E: From<CodecError>>(
                     .ok_or_else(|| unknown("combat_membership", tag))?
             },
         },
-        51 => Operation::EmitGraveyardExile {
-            predicate: decoder.option(crate::program_predicate::decode_predicate)?,
-            inputs: decoder.vec(crate::program_values::decode_register)?,
-            cards_only: decoder.bool()?,
-            from_battlefield: decoder.bool()?,
-        },
+        51 => {
+            let predicate = decoder.option(crate::program_predicate::decode_predicate)?;
+            let inputs = decoder.vec(crate::program_values::decode_register)?;
+            let cards_only = decoder.bool()?;
+            let flags = decoder.u8()?;
+            if flags > 3 {
+                return Err(unknown("graveyard_exile_flags", flags));
+            }
+            let counters = if flags & 2 == 0 {
+                None
+            } else {
+                let tag = decoder.u8()?;
+                let kind = vizier_rules::CounterKind::from_runtime_tag(i64::from(tag))
+                    .ok_or_else(|| unknown("counter_kind", tag))?;
+                Some((kind, decoder.u8()?))
+            };
+            Operation::EmitGraveyardExile {
+                predicate,
+                inputs,
+                cards_only,
+                from_battlefield: flags & 1 != 0,
+                counters,
+            }
+        }
         49 => Operation::EmitDamageRule {
             rule: Box::new(decode_damage_rule(decoder)?),
         },

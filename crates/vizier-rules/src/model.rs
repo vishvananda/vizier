@@ -1958,6 +1958,9 @@ pub enum OperationIr<Q, A = ActionKind, C = ContributionKind> {
         cards_only: bool,
         /// Only a move from the battlefield is replaced.
         from_battlefield: bool,
+        /// The counters that the object has as it arrives in exile (rule
+        /// 122.6).
+        counters: Option<(crate::CounterKind, u8)>,
     },
     If {
         condition: Register,

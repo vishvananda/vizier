@@ -7,6 +7,12 @@ pub(super) fn render(
     name: CardNameId,
     rule: &StaticGraveyardExile,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    // Neither printed form states counters of the arrival.
+    if rule.counters.is_some() {
+        return Err(RulesTextErrorKind::InvalidProgramShape(
+            "graveyard replacement with counters",
+        ));
+    }
     if rule.of_source_anywhere() && !rule.cards_only {
         return Ok(vec![
             RulesTextToken::Text("If ".to_owned()),

@@ -233,9 +233,9 @@ fn plan_cow_slow<'a>(
         let candidates = replacements(query, state, object, answers.is_some(), &mut exiles)?;
         match candidates.as_slice() {
             [] => {}
-            [option] => apply(query, state, &mut out.to_mut()[index], *option)?,
+            [option] => apply(query, state, &mut exiles, &mut out.to_mut()[index], *option)?,
             [first, ..] if answers.is_none() => {
-                apply(query, state, &mut out.to_mut()[index], *first)?;
+                apply(query, state, &mut exiles, &mut out.to_mut()[index], *first)?;
             }
             [_, _, ..] => {
                 let controller = query
@@ -272,7 +272,7 @@ fn plan_cow_slow<'a>(
             .and_then(|ordinal| ordinal.checked_sub(1))
             .and_then(|ordinal| choice.candidates.get(ordinal))
             .ok_or(EngineFault::InvalidInFlightChoices)?;
-        apply(query, state, &mut out.to_mut()[index], *option)?;
+        apply(query, state, &mut exiles, &mut out.to_mut()[index], *option)?;
     }
     if answers.next().is_some() {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -283,17 +283,35 @@ fn plan_cow_slow<'a>(
 fn apply(
     query: super::query::RulesQuery<'_>,
     state: &MagicState,
+    exiles: &mut crate::state::DyingExiles,
     request: &mut ZoneChangeRequest,
     option: DeathReplacement,
 ) -> Result<(), EngineFault> {
     let ZoneDestination::Move {
         location,
         placement,
+        counters,
         ..
     } = &mut request.destination
     else {
         return Err(EngineFault::ZoneChange);
     };
+    // A static exile can state counters of the arrival (rule 122.6).
+    if let DeathReplacement::GraveyardExile(source, _) = option {
+        let context = ZoneChangeContext {
+            catalog: query.pack.catalog(),
+            characteristic_rules: query.characteristic_rules,
+        };
+        if let Some(arrival) = exiles
+            .sources(state, &context, request.object)
+            .map_err(|_| EngineFault::ZoneChange)?
+            .into_iter()
+            .find(|exile| exile.source == source)
+            .and_then(|exile| exile.counters)
+        {
+            *counters = arrival;
+        }
+    }
     let owner = || {
         query
             .owner(request.object)
@@ -370,6 +388,7 @@ fn owner_exile(
 /// its source, and the object that records the card.
 #[derive(PartialEq, Eq)]
 struct ExileOutcome {
+    counters: Option<crate::state::CounterBag>,
     body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
     record: Option<ObjectId>,
 }
@@ -392,6 +411,7 @@ fn static_exiles(
     let mut outcomes = candidates
         .iter()
         .map(|candidate| ExileOutcome {
+            counters: None,
             body: None,
             record: match candidate {
                 DeathReplacement::Exile {
@@ -411,6 +431,7 @@ fn static_exiles(
         .map_err(|_| EngineFault::ZoneChange)?
     {
         let outcome = ExileOutcome {
+            counters: exile.counters.clone(),
             body: exile.body.map(|ability| (exile.source, ability)),
             record: super::exile_record::reading_card(state, query.pack.catalog(), exile.source),
         };

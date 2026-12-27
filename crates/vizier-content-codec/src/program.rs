@@ -435,6 +435,7 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             inputs,
             cards_only,
             from_battlefield,
+            counters,
         } => {
             encoder.u8(51);
             encoder.option(predicate.as_ref(), |encoder, predicate| {
@@ -442,7 +443,7 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             })?;
             encode_registers(encoder, inputs)?;
             encoder.bool(*cards_only);
-            encoder.bool(*from_battlefield);
+            rule_operands::encode_exile_arrival(encoder, *from_battlefield, *counters);
         }
         Operation::EmitDamageRule { rule } => {
             encoder.u8(49);

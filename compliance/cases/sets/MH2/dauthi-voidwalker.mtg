@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.dauthi-voidwalker";
+case = "An opponent's card is exiled with a void counter and then cast for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Dauthi Voidwalker"];
+covers = ["614.1a", "122.6", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $v { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $v hold;
+  A pass priority; B pass priority;
+  A activate $d ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $d choice 0 = $v;
+  A cast $v hold;
+  A pass priority; B pass priority;
+}
