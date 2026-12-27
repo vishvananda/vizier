@@ -38,6 +38,9 @@ pub(crate) enum EntryValueChoice {
     /// Which of this many printed profiles a copy takes as it enters (rules
     /// 614.12a and 707.5).
     Profile(u32),
+    /// The number that a copy of a permanent spell chooses as it enters: its
+    /// answer to riot or to a choice of counters (rules 614.12a and 702.136a).
+    Stored(vizier_content_magic::StoredIntegerChoice),
 }
 
 /// What an entry offer asks of the permanent's controller.
@@ -76,7 +79,11 @@ impl EntryValueChoice {
         match self {
             Self::Value(kind) => Some(*kind),
             Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
-            Self::Payment(_) | Self::CopySource | Self::CopyHost | Self::Profile(_) => None,
+            Self::Payment(_)
+            | Self::CopySource
+            | Self::CopyHost
+            | Self::Profile(_)
+            | Self::Stored(_) => None,
         }
     }
 }

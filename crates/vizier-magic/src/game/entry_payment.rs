@@ -294,7 +294,8 @@ pub(super) fn skips(
         EntryValueChoice::Payment(EntryPayment::Free)
         | EntryValueChoice::CopySource
         | EntryValueChoice::CopyHost
-        | EntryValueChoice::Profile(_) => false,
+        | EntryValueChoice::Profile(_)
+        | EntryValueChoice::Stored(_) => false,
         // With no other creature, nothing is chosen.
         EntryValueChoice::Value(vizier_content_magic::EntryValueKind::OtherCreature) => {
             super::entry_values::other_creatures(engine, entrant, player).is_empty()

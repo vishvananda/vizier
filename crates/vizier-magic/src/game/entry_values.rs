@@ -1,4 +1,4 @@
-use vizier_content_magic::{BasicLandType, EntryValueKind, ListedTypes};
+use vizier_content_magic::{BasicLandType, EntryValueKind, ListedTypes, StoredIntegerChoice};
 use vizier_core::{DecisionId, ObjectId, PlayerId, StateRevision};
 
 use super::command::{faulted, rejected};
@@ -84,6 +84,16 @@ pub(super) fn declarations(
             u32::try_from(profile.options.len()).ok()?,
         ));
     }
+    // A spell of its own asks for its number as it resolves; a copy asks
+    // here. Tribute asks an opponent and is not among these.
+    if copy.is_some()
+        && (engine.pack.riot_instances(&abilities) > 0
+            || super::entry_counter_choice::declaration(&engine.pack, &abilities).is_some())
+        && super::tribute::amount(&engine.pack, &abilities).is_none()
+        && let Some(stored) = engine.pack.entry_integer_for_abilities(&abilities)
+    {
+        choices.push(EntryValueChoice::Stored(stored));
+    }
     (choices.len() <= 16).then_some((spell.controller, choices))
 }
 
@@ -137,12 +147,22 @@ fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<En
     choices.get(progress.chosen.len()).cloned()
 }
 
-/// The number of profiles that the pending question offers to a copy.
+/// The number of modes of a question that is answered with one: the profiles
+/// of a copy, or the numbers it may choose.
 pub(super) fn current_profile(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<u32> {
-    let EntryValueChoice::Profile(count) = current_choice(engine, in_flight)? else {
-        return None;
-    };
-    Some(count)
+    mode_count(&current_choice(engine, in_flight)?)
+}
+
+fn mode_count(choice: &EntryValueChoice) -> Option<u32> {
+    match choice {
+        EntryValueChoice::Profile(count) => Some(*count),
+        EntryValueChoice::Stored(stored) => u32::try_from(stored.maximum - stored.minimum + 1).ok(),
+        EntryValueChoice::Value(_)
+        | EntryValueChoice::DifferentBasicLandType
+        | EntryValueChoice::Payment(_)
+        | EntryValueChoice::CopySource
+        | EntryValueChoice::CopyHost => None,
+    }
 }
 
 /// What the continuation's player offered for earlier entrants.
@@ -188,7 +208,8 @@ fn basic_land_type_exclusion(
         | EntryValueChoice::Payment(_)
         | EntryValueChoice::CopySource
         | EntryValueChoice::CopyHost
-        | EntryValueChoice::Profile(_) => Err(()),
+        | EntryValueChoice::Profile(_)
+        | EntryValueChoice::Stored(_) => Err(()),
         EntryValueChoice::DifferentBasicLandType => {
             let Some(TypedValue::BasicLandType(land_type)) = previous else {
                 return Err(());
@@ -481,6 +502,16 @@ fn profile_answer(count: u32, command: &MagicCommand) -> Answered {
     })
 }
 
+/// The number that the mode names: the first mode is the smallest one.
+fn stored_answer(stored: StoredIntegerChoice, count: u32, command: &MagicCommand) -> Answered {
+    let (decision, revision, Some(TypedValue::Integer(mode))) = profile_answer(count, command)?
+    else {
+        return None;
+    };
+    let number = crate::state::GameInt::new(stored.minimum + mode.get() - 1);
+    Some((decision, revision, Some(TypedValue::Integer(number))))
+}
+
 const COPY_SOURCE_GROUP: u32 = 0;
 
 fn copy_candidates(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<Vec<ObjectId>> {
@@ -512,7 +543,8 @@ pub(super) fn copy_source_group(
         EntryValueChoice::Value(_)
         | EntryValueChoice::DifferentBasicLandType
         | EntryValueChoice::Payment(_)
-        | EntryValueChoice::Profile(_) => None,
+        | EntryValueChoice::Profile(_)
+        | EntryValueChoice::Stored(_) => None,
     }
 }
 
@@ -733,6 +765,9 @@ pub(super) fn resume(
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
         EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
         EntryValueChoice::Profile(count) => profile_answer(*count, &command),
+        EntryValueChoice::Stored(stored) => {
+            stored_answer(*stored, mode_count(&choice).unwrap_or(0), &command)
+        }
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             value_answer(engine, in_flight, progress, &choice, &command)
         }
@@ -985,7 +1020,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             groups: vec![copy_group(&copy_candidates(engine, in_flight)?)],
         }));
     }
-    if let EntryValueChoice::Profile(count) = choice {
+    if let Some(count) = mode_count(&choice) {
         return Some(MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
             budget: None,
@@ -1222,6 +1257,23 @@ pub(super) fn stored_values(
                 | EntryValueChoice::CopyHost
                 | EntryValueChoice::Profile(_)
         ) {
+            continue;
+        }
+        if let EntryValueChoice::Stored(stored) = choice {
+            if let Some(value) = value {
+                designations.push(DesignationState {
+                    id: DesignationOccurrenceId(next_id),
+                    kind: crate::state::CHOSEN_INTEGER_DESIGNATION,
+                    slot: stored.slot,
+                    value: value.clone(),
+                    source: RulesSource::Rule(RuleTag(48)),
+                    created_at: engine.state.next_timestamp,
+                    duration: Duration::Permanent,
+                });
+                next_id = next_id
+                    .checked_add(1)
+                    .ok_or(EngineFault::ProgramEvaluation)?;
+            }
             continue;
         }
         if let EntryValueChoice::Payment(payment) = choice {
