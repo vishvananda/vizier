@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.C16.cruel-entertainment";
+case = "Cruel Entertainment gives each of two players the next turn of the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Cruel Entertainment"];
+covers = ["723.1", "723.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 6 }; mana B = {}; mana C = {};
+  card oracle "7747804f-ca49-4a68-b508-b94b27c52b0f" as $cruel { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = C; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = C; controller = C; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+  zone C.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $cruel choosing { target_group 1 = [B]; target_group 2 = [C]; };
+  A pass priority; B pass priority; C pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B cast $first targeting B;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C cast $second targeting C;
+  C pass priority; A pass priority; B pass priority;
+}

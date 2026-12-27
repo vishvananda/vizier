@@ -526,6 +526,7 @@ pub(super) fn stage_with_controller_change_watch(
         );
     if !transaction.state().effects().is_empty()
         || context.pack.looks_at_exile_record()
+        || crate::game::player_control::any_control(transaction.state())
         || observe_permanents
         || observe_ascend_resolving
         || !observations.is_empty()
@@ -616,6 +617,17 @@ fn stage_rare_watch_observations(
         // looking at it. Each grant removes a pair of the finite set of players
         // and recorded cards.
         while let Some(grant) = crate::game::look_permission::next_record_grant(
+            transaction.state(),
+            context.pack,
+            context.rules,
+        )? {
+            append_observation_events(transaction, context, event, staged, vec![grant])?;
+        }
+    }
+    if crate::game::player_control::any_control(transaction.state()) {
+        // Rule 723.4: the controller of a player sees what that player sees.
+        // Each grant adds a missing fact of a finite set.
+        while let Some(grant) = crate::game::player_control::next_grant(
             transaction.state(),
             context.pack,
             context.rules,

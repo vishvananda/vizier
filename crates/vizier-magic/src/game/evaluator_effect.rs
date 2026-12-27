@@ -590,6 +590,10 @@ pub(in crate::game) enum CoreActionEffect {
     GrantExtraTurn {
         player: PlayerId,
     },
+    ControlPlayer {
+        controller: PlayerId,
+        player: PlayerId,
+    },
     InspectObject {
         viewer: PlayerId,
         target: TargetRef,

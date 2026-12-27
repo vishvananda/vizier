@@ -1,5 +1,6 @@
 use super::{
-    ActionStatus, ComplianceError, Driver, MagicEngine, MagicOutcome, PlayerId, answered, proto,
+    ActionStatus, ComplianceError, Driver, MagicEngine, MagicOutcome, PlayerId, acts_for, answered,
+    proto,
 };
 
 impl Driver {
@@ -11,7 +12,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingTapStateDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

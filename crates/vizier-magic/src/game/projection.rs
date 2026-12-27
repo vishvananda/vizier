@@ -205,7 +205,9 @@ impl MagicEngine {
         let _span = crate::state::profile::span("only_pass_offered");
         if self.in_flight.is_some()
             || self.project_terminal().is_some()
-            || self.priority_holder() != Some(viewer)
+            || self
+                .priority_holder()
+                .is_none_or(|holder| self.authority_over(holder) != viewer)
         {
             return None;
         }

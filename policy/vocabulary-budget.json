@@ -1503,6 +1503,15 @@
         "\"Take an extra turn after this one for each coin that comes up heads\" and \"For each five counters removed this way, take an extra turn\" (`oracle_node/keyword_action.rs`).",
         "GrantExtraTurn takes one player and no number, and a program has no loop over a number."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ControlPlayerNextTurn",
+      "operation": "Give a player control of another player during the next turn that the other player takes (rule 723.1).",
+      "consumers": [
+        "\"You control target player during that player's next turn\" (`oracle_node/players.rs`).",
+        "ControlPlayerToPlayChosenHandCard controls one player only while that player plays one chosen card."
+      ]
     }
   ]
 }

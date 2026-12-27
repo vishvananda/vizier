@@ -12,7 +12,13 @@ impl Driver {
         command: MagicCommand,
     ) -> Result<ActionStatus, ComplianceError> {
         let concession = matches!(command, MagicCommand::Concede);
-        let outcome = self.submit_new(engine, actor, command)?;
+        // A controlled player still concedes by their own choice (CR 723.6).
+        let command_id = self.take_command_id();
+        let mut meta = Self::meta(engine, actor, command_id);
+        if concession {
+            meta.actor = vizier_core::ActorId(100 + u64::from(actor.0));
+        }
+        let outcome = self.submit(engine, meta, command)?;
         if concession
             && matches!(
                 outcome,

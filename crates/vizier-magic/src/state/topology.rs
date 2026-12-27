@@ -444,6 +444,9 @@ pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub pending_skips: BTreeMap<TurnSkip, u16>,
     /// The phase in progress holds only its upkeep step (CR 500.10).
     pub phase_upkeep_only: bool,
+    /// Effects that give one player control of another player (CR 723), in
+    /// the order of their creation.
+    pub controls: Vec<super::PlayerControl<R>>,
 }
 
 impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
@@ -455,11 +458,19 @@ impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
             resume_phase: None,
             pending_skips: BTreeMap::new(),
             phase_upkeep_only: false,
+            controls: Vec::new(),
         }
     }
 }
 
 impl<U, T, R> TurnScheduleExtras<U, T, R> {
+    /// Removes the entries whose source object a rebuild binds later.
+    pub(crate) fn clear_referring(&mut self) {
+        self.upcoming_turns.clear();
+        self.extra_phases.clear();
+        self.controls.clear();
+    }
+
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.upcoming_turns.is_empty()
@@ -468,6 +479,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
             && self.resume_phase.is_none()
             && self.pending_skips.is_empty()
             && !self.phase_upkeep_only
+            && self.controls.is_empty()
     }
 }
 

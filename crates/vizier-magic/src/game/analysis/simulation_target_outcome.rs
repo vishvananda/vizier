@@ -578,6 +578,7 @@ fn action(
         ActionKind::RegenerateObject
         | ActionKind::GrantExtraTurn
         | ActionKind::GrantExtraTurns
+        | ActionKind::ControlPlayerNextTurn
         | ActionKind::MayDrawCards
         | ActionKind::CreatePreventionShield => Some(TargetOutcome::Helps),
         ActionKind::SetObjectTapped => tap_outcome(trace.flag(inputs.get(1))),

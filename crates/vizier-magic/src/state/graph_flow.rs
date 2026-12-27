@@ -154,6 +154,7 @@ pub(in crate::state) fn validate_turn(
                 .iter()
                 .any(|(skip, count)| *count == 0 || !game.players.contains_key(&skip.player))
         })
+        || !super::super::player_control::valid(turn, game)
     {
         return Err(StateValidationError::InvalidTurn);
     }

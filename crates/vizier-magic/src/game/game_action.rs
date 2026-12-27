@@ -22,6 +22,16 @@ pub(super) fn plan(
     if let CoreActionEffect::WinGame { player } = action {
         return win(engine, *player, sink);
     }
+    if let CoreActionEffect::GrantExtraTurn { player } = action {
+        let at = query.next_timestamp();
+        super::turn::push_extra_turn(sink.turn_after, source.source.clone(), *player, at);
+        return Ok(());
+    }
+    if let CoreActionEffect::ControlPlayer { controller, player } = action {
+        let from = source.source.clone();
+        super::turn::push_player_control(sink.turn_after, *controller, *player, from);
+        return Ok(());
+    }
     if matches!(action, CoreActionEffect::EndTheTurn) {
         return super::turn_end::plan(engine, source, sink);
     }

@@ -2,7 +2,7 @@ use vizier_core::PlayerId;
 use vizier_magic::MagicEngine;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, answered};
+use super::{ActionStatus, Driver, acts_for, answered};
 use crate::ComplianceError;
 
 impl Driver {
@@ -14,7 +14,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingProliferateDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor || action.occurrence != 0 {
+        if !acts_for(engine, pending.authority, actor) || action.occurrence != 0 {
             return Ok(ActionStatus::Rejected(
                 "proliferate authority or occurrence is invalid".into(),
             ));

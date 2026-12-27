@@ -611,10 +611,8 @@ impl MagicEngine {
                 actor,
                 // The accepted action belongs to the authority; the native
                 // continuation still belongs to the decision's subject.
-                player: self
-                    .in_flight
-                    .as_ref()
-                    .map_or(action.player, |pending| pending.decision_player),
+                player: crate::game::analysis::hypothetical::decision_seat(self)
+                    .unwrap_or(action.player),
                 base_revision: self.state.revision,
                 origin: CommandOrigin::Player,
             },

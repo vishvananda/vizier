@@ -3,7 +3,7 @@ use vizier_magic::MagicEngine;
 use vizier_magic::state::ObjectReference;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, answered, object_choice::choice_source_matches};
+use super::{ActionStatus, Driver, acts_for, answered, object_choice::choice_source_matches};
 use crate::ComplianceError;
 
 impl Driver {
@@ -14,7 +14,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingObjectGroupDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "cancel actor is not the decision authority".to_owned(),
             ));
@@ -77,7 +77,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingObjectGroupDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor || action.occurrence != 0 {
+        if !acts_for(engine, pending.authority, actor) || action.occurrence != 0 {
             return Ok(ActionStatus::Rejected(
                 "object-group choice authority or occurrence is invalid".to_owned(),
             ));
@@ -166,7 +166,9 @@ impl Driver {
         pending: &vizier_magic::PendingDiscardPlacementDecision,
     ) -> Result<ActionStatus, ComplianceError> {
         let declared = self.object(engine, &action.source)?;
-        if pending.authority != actor || action.occurrence != 0 || pending.source != Some(declared)
+        if !acts_for(engine, pending.authority, actor)
+            || action.occurrence != 0
+            || pending.source != Some(declared)
         {
             return Ok(ActionStatus::Rejected(
                 "discard-placement source, authority, or occurrence is invalid".to_owned(),
@@ -254,7 +256,7 @@ impl Driver {
 pub(in crate::execute) mod venture {
     //! Script the same indexed offer the public client answers; never invent a room.
     use crate::ComplianceError;
-    use crate::execute::{ActionStatus, Driver, answered};
+    use crate::execute::{ActionStatus, Driver, acts_for, answered};
     use vizier_core::PlayerId;
     use vizier_magic::MagicEngine;
     use vizier_protocol::vizier::test::compliance::v1 as proto;
@@ -267,7 +269,7 @@ pub(in crate::execute) mod venture {
             next: Option<&proto::action::Kind>,
             pending: &vizier_magic::PendingVentureDecision,
         ) -> Result<ActionStatus, ComplianceError> {
-            if pending.authority != actor || action.occurrence != 0 {
+            if !acts_for(engine, pending.authority, actor) || action.occurrence != 0 {
                 return Ok(ActionStatus::Rejected(
                     "venture authority or occurrence is invalid".into(),
                 ));

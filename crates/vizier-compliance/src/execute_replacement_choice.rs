@@ -2,7 +2,7 @@ use vizier_core::PlayerId;
 use vizier_magic::{MagicCommand, MagicEngine};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, answered};
+use super::{ActionStatus, Driver, acts_for, answered};
 use crate::ComplianceError;
 
 impl Driver {
@@ -14,7 +14,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingReplacementDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

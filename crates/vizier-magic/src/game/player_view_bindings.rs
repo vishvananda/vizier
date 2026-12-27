@@ -1,6 +1,7 @@
 //! Every actionable object named by the UI must have one recipient identity.
 //! This is an export fence, not a second projection or a legality oracle.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::AbilityZone;
 
@@ -411,7 +412,30 @@ pub(super) fn validate(
             return Err(PlayerViewError::InconsistentFact("offer.effect"));
         }
     }
-    offer_source_facts(view, graph)
+    offer_source_facts(&offer_view(view, graph), graph)
+}
+
+/// The view as the player whose offers it holds: a controlled player who
+/// acts, whose offers the controller has (CR 723.5), else the viewer.
+fn offer_view<'a>(view: &'a MagicView, graph: &SemanticReferenceGraph) -> Cow<'a, MagicView> {
+    let acts = |seat: vizier_core::PlayerId| match &graph.priority {
+        SemanticPriorityState::Window { holder, .. } => *holder == seat,
+        SemanticPriorityState::Unavailable => graph.turn.player.id() == seat,
+        SemanticPriorityState::TriggerPlacement { .. } => false,
+    };
+    let seat = graph.turn.schedule().and_then(|schedule| {
+        schedule
+            .controls
+            .iter()
+            .filter(|control| control.active && control.controller == view.viewer)
+            .map(|control| control.controlled)
+            .find(|seat| *seat != view.viewer && acts(*seat))
+    });
+    seat.map_or(Cow::Borrowed(view), |seat| {
+        let mut own = view.clone();
+        own.viewer = seat;
+        Cow::Owned(own)
+    })
 }
 
 /// Life and mana are read by the client and bot from different parts of the
@@ -662,11 +686,22 @@ fn offer_source_facts(
     graph: &SemanticReferenceGraph,
 ) -> Result<(), PlayerViewError> {
     use PlayerViewError::InconsistentFact as Wrong;
-    let mut playable = graph
+    // The hand of the player whose offers these are: the viewer's own, or
+    // the seen hand of a player whom the viewer controls.
+    let hand = graph
         .recipient_hand
         .iter()
+        .filter(|_| view.viewer == graph.viewer)
         .map(|card| card.handle.0)
-        .collect::<BTreeSet<_>>();
+        .chain(
+            graph
+                .visible_other_hands
+                .iter()
+                .filter(|card| card.owner == view.viewer)
+                .map(|card| card.handle.0),
+        )
+        .collect::<Vec<_>>();
+    let mut playable = hand.iter().copied().collect::<BTreeSet<_>>();
     // A card's mana ability can function in its owner's hand or graveyard,
     // which the zones below add for the viewer.
     let mut mana_sources = graph
@@ -674,7 +709,7 @@ fn offer_source_facts(
         .iter()
         .filter(|row| row.characteristics.controller == Some(view.viewer))
         .map(|row| row.handle.0)
-        .chain(graph.recipient_hand.iter().map(|card| card.handle.0))
+        .chain(hand.iter().copied())
         .collect::<BTreeSet<_>>();
     // Activated abilities can authorize a source's owner, either player, or
     // an attached permanent's controller. Production checks that authority;
@@ -685,7 +720,7 @@ fn offer_source_facts(
         .map(|row| row.handle.0)
         .collect::<BTreeSet<_>>();
     let mut castable = playable.clone();
-    ability_sources.extend(graph.recipient_hand.iter().map(|card| card.handle.0));
+    ability_sources.extend(hand.iter().copied());
     // An emblem's abilities function in the command zone, for its
     // controller (rule 114.4).
     ability_sources.extend(
@@ -861,6 +896,7 @@ pub(super) fn validate_pinned_offers(
     pack: &crate::CardPack,
 ) -> Result<(), PlayerViewError> {
     decision_bindings::validate_pinned_wait(view, graph, pack)?;
+    let view = &*offer_view(view, graph);
     library_bindings::validate(view, graph, pack)?;
     emblem_sources(view, graph, pack)?;
     card_mana_sources(view, graph, pack)?;

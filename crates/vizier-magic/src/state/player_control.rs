@@ -1,0 +1,105 @@
+//! CR 723. Effects that give one player control of another player. They live
+//! in the turn schedule of a flow, in the order of their creation. The turn
+//! change sets the decision authority of the game from the active ones.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_core::PlayerId;
+
+use super::hash_key::StateHasher;
+use super::{DecisionAuthority, GameInstanceState, ObjectReference, TurnMachineState};
+
+/// The time for which a player is controlled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ControlSpan {
+    /// The next turn that the player really takes (CR 723.1).
+    NextTurn,
+}
+
+/// One effect of control of a player.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerControl<R = ObjectReference> {
+    /// The player who makes the decisions.
+    pub controller: PlayerId,
+    /// The player who is controlled.
+    pub controlled: PlayerId,
+    pub span: ControlSpan,
+    /// The object whose effect this is.
+    pub source: R,
+    /// Whether the span runs now. An effect that is not active waits for its
+    /// span; a skipped turn does not start it (CR 723.1b).
+    pub active: bool,
+}
+
+impl<R> PlayerControl<R> {
+    /// A turn of `player` begins: the active effects end, and each effect that
+    /// waits for this turn starts.
+    pub(crate) fn begin_turn(controls: &mut Vec<Self>, player: PlayerId) {
+        controls.retain(|control| !control.active);
+        for control in controls {
+            if control.controlled == player && control.span == ControlSpan::NextTurn {
+                control.active = true;
+            }
+        }
+    }
+}
+
+/// Sets each decision authority of `game` from the active effects of `after`.
+/// The latest effect on a player works (CR 723.1a). A turn change of a flow
+/// without any effect leaves the authorities as they are.
+pub(super) fn apply(
+    game: &mut GameInstanceState,
+    before: &TurnMachineState,
+    after: &TurnMachineState,
+) {
+    let held = |turn: &TurnMachineState| {
+        turn.schedule()
+            .is_some_and(|schedule| !schedule.controls.is_empty())
+    };
+    if !held(before) && !held(after) {
+        return;
+    }
+    for (player, authority) in &mut game.decision_authority {
+        let latest = after.schedule().and_then(|schedule| {
+            schedule
+                .controls
+                .iter()
+                .rev()
+                .find(|control| control.active && control.controlled == *player)
+        });
+        *authority = latest.map_or(DecisionAuthority::SelfControlled, |control| {
+            DecisionAuthority::ControlledBy {
+                player: control.controller,
+                source: control.source.clone(),
+            }
+        });
+    }
+}
+
+pub(super) fn hash<H: StateHasher>(hash: &mut H, controls: &[PlayerControl]) {
+    // Written only when present, so that other states keep their hash.
+    if controls.is_empty() {
+        return;
+    }
+    hash.tag(2);
+    hash.u32(u32::try_from(controls.len()).unwrap_or(u32::MAX));
+    for control in controls {
+        hash.u32(control.controller.0);
+        hash.u32(control.controlled.0);
+        hash.tag(match control.span {
+            ControlSpan::NextTurn => 1,
+        });
+        super::hash_entity::hash_object_reference(hash, &control.source);
+        hash.tag(u8::from(control.active));
+    }
+}
+
+/// A waiting and an active effect for each player and span bound the list.
+pub(super) fn valid(turn: &TurnMachineState, game: &GameInstanceState) -> bool {
+    turn.schedule().is_none_or(|schedule| {
+        schedule.controls.len() <= game.players.len().saturating_mul(2)
+            && schedule.controls.iter().all(|control| {
+                game.players.contains_key(&control.controller)
+                    && game.players.contains_key(&control.controlled)
+            })
+    })
+}

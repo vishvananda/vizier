@@ -625,7 +625,15 @@ impl Driver {
         MagicCommandMeta {
             match_id: engine.match_id(),
             command_id,
-            actor: ActorId(100 + u64::from(authority.0)),
+            // A script names a controlled player for that player's own
+            // decisions, which the controller sends (CR 723.5).
+            actor: ActorId(
+                100 + u64::from(if authority == player {
+                    engine.decision_authority_for(player).unwrap_or(authority).0
+                } else {
+                    authority.0
+                }),
+            ),
             player,
             base_revision: engine.state().revision(),
             origin: CommandOrigin::Player,
@@ -669,6 +677,13 @@ fn dispatch(
     let (bound_meta, bound) = engine
         .player_view_dispatch(projection, &decoded, meta.actor, meta.command_id)
         .map_err(|error| boundary_error("dispatch", error, None))?;
+    // The view offers the controller each decision of a controlled player, so
+    // a script that names the controller for one names the wrong player.
+    if bound_meta.player != meta.player {
+        return Err(ComplianceError::recipient_rejected(
+            "the action is a decision of another player",
+        ));
+    }
     if bound_meta != meta {
         return Err(ComplianceError::fault(
             "PlayerView dispatch changed command scope",

@@ -674,6 +674,13 @@ fn evaluate_basic_action(
             );
             Ok(())
         }
+        (ActionKind::ControlPlayerNextTurn, [controller, player]) => {
+            effects.push(ProgramEffect::CoreAction(CoreActionEffect::ControlPlayer {
+                controller: player_value(registers, controller.index)?,
+                player: player_value(registers, player.index)?,
+            }));
+            Ok(())
+        }
         (ActionKind::LoseGame, [player]) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::LoseGame {
                 player: player_value(registers, player.index)?,

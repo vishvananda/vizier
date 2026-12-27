@@ -3,7 +3,7 @@ use vizier_core::PlayerId;
 use vizier_magic::MagicEngine;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver, taken_over};
+use super::{ActionStatus, ComplianceError, Driver, acts_for, taken_over};
 
 impl Driver {
     pub(super) fn choose_card_name(
@@ -13,7 +13,7 @@ impl Driver {
         action: &proto::GeneralChoiceAction,
         pending: &vizier_magic::PendingValueDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

@@ -227,6 +227,28 @@ pub(crate) fn priority_recipient(
         .find(|player| player_is_playing(state, game, *player))
 }
 
+/// The turn state after the players of `departed` left, if it changes: an
+/// active player is marked as departed, and each effect of control by or over
+/// such a player ends (CR 800.4a).
+fn turn_without(
+    turn: &crate::state::TurnMachineState,
+    departed: &BTreeSet<PlayerId>,
+) -> Option<crate::state::TurnMachineState> {
+    let mut after = turn.clone();
+    if let TurnPlayer::Active(player) = turn.player
+        && departed.contains(&player)
+    {
+        after.player = TurnPlayer::Departed(player);
+    }
+    if let Some(schedule) = after.schedule.as_deref_mut() {
+        schedule.controls.retain(|control| {
+            !departed.contains(&control.controller) && !departed.contains(&control.controlled)
+        });
+        after.normalize_schedule();
+    }
+    (after != *turn).then_some(after)
+}
+
 fn priority_and_triggers(
     state: &MagicState,
     game: GameInstanceId,
@@ -244,11 +266,7 @@ fn priority_and_triggers(
     });
     let mut events = Vec::new();
     for (flow, value) in instance.flows.iter() {
-        if let TurnPlayer::Active(player) = value.turn.player
-            && departed.contains(&player)
-        {
-            let mut after = value.turn.clone();
-            after.player = TurnPlayer::Departed(player);
+        if let Some(after) = turn_without(&value.turn, departed) {
             events.push(MagicEventKind::TurnChanged {
                 game,
                 flow,
