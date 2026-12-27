@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.5DN.disruption-aura-wrong-color";
+case = "Two green sources cannot pay the blue part of the enchanted artifact mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Disruption Aura"];
+covers = ["303.4a", "603.2", "118.12", "701.21a", "202.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "af8fba92-f7e5-485d-a1da-a30c46a3992e" as $aura { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $draw1; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $draw2; }
+  card oracle "96b87445-6362-4a17-91b2-cbf203fd03fd" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $ring;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}
