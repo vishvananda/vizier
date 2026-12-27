@@ -1158,6 +1158,9 @@ pub(in crate::game) struct BoundaryContext<'a> {
     /// The player whose draw step the next committed draw opens.
     pub(in crate::game) opened_draw_step: Option<PlayerId>,
     pub(in crate::game) creations: created_together::Creations,
+    /// Each permanent that the cost of a mana activation of this commit can
+    /// tap, with the number of that activation, from 1.
+    pub(in crate::game) tap_payers: Vec<(vizier_core::ObjectId, usize)>,
 }
 
 fn observe_life_change_event(
@@ -1496,7 +1499,9 @@ fn stage_boundary_events_with_buffer(
         &mut events,
     )?;
     collect_state_based_counter_removals(transaction, context, state_based_removals)?;
-    super::event_group_triggers::merge(context.observed_triggers, observed_before)?;
+    super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
+        tap_payer(&context.tap_payers, &events, cause)
+    })?;
     Ok(events)
 }
 
@@ -1519,6 +1524,30 @@ fn prepare_damage_event(
     let excess = super::damage_triggers::excess_before(query, damage)?;
     let removals = super::counter_placement_triggers::removed_by_damage(query, damage);
     Ok((excess, lifelink, removals))
+}
+
+/// The number of the mana activation whose cost tapped the permanent of this
+/// event, or 0 for a tap that no mana activation paid. Each mana ability is an
+/// event of its own (rules 605.3b and 603.2c).
+fn tap_payer(
+    payers: &[(vizier_core::ObjectId, usize)],
+    events: &[CommittedEvent],
+    cause: vizier_core::EventSeq,
+) -> usize {
+    if payers.is_empty() {
+        return 0;
+    }
+    let tapped = events
+        .iter()
+        .find(|event| event.sequence == cause)
+        .and_then(|event| match &event.kind {
+            MagicEventKind::PermanentChanged { object, .. } => Some(*object),
+            _ => None,
+        });
+    payers
+        .iter()
+        .find(|(payer, _)| Some(*payer) == tapped)
+        .map_or(0, |(_, number)| *number)
 }
 
 /// The consequences that wait for the whole group: players who leave, combat
@@ -1815,6 +1844,7 @@ pub(crate) fn stage_dungeon_test_events(
         deferred_life_losses: None,
         control_changes: None,
         lifelink: Vec::new(),
+        tap_payers: Vec::new(),
     };
     let mut transaction = EventTransaction::new(&mut engine.state, 256);
     let events = crate::game::command::stage_boundary_events(

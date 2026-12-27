@@ -1,0 +1,26 @@
+compliance = 5;
+id = "events65.taps.drum";
+case = "Springleaf Drum and the creature that it taps are one group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "188656d8-4ea8-4e58-88da-b010a16eb6f2" as $deeproot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bdeb440d-a714-40e8-9038-f651e6ae45fb" as $drum { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
+}
+
+actions {
+  A activate $drum ability printed 1 producing green choosing { sacrifice = $one; };
+  A pass priority;
+  B pass priority;
+}

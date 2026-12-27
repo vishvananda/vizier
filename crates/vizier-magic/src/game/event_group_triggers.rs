@@ -32,8 +32,13 @@ struct Group {
 
 /// The triggers of the first event of a group stay, and take the members and
 /// amounts of the later events. `from` is the number of triggers before the
-/// change.
-pub(super) fn merge(triggers: &mut Vec<ObservedTrigger>, from: usize) -> Result<(), EngineFault> {
+/// change. `payer` gives the number of the mana activation that tapped for an
+/// event, so that the taps of two activations stay two groups.
+pub(super) fn merge(
+    triggers: &mut Vec<ObservedTrigger>,
+    from: usize,
+    payer: impl Fn(EventSeq) -> usize,
+) -> Result<(), EngineFault> {
     if triggers.len() <= from + 1 {
         return Ok(());
     }
@@ -47,6 +52,7 @@ pub(super) fn merge(triggers: &mut Vec<ObservedTrigger>, from: usize) -> Result<
             observed.source.clone(),
             observed.ability.id,
             counted_permanent(&observed),
+            taps(&observed).then(|| payer(observed.caused_by)),
         )) {
             Entry::Vacant(slot) => {
                 slot.insert(Group {
@@ -92,6 +98,14 @@ fn counted_permanent(observed: &ObservedTrigger) -> Option<ObjectReference> {
             })
         })
         .flatten()
+}
+
+fn taps(observed: &ObservedTrigger) -> bool {
+    observed
+        .ability
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.event == TriggerEventKind::PermanentTapped)
 }
 
 fn any_counters(observed: &ObservedTrigger) -> bool {

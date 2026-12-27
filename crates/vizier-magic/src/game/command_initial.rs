@@ -6,8 +6,9 @@ use super::created_together::Creations;
 use super::{
     BoundaryContext, BoundaryPlan, CauseRef, CommittedEvent, ConditionalZoneMoveFollowup,
     ConditionalZoneMovePlan, EngineFault, EventTransaction, InitialMutation, InitialPlan,
-    StagedInitial, stage_boundary_events, stage_boundary_events_with_buffer, stage_draw,
-    stage_random_discard, stage_zone_changes, stage_zone_changes_with_attachment,
+    ManaActivationObservation, StagedInitial, stage_boundary_events,
+    stage_boundary_events_with_buffer, stage_draw, stage_random_discard, stage_zone_changes,
+    stage_zone_changes_with_attachment,
 };
 use crate::game::query_environment::RulesEnvironment;
 use crate::state::{MagicEventKind, RulesSource, ZoneChangeRequest};
@@ -42,6 +43,7 @@ impl super::MagicEngine {
             RulesSource::Rule(rule),
             CauseRef::Rule(rule),
             initial_mutations(plan).mutations,
+            &[],
         )?;
         Ok(())
     }
@@ -134,6 +136,7 @@ impl super::MagicEngine {
             source,
             CauseRef::Command(meta.command_id),
             initial.mutations,
+            &initial.mana_activations,
         );
         if transaction.capacity_exceeded() {
             return Ok(None);
@@ -212,6 +215,7 @@ impl super::MagicEngine {
             source,
             cause,
             initial,
+            &[],
         )?;
         transaction.persist_slice();
         Ok((state, staged.events, !observed_triggers.is_empty()))
@@ -286,6 +290,7 @@ pub(super) fn stage_initial_mutations(
     source: RulesSource,
     cause: CauseRef,
     initial: Vec<InitialMutation>,
+    mana_activations: &[ManaActivationObservation],
 ) -> Result<StagedInitial, EngineFault> {
     stage_initial_mutations_with_buffer(
         transaction,
@@ -296,6 +301,7 @@ pub(super) fn stage_initial_mutations(
         initial,
         Vec::new(),
         Vec::new(),
+        mana_activations,
     )
 }
 
@@ -312,6 +318,7 @@ pub(super) fn stage_initial_mutations_with_buffer(
     initial: Vec<InitialMutation>,
     mut events: Vec<CommittedEvent>,
     lifelink: Vec<crate::game::damage_life_gain::PlannedLifelink>,
+    mana_activations: &[ManaActivationObservation],
 ) -> Result<StagedInitial, EngineFault> {
     debug_assert!(events.is_empty());
     let mut context = initial_context(
@@ -321,6 +328,7 @@ pub(super) fn stage_initial_mutations_with_buffer(
         planned_player_designations(&initial),
     );
     context.lifelink = lifelink;
+    context.tap_payers = tap_payers(mana_activations);
     let mut cause = cause;
     let mut parent = match cause {
         CauseRef::Event(event) => Some(event),
@@ -741,6 +749,26 @@ fn finish_initial(
     Ok(initial)
 }
 
+/// The source of each mana activation and the permanent that its cost chose,
+/// which a cost such as that of Springleaf Drum taps.
+fn tap_payers(
+    mana_activations: &[ManaActivationObservation],
+) -> Vec<(vizier_core::ObjectId, usize)> {
+    mana_activations
+        .iter()
+        .zip(1..)
+        .flat_map(|(observed, number)| {
+            [
+                Some(observed.activation.source),
+                observed.activation.sacrifice,
+            ]
+            .into_iter()
+            .flatten()
+            .map(move |payer| (payer, number))
+        })
+        .collect()
+}
+
 fn initial_context<'a>(
     queries: RulesEnvironment<'a>,
     observed_triggers: &'a mut Vec<crate::game::triggers::ObservedTrigger>,
@@ -758,6 +786,7 @@ fn initial_context<'a>(
         deferred_life_losses: planned_designations.then(Vec::new),
         control_changes: Some(crate::game::control_continuity::Pending::new()),
         lifelink: Vec::new(),
+        tap_payers: Vec::new(),
     }
 }
 

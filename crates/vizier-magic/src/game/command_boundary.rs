@@ -707,6 +707,7 @@ pub(super) fn stage_player_departures(
                     deferred_life_losses: None,
                     control_changes: None,
                     lifelink: Vec::new(),
+                    tap_payers: Vec::new(),
                 },
                 cause,
                 parent,
@@ -751,6 +752,7 @@ pub(super) fn stage_combat_membership(
             deferred_life_losses: None,
             control_changes: None,
             lifelink: Vec::new(),
+            tap_payers: Vec::new(),
         },
         cause,
         parent,
@@ -947,6 +949,7 @@ pub(super) fn advance_boundary_work(
         deferred_life_losses: None,
         control_changes: None,
         lifelink: Vec::new(),
+        tap_payers: Vec::new(),
     };
     let continuation = StateBasedContinuation {
         parent: work.parent.ok_or(EngineFault::EmptyEventTransaction)?,
@@ -1054,13 +1057,15 @@ pub(super) fn stage_subgame_return(
     );
     let mut observed_triggers =
         restore_observed_triggers(&engine.pack, std::mem::take(&mut work.observed_triggers))?;
+    let returned_initial = super::initial_mutations(returned.boundary);
     let staged = stage_initial_mutations(
         &mut transaction,
         engine.query_environment(),
         &mut observed_triggers,
         returned.source,
         CauseRef::Event(work.parent.ok_or(EngineFault::EmptyEventTransaction)?),
-        super::initial_mutations(returned.boundary).mutations,
+        returned_initial.mutations,
+        &returned_initial.mana_activations,
     )?;
     if work
         .events
@@ -1163,6 +1168,7 @@ pub(super) fn run_state_based_transaction(
             plan.source.clone(),
             cause,
             prefix,
+            &plan.initial.mana_activations,
         )?;
         if let Some(last) = staged.events.last() {
             cause = CauseRef::Event(last.sequence);
@@ -1182,6 +1188,7 @@ pub(super) fn run_state_based_transaction(
         plan.initial.mutations,
         super::super::search_history::take_event_buffer(plan.execution_mode),
         plan.initial.lifelink,
+        &plan.initial.mana_activations,
     )?;
     if !prefix_events.is_empty() {
         prefix_events.append(&mut events);
@@ -1224,6 +1231,7 @@ pub(super) fn run_state_based_transaction(
         deferred_life_losses: None,
         control_changes: None,
         lifelink: Vec::new(),
+        tap_payers: Vec::new(),
     };
     let progress = advance_boundary_slice(
         &mut transaction,
@@ -1372,6 +1380,7 @@ pub(super) fn commit_state_based_choice(
                 deferred_life_losses: None,
                 control_changes: None,
                 lifelink: Vec::new(),
+                tap_payers: Vec::new(),
             };
             let staged = stage_boundary_events(
                 &mut journal,
@@ -1481,6 +1490,7 @@ pub(super) fn run_resolution_pause_transaction(
         mutations,
         super::super::search_history::take_event_buffer(execution_mode),
         lifelink,
+        &mana_activations,
     )?;
     let retained = super::resolution_pause::retain_payment_objects(
         queries.query(transaction.state()),
@@ -1503,6 +1513,7 @@ pub(super) fn run_resolution_pause_transaction(
             deferred_life_losses: None,
             control_changes: None,
             lifelink: Vec::new(),
+            tap_payers: Vec::new(),
         };
         let parent = staged.events.last().map(|event| event.sequence);
         let retained = stage_boundary_events(
@@ -1631,6 +1642,7 @@ fn complete_boundary_transaction(
                 deferred_life_losses: None,
                 control_changes: None,
                 lifelink: Vec::new(),
+                tap_payers: Vec::new(),
             };
             tail.events = super::stage_boundary_events_with_buffer(
                 &mut transaction,

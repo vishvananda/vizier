@@ -56,6 +56,7 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
             deferred_life_losses: None,
             control_changes: None,
             lifelink: Vec::new(),
+            tap_payers: Vec::new(),
         };
         let mut events: Vec<CommittedEvent> = Vec::with_capacity(16);
         let buffer = events.as_ptr();
@@ -106,6 +107,7 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
             RulesSource::Rule(RuleTag(1)),
             CauseRef::Command(ClientCommandId(1)),
             batches.into_iter().map(InitialMutation::Events).collect(),
+            &[],
         )
         .expect("initial batches");
         transaction.commit().expect("commit initial batches");
@@ -136,6 +138,7 @@ fn reused_event_buffer_rejects_empty_or_stale_batches_and_rolls_back() {
                 deferred_life_losses: None,
                 control_changes: None,
                 lifelink: Vec::new(),
+                tap_payers: Vec::new(),
             };
             let events = stage_boundary_events(
                 &mut transaction,
@@ -217,6 +220,7 @@ fn synthetic_state_based_transaction(
         deferred_life_losses: None,
         control_changes: None,
         lifelink: Vec::new(),
+        tap_payers: Vec::new(),
     };
     let mut events = stage_boundary_events(
         &mut transaction,

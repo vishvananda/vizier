@@ -30,6 +30,7 @@ impl MagicEngine {
             work.parent
                 .map_or(CauseRef::Command(work.meta.command_id), CauseRef::Event),
             initial.mutations,
+            &initial.mana_activations,
         )?;
         // A payment of the resolution can tap permanents for mana.
         mana_activation_triggers::collect(

@@ -141,6 +141,7 @@ pub(super) fn enqueue_observed_triggers(
             deferred_life_losses: None,
             control_changes: None,
             lifelink: Vec::new(),
+            tap_payers: Vec::new(),
         };
         let staged = stage_boundary_events(
             transaction,
@@ -193,6 +194,7 @@ fn place_boundary_triggers(
             deferred_life_losses: None,
             control_changes: None,
             lifelink: Vec::new(),
+            tap_payers: Vec::new(),
         };
         let staged = stage_boundary_events(
             transaction,
@@ -225,6 +227,7 @@ fn place_boundary_triggers(
                 deferred_life_losses: None,
                 control_changes: None,
                 lifelink: Vec::new(),
+                tap_payers: Vec::new(),
             };
             let staged = stage_boundary_events(
                 transaction,
