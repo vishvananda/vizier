@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers57.affinity_auras_attached_to_others";
+case = "Affinity for Auras granted to a spell counts an own Aura on an opponent's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "boundary:recipient-root-order", "affinity", "cost-reduction"];
+covers = ["205.3h", "601.2f", "702.41a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "9bdc1e63-1cf9-4ddb-a7d5-f2a2eb91bdfd" as $pearl { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $first { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $second { owner = A; zone = hand; }
+  card oracle "6d6ba936-4a15-4c40-aaa6-71605fb732d1" as $embrace { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top; }
+}
+
+actions {
+  A cast $first targeting $mine;
+  A cast $second targeting $theirs;
+  A cast $embrace targeting $theirs;
+}
