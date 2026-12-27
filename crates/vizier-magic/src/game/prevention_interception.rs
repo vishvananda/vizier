@@ -222,6 +222,12 @@ impl vizier_engine::damage_interception::Rules for Rules<'_, '_> {
                 &prior_damage,
                 &self.progress.damage,
             );
+            super::damage_rule::follow_added(
+                &mut self.progress.consumed,
+                &prior_damage,
+                &self.progress.damage,
+                candidate.affected,
+            );
         }
         if odd_active && !occurrence_topology_unchanged(&prior_damage, &self.progress.damage) {
             // Split/merge applications do not yet expose stable ancestry.
