@@ -22,7 +22,11 @@ impl NodeGroup {
         let mut sentences: Vec<Vec<NodePart>> = Vec::with_capacity(self.parts.len());
         for part in std::mem::take(&mut self.parts) {
             match sentences.last_mut() {
-                Some(rules) if rules.len() == 1 && lands_and_spells(&rules[0], &part) => {
+                Some(rules)
+                    if rules.len() == 1
+                        && (lands_and_spells(&rules[0], &part)
+                            || timing_and_count(&rules[0], &part)) =>
+                {
                     rules.push(part);
                 }
                 Some(_) | None => sentences.push(vec![part]),
@@ -114,6 +118,24 @@ fn lands_and_spells(lands: &NodePart, spells: &NodePart) -> bool {
     } else {
         false
     }
+}
+
+/// "You can cast spells only during your turn and you can cast no more than
+/// two spells each turn": a time of casts and a count of them.
+fn timing_and_count(timing: &NodePart, count: &NodePart) -> bool {
+    matches!(
+        emitted(timing),
+        Some(Operation::EmitProhibition {
+            act: ProhibitedAct::CastSpellOutsideOwnTurn(_),
+            ..
+        })
+    ) && matches!(
+        emitted(count),
+        Some(Operation::EmitRestriction {
+            kind: RestrictionKind::SpellLimitPerTurn,
+            ..
+        })
+    )
 }
 
 fn looks_at_exiled(rules: &[NodePart]) -> bool {

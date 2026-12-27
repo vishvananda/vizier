@@ -2665,6 +2665,41 @@ fn spend_color_as(
     ))
 }
 
+/// A limit on the spells that a player casts in a turn, on the battlefield.
+/// Another rule gives `None`.
+fn cast_limit(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+) -> Option<Lowered<Program>> {
+    let ir::PlayerRule::LimitPerTurn { action, amount } = rule else {
+        return None;
+    };
+    if !matches!(
+        lowering.zones.as_deref(),
+        None | Some([crate::AbilityZone::Battlefield])
+    ) {
+        return None;
+    }
+    // A limit of every spell beside other rules of its sentence counts the
+    // casts of the turn, to any number. A rule that stands alone takes this
+    // program before it comes here.
+    if matches!(amount, ir::Expr::Constant(2..))
+        && let Some(program) =
+            super::player_rule::spell_limit(players, &[ir::Change::PlayerRule(rule.clone())])
+    {
+        return Some(Ok(program));
+    }
+    if let (ir::PlayerAction::CastSpell { from: None, filter }, ir::Expr::Constant(1)) =
+        (action, amount)
+    {
+        return Some(prohibition::one_spell_a_turn(
+            lowering, players, rule, filter,
+        ));
+    }
+    None
+}
+
 /// Player restrictions carry their scope in the emitted restriction kind.
 /// Validate the affected players before emitting that program.
 pub(super) fn player_static(
@@ -2699,16 +2734,8 @@ pub(super) fn player_static(
     if let ir::PlayerRule::SpellCost { spells, modifier } = rule {
         return spell_cost(lowering, players, spells, modifier);
     }
-    if let ir::PlayerRule::LimitPerTurn {
-        action: ir::PlayerAction::CastSpell { from: None, filter },
-        amount: ir::Expr::Constant(1),
-    } = rule
-        && matches!(
-            lowering.zones.as_deref(),
-            None | Some([crate::AbilityZone::Battlefield])
-        )
-    {
-        return prohibition::one_spell_a_turn(lowering, players, rule, filter);
+    if let Some(program) = cast_limit(lowering, players, rule) {
+        return program;
     }
     if let ir::PlayerRule::ActivationGrant { abilities, grant } = rule {
         return activation_allowance::lower(lowering, players, rule, abilities, grant);
