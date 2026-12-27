@@ -31,6 +31,12 @@ pub(in crate::oracle_node) enum Stated {
     Rule(LiveRule),
     /// A cost to attack or to block (rules 508.1h and 509.1d).
     Tax(CombatTax, CombatCostUnit),
+    /// "Can't be the targets of blue or black spells" (rule 115.4): the color
+    /// bits, and whether only spells of opponents count.
+    ColoredSpells {
+        colors: u8,
+        opponents: bool,
+    },
 }
 
 /// The permanents that the effect describes.
@@ -565,6 +571,9 @@ fn state(
         Stated::CantBlock => ProhibitedAct::Block,
         Stated::Rule(rule) => ProhibitedAct::Live(rule, window),
         Stated::Tax(tax, unit) => ProhibitedAct::Tax(tax, unit),
+        Stated::ColoredSpells { colors, opponents } => {
+            ProhibitedAct::KeptFromColoredSpells { colors, opponents }
+        }
     };
     contribution.emitter.push(Operation::EmitProhibition {
         act,

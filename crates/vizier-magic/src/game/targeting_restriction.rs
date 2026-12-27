@@ -1,4 +1,6 @@
-use vizier_content_magic::{AbilityKind, ManaColor, PermanentType, StaticTargetingOrigin};
+use vizier_content_magic::{
+    AbilityKind, ColorSet, ManaColor, PermanentType, StaticTargetingOrigin,
+};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::LiveRule;
 
@@ -148,6 +150,49 @@ pub(super) fn kept_out(query: &RulesQuery<'_>, target: ObjectId, player: PlayerI
         rule == LiveRule::CantBeTargetedByOpponents
     })
     .any(|(_, you)| you.is_some_and(|you| query.players_are_opponents(player, you)))
+}
+
+/// Whether a rule that lasts keeps this spell from targeting `target` because
+/// of a color of the spell (rule 115.4). An ability is no spell. One test for
+/// each such rule of the target, and for each of the five colors.
+pub(super) fn colored_spell_kept_out(
+    query: &RulesQuery<'_>,
+    state: &MagicState,
+    target: ObjectId,
+    source: &ObjectReference,
+    player: Option<PlayerId>,
+) -> Result<bool, EngineFault> {
+    for (colors, opponents, you) in live_rules::colored_spell_bans(*query, target) {
+        if opponents
+            && !you
+                .zip(player)
+                .is_some_and(|(you, player)| query.players_are_opponents(player, you))
+        {
+            continue;
+        }
+        for color in [
+            ManaColor::White,
+            ManaColor::Blue,
+            ManaColor::Black,
+            ManaColor::Red,
+            ManaColor::Green,
+        ] {
+            let mut named = ColorSet::default();
+            named.insert(color);
+            if colors & named.bits() != 0
+                && reference_has_color(
+                    state,
+                    query.pack,
+                    query.characteristic_rules,
+                    source,
+                    color,
+                )?
+            {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 fn target_attacked_or_blocked_this_turn(

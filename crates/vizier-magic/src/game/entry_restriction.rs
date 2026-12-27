@@ -497,6 +497,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::SpendAsAny(..)
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::KeptFromColoredSpells { .. }
         | ProhibitedAct::DamageUnpreventable { .. }
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)

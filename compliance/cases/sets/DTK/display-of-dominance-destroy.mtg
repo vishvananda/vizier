@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DTK.display-of-dominance-destroy";
+case = "The first mode destroys a black noncreature permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Display of Dominance"];
+covers = ["700.2a", "701.8a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "4a2233de-50bd-49be-ac49-4a3c0f02dd52" as $display { owner = A; zone = hand; }
+  card oracle "fc5d3341-cbce-49e5-93cc-8add92479dca" as $moon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $display targeting $moon choosing { mode_group 1 = [mode 1]; };
+}

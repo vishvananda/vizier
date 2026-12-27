@@ -322,6 +322,20 @@ impl RulesQuery<'_> {
         {
             return false;
         }
+        if context.ability_kind == Some(vizier_content_magic::AbilityKind::Spell)
+            && targeting_restriction::colored_spell_kept_out(
+                self,
+                self.state,
+                target,
+                source,
+                context
+                    .source_controller
+                    .or_else(|| self.source_controller_for_targeting(source)),
+            )
+            .unwrap_or(true)
+        {
+            return false;
+        }
         if context.ability_kind == Some(vizier_content_magic::AbilityKind::Spell) {
             protection::protected_from_announced_spell(
                 self.state,
