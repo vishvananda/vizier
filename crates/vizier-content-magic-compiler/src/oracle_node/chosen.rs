@@ -525,6 +525,13 @@ pub(super) fn one_opponent(
     Ok(opponent)
 }
 
+/// The opponent of a clash that a later part names as "that player". The
+/// controller chooses the player before the clash (rule 701.30b), so that the
+/// clash and the later part read one register.
+pub(super) fn clash_opponent(scope: &mut Scope) -> vizier_rules::Register {
+    asked(scope, true, false)
+}
+
 /// Whether the program can wait for a player here. An activated ability
 /// without a target can be a mana ability, which does not wait for a decision
 /// (rule 605.1a).
