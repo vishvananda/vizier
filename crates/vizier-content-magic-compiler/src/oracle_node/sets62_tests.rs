@@ -17,3 +17,12 @@ fn a_branch_deals_to_each_of_the_targets_of_a_division() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn an_otherwise_change_of_the_host_reads_the_negated_test_of_the_host() {
+    let audit = super::tests::audit(
+        "Artifact — Equipment",
+        "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +1/+1. If it's a Warrior, it gets +2/+1 instead.\nEquip {2}",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

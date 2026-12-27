@@ -687,6 +687,19 @@ fn conditional_grant(
     own_grant::lower(lowering, ability, node, guard)
 }
 
+/// Whether the node changes the permanent that its source is attached to and
+/// nothing else.
+fn changes_attached_host(node: &NodeAbility) -> bool {
+    let NodeAbility::Static(node) = node else {
+        return false;
+    };
+    node.effects.is_empty()
+        && node.grant.is_none()
+        && node.contribution.as_ref().is_some_and(|contribution| {
+            contribution.selector.object_relation == crate::StaticObjectRelation::AttachedToSource
+        })
+}
+
 /// The changes of "Otherwise" hold while the condition is false.
 fn guard_otherwise(
     lowering: &mut Lowering,
@@ -724,7 +737,11 @@ fn guard_otherwise(
             .gather());
     }
     let negated = ir::Condition::Not(Box::new(printed.clone()));
-    let guard = lowering.field("condition", |lowering| lower_condition(lowering, &negated))?;
+    let previous = lowering.guards;
+    lowering.guards.changes_host_only = nodes.iter().all(changes_attached_host);
+    let guard = lowering.field("condition", |lowering| lower_condition(lowering, &negated));
+    lowering.guards = previous;
+    let guard = guard?;
     let nodes: Vec<NodeAbility> = nodes
         .into_iter()
         .flat_map(group::printed_abilities)
