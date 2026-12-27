@@ -1363,6 +1363,9 @@ message PendingClash {
   optional uint32 opponent = 5;
   repeated ClashCard cards = 6;
   repeated uint32 opponents = 8;
+  // The result that the reveal fixed (rule 701.30d), present only when the
+  // opponent has left the game since. Their revealed card left with them.
+  optional bool controller_won = 206;
 }
 message ClashCard {
   uint32 player = 1;
