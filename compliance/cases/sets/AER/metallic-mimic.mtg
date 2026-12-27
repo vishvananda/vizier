@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AER.metallic-mimic";
+case = "Metallic Mimic gives a counter only to another creature of its controller and the chosen type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Metallic Mimic"];
+covers = ["607.2d", "614.12", "122.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, green: 2 };
+  mana B = { white: 1 };
+  card oracle "1f91297a-ec2b-4ea8-9198-aa1daac20ff8" as $mimic { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $mimic;
+  A choose for $mimic choice 0 = Elf;
+  A cast $elf;
+  A cast $bear;
+  A pass priority;
+  B cast $shift targeting $theirs;
+}

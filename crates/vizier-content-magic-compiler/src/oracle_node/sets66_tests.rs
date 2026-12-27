@@ -28,3 +28,13 @@ fn a_payment_moves_a_creature_card_by_its_power_and_toughness() {
          step, sacrifice that creature.",
     ));
 }
+
+#[test]
+fn an_entry_counter_rule_reads_the_type_that_its_source_chose() {
+    assert!(lowers(
+        "Artifact Creature — Shapeshifter",
+        "As this creature enters, choose a creature type.\n\
+         Each other creature you control of the chosen type enters with an additional +1/+1 counter \
+         on it.",
+    ));
+}

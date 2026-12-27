@@ -128,7 +128,10 @@ pub fn related_predicate_is_supported(
                 CastZoneOwner::Player(input) => you(*input),
             };
     }
-    if let ObjectPredicate::SameObject(input) = predicate {
+    // "Of the chosen type" reads the choice that the rule's source holds.
+    if let ObjectPredicate::SameObject(input)
+    | ObjectPredicate::ChosenBySource { source: input, .. } = predicate
+    {
         return matches!(held(*input), Some(RuleOperand::Source));
     }
     if let ObjectPredicate::CompareInput { input, .. } = predicate {
