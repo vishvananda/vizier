@@ -581,7 +581,7 @@ impl MagicEngine {
         if let InFlightSubject::ActivatedAbility(activation) = subject
             && turn_up_keyword.is_none()
         {
-            matched.extend(self.activation_cost_adjustment(activation)?);
+            matched.extend(self.activation_cost_adjustment(activation, choices)?);
         }
 
         super::spell_change::cost_modifications(

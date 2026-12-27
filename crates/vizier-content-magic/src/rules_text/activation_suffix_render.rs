@@ -308,6 +308,12 @@ fn append_cost_adjustment(output: &mut TokenBuilder, adjustment: crate::Activati
     output.text(match adjustment.count {
         crate::ActivationCostCount::Condition => " if its condition is met.",
         crate::ActivationCostCount::Register(_) => " for each one it counts.",
+        crate::ActivationCostCount::OfTarget(crate::ActivationTargetNumber::Power) => {
+            " for each point of the target's power."
+        }
+        crate::ActivationCostCount::OfTarget(crate::ActivationTargetNumber::ColorCount) => {
+            " for each color of the target."
+        }
     });
 }
 

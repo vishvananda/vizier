@@ -6,11 +6,13 @@
 //! counts. One cost calculation runs one read-only program.
 
 use vizier_content_magic::{
-    ActivationCostCount, ActivationCostDirection, StaticGenericCostModification,
+    ActivationCostCount, ActivationCostDirection, ActivationTargetNumber,
+    StaticGenericCostModification,
 };
 
+use super::in_flight::InFlightSubject;
 use super::{AbilityActivation, MagicEngine, condition_program};
-use crate::state::{ObjectReference, RulesSource};
+use crate::state::{GameInt, ObjectReference, RulesSource, StackChoices, TargetRef};
 
 /// A modification and the source that the locked cost records for it.
 type Modification = (RulesSource, StaticGenericCostModification);
@@ -22,6 +24,7 @@ impl MagicEngine {
     pub(super) fn activation_cost_adjustment(
         &self,
         activation: AbilityActivation,
+        choices: &StackChoices,
     ) -> Option<Vec<Modification>> {
         let ability = self
             .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
@@ -54,6 +57,9 @@ impl MagicEngine {
                 condition_program::count(query, adjustment.program, register, &source, player)
                     .ok()?
             }
+            ActivationCostCount::OfTarget(number) => {
+                self.target_cost_count(activation, number, choices)
+            }
         };
         // A negative count is zero (rule 107.1b).
         let amount = u32::try_from(counted.max(0))
@@ -70,5 +76,38 @@ impl MagicEngine {
             },
         };
         Some(vec![(RulesSource::Object(source), modification)])
+    }
+
+    /// The number of the chosen target (rules 601.2c and 601.2f). Before the
+    /// target is chosen, the greatest number of a legal target: the ability
+    /// can be begun when one of them lets the player pay.
+    fn target_cost_count(
+        &self,
+        activation: AbilityActivation,
+        number: ActivationTargetNumber,
+        choices: &StackChoices,
+    ) -> i64 {
+        let read = |target: &TargetRef| match target {
+            TargetRef::Object(object) => {
+                let current = self.current_characteristics_shared(*object).ok()?;
+                Some(match number {
+                    ActivationTargetNumber::Power => current.power.map_or(0, GameInt::get),
+                    ActivationTargetNumber::ColorCount => {
+                        i64::from(current.colors.bits().count_ones())
+                    }
+                })
+            }
+            TargetRef::Player(_) | TargetRef::Team(_) => None,
+        };
+        if let Some(target) = choices.targets().next() {
+            return read(target).unwrap_or(0);
+        }
+        let subject = InFlightSubject::ActivatedAbility(activation);
+        self.legal_target_groups_for_subject_with_choices(subject, choices)
+            .iter()
+            .flat_map(|group| &group.legal_targets)
+            .filter_map(|target| read(&super::resolve_targets::target_ref(*target)))
+            .max()
+            .unwrap_or(0)
     }
 }
