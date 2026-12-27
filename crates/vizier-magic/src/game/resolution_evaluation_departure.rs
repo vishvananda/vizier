@@ -299,18 +299,14 @@ fn loop_answer(
     cursor: &crate::game::in_flight::InFlightAction,
     evaluation: &ProgramEvaluation,
 ) -> Option<ProgramEvaluation> {
-    let visit = evaluation
+    let in_loop = evaluation
         .continuation
         .cursor
         .frames
         .iter()
-        .rev()
-        .find_map(|frame| frame.iteration.as_ref());
-    let visited = visit.and_then(|loop_| {
-        let next = usize::try_from(loop_.next).ok()?.checked_sub(1)?;
-        loop_.values.get(next)
-    });
-    if visit.is_none()
+        .any(|frame| frame.iteration.is_some());
+    let visited = visited(evaluation);
+    if !in_loop
         || cursor.decision_player != meta.player
         || cursor.address != engine.state.active_flow_address()
         || engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
@@ -336,16 +332,32 @@ fn loop_answer(
     if request.player != meta.player {
         return None;
     }
-    let answer = match request.domain {
+    let answer = departed_answer(
+        request.domain,
+        visited == Some(&EvaluationValue::Player(meta.player)),
+    )?;
+    let mut answered = evaluation.clone();
+    *answered
+        .continuation
+        .registers
+        .values
+        .get_mut(usize::from(request.result))? = Some(answer);
+    answered.requests.pop_front();
+    Some(answered)
+}
+
+/// What stands for the answer of a player who left (rules 800.4a and
+/// 800.4f). `None` is a choice that another player makes.
+pub(super) fn departed_answer(
+    domain: ScalarChoiceKind,
+    own_visit: bool,
+) -> Option<EvaluationValue> {
+    Some(match domain {
         ScalarChoiceKind::Boolean => EvaluationValue::Bool(false),
         ScalarChoiceKind::LifeAmount | ScalarChoiceKind::EnergyAmount => EvaluationValue::Int(0),
         // The visited player names no option of their own: a number past the
         // last one runs no option.
-        ScalarChoiceKind::Branch(count)
-            if visited == Some(&EvaluationValue::Player(meta.player)) =>
-        {
-            EvaluationValue::Int(i64::from(count))
-        }
+        ScalarChoiceKind::Branch(count) if own_visit => EvaluationValue::Int(i64::from(count)),
         // Another player makes these choices (rule 800.4f); none is made here.
         ScalarChoiceKind::CounterKind
         | ScalarChoiceKind::VoteOption
@@ -368,15 +380,7 @@ fn loop_answer(
         | ScalarChoiceKind::CardName
         | ScalarChoiceKind::CardNameWithin(_)
         | ScalarChoiceKind::CreatureTypeExceptWall => return None,
-    };
-    let mut answered = evaluation.clone();
-    *answered
-        .continuation
-        .registers
-        .values
-        .get_mut(usize::from(request.result))? = Some(answer);
-    answered.requests.pop_front();
-    Some(answered)
+    })
 }
 
 /// A wait for the new targets of a copy: the resolution ends with its own
@@ -416,6 +420,30 @@ fn copy_departure(
         evaluation,
         Some(Prefix::RefreshRequest(plan)),
     ))
+}
+
+/// Whether the loop visits this player now and they have left the game.
+/// Work: one pass of the frames of the program.
+pub(super) fn departed_visit(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    player: vizier_core::PlayerId,
+) -> bool {
+    visited(evaluation) == Some(&EvaluationValue::Player(player))
+        && !engine.rules_query().player_is_playing(player)
+}
+
+/// What the innermost loop visits now.
+fn visited(evaluation: &ProgramEvaluation) -> Option<&EvaluationValue> {
+    let loop_ = evaluation
+        .continuation
+        .cursor
+        .frames
+        .iter()
+        .rev()
+        .find_map(|frame| frame.iteration.as_ref())?;
+    let next = usize::try_from(loop_.next).ok()?.checked_sub(1)?;
+    loop_.values.get(next)
 }
 
 /// The resolution goes on with an answer in the place of the leaving player.
