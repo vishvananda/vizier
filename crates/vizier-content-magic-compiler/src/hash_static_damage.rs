@@ -69,6 +69,7 @@ pub(super) fn hash_interception(
         StaticDamageCondition::SourceUntapped => 3,
         StaticDamageCondition::CombatOnly => 4,
         StaticDamageCondition::AttachedObjectNotEnchantment => 5,
+        StaticDamageCondition::SourceUntappedCombat => 6,
     });
     match outcome {
         StaticDamageOutcome::Prevent => hash.tag(1),

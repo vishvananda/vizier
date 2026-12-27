@@ -1058,7 +1058,8 @@ impl RulesQuery<'_> {
                         .iter()
                         .any(|assignment| assignment.attacker == source)
                 }),
-            StaticDamageCondition::SourceUntapped => self
+            StaticDamageCondition::SourceUntapped
+            | StaticDamageCondition::SourceUntappedCombat => self
                 .object(source)
                 .is_some_and(|object| {
                     matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.tapped)
@@ -1101,7 +1102,7 @@ impl RulesQuery<'_> {
         }
         let (objects, player) = self.static_damage_recipients(restriction_source, recipient)?;
         for assignment in &damage.assignments {
-            if matches!(condition, StaticDamageCondition::CombatOnly) && !assignment.combat {
+            if condition.combat_only() && !assignment.combat {
                 continue;
             }
             if !self.static_damage_source_matches(&assignment.source, source, restriction_source)? {
@@ -1235,7 +1236,7 @@ impl RulesQuery<'_> {
         match outcome {
             StaticDamageOutcome::Prevent => {
                 for assignment in &mut damage.assignments {
-                    if matches!(condition, StaticDamageCondition::CombatOnly) && !assignment.combat
+                    if condition.combat_only() && !assignment.combat
                         || super::damage_prevention_prohibition::holds_for(
                             self,
                             &assignment.source,
@@ -1270,11 +1271,13 @@ impl RulesQuery<'_> {
             StaticDamageOutcome::RedirectToSource => {
                 player.ok_or(EngineFault::ProgramEvaluation)?;
                 for assignment in &mut damage.assignments {
-                    if !self.static_damage_source_matches(
-                        &assignment.source,
-                        &damage_source,
-                        source,
-                    )? {
+                    if condition.combat_only() && !assignment.combat
+                        || !self.static_damage_source_matches(
+                            &assignment.source,
+                            &damage_source,
+                            source,
+                        )?
+                    {
                         continue;
                     }
                     for recipient in &mut assignment.recipients {

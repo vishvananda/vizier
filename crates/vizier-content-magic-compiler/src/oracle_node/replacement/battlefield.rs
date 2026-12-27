@@ -256,6 +256,10 @@ fn damage_operands(
             .unwrap_or(StaticDamageCondition::Always)
     } else if matches!(damage.kind, ir::DamageKind::Combat) && lowering.guards.damage.is_none() {
         StaticDamageCondition::CombatOnly
+    } else if matches!(damage.kind, ir::DamageKind::Combat)
+        && lowering.guards.damage == Some(StaticDamageCondition::SourceUntapped)
+    {
+        StaticDamageCondition::SourceUntappedCombat
     } else {
         return Err(lowering.refuse(
             "DamageEvent",
