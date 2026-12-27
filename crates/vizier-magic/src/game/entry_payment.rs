@@ -929,7 +929,10 @@ pub(super) fn pay(
 }
 
 /// Preserve the source of an entry copy that an accepted offer moves.
-pub(super) fn rebind_copy(copy: &mut crate::state::CopyState, events: &[MagicEventKind]) {
+pub(super) fn rebind_copy<'a>(
+    copy: &mut crate::state::CopyState,
+    events: impl IntoIterator<Item = &'a MagicEventKind>,
+) {
     for event in events {
         if let MagicEventKind::ZoneChanged(batch) = event {
             for transition in &batch.transitions {

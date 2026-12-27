@@ -4,7 +4,7 @@ case = "A Clone enters as Rescuer Sphinx, returns the copied Sphinx to the hand 
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["foundation:entries64", "boundary:recipient-root-order"];
+tags = ["foundation:entries64", "boundary:recipient-root-order", "persistence:entries64-clone-return-source"];
 covers = ["707.5", "614.12a"];
 
 state {
@@ -21,5 +21,6 @@ state {
 actions {
   A cast $clone;
   A choose for $clone choice 0 = $sphinx;
+  checkpoint;
   A choose for $clone choice 0 = 3;
 }

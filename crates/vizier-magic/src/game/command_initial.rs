@@ -364,15 +364,19 @@ pub(super) fn stage_initial_mutations_with_buffer(
                     None,
                 )?
             }
-            InitialMutation::Events(mutations) => stage_boundary_events_with_buffer(
-                transaction,
-                &mut context,
-                cause,
-                parent,
-                mutations,
-                std::mem::take(&mut events),
-                None,
-            )?,
+            InitialMutation::Events(mut mutations) => {
+                rebind_created_copies(&mut mutations, &events);
+                stage_boundary_events_with_buffer(
+                    transaction,
+                    &mut context,
+                    cause,
+                    parent,
+                    mutations,
+                    std::mem::take(&mut events),
+                    None,
+                )?
+            }
+
             InitialMutation::Library(instruction) => super::random_regions::stage_library_edit(
                 transaction,
                 &mut context,
@@ -512,6 +516,18 @@ pub(super) fn stage_initial_mutations_with_buffer(
         context.observed_triggers,
     );
     Ok(staged)
+}
+
+/// Keep a created copy's source when an earlier entry payment moved it.
+fn rebind_created_copies(mutations: &mut [MagicEventKind], events: &[CommittedEvent]) {
+    for mutation in mutations {
+        if let MagicEventKind::ObjectCreated { object, .. } = mutation
+            && let crate::state::Representation::CardLike(card) = &mut object.representation
+            && let Some(copy) = &mut card.copy
+        {
+            super::super::entry_payment::rebind_copy(copy, events.iter().map(|event| &event.kind));
+        }
+    }
 }
 
 #[cold]

@@ -421,7 +421,7 @@ impl MagicEngine {
         };
         let mut copy = copy;
         if let Some(copy) = &mut copy {
-            super::entry_payment::rebind_copy(copy, &paid.events);
+            super::entry_payment::rebind_copy(copy, paid.events.iter());
         }
         let entry_view = paid.after.as_deref().unwrap_or(entry_view);
         let listed = match &applied {
