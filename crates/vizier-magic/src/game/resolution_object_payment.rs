@@ -4,7 +4,7 @@ use vizier_content_magic::{AbilityZone, ResolutionPaymentCost, ResolutionPayment
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{faulted, rejected};
-use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject, ObjectGroupSelection};
 use super::query::RulesQuery;
 use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
@@ -181,12 +181,38 @@ pub(super) fn resume(
     let suspended = engine.in_flight.take();
     let outcome = finish(engine, meta, object, selected.map(Vec::as_slice));
     // The payment's effect can ask its own question, as whom a token
-    // attacks (rule 508.4).
-    if !outcome.accepted_payment_boundary() {
+    // attacks (rule 508.4) or which of two rules applies first (616.1).
+    let asks_order = matches!(outcome, MagicOutcome::SuspendedReplacement(_));
+    if asks_order {
+        keep(engine, validated.object_group_selections);
+    } else if !outcome.accepted_payment_boundary() {
         engine.in_flight = suspended;
     }
-    if outcome.accepted_payment_boundary() {
+    if asks_order || outcome.accepted_payment_boundary() {
         return engine.record_resumed_outcome(key, meta, command, outcome);
+    }
+    outcome
+}
+
+/// The order question waits for a plan that is not committed. It keeps the
+/// permanents of the payment, so that the same plan is made again.
+fn keep(engine: &mut MagicEngine, selections: Vec<ObjectGroupSelection>) {
+    if let Some(cursor) = engine.in_flight.as_mut() {
+        cursor.object_group_selections = selections;
+        cursor.refresh_hash();
+    }
+}
+
+/// Make the plan of an answered payment again (rule 608.2c).
+pub(super) fn pay_again(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    paid: ObjectGroupSelection,
+) -> MagicOutcome {
+    let outcome = finish(engine, meta, object, Some(&paid.objects));
+    if matches!(outcome, MagicOutcome::SuspendedReplacement(_)) {
+        keep(engine, vec![paid]);
     }
     outcome
 }

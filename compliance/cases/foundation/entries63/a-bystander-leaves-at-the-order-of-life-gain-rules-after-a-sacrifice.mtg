@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.entries63.a_bystander_leaves_at_the_order_of_life_gain_rules_after_a_sacrifice";
+case = "A third player concedes at the order of life gain rules and the sacrificed land is not asked for again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries63-bystander-life-order"];
+covers = ["608.2c", "616.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {  };
+  mana C = {};
+  card oracle "92e45a8f-c582-45e1-9b7f-def219023ebf" as $avatar { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51b114cd-c174-4d74-a854-07c68b41fc9d" as $remedy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7652f328-e142-494b-a869-772ced10c26a" as $vortex { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $avatar;
+    A choose for $avatar choice 0 = [$land];
+  checkpoint;
+  C concede;
+  A choose for $vortex choice 0 = true;
+}

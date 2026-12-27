@@ -3,7 +3,7 @@
 
 use super::{bound_battlefield, pending_meta, record_pending};
 use crate::game::analysis::semantic_references::life_gain_choice;
-use crate::game::in_flight::{InFlightStage, RuleReplacementProposal};
+use crate::game::in_flight::{InFlightStage, ObjectGroupSelection, RuleReplacementProposal};
 use crate::game::life_replacement as life;
 use crate::state::ObjectRole;
 use crate::{
@@ -48,7 +48,8 @@ pub(super) fn restore(
         .role
         .clone();
     let meta = pending_meta(engine, choice.command_player);
-    let mut outcome = match (life::accepted_again(engine, meta, object), role) {
+    let paid = restored_payment(engine, bindings, object, &choice.paid)?;
+    let mut outcome = match (life::answered_again(engine, meta, object, paid), role) {
         (Some(outcome), _) => outcome,
         (None, ObjectRole::Spell(role)) => engine.resolve_spell(meta, object, &role),
         (None, ObjectRole::StackAbility(role)) => engine.resolve_stack_ability(meta, object, &role),
@@ -123,4 +124,30 @@ pub(super) fn restore(
     engine.validate_in_flight().map_err(|_| invalid)?;
     record_pending(engine, meta, MagicOutcome::SuspendedReplacement(pending));
     Ok(())
+}
+
+/// The answer of the payment that the plan moved, on the rebuilt game.
+fn restored_payment(
+    engine: &MagicEngine,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    object: ObjectId,
+    paid: &[AnalysisHandle],
+) -> Result<Option<ObjectGroupSelection>, SimulationError> {
+    if paid.is_empty() {
+        return Ok(None);
+    }
+    let invalid = SimulationError::InvalidObservation;
+    let (_, choice) =
+        crate::game::resolution_object_payment::current_choice(engine, object).ok_or(invalid)?;
+    let objects = paid
+        .iter()
+        .map(|handle| bindings.get(handle).copied().ok_or(invalid))
+        .collect::<Result<Vec<_>, _>>()?;
+    if objects
+        .iter()
+        .any(|object| !choice.candidates.contains(object))
+    {
+        return Err(invalid);
+    }
+    Ok(Some(ObjectGroupSelection { choice, objects }))
 }

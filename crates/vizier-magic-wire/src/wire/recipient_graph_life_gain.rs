@@ -21,6 +21,7 @@ pub(super) fn encode(
         occurrence: value.occurrence,
         options: value.options.iter().map(|handle| handle.0).collect(),
         prior: value.prior.iter().map(|handle| handle.0).collect(),
+        paid: value.paid.iter().map(|handle| handle.0).collect(),
     })
 }
 
@@ -36,6 +37,7 @@ pub(super) fn decode(
         occurrence: value.occurrence,
         options: value.options.into_iter().map(AnalysisHandle).collect(),
         prior: value.prior.into_iter().map(AnalysisHandle).collect(),
+        paid: value.paid.into_iter().map(AnalysisHandle).collect(),
     };
     validate(&result)?;
     Ok(result)
@@ -51,10 +53,13 @@ fn validate(value: &SemanticPendingLifeGainReplacement) -> Wired<()> {
         || value.options.len() < 2
         || value.options.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
         || value.prior.len() > 64
+        || value.paid.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
+        || value.paid.iter().collect::<BTreeSet<_>>().len() != value.paid.len()
         || value
             .options
             .iter()
             .chain(&value.prior)
+            .chain(&value.paid)
             .any(|handle| handle.0 == 0)
         || value.options.iter().collect::<BTreeSet<_>>().len() != value.options.len()
     {

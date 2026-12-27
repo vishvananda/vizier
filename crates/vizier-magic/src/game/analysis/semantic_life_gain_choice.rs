@@ -21,6 +21,9 @@ pub struct SemanticPendingLifeGainReplacement {
     pub options: Vec<AnalysisHandle>,
     /// Source choices already made by this viewer in the same uncommitted plan.
     pub prior: Vec<AnalysisHandle>,
+    /// The permanents or cards of a payment that was chosen before the
+    /// question, in the same uncommitted plan.
+    pub paid: Vec<AnalysisHandle>,
 }
 
 pub(super) fn export(
@@ -69,6 +72,11 @@ pub(super) fn export(
             context.bound_object(option.source.ok_or(SimulationError::InvalidObservation)?)
         })
         .collect::<Result<_, _>>()?;
+    let paid = life::paid(engine)
+        .into_iter()
+        .flat_map(|selection| selection.objects)
+        .map(|object| context.bound_object(object))
+        .collect::<Result<_, _>>()?;
     Ok(Some(SemanticPendingLifeGainReplacement {
         stack_object: context.bound_object(stack_object)?,
         command_player: cursor.meta.player,
@@ -78,6 +86,7 @@ pub(super) fn export(
         occurrence,
         options,
         prior,
+        paid,
     }))
 }
 

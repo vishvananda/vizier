@@ -6,11 +6,14 @@ use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted, rejected};
-use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject, RuleReplacementProposal};
+use super::commander_redirect::Interrupted;
+use super::in_flight::{
+    InFlightAction, InFlightStage, InFlightSubject, ObjectGroupSelection, RuleReplacementProposal,
+};
 use super::query::RulesQuery;
 use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
-    PendingReplacementOption, ReplacementChoiceKind,
+    ObjectGroupChoiceKind, PendingReplacementOption, ReplacementChoiceKind,
 };
 use crate::state::{
     MagicEventKind, ObjectReference, ObjectRole, PlayerParticipation, RulesSource, ZoneKind,
@@ -473,14 +476,28 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> Option<&InFlightAction> 
     })
 }
 
+/// The payment that the plan of the waiting order question moves.
+pub(in crate::game) fn paid(engine: &MagicEngine) -> Option<ObjectGroupSelection> {
+    pending(engine)?
+        .object_group_selections
+        .iter()
+        .find(|selection| selection.choice.kind == ObjectGroupChoiceKind::CostPayment)
+        .cloned()
+}
+
 /// The resolving object whose order question a departure interrupts, with the
-/// command that resolves it. Nothing of the plan is committed.
-pub(super) fn interrupted(engine: &MagicEngine) -> Option<(MagicCommandMeta, ObjectId)> {
+/// command that resolves it and its answered payment. Nothing of the plan is
+/// committed.
+pub(super) fn interrupted(engine: &MagicEngine) -> Option<Interrupted> {
     let cursor = pending(engine)?;
     if cursor.subject != InFlightSubject::TurnBoundary {
         return None;
     }
-    Some((cursor.meta, pending_stack_object(engine)?))
+    Some(Interrupted {
+        meta: cursor.meta,
+        object: pending_stack_object(engine)?,
+        paid: paid(engine),
+    })
 }
 
 pub(super) fn validate(
@@ -549,14 +566,21 @@ pub(super) fn validate(
     Ok(())
 }
 
-/// The optional ability on top of the stack. Its order question is asked only
-/// after its controller accepted it, and nothing of the answer is committed.
-/// The same resolution is planned again with that answer (rule 608.2c).
-pub(in crate::game) fn accepted_again(
+/// The ability on top of the stack that its controller answered before the
+/// order question: it was accepted or its payment was chosen. Nothing of the
+/// answer is committed, so the same resolution is planned again with that
+/// answer (rule 608.2c).
+pub(in crate::game) fn answered_again(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     object: ObjectId,
+    paid: Option<ObjectGroupSelection>,
 ) -> Option<MagicOutcome> {
+    if let Some(paid) = paid {
+        return Some(super::resolution_object_payment::pay_again(
+            engine, meta, object, paid,
+        ));
+    }
     let ability = match &engine.rules_query().object(object)?.role {
         ObjectRole::StackAbility(ability) => ability.as_ref().clone(),
         ObjectRole::Spell(_)
@@ -638,8 +662,9 @@ pub(super) fn resume(
         .player(original_meta.player)
         .is_none_or(|player| !matches!(player.participation, PlayerParticipation::Playing));
     let object = pending_stack_object(engine);
+    let paid = paid(engine);
     let accepted = match object {
-        Some(object) => accepted_again(engine, original_meta, object),
+        Some(object) => answered_again(engine, original_meta, object, paid),
         None => None,
     };
     let outcome = match (accepted, object) {

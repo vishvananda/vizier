@@ -519,6 +519,9 @@ message PendingLifeGainReplacement {
   // The question is the order of the rules that change a number of counters,
   // and gain is zero.
   bool counted = 8;
+  // The permanents or cards of a payment that was chosen before the
+  // question. Nothing of it is committed.
+  repeated uint64 paid = 207;
 }
 
 message PendingDrawReplacement {

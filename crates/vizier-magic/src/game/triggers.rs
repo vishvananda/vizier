@@ -773,7 +773,11 @@ impl MagicEngine {
                 Err(error) => return faulted(error),
             }
         }
-        self.in_flight = None;
+        // The answers of an order question stay for the plan that is made
+        // again (rule 616.1).
+        if super::life_replacement::pending(self).is_none() {
+            self.in_flight = None;
+        }
         let mut resolution = payment::context(payment, outcome, context);
         resolve_or_fault!(resolution_repetition::advance(
             object,

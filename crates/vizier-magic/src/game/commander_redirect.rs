@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::InitialPlan;
+use super::in_flight::ObjectGroupSelection;
 use super::in_flight::{
     InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
     resume_resolution_object_group, suspend_object_group_choice,
@@ -233,17 +234,33 @@ pub(super) fn clear_completed_cursor(engine: &mut MagicEngine) -> Option<InFligh
 
 /// The resolving object whose question a departure interrupts, with the
 /// command that resolves it.
-pub(super) fn interrupted(engine: &MagicEngine) -> Option<(MagicCommandMeta, ObjectId)> {
+pub(super) fn interrupted(engine: &MagicEngine) -> Option<Interrupted> {
     pending_choice(engine)?;
     let cursor = engine.in_flight.as_ref()?;
-    Some((cursor.meta, cursor.subject.object()))
+    Some(Interrupted {
+        meta: cursor.meta,
+        object: cursor.subject.object(),
+        paid: None,
+    })
+}
+
+/// A resolving object whose question a departure interrupts.
+pub(super) struct Interrupted {
+    pub(super) meta: MagicCommandMeta,
+    pub(super) object: ObjectId,
+    /// The payment that was chosen before the question.
+    pub(super) paid: Option<ObjectGroupSelection>,
 }
 
 /// Nothing of the plan is committed, so the object resolves again after the
 /// departure, unless it left with the player.
 pub(super) fn resolve_again(
     engine: &mut MagicEngine,
-    (mut meta, object): (MagicCommandMeta, ObjectId),
+    Interrupted {
+        mut meta,
+        object,
+        paid,
+    }: Interrupted,
     departure: MagicOutcome,
 ) -> MagicOutcome {
     if engine
@@ -255,8 +272,8 @@ pub(super) fn resolve_again(
     }
     let original = meta;
     meta.base_revision = engine.state.revision;
-    // An optional ability that asked was accepted; it is not asked again.
-    let outcome = super::life_replacement::accepted_again(engine, meta, object)
+    // What was accepted or paid before the question is not asked again.
+    let outcome = super::life_replacement::answered_again(engine, meta, object, paid)
         .unwrap_or_else(|| engine.resolve_top(meta, object));
     if let Some(stored) = engine
         .idempotency
