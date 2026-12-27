@@ -73,6 +73,14 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
     schedule.resume_phase = None;
     schedule.phase_upkeep_only = false;
     crate::state::PlayerControl::begin_turn(&mut schedule.controls, player);
+    // The turn that begins is the next turn of its player.
+    let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut schedule.turns_after_next)
+        .into_iter()
+        .partition(|grant| grant.player == player);
+    schedule.turns_after_next = waiting;
+    for grant in due {
+        schedule.upcoming_turns.push_front(grant);
+    }
     schedule.pending_skips.retain(|skip, _| match skip.part {
         TurnSkipPart::CombatPhaseThisTurn | TurnSkipPart::AllCombatPhasesThisTurn => false,
         TurnSkipPart::Turn

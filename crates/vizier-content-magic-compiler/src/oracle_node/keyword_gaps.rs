@@ -52,7 +52,6 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         A::DoubleUnspentMana => "no instruction that doubles unspent mana",
         A::DrawGame => "no action that ends the game as a draw",
         A::ShuffleGraveyard | A::ReorderGraveyard => "no reorder of a graveyard",
-        A::TakeExtraTurnAfterNext => "no extra turn after the next turn",
         A::TakeExtraTurnSkippingUntap => "no extra turn without an untap step",
         A::ChooseDamageNumber => "no choice of a damage number on resolution",
         A::ChooseSector => "no sectors",
@@ -74,6 +73,7 @@ pub(super) fn gap(action: &ir::KeywordAction) -> NodeCapability {
         | A::EmpowerJace { .. }
         | A::Unattach { .. }
         | A::LoseGame
+        | A::TakeExtraTurnAfterNext
         | A::EndTheTurn
         | A::WinGame
         | A::RemoveFromCombat { .. }

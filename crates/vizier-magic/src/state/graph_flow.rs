@@ -146,6 +146,9 @@ pub(in crate::state) fn validate_turn(
             && super::super::player_is_playing(state, game_id, turn.player.id()))
         || !step_matches_phase(turn.phase, turn.step)
         || turn.upcoming_turns_len() > MAXIMUM_STATE_ITEMS
+        || turn
+            .schedule()
+            .is_some_and(|schedule| schedule.turns_after_next.len() > MAXIMUM_STATE_ITEMS)
         || turn.extra_phases_len() > MAXIMUM_STATE_ITEMS
         || turn.pending_skips_len() > MAXIMUM_STATE_ITEMS
         || turn.schedule().is_some_and(|schedule| {
@@ -159,7 +162,11 @@ pub(in crate::state) fn validate_turn(
         return Err(StateValidationError::InvalidTurn);
     }
     if let Some(schedule) = turn.schedule() {
-        for grant in &schedule.upcoming_turns {
+        for grant in schedule
+            .upcoming_turns
+            .iter()
+            .chain(&schedule.turns_after_next)
+        {
             if !game.players.contains_key(&grant.player)
                 || grant.created_at.0 > state.next_timestamp.0
                 || grant.source.as_ref().is_some_and(|source| {

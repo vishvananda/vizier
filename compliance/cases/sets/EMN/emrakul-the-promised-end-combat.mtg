@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EMN.emrakul-the-promised-end-combat";
+case = "Emrakul tramples over a blocker with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Emrakul, the Promised End"];
+covers = ["702.19b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "4e7a8817-1a66-45c3-ade9-eac79b40b89f" as $emrakul { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A attack [$emrakul] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $emrakul];
+  A pass priority; B pass priority;
+  A assign combat_damage from $emrakul = [$blocker: 4, B: 9];
+}

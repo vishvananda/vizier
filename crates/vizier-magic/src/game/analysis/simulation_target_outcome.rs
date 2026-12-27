@@ -578,6 +578,7 @@ fn action(
         ActionKind::RegenerateObject
         | ActionKind::GrantExtraTurn
         | ActionKind::GrantExtraTurns
+        | ActionKind::GrantExtraTurnAfterNext
         | ActionKind::ControlPlayerNextTurn
         | ActionKind::MayDrawCards
         | ActionKind::CreatePreventionShield => Some(TargetOutcome::Helps),

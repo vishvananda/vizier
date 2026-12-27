@@ -1156,6 +1156,8 @@ message TurnMachineState {
   bool phase_upkeep_only = 19;
   // Control of a player (rule 723), in the order of creation.
   repeated PlayerControl player_controls = 200;
+  // Extra turns that wait for the next turn of their player.
+  repeated TurnGrant turns_after_next = 201;
 }
 
 enum PlayerControlSpan {

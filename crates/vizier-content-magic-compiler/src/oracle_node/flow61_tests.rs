@@ -28,3 +28,10 @@ fn control_of_the_next_turn_lowers_and_of_a_combat_does_not() {
         "{found}"
     );
 }
+
+/// An extra turn after the named turn lowers (CR 500.7).
+#[test]
+fn an_extra_turn_after_the_controlled_turn_lowers() {
+    let text = "When you cast this spell, you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.";
+    compile("Enchantment", text).unwrap_or_else(|error| panic!("{error}"));
+}
