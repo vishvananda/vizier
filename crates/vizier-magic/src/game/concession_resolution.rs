@@ -148,6 +148,12 @@ fn continued(
     let InFlightSubject::ResolutionAbility(object) = cursor.subject else {
         return Ok(None);
     };
+    // The "may" of an ability is open and another player leaves.
+    if cursor.decision_player != meta.player
+        && crate::game::optional_resolution::is_pending(engine, object)
+    {
+        return optional_prompt(engine, meta, departure, cursor.clone());
+    }
     if crate::game::resolution_each_player_ante::is_pending(engine, cursor) {
         return each_player_ante(engine, meta, departure, object).map(Some);
     }
@@ -410,6 +416,26 @@ fn leaves_with_its_player(
         initial: InitialPlan::default(),
         priority,
     })
+}
+
+fn optional_prompt(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+    cursor: crate::game::in_flight::InFlightAction,
+) -> Result<Option<ResolutionPlan>, EngineFault> {
+    let (source, before, staged) =
+        staged_departure(engine, meta, departure, cursor.subject.object())?;
+    let renewed =
+        engine.query_staged_state(staged, |query| decision::refresh(query, meta, cursor))?;
+    Ok(renewed.map(|decision| {
+        let plan = BoundaryPlan {
+            before,
+            ..BoundaryPlan::default()
+        };
+        let next = ResolutionNext::Decision(Box::new(decision));
+        ResolutionPlan::boundary(source, plan, next)
+    }))
 }
 
 fn each_player_ante(
