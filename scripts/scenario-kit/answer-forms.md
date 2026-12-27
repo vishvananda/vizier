@@ -1373,3 +1373,17 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A player who has to use each mana ability of the lands** (*Drain Power* and *Gaea's Cradle*): `B choose for $cradle choice 1 = activate;`.
 - **Piles of blockers** (*Camouflage*, one attacker): one `B choose for $camouflage choice 0 = $b1;` for each creature, then `B cancel decision;`.
 - **A *Clone* that a Saga or another card returns** (*Ascent of the Worthy*): its question belongs to that card, `A choose for $card choice 0 = $wurm;`.
+- **Fuse** (*Wear // Tear*): `mode_group 1 = [mode 3];`. **Casualty**: `mode_group 1 = [mode 2]; sacrifice = $x;`.
+- **"Pay any amount of {E}"** (*Vault 112: Sadistic Simulation*): the number of the answer is the amount plus one.
+- **A discovered or exiled card that must or may be cast and cannot be** (*Quintorius Kand*, *Omen Machine*): `A choose for $card choice 0 = [];`.
+- **Damage of *Eye for an Eye* with *Furnace of Rath***: `A choose for $fur choice 0 = 1;` or `= 2;`, one for each damage.
+- **"Draw up to two cards"** (*Truce*): the answer is the number of cards.
+- **"Partner with"**: `A choose for $z choice 0 = A;` names the player, then one pair of passes, then `A choose for $z choice 0 = false;` finds nothing.
+- **Myriad with three players**: `A choose for $card choice 0 = C;` names the player whom the token attacks.
+- **"Two target players"**: `target_group 1 = [A, B];`.
+- **A copy of a creature spell that asks as it enters**: the questions name `$created_copy_1`, the facts name `$created_token_1`.
+- **A creature exiled as an additional cost, which is a commander** (*Redemptor Dreadnought*): `A cast $card choosing { variable x = 1; exile = $dead; };`, `A choose for $card choice 0 = [$dead];`, `A payment auto;`, `A choose for $dead choice 0 = [$dead];`.
+- **A cast from the hand while an ability resolves, with a sacrifice** (*Hellcarver Demon* into *Village Rites*): `A choose for $card choice 0 = $rites;`, `A choose for $rites choice 0 = [$card];`, `A payment commit;`.
+- **"You may have this creature become a copy"** (*Vesuvan Doppelganger*): the target comes first, and `A choose for $card choice 0 = $card;` says yes.
+- **Proliferate**: `A choose for $card choice 0 = [$bears, B];`, permanents and players in one list.
+- **A permanent that is turned face down and up again** (*Wall of Deceit*): both are abilities, `A activate $card ability printed 2;` and `printed 3;`.
