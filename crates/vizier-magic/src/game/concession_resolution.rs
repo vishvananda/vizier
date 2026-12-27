@@ -402,8 +402,11 @@ fn leaves_with_its_player(
         .into_iter()
         .chain(departure.iter().cloned())
         .collect();
-    let (source, prefix, staged) = staged_departure(engine, meta, &departure, object)?;
+    let (source, mut prefix, staged) = staged_departure(engine, meta, &departure, object)?;
     let priority = engine.query_staged_state(staged, |query| Ok(query.priority_starter()))?;
+    // The object is gone, so nothing resolves any more. Another object can
+    // start to resolve only then.
+    prefix.push(crate::game::resolve::stop_resolving(engine, object));
     Ok(ResolutionPlan::CompletedDeparture {
         source,
         departure: prefix,
