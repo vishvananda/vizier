@@ -22,4 +22,7 @@ state {
 actions {
   A cast $angel;
   A choose for $angel choice 0 = [$elf];
+  A pass priority;
+  B pass priority;
+  A choose for $angel choice 0 = true;
 }
