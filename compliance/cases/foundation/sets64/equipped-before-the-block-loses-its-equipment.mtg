@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.sets64.equipped_before_the_block_loses_its_equipment";
+case = "A creature that got an Equipment before it is blocked loses it to Corrosive Ooze";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["509.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { }
+  player B { }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "416cca4a-b1b2-49d5-9cac-ec347056bdb0" as $ooze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "857d94f7-113c-45a4-a88a-5d087347d57f" as $shikari { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib; }
+}
+
+actions {
+  B attack [$host] at A hold;
+  B activate $m ability printed 1;
+  B activate $sword ability printed 2 targeting $host hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$ooze -> $host];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}
