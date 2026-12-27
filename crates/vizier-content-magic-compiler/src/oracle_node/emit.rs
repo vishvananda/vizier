@@ -1086,6 +1086,7 @@ impl Emitter {
                             }
                             | Operation::ApplyAction {
                                 kind: vizier_rules::ActionKind::RollDie
+                                    | vizier_rules::ActionKind::RollKeepHighest
                                     | vizier_rules::ActionKind::ObjectSelection
                                     | vizier_rules::ActionKind::PlayersObjectSelection,
                                 ..

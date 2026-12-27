@@ -1297,6 +1297,9 @@ tagged_kinds! {
         /// Roll a number of dice at once and capture the total of the
         /// results, how many are odd and how many differ (rule 706).
         RollDice = 866 => effect_action_contract::contract(kind),
+        /// Roll a number of dice, ignore all but the highest result and
+        /// capture that result (rules 706.2 and 706.6).
+        RollKeepHighest = 1092 => effect_action_contract::contract(kind),
         /// Flip a number of coins and capture how many came up heads (rule 705).
         FlipCoins = 850 => effect_action_contract::contract(kind),
         FlipCalledCoins = 851 => effect_action_contract::contract(kind),

@@ -610,11 +610,9 @@ pub fn lower_keyword(
         ir::KeywordAction::RollTwoInOrder { sides } => {
             super::die_roll::roll_two_in_order(lowering, scope, action, actor, *sides)
         }
-        ir::KeywordAction::RollKeepHighest { .. } => Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("several dice with ignored results"),
-        )),
+        ir::KeywordAction::RollKeepHighest { sides, amount } => {
+            super::die_roll::keep_highest(lowering, scope, action, actor, *sides, amount)
+        }
         ir::KeywordAction::RerollStoredDice | ir::KeywordAction::RollAndStoreD6 { .. } => {
             Err(lowering.refuse(
                 "Operation",

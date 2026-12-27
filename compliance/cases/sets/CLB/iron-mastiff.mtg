@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.iron-mastiff";
+case = "A roll from 1 to 9 makes Iron Mastiff deal damage equal to its power to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 2;
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Iron Mastiff"];
+covers = ["706.2", "706.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "6d00e24f-c89f-49fa-869e-d788021aa084" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A attack [$dog] at B hold;
+  A pass priority;
+  B pass priority;
+}

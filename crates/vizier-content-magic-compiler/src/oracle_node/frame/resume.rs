@@ -428,6 +428,7 @@ pub(super) fn resumable(
     // as the die is rolled, and a pause keeps the loaded registers.
     if (kinds.contains(&ActionKind::RollDie)
         || kinds.contains(&ActionKind::RollDice)
+        || kinds.contains(&ActionKind::RollKeepHighest)
         || kinds.contains(&ActionKind::FlipCoins)
         || kinds.contains(&ActionKind::FlipCalledCoins)
         || kinds.contains(&ActionKind::FlipUntilLoss))

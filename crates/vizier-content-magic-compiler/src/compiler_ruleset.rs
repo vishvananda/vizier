@@ -239,6 +239,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::Embalm));
         builder.provide_capability(Capability::CoreAction(ActionKind::ProducePhaseMana));
         builder.provide_capability(Capability::CoreAction(ActionKind::RollDie));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RollKeepHighest));
         builder.provide_capability(Capability::CoreAction(ActionKind::FlipCoins));
         builder.provide_capability(Capability::CoreAction(ActionKind::FlipCalledCoins));
         builder.provide_capability(Capability::CoreAction(ActionKind::FlipUntilLoss));

@@ -983,6 +983,8 @@ pub(in crate::game) enum ProgramEffect {
     RollDie {
         player: PlayerId,
         sides: u32,
+        /// How many dice the roll has before it keeps the highest.
+        dice: u16,
     },
     /// Roll several dice at once and capture the numbers of the roll.
     RollDice {
