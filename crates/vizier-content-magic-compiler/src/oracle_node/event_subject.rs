@@ -1114,6 +1114,30 @@ pub(crate) fn damaged_creature(objects: &ObjectFilter) -> bool {
     matches!(damage_history(filters), Some(ObjectRef::Source))
 }
 
+/// "A creature with flying dealt damage by this creature this turn": the
+/// history of `damaged_creature` beside further tests of the creature. The
+/// result is the filter of the creature without the history.
+pub(super) fn narrowed_damaged_creature(objects: &ObjectFilter) -> Option<ObjectFilter> {
+    let ObjectFilter::AllOf(parts) = objects else {
+        return None;
+    };
+    let creature = ObjectFilter::CardType(CardType::Creature);
+    let (history, rest): (Vec<_>, Vec<_>) = parts.iter().cloned().partition(|part| {
+        matches!(part, ObjectFilter::Condition(_))
+            && damage_history(&[creature.clone(), part.clone()]).is_some()
+    });
+    let [history] = history.as_slice() else {
+        return None;
+    };
+    let dealer = [creature.clone(), history.clone()];
+    (matches!(damage_history(&dealer), Some(ObjectRef::Source))
+        && rest
+            .iter()
+            .any(|part| matches!(part, ObjectFilter::CardType(CardType::Creature)))
+        && rest.len() > 1)
+        .then_some(ObjectFilter::AllOf(rest))
+}
+
 /// Return the dealer in an observation of damage to the candidate.
 /// The dealer is independent of the permanent that died.
 pub(crate) fn damage_history(filters: &[ObjectFilter]) -> Option<&ObjectRef> {
