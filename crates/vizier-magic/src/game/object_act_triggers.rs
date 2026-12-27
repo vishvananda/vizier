@@ -31,7 +31,7 @@ use crate::CardPack;
 use crate::state::{
     CommittedEvent, DesignationState, LastKnownState, MagicEventKind, MagicState, ObjectReference,
     ObjectRole, PerformedKeywordAction, RENOWNED_DESIGNATION, RelationEndpoint, RelationKind,
-    RelationState, RulesSource, TypedValue, ZoneChangeBatch, ZoneKind,
+    RelationState, RulesSource, SADDLED_DESIGNATION, TypedValue, ZoneChangeBatch, ZoneKind,
 };
 
 /// One act that the committed event completes.
@@ -381,6 +381,14 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
             };
             if renowned(after) && !renowned(before) {
                 acts.push(Act::new(ObjectAct::BecomesRenowned, *object, *object));
+            }
+            let saddled = |designations: &[DesignationState]| {
+                designations
+                    .iter()
+                    .any(|designation| designation.kind == SADDLED_DESIGNATION)
+            };
+            if saddled(after) && !saddled(before) {
+                acts.push(Act::new(ObjectAct::BecomesSaddled, *object, *object));
             }
         }
         MagicEventKind::KeywordActionPerformed {

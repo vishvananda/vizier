@@ -125,10 +125,12 @@ pub enum ObjectAct {
     Fights,
     /// A creature evolves (CR 702.100b). The act has one object.
     Evolves,
+    /// A permanent becomes saddled (CR 702.171b). The act has one object.
+    BecomesSaddled,
 }
 
 impl ObjectAct {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Crews,
         Self::Saddles,
         Self::Enlists,
@@ -139,6 +141,7 @@ impl ObjectAct {
         Self::Connives,
         Self::Fights,
         Self::Evolves,
+        Self::BecomesSaddled,
     ];
 
     /// Whether the act has no second object: the one object is both.
@@ -149,7 +152,8 @@ impl ObjectAct {
             | Self::BecomesRenowned
             | Self::Connives
             | Self::Fights
-            | Self::Evolves => true,
+            | Self::Evolves
+            | Self::BecomesSaddled => true,
             Self::Crews
             | Self::Saddles
             | Self::Enlists
@@ -171,6 +175,7 @@ impl ObjectAct {
             Self::Connives => 27,
             Self::Fights => 28,
             Self::Evolves => 29,
+            Self::BecomesSaddled => 49,
         }
     }
 
