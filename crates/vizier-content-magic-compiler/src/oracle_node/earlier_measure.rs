@@ -44,8 +44,44 @@ pub(super) fn lower(
             lowering, scope, expr, property, card,
         ));
     }
+    if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Returned,
+        measure: ir::ObjectMeasure::Count,
+        result: Some(result),
+        filter: None,
+        by: by @ (None | Some(ir::PlayerRef::AbilityController)),
+    } = expr
+        && let Some(count) = returned(scope, result.0, by.is_some())
+    {
+        return Some(Ok(count));
+    }
     let read = of_event(scope, expr)?;
     Some(super::values::lower_int(lowering, scope, &read))
+}
+
+/// "For each card returned to your hand this way": the cards that the move of
+/// `result` put into a hand, and with `own`, into the hand of the controller
+/// (rule 400.3). Work: one pass over the arrivals.
+fn returned(scope: &mut Scope, result: u32, own: bool) -> Option<Register> {
+    if !super::performed::to_hand(scope, result) {
+        return None;
+    }
+    let mut arrived = super::performed::arrived(scope, result, None)?;
+    if own {
+        let player = scope.controller();
+        let theirs = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.require(Capability::CandidateSelection);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::SelectMatching {
+            out: theirs,
+            objects: arrived,
+            predicate: ObjectPredicate::OwnedBy(0),
+            inputs: vec![player],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        });
+        arrived = theirs;
+    }
+    Some(query_int(scope, QueryKind::ObjectSetSize, arrived))
 }
 
 /// The expression that reads the same objects, when an event of this trigger
