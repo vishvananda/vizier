@@ -2,7 +2,7 @@ use super::{
     ActionStatus, ComplianceError, Driver, MagicCommand, MagicEngine, MagicOutcome,
     ManaPaymentChoice, PlayerId, acts_for, proto, taken_over,
 };
-use vizier_magic::state::MagicEventKind;
+use vizier_magic::state::{MagicEventKind, ManaPick};
 
 #[path = "execute_assist_order.rs"]
 mod assist_order;
@@ -129,7 +129,9 @@ impl Driver {
             Some(proto::choose_payment_action::Choice::ActivateSacrificing(choice)) => {
                 let source = self.object(engine, &choice.source)?;
                 let sacrifice = self.object(engine, &choice.permanent)?;
-                return self.stage_source(engine, &payment, selection, source, Some(sacrifice));
+                let pick = super::named_mana_pick(choice.choices.as_ref())?;
+                let named = Some((sacrifice, pick));
+                return self.stage_source(engine, &payment, selection, source, named);
             }
             Some(proto::choose_payment_action::Choice::ActivateSpecial(true)) => {
                 // A special source may be named again, as Channel's is for
@@ -261,13 +263,16 @@ impl Driver {
         payment: &vizier_magic::PendingManaPaymentDecision,
         mut selection: vizier_magic::PaymentSelection,
         source: vizier_core::ObjectId,
-        sacrifice: Option<vizier_core::ObjectId>,
+        sacrificing: Option<(vizier_core::ObjectId, Option<ManaPick>)>,
     ) -> Result<ActionStatus, ComplianceError> {
+        let sacrifice = sacrificing.map(|(permanent, _)| permanent);
+        let pick = sacrificing.and_then(|(_, pick)| pick);
         let mut offers = payment
             .sources
             .iter()
             .copied()
             .filter(|activation| activation.source == source && activation.sacrifice == sacrifice)
+            .filter(|activation| pick.is_none_or(|pick| activation.mana_kind == Some(pick)))
             .collect::<Vec<_>>();
         if offers.is_empty() && sacrifice.is_none() && !selection.sources.is_empty() {
             offers = self

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.rules59.phyrexian_colors_reached";
+case = "Three creatures, a Plains and an Island pay five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.2g", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b8376cca-ea96-478a-8e98-c4482031300a" as $queen { owner = A; zone = hand; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $queen hold;
+  A payment activate $plains;
+  A payment activate $island;
+  A payment activate $altar sacrificing $first producing black;
+  A payment activate $altar sacrificing $second producing red;
+  A payment activate $altar sacrificing $third producing green;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}
