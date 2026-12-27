@@ -621,6 +621,17 @@ pub(super) fn spell_after_stack<'a>(
     }
 }
 
+/// Whether an effect of another object says that this spell is exiled instead
+/// of going to a graveyard, such as the permission that let a player cast it.
+/// That replacement applies only to a graveyard move. A self-replacement effect
+/// that names another zone applies before it (rules 614.15 and 616.1a).
+pub(super) fn exiled_instead_of_graveyard(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    query.stack_spell(object).is_some_and(|spell| {
+        spell.cast_via
+            == crate::state::CastMethod::Alternative(super::cast_method::OFFER_EXILE_CAST)
+    })
+}
+
 /// The move of a countered spell that an effect sends to another zone (rule
 /// 701.6a). A countered ability and a copy of a spell go to no zone, and a
 /// spell cast with flashback is exiled in any case (rule 702.34a).
@@ -634,7 +645,9 @@ pub(super) fn countered_to(
     let target = crate::game::object_target(target)?;
     let owner = query.owner(target).ok_or(EngineFault::SpellOwner)?;
     // The ordinary move of a card goes to the graveyard of its owner.
-    if ordinary != to_graveyard(query, target, owner)? {
+    if ordinary != to_graveyard(query, target, owner)?
+        && !exiled_instead_of_graveyard(query, target)
+    {
         return Ok(ordinary);
     }
     let (zone, player, placement) = match destination {
