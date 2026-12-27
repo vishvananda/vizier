@@ -161,6 +161,7 @@ class Case:
     def in_one_turn(self):
         """For a form that ends with the turn."""
         need(not re.search(r"\bB (attack|play)\b", self.actions) and len(re.findall(r"\bA attack\b", self.actions)) < 2)
+        need(not re.search(r"\bB pass priority;\s*B pass priority;", self.actions))      # B begins a round only in the turn of B
 
     def under_test(self, zone):
         """(match, card, variable) of the one card of A in this zone that gives the case its name."""
@@ -283,6 +284,8 @@ def borrowed(case):
     creature = "Creature" in types
     if creature:
         case.in_one_turn()
+    else:
+        case.add_card("Mass Hysteria", "$xhaste", "B", "battlefield")                      # it may become a creature
     case.add_card("Act of Treason" if creature else "Confiscate", "$xtake", "A", "hand")
     case.act(f"cast $xtake targeting {it}", **({"red": 1, "colorless": 2} if creature else {"blue": 2, "colorless": 4}))
     return [case]
@@ -326,8 +329,8 @@ def token(case):
     case.actions, case.check = (named(it).sub("$created_token_1", count(text)) for text in (case.actions, case.check))
     case.add_card("Mythos of Illuna", "$xmyth", "A", "hand")
     case.add_card("Scour from Existence", "$xgone", "A", "hand")
-    if "Creature" in row["type_line"]:
-        case.add_card("Mass Hysteria", "$xhaste", "B", "battlefield")
+    need(not re.search(r"[Ss]acrifice (this|" + re.escape(row["name"].split(",")[0]) + r")|\bhaste\b|tokens? you control|enchantments? you control|noncreature|nontoken", text_of(row)))     # the script loses the name of a token that is gone
+    case.add_card("Mass Hysteria", "$xhaste", "B", "battlefield")
     case.act("cast $xmyth targeting $xfirst", blue=2, colorless=2)
     case.act("cast $xgone targeting $xfirst", colorless=7)
     return [case]
@@ -439,9 +442,10 @@ def flash(case):
     first_cast(case, it)
     need("Land" not in row["type_line"] and not WHOLE.search(case.check) and not re.search(r"turn\.|priority|controlled_since|active_player", case.check))
     need(not re.search(r"\bA (?!choose|payment|cast)|pass priority|\battack\b", case.actions) and len(re.findall(r"\bA cast ", case.actions)) == 1)
-    seen = re.compile(r"your turn|each turn|main phase|combat|upkeep|opponent.s turn|next end step|the end step|active player|artifacts? you control|\bflash\b|draw step|untap step")
+    seen = re.compile(r"your turn|each turn|main phase|combat|upkeep|opponent.s turn|next end step|the end step|active player|artifacts? you control|\bflash\b|draw step|untap step|each (other )?(player|opponent)|players|clash|assist", re.I)      # the turn order changes too
     need(not any(seen.search(text_of(r)) for r in case.cards()))
     order = re.search(r"upcoming = \[([^\]]*)\]", case.state)
+    need(order[1].count(",") == 1)
     case.state = case.state.replace(MAIN, "active = B; phase = ending; step = end", 1).replace(order[0], "upcoming = [A, B]", 1)
     case.add_card("Vedalken Orrery", "$xorrery", "A", "battlefield")
     case.added = "\n  B pass priority;"

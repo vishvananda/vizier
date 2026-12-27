@@ -350,6 +350,8 @@ class Game:
                 continue
             if len(on) == 1 and over <= 0:
                 dealt.append((t, on[0], t.power))
+                if t.has("trample") and not goal and t.power > least[on[0].name]:      # one answer is legal, and the engine asks
+                    questions.append(f"{t.controller} assign combat_damage from {t.name} = [{on[0].name}: {t.power}];")
                 continue
             share = {b.name: 0 for b in on}
             rest = t.power
