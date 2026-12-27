@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w40.a_player_attacked_alone_beside_an_attack_on_a_planeswalker";
+case = "Grizzly Bears attack B and Savannah Lions attack the planeswalker of B, and Jiang Yanggu, Alone triggers for the Bears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["506.5", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "fa8b3557-b35a-4a68-ab85-cf09683f3bc5" as $jiang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3 { owner = A; } }
+}
+
+actions {
+  A attack [$bear -> B, $lions -> $jace] at B hold;
+  A choose for $jiang choice 0 = $h1;
+}

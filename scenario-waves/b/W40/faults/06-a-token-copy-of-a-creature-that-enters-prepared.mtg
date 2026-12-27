@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w40.a_token_copy_of_a_creature_that_enters_prepared";
+case = "Double Major copies the spell Whiplash Wordsmith, and the Wordsmith and its token copy are both prepared";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10f", "111.13"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, green: 1, blue: 1, colorless: 3};
+  card oracle "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A cast $major targeting $card;
+}

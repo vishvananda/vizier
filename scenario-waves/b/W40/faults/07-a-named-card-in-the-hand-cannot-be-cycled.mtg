@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w40.a_named_card_in_the_hand_cannot_be_cycled";
+case = "Sorcerous Spyglass names Spark Spray, so its owner may not cycle it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["602.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $glass { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $glass;
+  A choose for $glass choice 0 = B;
+  A choose for $glass choice 0 = "Spark Spray";
+  A pass priority;
+  B activate $spray ability printed 2;
+}
