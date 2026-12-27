@@ -11,9 +11,27 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.34.1
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.1-r4)
+keeps AST schema 246 and uses Oracle IR 0.23.1 and Oracle IR Contract 0.26.1.
+The [snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.34.0, 10 of 34,896 faces have a changed
+reading. The release closes the issues
+[152](https://github.com/vishvananda/oracle-grammar/issues/152) to
+[155](https://github.com/vishvananda/oracle-grammar/issues/155).
+
+- "During your first, second, or third turns" also tests that it is the turn
+  of that player (Serra Avenger, Jace Reawakened, Spider-Man 2099, Starting
+  Town, Captivating Crossroads).
+- "Its owner may play it" with an added cost permits a land play too (Elite
+  Spellbinder, Zero, Invasion of Gobakhan).
+- Cover of Winter prevents damage one time for each source.
+- Anya, Merciless Angel reads the starting life total of the counted player.
+
 ## Oracle Grammar 0.34.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.0-r4)
 uses AST schema 246, Oracle IR 0.23.0 and Oracle IR Contract 0.26.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.33.0, 8 of 34,896 faces have a changed
