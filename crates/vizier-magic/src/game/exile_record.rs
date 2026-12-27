@@ -145,6 +145,12 @@ pub(crate) fn ability_reads(catalog: &DefinitionCatalog, ability: &AbilityDefini
         })
 }
 
+/// Whether an entrant with these abilities reads the record: a copy that is
+/// chosen as it enters is not yet on its card.
+pub(super) fn entrant_reads(catalog: &DefinitionCatalog, abilities: &[AbilityDefId]) -> bool {
+    abilities_read(catalog, abilities)
+}
+
 /// The object, when its card reads the record. A copy has the abilities of
 /// what it copied, and they read the copy's own record (rule 607.2).
 pub(crate) fn reading_card(

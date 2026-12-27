@@ -487,6 +487,13 @@ pub(in crate::game) fn begin_spell(
         Ok(evaluation) => evaluation,
         Err(error) => return faulted(error),
     };
+    if let Some(copy) = &copy
+        && let ObjectReference::Live(source) = copy.copied_from
+        && crate::game::copy_entry::prepared_copy(engine, object, controller, &[source]).as_ref()
+            == Some(copy)
+    {
+        evaluation.entry_copy_answers = vec![Some(source)];
+    }
     let request = EntryDevourInstruction {
         entry: DevourEntry::Spell {
             object,
@@ -676,8 +683,14 @@ pub(super) fn step(
             results.extend(found.changes);
         }
     }
+    // An entrant that is not yet on the battlefield is a new object there, so
+    // it takes the record of what its entry exiles with it (rule 607.2a).
+    let records = exile_records(engine, &sacrifices)?;
     let mut mutations = mutations.clone();
     visit(&mut mutations, &mut |mut operand| {
+        if let Some(entries) = records.get(&operand.object()) {
+            operand.designations().extend(entries.iter().cloned());
+        }
         if let Some(&count) = devoured.get(&operand.object()) {
             crate::game::devour_count::record(engine, count, operand.designations());
         }
@@ -755,6 +768,24 @@ impl EntryPayments {
         Ok(())
     }
 
+    fn exile(
+        &mut self,
+        engine: &MagicEngine,
+        entrant: ObjectId,
+        host: Option<ObjectId>,
+        cards: &[ObjectId],
+    ) {
+        let moves = crate::game::permanent_resolution::entry_exile_moves(
+            engine,
+            entrant,
+            cards.iter().copied(),
+        );
+        self.moves.extend(moves.map(|mut request| {
+            request.exiled_with = host;
+            request
+        }));
+    }
+
     fn read(
         &mut self,
         engine: &MagicEngine,
@@ -781,6 +812,65 @@ impl EntryPayments {
         }
         Ok(())
     }
+}
+
+/// The host of the record of the cards that the entry of `entrant` exiles
+/// (rule 607.2a). A chosen copy gives the abilities that read it.
+fn record_host(
+    engine: &MagicEngine,
+    entry: &DevourEntry,
+    entrant: ObjectId,
+) -> Result<Option<ObjectId>, EngineFault> {
+    let abilities = match entry {
+        DevourEntry::Spell { object, copy, .. } => (*object == entrant)
+            .then(|| copy.as_ref().map(|copy| copy.copiable.abilities.to_vec()))
+            .flatten(),
+        DevourEntry::Effects { mutations, .. } => {
+            let mut found = None;
+            super::entry_integer::inspect(mutations, &mut |operand| {
+                if operand.object() == entrant {
+                    found = operand
+                        .entry(engine)
+                        .map(|(_, abilities)| abilities.clone());
+                }
+                Ok(())
+            })?;
+            found
+        }
+    };
+    let catalog = engine.pack.catalog();
+    Ok(abilities.map_or_else(
+        || crate::game::exile_record::reading_card(&engine.state, catalog, entrant),
+        |abilities| {
+            crate::game::exile_record::entrant_reads(catalog, &abilities).then_some(entrant)
+        },
+    ))
+}
+
+/// The record entries of each host, for the new objects of `moves`.
+fn exile_records(
+    engine: &MagicEngine,
+    moves: &[ZoneChangeRequest],
+) -> Result<BTreeMap<ObjectId, Vec<DesignationState>>, EngineFault> {
+    let mut records = BTreeMap::<ObjectId, Vec<DesignationState>>::new();
+    if moves.iter().all(|request| request.exiled_with.is_none()) {
+        return Ok(records);
+    }
+    let batch = engine
+        .zone_batch(moves)
+        .map_err(|_| EngineFault::ZoneChange)?;
+    for (request, transition) in moves.iter().zip(&batch.transitions) {
+        let Some(host) = request.exiled_with else {
+            continue;
+        };
+        records.entry(host).or_default().extend(
+            transition
+                .successors
+                .iter()
+                .map(|card| crate::game::exile_record::entry(&engine.state, card.object.id)),
+        );
+    }
+    Ok(records)
 }
 
 fn payments(
@@ -817,12 +907,8 @@ fn payments(
                 paid.reveals.extend(answer.iter().copied());
             }
             EntryTake::Exile { .. } => {
-                paid.moves
-                    .extend(crate::game::permanent_resolution::entry_exile_moves(
-                        engine,
-                        choice.entrant,
-                        answer.iter().copied(),
-                    ));
+                let host = record_host(engine, &request.entry, choice.entrant)?;
+                paid.exile(engine, choice.entrant, host, answer);
             }
             EntryTake::Read { producer, reader } => {
                 paid.read(engine, choice.entrant, reader, answer)?;
@@ -834,12 +920,8 @@ fn payments(
                         answer,
                     )?),
                     EntryProducer::Exiled { .. } => {
-                        paid.moves
-                            .extend(crate::game::permanent_resolution::entry_exile_moves(
-                                engine,
-                                choice.entrant,
-                                answer.iter().copied(),
-                            ));
+                        let host = record_host(engine, &request.entry, choice.entrant)?;
+                        paid.exile(engine, choice.entrant, host, answer);
                     }
                     EntryProducer::CountersRemovedFromAll | EntryProducer::DiceTotal { .. } => {
                         return Err(EngineFault::UnsupportedSpellProgram);
