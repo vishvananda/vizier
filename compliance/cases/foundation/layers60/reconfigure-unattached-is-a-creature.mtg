@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.layers60.reconfigure-unattached-is-a-creature";
+case = "An Equipment with reconfigure that lost the ability is a creature again after the trigger unattaches it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Tamiyo's Compleation"];
+seed = 2;
+covers = ["702.151a", "702.151b", "701.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3, blue: 1, red: 1 };
+  mana B = { colorless: 2 };
+  card oracle "f6314e50-a610-4fff-8f60-803d23460ff0" as $blades { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "71d8b7f5-a5da-4528-815e-51c65626b681" as $tam { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B activate $blades ability printed 3 targeting $bear;
+  B pass priority;
+  A cast $tam targeting $blades;
+  B pass priority;
+  A cast $bolt targeting $blades;
+}
