@@ -99,12 +99,43 @@ fn member(players: &ir::PlayerSet) -> Option<ir::Condition> {
     }
 }
 
+/// The number of creatures that attack `player` is one. It is one pass over the
+/// battlefield for each tested attacker.
+fn one_attacker(player: ir::PlayerRef) -> ir::Condition {
+    let attacks = on_player(
+        &ir::AttackDefenders::Players(ir::PlayerSet::One(player.clone())),
+        player,
+    );
+    ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: attacks,
+        })),
+        test: ir::NumberTest::compare(ir::Comparison::Equal, ir::Expr::Constant(1)),
+    }
+}
+
 /// One trigger for each described attacker of the described defenders.
 pub(super) fn per_attacker(
     lowering: &mut Lowering,
     attackers: &ir::ObjectFilter,
     defenders: &ir::AttackDefenders,
 ) -> Lowered<NodeTrigger> {
+    // "Attacks a player alone": an attack on the player, and no other
+    // creature attacks that player (rule 506.5).
+    let (defenders, alone) = match defenders {
+        ir::AttackDefenders::PlayersAttackedAlone(players) => (
+            std::borrow::Cow::Owned(ir::AttackDefenders::Players(players.clone())),
+            true,
+        ),
+        ir::AttackDefenders::Any
+        | ir::AttackDefenders::Players(_)
+        | ir::AttackDefenders::PlayersAndPlaneswalkers(_)
+        | ir::AttackDefenders::DefendingPlayers(_)
+        | ir::AttackDefenders::Objects(_) => (std::borrow::Cow::Borrowed(defenders), false),
+    };
+    let defenders = defenders.as_ref();
     // "Whenever this creature attacks a battle": the event condition reads
     // the defender of the declared attacker.
     let battle = matches!(
@@ -133,7 +164,7 @@ pub(super) fn per_attacker(
     };
     // The subscription reads "attacks you" beside the other qualities of the
     // attacker.
-    let atom = you && !source;
+    let atom = you && !source && !alone;
     if !source {
         let described = if atom {
             std::borrow::Cow::Owned(ir::ObjectFilter::AllOf(vec![
@@ -172,6 +203,15 @@ pub(super) fn per_attacker(
             object: ir::ObjectRef::EventSubject,
             filter: ir::ObjectFilter::AttackingDefender(Box::new(defenders.clone())),
         }
+    };
+    let test = if alone {
+        let player = players
+            .and_then(named)
+            .cloned()
+            .unwrap_or(ir::PlayerRef::EventSubject);
+        ir::Condition::AllOf(vec![test, one_attacker(player)])
+    } else {
+        test
     };
     let frame = Frame {
         slot: "attack defenders",
