@@ -1840,7 +1840,19 @@ pub(in crate::game) fn resolving_mills(engine: &MagicEngine) -> Result<bool, Eng
     let Some(object) = super::life_replacement::pending_stack_object(engine) else {
         return Ok(false);
     };
-    let context = context::Context::load(engine.rules_query(), object)?;
+    let query = engine.rules_query();
+    // A permanent spell has no instructions of its own, so it mills nothing.
+    let permanent_spell = query.resolution_object(object).is_some_and(|state| {
+        matches!(state.role, crate::state::ObjectRole::Spell(_))
+            && state
+                .representation
+                .card_like()
+                .is_some_and(|card| engine.pack.spell_ability_of_face(card.face.face).is_none())
+    });
+    if permanent_spell {
+        return Ok(false);
+    }
+    let context = context::Context::load(query, object)?;
     program_mills(engine, context.program())
 }
 
