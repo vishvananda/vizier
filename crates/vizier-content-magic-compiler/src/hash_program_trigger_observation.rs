@@ -41,6 +41,7 @@ pub(super) fn hash(
             hash.tag(defenders.tag());
         }
         crate::TriggerObservationCondition::SpellCastOutsideHand => hash.tag(21),
+        crate::TriggerObservationCondition::SpellCastFromHand => hash.tag(23),
         crate::TriggerObservationCondition::OnlyOnceEachTurn => hash.tag(22),
         crate::TriggerObservationCondition::CardPlayed => hash.tag(199),
         crate::TriggerObservationCondition::CardPlayedFromExile => hash.tag(211),

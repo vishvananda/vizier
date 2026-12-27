@@ -451,6 +451,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
                 *event == TriggerEventKind::DrawCard
             }
             TriggerObservationCondition::SpellCastOutsideHand
+            | TriggerObservationCondition::SpellCastFromHand
             | TriggerObservationCondition::SpellManaValueParity { .. }
             | TriggerObservationCondition::SpellManaValueAtMost(_)
             | TriggerObservationCondition::SpellManaValueAtLeast(_)

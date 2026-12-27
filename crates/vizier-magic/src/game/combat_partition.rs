@@ -1061,6 +1061,7 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::PermanentSet(_)
             | vizier_content_magic::TriggerObservationCondition::SpellCastOutsideHand
+            | vizier_content_magic::TriggerObservationCondition::SpellCastFromHand
             | vizier_content_magic::TriggerObservationCondition::SpellManaValueParity { .. }
             | vizier_content_magic::TriggerObservationCondition::SpellManaValueAtMost(_)
             | vizier_content_magic::TriggerObservationCondition::SpellManaValueAtLeast(_)

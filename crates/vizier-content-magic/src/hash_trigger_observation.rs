@@ -126,6 +126,7 @@ pub(super) fn hash(
             hash.u32(keyword.index());
         }
         Some(crate::TriggerObservationCondition::SpellCastOutsideHand) => hash.tag(21),
+        Some(crate::TriggerObservationCondition::SpellCastFromHand) => hash.tag(23),
         Some(crate::TriggerObservationCondition::OnlyOnceEachTurn) => hash.tag(22),
         Some(crate::TriggerObservationCondition::CardPlayed) => hash.tag(199),
         Some(crate::TriggerObservationCondition::CardPlayedFromExile) => hash.tag(211),

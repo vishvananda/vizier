@@ -42,6 +42,29 @@ pub(crate) fn outside_controller_hand(event: &ir::EventSpec) -> bool {
     } if matches!(spell.as_ref(), ObjectRef::Candidate))
 }
 
+/// Whether the description is this spell, cast from the hand of its caster.
+pub(super) fn own_spell_cast_from_hand(spells: &ir::ObjectFilter) -> bool {
+    use ir::{EventZone, ObjectFilter, ObjectRef, PlayerRef, PlayerSet};
+    let ObjectFilter::AllOf(all) = spells else {
+        return false;
+    };
+    let [
+        ObjectFilter::Cast {
+            by: None,
+            from:
+                Some(ir::ZoneScope::Players {
+                    players: PlayerSet::One(PlayerRef::CasterOf(caster)),
+                    zone: EventZone::Hand,
+                }),
+        },
+        ObjectFilter::SameObject(ObjectRef::Source),
+    ] = all.as_slice()
+    else {
+        return false;
+    };
+    matches!(caster.as_ref(), ObjectRef::Candidate)
+}
+
 /// The spells a cast event names.
 pub(super) fn spell_filter(
     lowering: &mut Lowering,

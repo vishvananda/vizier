@@ -2696,6 +2696,20 @@ fn cast(
         cast.controller_scope = TriggerControllerScope::SourceController;
         return Ok(NodeTrigger::single(cast, false));
     }
+    // "When you cast this spell from your hand" (rule 601.2a): the trigger of
+    // the spell itself also tests where that cast began.
+    if lowering.zones.as_deref() == Some(&[AbilityZone::Stack])
+        && matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && spell::own_spell_cast_from_hand(spells)
+    {
+        let mut cast = spec(TriggerEventKind::SpellCast, TriggerSubject::Source);
+        cast.controller_scope = TriggerControllerScope::SourceController;
+        cast.observation_condition = Some(TriggerObservationCondition::SpellCastFromHand);
+        return Ok(NodeTrigger::single(cast, false));
+    }
     if outside_controller_hand(event) {
         let mut spec = spec(TriggerEventKind::SpellCast, TriggerSubject::Any);
         spec.controller_scope = TriggerControllerScope::SourceController;

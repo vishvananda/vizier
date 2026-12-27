@@ -1141,6 +1141,11 @@ pub(super) fn spell_cast_matches(
                 super::super::cast_origin::outside_hand(query, source_controller, origin)
             })
         }
+        Some(vizier_content_magic::TriggerObservationCondition::SpellCastFromHand) => {
+            observation.from_location.is_some_and(|origin| {
+                !super::super::cast_origin::outside_hand(query, source_controller, origin)
+            })
+        }
         Some(vizier_content_magic::TriggerObservationCondition::SpellManaValueParity { odd }) => {
             query.object_reference_mana_value_is_odd(&observation.reference) == Some(*odd)
         }

@@ -33,3 +33,12 @@ fn an_attack_on_the_player_with_the_initiative_is_a_group() {
         "Whenever you attack the player who has the initiative, create a Treasure token.",
     ));
 }
+
+#[test]
+fn a_spell_can_watch_its_own_cast_from_the_hand() {
+    assert!(lowers(
+        "Instant",
+        "When you cast this spell from your hand, copy it if you control an artifact, then copy it \
+         if you control an enchantment. You may choose new targets for the copies.",
+    ));
+}

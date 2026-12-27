@@ -1209,6 +1209,7 @@ fn cast_or_target_observer(
             | crate::TriggerObservationCondition::SpellManaValueAtMost(_)
             | crate::TriggerObservationCondition::SpellManaValueAtLeast(_)
             | crate::TriggerObservationCondition::SpellCastOutsideHand
+            | crate::TriggerObservationCondition::SpellCastFromHand
     ) {
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered

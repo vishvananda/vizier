@@ -192,6 +192,10 @@ fn append_spell_cast_prefix_case(
         == Some(crate::TriggerObservationCondition::SpellCastOutsideHand)
     {
         output.text(" from anywhere other than your hand");
+    } else if trigger.observation_condition
+        == Some(crate::TriggerObservationCondition::SpellCastFromHand)
+    {
+        output.text(" from your hand");
     } else if let Some(
         crate::TriggerObservationCondition::SpellManaValueAtMost(bound)
         | crate::TriggerObservationCondition::SpellManaValueAtLeast(bound),

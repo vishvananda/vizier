@@ -725,6 +725,7 @@ fn check_watcher(
                     spec.observation_condition,
                     None | Some(
                         TriggerObservationCondition::SpellCastOutsideHand
+                            | TriggerObservationCondition::SpellCastFromHand
                             | TriggerObservationCondition::SpellManaValueParity { .. }
                             | TriggerObservationCondition::SpellManaValueAtMost(_)
                             | TriggerObservationCondition::SpellManaValueAtLeast(_)

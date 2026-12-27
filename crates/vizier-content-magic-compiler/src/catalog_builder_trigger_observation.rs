@@ -60,6 +60,9 @@ pub(super) fn lower(
         crate::TriggerObservationCondition::SpellCastOutsideHand => {
             Ok(vizier_content_magic::TriggerObservationCondition::SpellCastOutsideHand)
         }
+        crate::TriggerObservationCondition::SpellCastFromHand => {
+            Ok(vizier_content_magic::TriggerObservationCondition::SpellCastFromHand)
+        }
         crate::TriggerObservationCondition::OnlyOnceEachTurn => {
             Ok(vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn)
         }

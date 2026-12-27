@@ -18,6 +18,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::FromSourceControllersZone
             | TriggerObservationCondition::ToSourceControllersZone
             | TriggerObservationCondition::SpellCastOutsideHand
+            | TriggerObservationCondition::SpellCastFromHand
             | TriggerObservationCondition::SpellManaValueParity { .. }
             | TriggerObservationCondition::SpellManaValueAtMost(_)
             | TriggerObservationCondition::SpellManaValueAtLeast(_)

@@ -81,6 +81,10 @@ pub(super) fn encode(
             encoder.u8(21);
             Ok(())
         }
+        TriggerObservationCondition::SpellCastFromHand => {
+            encoder.u8(23);
+            Ok(())
+        }
         TriggerObservationCondition::OnlyOnceEachTurn => {
             encoder.u8(22);
             Ok(())
@@ -224,6 +228,7 @@ pub(super) fn decode(
         )),
         20 => Ok(TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(decoder.i64()?)),
         21 => Ok(TriggerObservationCondition::SpellCastOutsideHand),
+        23 => Ok(TriggerObservationCondition::SpellCastFromHand),
         231 => Ok(TriggerObservationCondition::DeclaredAttackersBeside {
             others: u16::try_from(decoder.u32()?).map_err(|_| ArtifactError::InvalidReference)?,
             host: decoder.bool()?,
@@ -349,6 +354,7 @@ pub(crate) mod tests {
                 vec![1, 21],
             ),
             (TriggerObservationCondition::OnlyOnceEachTurn, vec![1, 22]),
+            (TriggerObservationCondition::SpellCastFromHand, vec![1, 23]),
             (TriggerObservationCondition::CardPlayed, vec![1, 199]),
             (
                 TriggerObservationCondition::ToSourceControllersZone,

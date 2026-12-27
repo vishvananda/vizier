@@ -8,6 +8,8 @@ pub enum TriggerObservationCondition {
     HauntedCreatureDies,
     /// The completed casting announcement originated outside the hand.
     SpellCastOutsideHand,
+    /// The completed casting announcement originated in the hand.
+    SpellCastFromHand,
     SpellManaValueParity {
         odd: bool,
     },
@@ -117,6 +119,7 @@ impl TriggerObservationCondition {
             } => inner.as_deref().and_then(Self::observation),
             Self::ControlledCombatDamageSourceSubtype(_)
             | Self::SpellCastOutsideHand
+            | Self::SpellCastFromHand
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)
@@ -188,6 +191,7 @@ impl TriggerObservationCondition {
             }
             Self::ControlledCombatDamageSourceSubtype(_)
             | Self::SpellCastOutsideHand
+            | Self::SpellCastFromHand
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)
@@ -253,6 +257,7 @@ impl TriggerObservationCondition {
             | Self::AtEvent { observation, .. } => observation.as_deref()?.object_set(),
             Self::ControlledCombatDamageSourceSubtype(_)
             | Self::SpellCastOutsideHand
+            | Self::SpellCastFromHand
             | Self::SpellManaValueParity { .. }
             | Self::SpellManaValueAtMost(_)
             | Self::SpellManaValueAtLeast(_)

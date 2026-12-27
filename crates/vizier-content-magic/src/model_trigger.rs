@@ -1229,6 +1229,8 @@ pub enum TriggerObservationCondition {
     ToSourceControllersZone,
     /// The completed casting announcement originated outside the hand.
     SpellCastOutsideHand,
+    /// The completed casting announcement originated in the caster's hand.
+    SpellCastFromHand,
     SpellManaValueParity {
         odd: bool,
     },
