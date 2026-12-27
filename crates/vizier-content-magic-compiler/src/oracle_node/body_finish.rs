@@ -204,6 +204,19 @@ pub(super) fn check(
             ),
         ));
     }
+    // A payment of the resolution is no operation of the body, so the count
+    // of the waits before an attacking entry does not see it. After it, a
+    // choice of cards would be a second decision.
+    if scope.payment.is_some()
+        && scope.emitter.effects().any(puts_attacking)
+        && scope.emitter.effects().any(chooses_cards)
+    {
+        result = Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Engine("attacking entry after another decision"),
+        ));
+    }
     // The engine runs a program after its earlier decision only for an
     // ability. No resolution owner of a spell asks such a decision first.
     if scope.resolution == Resolution::Spell
@@ -219,6 +232,20 @@ pub(super) fn check(
         ));
     }
     result
+}
+
+/// Whether the operation, or one inside it, asks for a choice of cards. The
+/// work is linear in the program.
+fn chooses_cards(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection | ActionKind::BindLibrarySelection,
+            ..
+        }
+    ) || vizier_rules::register_flow::blocks(operation)
+        .into_iter()
+        .any(|block| block.iter().any(chooses_cards))
 }
 
 /// Whether the operation, or one inside it, asks what an entering creature

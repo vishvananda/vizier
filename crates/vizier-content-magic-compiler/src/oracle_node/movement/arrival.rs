@@ -366,10 +366,20 @@ fn count_waits(operation: &Operation, [selections, answers, others]: [&mut u32; 
         if matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::ObjectSelection | ActionKind::BindLibrarySelection,
+                kind: ActionKind::ObjectSelection,
                 ..
             }
-        ) {
+        ) || *answers == 0
+            && matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::BindLibrarySelection,
+                    ..
+                }
+            )
+        {
+            // A choice among looked-at cards stands for no earlier answer,
+            // so after one it is another decision.
             *selections += 1;
         } else if matches!(
             operation,
