@@ -500,7 +500,7 @@ pub use model::{
     ResolutionSacrificeChooser, ResolutionSacrificeDefinition, ResolutionSacrificeOutcome,
     ResolutionSubgameDefinition, RevealedCard, SelectionPredicateDefinition, SemanticRegistries,
     SemanticRegistry, SourceCounterCostDefinition, SourceTapCondition, SpellCastQualifier,
-    SpellGrantFilter, SpliceDefinition, SpliceQualification, StaticContribution,
+    SpellGrantFilter, SpliceDefinition, SpliceQualification, StackCauseKind, StaticContribution,
     StaticContributionValue, StaticControllerScope, StaticObjectFilter, StaticObjectRelation,
     StaticSelectorDefinition, StaticTypeMatch, StaticZoneDomain, StaticZoneSubject, StaticZones,
     SubgameDeckSource, SubgameResultPlayers, SubtypeId, Supertype, SupertypeId, SuspendDefinition,
