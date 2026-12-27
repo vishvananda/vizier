@@ -253,6 +253,11 @@ fn an_attacked_player_is_an_input_of_the_attack_atom() {
             ir::AttackDefenders::DefendingPlayers(you()),
             AttackedKind::DefendingPlayer,
         ),
+        // The kind says that any player is meant.
+        (
+            ir::AttackDefenders::Players(ir::PlayerSet::All),
+            AttackedKind::AnyPlayer,
+        ),
     ] {
         let found = lowered(announced(), &attacking(defenders)).expect("a player input");
         assert_eq!(
@@ -264,9 +269,7 @@ fn an_attacked_player_is_an_input_of_the_attack_atom() {
         );
         assert_eq!(found.inputs, [Input::Controller]);
     }
-    // The atom names one player.
-    let each = attacking(ir::AttackDefenders::Players(ir::PlayerSet::All));
-    assert!(lowered(announced(), &each).is_none());
+    // The atom names no object.
     let walker = attacking(ir::AttackDefenders::Objects(ir::ObjectFilter::Any));
     assert!(lowered(announced(), &walker).is_none());
 }

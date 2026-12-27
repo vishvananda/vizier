@@ -175,6 +175,18 @@ fn partner(
     Ok(member)
 }
 
+/// An atom whose kind says everything. It keeps the controller as the player
+/// that the atom form holds.
+fn reads_no_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    defender: AttackedKind,
+) -> Lowered<ObjectPredicate> {
+    let input = inputs.player(lowering, scope, &ir::PlayerRef::AbilityController)?;
+    Ok(ObjectPredicate::AttackingPlayer { defender, input })
+}
+
 pub(super) fn defender(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -185,18 +197,15 @@ pub(super) fn defender(
     let (kind, players) = match defenders {
         // Every attacking creature attacks some defender.
         D::Any => return Ok(ObjectPredicate::Attacking),
+        D::Players(ir::PlayerSet::All) => {
+            return reads_no_player(lowering, scope, inputs, AttackedKind::AnyPlayer);
+        }
         D::Players(players) => (AttackedKind::Player, players),
         D::PlayersAndPlaneswalkers(players) => (AttackedKind::PlayerOrPlaneswalker, players),
         D::DefendingPlayers(players) => (AttackedKind::DefendingPlayer, players),
         D::Objects(ir::ObjectFilter::CardType(
             oracle_ir_grammar::model::mtg_types::CardType::Battle,
-        )) => {
-            let input = inputs.player(lowering, scope, &ir::PlayerRef::AbilityController)?;
-            return Ok(ObjectPredicate::AttackingPlayer {
-                defender: AttackedKind::Battle,
-                input,
-            });
-        }
+        )) => return reads_no_player(lowering, scope, inputs, AttackedKind::Battle),
         D::Objects(..) => {
             return Err(lowering.refuse(
                 "AttackDefenders",
@@ -212,6 +221,7 @@ pub(super) fn defender(
         AttackedKind::PlayerOrPlaneswalker => Some(AttackedKind::OpponentPlayerOrPlaneswalker),
         AttackedKind::DefendingPlayer
         | AttackedKind::Battle
+        | AttackedKind::AnyPlayer
         | AttackedKind::OpponentPlayer
         | AttackedKind::OpponentPlayerOrPlaneswalker => None,
     };
