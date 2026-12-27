@@ -38,3 +38,11 @@ fn an_entry_counter_rule_reads_the_type_that_its_source_chose() {
          on it.",
     ));
 }
+
+#[test]
+fn a_subtype_test_of_the_source_can_gate_counters() {
+    assert!(lowers(
+        "Creature — Human",
+        "{3}: If this creature is a Spirit, put five +1/+1 counters on it.",
+    ));
+}

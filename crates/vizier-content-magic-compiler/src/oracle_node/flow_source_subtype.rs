@@ -21,7 +21,13 @@ pub(super) fn guard(
         && scope.resolution == Resolution::Activated
         && !scope.bindings.announces()
         && otherwise.instructions.is_empty()
-        && then.instructions.len() == 1
+        && matches!(
+            then.instructions.as_slice(),
+            [ir::Instruction::Effect {
+                operation: ir::Operation::CreateContinuousEffect { .. },
+                ..
+            }]
+        )
         && !scope.source_subtype_guard
     {
         let name = vocabulary::permanent_subtype_name(subtype).ok_or_else(|| {

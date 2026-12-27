@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRF.warden-of-the-first-tree";
+case = "Warden of the First Tree grows through its three abilities and attacks as a lifelink Spirit Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Warden of the First Tree"];
+covers = ["602.2", "205.1b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, colorless: 6 };
+  mana B = {};
+  card oracle "0068a341-92a5-470e-a565-9ace69eb04a8" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $w ability printed 1;
+  A activate $w ability printed 2;
+  A activate $w ability printed 3;
+  A attack [$w] at B;
+}
