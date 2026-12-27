@@ -398,6 +398,10 @@ pub enum RelationKind {
     /// Only in last known information: the player or team that the creature
     /// was attacking (rule 508.1b).
     CombatAttacking,
+    /// Only in last known information: the creature was a blocking creature,
+    /// also one whose attacker had left combat (rule 509.1g). The player is the
+    /// controller without continuous effects, and no rule reads it.
+    CombatBlocking,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

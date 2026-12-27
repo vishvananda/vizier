@@ -477,7 +477,8 @@ fn attachment(relation: &RelationState) -> Option<(ObjectId, ObjectId)> {
             | RelationKind::Creator
             | RelationKind::CombatOpponent
             | RelationKind::CombatBandmate
-            | RelationKind::CombatAttacking,
+            | RelationKind::CombatAttacking
+            | RelationKind::CombatBlocking,
             _,
             _,
         ) => None,

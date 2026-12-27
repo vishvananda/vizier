@@ -689,21 +689,17 @@ fn death_checks_the_destination_separately_from_the_departing_permanent() {
     ));
 }
 
-/// The snapshot answers for an attack and for "modified" (rule 603.10a). No
-/// read of it says that a creature was blocking, so that atom stays refused.
+/// The snapshot answers for an attack, for a block and for "modified" (rule
+/// 603.10a).
 #[test]
-fn a_departure_refuses_relations_its_snapshot_does_not_hold() {
+fn a_departure_reads_the_relations_of_its_snapshot() {
     let with = |filter| {
         let objects = Filter::AllOf(vec![Filter::CardType(CardType::Creature), filter]);
         lower_event(&mut Lowering::default(), &departure(objects))
     };
     for relation in [Filter::Attacking, Filter::Blocking, Filter::Modified] {
         for filter in [relation.clone(), Filter::Not(Box::new(relation.clone()))] {
-            assert_eq!(
-                with(filter.clone()).is_ok(),
-                !matches!(relation, Filter::Blocking),
-                "{filter:?}"
-            );
+            assert!(with(filter.clone()).is_ok(), "{filter:?}");
         }
     }
 }
