@@ -7,10 +7,14 @@ use super::RulesTextToken;
 
 pub(super) fn render(offer: crate::SpellCostOffer<'_>) -> Vec<RulesTextToken> {
     let [generic, white, blue, black, red, green, colorless] = offer.mana;
-    let mut price = String::new();
-    if generic > 0 || offer.mana == [0; 7] {
-        price = format!("{{{generic}}}");
-    }
+    let mut price = match offer.by_value {
+        crate::OfferedByValue::Nothing if generic > 0 || offer.mana == [0; 7] => {
+            format!("{{{generic}}}")
+        }
+        crate::OfferedByValue::Nothing => String::new(),
+        crate::OfferedByValue::GenericMana => "{X}, where X is its mana value,".to_owned(),
+        crate::OfferedByValue::Life => "life equal to its mana value".to_owned(),
+    };
     for (symbol, count) in [
         ("{W}", white),
         ("{U}", blue),

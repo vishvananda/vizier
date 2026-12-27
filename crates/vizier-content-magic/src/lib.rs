@@ -581,7 +581,7 @@ pub use static_cost_filtered::{
     spell_cost_predicate_is_supported,
 };
 pub use static_cost_offer::{
-    OfferedActivations, OfferedFrom, SpellCostOffer, decode_keyword_cost_offer,
+    OfferedActivations, OfferedByValue, OfferedFrom, SpellCostOffer, decode_keyword_cost_offer,
     decode_permission_price, decode_spell_cost_offer, offer_bound, offered_predicate_is_supported,
     with_permission_price,
 };

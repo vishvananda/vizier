@@ -679,7 +679,8 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
 }
 
 /// A static ability adds costs only to the casts that its permission to cast
-/// spells allows (rule 601.2f). Its one program states nothing else.
+/// spells allows (rule 601.2f), or states them as parts of the alternative
+/// cost that it offers (rule 118.9). Its one program states nothing else.
 fn valid_added_cast_costs(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
     if ability.kind != AbilityKind::Static || ability.additional_costs.is_empty() {
         return true;
@@ -690,13 +691,13 @@ fn valid_added_cast_costs(ability: &AbilityDefinition, catalog: &DefinitionCatal
     ability.static_contributions.is_empty()
         && (ability.additional_costs.len() == 1
             || crate::cost_list_payable(&ability.additional_costs))
-        && catalog
-            .program(*program)
-            .and_then(crate::decode_static_play_permissions)
-            .is_some_and(|rows| {
-                rows.iter()
-                    .all(|row| row.permission.actions != PlayActions::Lands)
-            })
+        && catalog.program(*program).is_some_and(|program| {
+            crate::decode_spell_cost_offer(program).is_some()
+                || crate::decode_static_play_permissions(program).is_some_and(|rows| {
+                    rows.iter()
+                        .all(|row| row.permission.actions != PlayActions::Lands)
+                })
+        })
 }
 
 fn valid_static_ability_shape(ability: &AbilityDefinition) -> bool {

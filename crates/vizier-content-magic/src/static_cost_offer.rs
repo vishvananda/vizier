@@ -41,6 +41,39 @@ impl OfferedFrom {
     }
 }
 
+/// What an offer asks by the mana value of the spell that takes it, beside no
+/// other mana.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OfferedByValue {
+    Nothing,
+    /// "Pay {X}, where X is that spell's mana value."
+    GenericMana,
+    /// "Pay life equal to its mana value" (rule 119.4).
+    Life,
+}
+
+impl OfferedByValue {
+    /// The operand of the generic mana that states a price by the mana
+    /// value. A price in mana is never negative.
+    #[must_use]
+    pub const fn operand(self) -> Option<i64> {
+        match self {
+            Self::Nothing => None,
+            Self::GenericMana => Some(-1),
+            Self::Life => Some(-2),
+        }
+    }
+
+    const fn from_operand(operand: i64) -> Option<Self> {
+        match operand {
+            0.. => Some(Self::Nothing),
+            -1 => Some(Self::GenericMana),
+            -2 => Some(Self::Life),
+            _ => None,
+        }
+    }
+}
+
 /// One offered alternative cost and the spells that it is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpellCostOffer<'a> {
@@ -49,6 +82,7 @@ pub struct SpellCostOffer<'a> {
     /// Generic, white, blue, black, red, green and colorless mana. All zero is
     /// a cost of nothing.
     pub mana: [u8; 7],
+    pub by_value: OfferedByValue,
     pub from: OfferedFrom,
     pub once_each_turn: bool,
     pub own_turn: bool,
@@ -148,7 +182,7 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
         return None;
     }
     let [
-        generic,
+        stated_generic,
         white,
         blue,
         black,
@@ -159,6 +193,14 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
         once,
         own,
     ] = values;
+    let by_value = OfferedByValue::from_operand(stated_generic)?;
+    let generic = if by_value == OfferedByValue::Nothing {
+        stated_generic
+    } else if [white, blue, black, red, green, colorless] == [0; 6] {
+        0
+    } else {
+        return None;
+    };
     let mut mana = [0_u8; 7];
     for (unit, value) in mana
         .iter_mut()
@@ -175,6 +217,7 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
         predicate: predicate.as_ref(),
         words: SpellFilterWords(words),
         mana,
+        by_value,
         from: OfferedFrom::from_operand(from)?,
         once_each_turn: flag(once)?,
         own_turn: flag(own)?,

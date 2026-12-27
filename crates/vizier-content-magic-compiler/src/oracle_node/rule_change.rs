@@ -57,6 +57,7 @@ pub(super) use spell_cost::rule_inputs;
 mod spell_timing;
 mod spend_any;
 pub(super) mod timed;
+pub(super) use offered_cost::with_parts as offered_with_parts;
 pub(super) use ordinal_cost::ordinal_spell_cost;
 pub(super) use resolved::resolved;
 pub(super) use spell_cost::controlled_subtype_discount;

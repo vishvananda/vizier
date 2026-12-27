@@ -12,7 +12,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, OfferedFrom, SpellCostOffer, SpellCostPayer,
+    AbilityDefId, AbilityDefinition, OfferedByValue, OfferedFrom, SpellCostOffer, SpellCostPayer,
     decode_spell_cost_offer, offer_bound,
 };
 use vizier_core::{ObjectId, PlayerId};
@@ -733,9 +733,23 @@ pub(super) fn payment_options(
     {
         return None;
     }
+    let mut mana = requirements(stated.mana);
+    let mut life = 0;
+    match stated.by_value {
+        OfferedByValue::Nothing => {}
+        OfferedByValue::GenericMana => {
+            let value = engine.current_mana_value(subject.object())?;
+            if value.get() > 0 {
+                mana.push(ManaRequirement::Generic(value));
+            }
+        }
+        OfferedByValue::Life => {
+            life = u32::try_from(engine.current_mana_value(subject.object())?.get()).ok()?;
+        }
+    }
     Some(vec![crate::cardpack::CostPaymentOption {
-        requirements: requirements(stated.mana),
-        life: 0,
+        requirements: mana,
+        life,
         phyrexian: 0,
     }])
 }
