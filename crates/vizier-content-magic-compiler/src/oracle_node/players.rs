@@ -1655,6 +1655,51 @@ pub(super) fn turn_order(scope: &mut Scope) -> Register {
     set
 }
 
+/// Every player of the game, also one who has left.
+pub(super) fn of_the_game(scope: &mut Scope) -> Register {
+    let set = scope.emitter.register(ValueType::PlayerSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: set,
+        selector: SelectorKind::PlayersOfTheGame,
+        inputs: Vec::new(),
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    set
+}
+
+/// Whether the test of a player reads only what happened this turn.
+pub(super) fn reads_history(condition: &ir::Condition) -> bool {
+    matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::EventHistory { .. },
+            ..
+        }
+    )
+}
+
+/// Whether a set names players only by what they did, or what was done to
+/// them, this turn. Such a set keeps a player who has left the game (rule
+/// 800.4i). "Opponents" beside such a test narrows it and reads nothing that
+/// a departure takes away.
+pub(super) fn remembers_the_departed(players: &ir::PlayerSet) -> bool {
+    let history = |set: &ir::PlayerSet| {
+        matches!(set, ir::PlayerSet::OpponentsAttackedBy { .. })
+            || matches!(
+                set,
+                ir::PlayerSet::Matching { condition, .. } if reads_history(condition)
+            )
+    };
+    let ir::PlayerSet::Intersection(sets) = players else {
+        return history(players);
+    };
+    sets.iter().any(history)
+        && sets
+            .iter()
+            .all(|set| history(set) || matches!(set, ir::PlayerSet::OpponentsOf(..)))
+}
+
 /// Select at most one player, only when the greatest number is unique.
 pub(super) fn unique_greatest_life(
     lowering: &mut Lowering,

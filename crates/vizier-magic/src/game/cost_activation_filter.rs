@@ -236,6 +236,9 @@ impl RuntimeQueries for ActivationQuery<'_> {
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         RuntimeQueries::players_in_turn_order(&self.query)
     }
+    fn players_of_the_game(&self) -> Vec<PlayerId> {
+        RuntimeQueries::players_of_the_game(&self.query)
+    }
 
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_mana_value(&self.query, object)

@@ -173,7 +173,9 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::ObjectSet, ValueType::Region],
             ValueType::ObjectSet,
         ),
-        SelectorKind::PlayersInTurnOrder => (&[], ValueType::PlayerSet),
+        SelectorKind::PlayersInTurnOrder | SelectorKind::PlayersOfTheGame => {
+            (&[], ValueType::PlayerSet)
+        }
         SelectorKind::TargetsByControllerInTurnOrder => {
             (&[ValueType::TargetSet], ValueType::TargetSet)
         }

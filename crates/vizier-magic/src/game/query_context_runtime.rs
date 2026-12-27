@@ -30,6 +30,16 @@ mod qualities;
 /// an object with no name has none.
 pub(in crate::game) type CardNames = [Option<vizier_content_magic::CardNameId>; 2];
 
+/// The players of a ring, the active player first when they are among them.
+fn from_active(mut players: Vec<PlayerId>, active: Option<PlayerId>) -> Vec<PlayerId> {
+    if let Some(active) = active
+        && let Some(index) = players.iter().position(|player| *player == active)
+    {
+        players.rotate_left(index);
+    }
+    players
+}
+
 impl RulesQuery<'_> {
     /// The names of an object, current or last known (rules 201.2a, 708.2a and
     /// 709.4).
@@ -1677,13 +1687,12 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
-        let mut players = self.participating_players();
-        if let Some(active) = self.active_player()
-            && let Some(index) = players.iter().position(|player| *player == active)
-        {
-            players.rotate_left(index);
-        }
-        players
+        from_active(self.participating_players(), self.active_player())
+    }
+
+    fn players_of_the_game(&self) -> Vec<PlayerId> {
+        let ring = self.active_game().player_ring.to_vec();
+        from_active(ring, self.active_player())
     }
 
     fn opponent_of(&self, player: PlayerId) -> Option<PlayerId> {

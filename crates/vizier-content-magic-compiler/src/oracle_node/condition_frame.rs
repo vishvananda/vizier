@@ -426,10 +426,14 @@ fn when(
         let visited = lowering.field("players", |lowering| {
             players::visited_players(lowering, scope, players)
         })?;
-        players::each_player(
+        let order = (matches!(players, ir::PlayerSet::All | ir::PlayerSet::OpponentsOf(..))
+            && players::reads_history(inner))
+        .then(|| players::of_the_game(scope));
+        players::each_player_with_order(
             scope,
             visited,
             players::Timing::TurnOrder,
+            order,
             |scope, player| {
                 let outer = scope.loop_player.replace((binding.0, player));
                 let lowered = lowering.field("condition", |lowering| {

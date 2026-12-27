@@ -821,6 +821,10 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn players_in_turn_order(&self) -> Vec<PlayerId>;
+    /// Also the players who have left the game (rule 800.4i).
+    fn players_of_the_game(&self) -> Vec<PlayerId> {
+        self.players_in_turn_order()
+    }
     fn opponent_of(&self, player: PlayerId) -> Option<PlayerId> {
         self.players_in_turn_order()
             .into_iter()

@@ -825,6 +825,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         RuntimeQueries::players_in_turn_order(&self.query)
     }
+    fn players_of_the_game(&self) -> Vec<PlayerId> {
+        RuntimeQueries::players_of_the_game(&self.query)
+    }
 
     fn players_are_opponents(&self, left: PlayerId, right: PlayerId) -> Option<bool> {
         RuntimeQueries::players_are_opponents(&self.query, left, right)

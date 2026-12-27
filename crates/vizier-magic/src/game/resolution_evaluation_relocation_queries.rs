@@ -245,6 +245,9 @@ impl RuntimeQueries for Queries<'_> {
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         self.query.players_in_turn_order()
     }
+    fn players_of_the_game(&self) -> Vec<PlayerId> {
+        self.query.players_of_the_game()
+    }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         self.query.object_mana_value(object)
     }
