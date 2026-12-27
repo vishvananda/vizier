@@ -343,6 +343,8 @@ fn create(
         };
         contributions.push(contribution);
     }
+    // One player is read here. One of each player is read in the loop.
+    let one = damaged.is_none().then(|| objects::as_target(scope, player));
     scope.continuous_repeatable = false;
     scope.continuous.extend(contributions);
     scope.emitter.capture(CaptureSpec {
@@ -359,7 +361,7 @@ fn create(
         scope.emitter.open_block();
     }
     let item = player;
-    let player = objects::as_target(scope, player);
+    let player = one.unwrap_or_else(|| objects::as_target(scope, item));
     scope.emitter.push(Operation::Capture {
         capture_tag: tag,
         value: player,
