@@ -99,6 +99,8 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ExertSource
@@ -161,6 +163,8 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::TapPermanentCount { .. }
@@ -251,6 +255,8 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ForecastReveal { .. }
@@ -348,6 +354,8 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ExertSource
@@ -400,6 +408,8 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::Flash(_)

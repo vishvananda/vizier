@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules59.granted_tap_grantor";
+case = "A held granted ability has tapped the object that grants it as its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:rules59-granted_tap_grantor"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "2c1d3e9e-213e-492a-ad5a-91139d70bc0f" as $pole { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $pole ability printed 3 targeting $bear;
+  A activate $bear ability granted $pole slot 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

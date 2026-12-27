@@ -1,6 +1,7 @@
 //! Costs that name the object that granted the ability: "Sacrifice
-//! Deconstruction Hammer" and "Unattach Leonin Bola" (rules 113.7a, 701.3d and
-//! 701.21a). The rules name the object, so the payer chooses nothing. The
+//! Deconstruction Hammer", "Unattach Leonin Bola", "Tap Fishing Pole" and
+//! "Exile The Dominion Bracelet" (rules 113.7a, 701.3d, 701.13a, 701.21a and
+//! 701.26a). The rules name the object, so the payer chooses nothing. The
 //! grant of the activated ability fixes it, one instance for each grant.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -9,7 +10,7 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::super::{MagicEngine, activation::grant_origin, in_flight::InFlightSubject};
 use crate::state::{
-    MagicEventKind, ObjectReference, RelationEndpoint, RelationKind, ZoneChangeRequest,
+    MagicEventKind, ObjectReference, RelationEndpoint, RelationKind, TargetRef, ZoneChangeRequest,
     ZoneMoveReason,
 };
 
@@ -21,6 +22,8 @@ pub(in crate::game) fn names_grantor(costs: &[AdditionalCostDefinition]) -> bool
             cost,
             AdditionalCostDefinition::SacrificeGrantingObject
                 | AdditionalCostDefinition::UnattachGrantingObject
+                | AdditionalCostDefinition::TapGrantingObject
+                | AdditionalCostDefinition::ExileGrantingObject
         )
     })
 }
@@ -55,6 +58,37 @@ fn attached(engine: &MagicEngine, subject: InFlightSubject) -> Option<ObjectId> 
     (engine.rules_query().attached_object(origin) == Some(source)).then_some(origin)
 }
 
+/// The granting object while it can become tapped. A cost is paid by
+/// carrying out its instruction, so the payer need not control the object
+/// (rule 118.1).
+fn tappable(engine: &MagicEngine, subject: InFlightSubject) -> Option<ObjectId> {
+    let (origin, _) = grantor(engine, subject)?;
+    (!engine.selected_mana_activation_disposes(origin) && engine.can_still_tap_for_cost(origin))
+        .then_some(origin)
+}
+
+/// The tap of the granting object.
+pub(in crate::game) fn tap(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Option<MagicEventKind> {
+    let object = tappable(engine, subject)?;
+    engine
+        .set_tapped_mutation(&TargetRef::Object(object), true, Some(player))
+        .ok()?
+}
+
+/// The exile of the granting object as a zone change. The payer need not
+/// control it (rule 118.1).
+pub(in crate::game) fn exile(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+) -> Option<ZoneChangeRequest> {
+    let (object, _) = grantor(engine, subject)?;
+    Some(engine.additional_cost_exile_move(object))
+}
+
 pub(in crate::game) fn can_pay(
     engine: &MagicEngine,
     player: PlayerId,
@@ -63,6 +97,10 @@ pub(in crate::game) fn can_pay(
 ) -> bool {
     if matches!(cost, AdditionalCostDefinition::UnattachGrantingObject) {
         attached(engine, subject).is_some()
+    } else if matches!(cost, AdditionalCostDefinition::TapGrantingObject) {
+        tappable(engine, subject).is_some()
+    } else if matches!(cost, AdditionalCostDefinition::ExileGrantingObject) {
+        grantor(engine, subject).is_some()
     } else {
         sacrificed(engine, player, subject).is_some()
     }

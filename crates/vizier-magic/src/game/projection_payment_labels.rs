@@ -83,7 +83,8 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::SacrificeTokenSubtype(_)
         | AdditionalCostDefinition::SacrificeGrantingObject => "Sacrifice",
         AdditionalCostDefinition::UnattachGrantingObject => "Unattach",
-        AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+        AdditionalCostDefinition::ExileGrantingObject
+        | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
         | AdditionalCostDefinition::CraftMaterials(_)
         | AdditionalCostDefinition::ExilePermanent(_)
         | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
@@ -106,7 +107,8 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
         | AdditionalCostDefinition::DiscardRandomCards(_)
         | AdditionalCostDefinition::DiscardMatching { .. } => "Discard",
-        AdditionalCostDefinition::TapPermanent(_)
+        AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::TapPermanent(_)
         | AdditionalCostDefinition::TapPermanentCount { .. }
         | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
         | AdditionalCostDefinition::TapAttachedPermanent => "Tap",

@@ -159,7 +159,9 @@ impl MagicEngine {
             | AdditionalCostDefinition::DiscardRandomCards(_)
             | AdditionalCostDefinition::DiscardCard { .. }
             | AdditionalCostDefinition::SacrificeGrantingObject
-            | AdditionalCostDefinition::UnattachGrantingObject => false,
+            | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject => false,
             cost @ AdditionalCostDefinition::Alternatives { .. } => {
                 super::alternatives::admits(self, player, subject, cost, object)
             }

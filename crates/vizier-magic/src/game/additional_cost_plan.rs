@@ -165,6 +165,12 @@ impl MagicEngine {
             [AdditionalCostDefinition::SacrificeGrantingObject] => {
                 requests.push(vec![super::granted::sacrifice(self, player, subject)?]);
             }
+            [AdditionalCostDefinition::TapGrantingObject] => {
+                mutations.push(super::granted::tap(self, player, subject)?);
+            }
+            [AdditionalCostDefinition::ExileGrantingObject] => {
+                requests.push(vec![super::granted::exile(self, subject)?]);
+            }
             [AdditionalCostDefinition::UnattachGrantingObject] => {
                 mutations.push(super::granted::unattach(self, subject)?);
             }

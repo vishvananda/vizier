@@ -239,15 +239,31 @@ impl MagicEngine {
                 found.push(ordinal);
                 continue;
             }
-            let origins = crate::state::characteristics::static_grant_sources(
+            // A cost or an effect that names the granting object makes one
+            // instance for each grant (rule 113.2c).
+            if grant_origin::needs_origin(self, granted)
+                || super::additional_cost::granted::names_grantor(&granted.additional_costs)
+            {
+                let instance = AbilityActivation {
+                    source,
+                    ability_ordinal: ordinal,
+                };
+                if grant_origin::origin(self, instance, granted)
+                    != Some(ObjectReference::Live(grantor))
+                {
+                    continue;
+                }
+            } else if crate::state::characteristics::static_grant_sources(
                 &self.state,
                 catalog,
                 &self.characteristic_rules,
                 source,
                 granted.id,
             )
-            .ok()?;
-            if origins.as_slice() != [grantor] {
+            .ok()?
+            .as_slice()
+                != [grantor]
+            {
                 continue;
             }
             let mut matching = 0_usize;

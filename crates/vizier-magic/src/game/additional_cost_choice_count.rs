@@ -72,6 +72,8 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::DiscardRandomCards(_)
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject
             // The rules name the cards; the payer chooses none.
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::SacrificeAnyNumber(_)

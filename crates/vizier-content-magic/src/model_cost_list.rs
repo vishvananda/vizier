@@ -110,6 +110,8 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         | Cost::RevealCardsFromHand { .. }
         | Cost::SacrificeGrantingObject
         | Cost::UnattachGrantingObject
+        | Cost::TapGrantingObject
+        | Cost::ExileGrantingObject
         | Cost::CollectEvidence(_)
         // Payment replaces it with the number of counters.
         | Cost::BlightX

@@ -467,6 +467,8 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::RevealCardsFromHand { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
+            | Extension::TapGrantingObject
+            | Extension::ExileGrantingObject
             | Extension::CollectEvidence(_)
             | Extension::Behold { .. }
             | Extension::CraftMaterials(_)

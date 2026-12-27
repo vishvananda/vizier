@@ -928,6 +928,10 @@ fn lower_part(
             }
             false
         }
+        part if let Some(cost) = granting_payment(part) => {
+            granting_cost(activation, cost);
+            false
+        }
         ir::CostPart::PutCounters(..) if let Some(amount) = blight_by_counters(part) => {
             activation
                 .additional_costs
@@ -1042,23 +1046,6 @@ fn lower_part(
                 .push(AdditionalCostSpec::Extension(
                     crate::AdditionalCostExtension::SacrificeAttachedCreature,
                 ));
-            false
-        }
-        ir::CostPart::Sacrifice {
-            objects: ir::ObjectSet::One(ir::ObjectRef::GrantingObject),
-            choose: None,
-        } => {
-            granting_cost(
-                activation,
-                crate::AdditionalCostExtension::SacrificeGrantingObject,
-            );
-            false
-        }
-        ir::CostPart::Unattach(ir::ObjectRef::GrantingObject) => {
-            granting_cost(
-                activation,
-                crate::AdditionalCostExtension::UnattachGrantingObject,
-            );
             false
         }
         ir::CostPart::Sacrifice { objects, choose } => {
@@ -1446,6 +1433,49 @@ fn source_only(selections: &[ir::CostObjectSelection]) -> bool {
     )
 }
 
+/// The cost that does something to the object which granted the ability:
+/// "Sacrifice Deconstruction Hammer", "Unattach Leonin Bola", "Tap Fishing
+/// Pole" or "Exile The Dominion Bracelet" (rule 602.2b).
+fn granting_payment(part: &ir::CostPart) -> Option<crate::AdditionalCostExtension> {
+    use crate::AdditionalCostExtension as Cost;
+    let granter = |objects: &ir::ObjectSet| {
+        matches!(objects, ir::ObjectSet::One(ir::ObjectRef::GrantingObject))
+    };
+    let named = |selections: &[ir::CostObjectSelection]| matches!(selections, [selection] if selection.choose.is_none() && granter(&selection.objects));
+    if let ir::CostPart::Sacrifice {
+        objects,
+        choose: None,
+    } = part
+        && granter(objects)
+    {
+        Some(Cost::SacrificeGrantingObject)
+    } else if let ir::CostPart::Unattach(ir::ObjectRef::GrantingObject) = part {
+        Some(Cost::UnattachGrantingObject)
+    } else if let ir::CostPart::ChangeTapState {
+        selections,
+        tapped: true,
+        symbol: false,
+    } = part
+        && named(selections)
+    {
+        Some(Cost::TapGrantingObject)
+    } else if let ir::CostPart::Move {
+        selections,
+        destination:
+            ir::MovementDestination::Exile {
+                visibility: ir::ExileVisibility::FaceUp,
+                arrival,
+            },
+    } = part
+        && named(selections)
+        && arrival.counters.is_empty()
+        && arrival.states.is_empty()
+    {
+        Some(Cost::ExileGrantingObject)
+    } else {
+        None
+    }
+}
 /// One mana symbol, or `None` for `{0}`. An X in an activation cost needs
 /// the announced X, which this owner does not bind.
 pub(super) fn lower_symbol(

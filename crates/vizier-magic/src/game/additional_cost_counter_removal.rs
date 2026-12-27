@@ -95,6 +95,8 @@ fn removal(cost: &AdditionalCostDefinition) -> Option<(&TargetPredicate, Counter
         | AdditionalCostDefinition::RevealCardsFromHand { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::ExileGrantingObject
         | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
         | AdditionalCostDefinition::SacrificePermanents { .. }
         | AdditionalCostDefinition::SacrificeAnyNumber(_)

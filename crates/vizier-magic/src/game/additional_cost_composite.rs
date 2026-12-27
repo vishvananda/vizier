@@ -550,6 +550,8 @@ fn resource_mutations(
         | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::ExileGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
@@ -728,6 +730,8 @@ fn departure(
         AdditionalCostDefinition::RevealCardsFromHand { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::ExileGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PayLife(_)
         | AdditionalCostDefinition::PayPlayerCounters { .. }
@@ -856,6 +860,8 @@ fn stay(
         | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::ExileGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => None,

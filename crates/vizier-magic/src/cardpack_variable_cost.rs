@@ -61,6 +61,8 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::RevealCardsFromHand { .. }
         | Cost::SacrificeGrantingObject
         | Cost::UnattachGrantingObject
+        | Cost::TapGrantingObject
+        | Cost::ExileGrantingObject
         | Cost::TapPermanent(_)
         | Cost::TapPermanentCount { .. }
         | Cost::UntapPermanentCount { .. }

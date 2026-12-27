@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules59.granted_exile_of_another_player";
+case = "The creature of one player exiles The Dominion Bracelet that another player controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.1", "701.13a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { colorless: 12 };
+  card oracle "c017f8ae-9103-4965-a07a-f259f44a157d" as $bracelet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b22cc97-003f-4227-acdc-7a0857674b67" as $theft { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $theft choosing { target_group 1 = [$bracelet]; target_group 2 = [$bear]; };
+  B activate $bear ability granted $bracelet slot 1 targeting A;
+}
