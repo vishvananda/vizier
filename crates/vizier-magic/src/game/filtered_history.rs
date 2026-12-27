@@ -1054,6 +1054,9 @@ impl RuntimeQueries for Recorded<'_> {
     fn target_owner(&self, _: &TargetRef) -> Option<PlayerId> {
         None
     }
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        self.query.players_of_the_game()
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         Vec::new()
     }

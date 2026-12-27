@@ -40,6 +40,9 @@ impl RuntimeQueries for Colors {
     fn region(&self, _kind: RegionKind, _owner: Option<PlayerId>) -> Option<ObjectLocation> {
         None
     }
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         Vec::new()
     }

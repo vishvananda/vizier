@@ -336,7 +336,7 @@ pub(super) fn evaluate(
             Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
         }
         (SelectorKind::PlayersInTurnOrder | SelectorKind::PlayersOfTheGame, []) => Ok(
-            RuntimeValue::PlayerSet(bounded(seats(queries, selector), maximum)?),
+            RuntimeValue::PlayerSet(bounded(seats(queries, selector)?, maximum)?),
         ),
         (SelectorKind::OwnersOfObjects, [objects]) => {
             // An object without an owner record names no library.
@@ -1531,11 +1531,16 @@ fn evaluate_objects_in_set_controlled_by_player(
 }
 
 /// The players in turn order, with or without those who have left.
-fn seats(queries: &dyn RuntimeQueries, selector: SelectorKind) -> Vec<vizier_core::PlayerId> {
+fn seats(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+) -> Result<Vec<vizier_core::PlayerId>, EvaluationError> {
     if selector == SelectorKind::PlayersOfTheGame {
-        queries.players_of_the_game()
+        queries
+            .players_of_the_game()
+            .ok_or(EvaluationError::UnavailableSelectorQuery(selector))
     } else {
-        queries.players_in_turn_order()
+        Ok(queries.players_in_turn_order())
     }
 }
 

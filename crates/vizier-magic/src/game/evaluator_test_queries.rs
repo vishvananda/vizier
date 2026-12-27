@@ -150,6 +150,9 @@ impl RuntimeQueries for NoQueries {
         ))
     }
 
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         Vec::new()
     }
@@ -246,6 +249,9 @@ impl RuntimeQueries for OrderedPlayers {
         None
     }
 
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         self.0.clone()
     }
@@ -391,6 +397,9 @@ impl RuntimeQueries for FixedStateQueries {
         None
     }
 
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         Vec::new()
     }
