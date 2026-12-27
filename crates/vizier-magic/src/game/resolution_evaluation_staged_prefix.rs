@@ -923,8 +923,24 @@ fn canonical(
             .rposition(Option::is_some)
             .map_or(0, |last| last + 1),
     );
+    // A target that no longer exists takes no later effect, legal or not
+    // (rule 400.7). A rebuild does not check targets again.
+    let gone: Vec<u16> = staged
+        .targets
+        .iter()
+        .copied()
+        .filter(|index| {
+            matches!(
+                value.continuation.registers.values.get(usize::from(*index)),
+                Some(Some(EvaluationValue::Target(TargetRef::Object(object))))
+                    if engine.state.objects().get(*object).is_none()
+            )
+        })
+        .collect();
     let state = &mut value.continuation.state;
-    state.invalid_registers.retain(|index| live.contains(index));
+    state
+        .invalid_registers
+        .retain(|index| live.contains(index) && !gone.contains(index));
     state
         .validated_targets
         .retain(|index| staged.targets.contains(index));
