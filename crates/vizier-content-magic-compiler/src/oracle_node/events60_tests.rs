@@ -43,3 +43,10 @@ fn a_permanent_turned_face_up_takes_a_use_limit() {
         "Whenever this creature or another permanent you control is turned face up, scry 1, then draw a card. This ability triggers only once each turn."
     ));
 }
+
+#[test]
+fn a_declaration_of_all_your_creatures_lowers() {
+    assert!(admitted(
+        "Whenever all creatures you control attack, draw a card."
+    ));
+}

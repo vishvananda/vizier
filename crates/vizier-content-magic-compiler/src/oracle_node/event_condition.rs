@@ -106,6 +106,54 @@ fn source_departs(event: &ir::EventSpec) -> bool {
     )
 }
 
+/// "Whenever all non-Wall creatures you control attack": a declaration of
+/// your creatures, in which at least one described creature attacks and none
+/// stays back. It is read once, as attackers are declared (rule 508.3).
+pub(super) fn all_attack(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    described: &ir::ObjectFilter,
+) -> Lowered<NodeTrigger> {
+    let you = ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let count = |attacking: ir::ObjectFilter, comparison, value| ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: ir::ObjectFilter::AllOf(vec![described.clone(), attacking]),
+        })),
+        test: ir::NumberTest::Compare {
+            comparison,
+            value: ir::Expr::Constant(value),
+        },
+    };
+    let condition = ir::Condition::AllOf(vec![
+        count(
+            ir::ObjectFilter::Attacking,
+            ir::Comparison::GreaterOrEqual,
+            1,
+        ),
+        count(
+            ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::Attacking)),
+            ir::Comparison::Equal,
+            0,
+        ),
+    ]);
+    let declaration = ir::EventSpec::Batch {
+        event: Box::new(ir::EventSpec::Attack {
+            attackers: ir::ObjectFilter::AllOf(vec![
+                ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+                you,
+            ]),
+            by: None,
+            defenders: ir::AttackDefenders::Any,
+        }),
+        per: ir::BatchPer::Whole,
+        count: Some((ir::Comparison::GreaterOrEqual, ir::Expr::Constant(1))),
+        including: None,
+    };
+    filtered(lowering, event, &declaration, &condition)
+}
+
 pub(super) fn filtered(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
