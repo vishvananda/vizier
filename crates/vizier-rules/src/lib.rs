@@ -215,7 +215,7 @@ mod spell_cost;
 pub use play_permission::{
     EntryTerm, ExileMark, GrantCost, GrantCostChange, GrantMana, MAXIMUM_WINDOW_ATTACKERS,
     PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms, PlayWindow,
-    PlayZone,
+    PlayZone, RecordOwner,
 };
 pub use spell_change::{
     CastOrigin, KeywordCast, MAXIMUM_SPELL_CHANGES, NextSpell, ResolveInstead, SpellAbility,

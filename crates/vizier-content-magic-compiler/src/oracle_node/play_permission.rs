@@ -18,7 +18,7 @@ use vizier_content_magic::{
 };
 use vizier_rules::{
     EntryTerm, GrantMana, ObjectPredicate, PlayActions, PlayFrequency, PlayPermission,
-    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, Program,
+    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, Program, RecordOwner,
 };
 
 #[path = "play_permission_arrival.rs"]
@@ -333,7 +333,7 @@ fn permitted(
     }
     // The engine waives the mana cost only for the cards of an exile record,
     // by the rule of a resolution or by the permission of a permanent.
-    if read.terms.free && permitted != PlayPermissionCards::ExiledWith {
+    if read.terms.free && !matches!(permitted, PlayPermissionCards::ExiledWith(_)) {
         return Err(gap(lowering, rule, play_terms::FREE));
     }
     // The tags of a static permission have no code for this rule.
@@ -344,7 +344,7 @@ fn permitted(
     if read.terms.mana != GrantMana::Normal
         && !matches!(
             permitted,
-            PlayPermissionCards::ExiledWith | PlayPermissionCards::Marked(_)
+            PlayPermissionCards::ExiledWith(_) | PlayPermissionCards::Marked(_)
         )
     {
         return Err(gap(lowering, rule, play_terms::MANA));
@@ -624,7 +624,12 @@ fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'st
         if lowering.exile.has_unrecorded_writer() {
             return Err("record of the cards that a cost or a replacement exiles");
         }
-        return Ok((PlayZone::Exile, PlayPermissionCards::ExiledWith, filters));
+        let (owner, filters) = record_owner(filters);
+        return Ok((
+            PlayZone::Exile,
+            PlayPermissionCards::ExiledWith(owner),
+            filters,
+        ));
     }
     if let Some((mark, filters)) = marked::zone(cards) {
         return Ok((PlayZone::Exile, PlayPermissionCards::Marked(mark), filters));
@@ -668,6 +673,30 @@ fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'st
         ));
     }
     Err(play_terms::card_set_gap(cards))
+}
+
+/// "Cards you own exiled with this" (rule 108.3): the owner leaves the filter
+/// and goes with the cards of the record.
+fn record_owner(filters: Vec<ir::ObjectFilter>) -> (RecordOwner, Vec<ir::ObjectFilter>) {
+    let mut owner = RecordOwner::Any;
+    let mut rest = Vec::new();
+    let mut pending = filters;
+    pending.reverse();
+    while let Some(filter) = pending.pop() {
+        if let ir::ObjectFilter::AllOf(members) = filter {
+            pending.extend(members.into_iter().rev());
+        } else if matches!(
+            filter,
+            ir::ObjectFilter::OwnedBy(ir::PlayerSet::One(
+                ir::PlayerRef::Affected | ir::PlayerRef::AbilityController,
+            ))
+        ) {
+            owner = RecordOwner::Permitted;
+        } else {
+            rest.push(filter);
+        }
+    }
+    (owner, rest)
 }
 
 /// The engine reads an own card's permission in that card's zone, and every

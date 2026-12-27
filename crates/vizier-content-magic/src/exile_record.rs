@@ -54,7 +54,7 @@ pub fn reads_exile_record(program: &Program) -> bool {
                 return true;
             }
             if let Operation::EmitPlayPermission { permission, .. } = operation
-                && permission.cards == PlayPermissionCards::ExiledWith
+                && matches!(permission.cards, PlayPermissionCards::ExiledWith(_))
             {
                 return true;
             }

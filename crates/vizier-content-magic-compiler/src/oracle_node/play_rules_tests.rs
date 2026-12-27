@@ -291,7 +291,8 @@ fn a_permission_for_recorded_cards_names_the_exile_record() {
             }
         })
         .gather();
-    let [(PlayZone::Exile, PlayPermissionCards::ExiledWith, tags)] = permissions.as_slice() else {
+    let [(PlayZone::Exile, PlayPermissionCards::ExiledWith(_), tags)] = permissions.as_slice()
+    else {
         panic!("{permissions:?}");
     };
     assert_eq!(

@@ -196,7 +196,7 @@ fn a_permission_for_recorded_cards_names_the_record() {
     let (path, result) = card("Enchantment", text);
     assert_eq!(path, CompilePath::Node, "{result:?}");
     let expected = PlayPermission {
-        cards: PlayPermissionCards::ExiledWith,
+        cards: PlayPermissionCards::ExiledWith(vizier_rules::RecordOwner::Any),
         actions: PlayActions::Spells,
         ..own(PlayZone::Exile)
     };

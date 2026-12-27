@@ -31,7 +31,7 @@ use vizier_content_magic::{
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     EntryTerm, GrantMana, PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards,
-    PlayTerms, PlayWindow, PlayZone,
+    PlayTerms, PlayWindow, PlayZone, RecordOwner,
 };
 
 use super::MagicEngine;
@@ -214,7 +214,8 @@ fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> 
     let pack: &CardPack = &engine.pack;
     let catalog = pack.catalog();
     let names_record = |ability: &AbilityDefinition| {
-        rows(pack, ability).any(|(_, row)| row.permission.cards == PlayPermissionCards::ExiledWith)
+        rows(pack, ability)
+            .any(|(_, row)| matches!(row.permission.cards, PlayPermissionCards::ExiledWith(_)))
     };
     let mut holders = RecordHolders::new();
     for source in engine
@@ -281,7 +282,7 @@ pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId
     .iter()
     .filter(|permission| {
         let cards = permission.row.permission.cards;
-        (cards == PlayPermissionCards::ExiledWith || marked::is_mark(cards))
+        (matches!(cards, PlayPermissionCards::ExiledWith(_)) || marked::is_mark(cards))
             && accepts(
                 &engine.pack,
                 Some((engine.rules_query(), card)),
@@ -380,7 +381,9 @@ fn live(
     };
     if zone == PlayZone::Exile {
         if let Some(holders) = record_holders(engine, player).get(&card) {
-            of_permanents(holders, &|cards| cards == PlayPermissionCards::ExiledWith);
+            of_permanents(holders, &|cards| {
+                matches!(cards, PlayPermissionCards::ExiledWith(_))
+            });
         }
         if marked::may_name(query, card) {
             of_permanents(&on_battlefield(), &marked::is_mark);
@@ -408,7 +411,12 @@ fn live(
     found.extend(timed::rows(engine, player, card, zone, |row, cards| {
         applies(row.permission, cards)
     }));
-    found.retain(|permission| arrival::names_card(query, card, &permission.row));
+    found.retain(|permission| {
+        // "Cards you own exiled with this" (rule 108.3).
+        (permission.row.permission.cards != PlayPermissionCards::ExiledWith(RecordOwner::Permitted)
+            || query.owner(card) == Some(player))
+            && arrival::names_card(query, card, &permission.row)
+    });
     // The card's own permission functions in the zone it names (rule 113.6).
     if query.owner(card) != Some(player) {
         return found;

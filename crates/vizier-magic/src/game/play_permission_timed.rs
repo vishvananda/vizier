@@ -83,9 +83,9 @@ pub(super) fn rows(
         for row in rows {
             let named = match row.permission.cards {
                 PlayPermissionCards::ZoneCards => applies(&row, PlayPermissionCards::ZoneCards),
-                PlayPermissionCards::ExiledWith => {
+                PlayPermissionCards::ExiledWith(owner) => {
                     zone == PlayZone::Exile
-                        && applies(&row, PlayPermissionCards::ExiledWith)
+                        && applies(&row, PlayPermissionCards::ExiledWith(owner))
                         && recorded(engine, player, card, source)
                 }
                 PlayPermissionCards::OwnCard
@@ -120,7 +120,7 @@ pub(super) fn records(engine: &MagicEngine, player: PlayerId, card: ObjectId) ->
             .and_then(contributed_play_permissions)
             .is_some_and(|rows| {
                 rows.iter()
-                    .any(|row| row.permission.cards == PlayPermissionCards::ExiledWith)
+                    .any(|row| matches!(row.permission.cards, PlayPermissionCards::ExiledWith(_)))
             })
             && recorded(engine, player, card, source)
     })
