@@ -621,6 +621,14 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
     }
 
+    fn sacrificeable(&self, objects: &[ObjectReference]) -> RuntimeLookup<Vec<ObjectReference>> {
+        let able = objects.iter().filter(|object| {
+            matches!(object, ObjectReference::Live(id)
+                if crate::game::forbidden_change::can_sacrifice(*self, *id))
+        });
+        RuntimeLookup::Present(able.cloned().collect())
+    }
+
     fn attached_object(&self, source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         let Some(attached) = attached_object_for_reference(*self, source) else {
             return RuntimeLookup::from_complete(self.retired_attached_object(source));

@@ -422,6 +422,9 @@ tagged_kinds! {
         /// The same permanent as a set, empty while nothing is attached to
         /// it, so that a filter can name it beside other objects.
         AttachedObjects = 124,
+        /// The permanents of a set that the resolving spell or ability can
+        /// make their controllers sacrifice.
+        SacrificeableObjects = 125,
         /// Counter count on a retained live or last-known incarnation.
         ObjectReferenceCounterCount = 95,
         /// The exact first successor of a departed object in a specified region.
