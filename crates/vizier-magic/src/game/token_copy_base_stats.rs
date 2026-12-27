@@ -17,12 +17,9 @@ pub(super) fn plan(
         .rules_query()
         .reference_object(copied)
         .ok_or(EngineFault::Characteristics)?;
-    let mut copiable = crate::state::copiable_values_for_object(
-        object,
-        engine.pack.catalog(),
-        &engine.characteristic_rules,
-    )
-    .map_err(|_| EngineFault::Characteristics)?;
+    let mut copiable =
+        crate::state::values_to_copy(object, engine.pack.catalog(), &engine.characteristic_rules)
+            .map_err(|_| EngineFault::Characteristics)?;
     if token_characteristics {
         let token = engine
             .pack
