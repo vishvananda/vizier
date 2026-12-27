@@ -852,6 +852,9 @@ pub struct Scope {
     /// The announced objects that earlier instructions moved, by result.
     /// The announced cards that a move took to a hand or a library.
     pub(super) hidden_departures: std::collections::BTreeSet<u16>,
+    /// Whose zones a search looked through, by the result of the search and
+    /// of the moves of what it found: every found card has that owner.
+    pub(super) searched_owners: BTreeMap<u32, ir::PlayerRef>,
     /// The one card that each result moved to a hidden zone, as it was.
     pub(super) hidden_moves: BTreeMap<u32, Register>,
     /// The results that exiled an announced permanent or spell.

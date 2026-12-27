@@ -637,6 +637,13 @@ fn owner_of(
             item,
         ));
     }
+    // "That player": the cards that a search found all have the owner of the
+    // zones that it looked through.
+    if let ir::ObjectRef::Result { result, .. } = object
+        && let Some(owner) = scope.searched_owners.get(&result.0).cloned()
+    {
+        return lower_player(lowering, scope, &owner);
+    }
     // Ownership is a property of the source's last-known incarnation,
     // including when the source itself caused a departure trigger.
     if matches!(object, ir::ObjectRef::Source)
