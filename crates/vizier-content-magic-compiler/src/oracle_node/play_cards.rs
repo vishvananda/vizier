@@ -638,6 +638,12 @@ fn offered_cards<'a>(
             return revealed;
         }
     }
+    // "You may cast a spell from among them" after a mill (rule 608.2g).
+    if super::milled_measure::names_milled(cards)
+        && let Some(milled) = scope.milled
+    {
+        return Ok(milled);
+    }
     // "Counter target spell ... exile it instead ... you may cast it".
     if let Some(card) = play_grant::countered_card(scope, cards) {
         return Ok(card);

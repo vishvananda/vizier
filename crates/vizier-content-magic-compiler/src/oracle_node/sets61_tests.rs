@@ -73,3 +73,13 @@ fn a_reflexive_ability_reads_the_one_exiled_card() {
          exiled card's mana value to any target."
     ));
 }
+
+/// "From among them" after the mill of an opponent names its cards (rules
+/// 608.2g and 701.17c).
+#[test]
+fn a_spell_is_cast_from_among_the_milled_cards() {
+    assert!(compiles(
+        "When this creature enters, target opponent mills five cards. You may cast an \
+         instant or sorcery spell from among them without paying its mana cost."
+    ));
+}
