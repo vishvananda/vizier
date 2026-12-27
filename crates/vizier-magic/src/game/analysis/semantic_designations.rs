@@ -99,7 +99,6 @@ pub(super) fn chosen_mode(value: &SemanticDesignation) -> bool {
 
 pub(super) fn trigger_limit(value: &SemanticDesignation) -> bool {
     value.kind == crate::game::trigger_once_each_turn::MARKER
-        && value.slot == 0
         && matches!(value.value, TypedValue::AbilityDefinition(_))
         && matches!(value.source, SemanticCostSource::Object(_))
         && matches!(
@@ -414,7 +413,6 @@ pub(super) fn validate(
                         )
                         && matches!(value.source, crate::state::RulesSource::Object(_)))
                     || (value.kind == crate::game::trigger_once_each_turn::MARKER
-                        && value.slot == 0
                         && matches!(
                             value.duration,
                             Duration::UntilEndOfTurn(_) | Duration::Permanent
