@@ -26,3 +26,21 @@ fn a_resolution_reads_two_cards_of_the_same_card_types() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_departed_source_still_names_the_tokens_that_it_made() {
+    let audit = super::tests::audit(
+        "Creature — Human Artificer",
+        "When this creature leaves the battlefield, exile all tokens created with it at the beginning of the next end step.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
+
+#[test]
+fn a_step_and_departure_trigger_destroys_the_tokens_of_the_source() {
+    let audit = super::tests::audit(
+        "World Enchantment",
+        "At the beginning of each end step and when this enchantment leaves the battlefield, destroy all tokens created with this enchantment. They can't be regenerated.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

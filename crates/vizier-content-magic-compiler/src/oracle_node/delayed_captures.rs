@@ -358,14 +358,19 @@ impl Reference {
                 object_refs::known(lowering, scope, &captured.reference())?,
                 CaptureKind::ChosenValue,
             ),
+            // A source that left is still the incarnation that made
+            // the tokens which the payload reads (rule 607.2a).
             None => (
-                scope.source_object().ok_or_else(|| {
-                    lowering.refuse(
-                        "ObjectRef",
-                        &ir::ObjectRef::Source,
-                        NodeCapability::Engine("delayed trigger of this source"),
-                    )
-                })?,
+                scope
+                    .source_object()
+                    .or_else(|| scope.bindings.departed_subject(&mut scope.emitter))
+                    .ok_or_else(|| {
+                        lowering.refuse(
+                            "ObjectRef",
+                            &ir::ObjectRef::Source,
+                            NodeCapability::Engine("delayed trigger of this source"),
+                        )
+                    })?,
                 CaptureKind::SourceAtCreation,
             ),
         };

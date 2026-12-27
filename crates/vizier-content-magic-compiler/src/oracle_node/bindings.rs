@@ -1719,6 +1719,14 @@ impl Bindings {
         )
     }
 
+    /// The source as the object that made something, also in a frame whose
+    /// event binds no source.
+    pub(super) fn creating_source(&mut self, emitter: &mut Emitter) -> Register {
+        *self
+            .source_object
+            .get_or_insert_with(|| emitter.parameter(ValueType::Object))
+    }
+
     /// The existing source information parameter, if the body read it.
     pub(super) const fn bound_information_target(&self) -> Option<Register> {
         self.information_target
