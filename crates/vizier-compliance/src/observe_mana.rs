@@ -75,6 +75,9 @@ fn rider_name(engine: &MagicEngine, rider: ManaRiderId) -> Result<String, Compli
     if rider == ManaRiderId::PLUS_ONE_COUNTER {
         return Ok("plus_one_counter_if_spent".to_owned());
     }
+    if rider == ManaRiderId::COUNTER_PER_COMMAND_CAST {
+        return Ok("counter_per_command_cast_if_spent".to_owned());
+    }
     rider
         .definition()
         .and_then(|rider| rider.wording(&engine.card_pack().catalog().registries))
