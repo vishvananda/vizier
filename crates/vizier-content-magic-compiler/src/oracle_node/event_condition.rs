@@ -65,6 +65,47 @@ fn stated_by_function_zone(condition: &ir::Condition, observed: &NodeTrigger) ->
         })
 }
 
+/// "When this creature dies while its power is 4 or greater": a departure of
+/// the source looks back (rule 603.10a), and the last known source answers the
+/// same as the event happens and as the ability resolves (rule 608.2h). So
+/// the condition is the intervening "if" of the departure.
+pub(super) fn of_departed_source<'a>(
+    event: &'a ir::EventSpec,
+    intervening: Option<&'a ir::Condition>,
+) -> (&'a ir::EventSpec, Option<&'a ir::Condition>) {
+    if intervening.is_none()
+        && let ir::EventSpec::Filtered {
+            event: inner,
+            condition,
+        } = event
+        && matches!(
+            condition,
+            ir::Condition::ObjectMatches {
+                object: ir::ObjectRef::Source,
+                filter: ir::ObjectFilter::Property { .. },
+            }
+        )
+        && source_departs(inner)
+    {
+        return (inner, Some(condition));
+    }
+    (event, intervening)
+}
+
+fn source_departs(event: &ir::EventSpec) -> bool {
+    if let ir::EventSpec::AnyOf(events) = event {
+        return !events.is_empty() && events.iter().all(source_departs);
+    }
+    matches!(
+        event,
+        ir::EventSpec::ZoneChange {
+            from: Some(ir::EventZone::Battlefield),
+            objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+            ..
+        }
+    )
+}
+
 pub(super) fn filtered(
     lowering: &mut Lowering,
     event: &ir::EventSpec,

@@ -1019,8 +1019,10 @@ fn lower_triggered(
     };
 
     let (event, cause) = super::event_cause::split(event);
-    super::event_attack::mark_other_player(lowering, event, intervening_if.as_ref(), body);
-    let joined = joined_event(lowering, event, intervening_if.as_ref(), limits);
+    let (event, intervening_if) =
+        super::event_condition::of_departed_source(event, intervening_if.as_ref());
+    super::event_attack::mark_other_player(lowering, event, intervening_if, body);
+    let joined = joined_event(lowering, event, intervening_if, limits);
     let observed_condition = joined.is_some();
     let mut trigger = match joined {
         Some(trigger) => Ok(trigger),
@@ -1038,12 +1040,11 @@ fn lower_triggered(
     let arrival = super::arrival::attached_return(
         lowering,
         trigger.as_ref().ok(),
-        intervening_if.as_ref(),
+        intervening_if,
         announcement,
         body,
     );
     let condition = intervening_if
-        .as_ref()
         .filter(|_| arrival.is_none() && !observed_condition)
         .map_or(Ok(None), |condition| {
             lowering.field("intervening_if", |lowering| {

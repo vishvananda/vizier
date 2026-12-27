@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EOE.syr-vondam-sunstar-exemplar-exile";
+case = "Syr Vondam with power four is exiled and destroys a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Syr Vondam, Sunstar Exemplar"];
+covers = ["603.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "9e597063-c077-4236-a9e4-b0721b24677f" as $syr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $kill { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A pass priority;
+  B cast $kill targeting $syr;
+  A choose for $syr choice 0 = [$ring];
+  A pass priority;
+  B pass priority;
+}
