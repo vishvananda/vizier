@@ -1,6 +1,6 @@
 compliance = 5;
 id = "foundation.sets65.two_exiled_instants_give_the_arcanist_their_total_for_x";
-case = "Elite Arcanist with two exiled instant cards takes their total mana value for X and casts a copy";
+case = "Elite Arcanist takes the total mana value of two exiled instant cards for X and both copies are cast";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -37,6 +37,10 @@ actions {
   A activate $card ability printed 2 choosing { variable x = 4; };
   A choose for $card choice 0 = 1;
   A choose for $bolt choice 0 = B;
+  A choose for $card choice 0 = 1;
+  A choose for $murder choice 0 = $giant;
+  A pass priority;
+  B pass priority;
   A pass priority;
   B pass priority;
 }
