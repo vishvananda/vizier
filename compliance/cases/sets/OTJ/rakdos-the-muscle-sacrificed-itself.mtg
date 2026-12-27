@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTJ.rakdos-the-muscle-sacrificed-itself";
+case = "Rakdos sacrificed by a spell does not trigger, although another creature did before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Rakdos, the Muscle"];
+covers = ["603.2", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abears { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a5 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbears { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b5 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b6 { owner = B; } }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites { owner = A; zone = hand; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites2 { owner = A; zone = hand; }
+  card oracle "e2c141af-925e-42bd-8d83-e1a71f4c9794" as $rakdos { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rites choosing { sacrifice = $small; };
+  A choose for $rakdos choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $rites2 choosing { sacrifice = $rakdos; };
+}
