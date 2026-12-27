@@ -1384,6 +1384,11 @@ fn render_restriction(
     }
 }
 
+fn defender_assigns(catalog: &DefinitionCatalog, face: AbilitySource<'_>) -> Vec<RulesTextToken> {
+    let text = ": you assign the combat damage of each creature attacking you.";
+    render_source_rule(catalog, face, text)
+}
+
 fn render_evasion_restriction(
     catalog: &DefinitionCatalog,
     face: AbilitySource<'_>,
@@ -1401,6 +1406,7 @@ fn render_evasion_restriction(
             face,
             ": the attacking player chooses how each creature blocks each combat.",
         )),
+        StaticRestriction::DefenderAssignsAttackersDamage => Ok(defender_assigns(catalog, face)),
         StaticRestriction::MayAssignCombatDamageAsUnblocked => Ok(super::static_assign_as_unblocked_render::render()),
         StaticRestriction::CantBeBlockedByLowerPower => Ok(super::static_blocker_power_render::lower_power()),
         StaticRestriction::CantBeBlockedExceptByThreeOrMore => Ok(render_source_rule(catalog, face, " can't be blocked except by three or more creatures.")),

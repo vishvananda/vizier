@@ -28,3 +28,18 @@ fn a_record_permission_keeps_the_owner_of_the_cards_in_its_tags() {
     unknown[1] = 254;
     assert_eq!(PlayPermission::from_tags(unknown), None);
 }
+
+/// Rule 510.1c: the printed sentence of the rule that moves the damage
+/// assignment to the defending player lowers by nodes.
+#[test]
+fn a_defender_that_assigns_damage_lowers() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let input = super::tests::probe_source(
+        "Enchantment",
+        "Rather than the attacking player, you assign the combat damage of each creature attacking you. You can divide that creature's combat damage as you choose among any of the creatures blocking it.",
+    );
+    let (path, card) = grammar.compile_with_path(&input, &rules);
+    assert_eq!(path, super::CompilePath::Node);
+    assert!(card.is_ok());
+}
