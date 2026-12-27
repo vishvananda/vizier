@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.invasion-of-new-phyrexia";
+case = "Entering with X two it makes two Knight tokens with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of New Phyrexia // Teferi Akosa of Zhalfir"];
+covers = ["310.6", "107.3m", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "480ea052-87d7-4fea-ac97-b6121b78f863" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}
