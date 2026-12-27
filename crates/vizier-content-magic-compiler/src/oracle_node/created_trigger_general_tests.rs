@@ -87,11 +87,6 @@ fn near_misses_still_refuse() {
             "Whenever a creature dies this turn, you gain 1 life. Draw a card.",
             "created trigger before a later instruction",
         ),
-        (
-            "Sorcery",
-            "When you next attack this turn, you gain 1 life.",
-            "created trigger event",
-        ),
     ] {
         let source = probe_source(type_line, text);
         assert!(compiler.compile(&source, &rules).is_err(), "{text}");

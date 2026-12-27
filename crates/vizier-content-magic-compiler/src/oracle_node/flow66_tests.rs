@@ -12,7 +12,7 @@ fn refusals(type_line: &str, text: &str) -> Vec<String> {
 }
 
 #[test]
-fn a_created_attack_trigger_reads_its_attackers() {
+fn a_created_attack_trigger_reads_its_attackers_or_fires_once() {
     for (type_line, text) in [
         (
             "Legendary Planeswalker — Basri",
@@ -23,6 +23,10 @@ fn a_created_attack_trigger_reads_its_attackers() {
             "Legendary Planeswalker — Garruk",
             "\u{2212}4: Until your next turn, whenever one or more creatures attack one of your \
              opponents, those creatures get +2/+2 and gain trample until end of turn.",
+        ),
+        (
+            "Sorcery",
+            "When you next attack this turn, untap each creature you control.",
         ),
     ] {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");

@@ -366,6 +366,10 @@ impl MagicEngine {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
             };
+        match super::created_watchers::next_attacks(self.rules_query(), &observed) {
+            Ok(removals) => boundary.middle.extend(removals),
+            Err(error) => return faulted(error),
+        }
         // Exert and enlist triggers are not caused by an attack.
         if let Err(error) =
             super::trigger_rule::apply_uncaused(self.rules_query(), &mut declaration_triggers, 0)

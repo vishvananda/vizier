@@ -285,6 +285,7 @@ fn create(
             TriggerEventKind::ZoneChange
                 | TriggerEventKind::SpellCast
                 | TriggerEventKind::StepOrPhase
+                | TriggerEventKind::AttackersDeclared
         )
     {
         return Err(refuse(lowering, operation, "created trigger event"));
