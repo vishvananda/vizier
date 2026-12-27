@@ -82,6 +82,35 @@ impl MagicEngine {
             .collect()
     }
 
+    /// The cards of `library` that a waiting instruction shows to `viewer`:
+    /// those that it reorders, exiles or plots. A resolution that waits for the
+    /// objects of a cost has not looked at the library yet, also when a later
+    /// instruction looks there.
+    fn cards_looked_at(
+        &self,
+        library: crate::state::RegionId,
+        viewer: PlayerId,
+    ) -> Option<Vec<ObjectId>> {
+        let in_flight = self.in_flight.as_ref()?;
+        if matches!(
+            in_flight.stage,
+            crate::game::in_flight::InFlightStage::ObjectGroupChoice {
+                kind: crate::ObjectGroupChoiceKind::CostPayment,
+                ..
+            }
+        ) || in_flight.address != self.rules_query().address()
+            || self.decision_authority(in_flight.decision_player) != Some(viewer)
+        {
+            return None;
+        }
+        let subject = in_flight.subject.object_opt()?;
+        crate::game::library_top_reorder::visible_region_objects(self, subject, library)
+            .or_else(|| {
+                crate::game::library_top_exile::visible_region_objects(self, subject, library)
+            })
+            .or_else(|| crate::game::plot_library::visible_region_objects(self, subject, library))
+    }
+
     pub(in crate::game) fn visible_region_objects(
         &self,
         region: crate::state::RegionId,
@@ -99,22 +128,7 @@ impl MagicEngine {
             RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
         };
         if region.kind == ZoneKind::Library
-            && let Some(in_flight) = self.in_flight.as_ref()
-            && in_flight.address == query.address()
-            && self.decision_authority(in_flight.decision_player) == Some(viewer)
-            && let Some(subject) = in_flight.subject.object_opt()
-            && let Some(objects) =
-                crate::game::library_top_reorder::visible_region_objects(self, subject, region.id)
-                    .or_else(|| {
-                        crate::game::library_top_exile::visible_region_objects(
-                            self, subject, region.id,
-                        )
-                        .or_else(|| {
-                            crate::game::plot_library::visible_region_objects(
-                                self, subject, region.id,
-                            )
-                        })
-                    })
+            && let Some(objects) = self.cards_looked_at(region.id, viewer)
         {
             return objects;
         }
