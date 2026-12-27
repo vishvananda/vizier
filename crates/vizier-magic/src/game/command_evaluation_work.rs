@@ -152,8 +152,9 @@ impl MagicEngine {
                 .max(vizier_core::StateRevision(next));
             cursor.refresh_hash();
         }
-        let outcome = crate::game::resolution_evaluation::pending_outcome(self, &cursor);
-        self.in_flight = Some(cursor);
-        outcome
+        // An outcome can read the waiting request through the engine, so the
+        // cursor waits in the engine before the outcome is formed.
+        self.in_flight = Some(cursor.clone());
+        crate::game::resolution_evaluation::pending_outcome(self, &cursor)
     }
 }
