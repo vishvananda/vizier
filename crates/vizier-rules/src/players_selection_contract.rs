@@ -32,6 +32,9 @@ pub enum ChoosingPlayers {
     /// The reference player arranges all candidates of every owner, for a text
     /// that names who orders the cards. It reads the operands as `Owners` does.
     Arranger,
+    /// The reference player alone, for a loop over one player that the event
+    /// names.
+    Named,
 }
 
 impl ChoosingPlayers {
@@ -43,6 +46,7 @@ impl ChoosingPlayers {
             Self::Others => 2,
             Self::Owners => 3,
             Self::Arranger => 4,
+            Self::Named => 5,
         }
     }
 
@@ -51,7 +55,7 @@ impl ChoosingPlayers {
     pub const fn arranges(self) -> bool {
         match self {
             Self::Owners | Self::Arranger => true,
-            Self::All | Self::Opponents | Self::Others => false,
+            Self::All | Self::Opponents | Self::Others | Self::Named => false,
         }
     }
 
@@ -63,6 +67,7 @@ impl ChoosingPlayers {
             2 => Some(Self::Others),
             3 => Some(Self::Owners),
             4 => Some(Self::Arranger),
+            5 => Some(Self::Named),
             _ => None,
         }
     }

@@ -223,7 +223,7 @@ fn choosers(query: RulesQuery<'_>, request: &PlayersObjectSelectionInstruction) 
             ChoosingPlayers::All | ChoosingPlayers::Owners => true,
             ChoosingPlayers::Opponents => query.players_are_opponents(request.player, *player),
             ChoosingPlayers::Others => *player != request.player,
-            ChoosingPlayers::Arranger => *player == request.player,
+            ChoosingPlayers::Arranger | ChoosingPlayers::Named => *player == request.player,
         })
         .collect()
 }
@@ -311,7 +311,10 @@ fn walk(
         ChoosingPlayers::Owners | ChoosingPlayers::Arranger => {
             return walk_orders(query, source, request);
         }
-        ChoosingPlayers::All | ChoosingPlayers::Opponents | ChoosingPlayers::Others => {}
+        ChoosingPlayers::All
+        | ChoosingPlayers::Opponents
+        | ChoosingPlayers::Others
+        | ChoosingPlayers::Named => {}
     }
     let mut domains = domains(query, request);
     let mut answers = request

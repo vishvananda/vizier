@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow56.that_player_alone_keeps_two_of_their_creatures";
+case = "Only the player whose end step it is is asked, and only their unchosen creature goes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow56-named_chooser_waits"];
+covers = ["603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "af247e2f-b271-4f5b-ab98-4579d2c17c21" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  checkpoint;
+  B choose for $card choice 0 = [$b2, $b3];
+}
