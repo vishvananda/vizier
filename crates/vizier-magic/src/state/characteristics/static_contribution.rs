@@ -1308,6 +1308,9 @@ fn apply_chosen_basic_land_type(
     Ok(true)
 }
 
+/// The mana value of a permanent as the layers read it (rules 202.3a and
+/// 202.3b). A copy has the copied cost and a token its own. Work: a constant
+/// number of catalog reads.
 pub(super) fn permanent_mana_value(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -1318,18 +1321,26 @@ pub(super) fn permanent_mana_value(
         .get(object)
         .and_then(|object| object.representation.card_like())
         .ok_or(CharacteristicError::NoCardCharacteristics)?;
-    if card.face.face_down.is_some()
-        || matches!(
-            &card.top_component().substrate,
-            crate::state::CardSubstrate::Token { .. }
-        )
-    {
+    if card.face.face_down.is_some() {
         return Ok(CheckedI64::ZERO);
     }
-    catalog
-        .face_mana_value(card.face.face, 0)
-        .map(CheckedI64::new)
-        .ok_or(CharacteristicError::UnknownFace)
+    let unknown = CharacteristicError::UnknownFace;
+    let of_cost = |cost| catalog.cost_mana_value(cost, 0).ok_or(unknown);
+    let of_face = |face| catalog.face_mana_value(face, 0).ok_or(unknown);
+    let value = if let Some(copy) = &card.copy {
+        copy.copiable
+            .mana_cost
+            .map(of_cost)
+            .transpose()?
+            .unwrap_or(0)
+    } else if let crate::state::CardSubstrate::Token { definition, .. } =
+        &card.top_component().substrate
+    {
+        of_cost(catalog.token(*definition).ok_or(unknown)?.mana_cost)?
+    } else {
+        of_face(card.face.face)?
+    };
+    Ok(CheckedI64::new(value))
 }
 
 fn controller_basic_land_count(
