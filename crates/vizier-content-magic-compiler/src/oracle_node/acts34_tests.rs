@@ -259,7 +259,7 @@ fn each_opponent_faces_a_villainous_choice_in_turn() {
     ] {
         compile("Creature", text).unwrap();
     }
-    let text = "Each player may discard their hand and draw cards equal to the greatest mana value of a commander they own on the battlefield or in the command zone.";
+    let text = "Each player may discard two cards and draw a card.";
     let error = compile("Sorcery", text).expect_err(text);
     assert!(error.contains("decision inside a player loop"), "{error}");
 }

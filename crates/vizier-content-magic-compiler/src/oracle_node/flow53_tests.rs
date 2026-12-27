@@ -410,8 +410,7 @@ fn a_cast_in_a_player_loop_runs_pass_by_pass() {
                 this creature leaves the battlefield, the exiled card's owner may cast that card \
                 without paying its mana cost.";
     compile("Creature — Spirit", text).unwrap_or_else(|error| panic!("{error}"));
-    let text = "Each player may discard their hand and draw cards equal to the greatest mana \
-                value of a commander they own on the battlefield or in the command zone.";
+    let text = "Each player may discard two cards and draw a card.";
     let found = compile("Sorcery", text).expect_err(text);
     assert!(found.contains("inside a player loop"), "{found}");
 }

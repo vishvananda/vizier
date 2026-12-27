@@ -157,6 +157,13 @@ fn step(instruction: &ir::Instruction, binding: u32) -> Option<Step<'_>> {
             filter,
         });
     }
+    if let ir::Operation::Draw {
+        players: ir::PlayerSet::One(ir::PlayerRef::Bound(player)),
+        amount: ir::Expr::Aggregate { objects, .. },
+    } = operation
+    {
+        return (player.0 == binding && no_draw_changes(objects)).then_some(Step::Own(instruction));
+    }
     let (ir::Operation::Draw {
         players: ir::PlayerSet::One(ir::PlayerRef::Bound(player)),
         amount: ir::Expr::Constant(_),
@@ -169,6 +176,26 @@ fn step(instruction: &ir::Instruction, binding: u32) -> Option<Step<'_>> {
         return None;
     };
     (player.0 == binding).then_some(Step::Own(instruction))
+}
+
+/// Whether no discard of a hand and no draw changes these objects: they are
+/// on the battlefield or in the command zone, so each player's number is the
+/// same whenever it is read.
+fn no_draw_changes(objects: &ir::ObjectSet) -> bool {
+    let apart = |objects: &ir::ObjectSet| {
+        matches!(
+            objects,
+            ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield | ir::EventZone::Command),
+                ..
+            }
+        )
+    };
+    if let ir::ObjectSet::Union(parts) = objects {
+        parts.iter().all(apart)
+    } else {
+        apart(objects)
+    }
 }
 
 /// A printed number of counters on permanents that the loop player controls.
