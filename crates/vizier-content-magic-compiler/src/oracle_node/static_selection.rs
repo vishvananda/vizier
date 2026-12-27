@@ -512,6 +512,7 @@ fn before_abilities(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::CardName(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -603,7 +604,7 @@ fn readable(
             | ObjectNumber::CommandZoneCasts => return Err(UNSUPPORTED),
         },
         ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::AttackingPlayer { .. } => CONTROL,
         ObjectPredicate::CardName(_)
         | ObjectPredicate::CountsAsNamed(_)

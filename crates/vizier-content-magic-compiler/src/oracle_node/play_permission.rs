@@ -830,6 +830,7 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -895,6 +896,7 @@ fn requires_land(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

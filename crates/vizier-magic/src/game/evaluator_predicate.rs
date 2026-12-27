@@ -612,6 +612,7 @@ impl Context<'_> {
             ObjectPredicate::ControlledBy(input) => {
                 queries.object_controller(object).ok_or_else(missing)? == self.player(*input)?
             }
+            ObjectPredicate::ControlledByMonarch => monarch_controls(queries, object)?,
             ObjectPredicate::ControlledByOpponentOf(input) => {
                 let controller = queries.object_controller(object).ok_or_else(missing)?;
                 queries
@@ -1049,6 +1050,20 @@ fn aggregate_objects_enforces_bounds_before_reading_any_characteristics() {
             Err(EvaluationError::MissingPredicateQuery)
         );
     }
+}
+
+/// Whether the controller of the object is the monarch.
+fn monarch_controls(
+    queries: &dyn RuntimeQueries,
+    object: &ObjectReference,
+) -> Result<bool, EvaluationError> {
+    let controller = queries
+        .object_controller(object)
+        .ok_or(EvaluationError::MissingPredicateQuery)?;
+    let monarch = queries
+        .player_fact(controller, vizier_rules::PlayerFact::Monarch)
+        .ok_or(EvaluationError::MissingPredicateQuery)?;
+    Ok(monarch != 0)
 }
 
 fn counts_as(

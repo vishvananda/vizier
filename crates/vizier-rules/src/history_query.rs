@@ -434,8 +434,10 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
-        // A recorded move does not keep the host of an attachment.
+        // A recorded move does not keep the host of an attachment or who was
+        // the monarch.
         | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::ControlledByMonarch
         // A recorded move does not keep a name, a keyword family or an attack.
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }

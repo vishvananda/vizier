@@ -668,6 +668,9 @@ pub enum ObjectPredicate {
     ControlledBy(u16),
     /// An opponent of the player in this input controls the object.
     ControlledByOpponentOf(u16),
+    /// The monarch controls the object (rule 725). Without a monarch no
+    /// object qualifies.
+    ControlledByMonarch,
     /// The player in this input owns the object.
     OwnedBy(u16),
     /// An opponent of the player in this input owns the object.
@@ -917,6 +920,7 @@ impl ObjectPredicate {
             | Self::Keyword(_)
             | Self::ControlledBy(_)
             | Self::ControlledByOpponentOf(_)
+            | Self::ControlledByMonarch
             | Self::SameObject(_)
             | Self::OwnedBy(_)
             | Self::OwnedByOpponentOf(_)
@@ -1030,6 +1034,7 @@ impl ObjectPredicate {
             | Self::Tapped
             | Self::Attacking
             | Self::CardName(_)
+            | Self::ControlledByMonarch
             | Self::CountsAsNamed(_)
             | Self::State(_)
             | Self::KeywordFamily(_)

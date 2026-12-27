@@ -790,6 +790,7 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
         ObjectPredicate::Tapped => hash.tag(13),
         ObjectPredicate::Attacking => hash.tag(14),
         ObjectPredicate::Blocking => hash.tag(15),
+        ObjectPredicate::ControlledByMonarch => hash.tag(63),
         ObjectPredicate::CountsAsNamed(name) => {
             hash.tag(62);
             hash.bytes(&name.0);

@@ -949,6 +949,7 @@ pub(super) fn lasting(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
