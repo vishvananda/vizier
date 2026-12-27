@@ -59,7 +59,7 @@ pub use component_choice::{SemanticComponentChoiceOrigin, SemanticPendingCompone
 pub(in crate::game::analysis) use damage_order_choice::incoming_spell_damage;
 pub use damage_order_choice::{
     SemanticCombatDamageChoice, SemanticDamageOrderOption, SemanticDamageOrderSubject,
-    SemanticPendingDamageOrder,
+    SemanticDamageShare, SemanticPendingDamageOrder,
 };
 pub use discard_placement_choice::{
     SemanticDiscardPlacementOrigin, SemanticPendingDiscardPlacement, SemanticPriorDiscardPlacement,

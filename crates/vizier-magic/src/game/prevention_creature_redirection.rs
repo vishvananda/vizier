@@ -161,7 +161,8 @@ pub(super) fn consumed_effect_for_object(
         | DamageInterception::StaticAbilityForOccurrence { .. }
         | DamageInterception::StaticAbilityForAffected { .. }
         | DamageInterception::CounterBacked { .. }
-        | DamageInterception::ShieldCounter { .. } => false,
+        | DamageInterception::ShieldCounter { .. }
+        | DamageInterception::EffectPart { .. } => false,
     })
 }
 
@@ -176,6 +177,7 @@ pub(super) fn optional_creature_redirection_effect(
         | DamageInterception::StaticAbilityForOccurrence { .. }
         | DamageInterception::StaticAbilityForAffected { .. }
         | DamageInterception::CounterBacked { .. }
-        | DamageInterception::ShieldCounter { .. } => None,
+        | DamageInterception::ShieldCounter { .. }
+        | DamageInterception::EffectPart { .. } => None,
     }
 }

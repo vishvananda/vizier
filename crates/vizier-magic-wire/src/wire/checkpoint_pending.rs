@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 use vizier_magic::TargetGroupRelation;
 
+use super::damage::{decode_damage_affected, encode_damage_affected};
 use crate::wire::target_relation_rule;
 
 pub(super) use super::super::variable_domain::{decode_variable_range, encode_variable_range};
@@ -517,13 +518,25 @@ pub(super) fn encode_pending_damage_order(
         authority: Some(encode_player(*authority)),
         options: options
             .iter()
-            .map(|PendingDamageInterceptionOption { id, kind, source }| {
-                private::PendingDamageInterceptionOption {
-                    option_id: *id,
-                    kind: encode_damage_interception_kind(*kind),
-                    source: source.map(encode_object_id),
-                }
-            })
+            .map(
+                |PendingDamageInterceptionOption {
+                     id,
+                     kind,
+                     source,
+                     share,
+                 }| {
+                    private::PendingDamageInterceptionOption {
+                        option_id: *id,
+                        kind: encode_damage_interception_kind(*kind),
+                        source: source.map(encode_object_id),
+                        share: share.map(|share| private::PendingDamageShare {
+                            recipient: Some(encode_damage_affected(share.recipient)),
+                            dealer: share.dealer.map(encode_object_id),
+                            amount: share.amount,
+                        }),
+                    }
+                },
+            )
             .collect(),
     }
 }
@@ -550,6 +563,19 @@ pub(super) fn decode_pending_damage_order(
                     "pending_damage_order.options.kind",
                 )?,
                 source: option.source.map(decode_object_id).transpose()?,
+                share: option
+                    .share
+                    .map(|share| {
+                        Ok::<_, WireError>(crate::DamageOrderShare {
+                            dealer: share.dealer.map(decode_object_id).transpose()?,
+                            recipient: decode_damage_affected(required(
+                                share.recipient,
+                                "pending_damage_order.options.share.recipient",
+                            )?)?,
+                            amount: share.amount,
+                        })
+                    })
+                    .transpose()?,
             })
         })
         .collect::<Result<Vec<_>, WireError>>()?;

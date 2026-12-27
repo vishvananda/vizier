@@ -181,6 +181,7 @@ pub(in crate::game) fn pending_outcome(
                         id: option.id,
                         kind: option.kind,
                         source: option.source,
+                        share: option.share(),
                     })
                     .collect(),
             })

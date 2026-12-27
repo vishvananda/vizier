@@ -440,7 +440,8 @@ fn record_rule_bodies(
             | DamageInterception::CounterBacked { .. }
             | DamageInterception::ShieldCounter { .. }
             | DamageInterception::StaticAbility { .. }
-            | DamageInterception::StaticAbilityForOccurrence { .. } => None,
+            | DamageInterception::StaticAbilityForOccurrence { .. }
+            | DamageInterception::EffectPart { .. } => None,
         })
         .collect::<Vec<_>>();
     if applied.is_empty() {

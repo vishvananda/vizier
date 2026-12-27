@@ -49,7 +49,9 @@ pub(super) fn append(
         }
         DamageInterception::CounterBacked { object, .. }
         | DamageInterception::ShieldCounter { object } => Some(ObjectReference::Live(object)),
-        DamageInterception::Effect(effect) | DamageInterception::EffectForObject { effect, .. } => {
+        DamageInterception::Effect(effect)
+        | DamageInterception::EffectForObject { effect, .. }
+        | DamageInterception::EffectPart { effect, .. } => {
             query
                 .effect(effect)
                 .and_then(|effect| match &effect.source {
