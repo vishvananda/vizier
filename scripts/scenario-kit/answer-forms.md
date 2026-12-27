@@ -1387,3 +1387,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **"You may have this creature become a copy"** (*Vesuvan Doppelganger*): the target comes first, and `A choose for $card choice 0 = $card;` says yes.
 - **Proliferate**: `A choose for $card choice 0 = [$bears, B];`, permanents and players in one list.
 - **A permanent that is turned face down and up again** (*Wall of Deceit*): both are abilities, `A activate $card ability printed 2;` and `printed 3;`.
+- **A free cast with a mandatory sacrifice** (*Wild Evocation* into *Village Rites*): `C choose for $card choice 0 = $r;`, `C choose for $r choice 0 = [$m];`, `C payment commit;`.
+- **"Unless they pay {N}"** (*Rishadan Footpad*, *Rishadan Brigand*): a player who cannot pay gets only the `choose` line. A `payment cancel` there is taken without an error, and each later line then stops.
+- **An attack that each of two players may pay for** (two *Shrouded Serpents*): one payment for each player who can pay, in the order of the triggers. A player whose creature cannot block gets no `block` line.
+- **Two "whenever you discard" triggers in the cleanup step**: `A choose for $card choice 0 = [$h1, $h2];` for the discard, then `A choose for $card choice 0 = ordered [1, 2];`.
+- **A land from exile** (*You Find Some Prisoners*): `A play $x1;`.
+- ***Hardened Scales* beside *Doubling Season***: `A choose for $hs choice 0 = true;` applies the Scales first.
+- ***Raging River***: `B choose for $river choice 0 = $b1;` then `B cancel decision;` ends the left pile; A names the attackers of the left pile in the same way.
+- **A vote for a color** (*Council Guardian*): the numbers follow white, blue, black, red, green.
+- **A creature card that asks as it enters, returned by a spell** (*Ghouls' Night Out* on *Clone*): the question names the card, `A choose for $clone choice 0 = $host;`.
+- **`cards_drawn`** counts the current turn only. Over several turns name the cards in the hand and in the library.
+- **A land that is animated by its own ability** (*Hive of the Eye Tyrant*): the automatic payment may tap the land itself. Name the other lands with `payment activate`.
+- **"An opponent chooses one —" with three players** (*Misfortune*, *Library of Lat-Nam*): `A begin_cast $card;`, `A choose for $card choice 0 = B;` for the opponent, `B choose for $card choice 0 = 2;` for the mode, then the passes. The payment is made alone. The plain `cast` line is refused, which is no fault.
+- **"An opponent's choice" on an activated ability with three players** (*Nova Pentacle*, *Cuombajj Witches*): there is no form for it, because an activation has no `begin`.
