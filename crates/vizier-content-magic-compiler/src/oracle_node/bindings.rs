@@ -1790,6 +1790,21 @@ impl Bindings {
         }
     }
 
+    /// The "any targets" that each take the same amount, and their bound: the
+    /// group of the slot, or the targets that an amount is divided among when
+    /// a branch deals to each of them instead (rule 601.2d).
+    pub(super) fn any_targets(&self, slot: u16) -> Option<(Register, u16)> {
+        if let Some((bound_slot, targets, maximum)) = self.mixed_targets
+            && slot == bound_slot
+        {
+            return Some((targets, maximum));
+        }
+        self.division
+            .as_ref()
+            .filter(|division| slot == 0 && !division.objects)
+            .map(|division| (division.targets, vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+    }
+
     /// Whether an earlier slot announces a group.
     #[must_use]
     pub fn has_groups(&self) -> bool {
