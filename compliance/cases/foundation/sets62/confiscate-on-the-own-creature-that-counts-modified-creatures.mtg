@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets62.confiscate-on-the-own-creature-that-counts-modified-creatures";
+case = "An own Confiscate makes Temperamental Oozewagg modified, so it tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Confiscate", "Temperamental Oozewagg"];
+covers = ["613.1b", "700.9", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "07b0b2ad-4364-4a8d-94d5-8bf984b23d05" as $x { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $s { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $s targeting $x;
+  A attack [$x] at B hold;
+  B block [$bear -> $x];
+  A assign combat_damage from $x = [$bear: 2, B: 2];
+}
