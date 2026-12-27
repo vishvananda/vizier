@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.eligeth-crossroads-augur-scry-two";
+case = "A scry of two after damage draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Eligeth, Crossroads Augur"];
+covers = ["701.22a", "614.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "65e15354-4258-411f-a8f1-f64f4ccb873b" as $el { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f292253-64d3-4cf2-881f-a3eea4fda388" as $jet { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; }
+}
+
+actions {
+  A cast $jet choosing { target_group 1 = [B]; };
+}

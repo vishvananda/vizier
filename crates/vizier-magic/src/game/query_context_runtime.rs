@@ -634,6 +634,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         crate::game::counted_replacement::scried_number(*self, player, count).ok()
     }
 
+    fn scry_is_drawn(&self, player: PlayerId) -> Option<bool> {
+        crate::game::counted_replacement::scry_is_drawn(*self, player).ok()
+    }
+
     fn proliferated_number(&self, player: PlayerId, times: i64) -> Option<i64> {
         crate::game::counted_replacement::proliferated_number(*self, player, times).ok()
     }

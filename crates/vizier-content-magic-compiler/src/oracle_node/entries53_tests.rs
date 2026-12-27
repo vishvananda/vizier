@@ -137,8 +137,8 @@ fn a_static_rule_regenerates_its_source() {
     assert!(compiles("Enchantment — Aura", other).is_err());
 }
 
-/// A factor or an added number of milled cards (rule 701.17a). A draw in
-/// place of a scry stays refused.
+/// A factor or an added number of milled cards (rule 701.17a), and a draw in
+/// place of a scry (rule 701.22a).
 #[test]
 fn a_rule_changes_the_number_of_milled_cards() {
     for text in [
@@ -146,12 +146,10 @@ fn a_rule_changes_the_number_of_milled_cards() {
          many cards instead.",
         "If an opponent would mill one or more cards, they mill that many \
          cards plus four instead.",
+        "If you would scry a number of cards, draw that many cards instead.",
     ] {
         compiles("Artifact", text).unwrap();
     }
-    let other = "If you would scry a number of cards, draw that many cards \
-                 instead.";
-    assert!(compiles("Artifact", other).is_err());
 }
 
 /// The number that an entry operation gives counts the counters of the entry

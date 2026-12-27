@@ -574,6 +574,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::scried_number(&self.query, player, count)
     }
 
+    fn scry_is_drawn(&self, player: PlayerId) -> Option<bool> {
+        RuntimeQueries::scry_is_drawn(&self.query, player)
+    }
+
     fn proliferated_number(&self, player: PlayerId, times: i64) -> Option<i64> {
         RuntimeQueries::proliferated_number(&self.query, player, times)
     }

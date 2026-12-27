@@ -167,32 +167,43 @@ fn milled(
     }))
 }
 
-/// "Scry that many cards plus one instead" (rules 614.1a and 701.22a). The
-/// body cancels the scry and then scries the changed number.
+/// "Scry that many cards plus one instead" and "draw that many cards
+/// instead" (rules 614.1a and 701.22a). The body cancels the scry and then
+/// scries the changed number or draws the same number.
 fn scried(
     lowering: &mut Lowering,
     recipients: &ir::PlayerSet,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    let you =
+        |set: &ir::PlayerSet| matches!(set, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
     let change = if let [cancel, ir::Instruction::Effect { operation, .. }] =
         body.instructions.as_slice()
         && matches!(modification(cancel), Some(ir::EventChange::Cancel))
-        && let ir::Operation::Scry {
-            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            amount,
-        } = operation
-        && matches!(
-            recipients,
-            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-        )
-        && let Some(change @ CountChange::Plus(_)) = amount_change(amount)
+        && you(recipients)
     {
-        change
+        if let ir::Operation::Scry { players, amount } = operation
+            && you(players)
+        {
+            amount_change(amount).filter(|change| matches!(change, CountChange::Plus(_)))
+        } else if let ir::Operation::Draw {
+            players,
+            amount: ir::Expr::EventAmount,
+        } = operation
+            && you(players)
+        {
+            Some(CountChange::Instead)
+        } else {
+            None
+        }
     } else {
+        None
+    };
+    let Some(change) = change else {
         return Err(lowering.refuse(
             "Program",
             body,
-            NodeCapability::Engine("no scry replacement but an added number"),
+            NodeCapability::Engine("no scry replacement but an added number or that many draws"),
         ));
     };
     let rule = CountRule {
