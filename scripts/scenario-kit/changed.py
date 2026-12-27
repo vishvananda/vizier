@@ -19,6 +19,7 @@ The forms:
     mirror      Mirage Mirror has become a copy of the permanent under test, and the original is gone.
     token       A token copy (Mythos of Illuna) stands in the place of the permanent under test, and the original is gone.
     tokentwice  The same with a copy of the token copy.
+    made        A token copy (Rite of Replication, Mythos of Illuna) enters where the case casts its permanent. The original stands under B.
     twin        Twincast copies the spell under test, and the original is countered.
     top         The spell under test is cast from the top of the library (Future Sight).
     kess        The instant or sorcery under test is cast from the graveyard (Kess, Dissident Mage).
@@ -29,6 +30,12 @@ The forms:
     wilding     these four look only at whether the script still runs to its end. The others replace the draw by a token,
     war         by 2 damage to B,
     waste       and by a discard of B, who is asked in the middle of the resolution.
+    idle        Words of Worship lies on the battlefield under B, and nobody uses it. Nothing may change.
+    leaves      A third player, who owns nothing, concedes while the first question of the case is open. The facts stay.
+    leftfirst   The control of `leaves`: the third player concedes before the first action. What fails here too is no fault of `leaves`.
+    quits       The player who is asked the first question of the case concedes, and the other two (a third one is added) go on. These
+    others      two look only at whether the game goes on. `others` takes the cases that have three players: the first one who is not
+    others2     asked concedes, and in `others2` the second one.
 
 The card under test is the one that gives the case its name. A form leaves out each case that it does not fit, by the zones, by the
 facts and by words of the card's text; so a form that fits changes nothing that the text can see. This choice is made with regular
@@ -251,6 +258,79 @@ def third(case):
     return scripts
 
 
+def idle(case):
+    need(not WHOLE.search(case.check) and not re.search(r"B\.(battlefield|\w*permanents)", case.check))
+    case.add_card("Words of Worship", "$xidle", "B", "battlefield")
+    return [case]
+
+
+QUESTION = re.compile(r"\b([ABC]) choose for ")
+
+
+def seated(case):
+    """The case with a third player, who owns nothing and whose turn never comes; no matter what the cards say of players."""
+    need("opening_hand" not in case.state and "variant" not in case.state and "priority {" not in case.state)
+    need(not re.search(r"\bC\b", STRING.sub("", case.state[case.state.index("state {"):] + case.actions)))
+    order = re.search(r"upcoming = \[([AB, ]*)\];", case.state)
+    need(order and {"A", "B"} == set(re.findall("[AB]", order[1])))
+    case.replace(order, f"upcoming = [{order[1]}, {'B, A, B, C, A' if order[1].strip().endswith('A') else 'A, B, C, A, B'}];")
+    lines = "".join(f"\n  player {p} {{ life = 20; }}" for p in "ABC" if not re.search(rf"\bplayer {p} \{{", case.state))
+    case.state = re.sub(r"(turn \{[^}]*\})", lambda m: m[1] + lines, case.state, count=1)
+    if re.search(r"(?m)^\s*mana [AB] =", case.state):
+        case.state = re.sub(r"(turn \{[^}]*\})", r"\1\n  mana C = {};", case.state, count=1)
+    return case
+
+
+def question(case):
+    """(the actions before the first question, the asked player, the actions from the answer on)"""
+    asked = QUESTION.search(STRING.sub(lambda m: " " * len(m[0]), case.actions))
+    need(asked and "concede" not in case.actions)
+    return case.actions[:asked.start()], asked[1], case.actions[asked.start():]
+
+
+def leaves(case):
+    before, _, after = question(seated(case))
+    case.actions = re.sub(r"\bB pass priority;", "B pass priority; C pass priority;", before) + "C concede;\n  " + after
+    return [case]
+
+
+def leftfirst(case):
+    question(seated(case))
+    case.actions = "\n  C concede;" + case.actions
+    return [case]
+
+
+def goes_on(case, before, leaver, answer=""):
+    """After the concession the two others pass, in one of the two orders."""
+    case.check = f"legal;\n{leaver}.participation = conceded;\n"
+    first, second = (p for p in "ABC" if p != leaver)
+    scripts = []
+    for one, two in ((first, second), (second, first)):
+        other = case.copy()
+        other.actions = f"{before}{leaver} concede;\n  {answer}\n  {one} pass priority;\n  {two} pass priority;\n}}\n"
+        scripts.append(other)
+    return scripts
+
+
+def quits(case):
+    three = re.search(r"\bC\b", STRING.sub("", case.state[case.state.index("state {"):]))
+    before, asked, _ = question(case if three else seated(case))
+    return goes_on(case, before if three else re.sub(r"\bB pass priority;", "B pass priority; C pass priority;", before), asked)
+
+
+def others(case, which=0):
+    need(re.search(r"upcoming = \[[^\]]*C", case.state))
+    before, asked, after = question(case)
+    leaver = [p for p in "ABC" if p != asked][which]
+    answer = after[:after.index(";") + 1]
+    need(not re.search(rf"(?<![\w$]){leaver}(?!\w)", answer))
+    return goes_on(case, before, leaver, answer)
+
+
+def others2(case):
+    return others(case, 1)
+
+
 def checkpoint(case):
     parts, depth, at = [], 0, 0
     for match in re.finditer(r'"[^"]*"|//[^\n]*|[{};]', case.actions):
@@ -342,6 +422,7 @@ def token(case):
 
 
 def tokentwice(case):
+    need("$created_token_" not in case.actions + case.check)                        # tokens are named by their place in the store, and an exiled token leaves its place
     [case] = token(case)
     need(not any("Legendary" in (row["type_line"] if row else "") for row in [case.pack.get(m[1]) for m in re.finditer(r'card (?:oracle )?"([^"]*)" as \$xfirst\b', case.state)]))
     case.add_card("Mythos of Illuna", "$xmyth2", "A", "hand")
@@ -349,6 +430,40 @@ def tokentwice(case):
     case.act("cast $xmyth2 targeting $created_token_1", blue=2, colorless=2)
     case.act("cast $xgone2 targeting $created_token_1", colorless=7)
     return [case]
+
+
+def made(case, control=False):
+    """With control the permanent is cast as in the case, beside the same other cards: what fails there too does not come from the token."""
+    case.in_main_phase()
+    match, row, it = case.under_test("hand")
+    text, types = text_of(row), row["type_line"]
+    need(re.search("Creature|Artifact|Enchantment|Planeswalker", types) and not re.search("Aura|Saga|Battle|Room|Class|Case|Land", types) and " // " not in row["name"])
+    need(re.search(r"[Ee]nters|As .* enters", text))
+    need(not re.search(r"\bcast\b|\bspent\b|[Kk]ick|\bX\b|from your hand|[Cc]onverge|[Ss]unburst|[Dd]evour|[Uu]nleash|[Ee]cho\b|nontoken|\btokens? you control|[Oo]ffspring|[Ss]quad|[Gg]ift|[Bb]argain|[Cc]ycling"
+                       r"|leaves the battlefield|\bdies\b|owner's hand|[Ss]acrifice (this|it)\b", text))
+    cast = re.match(r"\s*A cast " + named(it).pattern + r"( hold)?;", case.actions)
+    need(cast and not case.actions[cast.end():].lstrip().startswith("A payment") and str(case.pack.names.get("Doubling Season")) not in case.state and "illegal;" not in case.check and "A.mana" not in case.check and "graveyard." not in case.check and not WHOLE.search(case.check))
+    need(not re.search(named(it).pattern + r"\.(zone = (?!battlefield)|name|controlled_since|owner)", case.check) and not re.search(r"\$\w+\.tapped", case.check))
+    need(not SHY.search(text))
+    creature, pool = "Creature" in types, re.search(r"mana A = \{([^}]*)\}", case.state)
+    need(creature or not (pool and "red" in pool[1] and "green" in pool[1]))        # with both, the token of the Mythos fights
+    for name, variable, player, zone in ((row["name"], "$xfirst", "B", "battlefield"), ("Rite of Replication" if creature else "Mythos of Illuna", "$xmyth", "A", "hand")):
+        case.add_card(name, variable, player, zone)
+    if creature and row.get("toughness") in ("0", "*", "1+*"):                      # it must live until it is copied
+        case.state = re.sub(r"(as \$xfirst \{[^}]*?)( \})", r'\1 counters = {"+1/+1": 3};\2', case.state, count=1)
+    case.add_mana("A", white=3, blue=5, black=3, colorless=7)
+    if control:
+        return [case]
+    count = lambda text: re.sub(r"\$created_token_(\d+)", lambda m: f"$created_token_{int(m[1]) + 1}", text)
+    case.actions = "\n  A cast $xmyth targeting $xfirst" + (cast[1] or "") + ";" + named(it).sub("$created_token_1", count(case.actions[cast.end():]))
+    case.check = named(it).sub("$created_token_1", count(case.check))
+    # "As this enters, choose ..." is asked while the spell that makes the token resolves.
+    scripts, parts = [case], case.actions.split("choose for $created_token_1")
+    for i in range(1, min(len(parts), 5)):
+        other = case.copy()
+        other.actions = "".join(part + "choose for $xmyth" for part in parts[:i]) + "choose for $created_token_1".join(parts[i:])
+        scripts.append(other)
+    return scripts
 
 
 def twin(case):
@@ -508,8 +623,8 @@ def waste(case):
     return scripts
 
 
-FORMS = {form.__name__: form for form in (swap, owner, third, checkpoint, phased, borrowed, mirror, token, tokentwice, twin, top, kess, karador, free, flash,
-                                          worship, wilding, war, waste)}
+FORMS = {form.__name__: form for form in (swap, owner, third, checkpoint, phased, borrowed, mirror, token, tokentwice, made, twin, top, kess, karador, free, flash,
+                                          worship, wilding, war, waste, idle, leaves, leftfirst, quits, others, others2)}
 
 
 def scripts(form, pack, path):
