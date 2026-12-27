@@ -188,7 +188,7 @@ const EMPTY_STACK_BOUNDARIES: &[(MagicTurnPart, EmptyStackBoundary)] = &[
 ];
 
 /// The rule of the commits that end a turn and begin the next one.
-pub(super) const TURN_ADVANCE: RuleTag = RuleTag(25);
+pub(in crate::game) const TURN_ADVANCE: RuleTag = RuleTag(25);
 
 impl MagicEngine {
     pub(super) fn advance_empty_stack(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
@@ -270,6 +270,9 @@ impl MagicEngine {
     }
 
     fn begin_draw_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        if let Some(outcome) = self.try_commit_settled_draw_step(meta) {
+            return outcome;
+        }
         if let Some(skipped) = super::skip_replacement::skipped_draw_step(self) {
             return self.skip_draw_step(meta, skipped);
         }
@@ -389,9 +392,11 @@ impl MagicEngine {
             Ok(value) => value,
             Err(code) => return faulted(code),
         };
+        let settled = self.settled_isolated_phase_ready();
         let mut mutations = Vec::new();
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         if self.active_player().is_none() {
@@ -411,6 +416,13 @@ impl MagicEngine {
                 before: self.active_flow().priority.clone(),
                 after: PriorityState::Unavailable,
             });
+        }
+        if settled {
+            return self.commit_settled_isolated_events(
+                meta,
+                RulesSource::Rule(RuleTag(21)),
+                mutations,
+            );
         }
         self.commit(meta, RulesSource::Rule(RuleTag(21)), mutations)
     }
@@ -1549,7 +1561,7 @@ fn priority_window(holder: PlayerId, revision: u64) -> PriorityState {
     }
 }
 
-pub(super) fn with_part(
+pub(in crate::game) fn with_part(
     before: &TurnMachineState,
     phase: PhaseKind,
     step: Option<StepKind>,

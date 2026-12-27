@@ -49,6 +49,8 @@ const HAS_CLASS_OR_MONSTROSITY_TRIGGERS: u64 = 1 << 16;
 const HAS_LEGENDARY: u64 = 1 << 17;
 const HAS_GOADERS: u64 = 1 << 18;
 const HAS_MIRACLE: u64 = 1 << 19;
+const HAS_NON_BATTLEFIELD_ETB_TRIGGERS: u64 = 1 << 20;
+const HAS_NON_BATTLEFIELD_STEP_TRIGGERS: u64 = 1 << 21;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct SimpleTapMana {
@@ -75,6 +77,7 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) has_counted_additional_cost: bool,
     pub(crate) has_simple_mana_cost: bool,
     pub(crate) is_plain_hand_spell: bool,
+    pub(crate) is_plain_land: bool,
     pub(crate) has_distinct_printed_ordinals: bool,
     pub(crate) has_mana_ability: bool,
     pub(crate) simple_tap_mana: Option<SimpleTapMana>,
@@ -168,6 +171,11 @@ impl PackRuntimeIndex {
                     && ability.traits.contains(&AbilityTrait::TriggeredAbility)
                     && ability.programs.resolution.is_some()
                 {
+                    let non_battlefield = ability
+                        .active_zones
+                        .zones
+                        .iter()
+                        .any(|zone| *zone != AbilityZone::Battlefield);
                     if flags & HAS_DAMAGE_TRIGGERS == 0
                         && trigger.observes(TriggerEventKind::Damage)
                     {
@@ -177,6 +185,18 @@ impl PackRuntimeIndex {
                         && trigger.observes(TriggerEventKind::StepOrPhase)
                     {
                         flags |= HAS_STEP_TRIGGERS;
+                    }
+                    if non_battlefield
+                        && flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS == 0
+                        && trigger.event == TriggerEventKind::StepOrPhase
+                    {
+                        flags |= HAS_NON_BATTLEFIELD_STEP_TRIGGERS;
+                    }
+                    if non_battlefield
+                        && flags & HAS_NON_BATTLEFIELD_ETB_TRIGGERS == 0
+                        && trigger.observes(TriggerEventKind::ZoneChange)
+                    {
+                        flags |= HAS_NON_BATTLEFIELD_ETB_TRIGGERS;
                     }
                 }
             }
@@ -218,7 +238,9 @@ impl PackRuntimeIndex {
         }
         let undaunted = catalog.registries.keywords.id_for("Undaunted");
         let snow_supertype = catalog.registries.supertypes.id_for("Snow");
+        let legendary_supertype = catalog.registries.supertypes.id_for("Legendary");
         let creature_type = catalog.registries.card_types.id_for("Creature");
+        let land_type = catalog.registries.card_types.id_for("Land");
         let safe_evergreen_keywords = [
             "Flying",
             "First strike",
@@ -354,6 +376,19 @@ impl PackRuntimeIndex {
                     .keywords
                     .iter()
                     .all(|keyword| safe_evergreen_keywords.contains(keyword));
+            let is_plain_land = card_def.is_some_and(|card| card.layout == Layout::Normal)
+                && land_type.is_some_and(|land| face.type_line.card_types.as_slice() == [land])
+                && !legendary_supertype
+                    .is_some_and(|legendary| face.type_line.supertypes.contains(&legendary))
+                && face.keywords.is_empty()
+                && face.abilities.iter().all(|id| {
+                    catalog.ability(*id).is_some_and(|ability| {
+                        ability.kind == AbilityKind::Activated
+                            && ability.programs.continuous.is_empty()
+                            && ability.programs.replacement.is_none()
+                            && ability.trigger.is_none()
+                    })
+                });
             let is_snow =
                 snow_supertype.is_some_and(|snow| face.type_line.supertypes.contains(&snow));
             let is_creature =
@@ -378,6 +413,7 @@ impl PackRuntimeIndex {
                 has_counted_additional_cost,
                 has_simple_mana_cost,
                 is_plain_hand_spell,
+                is_plain_land,
                 has_distinct_printed_ordinals,
                 has_mana_ability,
                 simple_tap_mana,
@@ -494,6 +530,16 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_miracle(&self) -> bool {
         self.flags & HAS_MIRACLE != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_non_battlefield_etb_triggers(&self) -> bool {
+        self.flags & HAS_NON_BATTLEFIELD_ETB_TRIGGERS != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_non_battlefield_step_triggers(&self) -> bool {
+        self.flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS != 0
     }
 
     #[must_use]

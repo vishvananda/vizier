@@ -380,6 +380,11 @@ impl MagicEngine {
                 .position(|grant| grant.phase == PhaseKind::Ending)
         });
         let Some(added) = added else {
+            if self.active_flow().turn.schedule.is_none()
+                && let Some(outcome) = self.try_commit_settled_turn_advance(meta)
+            {
+                return outcome;
+            }
             return self.advance_turn(meta);
         };
         let holder = self.priority_starter();
@@ -473,8 +478,14 @@ impl MagicEngine {
         if step == Some(StepKind::Upkeep) {
             after_turn.record_upkeep_start(self.state.next_timestamp);
         }
+        let settled_phase = along.is_empty()
+            && before_turn.schedule.is_none()
+            && self.settled_isolated_phase_ready()
+            && (before_turn.step != Some(StepKind::Upkeep)
+                || !self.state.has_objects_with_designations());
         let mut mutations = along;
         if before_turn.step == Some(StepKind::Upkeep)
+            && !settled_phase
             && let Some(player) = active
         {
             mutations.extend(self.clear_upkeep_combat_history(player));
@@ -482,12 +493,22 @@ impl MagicEngine {
         let leaves_combat = before_turn.phase == PhaseKind::Combat;
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
         if leaves_combat {
-            self.leave_combat(&transition, &mut mutations);
-        } else if matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
+            if settled_phase {
+                mutations.push(MagicEventKind::CombatChanged {
+                    game: self.state.active_game_id(),
+                    flow: self.active_flow_id(),
+                    before: self.active_flow().combat.clone().map(Box::new),
+                    after: None,
+                });
+            } else {
+                self.leave_combat(&transition, &mut mutations);
+            }
+        } else if !settled_phase && matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
             // "Until your next end step" or upkeep ends as that step begins.
             self.append_duration_expirations(&self.state, &transition, &mut mutations);
         }
         if next == PhaseKind::PrecombatMain
+            && !settled_phase
             && let Some(player) = active
         {
             match crate::game::saga::advance_lore(self.rules_query(), player) {
@@ -527,10 +548,15 @@ impl MagicEngine {
                     .map(Box::new),
             });
         }
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled_phase
+            && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         mutations.push(self.priority_after_passes(holder));
+        if settled_phase {
+            return self.commit_settled_isolated_events(meta, RulesSource::Rule(rule), mutations);
+        }
         self.commit(meta, RulesSource::Rule(rule), mutations)
     }
 }

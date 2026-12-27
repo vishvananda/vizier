@@ -399,6 +399,14 @@ impl CardPack {
         self.runtime_index.has_miracle()
     }
 
+    pub(crate) fn has_non_battlefield_etb_triggers(&self) -> bool {
+        self.runtime_index.has_non_battlefield_etb_triggers()
+    }
+
+    pub(crate) fn has_non_battlefield_step_triggers(&self) -> bool {
+        self.runtime_index.has_non_battlefield_step_triggers()
+    }
+
     pub(crate) fn face_spell_info(
         &self,
         face: vizier_content_magic::FaceDefId,

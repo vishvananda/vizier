@@ -94,6 +94,11 @@ impl MagicEngine {
         if self.priority_holder() != Some(meta.player) || !self.sorcery_timing(meta.player) {
             return rejected(CommandRejection::LandTiming);
         }
+        if selected_face.is_none()
+            && let Some(outcome) = self.try_commit_settled_land_play(meta, object)
+        {
+            return outcome;
+        }
         if !super::exile_play_permission::land_origin_allowed(self, meta.player, object) {
             return rejected(CommandRejection::NotInHand);
         }

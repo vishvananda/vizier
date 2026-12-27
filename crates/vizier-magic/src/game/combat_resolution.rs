@@ -78,6 +78,7 @@ impl MagicEngine {
             None => return faulted(EngineFault::StepOrdinalOverflow),
         };
         let active = self.priority_starter();
+        let settled = self.settled_isolated_phase_ready();
         let mut mutations = Vec::new();
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
         mutations.push(MagicEventKind::CombatChanged {
@@ -86,10 +87,18 @@ impl MagicEngine {
             before: before_combat.map(Box::new),
             after: after_combat.map(Box::new),
         });
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+        if !settled && let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations)
+        {
             return faulted(error);
         }
         mutations.push(self.combat_priority(active));
+        if settled {
+            return self.commit_settled_isolated_events(
+                meta,
+                RulesSource::Rule(RuleTag(33)),
+                mutations,
+            );
+        }
         self.commit(meta, RulesSource::Rule(RuleTag(33)), mutations)
     }
 

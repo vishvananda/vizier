@@ -28,7 +28,7 @@ pub(super) mod deathtouch;
 #[path = "state_based_counter_cancellation.rs"]
 pub(super) mod counter_cancellation;
 
-pub(super) const STATE_BASED_RULE: RuleTag = RuleTag(704);
+pub(in crate::game) const STATE_BASED_RULE: RuleTag = RuleTag(704);
 
 /// The state-based mutations after a command's own events, when they may
 /// have changed anything the actions read. A command begins at a state

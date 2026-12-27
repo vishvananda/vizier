@@ -23,7 +23,7 @@ use crate::state::{
 };
 
 /// The engine's record of the past: no rule of its own.
-pub(super) const RULES_HISTORY: RuleTag = RuleTag(100_000);
+pub(in crate::game) const RULES_HISTORY: RuleTag = RuleTag(100_000);
 
 /// Observations grouped by game instance, keeping the single-game common case
 /// inline without heap allocations.

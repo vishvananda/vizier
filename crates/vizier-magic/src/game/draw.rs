@@ -28,7 +28,7 @@ pub(super) fn card_types_allowed(
         }))
 }
 
-pub(super) fn next_card_event(
+pub(in crate::game) fn next_card_event(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
