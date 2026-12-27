@@ -1014,12 +1014,18 @@ pub(super) fn advance(
     {
         return faulted(error);
     }
-    if let Err(error) = validate(engine, &in_flight) {
+    // The questions of an entry inside a resolution are read from the
+    // evaluation of the stored cursor, and so is the check of the answers: a
+    // rebuild starts where that evaluation waits (rule 614.12a).
+    engine.in_flight = Some(in_flight);
+    if let Some(Err(error)) = engine
+        .in_flight
+        .as_ref()
+        .map(|cursor| validate(engine, cursor))
+    {
+        engine.in_flight = None;
         return faulted(error);
     }
-    // The questions of an entry inside a resolution are read from the
-    // evaluation of the stored cursor.
-    engine.in_flight = Some(in_flight);
     let Some(outcome) = engine
         .in_flight
         .as_ref()
