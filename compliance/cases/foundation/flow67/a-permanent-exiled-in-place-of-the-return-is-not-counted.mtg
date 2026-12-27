@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow67.a_permanent_exiled_in_place_of_the_return_is_not_counted";
+case = "An unearthed creature is exiled in the place of the return to the hand, and Paradoxical Outcome draws no card for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["702.84a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "be9d1346-4416-4ade-ae84-7a4121e0bd12" as $zombie { owner = A; zone = graveyard; }
+  card oracle "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; }
+}
+
+actions {
+  A activate $zombie ability printed 1;
+  A cast $card targeting $zombie;
+}
