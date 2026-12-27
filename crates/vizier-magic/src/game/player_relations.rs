@@ -193,6 +193,8 @@ pub(super) fn object_player(
         attached_player(query, object)
     } else if kind == QueryKind::ChosenPlayer {
         chosen_player(query, object)
+    } else if kind == QueryKind::ProtectedByOpponent {
+        protector(query, object)
     } else {
         return RuntimeLookup::Unavailable;
     };
@@ -279,6 +281,15 @@ fn attached_player(query: RulesQuery<'_>, object: &ObjectReference) -> Option<Pl
                 }
             })
         }
+    }
+}
+
+/// The protector of a battle that is on the battlefield now.
+fn protector(query: RulesQuery<'_>, object: &ObjectReference) -> Option<PlayerId> {
+    if let ObjectReference::Live(battle) = known(query, object)? {
+        super::battle::protector(query, battle)
+    } else {
+        None
     }
 }
 
