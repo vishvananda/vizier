@@ -150,6 +150,17 @@ fn rebuild_program(
     Ok(evaluation)
 }
 
+/// The evaluation of the waiting instruction, before it runs.
+pub(in crate::game::resolution_evaluation) fn restart(
+    view: &MagicEngine,
+    object: vizier_core::ObjectId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    let context = super::super::context::Context::load(view.rules_query(), object)?;
+    let mut evaluation = context.new_evaluation(view.rules_query())?;
+    super::super::staged_prefix::start_entry(view, &context, object, &mut evaluation)?;
+    Ok(evaluation)
+}
+
 /// Evaluate from the cursor to the entry that asks.
 pub(in crate::game::resolution_evaluation) fn continue_to_entry(
     view: &MagicEngine,
