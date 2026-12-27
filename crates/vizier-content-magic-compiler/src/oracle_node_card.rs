@@ -741,6 +741,7 @@ fn validate_declarations(
     if card.faces.len() != 1 && lowered.iter().any(|ability| matches!(ability,
         NodeAbility::Group(group) if matches!(group.declaration, Some(oracle_node::NodeDeclaration::Restriction(_)))
             || group.catalog.is_some_and(|(_, mechanic)| mechanic == oracle_node::casting::CAST_CONDITION_MECHANIC)
+            || group.parts.iter().any(|part| part.mechanic_id == Some(oracle_node::HELD_AS_CAST_MECHANIC))
     )) {
         return Err(FaceRefusal::Declaration);
     }

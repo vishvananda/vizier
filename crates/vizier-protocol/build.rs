@@ -119,6 +119,13 @@ fn main() -> Result<(), BuildError> {
         r#"#[expect(clippy::struct_excessive_bools, reason = "independent facts of one zone change are not mutually exclusive states")]"#);
     prost.type_attribute(".vizier.mtg.private.v2.EvaluationObjectSelection",
         r#"#[expect(clippy::struct_excessive_bools, reason = "independent facts of one selection are not mutually exclusive states")]"#);
+    for choices in [
+        ".vizier.mtg.v2.StackChoices",
+        ".vizier.recipient.v1.Choices",
+    ] {
+        prost.message_attribute(choices,
+            r#"#[expect(clippy::struct_excessive_bools, reason = "independent choices of one casting are not mutually exclusive states")]"#);
+    }
     prost.compile_fds(descriptor_set)?;
 
     Ok(())

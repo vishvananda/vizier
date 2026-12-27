@@ -346,6 +346,8 @@ mod game_actions_tests;
 #[cfg(test)]
 mod game_loss_tests;
 mod gift;
+mod held_as_cast;
+pub(crate) use held_as_cast::MECHANIC as HELD_AS_CAST_MECHANIC;
 #[cfg(test)]
 mod granted_trigger_tests;
 #[cfg(test)]

@@ -37,6 +37,8 @@ pub(in crate::game) struct CastRecord {
     emerged: bool,
     /// The X of an optional additional cost, which is how often it was paid.
     additional: bool,
+    /// What the card's "as you cast this spell" condition answered.
+    held: bool,
 }
 
 impl CastRecord {
@@ -62,6 +64,7 @@ impl CastRecord {
                 .variables
                 .get(&crate::state::VariableId(0))
                 .is_some_and(|times| times.get() > 0),
+            held: spell.choices.held_as_cast,
         }
     }
 
@@ -325,6 +328,7 @@ pub(in crate::game) fn holds(
         CastFact::CostPaid(CastCostKind::Additional) => record.additional,
         CastFact::Bargained => record.bargained,
         CastFact::Foretold => record.via_rule(super::foretell::FORETELL_CAST),
+        CastFact::HeldAsCast => record.held,
         CastFact::Arrived { .. } => false,
     });
     fact != test.negated

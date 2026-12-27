@@ -25,6 +25,7 @@ pub(in crate::wire) fn paid_election_roundtrips_and_unknown_recipient_tag_refuse
                 mode_chooser: None,
                 gift: GiftPromise::Unannounced,
                 main_phase_caster: None,
+                held_as_cast: false,
                 cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
                 times_kicked: 0,
                 second_kicker: vizier_magic::state::SecondKickerPayment::default(),

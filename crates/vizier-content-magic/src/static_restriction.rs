@@ -322,6 +322,9 @@ pub enum StaticRestriction {
     TriggerRule,
     /// The ability's condition program says who can cast the spell now.
     CastOnlyIf,
+    /// The ability's condition program says what the spell keeps as its
+    /// casting is completed.
+    HeldAsCast,
     /// The ability's condition program says who can cast the spell as though
     /// it had flash.
     FlashIfCondition,
@@ -1866,6 +1869,7 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         }
         RestrictionKind::TriggerRule => Some(StaticRestriction::TriggerRule),
         RestrictionKind::CastOnlyIf => Some(StaticRestriction::CastOnlyIf),
+        RestrictionKind::HeldAsCast => Some(StaticRestriction::HeldAsCast),
         RestrictionKind::FlashIfCondition => Some(StaticRestriction::FlashIfCondition),
         RestrictionKind::ReplaceLifeGainWithDraw => {
             Some(StaticRestriction::ReplaceLifeGainWithDraw)

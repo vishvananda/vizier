@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.flow53.fencing-faerie-arrives-after-the-cast";
+case = "A Faerie that arrives after the cast does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["601.2i", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, white: 2, blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "450a9b73-9024-4103-b9f9-216a2f395cff" as $spell { owner = A; zone = hand; }
+  card oracle "a984db23-40ea-428d-829f-e944267280f8" as $mite { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$big]; variable x = 1; };
+  A cast $mite;
+  A pass priority;
+  B pass priority;
+}

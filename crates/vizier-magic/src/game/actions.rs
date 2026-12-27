@@ -792,6 +792,14 @@ impl MagicEngine {
             .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
         let cast_via = self.selected_alternative_cast_method(subject, &locked_choices, cast_via);
         locked_choices.main_phase_caster = super::addendum::capture(self, caster, spell_program);
+        locked_choices.held_as_cast =
+            match super::held_as_cast::capture(self, caster, subject, &source_plan) {
+                Ok(held) => held,
+                Err(error) => {
+                    self.in_flight = in_flight;
+                    return faulted(error);
+                }
+            };
         let spell = crate::state::SpellState {
             controller: caster,
             cast_from: old_location,
