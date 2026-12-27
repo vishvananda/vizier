@@ -124,8 +124,6 @@ pub(super) enum Child {
     Ability(Box<NodeAbility>),
 }
 
-// A level band's catalog role does not yet bind a grant and its companion
-// separately. Keep that restriction while station consumes grant-only nodes.
 fn level_child(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<LevelChild> {
     if let Some(quality) = protection(ability) {
         // A band's protection is a contribution of the source, as each other
@@ -142,15 +140,6 @@ fn level_child(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<LevelC
         });
     }
     let child = child(lowering, ability)?;
-    if matches!(&child, Child::Ability(node)
-        if matches!(node.as_ref(), NodeAbility::Static(static_ability) if static_ability.grant.is_some()))
-    {
-        return Err(lowering.refuse(
-            "Ability",
-            ability,
-            NodeCapability::Engine("level band that grants an ability"),
-        ));
-    }
     Ok(LevelChild::Child(child))
 }
 
@@ -243,7 +232,7 @@ fn level_activation(lowering: &mut Lowering, cost: &ir::Cost) -> Lowered<NodeAbi
 
 #[cfg(test)]
 mod tests {
-    use super::{Child, Lowering, NodeAbility, child, level_child};
+    use super::{Child, Lowering, NodeAbility, child};
     use oracle_ir_grammar::model::ir;
 
     fn artifact_mana_grant() -> ir::Ability {
@@ -292,7 +281,6 @@ mod tests {
             grant.granted.ability,
             NodeAbility::Activated(activation) if activation.mana_ability
         ));
-        assert!(level_child(&mut Lowering::default(), &ability).is_err());
     }
 
     #[test]

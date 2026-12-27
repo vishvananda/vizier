@@ -35,3 +35,10 @@ fn class_level_holds_two_player_rules() {
     let keyword = "{1}{G}: Level 2\nFlying\n{3}{G}: Level 3\nYou have no maximum hand size.";
     assert!(!compiles("Enchantment — Class", keyword));
 }
+
+/// The band gates the grant of an ability (rule 711.2).
+#[test]
+fn level_band_grants_an_ability() {
+    let text = "Level up {1}{G}\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"";
+    assert!(compiles("Creature — Elf", text));
+}

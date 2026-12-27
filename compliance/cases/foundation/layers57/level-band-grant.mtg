@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers57.level_band_grant";
+case = "A grant of the last level band reaches another Elf after the level up, over a stored state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:layers57-level-grant", "leveler", "mana"];
+covers = ["702.87a", "711.2", "611.3a"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a011aefe-5853-4435-b686-179e931ba897" as $joraga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = { "level": 4 }; tapped = true; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top; }
+}
+
+actions {
+  A activate $joraga ability printed 1;
+  checkpoint;
+  A cast $warrior;
+}
