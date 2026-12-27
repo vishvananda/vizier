@@ -349,6 +349,7 @@ fn created(
         | EventAmount::Available
         | EventAmount::Counted
         | EventAmount::SeveralPlayers
+        | EventAmount::PlayerCount(_)
         | EventAmount::Unstored(_)
         | EventAmount::Read(_) => None,
     };

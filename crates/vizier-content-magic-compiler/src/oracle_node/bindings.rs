@@ -1177,12 +1177,30 @@ pub enum EventAmount {
     /// the engine part that is missing.
     Unstored(&'static str),
     Read(Register),
+    /// The number of players that the damage event damaged, which the text
+    /// reads as "for each opponent dealt damage".
+    PlayerCount(Register),
     /// The amount that the prevention of an event body removed. The text
     /// reads it as the result of that instruction (rule 615.5).
     Prevented {
         result: u32,
         read: Option<Register>,
     },
+}
+
+impl EventAmount {
+    /// Whether the program takes the amount as a parameter.
+    pub(super) const fn is_read(self) -> bool {
+        matches!(
+            self,
+            Self::Read(_) | Self::PlayerCount(_) | Self::Prevented { read: Some(_), .. }
+        )
+    }
+
+    /// Whether that amount is the number of damaged players.
+    pub(super) const fn counts_players(self) -> bool {
+        matches!(self, Self::PlayerCount(_))
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

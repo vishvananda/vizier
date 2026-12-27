@@ -239,6 +239,7 @@ pub(in crate::game) fn observe(
     let mut positions: BTreeMap<Group<'_>, usize> = BTreeMap::new();
     // The excess of one permanent counts once, not once for each source.
     let mut counted = std::collections::BTreeSet::new();
+    let mut players = std::collections::BTreeSet::new();
     for assignment in &damage.assignments {
         let kind_matches = match watch.kind {
             DamageKindFilter::Any | DamageKindFilter::Excess => true,
@@ -312,7 +313,7 @@ pub(in crate::game) fn observe(
                 DamageWatchGrouping::EachPair => (Some(&assignment.source), Some(damaged)),
                 DamageWatchGrouping::EachSource => (Some(&assignment.source), None),
                 DamageWatchGrouping::EachRecipient => (None, Some(damaged)),
-                DamageWatchGrouping::Batch => (None, None),
+                DamageWatchGrouping::Batch | DamageWatchGrouping::BatchPlayers => (None, None),
             };
             let position = *positions.entry(group).or_insert_with(|| {
                 observations.push((group, GameInt::ZERO, &assignment.source));
@@ -323,6 +324,20 @@ pub(in crate::game) fn observe(
             if keeps && members[position].last() != Some(&assignment.source) {
                 members[position].push(assignment.source.clone());
             }
+            // A count of players takes each damaged player once.
+            let amount = match (watch.grouping, damaged) {
+                (DamageWatchGrouping::BatchPlayers, Damaged::Player(player)) => {
+                    GameInt::new(i64::from(players.insert(player)))
+                }
+                (DamageWatchGrouping::BatchPlayers, Damaged::Permanent(_)) => GameInt::ZERO,
+                (
+                    DamageWatchGrouping::EachPair
+                    | DamageWatchGrouping::EachSource
+                    | DamageWatchGrouping::EachRecipient
+                    | DamageWatchGrouping::Batch,
+                    _,
+                ) => amount,
+            };
             let total = &mut observations[position].1;
             *total = total
                 .checked_add(amount)

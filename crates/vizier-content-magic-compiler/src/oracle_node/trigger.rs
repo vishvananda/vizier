@@ -426,6 +426,11 @@ impl NodeTrigger {
             ));
         }
         self.check_attached_combat_dealer(lowering, ability, body)?;
+        if body.counts_damaged_players
+            && let TriggerSubject::MatchingDamage(watch) = &mut self.spec.subject
+        {
+            watch.grouping = vizier_content_magic::DamageWatchGrouping::BatchPlayers;
+        }
         if self.spec.event != TriggerEventKind::Damage {
             // Only the recipient is common to damage and tap. The tap
             // cannot supply a damage amount or the damage source.
