@@ -360,6 +360,9 @@ pub(super) fn plan(
             attachments,
             target,
         )?),
+        CoreActionEffect::UnattachObjects { attachments } => sink
+            .mutations
+            .extend(super::attach_object::unattach_events(engine, attachments)),
         CoreActionEffect::BindReanimatedAura {
             ability,
             controller,

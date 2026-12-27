@@ -862,6 +862,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::RedirectAttachedDamageToTarget,
     vizier_rules::ActionKind::DetachAttachedObject,
     vizier_rules::ActionKind::AttachObjects,
+    vizier_rules::ActionKind::UnattachObjects,
     vizier_rules::ActionKind::CounterStackObjectTo,
     vizier_rules::ActionKind::GraveyardAttachmentChoice,
     vizier_rules::ActionKind::ReanimateTargetOnSourceHost,

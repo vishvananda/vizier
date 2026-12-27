@@ -2126,7 +2126,8 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 // An Equipment or Aura changes what it is attached to.
                 | ActionKind::AttachSourceToTarget
                 | ActionKind::AttachTargetToTarget
-                | ActionKind::AttachObjects,
+                | ActionKind::AttachObjects
+                | ActionKind::UnattachObjects,
             ..
         }
     )

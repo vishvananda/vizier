@@ -1320,6 +1320,9 @@ tagged_kinds! {
         RecordGivenGift = 993 => effect_action_contract::contract(kind),
         /// Attach each member of a set to one host (rule 701.3).
         AttachObjects = 320 => action_contract::attach_objects_contract(),
+        /// Unattach each member of a set from what it is attached to (rule
+        /// 701.3d).
+        UnattachObjects = 1120 => action_contract::unattach_objects_contract(),
         /// Counter a spell and put its card somewhere else (rule 701.6a).
         CounterStackObjectTo = 321 => crate::counter_destination::contract(),
         SweepStackObjects = 1023 => crate::game_action_contract::sweep_stack(),

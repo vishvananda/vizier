@@ -1521,6 +1521,15 @@
         "\"After that turn, that player takes an extra turn\" (`oracle_node/keyword_action.rs`).",
         "GrantExtraTurn gives a turn that is taken next, before the turn that the text names."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "UnattachObjects",
+      "operation": "Unattach each permanent of a set from what it is attached to (rule 701.3d).",
+      "consumers": [
+        "\"Unattach Elbrus, then transform it\" and \"If it's an Equipment, unattach it\" after another instruction (`oracle_node/keyword_action.rs`).",
+        "DetachSource and DetachAttachedObject are the whole resolution of their ability and take no object."
+      ]
     }
   ]
 }

@@ -826,6 +826,19 @@ pub(super) const fn attach_objects_contract() -> ActionContract {
     }
 }
 
+/// Unattaches each member of a set.
+pub(super) const fn unattach_objects_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::ObjectSet],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
 pub(super) const fn target_player_mana_contract(kind: ActionKind) -> ActionContract {
     let inputs: &'static [ValueType] = match kind {
         ActionKind::TapLandsControlledByTargetPlayer => &[ValueType::Target, ValueType::Bool],
