@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.grammar-032.primordial-must-choose-for-each-opponent";
+case = "With a target for one opponent, Sylvan Primordial cannot leave out another who has a noncreature permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "targeting", "illegal"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A {}
+  player B {}
+  player C {}
+  card oracle "52b88034-bf0f-4d29-b776-40ce421f1107" as $titan { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $relic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $crelic { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A cast $titan;
+  A choose for $titan choice 0 = [$relic];
+  A choose for $titan choice 1 = [];
+}
