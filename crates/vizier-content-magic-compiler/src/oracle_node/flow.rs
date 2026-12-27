@@ -311,6 +311,7 @@ pub fn lower_at(
             negated,
             then,
             otherwise,
+            last: index + 2 == instructions.len(),
         };
         if scope.extent == Extent::Whole
             && scope.resolution == Resolution::Spell
@@ -574,6 +575,7 @@ fn batch_payment(
         negated,
         then,
         otherwise,
+        last: false,
     };
     Some(accepted_payment::lower_batch(
         lowering,
@@ -2153,6 +2155,8 @@ pub(super) struct Payment<'a> {
     pub(super) negated: bool,
     pub(super) then: &'a ir::Program,
     pub(super) otherwise: &'a ir::Program,
+    /// No instruction of this program follows the payment and its test.
+    pub(super) last: bool,
 }
 
 #[path = "flow_stage_costs.rs"]

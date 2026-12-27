@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.STX.dragon-s-approach-five-in-graveyard";
+case = "Four of five cards in the graveyard are exiled beside the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Dragon's Approach"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $card { owner = A; zone = hand; }
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $g1 { owner = A; zone = graveyard; }
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $g2 { owner = A; zone = graveyard; }
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $g3 { owner = A; zone = graveyard; }
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $g4 { owner = A; zone = graveyard; }
+  card oracle "47e191f7-6314-4875-b5ee-57e5daf089c4" as $g5 { owner = A; zone = graveyard; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$g1, $g2, $g4, $g5];
+  A choose for $card choice 0 = [$dragon];
+}

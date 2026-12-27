@@ -24,12 +24,14 @@ use crate::oracle_node::{
 use vizier_rules::{
     CaptureKind, CaptureSpec, CounterKind, DISCARDED_CARDS_CAPTURE, GATHERED_DISCARDS_CAPTURE,
     GATHERED_OBJECTS_CAPTURE, ObjectSetZoneChangeMode, PlayerFact, ProposalKind, RegionKind,
-    SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, choice_prefix,
+    SACRIFICED_OBJECTS_CAPTURE, SELECTED_OBJECTS_CAPTURE, SpellExitZone, choice_prefix,
 };
 
 #[path = "payment_cost.rs"]
 mod payment_cost;
 pub(in crate::oracle_node) use payment_cost::fixed_mana;
+#[path = "spell_exile.rs"]
+mod spell_exile;
 #[path = "willing_offer.rs"]
 mod willing_offer;
 use payment_cost::{Act, Cost, Need, Terms, Unread, instruction, payment_mana};
@@ -112,23 +114,40 @@ pub(super) fn lower(
     if let Some(exchange) = super::super::exchange_payment::lower(lowering, scope, pair) {
         return Some(exchange);
     }
+    // The spell is on the stack while it resolves, so it can always be
+    // exiled. The rest of the payment decides whether the offer stands, and
+    // the spell leaves as that branch ends.
+    let without = spell_exile::split(scope, pair);
+    let exiles_spell = without.is_some();
+    let cost = without.as_ref().unwrap_or(pair.cost);
     let terms = Terms {
         player: pair.player,
         optional: pair.optional,
         partial: false,
     };
-    if let Some(alternatives) = payment_cost::mana_alternatives(scope, terms, pair.cost) {
+    if !exiles_spell && let Some(alternatives) = payment_cost::mana_alternatives(scope, terms, cost)
+    {
         return Some(offer_in_turn(lowering, scope, pair, &alternatives));
     }
-    match payment_cost::read(lowering, scope, terms, pair.cost) {
+    match payment_cost::read(lowering, scope, terms, cost) {
         Ok(costs) => Some(offer(
             lowering,
             scope,
             pair,
             (&costs, None, Asked::Open),
-            &|lowering, scope| consequence(lowering, scope, "then", outcomes(pair).0),
+            &|lowering, scope| {
+                consequence(lowering, scope, "then", outcomes(pair).0)?;
+                // The player view cannot show a choice of a spell that left
+                // the stack, so the spell leaves after the other steps.
+                if exiles_spell {
+                    crate::oracle_node::spell_self::instruct(scope, SpellExitZone::Exile);
+                }
+                Ok(())
+            },
             &|lowering, scope| consequence(lowering, scope, "otherwise", outcomes(pair).1),
         )),
+        // Only the first of these paths makes the exile of the spell.
+        Err(Unread::Cost) if exiles_spell => None,
         Err(Unread::Cost) => payment_cost::alternatives(lowering, scope, terms, pair.cost)
             .map(|alternatives| offer_alternatives(lowering, scope, pair, &alternatives)),
         Err(Unread::Instruction(operation)) => Some(Err(lowering.refuse(
@@ -531,6 +550,7 @@ pub(in crate::oracle_node) fn once_each_turn(
         negated: false,
         then: &nothing,
         otherwise: &nothing,
+        last: false,
     });
     let terms = Terms {
         player: pair.player,
@@ -625,6 +645,7 @@ fn tested_payment(action: &ir::Program) -> Option<Payment<'_>> {
         negated,
         then,
         otherwise,
+        last: false,
     })
 }
 

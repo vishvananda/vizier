@@ -95,6 +95,7 @@ pub(super) fn lower(
         negated: true,
         then,
         otherwise,
+        last: false,
     };
     Some(offered(
         lowering,
@@ -131,6 +132,7 @@ fn offered_only(
         negated: false,
         then: &nothing,
         otherwise: &nothing,
+        last: false,
     };
     if !accepted_payment::gathers(lowering, scope, &pair) {
         return None;

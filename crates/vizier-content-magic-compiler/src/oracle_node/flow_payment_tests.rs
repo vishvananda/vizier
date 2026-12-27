@@ -251,6 +251,7 @@ fn waterbend_payment_refuses_distinct_payers_and_continuations() {
         negated: true,
         then: &discard,
         otherwise: &empty,
+        last: false,
     };
     assert!(!waterbend_discard(&mut scope, &pair));
     pair.player = &controller;
@@ -355,6 +356,7 @@ fn toughness_payment_rejects_different_target_and_regeneration() {
             negated: true,
             then: &then,
             otherwise: &empty,
+            last: false,
         };
         assert!(counter_unless_pays(&pair).is_none());
     }
@@ -382,6 +384,7 @@ fn observed_caster_payment_then_optional_draw() {
         negated: true,
         then: &then,
         otherwise: &empty,
+        last: false,
     };
     let mut lowering = Lowering::default();
     let mut scope = Scope {
@@ -517,6 +520,7 @@ fn source_sacrifice_rejects_nonempty_otherwise_and_foreign_payer() {
         negated: false,
         then: &effect,
         otherwise: &effect,
+        last: false,
     };
     let mut lowering = Lowering::default();
     let mut scope = Scope {
@@ -665,6 +669,7 @@ fn mandatory_payment_rejects_otherwise_and_unbound_receipts() {
         negated: true,
         then: &nonempty,
         otherwise: &nonempty,
+        last: false,
     };
     let operation = ir::Operation::PayCost {
         player: player.clone(),

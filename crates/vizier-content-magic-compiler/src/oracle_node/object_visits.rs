@@ -231,6 +231,7 @@ fn offered(
         negated: true,
         then: offer.condition_holds,
         otherwise: offer.otherwise,
+        last: false,
     };
     let none = accepted_payment::Taken::default();
     let skip = |_: &mut Lowering, scope: &mut Scope| {

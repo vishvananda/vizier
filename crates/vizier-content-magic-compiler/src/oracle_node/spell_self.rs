@@ -129,13 +129,19 @@ fn branch_exit(
             ));
         }
     };
+    instruct(scope, destination);
+    Ok(())
+}
+
+/// Move the resolving spell as this step runs. The finisher makes no second
+/// move (rule 608.2n).
+pub(super) fn instruct(scope: &mut Scope, destination: SpellExitZone) {
     let destination = scope.emitter.constant(destination.tag());
     scope.emitter.require(Capability::ZoneMoveProposal);
     scope
         .emitter
         .require(Capability::CoreAction(ActionKind::MoveResolvingSpell));
     apply(scope, ActionKind::MoveResolvingSpell, vec![destination], 1);
-    Ok(())
 }
 
 fn exit(

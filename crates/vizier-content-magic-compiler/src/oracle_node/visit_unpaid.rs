@@ -333,6 +333,7 @@ fn answer(
         negated: true,
         then: &nothing,
         otherwise: &nothing,
+        last: false,
     };
     accepted_payment::for_object(lowering, scope, (&pair, item), (&|_, _| Ok(()), &refused))
 }
