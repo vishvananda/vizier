@@ -313,6 +313,7 @@ fn restriction_place(
         | R::SpellRule { .. }
         | R::ControllerDamageKeepsLife
         | R::ControllerHasHexproof
+        | R::PlayersHaveHexproof
         | R::ControllerIgnoresOpponentsHexproof
         | R::ControllerIgnoresOpponentsCreatureHexproof
         | R::CountRule(_)

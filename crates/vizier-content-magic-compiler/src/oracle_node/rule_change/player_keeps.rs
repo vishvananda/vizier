@@ -1,4 +1,4 @@
-//! Shroud of a player, an additional vote and the two rules about unspent
+//! Hexproof and shroud of a player, an additional vote and the two rules about unspent
 //! mana (rules 106.4, 500.5, 701.38 and 702.18a). Each is one restriction
 //! with integer operands.
 //!
@@ -35,6 +35,13 @@ pub(super) fn rule(
     let players = i64::from(everyone);
     if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Shroud) = rule {
         controller.then(|| (RestrictionKind::ControllerHasShroud, Vec::new()))
+    } else if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Hexproof) = rule {
+        let kind = if everyone {
+            RestrictionKind::PlayersHaveHexproof
+        } else {
+            RestrictionKind::ControllerHasHexproof
+        };
+        Some((kind, Vec::new()))
     } else if let ir::PlayerRule::AdditionalVote { optional } = rule {
         controller.then(|| {
             let optional = i64::from(*optional);
