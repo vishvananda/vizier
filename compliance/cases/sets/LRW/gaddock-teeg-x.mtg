@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.gaddock-teeg-x";
+case = "A noncreature spell with X in its cost cannot be cast, also with a low mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Gaddock Teeg"];
+covers = ["601.3", "107.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  card oracle "98dd6d43-cc56-4656-9e0c-240d0679b404" as $teeg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B choosing { variable x = 1; };
+}

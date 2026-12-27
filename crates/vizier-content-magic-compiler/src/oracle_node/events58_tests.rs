@@ -31,3 +31,10 @@ fn a_counted_reduction_can_be_of_the_first_spell_of_a_turn() {
         "The first spell you cast with {X} in its mana cost each turn costs {1} less to cast for each +1/+1 counter on this creature."
     ));
 }
+
+#[test]
+fn a_cast_prohibition_can_name_spells_with_x() {
+    assert!(admitted(
+        "Noncreature spells with {X} in their mana costs can't be cast."
+    ));
+}
