@@ -2,7 +2,7 @@
 use ir::{Condition, EventSpec, Expr, ObjectFilter, ObjectRef};
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_content_magic::{DamageDealer, DamageWatch};
-use vizier_rules::{Operation, ValueType};
+use vizier_rules::{Capability, Operation, QueryKind, ValueType};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -967,6 +967,30 @@ pub(super) fn permanent_operand(
     let subject = observed_parameter(scope, observed);
     scope.event_subject_read = true;
     Ok(super::objects::as_target(scope, subject))
+}
+
+/// The permanent of the event as the creature that explores or connives, and
+/// its object. A permanent that has left still does (rules 701.44c and
+/// 701.50b), so its target value is made from the object, not from the zone
+/// that holds it. `None` where the event names no such permanent.
+pub(super) fn acting_permanent(
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Option<(vizier_rules::Register, vizier_rules::Register)> {
+    if !names_permanent(scope, object) {
+        return None;
+    }
+    settle(scope, object);
+    let subject = observed_parameter(scope, scope.observed_permanent?);
+    scope.event_subject_read = true;
+    let actor = scope.emitter.register(ValueType::Target);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: actor,
+        kind: QueryKind::ObjectAsTarget,
+        inputs: vec![subject],
+    });
+    Some((actor, subject))
 }
 
 pub(super) fn bind_observed_permanent(
