@@ -868,7 +868,11 @@ pub(crate) fn recipient_allows(
         return false;
     }
     let own_turn = graph.turn.player.active() == Some(player);
-    // A card default_face its default face in its zone, and a split card default_face both
+    // A permission can allow the Adventure face alone (rule 715.3a).
+    let adventure = definition
+        .filter(|_| !back && !land)
+        .and_then(|definition| super::adventure_layout::spell_face(pack, definition));
+    // A card shows its default face in its zone, and a split card shows both
     // halves. Another face has its printed values there.
     let default_face =
         !back && definition.is_some_and(|definition| pack.split_halves(definition).is_none());
@@ -895,7 +899,16 @@ pub(crate) fn recipient_allows(
                         substitutions,
                     );
                 }
-                shown.is_none_or(|shown| {
+                adventure.is_some_and(|adventure| {
+                    accepts(
+                        pack,
+                        None,
+                        adventure,
+                        &std::collections::BTreeMap::new(),
+                        row,
+                        substitutions,
+                    )
+                }) || shown.is_none_or(|shown| {
                     marked::face_predicate(row).is_none_or(|predicate| {
                         super::cost_spell_filter::shown_face_matches(
                             pack,
