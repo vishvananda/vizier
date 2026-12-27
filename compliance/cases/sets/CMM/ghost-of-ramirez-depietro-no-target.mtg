@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.ghost-of-ramirez-depietro-no-target";
+case = "Ramirez may choose no card after dealing combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Ghost of Ramirez DePietro"];
+covers = ["701.9a", "603.2"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91" as $ghost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+  card oracle "f307b5b4-e949-4f69-8dc7-856e33a45a16" as $voice { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $discard { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb; }
+}
+actions {
+ A cast $voice choosing { discard = $discard; };
+ A attack [$ghost] at B hold;
+ A pass priority; B pass priority;
+ B block [];
+ A pass priority; B pass priority;
+ A choose for $ghost choice 0 = [];
+ A pass priority; B pass priority;
+}
