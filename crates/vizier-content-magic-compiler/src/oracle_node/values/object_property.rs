@@ -481,6 +481,9 @@ fn bind(
     read: Read,
 ) -> Lowered<Register> {
     use ir::ObjectRef as O;
+    if let Some(bearers) = super::super::ring_bearer::set(lowering, scope, object) {
+        return bearers;
+    }
     match object {
         O::Source => scope
             .bindings

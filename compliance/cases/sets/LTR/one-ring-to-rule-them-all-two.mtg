@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTR.one-ring-to-rule-them-all-two";
+case = "Chapter II destroys each nonlegendary creature and spares the legendary one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "One Ring to Rule Them All"];
+covers = ["714.3b", "701.8a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c75add5e-4e9d-4c68-a8ad-b878b1dbc0a4" as $ring { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "b97a11c2-7119-4399-9565-bf69520d3988" as $gal { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

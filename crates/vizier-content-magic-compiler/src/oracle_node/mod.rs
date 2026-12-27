@@ -683,6 +683,7 @@ mod return_after;
 mod reveal_until;
 mod reversible_aura;
 mod ring;
+mod ring_bearer;
 pub(crate) mod ring_emblem;
 #[cfg(test)]
 mod ring_tests;
@@ -728,6 +729,8 @@ mod sets63_tests;
 mod sets64_tests;
 #[cfg(test)]
 mod sets65_tests;
+#[cfg(test)]
+mod sets66_tests;
 #[cfg(test)]
 mod shared_filters_tests;
 pub(crate) mod shared_objects;

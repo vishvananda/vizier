@@ -35,6 +35,10 @@ pub fn lower_object(
     if let Some(source) = super::ability_source::object(scope, object) {
         return Ok(source);
     }
+    if let Some(bearers) = super::ring_bearer::set(lowering, scope, object) {
+        let bearer = sole(scope, bearers?);
+        return Ok(as_target(scope, bearer));
+    }
     if let Some(captured) = scheduled(scope, object) {
         return Ok(captured);
     }
