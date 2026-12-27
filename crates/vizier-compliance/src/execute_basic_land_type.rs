@@ -1,6 +1,8 @@
 use vizier_content_magic::BasicLandType;
 
-use super::{ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, answered, proto};
+use super::{
+    ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, acts_for, answered, proto,
+};
 
 impl Driver {
     pub(super) fn choose_basic_land_type(
@@ -11,7 +13,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingBasicLandTypeDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

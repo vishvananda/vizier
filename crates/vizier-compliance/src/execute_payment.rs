@@ -1,6 +1,6 @@
 use super::{
     ActionStatus, ComplianceError, Driver, MagicCommand, MagicEngine, MagicOutcome,
-    ManaPaymentChoice, PlayerId, proto, taken_over,
+    ManaPaymentChoice, PlayerId, acts_for, proto, taken_over,
 };
 use vizier_magic::state::MagicEventKind;
 
@@ -60,7 +60,7 @@ impl Driver {
             return self.choose_resolution_payment(engine, actor, action, &pending);
         };
         let settles_spell = self.settle_after_payment;
-        if payment.authority != actor {
+        if !acts_for(engine, payment.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "payment actor is not the decision authority".to_owned(),
             ));
@@ -312,7 +312,7 @@ impl Driver {
                 "payment action has no pending payment",
             ));
         }
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "payment actor is not the decision authority".to_owned(),
             ));

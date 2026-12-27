@@ -42,7 +42,9 @@ pub use day_night::DayNight;
 pub use dungeon_progress::DungeonProgress;
 mod entity;
 pub mod keyword_counter_stamps;
+mod player_control;
 pub use keyword_counter_stamps::KeywordCounterStamps;
+pub use player_control::{ControlSpan, PlayerControl};
 #[path = "entity_splice.rs"]
 mod splice;
 pub use splice::SplicedText;

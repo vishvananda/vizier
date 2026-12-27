@@ -49,10 +49,14 @@ impl MagicEngine {
             self.project_concession_action(viewer, &mut builder);
             return builder.finish();
         }
-        if self.priority_holder() == Some(viewer) {
-            self.project_priority_actions(viewer, projection, &mut builder, query);
-        } else {
-            self.project_declaration_action(viewer, projection, &mut builder);
+        // A controlled player is offered the concession alone (CR 723.6); the
+        // controller has the offers of that player beside their own (723.8).
+        for seat in self.seats_of(viewer) {
+            if self.priority_holder() == Some(seat) {
+                self.project_priority_actions(seat, projection, &mut builder, query);
+            } else {
+                self.project_declaration_action(seat, projection, &mut builder);
+            }
         }
         self.project_concession_action(viewer, &mut builder);
         builder.finish()
@@ -67,15 +71,18 @@ impl MagicEngine {
             && self.in_flight.is_none()
             && matches!(self.active_game().execution, ExecutionState::Ready)
             && !crate::game::turn::opening_hands_pending(&self.state)
-            && self.priority_holder() == Some(viewer)
             && self
-                .available_priority_mana_abilities(viewer)
-                .into_iter()
-                .any(|activation| {
-                    self.can_offer_mana_source(viewer, activation.source)
-                        && self.mana_production(activation).is_ok_and(|production| {
-                            production
-                                != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                .priority_holder()
+                .filter(|holder| self.authority_over(*holder) == viewer)
+                .is_some_and(|holder| {
+                    self.available_priority_mana_abilities(holder)
+                        .into_iter()
+                        .any(|activation| {
+                            self.can_offer_mana_source(holder, activation.source)
+                                && self.mana_production(activation).is_ok_and(|production| {
+                                    production
+                                        != crate::game::payment::ManaProductionQuery::UnavailableChoice
+                                })
                         })
                 })
     }

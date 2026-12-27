@@ -7,6 +7,9 @@ use super::{
     wire,
 };
 use vizier_magic::state::{TurnPlayer, TurnSkip};
+
+#[path = "topology_turn_control.rs"]
+mod control;
 use vizier_rules::TurnSkipPart;
 
 pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
@@ -86,6 +89,9 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
                 .collect()
         }),
         phase_upkeep_only: value.phase_upkeep_only(),
+        player_controls: schedule
+            .as_deref()
+            .map_or_else(Vec::new, |schedule| control::encode(&schedule.controls)),
     }
 }
 
@@ -109,6 +115,7 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
         resume_phase: value.resume_phase.map(decode_phase).transpose()?,
         pending_skips: decode_pending_skips(value.pending_skips)?,
         phase_upkeep_only: value.phase_upkeep_only,
+        controls: control::decode(value.player_controls)?,
     };
     Ok(TurnMachineState {
         turn: decode_turn_id(value.turn, "turn.turn")?,

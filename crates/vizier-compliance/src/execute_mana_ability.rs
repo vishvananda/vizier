@@ -7,7 +7,8 @@ use vizier_magic::{
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use super::{
-    ActionStatus, ComplianceError, Driver, answered, primitive_outcome, require_answer, taken_over,
+    ActionStatus, ComplianceError, Driver, acts_for, answered, primitive_outcome, require_answer,
+    taken_over,
 };
 
 impl Driver {
@@ -88,7 +89,7 @@ impl Driver {
             counters_removed: None,
         };
         if let Some(payment) = engine.pending_payment().filter(|pending| {
-            pending.authority == actor
+            acts_for(engine, pending.authority, actor)
                 && matches!(
                     pending.subject,
                     vizier_magic::PaymentSubject::ResolutionAbility(_)
@@ -190,7 +191,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingManaAbilityDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

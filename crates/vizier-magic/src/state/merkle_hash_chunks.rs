@@ -918,6 +918,8 @@ pub(super) fn mark_chunked_dirty(
         }
         MagicEventKind::TurnChanged { game, .. } => {
             instances.mark_sub(*game, InstanceSub::Flows);
+            // Control of a player sets the decision authority.
+            instances.mark_sub(*game, InstanceSub::Meta);
             // Expiring forecast reveals on upkeep change mutates viewer knowledge.
             instances.mark_sub(*game, InstanceSub::Knowledge);
         }

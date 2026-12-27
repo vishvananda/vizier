@@ -544,8 +544,7 @@ impl MagicEngine {
         // The complete schedule installs after those references exist.
         let mut turn = graph.turn.clone();
         if let Some(schedule) = turn.schedule.as_deref_mut() {
-            schedule.upcoming_turns.clear();
-            schedule.extra_phases.clear();
+            schedule.clear_referring();
             turn.normalize_schedule();
         }
         let turn = turn

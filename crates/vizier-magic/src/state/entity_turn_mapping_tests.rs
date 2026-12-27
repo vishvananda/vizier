@@ -93,6 +93,13 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
             )]
             .into(),
             phase_upkeep_only: true,
+            controls: vec![crate::state::PlayerControl {
+                controller: PlayerId(1),
+                controlled: PlayerId(2),
+                span: crate::state::ControlSpan::NextTurn,
+                source: 8,
+                active: true,
+            }],
         })),
     }
 }

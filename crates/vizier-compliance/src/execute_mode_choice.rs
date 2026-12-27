@@ -3,7 +3,7 @@ use vizier_magic::{MagicEngine, MagicOutcome, state::ModeId};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use super::{
-    ActionStatus, ComplianceError, Driver, answered, cast_mode_groups,
+    ActionStatus, ComplianceError, Driver, acts_for, answered, cast_mode_groups,
     object_choice::choice_source_matches, outcome_status,
 };
 use std::collections::BTreeSet;
@@ -65,7 +65,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingModeDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

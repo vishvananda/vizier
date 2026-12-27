@@ -1077,18 +1077,20 @@ pub(crate) const fn is_payment_part(action: &SimulationAction) -> bool {
 /// Scheduling uses production ownership. Only declaration windows need full
 /// offers; ordinary priority and suspended choices have direct engine owners.
 pub(super) fn decision_actor(engine: &MagicEngine) -> PlayerId {
-    if let Some(action) = &engine.in_flight {
-        return engine
-            .decision_authority(action.decision_player)
-            .unwrap_or(action.decision_player);
+    match decision_seat(engine) {
+        Some(seat) => engine.authority_over(seat),
+        None => projected_decision_actor(engine),
     }
-    if let Some(player) = engine.priority_holder() {
-        return player;
-    }
-    if let Some(player) = declaring_player(engine) {
-        return player;
-    }
-    projected_decision_actor(engine)
+}
+
+/// The player whose decision the game waits for, when the flow names one.
+pub(super) fn decision_seat(engine: &MagicEngine) -> Option<PlayerId> {
+    engine
+        .in_flight
+        .as_ref()
+        .map(|action| action.decision_player)
+        .or_else(|| engine.priority_holder())
+        .or_else(|| declaring_player(engine))
 }
 
 /// The player a combat declaration window belongs to, read from the flow

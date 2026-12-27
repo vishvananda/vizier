@@ -89,6 +89,26 @@ pub(super) fn push_extra_turn(
     });
 }
 
+/// Adds an effect of control of a player to the schedule. It overwrites an
+/// effect that waits for the same span of the same player (CR 723.1a).
+pub(super) fn push_player_control(
+    turn: &mut TurnMachineState,
+    controller: PlayerId,
+    player: PlayerId,
+    source: ObjectReference,
+) {
+    let span = crate::state::ControlSpan::NextTurn;
+    let controls = &mut turn.schedule_mut().controls;
+    controls.retain(|held| held.active || held.controlled != player || held.span != span);
+    controls.push(crate::state::PlayerControl {
+        controller,
+        controlled: player,
+        span,
+        source,
+        active: false,
+    });
+}
+
 type EmptyStackBoundary = fn(&mut MagicEngine, MagicCommandMeta) -> MagicOutcome;
 
 #[path = "turn_phases.rs"]

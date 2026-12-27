@@ -72,6 +72,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
     schedule.extra_phases.clear();
     schedule.resume_phase = None;
     schedule.phase_upkeep_only = false;
+    crate::state::PlayerControl::begin_turn(&mut schedule.controls, player);
     schedule.pending_skips.retain(|skip, _| match skip.part {
         TurnSkipPart::CombatPhaseThisTurn | TurnSkipPart::AllCombatPhasesThisTurn => false,
         TurnSkipPart::Turn

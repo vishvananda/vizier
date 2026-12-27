@@ -402,6 +402,12 @@ struct Driver {
     activation_refusal: Option<&'static str>,
 }
 
+/// Whether a script action of `actor` answers a decision of `authority`: the
+/// authority itself, or a player whom the authority controls (CR 723.5).
+pub(crate) fn acts_for(engine: &MagicEngine, authority: PlayerId, actor: PlayerId) -> bool {
+    authority == actor || engine.decision_authority_for(actor) == Some(authority)
+}
+
 impl Driver {
     fn new(
         players: BTreeMap<String, PlayerId>,
@@ -718,7 +724,7 @@ impl Driver {
             )),
             OpenDecision::Targets(pending) => self.cancel_target_choice(engine, actor, &pending),
             OpenDecision::TapState(pending) => {
-                if pending.authority != actor {
+                if !acts_for(engine, pending.authority, actor) {
                     return Ok(ActionStatus::Rejected(
                         "cancel actor is not the decision authority".to_owned(),
                     ));
@@ -835,7 +841,7 @@ impl Driver {
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
         if let MagicOutcome::Suspended(decision) = &outcome
-            && decision.authority == actor
+            && acts_for(engine, decision.authority, actor)
         {
             let command = self.target_command(engine, decision, action.choices.as_ref())?;
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;

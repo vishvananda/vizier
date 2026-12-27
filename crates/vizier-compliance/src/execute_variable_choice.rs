@@ -5,7 +5,9 @@ use vizier_magic::state::VariableId;
 use vizier_magic::{MagicCommand, MagicEngine, VariableSelection};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, answered, object_choice::choice_source_matches, taken_over};
+use super::{
+    ActionStatus, Driver, acts_for, answered, object_choice::choice_source_matches, taken_over,
+};
 use crate::ComplianceError;
 
 impl Driver {
@@ -21,7 +23,7 @@ impl Driver {
                 "variable action has no pending decision",
             ));
         };
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "variable actor is not the decision authority".to_owned(),
             ));
@@ -88,7 +90,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingVariableDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "variable actor is not the decision authority".to_owned(),
             ));
@@ -135,7 +137,7 @@ impl Driver {
         actor: PlayerId,
         pending: &vizier_magic::PendingVariableDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "variable actor is not the decision authority".to_owned(),
             ));
