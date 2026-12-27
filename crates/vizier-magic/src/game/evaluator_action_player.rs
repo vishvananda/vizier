@@ -4,6 +4,8 @@ pub(crate) mod life_drain;
 #[path = "evaluator_action_waterbend.rs"]
 mod waterbend;
 use super::{ActionKind, EvaluationError, ProgramEffect, Register, RegisterFile};
+use crate::game::planar_deck::PlanarDeckAct;
+use crate::game::variant_deck::PlanarAct;
 
 pub(super) fn evaluate(
     kind: ActionKind,
@@ -22,6 +24,7 @@ pub(super) fn evaluate(
         )),
         ActionKind::MakeDayOrNight => Some(set_day_night(inputs, registers, effects)),
         ActionKind::PlanarAction => Some(planar_action(inputs, registers, effects)),
+        ActionKind::PlanarDeckCards => Some(planar_deck_cards(inputs, registers, effects)),
         ActionKind::RecordGivenGift => {
             effects.push(ProgramEffect::CoreAction(
                 super::CoreActionEffect::RecordGivenGift,
@@ -64,7 +67,9 @@ fn open_attraction(
 }
 
 /// Rules 311.7, 701.31 and 901.9: the number 1 planeswalks, the number 2
-/// makes chaos ensue and the number 3 rolls the planar die.
+/// makes chaos ensue and the number 3 rolls the planar die. The number 4
+/// reveals the top card of the player's planar deck and the number 5 puts
+/// that card on the bottom.
 fn planar_action(
     inputs: &[Register],
     registers: &RegisterFile,
@@ -76,19 +81,43 @@ fn planar_action(
     };
     let action = super::int_value(registers, action.index)?;
     let player = super::player_value(registers, player.index)?;
-    let chaos = match action {
-        1 => false,
-        2 => true,
+    let act = match action {
+        1 => PlanarAct::Planeswalk,
+        2 => PlanarAct::Chaos,
         3 => {
             effects.push(ProgramEffect::RollPlanarDie { player });
             return Ok(());
         }
+        4 => PlanarAct::RevealTop,
+        5 => PlanarAct::TopToBottom,
         _ => return Err(refused),
     };
     effects.push(ProgramEffect::CoreAction(super::CoreActionEffect::Planar {
         player,
-        chaos,
+        act,
     }));
+    Ok(())
+}
+
+/// Rules 701.31 and 901.3: the number names what the player does with the
+/// cards of their planar deck.
+fn planar_deck_cards(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let refused = EvaluationError::UnsupportedAction(ActionKind::PlanarDeckCards);
+    let [player, cards, act] = inputs else {
+        return Err(refused);
+    };
+    let act = PlanarDeckAct::from_number(super::int_value(registers, act.index)?).ok_or(refused)?;
+    effects.push(ProgramEffect::CoreAction(
+        super::CoreActionEffect::PlanarDeck {
+            player: super::player_value(registers, player.index)?,
+            cards: super::object_set_value(registers, cards.index)?.to_vec(),
+            act,
+        },
+    ));
     Ok(())
 }
 

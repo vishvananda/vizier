@@ -20,7 +20,7 @@ use vizier_rules::{
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::operation::apply;
-use super::{game_action, objects, players, vocabulary};
+use super::{game_action, objects, planar_deck, players, vocabulary};
 
 /// The damage removal belongs to the event subject, not the source.
 pub(super) fn destruction_replacement_fact(
@@ -435,6 +435,24 @@ pub fn lower_keyword(
         ir::KeywordAction::ChaosEnsues => planar_action(lowering, scope, actor, CHAOS),
         // Rule 901.9: an effect rolls the planar die.
         ir::KeywordAction::RollPlanarDie => planar_action(lowering, scope, actor, ROLL),
+        // Rules 701.20a and 901.3: the top card of a planar deck.
+        ir::KeywordAction::RevealTopOfPlanarDeck => {
+            planar_action(lowering, scope, actor, REVEAL_TOP)
+        }
+        ir::KeywordAction::TopOfPlanarDeckToBottom => {
+            planar_action(lowering, scope, actor, TOP_TO_BOTTOM)
+        }
+        // Rules 701.31 and 901.3: planeswalk to planes of the own deck.
+        ir::KeywordAction::PlanarDeckPlaneswalkToEach { amount } => {
+            planar_deck::planeswalk_to_revealed(lowering, scope, actor, amount, false)
+        }
+        ir::KeywordAction::PlanarDeckPickPlane { amount } => {
+            planar_deck::put_a_plane_on_top(lowering, scope, actor, amount)
+        }
+        ir::KeywordAction::PlanarDeckPlaneswalkWithoutLeaving => {
+            let one = ir::Expr::Constant(1);
+            planar_deck::planeswalk_to_revealed(lowering, scope, actor, &one, true)
+        }
         // Rule 725.1 and 725.3: the monarch is a designation of one player,
         // taken from the player who has it.
         ir::KeywordAction::BecomeMonarch => {
@@ -669,12 +687,7 @@ pub fn lower_keyword(
         | ir::KeywordAction::SetStake { .. }
         | ir::KeywordAction::DoubleStake
         | ir::KeywordAction::ChooseCopy
-        | ir::KeywordAction::TopOfPlanarDeckToBottom
-        | ir::KeywordAction::RevealTopOfPlanarDeck
         | ir::KeywordAction::PlanarDeckChaos
-        | ir::KeywordAction::PlanarDeckPlaneswalkWithoutLeaving
-        | ir::KeywordAction::PlanarDeckPickPlane { .. }
-        | ir::KeywordAction::PlanarDeckPlaneswalkToEach { .. }
         | ir::KeywordAction::PlanarDeckChaosEach { .. }
         | ir::KeywordAction::ShuffleIfSearched
         | ir::KeywordAction::SetRepeatablePlayers
@@ -2012,6 +2025,8 @@ pub(super) fn controller_acts(
 const PLANESWALK: i64 = 1;
 const CHAOS: i64 = 2;
 const ROLL: i64 = 3;
+const REVEAL_TOP: i64 = 4;
+const TOP_TO_BOTTOM: i64 = 5;
 
 fn planar_action(
     lowering: &mut Lowering,

@@ -1757,6 +1757,8 @@ message PendingLibraryReorder {
   repeated vizier.core.v1.ObjectId objects = 1;
   bool bottom = 2;
   bool random = 3;
+  // The cards are of the planar deck of the player, not of their library.
+  bool planar_deck = 205;
 }
 
 message PendingAttackingEntry {

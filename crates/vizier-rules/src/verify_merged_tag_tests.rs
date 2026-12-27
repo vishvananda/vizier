@@ -125,6 +125,11 @@ fn merged_action_and_restriction_tags_remain_stable() {
         Some(ActionKind::TokenCreationWithSourceAttachment)
     );
     assert_eq!(ActionKind::TokenCreationWithSourceAttachment.tag(), 199);
+    assert_eq!(ActionKind::PlanarDeckCards.tag(), 1141);
+    assert_eq!(
+        ActionKind::from_tag(1141),
+        Some(ActionKind::PlanarDeckCards)
+    );
     assert_eq!(ActionKind::PlanarAction.tag(), 992);
     assert_eq!(ActionKind::from_tag(992), Some(ActionKind::PlanarAction));
     assert_eq!(ActionKind::RecordGivenGift.tag(), 993);

@@ -1317,6 +1317,27 @@ impl MagicEngine {
         Ok(self)
     }
 
+    /// Give each owner the empty deck of the command zone that a recipient
+    /// root needs before it places the deck cards (rules 314.2 and 904.4).
+    pub(in crate::game) fn with_initial_variant_decks(
+        mut self,
+        owners: &[PlayerId],
+    ) -> Result<Self, SetupError> {
+        if owners.is_empty() {
+            return Ok(self);
+        }
+        let game = self.state.active_game_id();
+        let instance = self.state.instances.get_mut(game).expect("root game");
+        for &owner in owners {
+            instance
+                .add_variant_deck(owner)
+                .map_err(SetupError::Arena)?;
+        }
+        self.state.validate().map_err(SetupError::State)?;
+        self.initial_state = super::share_state(self.state.clone());
+        Ok(self)
+    }
+
     fn add_setup_card(
         &mut self,
         player: PlayerId,

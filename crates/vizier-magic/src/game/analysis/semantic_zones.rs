@@ -50,8 +50,17 @@ pub(super) fn export(
         }
     }
     for (id, region) in game.regions.iter() {
+        // A planar deck is hidden, but its cards that the viewer saw are rows.
+        let deck = region.kind == ZoneKind::Command
+            && region.visibility != VisibilityPolicy::Public
+            && region.loose_objects.iter().any(|object| {
+                closure
+                    .context
+                    .bound_object(*object)
+                    .is_ok_and(|handle| visible_definitions.contains_key(&handle))
+            });
         if matches!(region.kind, ZoneKind::Battlefield | ZoneKind::Stack)
-            || region.visibility != VisibilityPolicy::Public
+            || (region.visibility != VisibilityPolicy::Public && !deck)
         {
             continue;
         }
@@ -100,7 +109,12 @@ pub(super) fn export(
                     definition: *definition,
                     created_at: namespaces.history.timestamp(state.created_at)?,
                 });
-            } else {
+            } else if !deck
+                || closure
+                    .context
+                    .bound_object(*object)
+                    .is_ok_and(|handle| visible_definitions.contains_key(&handle))
+            {
                 objects.push(object);
             }
         }

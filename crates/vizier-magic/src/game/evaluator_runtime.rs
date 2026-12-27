@@ -161,6 +161,12 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
 
+    /// The plane cards among these cards of a planar deck: a phenomenon is no
+    /// plane card (rule 312).
+    fn plane_cards(&self, _cards: &[ObjectReference]) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
     fn source_text_substitutions(&self) -> Vec<crate::state::TextWordSubstitution> {
         Vec::new()
     }

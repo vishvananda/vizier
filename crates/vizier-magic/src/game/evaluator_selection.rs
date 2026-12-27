@@ -153,6 +153,9 @@ pub(super) fn evaluate(
     ) {
         return evaluate_tail_selection(queries, selector, inputs, maximum, registers);
     }
+    if selector == SelectorKind::PlaneCardsInSet {
+        return evaluate_plane_cards(queries, inputs, maximum, registers);
+    }
     if let (SelectorKind::ObjectsInSetTargetOrSharedColor, [objects, target]) = (selector, inputs) {
         return super::evaluator_radiance::select(queries, *objects, *target, maximum, registers);
     }
@@ -564,6 +567,23 @@ fn objects_from_targets(
         })
         .collect();
     Ok(RuntimeValue::ObjectSet(objects))
+}
+
+/// The plane cards among the cards of the input set (rule 901.3).
+fn evaluate_plane_cards(
+    queries: &dyn RuntimeQueries,
+    inputs: &[Register],
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let selector = SelectorKind::PlaneCardsInSet;
+    let [set] = inputs else {
+        return Err(EvaluationError::MissingSelectorQuery(selector));
+    };
+    let planes = queries
+        .plane_cards(super::object_set_value(registers, set.index)?)
+        .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    Ok(RuntimeValue::ObjectSet(bounded(planes, maximum)?))
 }
 
 fn evaluate_counter_kinds(

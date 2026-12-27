@@ -9,9 +9,9 @@ use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::state::{
-    MagicEventKind, MagicState, ObjectLocation, ObjectReference, ObjectRole, ObjectState,
-    PendingTriggerOrigin, PerformedKeywordAction, RegionPlacement, RegionScope, ZoneChangeRequest,
-    ZoneKind,
+    LibraryEdit, LibraryEnd, LibraryReorder, MagicEventKind, MagicState, ObjectLocation,
+    ObjectReference, ObjectRole, ObjectState, PendingTriggerOrigin, PerformedKeywordAction,
+    RegionPlacement, RegionScope, ReorderedDeck, RulesSource, ZoneChangeRequest, ZoneKind,
 };
 use vizier_content_magic::{CardDefId, Layout};
 use vizier_core::{ObjectId, PlayerId};
@@ -206,6 +206,15 @@ fn phenomenon_card(pack: &crate::CardPack, definition: CardDefId) -> bool {
         .is_some_and(|(face, phenomenon)| face.type_line.card_types.contains(&phenomenon))
 }
 
+/// Whether the object is a card of a planar deck that is no phenomenon (rules
+/// 311 and 312).
+pub(in crate::game) fn is_plane_card(query: RulesQuery<'_>, id: ObjectId) -> bool {
+    query
+        .object(id)
+        .and_then(|object| plane(query.pack, object))
+        .is_some_and(|definition| !phenomenon_card(query.pack, definition))
+}
+
 /// Whether this move takes a face-up plane card, not a phenomenon, from the
 /// shared command zone: a player planeswalks away from a plane (rule
 /// 701.31b).
@@ -328,6 +337,37 @@ pub(in crate::game) fn planeswalk(
     Ok(requests)
 }
 
+/// Planeswalk to the named cards of the deck of `player` at once, and to no
+/// other card. With `leave` the player planeswalks away from each face-up
+/// card. Only the planar controller planeswalks (rule 701.31a).
+pub(in crate::game) fn planeswalk_to(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    cards: &[ObjectId],
+    leave: bool,
+    requests: &mut Vec<ZoneChangeRequest>,
+) -> Result<(), EngineFault> {
+    let Some(deck) = query.optional_location(ZoneKind::Command, Some(player)) else {
+        return Ok(());
+    };
+    let held = query.objects_in(deck);
+    let planes = cards
+        .iter()
+        .copied()
+        .filter(|card| held.contains(card))
+        .collect::<Vec<_>>();
+    if planar_controller(query) != Some(player) || planes.is_empty() {
+        return Ok(());
+    }
+    if leave {
+        for id in face_up_planes(query) {
+            requests.push(bottom_of_deck(query, id)?);
+        }
+    }
+    requests.extend(planes.into_iter().map(|card| turn_face_up(query, card)));
+    Ok(())
+}
+
 /// Rule 701.31b with a planar deck that holds no other card: the face-up
 /// plane of `player` goes to the bottom of that deck and is its top card, so
 /// it turns face up again as a new object. It stays in the command zone.
@@ -388,27 +428,71 @@ pub(in crate::game) fn may_planeswalk(query: RulesQuery<'_>, player: PlayerId) -
     planar_controller(query) == Some(player) && planechase(query)
 }
 
-/// Performs a planeswalk or makes chaos ensue for `player`.
+/// An instruction about the planes and the planar decks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) enum PlanarAct {
+    Planeswalk,
+    Chaos,
+    /// Show the top card of the deck of the player to every player.
+    RevealTop,
+    /// Put the top card of that deck on its bottom.
+    TopToBottom,
+}
+
+/// Performs `act` for `player`.
 pub(in crate::game) fn planar_action(
     query: RulesQuery<'_>,
     player: PlayerId,
-    chaos: bool,
+    act: PlanarAct,
+    source: &ObjectReference,
     (mutations, requests): (&mut Vec<MagicEventKind>, &mut Vec<ZoneChangeRequest>),
+    edits: &mut Vec<LibraryEdit>,
 ) -> Result<(), EngineFault> {
-    if chaos {
-        if chaos_can_ensue(query, player) {
-            mutations.push(MagicEventKind::KeywordActionPerformed {
-                game: query.address().game,
-                player,
-                action: PerformedKeywordAction::ChaosEnsues,
-                amount: 0,
-                object: None,
-                other: None,
-            });
+    let top = || {
+        query
+            .optional_location(ZoneKind::Command, Some(player))
+            .and_then(|deck| query.objects_in(deck).last().copied())
+    };
+    match act {
+        PlanarAct::Chaos => {
+            if chaos_can_ensue(query, player) {
+                mutations.push(MagicEventKind::KeywordActionPerformed {
+                    game: query.address().game,
+                    player,
+                    action: PerformedKeywordAction::ChaosEnsues,
+                    amount: 0,
+                    object: None,
+                    other: None,
+                });
+            }
         }
-        return Ok(());
+        PlanarAct::Planeswalk => requests.extend(planeswalk(query, player)?),
+        // Rules 701.20a and 901.3: every player sees the card. A player
+        // without a planar deck, or with an empty one, reveals nothing.
+        PlanarAct::RevealTop => {
+            if let Some(card) = top() {
+                mutations.extend(super::knowledge::objects_mutations(
+                    query,
+                    &RulesSource::Object(source.clone()),
+                    &query.active_game().player_ring,
+                    &[card],
+                )?);
+            }
+        }
+        // The card stays in the deck, so a player who saw it still knows
+        // it, as with a card that goes to the bottom of a library.
+        PlanarAct::TopToBottom => {
+            if let Some(card) = top() {
+                edits.push(LibraryEdit::Reorder(LibraryReorder {
+                    player,
+                    objects: vec![card],
+                    end: LibraryEnd::Bottom,
+                    random: false,
+                    deck: ReorderedDeck::Planar,
+                }));
+            }
+        }
     }
-    requests.extend(planeswalk(query, player)?);
     Ok(())
 }
 

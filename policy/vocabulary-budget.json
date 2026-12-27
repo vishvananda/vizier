@@ -1557,6 +1557,24 @@
         "\"You control target opponent during their next combat phase\" (`oracle_node/players.rs`).",
         "ControlPlayerNextTurn lasts for a whole turn, which is not what the text names."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PlanarDeckCards",
+      "operation": "Planeswalk to revealed cards of a planar deck, or move them to an end of that deck (rules 701.31 and 901.3).",
+      "consumers": [
+        "\"Reveal cards from the top of your planar deck until you reveal N plane cards\" (`oracle_node/planar_deck.rs`).",
+        "PlanarAction takes a player and a number and no cards, and the library moves cannot name the deck of the command zone."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PlaneCardsInSet",
+      "operation": "The plane cards among cards of a planar deck, so no phenomenon (rules 311 and 312).",
+      "consumers": [
+        "\"Reveal cards from the top of your planar deck until you reveal N plane cards\" (`oracle_node/planar_deck.rs`).",
+        "The card type test of a selector holds only types that have a runtime bit, and plane has none."
+      ]
     }
   ]
 }

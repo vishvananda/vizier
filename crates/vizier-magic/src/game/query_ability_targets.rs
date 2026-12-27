@@ -86,6 +86,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::departed_object_had_counters(&self.query, object)
     }
 
+    fn plane_cards(&self, cards: &[ObjectReference]) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::plane_cards(&self.query, cards)
+    }
+
     fn entering_matches(
         &self,
         objects: &[ObjectReference],
