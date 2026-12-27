@@ -687,6 +687,30 @@ pub(crate) fn copiable_values_for_object(
     }
 }
 
+/// The values that a copy of the object takes. Status is no copiable value
+/// (rules 110.5 and 707.2): a flipped permanent gives those of its card as
+/// it is printed, the unflipped ones.
+pub(crate) fn values_to_copy(
+    object: &ObjectState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+) -> Result<CopiableValues, CharacteristicError> {
+    if let Representation::CardLike(card_like) = &object.representation
+        && card_like.face.orientation == super::FaceOrientation::Flipped
+        && card_like.face.face_down.is_none()
+        && card_like.copy.is_none()
+        && let Some(definition) = card_like.card_definition().and_then(|id| catalog.card(id))
+        && definition.layout == vizier_content_magic::Layout::Flip
+        && let [unflipped, _] = definition.faces.as_slice()
+    {
+        let mut card_like = card_like.clone();
+        card_like.face.face = *unflipped;
+        card_like.face.orientation = super::FaceOrientation::Normal;
+        return values_for_card_like(&card_like, catalog, rules, role_chosen_x(&object.role));
+    }
+    copiable_values_for_object(object, catalog, rules)
+}
+
 fn values_for_card_like(
     card_like: &super::CardLikeRepresentation,
     catalog: &DefinitionCatalog,

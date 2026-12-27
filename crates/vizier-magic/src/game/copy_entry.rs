@@ -164,7 +164,12 @@ fn replacement_values(
     prospective: &CopiableValues,
     source: ObjectId,
 ) -> Option<CopiableValues> {
-    let mut copied = values(engine, source)?;
+    let mut copied = crate::state::values_to_copy(
+        engine.state.objects().get(source)?,
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+    )
+    .ok()?;
     if !rule.copy_colors {
         copied.colors = prospective.colors;
     }
