@@ -14,8 +14,8 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::event_members::Crossing;
 use super::values::query_int;
 
-/// A measure that the event of the trigger or a reveal of each player
-/// answers. `None` is another measure.
+/// A measure that the event of the trigger, a reveal of each player or the
+/// one card of a reveal or a walk answers. `None` is another measure.
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -30,6 +30,19 @@ pub(super) fn lower(
     } = expr
     {
         return Some(revealed_by(lowering, scope, expr, by));
+    }
+    if let ir::Expr::Earlier {
+        what,
+        measure: ir::ObjectMeasure::Of(property),
+        result: None,
+        filter: None,
+        by: None,
+    } = expr
+        && let Some(card) = super::card_sets::named_card(scope, what)
+    {
+        return Some(super::values::object_property::of_named_card(
+            lowering, scope, expr, property, card,
+        ));
     }
     let read = of_event(scope, expr)?;
     Some(super::values::lower_int(lowering, scope, &read))

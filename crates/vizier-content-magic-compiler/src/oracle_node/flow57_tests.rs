@@ -28,3 +28,21 @@ fn a_count_of_the_dice_that_show_a_face() {
     let larger = text.replace("six-sided", "twenty-sided");
     assert!(compile("Artifact", &larger).is_err(), "{larger}");
 }
+
+/// "That card" after a reveal of one card or a walk to one card names that
+/// card (CR 608.2h).
+#[test]
+fn a_number_of_the_one_revealed_card() {
+    for (type_line, text) in [
+        (
+            "Creature — Treefolk",
+            "Indestructible\nWhenever this creature attacks, reveal the top card of your library. If it's a creature card, you gain life equal to that card's toughness, lose life equal to its power, then put it into your hand.",
+        ),
+        (
+            "Creature — Elemental",
+            "At the beginning of your upkeep, reveal cards from the top of your library until you reveal a creature card. Until your next turn, this creature's base power becomes twice that card's power and its base toughness becomes twice that card's toughness. Put the revealed cards on the bottom of your library in a random order.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

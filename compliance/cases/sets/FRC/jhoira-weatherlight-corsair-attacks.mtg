@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRC.jhoira-weatherlight-corsair-attacks";
+case = "Jhoira attacking walks the library of the opponent the same way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Jhoira, Weatherlight Corsair"];
+covers = ["508.1m", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cf9b0bb5-d545-4efd-9255-39b10c2be0ee" as $jhoira { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+}
+
+actions {
+  A attack [$jhoira] at B hold;
+  A choose for $jhoira choice 0 = [B];
+  A pass priority;
+  B pass priority;
+}
