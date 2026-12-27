@@ -416,6 +416,55 @@ pub(super) fn instruction(
     lowered
 }
 
+/// Lower an `if` whose condition reads the card, "return that card if it's a
+/// Samurai card". One zone test covers the condition and the instructions
+/// under it: with the card gone, nothing happens (rule 608.2h). An
+/// `otherwise` branch would run then, so it keeps its own tests.
+pub(super) fn guarded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    otherwise: &ir::Program,
+    lower: impl FnOnce(&mut Lowering, &mut Scope) -> Lowered<()>,
+) -> Lowered<()> {
+    if scope.event_card.instruction.is_some()
+        || !otherwise.instructions.is_empty()
+        || !tests_the_card(condition)
+    {
+        return lower(lowering, scope);
+    }
+    scope.event_card.instruction = Some(scope.emitter.depth());
+    let lowered = lower(lowering, scope);
+    scope.event_card.instruction = None;
+    if let Some(test) = scope.event_card.open.take() {
+        let then_operations = scope.emitter.close_block();
+        if ordered(&then_operations, &[], false) == Some(true) {
+            scope.event_card.moved = Some(Moved::Proposed);
+        }
+        scope.emitter.push(Operation::If {
+            condition: test.present,
+            then_operations,
+            else_operations: Vec::new(),
+        });
+    }
+    lowered
+}
+
+/// Whether the condition asks what the card of the event is.
+fn tests_the_card(condition: &ir::Condition) -> bool {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Query { objects, index: 0 },
+        ..
+    } = condition
+    else {
+        return false;
+    };
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::InZone { objects, .. } if names_event_card(objects)
+    )
+}
+
 /// Whether `operations` move the card into its owner's library with actions,
 /// which the engine performs as the program reaches them. No proposal stays
 /// open, so a later instruction follows the move (rule 608.2c).
