@@ -36,4 +36,7 @@ actions {
   A choose for $winota choice 0 = [$v2];
   checkpoint;
   A choose for $winota choice 0 = [B];
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
 }

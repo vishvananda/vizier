@@ -6,7 +6,7 @@ oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "set:jet", "persistence:layers59-jet_enters_attacking_b"];
 seed = 2;
-covers = ["508.4"];
+covers = ["508.4", "510.1"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
@@ -28,4 +28,7 @@ actions {
   A choose for $jet choice 0 = [$bear];
   checkpoint;
   A choose for $jet choice 0 = [B];
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
 }
