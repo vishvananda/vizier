@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.gram60.a_priced_permission_takes_the_offspring_cost_beside_the_life";
+case = "A casts a creature from the top of the library with Bolas's Citadel, pays the life and also pays its offspring cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.8", "702.175a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "2bd111bb-ce02-414c-b5b7-e0e037d8d96b" as $citadel { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "23878990-dcbd-4a2a-b4f7-ee7edb396c71" as $card; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

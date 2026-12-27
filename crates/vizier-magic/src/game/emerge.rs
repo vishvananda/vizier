@@ -72,6 +72,7 @@ pub(super) fn payment_options(
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     cost_id(engine, object).is_some()
         && (ability(engine, object).is_some() || granted::applies(engine, object, player))
+        && !engine.cost_is_set_by_the_permission(player, object)
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
         && !super::plot::can_cast(engine, player, object)

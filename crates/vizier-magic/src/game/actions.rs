@@ -335,18 +335,20 @@ impl MagicEngine {
     ) -> bool {
         self.object_in_player_region(object, ZoneKind::Hand, player)
             || super::commander_cast::can_cast(self, player, object)
-            || super::library_top_permission::can_cast(self, player, object, false)
-            || super::graveyard_spell_permission::can_start(
-                self,
-                player,
-                object,
-                false,
-                &StackChoices::default(),
-            )
+            || super::play_permission::casts_for_the_mana_cost(self, player, object)
+            || super::graveyard_spell_permission::casts_as_a_permanent_spell(self, player, object)
             || (super::exile_play_permission::allows(self, player, object)
                 && !super::foretell::can_cast(self, object, player)
                 && !super::airbend::can_cast(self, object, player)
                 && !super::plot::can_cast(self, player, object))
+    }
+
+    /// Whether each permission for this card of the library or the graveyard
+    /// sets its own cost, so that no other alternative cost can be paid.
+    pub(super) fn cost_is_set_by_the_permission(&self, player: PlayerId, object: ObjectId) -> bool {
+        (super::library_top_permission::is_top(self, player, object)
+            || self.object_in_player_region(object, ZoneKind::Graveyard, player))
+            && !self.may_cast_at_an_alternative_cost(player, object)
     }
 
     /// Whether `player` may cast this card bestowed. The spell is then an Aura

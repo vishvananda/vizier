@@ -741,8 +741,13 @@ pub(super) fn bind_paid_request(
             source: termed.key.source,
             ability: termed.key.ability,
         });
+        // An instant or sorcery spell reads the cost that was paid from its
+        // choices, so the exiling method can take the place of that cost. A
+        // permanent spell needs both, which one method cannot hold.
+        if termed.terms.exiles && !ordinary && query.pack.is_permanent_face(face) {
+            return false;
+        }
         if termed.terms.exiles
-            && (ordinary || super::cast_method::names_only_the_cost(spell.cast_via))
             && let ZoneDestination::Move { role, .. } = &mut request.destination
             && let ObjectRole::Spell(spell) = role.as_mut()
         {

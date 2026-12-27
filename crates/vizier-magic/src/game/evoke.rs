@@ -24,6 +24,7 @@ pub(super) fn can_elect(
     player: vizier_core::PlayerId,
 ) -> bool {
     cost_id(engine, object).is_some()
+        && !engine.cost_is_set_by_the_permission(player, object)
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
         && !super::plot::can_cast(engine, player, object)
