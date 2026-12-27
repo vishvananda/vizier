@@ -451,6 +451,20 @@ pub(super) fn represented_hand_card(context: &Context, object: ObjectId) -> bool
     })
 }
 
+/// A card of a planar deck that the view shows. The deck is hidden, but its
+/// revealed cards are rows of the recipient graph (rule 701.20a).
+pub(super) fn represented_deck_card(context: &Context, object: ObjectId) -> bool {
+    context.bound_object(object).is_ok_and(|handle| {
+        context
+            .view
+            .zones
+            .iter()
+            .filter(|zone| zone.kind == ZoneKind::Command && zone.owner.is_some())
+            .flat_map(|zone| &zone.cards)
+            .any(|card| context.handle(card.handle) == Ok(handle))
+    })
+}
+
 /// A dry production replay must recover the complete current evaluation.
 /// No VM registers, private program cursor or hidden hand identities cross
 /// this boundary; the recipient receives only its bound current choice.

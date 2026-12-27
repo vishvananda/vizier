@@ -2146,7 +2146,9 @@ fn verify_region(
         kind,
         RegionKind::Library | RegionKind::Hand | RegionKind::Graveyard
     );
-    if player_scoped != owner.is_some() {
+    // The command region of one player is their deck: a planar, scheme or
+    // Attraction deck (rules 901.3 and 904.3).
+    if kind != RegionKind::Command && player_scoped != owner.is_some() {
         return Err(VerificationError::new(
             VerificationErrorKind::RegionOwnerMismatch,
             format!("{kind:?} has an invalid owner shape"),

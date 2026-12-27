@@ -234,6 +234,21 @@ pub(super) fn restore(
     } else {
         None
     };
+    // The offered cards of a planar deck are revealed to every player, so
+    // none of them is an inspected card (rule 701.20a).
+    let deck_choice = inspected_owner.is_some_and(|owner| {
+        engine
+            .rules_query()
+            .optional_location(crate::state::ZoneKind::Command, Some(owner))
+            .is_some_and(|deck| {
+                choice.candidates.iter().all(|handle| {
+                    bindings
+                        .get(handle)
+                        .is_some_and(|object| engine.objects_in(deck).contains(object))
+                })
+            })
+    });
+    let inspected_owner = inspected_owner.filter(|_| !deck_choice);
     let inspected_search = inspected_owner.is_some();
     // The same choice protocol is also used by this exact public battlefield
     // program. Never treat its candidates as inspected or concealed cards.
@@ -300,7 +315,7 @@ pub(super) fn restore(
         || (choice.candidates.is_empty() && !empty_private_hand_move)
         || choice.candidates.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
         || choice.candidates.iter().collect::<BTreeSet<_>>().len() != choice.candidates.len()
-        || ((hand_choice || inspected_search || region_card_move)
+        || ((hand_choice || inspected_search || deck_choice || region_card_move)
             && choice.candidates.windows(2).any(|pair| pair[0] >= pair[1]))
         || choice
             .source
@@ -341,6 +356,7 @@ pub(super) fn restore(
                 || (hand_choice && !hand)
                 || (!hand_choice
                     && !inspected_search
+                    && !deck_choice
                     && !region_card_move
                     && !library
                     && !battlefield)
@@ -353,7 +369,7 @@ pub(super) fn restore(
                 .ok_or(Error::InvalidObservation)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    if hand_choice || inspected_search || region_card_move {
+    if hand_choice || inspected_search || deck_choice || region_card_move {
         candidates.sort_unstable();
     }
     // The selection lists library cards that its chooser cannot place in

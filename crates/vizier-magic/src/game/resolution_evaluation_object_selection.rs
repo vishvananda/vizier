@@ -97,11 +97,18 @@ pub(super) fn validate_instruction(
         // another player's cards.
         let graveyard = engine.location(crate::state::ZoneKind::Graveyard, Some(owner));
         let hand = engine.location(crate::state::ZoneKind::Hand, Some(owner));
+        // The cards of a planar deck that the program revealed (rule 901.3).
+        let deck = engine
+            .rules_query()
+            .optional_location(crate::state::ZoneKind::Command, Some(owner));
         if !engine.active_game().players.contains_key(&owner)
             || request.candidates.windows(2).any(|pair| pair[0] >= pair[1])
             || request.candidates.iter().any(|id| {
                 engine.state.objects().get(*id).is_none_or(|card| {
-                    card.location != library && card.location != graveyard && card.location != hand
+                    card.location != library
+                        && card.location != graveyard
+                        && card.location != hand
+                        && Some(card.location) != deck
                 })
             })
         {
@@ -251,6 +258,19 @@ pub(in crate::game) fn current_library_choice(
     }
     let request = current(cursor.evaluation.as_ref()?.requests.front()).ok()?;
     let selection = choice(engine, object, request).ok()?;
+    // The cards of a planar deck that a choice offers are revealed to every
+    // player: they are no library cards of the view.
+    if request.library_owner.is_some_and(|owner| {
+        let deck = engine
+            .rules_query()
+            .optional_location(crate::state::ZoneKind::Command, Some(owner));
+        selection
+            .candidates
+            .iter()
+            .all(|card| engine.state.objects().get(*card).map(|card| card.location) == deck)
+    }) {
+        return None;
+    }
     let owner = match request.library_owner {
         Some(owner) => owner,
         None => found_set_owner(engine, request.player, &selection.candidates)?,

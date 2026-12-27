@@ -239,6 +239,7 @@ fn evaluate_region_action(
                 });
             }
             CoreActionEffect::ReorderLibrary(crate::state::LibraryReorder {
+                deck: crate::state::ReorderedDeck::Library,
                 player: player_value(registers, player.index)?,
                 objects: objects
                     .iter()

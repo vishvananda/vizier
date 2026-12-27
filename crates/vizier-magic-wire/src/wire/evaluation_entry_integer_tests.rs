@@ -79,6 +79,7 @@ fn frozen_mutations() -> EntryIntegerInstruction {
             )),
             Mutation::Library(crate::state::LibraryEdit::Reorder(
                 crate::state::LibraryReorder {
+                    deck: crate::state::ReorderedDeck::Library,
                     player: PlayerId(1),
                     objects: vec![id(5), id(4)],
                     end: crate::state::LibraryEnd::Bottom,

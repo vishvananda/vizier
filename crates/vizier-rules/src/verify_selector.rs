@@ -288,6 +288,7 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         | SelectorKind::ObjectsInSetWithLeastPower
         | SelectorKind::ObjectsInSetUntapped
         | SelectorKind::ObjectsThatMayBeGivenUp
+        | SelectorKind::PlaneCardsInSet
         | SelectorKind::ObjectsInSetTapped => (&[ValueType::ObjectSet], ValueType::ObjectSet),
         SelectorKind::TargetsFromObjects => (&[ValueType::ObjectSet], ValueType::TargetSet),
         SelectorKind::ObjectsFromTargets => (&[ValueType::TargetSet], ValueType::ObjectSet),

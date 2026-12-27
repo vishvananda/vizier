@@ -190,6 +190,8 @@ mod entries57_tests;
 #[cfg(test)]
 mod entries58_tests;
 #[cfg(test)]
+mod entries60_tests;
+#[cfg(test)]
 mod event_bodies_tests;
 #[cfg(test)]
 mod event_programs_tests;
@@ -573,6 +575,7 @@ mod payment_input;
 #[cfg(test)]
 mod payments_tests;
 mod perpetual;
+mod planar_deck;
 #[cfg(test)]
 mod planes34_tests;
 mod player_action;

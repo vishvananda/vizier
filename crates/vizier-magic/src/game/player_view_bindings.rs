@@ -1474,6 +1474,7 @@ fn public_zone_facts(
     let mut cards = BTreeMap::new();
     let mut public_counts = BTreeMap::new();
     let mut public_order = BTreeMap::<_, Vec<u64>>::new();
+    let mut hidden = BTreeSet::new();
     for zone in &graph.zones {
         let region = graph
             .locations
@@ -1481,8 +1482,10 @@ fn public_zone_facts(
             .iter()
             .find(|region| region.handle == zone.location.region)
             .ok_or(Wrong("public_zone.region"))?;
+        // The known cards of a planar deck are rows of a hidden region.
         if zone.location.container.is_some()
-            || region.configuration.visibility != VisibilityPolicy::Public
+            || (region.configuration.visibility != VisibilityPolicy::Public
+                && region.configuration.kind != ZoneKind::Command)
         {
             return Err(Wrong("public_zone.region"));
         }
@@ -1491,6 +1494,9 @@ fn public_zone_facts(
             RegionScope::Player(player) => Some(player),
             RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(()) => None,
         };
+        if region.configuration.visibility != VisibilityPolicy::Public {
+            hidden.insert((kind, owner));
+        }
         if !zone.emblems.is_empty()
             && (kind != ZoneKind::Command
                 || owner.is_some()
@@ -1561,10 +1567,16 @@ fn public_zone_facts(
     if seen.len() != cards.len() {
         return Err(Wrong("public_zone.count"));
     }
-    if public_counts
-        .iter()
-        .any(|(key, count)| u32::try_from(*count).ok() != visible_counts.get(key).copied())
-    {
+    if public_counts.iter().any(|(key, count)| {
+        let rows = u32::try_from(*count).ok();
+        let counted = visible_counts.get(key).copied();
+        // A hidden region also holds cards that the viewer does not know.
+        if hidden.contains(key) {
+            rows > counted
+        } else {
+            rows != counted
+        }
+    }) {
         return Err(Wrong("public_zone.count"));
     }
     if visible_order != public_order {

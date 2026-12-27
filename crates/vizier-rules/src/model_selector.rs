@@ -262,6 +262,9 @@ pub enum SelectorKind {
     /// the cards that one reads until that many match. One pass over the
     /// region.
     TopObjectsThroughMatch,
+    /// The plane cards among the cards of a planar deck in the set (rules
+    /// 311 and 312).
+    PlaneCardsInSet,
     /// The members of an ordered region from its top until their total mana
     /// value is at least the number, or all members. One pass over the
     /// region.
@@ -367,6 +370,7 @@ impl SelectorKind {
             Self::ObjectsInSetInGraveyards => 158,
             Self::BottomObjectsInRegion => 240,
             Self::TopObjectsThroughMatch => 241,
+            Self::PlaneCardsInSet => 251,
             Self::TopObjectsThroughManaValue => 242,
             Self::SpentManaSources => 252,
             Self::ObjectsInSetAbleToHost => 225,
@@ -466,6 +470,7 @@ impl SelectorKind {
             158 => Some(Self::ObjectsInSetInGraveyards),
             240 => Some(Self::BottomObjectsInRegion),
             241 => Some(Self::TopObjectsThroughMatch),
+            251 => Some(Self::PlaneCardsInSet),
             242 => Some(Self::TopObjectsThroughManaValue),
             252 => Some(Self::SpentManaSources),
             225 => Some(Self::ObjectsInSetAbleToHost),

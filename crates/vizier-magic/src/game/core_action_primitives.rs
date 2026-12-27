@@ -88,12 +88,24 @@ pub(super) fn plan(
                     other: None,
                 });
         }
-        CoreActionEffect::Planar { player, chaos } => {
+        CoreActionEffect::Planar { player, act } => {
             super::variant_deck::planar_action(
                 engine,
                 *player,
-                *chaos,
+                *act,
+                &source.source,
                 (sink.mutations, &mut sink.requests),
+                sink.library_edits,
+            )?;
+        }
+        CoreActionEffect::PlanarDeck { player, cards, act } => {
+            super::planar_deck::perform(
+                engine,
+                *player,
+                cards,
+                *act,
+                sink.requests,
+                sink.library_edits,
             )?;
         }
         CoreActionEffect::Ascend { player } => {

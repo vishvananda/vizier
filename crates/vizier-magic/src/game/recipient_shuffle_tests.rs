@@ -349,6 +349,7 @@ fn ordered_library_edits_place_exact_cards_after_shuffling() {
                         excluded: chosen.to_vec(),
                     })),
                     ResolutionMutation::Library(LibraryEdit::Reorder(LibraryReorder {
+                        deck: crate::state::ReorderedDeck::Library,
                         player,
                         objects: chosen.to_vec(),
                         end,

@@ -514,11 +514,12 @@ pub(super) fn represented_handle(
                     .is_ok_and(|cards| cards.get(&handle) == Some(&definition))
             })
         });
-    if region.visibility != VisibilityPolicy::Public
-        && !(region.kind == ZoneKind::Hand
+    let represented = positioned_library
+        || (region.kind == ZoneKind::Hand
             && super::object_choice::represented_hand_card(context, object))
-        && !positioned_library
-    {
+        || (region.kind == ZoneKind::Command
+            && super::object_choice::represented_deck_card(context, object));
+    if region.visibility != VisibilityPolicy::Public && !represented {
         return Err(SimulationError::IncompleteKnowledge);
     }
     context.bound_object(object)
