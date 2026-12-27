@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow67.two_token_copies_of_sheltered_valley_do_not_sacrifice_each_other";
+case = "Two token copies of Sheltered Valley enter together and do not sacrifice each other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["614.12", "614.13"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2 { owner = A; } }
+}
+
+actions {
+  A cast $m targeting $x;
+}

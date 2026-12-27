@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow67.a_token_copy_of_a_tapped_land_enters_tapped";
+case = "A token copy of Tranquil Cove enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["614.1d", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5d641bf6-0f93-4189-8dc1-ec7ea446dade" as $l { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2 { owner = A; } }
+}
+
+actions {
+  A cast $m targeting $l;
+}

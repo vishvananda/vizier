@@ -541,6 +541,19 @@ fn open_spell(
     )
 }
 
+/// One permanent leaves once, also when the operations of two entrants take
+/// it, as two that enter together do (rule 614.13b).
+fn move_each_once(mutations: &mut Vec<ResolutionMutation>) {
+    let mut taken = std::collections::BTreeSet::new();
+    mutations.retain_mut(|mutation| {
+        let ResolutionMutation::ZoneChanges(requests) = mutation else {
+            return true;
+        };
+        requests.retain(|request| taken.insert(request.object));
+        !requests.is_empty()
+    });
+}
+
 /// An entrant that runs an operation before it enters.
 type Operator = (ObjectId, PlayerId, Vec<AbilityDefId>);
 
@@ -669,6 +682,8 @@ pub(super) fn step(
     let mut view = None::<MagicEngine>;
     for (entrant, player, abilities) in operators(engine, &request.entry)? {
         let current = view.as_ref().unwrap_or(engine);
+        let planned = crate::game::entry_results::with_planned(current, entrant, mutations)?;
+        let current = planned.as_ref().unwrap_or(current);
         let found = crate::game::entry_results::run(current, entrant, player, &abilities)?;
         let total = counters.entry(entrant).or_insert(GameInt::ZERO);
         *total = total
@@ -703,21 +718,32 @@ pub(super) fn step(
         }
         Ok(())
     })?;
-    creation::after_sacrifices(engine, object, cause, &sacrifices, &mut mutations)?;
     for card in reveals.into_iter().rev() {
         mutations.insert(0, ResolutionMutation::Reveal(card));
     }
     let mut operations = Vec::new();
     for (entrant, player, abilities) in operators(engine, &request.entry)? {
+        // Each operation reads the game before the first, with its own
+        // entrant: two tokens of one creation do not see each other.
+        let planned = crate::game::entry_results::with_planned(engine, entrant, &mutations)?;
         operations.extend(crate::game::entry_operations::mutations(
-            engine, object, entrant, player, &abilities,
+            planned.as_ref().unwrap_or(engine),
+            object,
+            entrant,
+            player,
+            &abilities,
         )?);
     }
     operations.extend(results);
-    mutations.splice(0..0, operations);
+    let mut before = Vec::with_capacity(operations.len() + 1);
     if !sacrifices.is_empty() {
-        mutations.insert(0, ResolutionMutation::ZoneChanges(sacrifices));
+        before.push(ResolutionMutation::ZoneChanges(sacrifices));
     }
+    before.extend(operations);
+    move_each_once(&mut before);
+    creation::after_sacrifices(engine, object, cause, before.clone(), &mut mutations)?;
+    // The reveals of the answers stay after what the operations did.
+    mutations.splice(0..0, before);
     let initial = InitialPlan {
         lifelink: Vec::new(),
         mutations,
