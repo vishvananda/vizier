@@ -7,8 +7,8 @@
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::GRANTED_SPELL_LINK_ROLE;
 use vizier_rules::{
-    MAXIMUM_SPELL_CHANGES, NextSpell, Operation, Register, SpellAbility, SpellAffinity,
-    SpellChange, ValueType,
+    CastOrigin, MAXIMUM_SPELL_CHANGES, NextSpell, Operation, Register, ResolveInstead,
+    SpellAbility, SpellAffinity, SpellChange, ValueType,
 };
 
 use super::bindings::{Resolution, Scope};
@@ -88,13 +88,6 @@ pub(super) fn lower(
             this_turn,
             from_hand,
         } => {
-            if *from_hand {
-                return Err(refuse(
-                    lowering,
-                    operation,
-                    "no waiting change of a spell cast from a hand only",
-                ));
-            }
             let player = lowering.field("player", |lowering| {
                 players::lower_player(lowering, scope, player)
             })?;
@@ -108,6 +101,7 @@ pub(super) fn lower(
                     predicate,
                     this_turn: *this_turn,
                     standing: None,
+                    origin: from_hand.then_some(CastOrigin::Hand),
                 }),
             )
         }
@@ -233,6 +227,16 @@ pub(super) fn effect_on(
                 from: None,
             },
         ) => counted_reduction(operands, spells, *this_turn),
+        (
+            "SpellEffect",
+            "ResolvesIntoHandInsteadOfGraveyard",
+            ir::EffectSubject::NextSpell {
+                spells,
+                caster: ir::PlayerRef::AbilityController,
+                this_turn,
+                from,
+            },
+        ) => returns_to_hand(operands, spells, *this_turn, from.as_ref()),
         _ => return None,
     };
     let Some(waiting) = waiting else {
@@ -250,6 +254,7 @@ struct Waiting<'a> {
     this_turn: bool,
     changes: Vec<SpellChange>,
     amount: Option<&'a ir::Expr>,
+    origin: Option<CastOrigin>,
 }
 
 fn flash_permission(operands: &[ir::Operand]) -> Option<Waiting<'_>> {
@@ -286,6 +291,39 @@ fn flash_permission(operands: &[ir::Operand]) -> Option<Waiting<'_>> {
         this_turn: true,
         changes,
         amount: None,
+        origin: None,
+    })
+}
+
+/// "Put that card into your hand instead of into your graveyard as it
+/// resolves" (rules 608.2m and 614.6).
+fn returns_to_hand<'a>(
+    operands: &[ir::Operand],
+    spells: &'a ir::ObjectFilter,
+    this_turn: bool,
+    from: Option<&ir::EventZone>,
+) -> Option<Waiting<'a>> {
+    let origin = match from {
+        None => None,
+        Some(ir::EventZone::Hand) => Some(CastOrigin::Hand),
+        Some(
+            ir::EventZone::Battlefield
+            | ir::EventZone::Graveyard
+            | ir::EventZone::Exile
+            | ir::EventZone::Library
+            | ir::EventZone::Stack
+            | ir::EventZone::Command
+            | ir::EventZone::Outside
+            | ir::EventZone::Ante
+            | ir::EventZone::PlanarDeck,
+        ) => return None,
+    };
+    operands.is_empty().then(|| Waiting {
+        spells,
+        this_turn,
+        changes: vec![SpellChange::ResolvesInstead(ResolveInstead::Hand)],
+        amount: None,
+        origin,
     })
 }
 
@@ -312,6 +350,7 @@ fn counted_reduction<'a>(
         this_turn,
         changes: vec![SpellChange::ReduceGenericRead],
         amount: Some(amount),
+        origin: None,
     })
 }
 
@@ -352,6 +391,7 @@ fn await_spell(
             predicate,
             this_turn: waiting.this_turn,
             standing: None,
+            origin: waiting.origin,
         }),
         changes: waiting.changes,
     });

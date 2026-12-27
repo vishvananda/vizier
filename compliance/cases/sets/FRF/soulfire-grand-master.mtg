@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRF.soulfire-grand-master";
+case = "The sorcery cast from the hand after the activation returns to the hand and gains life once; the next one does not return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Soulfire Grand Master"];
+covers = ["702.15b", "608.2m", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "e65769f4-50ae-482b-933b-ac5cf3843f2a" as $gm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $gm ability printed 3;
+  A cast $bear;
+  A cast $spike targeting B;
+  A cast $spike targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+  A attack [$gm] at B;
+}

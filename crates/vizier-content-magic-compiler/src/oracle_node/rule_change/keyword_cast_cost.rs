@@ -56,6 +56,7 @@ pub(super) fn lower(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<Pr
                 origin: None,
                 span: StandingSpan::Static,
             }),
+            origin: None,
         }),
         changes: vec![SpellChange::KeywordCost {
             cast,

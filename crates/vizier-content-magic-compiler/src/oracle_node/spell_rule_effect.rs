@@ -104,6 +104,7 @@ fn uncounterable_rule(
                 origin: None,
                 span,
             }),
+            origin: None,
         }),
         changes: vec![SpellChange::CantBeCountered],
     });
@@ -201,6 +202,7 @@ fn cost_rule(
                 origin,
                 span,
             }),
+            origin: None,
         }),
         changes: vec![change_made],
     });
@@ -408,6 +410,7 @@ fn state_rule(
             predicate,
             this_turn: false,
             standing: Some(standing),
+            origin: None,
         }),
         changes: vec![change],
     });

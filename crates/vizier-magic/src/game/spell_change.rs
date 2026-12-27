@@ -415,6 +415,7 @@ fn accepts(
 ) -> bool {
     next.standing
         .and_then(|standing| standing.origin)
+        .or(next.origin)
         .is_none_or(|origin| super::standing_spells::cast_from(query, caster, object, origin))
         && next
             .predicate

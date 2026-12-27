@@ -147,6 +147,7 @@ pub(super) fn temporary_player_rule(
                         origin: None,
                         span,
                     }),
+                    origin: None,
                 }),
                 changes: vec![vizier_rules::SpellChange::AsThoughFlash],
             });
