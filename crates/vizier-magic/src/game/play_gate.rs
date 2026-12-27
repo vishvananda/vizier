@@ -188,6 +188,17 @@ pub(super) fn open(query: RulesQuery<'_>, effect: &EffectState, player: PlayerId
         PlayWindow::CastSpell => query
             .player_spells_cast_this_turn(player, None)
             .is_some_and(|spells| spells > 0),
+        PlayWindow::LoreOnSource => {
+            let RulesSource::Object(ObjectReference::Live(source)) = &effect.source else {
+                return false;
+            };
+            super::happenings::counters_put(
+                query,
+                *source,
+                Some(player),
+                Some(super::counter_kind::LORE_COUNTER),
+            )
+        }
         PlayWindow::Controls => predicate
             .is_some_and(|predicate| controls(query, &effect.source, player, predicate, &words)),
     }

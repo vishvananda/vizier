@@ -589,6 +589,9 @@ impl ReleaseFlags {
         );
         self.watch_counter_puts(any_operation(operations, &|operation| {
             operation_tests(operation, asks_counter_puts)
+                // A permission for the turns with a lore counter of the player.
+                || matches!(operation, Operation::EmitPlayPermission { permission, .. }
+                    if permission.window == PlayWindow::LoreOnSource)
         }));
         self.set(
             CASTING_SOURCE_RECORDS,

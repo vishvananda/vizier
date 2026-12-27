@@ -122,7 +122,8 @@ pub(super) fn play_permissions(
                 PlayWindow::Attacked(_)
                 | PlayWindow::AttackedWithSource
                 | PlayWindow::Controls
-                | PlayWindow::CastSpell,
+                | PlayWindow::CastSpell
+                | PlayWindow::LoreOnSource,
             ) => {
                 return Err(RulesTextErrorKind::InvalidProgramShape("play permission"));
             }
