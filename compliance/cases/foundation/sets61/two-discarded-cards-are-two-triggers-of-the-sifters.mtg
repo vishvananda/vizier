@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets61.two-discarded-cards-are-two-triggers-of-the-sifters";
+case = "A Spirit card and a disturb card discarded together are two triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets61-two-discarded-cards-are-two-triggers-of-the-sifters"];
+covers = ["603.2c", "701.9a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d70ee6f1-541b-43b4-897c-68a231beb894" as $sifters { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $rot { owner = A; zone = hand; }
+  card oracle "74c9cc13-c03f-4322-82af-b7bce1f2a0d8" as $beggar { owner = A; zone = hand; }
+  card oracle "e937e0f5-ca35-4dce-9f05-8f2075731628" as $kami { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $rot choosing { target_group 1 = [A]; };
+  A choose for $rot choice 0 = [$beggar, $kami];
+  A choose for $sifters choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
