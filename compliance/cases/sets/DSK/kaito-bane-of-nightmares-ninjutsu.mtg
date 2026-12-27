@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.kaito-bane-of-nightmares-ninjutsu";
+case = "Kaito enters tapped and attacking by ninjutsu and fights as a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Kaito, Bane of Nightmares"];
+covers = ["702.49a", "702.49c", "508.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa43077b-5d8b-4fb1-8dda-2a9185e6715e" as $kaito { owner = A; controller = A; zone = hand; }
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; } card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } }
+}
+
+actions {
+  A attack [$runner] at B hold;
+  B block [];
+  A activate $kaito ability printed 1 choosing { sacrifice = $runner; };
+}
