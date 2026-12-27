@@ -2,7 +2,7 @@
 use super::command::faulted;
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::cardpack::EntryValueChoice;
+use crate::cardpack::{EntryPayment, EntryValueChoice};
 use crate::state::{CopyState, DesignationState, ObjectReference, TypedValue};
 use vizier_content_magic::FaceDefId;
 use vizier_core::{ObjectId, PlayerId};
@@ -37,15 +37,53 @@ pub(super) fn choices(
         .ok()?
         .is_none()
     {
-        return Some(engine.pack.entry_value_choices(&abilities));
+        let mut choices = engine.pack.entry_value_choices(&abilities);
+        choices.extend(tap_order(engine, object, face, player, &abilities)?);
+        return Some(choices);
     }
     let mut choices = vec![EntryValueChoice::CopySource];
     let copy = chosen_copy(engine, object, face, player, chosen).ok()?;
-    choices.extend(match &copy {
-        Some(copy) => engine.pack.entry_value_choices(&copy.copiable.abilities),
-        None => engine.pack.entry_value_choices(&abilities),
-    });
+    let entering = copy
+        .as_ref()
+        .map_or(&abilities[..], |copy| &copy.copiable.abilities);
+    choices.extend(engine.pack.entry_value_choices(entering));
+    choices.extend(tap_order(engine, object, face, player, entering)?);
     Some(choices)
+}
+
+/// The question which effect applies last to a land that one says untapped
+/// and another tapped. `Some(None)` asks nothing. A game without such a rule
+/// reads the live rules once.
+fn tap_order(
+    engine: &MagicEngine,
+    object: ObjectId,
+    face: Option<FaceDefId>,
+    player: PlayerId,
+    abilities: &[vizier_content_magic::AbilityDefId],
+) -> Option<Option<EntryValueChoice>> {
+    let query = engine.rules_query();
+    let entrant = super::entry_restriction::Entrant::Move {
+        object,
+        copy: None,
+        face,
+    };
+    let open = query
+        .entry_tap_order_open(player, entrant, || {
+            Ok(
+                query.intrinsic_enters_tapped_selected_face(object, face, player)?
+                    || super::entry_payment::settle(
+                        engine,
+                        player,
+                        object,
+                        abilities,
+                        &mut Vec::new(),
+                        &std::collections::BTreeSet::new(),
+                    )?
+                    .tapped,
+            )
+        })
+        .ok()?;
+    Some(open.then_some(EntryValueChoice::Payment(EntryPayment::TappedLast)))
 }
 
 /// The copy that the first answer chose.

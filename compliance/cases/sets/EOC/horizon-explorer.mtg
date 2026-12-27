@@ -28,6 +28,7 @@ actions {
   A activate $created_token_1 ability printed 1;
   A choose for $created_ability_1 choice 0 = $found;
   A play $mine;
+  A choose for $mine choice 0 = 1;
   A pass priority; B pass priority;
   A pass priority; B pass priority;
   B pass priority; A pass priority;

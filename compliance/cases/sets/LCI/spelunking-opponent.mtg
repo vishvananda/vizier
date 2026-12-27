@@ -19,6 +19,7 @@ state {
 
 actions {
   A play $mine;
+  A choose for $mine choice 0 = 1;
   A attack [] at B;
   A pass priority; B pass priority;
   A pass priority; B pass priority;
