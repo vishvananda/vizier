@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MAT.open-the-way-players";
+case = "With three players X can be 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Open the Way"];
+covers = ["107.3a", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e07297c7-83bc-4162-bbb1-362bc737efe0" as $way { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $way choosing { variable x = 3; };
+}
