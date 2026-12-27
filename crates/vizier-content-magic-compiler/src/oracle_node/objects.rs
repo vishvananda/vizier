@@ -1902,11 +1902,25 @@ pub(super) fn graveyard_filter(
     // card.
     let every_fact = !scope.static_value;
     if let Some(predicate) = &lowered.predicate {
+        // Power and toughness are read from a card that the description
+        // also requires to be a creature card (rule 208.1).
+        let creature_numbers =
+            every_fact && super::card_choice::holds_on_cards(predicate, false, |_| true);
         let mut valid = true;
         predicate.visit(&mut |atom| {
             valid &= in_every_graveyard_query(atom)
                 || every_fact && on_a_graveyard_card(atom)
-                || !every_fact && settled_on_a_card(atom);
+                || !every_fact && settled_on_a_card(atom)
+                || creature_numbers
+                    && matches!(
+                        atom,
+                        ObjectPredicate::Compare {
+                            number: ObjectNumber::Power
+                                | ObjectNumber::Toughness
+                                | ObjectNumber::PowerPlusToughness,
+                            ..
+                        }
+                    );
         });
         if !valid {
             return Err(lowering.refuse(

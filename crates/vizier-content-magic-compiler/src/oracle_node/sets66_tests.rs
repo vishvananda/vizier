@@ -1,4 +1,5 @@
-//! Tests of operands and filters.
+//! Tests of operands and filters: the Ring-bearer, and the numbers of a card
+//! that an instruction selects from a hidden zone.
 
 fn lowers(type_line: &str, text: &str) -> bool {
     super::tests::audit(type_line, text)
@@ -15,5 +16,15 @@ fn the_ring_bearer_is_a_value_and_a_counter_recipient() {
     assert!(lowers(
         "Sorcery",
         "The Ring tempts you, then you put a +1/+1 counter on your Ring-bearer.",
+    ));
+}
+
+#[test]
+fn a_payment_moves_a_creature_card_by_its_power_and_toughness() {
+    assert!(lowers(
+        "Enchantment",
+        "{1}{R}: You may put a creature card with total power and toughness 5 or less from your \
+         hand onto the battlefield. That creature gains haste. At the beginning of the next end \
+         step, sacrifice that creature.",
     ));
 }

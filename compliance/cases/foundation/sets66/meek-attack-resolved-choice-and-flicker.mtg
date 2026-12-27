@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.sets66.meek_attack_resolved_choice_and_flicker";
+case = "The choice of Meek Attack stays open over a checkpoint and a creature that left and returned is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:sets66-meek-attack-resolved-choice-and-flicker", "Meek Attack"];
+covers = ["608.2d", "603.7c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1, white: 1 };
+  mana B = {};
+  card oracle "b9fff42d-31cf-4edf-8353-4a3b996bb77b" as $meek { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $meek ability printed 1;
+  checkpoint;
+  A choose for $meek choice 0 = true;
+  checkpoint;
+  A choose for $meek choice 0 = $bear;
+  A cast $shift targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+
+}
