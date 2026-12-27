@@ -1337,6 +1337,8 @@ fn graveyard_play_allowed(engine: &MagicEngine, object: ObjectId, viewer: Player
     crate::game::graveyard_land_play::allows(engine, viewer, object)
         || graveyard_cast_allowed(engine, object, viewer)
         || crate::game::play_grant::names(engine, viewer, object)
+        // A permission can allow the Adventure face alone (rule 715.3a).
+        || crate::game::adventure_layout::is_granted_adventure(engine, object, viewer)
         || [false, true].into_iter().any(|back| {
             crate::game::graveyard_spell_permission::can_start(
                 engine,
