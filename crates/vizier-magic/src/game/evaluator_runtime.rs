@@ -521,6 +521,10 @@ pub(in crate::game) trait RuntimeQueries {
     fn attached_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
     }
+    /// The object that the source chose as it entered (rule 607.2d).
+    fn chosen_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
+        RuntimeLookup::Unavailable
+    }
     fn immediate_successor_in_region(
         &self,
         _object: &ObjectReference,

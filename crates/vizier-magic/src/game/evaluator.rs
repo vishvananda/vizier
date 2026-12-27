@@ -618,11 +618,17 @@ fn evaluate_query(
                 return Err(EvaluationError::UnavailableStateQuery(kind));
             }
         }
-    } else if kind == QueryKind::AttachedObject {
+    } else if kind == QueryKind::AttachedObject || kind == QueryKind::ChosenObject {
         let [source] = inputs else {
             return Err(EvaluationError::UnsupportedOperation("Query"));
         };
-        match queries.attached_object(object_value(registers, source.index)?) {
+        let source = object_value(registers, source.index)?;
+        let related = if kind == QueryKind::ChosenObject {
+            queries.chosen_object(source)
+        } else {
+            queries.attached_object(source)
+        };
+        match related {
             RuntimeLookup::Present(attached) => {
                 registers.insert(out.index, RuntimeValue::Object(attached));
             }

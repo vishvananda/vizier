@@ -85,6 +85,7 @@ fn deferred(record: &crate::SemanticDesignation, graph: &crate::SemanticReferenc
         // The object that made spent mana can be placed later, or be known
         // only as it last was (rule 608.2h).
         || crate::game::analysis::semantic_designations::mana_source(record)
+        || crate::game::analysis::semantic_designations::chosen_object(record)
     {
         return true;
     }
@@ -346,6 +347,7 @@ pub(super) fn root_designations(
                     crate::game::analysis::semantic_designations::combat_opponent(designation)
                         || crate::game::analysis::semantic_designations::declared_permanent(designation)
                         || crate::game::analysis::semantic_designations::mana_source(designation)
+                        || crate::game::analysis::semantic_designations::chosen_object(designation)
                         || (designation.kind == crate::state::ring::BEARER
                             && matches!(reference, SemanticObjectReference::Present(_))
                             && designation.slot == 0 && designation.duration == Duration::Permanent

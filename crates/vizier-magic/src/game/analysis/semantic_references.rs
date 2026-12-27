@@ -1445,7 +1445,8 @@ impl Closure<'_> {
             .filter(|entry| !crate::state::exile_record::ended(&self.engine.state, entry))
             .map(|entry| {
                 let mut entry = entry.clone();
-                if entry.kind == crate::game::casting_mana::MARKER
+                if (entry.kind == crate::game::casting_mana::MARKER
+                    || entry.kind == crate::state::CHOSEN_OBJECT_DESIGNATION)
                     && let crate::state::TypedValue::Object(source) = &entry.value
                     && let Some(source) = self.engine.rules_query().as_it_last_was(source)
                 {

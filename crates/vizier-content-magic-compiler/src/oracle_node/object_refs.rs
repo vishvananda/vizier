@@ -196,6 +196,21 @@ pub fn lower_object(
             });
             Ok(as_target(scope, host))
         }
+        // "The chosen creature" of a source that chose one as it entered
+        // (rule 607.2d). The source can be known only as it last was.
+        ir::ObjectRef::Chosen
+            if super::chosen_filter::declared(lowering, crate::EntryValueKind::OtherCreature) =>
+        {
+            let source = known(lowering, scope, &ir::ObjectRef::Source)?;
+            scope.emitter.require(Capability::StateQuery);
+            let chosen = scope.emitter.register(ValueType::Object);
+            scope.emitter.push(Operation::Query {
+                out: chosen,
+                kind: vizier_rules::QueryKind::ChosenObject,
+                inputs: vec![source],
+            });
+            Ok(as_target(scope, chosen))
+        }
         ir::ObjectRef::AttachedTo(attachment) => {
             super::attachment::current_host(lowering, scope, object, attachment)
         }

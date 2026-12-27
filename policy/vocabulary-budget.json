@@ -124,6 +124,15 @@
     },
     {
       "vocabulary": "QueryKind",
+      "variant": "ChosenObject",
+      "operation": "Read the object that a permanent recorded as it entered (rules 607.2d and 614.12).",
+      "consumers": [
+        "\"Sacrifice this creature: The chosen creature gains indestructible\" reads the creature that the permanent named as it entered (Dauntless Bodyguard).",
+        "ChosenPlayer reads a player, and an object of a resolution choice belongs to that resolution only."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
       "variant": "ObjectCastTest",
       "operation": "Test one recorded fact of how a named object that is still a spell was cast (rules 400.7d and 614.12).",
       "consumers": [

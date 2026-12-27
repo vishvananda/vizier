@@ -494,6 +494,8 @@ tagged_kinds! {
         AttachedPlayer = 180,
         /// The player chosen for an object.
         ChosenPlayer = 181,
+        /// The object that an object chose as it entered, while it lasts.
+        ChosenObject = 148,
         /// Whether the first player declared an attack on the second this turn.
         PlayerAttackedPlayerThisTurn = 182,
         /// Whether the first player declared an attack on the second during

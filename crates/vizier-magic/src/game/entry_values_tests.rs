@@ -80,6 +80,9 @@ pub(super) fn answer(engine: &MagicEngine, color: u32) -> (MagicCommandMeta, Mag
             decision_revision: pending.decision_revision,
             modes: vec![ModeId(color)],
         },
+        vizier_content_magic::EntryValueKind::OtherCreature => {
+            unreachable!("no test of this module chooses a creature")
+        }
         // `color` is the index of the name in the card name registry.
         vizier_content_magic::EntryValueKind::CardName(_) => MagicCommand::ChooseValue {
             decision_id: pending.decision,

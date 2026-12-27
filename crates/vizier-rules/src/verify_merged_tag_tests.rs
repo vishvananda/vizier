@@ -521,6 +521,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerAttacksPlayer, 179),
         (QueryKind::AttachedPlayer, 180),
         (QueryKind::ChosenPlayer, 181),
+        (QueryKind::ChosenObject, 148),
         (QueryKind::PlayerAttackedPlayerThisTurn, 182),
         (QueryKind::PlayerAttackedPlayerLastTurn, 130),
         (QueryKind::PlayerExtreme, 190),

@@ -64,6 +64,16 @@ pub(super) fn declared_permanent(value: &SemanticDesignation) -> bool {
         && matches!(value.duration, Duration::UntilEndOfTurn(_))
 }
 
+/// The object that a permanent chose as it entered. It can have left since,
+/// and then it is named as it last was (rule 608.2h).
+pub(super) fn chosen_object(value: &SemanticDesignation) -> bool {
+    value.kind == crate::state::CHOSEN_OBJECT_DESIGNATION
+        && value.slot == 0
+        && matches!(value.value, TypedValue::Object(_))
+        && value.source == SemanticCostSource::Rule(crate::state::RuleTag(48))
+        && value.duration == Duration::Permanent
+}
+
 /// A source of the mana that paid for the spell that a permanent was.
 pub(super) fn mana_source(value: &SemanticDesignation) -> bool {
     value.kind == crate::game::casting_mana::MARKER
@@ -366,6 +376,11 @@ pub(super) fn validate(
                             value.slot,
                             &value.source,
                         ))
+                    || (value.kind == crate::state::CHOSEN_OBJECT_DESIGNATION
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(48)))
                     || (value.kind == crate::state::ring::BEARER
                         && matches!(reference, ObjectReference::Live(_))
                         && value.slot == 0

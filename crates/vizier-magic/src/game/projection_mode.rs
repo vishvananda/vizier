@@ -406,6 +406,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                     | vizier_content_magic::EntryValueKind::Player
                     | vizier_content_magic::EntryValueKind::ControllingOpponent
                     | vizier_content_magic::EntryValueKind::Parity
+                    | vizier_content_magic::EntryValueKind::OtherCreature
                     | vizier_content_magic::EntryValueKind::CardName(_) => "Choose a type",
                 },
                 false,
@@ -468,6 +469,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
         | vizier_content_magic::EntryValueKind::Player
         | vizier_content_magic::EntryValueKind::Opponent
         | vizier_content_magic::EntryValueKind::ControllingOpponent
+        | vizier_content_magic::EntryValueKind::OtherCreature
         | vizier_content_magic::EntryValueKind::CardName(_) => return None,
     })
 }

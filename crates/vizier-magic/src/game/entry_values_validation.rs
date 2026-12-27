@@ -199,6 +199,12 @@ pub(in crate::game) fn validate_answers(
         }
         let kind = choice.kind().ok_or(EngineFault::InvalidInFlightCursor)?;
         let valid = match (kind, chosen) {
+            (EntryValueKind::OtherCreature, None)
+            | (EntryValueKind::Color, Some(TypedValue::Color(_))) => true,
+            (
+                EntryValueKind::OtherCreature,
+                Some(TypedValue::Object(ObjectReference::Live(object))),
+            ) => engine.state.objects().get(*object).is_some(),
             (
                 EntryValueKind::ColorExceptWhite
                 | EntryValueKind::ColorExceptBlue
@@ -212,7 +218,6 @@ pub(in crate::game) fn validate_answers(
                         .iter()
                         .position(|candidate| candidate == color)
             }
-            (EntryValueKind::Color, Some(TypedValue::Color(_))) => true,
             (EntryValueKind::BasicLandType, Some(TypedValue::BasicLandType(land_type))) => {
                 super::basic_land_type_exclusion(choice, previous)
                     .is_ok_and(|excluded| excluded != Some(*land_type))

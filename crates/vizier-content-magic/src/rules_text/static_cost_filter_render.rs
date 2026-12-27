@@ -272,7 +272,8 @@ fn clause(
             | EntryValueKind::ColorExceptRed
             | EntryValueKind::ColorExceptGreen
             | EntryValueKind::ControllingOpponent
-            | EntryValueKind::Parity => return Err(INVALID),
+            | EntryValueKind::Parity
+            | EntryValueKind::OtherCreature => return Err(INVALID),
         },
         ObjectPredicate::Keyword(tag) => {
             let keyword = crate::GrantedKeyword::from_runtime_tag(*tag).ok_or(INVALID)?;

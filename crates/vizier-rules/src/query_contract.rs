@@ -287,7 +287,8 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::GrantingObject
         | QueryKind::ObjectInformation
         | QueryKind::ImmediateSuccessor
-        | QueryKind::AttachedObject => (
+        | QueryKind::AttachedObject
+        | QueryKind::ChosenObject => (
             &[ValueType::Object],
             ValueType::Object,
             Some(Capability::StateQuery),

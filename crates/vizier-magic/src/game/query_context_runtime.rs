@@ -573,6 +573,27 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
     }
 
+    fn chosen_object(&self, source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
+        let chosen = self.reference_object(source).and_then(|object| {
+            crate::state::characteristics::entry_choice(
+                self.state,
+                object,
+                vizier_rules::EntryValueKind::OtherCreature,
+            )
+        });
+        // An object that left is a new object wherever it is now (rule 400.7).
+        match chosen {
+            Some(crate::state::TypedValue::Object(ObjectReference::Live(chosen)))
+                if self.object(*chosen).is_some() =>
+            {
+                RuntimeLookup::from_complete(
+                    self.information_reference(&ObjectReference::Live(*chosen)),
+                )
+            }
+            Some(_) | None => RuntimeLookup::Absent,
+        }
+    }
+
     fn attached_object(&self, source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         let Some(attached) = attached_object_for_reference(*self, source) else {
             return RuntimeLookup::from_complete(self.retired_attached_object(source));

@@ -465,6 +465,49 @@ fn entry_controller(body: &ir::Program) -> Option<NodeReplacement> {
     entry_choices(&[EntryValueKind::ControllingOpponent])
 }
 
+/// "As this creature enters, choose another creature you control."
+fn entry_creature(body: &ir::Program) -> Option<NodeReplacement> {
+    let [instruction] = body.instructions.as_slice() else {
+        return None;
+    };
+    if !chooses_other_creature(instruction) {
+        return None;
+    }
+    entry_choices(&[EntryValueKind::OtherCreature])
+}
+
+/// Whether the instruction chooses one other creature of the controller.
+fn chooses_other_creature(instruction: &ir::Instruction) -> bool {
+    use ir::{ObjectFilter as Filter, ObjectRef, PlayerRef, PlayerSet};
+    let ir::Instruction::Effect { operation, .. } = instruction else {
+        return false;
+    };
+    let ir::Operation::ChooseObjects {
+        player: PlayerRef::AbilityController,
+        objects,
+        count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+        constraints,
+    } = operation
+    else {
+        return false;
+    };
+    if !constraints.is_empty() {
+        return false;
+    }
+    let Some(Filter::AllOf(parts)) = objects.battlefield_filter() else {
+        return false;
+    };
+    let [
+        Filter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+        Filter::ControlledBy(PlayerSet::One(PlayerRef::AbilityController)),
+        Filter::Not(other),
+    ] = parts.as_slice()
+    else {
+        return false;
+    };
+    matches!(other.as_ref(), Filter::SameObject(ObjectRef::Source))
+}
+
 /// The body of the source's entry replacement.
 fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbility> {
     if let Some(program) = entry_result::program(body) {
@@ -479,6 +522,9 @@ fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbilit
         return entry_action::lower(lowering, body);
     }
     if let Some(program) = entry_controller(body) {
+        return Ok(NodeAbility::Replacement(program));
+    }
+    if let Some(program) = entry_creature(body) {
         return Ok(NodeAbility::Replacement(program));
     }
     if entry_program::offers(body) {
@@ -1659,8 +1705,13 @@ pub(super) fn entry_value(abilities: &[ir::Ability]) -> Option<EntryChoice> {
         let kinds = body
             .instructions
             .iter()
-            .filter_map(choice_operation)
-            .map(|operation| entry_choice(&mut Lowering::default(), operation).ok())
+            .filter_map(|instruction| {
+                if chooses_other_creature(instruction) {
+                    return Some(Some(EntryChoice::Single(EntryValueKind::OtherCreature)));
+                }
+                choice_operation(instruction)
+                    .map(|operation| entry_choice(&mut Lowering::default(), operation).ok())
+            })
             .collect::<Vec<_>>();
         Some(match kinds.as_slice() {
             [] => return None,
