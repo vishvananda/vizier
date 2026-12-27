@@ -8,9 +8,11 @@ use vizier_rules::{
     VOTE_SECOND_COUNT_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE,
 };
 
+/// The count of an option holds each vote for it, also of a voter who left
+/// (rule 800.4i). Its set of voters holds the players who can be asked.
 pub(in crate::game::resolution_evaluation) fn per_option(
     engine: &crate::game::MagicEngine,
-    ballots: &Voting<PlayerId, VoteChoice>,
+    (ballots, present): (&Voting<PlayerId, VoteChoice>, &Voting<PlayerId, VoteChoice>),
     evaluation: &mut ProgramEvaluation,
 ) -> Result<(), EngineFault> {
     let program = engine
@@ -22,12 +24,14 @@ pub(in crate::game::resolution_evaluation) fn per_option(
         (0, VOTE_FIRST_VOTERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE),
         (1, VOTE_SECOND_VOTERS_CAPTURE, VOTE_SECOND_COUNT_CAPTURE),
     ] {
-        let voters: Vec<_> = ballots
-            .voters_for(&VoteChoice::Option(option))
-            .map_err(|_| EngineFault::InvalidInFlightChoices)?
-            .into_iter()
-            .copied()
-            .collect();
+        let voters_of = |ballots: &Voting<PlayerId, VoteChoice>| {
+            ballots
+                .voters_for(&VoteChoice::Option(option))
+                .map(|voters| voters.into_iter().copied().collect::<Vec<_>>())
+                .map_err(|_| EngineFault::InvalidInFlightChoices)
+        };
+        let count = voters_of(ballots)?.len();
+        let voters = voters_of(present)?;
         let captures = &mut evaluation.continuation.state.captures;
         if program
             .captures
@@ -37,7 +41,7 @@ pub(in crate::game::resolution_evaluation) fn per_option(
             captures.insert(
                 count_tag,
                 EvaluationValue::Int(
-                    i64::try_from(voters.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
+                    i64::try_from(count).map_err(|_| EngineFault::InvalidInFlightChoices)?,
                 ),
             );
         }

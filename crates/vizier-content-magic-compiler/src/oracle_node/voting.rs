@@ -464,12 +464,16 @@ pub(super) fn condition(
         return Some(Ok(out));
     }
     if let ir::Condition::Voted(option) = condition {
-        let one = |count, one| (count, one, IntegerComparison::GreaterThanOrEqual);
-        return Some(compare_count(lowering, scope, option, (false, 1), one));
+        return Some(got_a_vote(lowering, scope, option));
     }
     if let ir::Condition::AllVotedFor(option) = condition {
-        let none = |count, none| (count, none, IntegerComparison::Equal);
-        return Some(compare_count(lowering, scope, option, (true, 0), none));
+        // "Each opponent chose silence" asks the players who are still there:
+        // none of them chose the other option (rule 800.4a).
+        let voters = [VOTE_FIRST_VOTERS_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE];
+        return Some(
+            named_index(lowering, scope, option)
+                .map(|index| super::condition_leaf::nobody(scope, voters[1 - index])),
+        );
     }
     let ir::Condition::VotedFor {
         player: ir::PlayerRef::Bound(binding),
@@ -485,29 +489,22 @@ pub(super) fn condition(
     Some(voted(lowering, scope, option, member))
 }
 
-/// Compare the votes for the option, or for the other option, with a number.
-fn compare_count(
+/// Whether the option got a vote.
+fn got_a_vote(
     lowering: &mut Lowering,
     scope: &mut Scope,
     option: &VoteOption,
-    (other, number): (bool, i64),
-    test: impl FnOnce(Register, Register) -> (Register, Register, IntegerComparison),
 ) -> Lowered<Register> {
     let index = named_index(lowering, scope, option)?;
     let tags = [VOTE_FIRST_COUNT_CAPTURE, VOTE_SECOND_COUNT_CAPTURE];
-    let count = load(
-        scope,
-        tags[if other { 1 - index } else { index }],
-        ValueType::Int,
-    );
-    let number = scope.emitter.constant(number);
+    let count = load(scope, tags[index], ValueType::Int);
+    let one = scope.emitter.constant(1);
     let out = scope.emitter.register(ValueType::Bool);
-    let (left, right, comparison) = test(count, number);
     scope.emitter.push(Operation::CompareInt {
         out,
-        left,
-        right,
-        comparison,
+        left: count,
+        right: one,
+        comparison: IntegerComparison::GreaterThanOrEqual,
     });
     Ok(out)
 }

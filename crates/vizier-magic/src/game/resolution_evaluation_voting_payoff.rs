@@ -165,13 +165,12 @@ pub(in crate::game) fn rebuild(
     let spec = decode(program).ok_or(EngineFault::InvalidInFlightCursor)?;
     let mut vote = take_vote(&mut e)?;
     restore_ballots(engine, &mut vote, progress)?;
-    super::voting::captures::per_option(
-        engine,
-        vote.ballots
-            .as_ref()
-            .ok_or(EngineFault::InvalidInFlightCursor)?,
-        &mut e,
-    )?;
+    // A public vote: each voter is asked what they voted for.
+    let ballots = vote
+        .ballots
+        .as_ref()
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    super::voting::captures::per_option(engine, (ballots, ballots), &mut e)?;
     e.completed_vote = Some(vote);
     for _ in 0..2 {
         step(engine, object, &context, &mut e, false)?;

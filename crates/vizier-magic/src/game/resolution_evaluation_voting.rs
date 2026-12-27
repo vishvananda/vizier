@@ -262,6 +262,14 @@ pub(super) fn step(
             },
         ))
     } else {
+        let present = &of_players(view, &retained, ballots)?;
+        // The highest and the lowest number are asked of players; a vote is an
+        // action that is counted also when its voter has left (rule 800.4i).
+        let ballots = if matches!(retained.domain, VoteDomain::Number { .. }) {
+            present
+        } else {
+            ballots
+        };
         let tally = ballots
             .tally()
             .map_err(|_| EngineFault::InvalidInFlightChoices)?;
@@ -321,7 +329,7 @@ pub(super) fn step(
         } else if matches!(retained.domain, VoteDomain::Number { .. }) {
             captures::extremes(view, ballots, evaluation)?;
         } else {
-            captures::per_option(view, ballots, evaluation)?;
+            captures::per_option(view, (ballots, present), evaluation)?;
         }
         if view
             .pack
@@ -350,6 +358,44 @@ pub(super) fn step(
         complete: false,
         work_required: None,
     })
+}
+
+/// The ballots of the players who are asked what they chose. A secret choice
+/// is made known when all of them are revealed, so a voter who left before
+/// that reveals nothing and is no player of "each opponent" (rule 800.4a). A
+/// public vote was made as it was cast and stays. Linear in the ballots.
+fn of_players(
+    engine: &MagicEngine,
+    request: &VotingInstruction,
+    ballots: &Voting<PlayerId, VoteChoice>,
+) -> Result<Voting<PlayerId, VoteChoice>, EngineFault> {
+    let query = engine.rules_query();
+    if !request.domain.is_secret()
+        || ballots
+            .ballots()
+            .all(|(voter, _)| query.player_is_playing(*voter))
+    {
+        return Ok(ballots.clone());
+    }
+    let cast = ballots
+        .ballots()
+        .filter(|(voter, _)| query.player_is_playing(**voter))
+        .map(|(voter, answer)| answer.cloned().map(|answer| (*voter, answer)))
+        .collect::<Option<Vec<_>>>()
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    let mut alternatives = alternatives(request)?;
+    if !request.optional_ballots.is_empty() {
+        alternatives.push(VoteChoice::Abstain);
+    }
+    let voters = cast.iter().map(|(voter, _)| *voter).collect();
+    let mut revealed =
+        Voting::new(voters, alternatives).map_err(|_| EngineFault::InvalidInFlightChoices)?;
+    for (voter, answer) in cast {
+        revealed
+            .cast(&voter, answer)
+            .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+    }
+    Ok(revealed)
 }
 fn cast(evaluation: &mut ProgramEvaluation, choice: VoteChoice) -> Result<(), EngineFault> {
     let Some(EvaluationRequest::Vote(request)) = evaluation.requests.front_mut() else {

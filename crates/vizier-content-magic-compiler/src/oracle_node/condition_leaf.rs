@@ -793,10 +793,8 @@ fn shared_pair(
     Ok(out)
 }
 
-/// "If the chosen word is this one": an anchor word of the source's own entry
-/// choice (rule 607.2d). The face must offer the word.
 /// Whether the set of players in the capture is empty.
-fn nobody(scope: &mut Scope, tag: u16) -> Register {
+pub(super) fn nobody(scope: &mut Scope, tag: u16) -> Register {
     let payers = super::receipt::load(scope, tag, ValueType::PlayerSet);
     let count = scope.emitter.register(ValueType::Int);
     scope.emitter.push(Operation::Query {
@@ -815,6 +813,8 @@ fn nobody(scope: &mut Scope, tag: u16) -> Register {
     out
 }
 
+/// "If the chosen word is this one": an anchor word of the source's own entry
+/// choice (rule 607.2d). The face must offer the word.
 fn chosen_word(
     lowering: &mut Lowering,
     scope: &mut Scope,
