@@ -85,3 +85,11 @@ fn a_forage_is_a_payment_of_one_of_two_costs() {
          from your graveyard to your hand.",
     );
 }
+
+#[test]
+fn a_cumulative_upkeep_discard_is_one_counted_payment() {
+    lowers(
+        "Creature — Sphinx",
+        "Flying\nCumulative upkeep—Discard a card.",
+    );
+}

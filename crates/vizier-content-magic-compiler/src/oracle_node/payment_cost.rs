@@ -75,6 +75,11 @@ pub(super) enum Cost<'a> {
         filter: &'a ir::ObjectFilter,
         count: u16,
     },
+    /// Discard as many cards as an amount says, read before the offer.
+    CountedDiscard {
+        filter: &'a ir::ObjectFilter,
+        count: &'a ir::Expr,
+    },
     /// Discard cards at random (CR 701.9b).
     RandomDiscard { count: u16 },
     /// Discard the whole hand. An empty hand can be discarded.
@@ -284,6 +289,7 @@ impl Cost<'_> {
                 | Self::AnyNumber { .. }
                 | Self::HandCards { .. }
                 | Self::Discard { .. }
+                | Self::CountedDiscard { .. }
                 | Self::DiscardOrSacrifice { .. }
                 | Self::Behold { .. }
                 | Self::Reveal { .. }
@@ -347,6 +353,7 @@ fn claims(part: &Cost<'_>) -> u16 {
         },
         Cost::HandCards { .. } => MOVED,
         Cost::Discard { .. }
+        | Cost::CountedDiscard { .. }
         | Cost::RandomDiscard { .. }
         | Cost::DiscardHand
         | Cost::Reveal { .. } => claim::HAND,
@@ -445,6 +452,11 @@ fn read_part<'a>(
             filter,
             random,
         } => discard(*count, filter, *random),
+        ir::CostPart::Discard {
+            count,
+            filter,
+            random: false,
+        } => Some(Cost::CountedDiscard { filter, count }),
         ir::CostPart::DiscardHand => Some(Cost::DiscardHand),
         ir::CostPart::Draw { count } => Some(draw(terms, count)),
         ir::CostPart::PutCounters(placements) => put_counters(lowering, scope, terms, placements),

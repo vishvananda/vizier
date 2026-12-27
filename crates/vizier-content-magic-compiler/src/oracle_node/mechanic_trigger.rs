@@ -1578,6 +1578,16 @@ fn cumulative_upkeep(
     if let [ir::CostPart::PlayerAction { player, body }] = cost.parts.as_slice() {
         return upkeep_action::lower(lowering, ability, player, body);
     }
+    if let [
+        ir::CostPart::Discard {
+            count: ir::Expr::Constant(count),
+            filter,
+            random: false,
+        },
+    ] = cost.parts.as_slice()
+    {
+        return upkeep_action::discard(lowering, *count, filter);
+    }
     // This payment contract selects exactly one controlled permanent per age
     // counter. It cannot represent a multiplier or a non-battlefield pool.
     if let [part @ ir::CostPart::Sacrifice { objects, choose }] = cost.parts.as_slice() {
