@@ -73,7 +73,9 @@ pub(super) fn enter(
     cause: CauseRef,
     baseline: &mut u64,
 ) -> Result<(MagicState, Option<Switched>), EngineFault> {
-    if !crate::game::event_body::waiting(engine.query_environment().query(&state)) {
+    if !crate::game::event_body::waiting(engine.query_environment().query(&state))
+        || returns_next(engine, evaluation)
+    {
         return Ok((state, None));
     }
     let switched = engine.query_staged_state_with_cursor(state.clone(), None, |view| {
@@ -124,6 +126,21 @@ pub(super) fn enter(
             object: body,
         }),
     ))
+}
+
+/// Whether `evaluation` is of a body that only has to return, after the draws
+/// that it took. The next body then follows it and does not run inside it, so
+/// a long row of draws does not nest and no body waits with its cards.
+fn returns_next(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
+    let cursor = &evaluation.continuation.cursor;
+    evaluation.caller.is_some()
+        && cursor.frames.is_empty()
+        && engine
+            .pack
+            .verified_program(evaluation.program)
+            .zip(usize::try_from(cursor.root_next).ok())
+            .and_then(|((program, _), next)| program.operations.get(next..))
+            .is_some_and(|rest| matches!(rest, [vizier_rules::Operation::Return]))
 }
 
 /// A waiting resolution keeps only the registers that an instruction after

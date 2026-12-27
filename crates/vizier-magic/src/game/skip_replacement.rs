@@ -337,6 +337,7 @@ fn draw_selections(engine: &MagicEngine) -> &[RuleReplacementSelection] {
 pub(super) fn plan_draw_replacements(
     engine: &MagicEngine,
     mut plan: BoundaryPlan,
+    later: &mut i64,
 ) -> Result<DrawReplacementPlan, EngineFault> {
     let selections = draw_selections(engine);
     let mut selection_index = 0_usize;
@@ -570,7 +571,8 @@ pub(super) fn plan_draw_replacements(
                 .ok_or(EngineFault::DrawCountOverflow)?;
             // A body in place of the controller's own draw leaves the later
             // draws of the instruction to itself.
-            if draw_body::defer(engine, &mut draw_steps[planned..], instruction.count - done) {
+            let left = (instruction.count - done, &mut *later);
+            if draw_body::defer(engine, &mut draw_steps[planned..], left) {
                 break;
             }
         }
@@ -589,11 +591,7 @@ pub(super) fn plan_draw_replacements(
         plan.ordered_draws.extend(draws);
         plan.after.append(&mut win);
     }
-    for (player, life) in skipped_life_gains {
-        if let Some(event) = super::effect_creation::life_change_mutation(engine, player, *life)? {
-            plan.after.push(event);
-        }
-    }
+    gain_skipped_life(engine, &mut plan, skipped_life_gains)?;
     restrict_skipping_attackers(engine, &selected_sources, &mut plan)?;
     Ok(DrawReplacementPlan::Complete(Box::new(plan)))
 }
@@ -1152,6 +1150,20 @@ fn pending_turn_draw_step(engine: &MagicEngine) -> bool {
         .in_flight
         .as_ref()
         .is_some_and(|in_flight| in_flight.subject == InFlightSubject::TurnBoundary)
+}
+
+/// The life that each player gains for a draw step that they skipped.
+fn gain_skipped_life(
+    engine: &MagicEngine,
+    plan: &mut BoundaryPlan,
+    gains: Vec<(PlayerId, &i64)>,
+) -> Result<(), EngineFault> {
+    for (player, life) in gains {
+        if let Some(event) = super::effect_creation::life_change_mutation(engine, player, *life)? {
+            plan.after.push(event);
+        }
+    }
+    Ok(())
 }
 
 /// An optional skip that restricts attacks creates its rule once each turn.

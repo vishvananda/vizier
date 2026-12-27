@@ -19,8 +19,8 @@ state {
 actions {
   A cast $div;
   A choose for $rule choice 0 = true;
+  A choose for $rule choice 0 = 1;
+  A choose for $rule choice 0 = [$top];
   A choose for $rule choice 0 = true;
-  A choose for $rule choice 0 = 1;
-  A choose for $rule choice 0 = 1;
   A choose for $rule choice 0 = 2;
 }
