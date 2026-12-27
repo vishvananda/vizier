@@ -241,6 +241,7 @@ mod entry_tapped_life;
 mod entry_values;
 #[cfg(test)]
 mod equipment_mana_tests;
+mod event_tallies;
 #[cfg(test)]
 mod evolve_tests;
 mod face_up_choice;

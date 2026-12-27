@@ -270,10 +270,16 @@ fn observe_into(
             if pack.tracks_player_acts() {
                 super::player_facts::zone_changes(state, pack, rules, changes, &mut facts)?;
             }
+            if pack.counts_turn_events() {
+                super::event_tallies::zone_changes(state, pack, rules, changes, &mut facts)?;
+            }
         }
         _ => {}
     }
     super::pair_history::declared(state, pack, rules, event, &mut facts)?;
+    if pack.counts_turn_events() {
+        super::event_tallies::die_rolls(state, event, &mut facts);
+    }
     if pack.tracks_player_acts() {
         super::player_facts::looks(state, event, &mut facts);
         super::player_facts::turn_parts(state, event, &mut facts);

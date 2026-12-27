@@ -790,6 +790,17 @@ tagged_kinds! {
         CardsDrawnLastTurn = 172,
         /// Dice this player rolled a 6 on this turn (rule 706.2).
         SixesRolled = 192,
+        /// Events this turn in which this player discarded one or more
+        /// cards (rule 603.2c). It is kept only for a pack that asks.
+        DiscardEvents = 212,
+        /// Those of them with a nonland card.
+        NonlandDiscardEvents = 213,
+        /// Events this turn that put one or more land cards into this
+        /// player's graveyard. It is kept only for a pack that asks.
+        LandArrivalEvents = 214,
+        /// Dice this player rolled this turn (rule 706). It is kept only
+        /// for a pack that asks.
+        DiceRolled = 216,
     }
 }
 

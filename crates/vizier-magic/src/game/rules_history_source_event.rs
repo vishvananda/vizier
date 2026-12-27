@@ -62,16 +62,16 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         MagicEventKind::PermanentChanged { before, after, .. } => {
             super::filtered_history::declares_attacker(before, after)
         }
-        MagicEventKind::KeywordActionPerformed { action, amount, .. } => match action {
+        MagicEventKind::KeywordActionPerformed { action, .. } => match action {
             PerformedKeywordAction::Scry
             | PerformedKeywordAction::SearchLibrary
             | PerformedKeywordAction::Explore
             | PerformedKeywordAction::PlayLandFromExile
             | PerformedKeywordAction::PlayLandElsewhere
             | PerformedKeywordAction::LoseNoncreatureToOpponent
-            | PerformedKeywordAction::LoseCreatureSpellToOpponent => true,
-            // The amount of a roll is its result, and history counts sixes.
-            PerformedKeywordAction::RollDie => *amount == 6,
+            | PerformedKeywordAction::LoseCreatureSpellToOpponent
+            // History counts each die for a pack that asks, and each six.
+            | PerformedKeywordAction::RollDie => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollHighestNatural
             | PerformedKeywordAction::RingTempts

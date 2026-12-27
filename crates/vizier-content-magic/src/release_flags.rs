@@ -330,6 +330,9 @@ const FIRST_DRAW_REVEALS: u16 = 1 << 7;
 const COUNTER_ACTORS: u16 = 1 << 8;
 /// A program asks how much excess damage an object was dealt this turn.
 const EXCESS_DAMAGE_AMOUNTS: u16 = 1 << 9;
+/// A trigger counts the events of a turn of a player, which are kept for no
+/// other program.
+const EVENT_TALLIES: u16 = 1 << 10;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -339,7 +342,8 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | MANA_PRODUCERS
     | FIRST_DRAW_REVEALS
     | COUNTER_ACTORS
-    | EXCESS_DAMAGE_AMOUNTS;
+    | EXCESS_DAMAGE_AMOUNTS
+    | EVENT_TALLIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -382,6 +386,7 @@ impl ReleaseFlags {
     }
 
     fn add_program(&mut self, program: &vizier_rules::Program) {
+        self.watch_event_tallies(program);
         match decode_static_restriction(program).ok() {
             Some(StaticRestriction::RevealFirstDraw { .. }) => self.more |= FIRST_DRAW_REVEALS,
             // A draw that a rule can replace asks its player, as dredge does.
@@ -699,6 +704,30 @@ impl ReleaseFlags {
                 }
             }),
         );
+    }
+
+    /// "For the first time each turn" of an event of a player: the condition
+    /// of the trigger counts the events, which the history then keeps.
+    fn watch_event_tallies(&mut self, program: &vizier_rules::Program) {
+        let counts = [
+            PlayerFact::DiscardEvents,
+            PlayerFact::NonlandDiscardEvents,
+            PlayerFact::LandArrivalEvents,
+            PlayerFact::DiceRolled,
+        ];
+        if counts
+            .into_iter()
+            .any(|fact| reads_player_fact(&program.operations, fact))
+        {
+            self.bits |= PLAYER_ACTS;
+            self.more |= EVENT_TALLIES;
+        }
+    }
+
+    /// Whether the history keeps the events of a turn of each player.
+    #[must_use]
+    pub const fn counts_turn_events(self) -> bool {
+        self.more & EVENT_TALLIES != 0
     }
 
     fn watch_counter_puts(&mut self, on: bool) {
