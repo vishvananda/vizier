@@ -36,6 +36,9 @@ pub enum EntryValueKind {
     /// "Another creature you control": an object, which abilities linked to
     /// this choice name as the chosen creature (rule 607.2d).
     OtherCreature,
+    /// An opponent whose hand the player then looks at, before the choice
+    /// that follows (rules 614.12a and 701.20e). No value is stored.
+    LookedAtOpponent,
 }
 
 /// The words of a printed choice among types or colors.
@@ -51,15 +54,18 @@ pub enum ListedTypes {
     IslandOrSwamp,
     /// Two colors.
     BlackOrRed,
+    /// Each card type but creature.
+    NoncreatureCardTypes,
 }
 
 impl ListedTypes {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Tribes,
         Self::SpellCardTypes,
         Self::NoncreatureSpellCardTypes,
         Self::IslandOrSwamp,
         Self::BlackOrRed,
+        Self::NoncreatureCardTypes,
     ];
 
     #[must_use]
@@ -85,6 +91,22 @@ impl ListedTypes {
             ],
             Self::IslandOrSwamp => &["Island", "Swamp"],
             Self::BlackOrRed => &["Black", "Red"],
+            Self::NoncreatureCardTypes => &[
+                "Artifact",
+                "Battle",
+                "Conspiracy",
+                "Dungeon",
+                "Enchantment",
+                "Instant",
+                "Kindred",
+                "Land",
+                "Phenomenon",
+                "Plane",
+                "Planeswalker",
+                "Scheme",
+                "Sorcery",
+                "Vanguard",
+            ],
         }
     }
 
@@ -93,7 +115,9 @@ impl ListedTypes {
     pub const fn quality(self) -> EntryValueKind {
         match self {
             Self::Tribes => EntryValueKind::CreatureType,
-            Self::SpellCardTypes | Self::NoncreatureSpellCardTypes => EntryValueKind::CardType,
+            Self::SpellCardTypes | Self::NoncreatureSpellCardTypes | Self::NoncreatureCardTypes => {
+                EntryValueKind::CardType
+            }
             Self::IslandOrSwamp => EntryValueKind::BasicLandType,
             Self::BlackOrRed => EntryValueKind::Color,
         }
@@ -162,6 +186,12 @@ const LIST_TAG: u8 = 12;
 
 /// The entry-value tags of further listed choices, above the card names.
 const SECOND_LIST_TAG: u8 = 249;
+
+/// The entry-value tag of the opponent whose hand is looked at.
+const LOOKED_TAG: u8 = 250;
+
+/// The entry-value tag of the choice among the card types but creature.
+const NONCREATURE_TYPES_TAG: u8 = 251;
 
 /// The first entry-value tag of a card name choice. The restriction follows.
 const NAME_TAG: u8 = 241;
@@ -281,7 +311,8 @@ impl EntryValueKind {
             | Self::CardName(_)
             | Self::ControllingOpponent
             | Self::Parity
-            | Self::OtherCreature => None,
+            | Self::OtherCreature
+            | Self::LookedAtOpponent => None,
         }
     }
 
@@ -307,7 +338,8 @@ impl EntryValueKind {
             | Self::AnchorWords { .. }
             | Self::Player
             | Self::ControllingOpponent
-            | Self::OtherCreature => false,
+            | Self::OtherCreature
+            | Self::LookedAtOpponent => false,
         }
     }
 
@@ -332,7 +364,8 @@ impl EntryValueKind {
             | Self::CardName(_)
             | Self::ControllingOpponent
             | Self::Parity
-            | Self::OtherCreature => self,
+            | Self::OtherCreature
+            | Self::LookedAtOpponent => self,
         }
     }
 
@@ -345,7 +378,9 @@ impl EntryValueKind {
                 ListedTypes::NoncreatureSpellCardTypes => LIST_TAG + 2,
                 ListedTypes::IslandOrSwamp => LIST_TAG + 3,
                 ListedTypes::BlackOrRed => SECOND_LIST_TAG,
+                ListedTypes::NoncreatureCardTypes => NONCREATURE_TYPES_TAG,
             },
+            Self::LookedAtOpponent => LOOKED_TAG,
             Self::Opponent => 1,
             Self::Color => 2,
             Self::BasicLandType => 3,
@@ -399,7 +434,9 @@ impl EntryValueKind {
             }
             LIST_TAG..=15 => Some(Self::Listed(ListedTypes::ALL[(tag - LIST_TAG) as usize])),
             SECOND_LIST_TAG => Some(Self::Listed(ListedTypes::BlackOrRed)),
-            0 | 250 | 251 | 255.. => None,
+            LOOKED_TAG => Some(Self::LookedAtOpponent),
+            NONCREATURE_TYPES_TAG => Some(Self::Listed(ListedTypes::NoncreatureCardTypes)),
+            0 | 255.. => None,
         }
     }
 }

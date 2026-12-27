@@ -689,6 +689,7 @@ fn chosen_word(
             .find(|anchor| anchor.printed() == word),
         Some(
             crate::EntryValueKind::Opponent
+            | crate::EntryValueKind::LookedAtOpponent
             | crate::EntryValueKind::Player
             | crate::EntryValueKind::Color
             | crate::EntryValueKind::BasicLandType

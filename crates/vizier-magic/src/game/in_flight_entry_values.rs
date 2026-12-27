@@ -108,4 +108,28 @@ impl InFlightAction {
         self.refresh_hash();
         Ok(())
     }
+
+    /// Take the state that a commit inside the entry choice left as the new
+    /// fence of this cursor.
+    pub(crate) fn rebase(&mut self, state: &MagicState) -> Result<(), EngineFault> {
+        self.meta.base_revision = state.revision;
+        self.base_event = state.next_event;
+        self.base_transaction = state.next_transaction;
+        self.base_event_chain_hash = state.event_chain_hash;
+        self.base_state_hash = if super::fence_hashed() {
+            super::cached_fence_hash(state).unwrap_or_else(|| state.canonical_hash())
+        } else {
+            vizier_core::Hash256::ZERO
+        };
+        self.rng_checkpoint = state.rng;
+        self.decision = super::decision_id(self.base_transaction, self.stage.tag())?;
+        self.decision_revision = state
+            .revision
+            .0
+            .checked_add(1)
+            .map(vizier_core::StateRevision)
+            .ok_or(EngineFault::DecisionRevisionOverflow)?;
+        self.refresh_hash();
+        Ok(())
+    }
 }

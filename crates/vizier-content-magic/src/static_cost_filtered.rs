@@ -115,6 +115,7 @@ fn chosen_quality_supported(kind: EntryValueKind) -> bool {
         | EntryValueKind::CardName(_) => true,
         EntryValueKind::Opponent
         | EntryValueKind::Player
+        | EntryValueKind::LookedAtOpponent
         | EntryValueKind::AnchorWords { .. }
         | EntryValueKind::Listed(_)
         | EntryValueKind::BasicLandType

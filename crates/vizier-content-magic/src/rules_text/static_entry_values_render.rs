@@ -48,6 +48,11 @@ pub(super) fn render_entry_values(
                     "one chosen creature",
                 ));
             }
+            crate::EntryValueKind::LookedAtOpponent => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one look at a hand",
+                ));
+            }
             // The two words of one choice are one entry question.
             crate::EntryValueKind::AnchorWords { .. } => {
                 return Err(RulesTextErrorKind::InvalidProgramShape(
@@ -79,6 +84,9 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::ControllingOpponent => "an opponent of your choice".to_owned(),
             crate::EntryValueKind::Parity => "odd or even".to_owned(),
             crate::EntryValueKind::OtherCreature => "another creature you control".to_owned(),
+            crate::EntryValueKind::LookedAtOpponent => {
+                "an opponent whose hand you look at".to_owned()
+            }
         })
         .collect::<Vec<_>>();
     let Some((last, leading)) = terms.split_last() else {
@@ -121,6 +129,9 @@ fn render_entry_choice(
 
 /// The words of a listed type choice. A creature type keeps its capital.
 pub(super) fn listed(list: vizier_rules::ListedTypes) -> String {
+    if list == vizier_rules::ListedTypes::NoncreatureCardTypes {
+        return "a card type other than creature".to_owned();
+    }
     let words = list
         .words()
         .iter()

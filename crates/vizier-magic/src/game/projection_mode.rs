@@ -394,6 +394,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                         "Choose a basic land type"
                     }
                     vizier_content_magic::EntryValueKind::Opponent
+                    | vizier_content_magic::EntryValueKind::LookedAtOpponent
                     | vizier_content_magic::EntryValueKind::CreatureType
                     | vizier_content_magic::EntryValueKind::CardType
                     | vizier_content_magic::EntryValueKind::ColorExceptWhite
@@ -470,6 +471,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
         | vizier_content_magic::EntryValueKind::Opponent
         | vizier_content_magic::EntryValueKind::ControllingOpponent
         | vizier_content_magic::EntryValueKind::OtherCreature
+        | vizier_content_magic::EntryValueKind::LookedAtOpponent
         | vizier_content_magic::EntryValueKind::CardName(_) => return None,
     })
 }

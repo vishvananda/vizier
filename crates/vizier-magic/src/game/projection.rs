@@ -739,6 +739,7 @@ impl MagicEngine {
                     Some(
                         vizier_content_magic::EntryValueKind::Opponent
                             | vizier_content_magic::EntryValueKind::ControllingOpponent
+                            | vizier_content_magic::EntryValueKind::LookedAtOpponent
                     )
                 ) =>
             {

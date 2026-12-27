@@ -142,6 +142,7 @@ fn entry_domains_require_typed_constants_and_reject_unpersistable_inputs() {
         EntryValueKind::ColorExceptRed,
         EntryValueKind::ColorExceptGreen,
         EntryValueKind::Player,
+        EntryValueKind::LookedAtOpponent,
         EntryValueKind::AnchorWords {
             first: AnchorWord::Abzan,
             second: AnchorWord::Abzan,
@@ -156,7 +157,7 @@ fn entry_domains_require_typed_constants_and_reject_unpersistable_inputs() {
     {
         assert_eq!(EntryValueKind::from_tag(value.tag()), Some(value));
     }
-    for unknown in [0, 250, 255] {
+    for unknown in [0, 255] {
         assert_eq!(EntryValueKind::from_tag(unknown), None);
     }
 }

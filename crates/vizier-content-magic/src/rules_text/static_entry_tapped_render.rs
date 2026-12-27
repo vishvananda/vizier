@@ -298,6 +298,7 @@ fn domain(kind: crate::EntryValueKind) -> String {
             return format!("{} or {}", first.printed(), second.printed());
         }
         crate::EntryValueKind::Player => "a player",
+        crate::EntryValueKind::LookedAtOpponent => "an opponent whose hand you look at",
         crate::EntryValueKind::Color => "a color",
         crate::EntryValueKind::ColorExceptWhite => "a color other than white",
         crate::EntryValueKind::ColorExceptBlue => "a color other than blue",
