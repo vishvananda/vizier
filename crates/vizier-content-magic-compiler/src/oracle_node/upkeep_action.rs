@@ -151,3 +151,76 @@ fn at_least_one(scope: &mut Scope, value: Register) -> Register {
     });
     out
 }
+
+/// "Cumulative upkeep—Discard a card": one discard of as many cards as the
+/// permanent has age counters, paid as a whole or not at all (rules 118.3
+/// and 702.24a). The count is read once, so it is stated as one payment.
+pub(super) fn discard(
+    lowering: &mut Lowering,
+    count: i64,
+    filter: &ir::ObjectFilter,
+) -> Lowered<NodeAbility> {
+    let mut scope = Scope {
+        resolution: Resolution::Triggered,
+        bindings: Bindings::with_source(),
+        ..Scope::default()
+    };
+    let source = ir::ObjectSet::One(ir::ObjectRef::Source);
+    let age = oracle_ir::counter::CounterKind::Named(CounterName::AgeCounter);
+    let counters = ir::Expr::CountCounters {
+        recipients: Box::new(ir::Recipients::Objects(source.clone())),
+        kind: Some(age.clone()),
+        information: ir::Information::CurrentOrLastKnown,
+    };
+    let cards = if count == 1 {
+        counters
+    } else {
+        ir::Expr::Multiply(Box::new(ir::Expr::Constant(count)), Box::new(counters))
+    };
+    let mut program = one(ir::Operation::PutCounters {
+        placements: vec![ir::CounterPlacement {
+            recipients: ir::Recipients::Objects(source.clone()),
+            kind: age,
+            amount: ir::Expr::Constant(1),
+            selection: None,
+        }],
+    });
+    program.instructions.push(ir::Instruction::Effect {
+        result: ir::ResultId(1),
+        operation: ir::Operation::PayCost {
+            player: ir::PlayerRef::AbilityController,
+            cost: ir::Cost {
+                parts: vec![ir::CostPart::Discard {
+                    count: cards,
+                    filter: filter.clone(),
+                    random: false,
+                }],
+            },
+            optional: true,
+        },
+    });
+    program.instructions.push(ir::Instruction::If {
+        condition: ir::Condition::Not(Box::new(ir::Condition::PaymentChosen(ir::ResultId(1)))),
+        then: one(ir::Operation::Sacrifice {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            objects: source,
+            choose: None,
+        }),
+        otherwise: ir::Program {
+            instructions: Vec::new(),
+        },
+    });
+    lower_program(lowering, &mut scope, &program)?;
+    let program = scope.emitter.finish(ProgramKind::TriggerResolution);
+    let node = triggered(your_upkeep(), Vec::new(), program, Vec::new(), None);
+    Ok(mechanic(
+        Some("Cumulative upkeep"),
+        vec![triggered_part(
+            node,
+            Vec::new(),
+            None,
+            "keyword.cumulative_upkeep",
+            "upkeep.cumulative_payment",
+        )],
+    ))
+}

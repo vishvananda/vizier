@@ -189,7 +189,7 @@ fn gathered_kinds(costs: &[Cost<'_>]) -> Option<(bool, bool)> {
                 act: Act::Sacrifice,
                 ..
             } => sacrifices = true,
-            Cost::Discard { .. } => discards = true,
+            Cost::Discard { .. } | Cost::CountedDiscard { .. } => discards = true,
             Cost::DiscardOrSacrifice { .. } => {
                 sacrifices = true;
                 discards = true;
@@ -826,6 +826,7 @@ fn offer(
         | Cost::AnyNumber { .. }
         | Cost::HandCards { .. }
         | Cost::Discard { .. }
+        | Cost::CountedDiscard { .. }
         | Cost::RandomDiscard { .. }
         | Cost::DiscardHand
         | Cost::DiscardOrSacrifice { .. }
@@ -1125,6 +1126,25 @@ fn prepare<'c, 'a>(
                     candidates: given_up(scope, hand.candidates, other),
                     count,
                     one,
+                },
+            }
+        }
+        Cost::CountedDiscard { filter, count } => {
+            let count = values::lower_int(lowering, scope, count)?;
+            let hand = hand_test(lowering, scope, player, filter, count)?;
+            let offered = if other {
+                let held = hand_to_give(lowering, scope, payer)?;
+                compare_at_least(scope, held, count)
+            } else {
+                hand.offered
+            };
+            Prepared {
+                offered: Some(offered),
+                hidden: hand.hidden,
+                step: Step::Discard {
+                    candidates: given_up(scope, hand.candidates, other),
+                    count,
+                    one: false,
                 },
             }
         }
