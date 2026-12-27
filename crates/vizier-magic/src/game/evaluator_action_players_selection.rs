@@ -47,9 +47,15 @@ pub(super) fn evaluate(
             })
             .collect::<Option<Vec<_>>>()
     };
-    let candidates = live(objects).ok_or(EvaluationError::UnsupportedAction(
-        ActionKind::PlayersObjectSelection,
-    ))?;
+    // An object that left, such as a permanent of a player who left the game,
+    // is no candidate any more (rule 800.4a).
+    let candidates = objects
+        .iter()
+        .filter_map(|object| match object {
+            ObjectReference::Live(id) => Some(*id),
+            ObjectReference::LastKnown(_) => None,
+        })
+        .collect::<Vec<_>>();
     let mut relation = int_value(registers, choosers.index)?;
     let (test, descriptions) = if relation < TESTED_CHOICE {
         (None, descriptions)

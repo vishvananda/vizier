@@ -671,6 +671,16 @@ fn surviving(
         .map(|answer| (answer.player, answer.objects.clone()))
         .collect::<BTreeMap<_, _>>();
     let mut evaluation = initial(view, object, waiting.mode_ordinal)?;
+    // The permanents and cards of the player who left are no candidates (rule
+    // 800.4a).
+    if let Some(EvaluationRequest::PlayersObjectSelection(request)) =
+        evaluation.requests.front_mut()
+    {
+        request.candidates.retain(|candidate| {
+            view.owner(*candidate)
+                .is_some_and(|owner| owner != departed)
+        });
+    }
     let mut prior = Vec::with_capacity(remembered.len());
     while let Some((player, choice)) = next_choice(view, object, &evaluation)? {
         let request = front(&evaluation)?;
