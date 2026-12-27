@@ -37,7 +37,8 @@ pub(super) struct Reserved {
     pub moved: BTreeSet<ObjectId>,
 }
 
-/// Add the cards that the recorded payments of one entrant move. One pass over
+/// Add the cards and permanents that the recorded payments of one entrant
+/// move, so that no later entrant can name them (rule 614.13b). One pass over
 /// its offers. A payment whose cards this root cannot read adds none.
 pub(super) fn claim(
     engine: &MagicEngine,
@@ -54,7 +55,24 @@ pub(super) fn claim(
                 continue;
             };
             let payment = engine.pack.entry_payment(cost);
-            if let EntryPayment::Objects(objects) = &payment
+            if let EntryPayment::Sacrifice {
+                count,
+                untapped,
+                lands,
+            } = payment
+            {
+                if let Some(record) = designations
+                    .iter()
+                    .find(|record| record.slot == slot && records(record, &payment))
+                    && let TypedValue::Integer(value) = record.value
+                {
+                    let candidates =
+                        sacrificeable(engine, (player, entrant, moved), untapped, lands);
+                    if let Some(places) = places(value.get(), candidates.len(), count) {
+                        moved.extend(places.iter().map(|place| candidates[*place]));
+                    }
+                }
+            } else if let EntryPayment::Objects(objects) = &payment
                 && let Some(record) = designations
                     .iter()
                     .find(|record| record.slot == slot && records(record, &payment))
@@ -105,12 +123,12 @@ const ENTRY_TAPPED_LAST_RULE: RuleTag = RuleTag(616_101);
 /// Each chosen place among the candidates is one digit of this base.
 const SACRIFICE_BASE: i64 = 4096;
 
-/// The permanents that a sacrifice of lands can name, in object order. One
-/// test for each permanent on the battlefield.
+/// The permanents that a sacrifice of lands can name, in object order. A
+/// permanent that already moves with this event is none of them (rule
+/// 614.13b). One test for each permanent on the battlefield.
 fn sacrificeable(
     engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
+    (player, entrant, moved): object_payment::Payer<'_>,
     untapped: bool,
     lands: SacrificedLands,
 ) -> Vec<ObjectId> {
@@ -124,6 +142,9 @@ fn sacrificeable(
             let Some(ObjectRole::Permanent(permanent)) = query.object(*id).map(|o| &o.role) else {
                 return false;
             };
+            if moved.contains(id) {
+                return false;
+            }
             *id != entrant
                 && !permanent.phased_out
                 && !(untapped && permanent.tapped)
@@ -237,8 +258,10 @@ pub(super) fn options(
         }
         EntryPayment::Sacrifice {
             untapped, lands, ..
-        } => u32::try_from(sacrificeable(engine, player, entrant, untapped, lands).len())
-            .unwrap_or(u32::MAX),
+        } => u32::try_from(
+            sacrificeable(engine, (player, entrant, &reserved.moved), untapped, lands).len(),
+        )
+        .unwrap_or(u32::MAX),
     }
 }
 
@@ -460,7 +483,12 @@ pub(super) fn labels(
             untapped, lands, ..
         } => {
             return (1_u32..)
-                .zip(sacrificeable(engine, player, entrant, untapped, lands))
+                .zip(sacrificeable(
+                    engine,
+                    (player, entrant, &reserved.moved),
+                    untapped,
+                    lands,
+                ))
                 .filter_map(|(place, permanent)| {
                     let face = engine
                         .pack
@@ -670,10 +698,11 @@ fn take(
             untapped,
             lands,
         } => {
-            let candidates = sacrificeable(engine, player, entrant, untapped, lands);
+            let candidates = sacrificeable(engine, by, untapped, lands);
             let places = places(value.get(), candidates.len(), count)
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
-            // The same permanent pays for one entry only (rule 614.13b).
+            // The offers of one entrant can name the same permanent; it pays
+            // once (rule 614.13b).
             let picked = places
                 .iter()
                 .map(|place| candidates[*place])
