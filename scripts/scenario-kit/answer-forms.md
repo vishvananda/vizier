@@ -1400,3 +1400,15 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A land that is animated by its own ability** (*Hive of the Eye Tyrant*): the automatic payment may tap the land itself. Name the other lands with `payment activate`.
 - **"An opponent chooses one —" with three players** (*Misfortune*, *Library of Lat-Nam*): `A begin_cast $card;`, `A choose for $card choice 0 = B;` for the opponent, `B choose for $card choice 0 = 2;` for the mode, then the passes. The payment is made alone. The plain `cast` line is refused, which is no fault.
 - **"An opponent's choice" on an activated ability with three players** (*Nova Pentacle*, *Cuombajj Witches*): there is no form for it, because an activation has no `begin`.
+- **"Choose a creature that player controls" for each opponent** (*Highcliff Felidar*): one `A choose for $card choice 0 = $x;` line for each opponent.
+- **A *Clone* that a trigger returns** (*Portal to Phyrexia*): the question belongs to the trigger, `A choose for $created_ability_1 choice 0 = $bear;`.
+- **A discard in the cleanup step that triggers twice**: `B choose for $card choice 0 = [$h0, $h1];`, then `A choose for $card choice 0 = ordered [1, 2];`, then the passes.
+- **"Each opponent sacrifices ..."** (*Soul Shatter*, *Invoke Despair*): the question comes for each opponent and each kind, also with one candidate.
+- **"An opponent chooses two of them"** (*Deliver Unto Evil*): `A choose for $card choice 0 = B;`, then `B choose for $card choice 0 = [$a, $b];`. For a copy of the spell the source is `$created_copy_1`.
+- **"You may sacrifice a creature. When you do"** (*Fireblade Artist*): `A choose for $card choice 0 = true;`, also with one creature, then the target.
+- **"Discards all the cards in their hand"** (*Robber Fly*): one line for each card, `C choose for $card choice 0 = $c1;`, then `= $c2;`. A list is refused.
+- **"Defending player chooses a card in your graveyard"** (*Drana, the Last Bloodchief*): `C choose for $card choice 0 = $giant;`. The card keeps its name on the battlefield.
+- **A payment by hand**: `A cast $x targeting $y hold;`, `A payment spend white;` once for each mana from the pool, `A payment commit;`, then the passes. With `begin_cast` in the place of `cast` the targets are answers.
+- **Spells in combat**: write `hold` after each cast and each activation, or the script runs on through the combat. `B block [];` is needed also when no attacker is left. After `A assign combat_damage ...` the script runs on to the second main phase, also from the first damage step.
+- **A keyword counter in the state** (`counters = {"deathtouch": 1}`) works only in a pack that has a card which names that counter.
+- **Two effects that prevent the same damage** (two *Fogs*): the affected player is asked which one applies, or the script stops with `damage replacement choice`.
