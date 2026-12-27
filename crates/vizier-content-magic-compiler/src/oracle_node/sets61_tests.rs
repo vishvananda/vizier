@@ -1,0 +1,37 @@
+//! Readings of filters, sets, conditions and counters.
+
+fn compiles(text: &str) -> bool {
+    let card = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000000061",
+        "name": "Node Probe",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "type_line": "Creature",
+        "power": "1",
+        "toughness": "1",
+        "oracle_text": text,
+    });
+    crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(
+            &serde_json::from_value(card).unwrap(),
+            &crate::default_ruleset().unwrap(),
+        )
+        .1
+        .is_ok()
+}
+
+/// A death observer of the creatures that the source damaged tests further
+/// facts of the creature as it last existed (rule 603.10a). A fact that
+/// last-known information does not hold stays refused.
+#[test]
+fn a_damaged_death_observer_tests_the_creature_as_it_was() {
+    assert!(compiles(
+        "Whenever a creature with flying dealt damage by this creature this turn dies, put \
+         a +1/+1 counter on this creature."
+    ));
+    assert!(!compiles(
+        "Whenever a blocking creature dealt damage by this creature this turn dies, put a \
+         +1/+1 counter on this creature."
+    ));
+}
