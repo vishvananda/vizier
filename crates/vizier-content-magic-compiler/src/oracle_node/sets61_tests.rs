@@ -62,3 +62,14 @@ fn a_departed_creature_answers_whether_it_was_blocking() {
          controls dies, draw a card."
     ));
 }
+
+/// A reflexive ability reads the one card that a move of one printed card
+/// exiled (rules 603.12 and 608.2h).
+#[test]
+fn a_reflexive_ability_reads_the_one_exiled_card() {
+    assert!(compiles(
+        "{2}{R}, {T}: Exile the top card of your library. You may play that card this turn. \
+         When you exile a nonland card this way, this creature deals damage equal to the \
+         exiled card's mana value to any target."
+    ));
+}
