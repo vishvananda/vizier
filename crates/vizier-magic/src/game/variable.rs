@@ -1209,7 +1209,7 @@ impl MagicEngine {
     }
 
     /// The greatest amount that the player can put into an X of a mana cost.
-    fn mana_available_for_x(
+    pub(super) fn mana_available_for_x(
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,

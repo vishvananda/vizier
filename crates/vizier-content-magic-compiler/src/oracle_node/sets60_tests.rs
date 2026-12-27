@@ -58,3 +58,20 @@ fn two_slots_with_one_limit_are_one_group_over_two_kinds() {
          the battlefield and/or creature cards from graveyards."
     ));
 }
+
+/// "Waterbend {X}" announces the X that the spell reads (rules 701.67a and
+/// 601.2b). An X beside another symbol stays refused.
+#[test]
+fn a_waterbend_x_announces_the_x_of_the_spell() {
+    let lowers = |cost: &str| {
+        let text = format!(
+            "As an additional cost to cast this spell, waterbend {cost}.\n\
+             Tap up to X target creatures."
+        );
+        super::tests::audit("Sorcery", &text)
+            .iter()
+            .all(|row| row.refusals.is_empty())
+    };
+    assert!(lowers("{X}"));
+    assert!(!lowers("{X}{1}"));
+}
