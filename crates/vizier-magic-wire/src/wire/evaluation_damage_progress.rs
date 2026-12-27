@@ -31,6 +31,7 @@ pub(super) fn encode(value: &DamagePreventionProgress) -> private::EvaluationDam
         counter_changes,
         life_gains,
         choices_applied,
+        replaced,
     } = value;
     private::EvaluationDamageProgress {
         damage: Some(encode_damage_event(damage)),
@@ -76,6 +77,13 @@ pub(super) fn encode(value: &DamagePreventionProgress) -> private::EvaluationDam
             })
             .collect(),
         choices_applied: *choices_applied,
+        replaced: replaced
+            .iter()
+            .map(|(interception, amount)| private::EvaluationDamageReplaced {
+                interception: Some(encode_damage_interception(*interception)),
+                amount: amount.get(),
+            })
+            .collect(),
     }
 }
 
@@ -87,6 +95,7 @@ pub(super) fn decode(
         value.effects.len(),
         value.counters.len(),
         value.life_gains.len(),
+        value.replaced.len(),
     ] {
         if length > usize::from(u16::MAX) {
             return Err(invalid());
@@ -152,6 +161,20 @@ pub(super) fn decode(
             || result
                 .life_gains
                 .insert(player, value.amount.into())
+                .is_some()
+        {
+            return Err(invalid());
+        }
+    }
+    for value in value.replaced {
+        let interception = decode_damage_interception(required(
+            value.interception,
+            "evaluation.damage.replaced.interception",
+        )?)?;
+        if value.amount <= 0
+            || result
+                .replaced
+                .insert(interception, value.amount.into())
                 .is_some()
         {
             return Err(invalid());

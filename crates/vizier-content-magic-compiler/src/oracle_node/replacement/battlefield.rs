@@ -44,9 +44,14 @@ pub(super) fn lower(
     }
     if let [first, rest @ ..] = body.instructions.as_slice()
         && !rest.is_empty()
-        && modification(first).and_then(damage_rule::change) == Some(DamageChange::PreventAll)
     {
-        return super::event_body::prevented_damage(lowering, event, first, rest);
+        let change = modification(first).and_then(damage_rule::change);
+        if change == Some(DamageChange::PreventAll) {
+            return super::event_body::prevented_damage(lowering, event, first, rest);
+        }
+        if change == Some(DamageChange::Cancel) {
+            return super::event_body::cancelled_damage(lowering, event, rest);
+        }
     }
     fixed(lowering, event, body)
 }

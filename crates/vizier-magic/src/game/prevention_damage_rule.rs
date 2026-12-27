@@ -84,7 +84,8 @@ impl<'r> Bound<'r> {
                 | DamageChange::Cancel
                 | DamageChange::Set(_)
                 | DamageChange::PreventAllForBody
-                | DamageChange::PreventAllForBodyOfDamage) => Some(change),
+                | DamageChange::PreventAllForBodyOfDamage
+                | DamageChange::CancelForBody) => Some(change),
             },
             substitutions: crate::game::text_words::substitutions(query, &reference),
             reference,
@@ -255,6 +256,42 @@ pub(super) fn candidates(
     Ok(())
 }
 
+/// Keep the damage that a rule with a body in its place has taken from the
+/// affected player or object, for that body (rule 614.1a).
+///
+/// The work is linear in the damage.
+pub(super) fn note_replaced(
+    query: &RulesQuery<'_>,
+    progress: &mut DamagePreventionProgress,
+    before: &DamageEvent,
+    interception: DamageInterception,
+) -> Result<(), EngineFault> {
+    let DamageInterception::StaticAbilityForAffected {
+        source,
+        program,
+        affected,
+    } = interception
+    else {
+        return Ok(());
+    };
+    if query.live_damage_rule(source, program)?.change != DamageChange::CancelForBody {
+        return Ok(());
+    }
+    let total = |damage: &DamageEvent| {
+        totals(damage)
+            .into_iter()
+            .filter(|((_, to), _)| *to == affected)
+            .fold(0_i64, |sum, (_, amount)| sum.saturating_add(amount))
+    };
+    let taken = total(before).saturating_sub(total(&progress.damage));
+    if taken > 0 {
+        progress
+            .replaced
+            .insert(interception, CheckedI64::new(taken));
+    }
+    Ok(())
+}
+
 /// Queue the records of the bodies that follow this prevention, of static
 /// rules and of created effects.
 pub(super) fn record_bodies(
@@ -397,12 +434,23 @@ fn record_rule_bodies(
                 .checked_add(remaining(query, &progress.damage, source, &rule, affected)?)
                 .ok_or(EngineFault::ProgramEvaluation)?;
         }
-        event_body::record(
-            query,
-            mutations,
-            vec![body],
-            &rule_body_values(amount, affected),
-        )?;
+        let mut values = rule_body_values(amount, affected);
+        if rule.change == DamageChange::CancelForBody {
+            let interception = DamageInterception::StaticAbilityForAffected {
+                source,
+                program,
+                affected,
+            };
+            let Some(replaced) = progress.replaced.get(&interception) else {
+                continue;
+            };
+            values = rule_body_values(replaced.get(), affected);
+            // "That player" is the one that would have been dealt damage.
+            if let DamageAffected::Player(player) = affected {
+                values.push(TypedValue::Player(player));
+            }
+        }
+        event_body::record(query, mutations, vec![body], &values)?;
     }
     Ok(())
 }
