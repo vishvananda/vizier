@@ -325,6 +325,12 @@ enum Recipients<'a> {
         objects: Option<&'a ir::ObjectFilter>,
     },
     Members(Members<'a>),
+    /// "That player or a permanent that player controls": one player that
+    /// the event or a target names, and what they control.
+    PlayerAndTheirs {
+        player: &'a ir::PlayerRef,
+        objects: &'a ir::ObjectFilter,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -659,6 +665,25 @@ fn object_recipients(filter: &ir::ObjectFilter) -> Option<Recipients<'_>> {
     })
 }
 
+/// Whether both name one player that is fixed as the effect is made.
+fn same_bound_player(first: &ir::PlayerRef, second: &ir::PlayerRef) -> bool {
+    if let (
+        ir::PlayerRef::Target { slot, index },
+        ir::PlayerRef::Target {
+            slot: other,
+            index: at,
+        },
+    ) = (first, second)
+    {
+        slot.0 == other.0 && index == at
+    } else {
+        matches!(
+            (first, second),
+            (ir::PlayerRef::EventSubject, ir::PlayerRef::EventSubject)
+        )
+    }
+}
+
 fn recipients(recipients: &ir::DamageRecipients) -> Option<Recipients<'_>> {
     match recipients {
         ir::DamageRecipients::Objects(filter) => object_recipients(filter),
@@ -675,6 +700,12 @@ fn recipients(recipients: &ir::DamageRecipients) -> Option<Recipients<'_>> {
             objects: ir::ObjectFilter::Any,
             players: ir::PlayerSet::All,
         } => Some(Recipients::Any),
+        ir::DamageRecipients::ObjectsAndPlayers {
+            objects: objects @ ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(holder)),
+            players: ir::PlayerSet::One(player),
+        } if same_bound_player(holder, player) => {
+            Some(Recipients::PlayerAndTheirs { player, objects })
+        }
         ir::DamageRecipients::ObjectsAndPlayers { objects, players } => {
             let players = protected_players(players)?;
             Some(Recipients::Described {
@@ -883,7 +914,7 @@ fn recipient_side(
             objects: Some(filter),
         } => described_set(lowering, scope, filter)?
             .and_then(|(set, kept)| kept.is_none().then_some((players, Side::Described(set)))),
-        Recipients::Members(_) => None,
+        Recipients::Members(_) | Recipients::PlayerAndTheirs { .. } => None,
     })
 }
 
@@ -913,9 +944,10 @@ impl Effect {
         if let Sources::Members(set) = sources {
             return match recipients {
                 Recipients::Any => self.each_source(lowering, scope, set),
-                Recipients::Bound(_) | Recipients::Described { .. } | Recipients::Members(_) => {
-                    Ok(false)
-                }
+                Recipients::Bound(_)
+                | Recipients::Described { .. }
+                | Recipients::Members(_)
+                | Recipients::PlayerAndTheirs { .. } => Ok(false),
             };
         }
         let Some(source) = source_side(lowering, scope, sources)? else {
@@ -928,11 +960,45 @@ impl Effect {
             }
             return self.each_recipient(lowering, scope, source, recipients, Amount::All);
         }
+        if let Recipients::PlayerAndTheirs { player, objects } = recipients {
+            return self.player_and_theirs(lowering, scope, source, (player, objects));
+        }
         let Some((players, recipient)) = recipient_side(lowering, scope, recipients)? else {
             return Ok(false);
         };
         let budget = amount_register(lowering, scope, Amount::All)?;
         self.emit(scope, source, players, recipient, budget, false);
+        Ok(true)
+    }
+
+    /// One effect for the player and one for what they control. Damage has
+    /// one recipient, so only one of the two applies to it. The effect on the
+    /// permanents keeps the player, which its set reads again when damage
+    /// would be dealt (rule 611.2c).
+    fn player_and_theirs(
+        &self,
+        lowering: &mut Lowering,
+        scope: &mut Scope,
+        source: Side,
+        (player, objects): (&ir::PlayerRef, &ir::ObjectFilter),
+    ) -> Lowered<bool> {
+        let described = matches!(source, Side::Any | Side::Bound(_));
+        if !described || !matches!(self.rider, PreventionRider::None) {
+            return Ok(false);
+        }
+        let Some((set, Some(kept))) = described_set(lowering, scope, objects)? else {
+            return Ok(false);
+        };
+        if kept.value_type != ValueType::Player {
+            return Ok(false);
+        }
+        let player = players::lower_player(lowering, scope, player)?;
+        let player = objects::as_target(scope, player);
+        let budget = amount_register(lowering, scope, Amount::All)?;
+        let none = ProtectedPlayers::None;
+        self.emit(scope, source, none, Side::Bound(player), budget, false);
+        let theirs = Side::DescribedKeeping(set, kept);
+        self.emit(scope, source, none, theirs, budget, false);
         Ok(true)
     }
 
@@ -999,7 +1065,10 @@ impl Effect {
             Recipients::Any if matches!(sources, Sources::Bound(_)) => {
                 return self.next_damage_of_source(lowering, scope, sources, amount);
             }
-            Recipients::Any | Recipients::Described { .. } | Recipients::Members(_) => {
+            Recipients::Any
+            | Recipients::Described { .. }
+            | Recipients::Members(_)
+            | Recipients::PlayerAndTheirs { .. } => {
                 return Ok(false);
             }
         };
@@ -1269,7 +1338,9 @@ impl Effect {
                 };
                 (set, players)
             }
-            Recipients::Any | Recipients::Bound(_) => return Ok(false),
+            Recipients::Any | Recipients::Bound(_) | Recipients::PlayerAndTheirs { .. } => {
+                return Ok(false);
+            }
         };
         let visited = players
             .map(|players| players::visited_players(lowering, scope, &players))
