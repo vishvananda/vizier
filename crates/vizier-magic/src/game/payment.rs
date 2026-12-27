@@ -568,6 +568,7 @@ impl MagicEngine {
             PlanGoal::Check,
         )
         .is_some()
+            || nested_sacrifice::can_pay(self, player, subject, requirements, None)
     }
 
     /// A check may return an empty witness. Only Find needs the actual sources.
@@ -1025,6 +1026,11 @@ impl MagicEngine {
     ) -> bool {
         !selected.iter().any(|prior| {
             delve::source_key(*prior) == delve::source_key(activation)
+                || !nested_sacrifice::may_share_source(self, *prior, activation)
+                // A creature or artifact that pays by being tapped is not
+                // also sacrificed: the tap comes after the mana abilities
+                // (rules 601.2g and 601.2h).
+                || convoke::is_tapping(*prior) && activation.sacrifice == Some(prior.source)
                 // A card's mana ability moves it, so delve cannot also.
                 || prior.source == activation.source && self.is_zone_card(prior.source)
                 || (!delve::is_delve(activation)
@@ -1436,6 +1442,7 @@ impl MagicEngine {
                         PlanGoal::Check,
                     )
                     .is_some()
+                || nested_sacrifice::can_pay(self, player, subject, requirements, reserved_tap)
                 || self.can_pay_with_special_sources(player, subject, requirements)
                 || assist::could_pay(self, player, subject, requirements)
         };
