@@ -147,3 +147,14 @@ fn a_declaration_of_an_exact_number_of_attackers_is_read() {
         assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn a_state_is_read_as_a_spell_is_cast() {
+    for text in [
+        "Whenever you cast a spell while you control a creature, you gain 1 life.",
+        "Whenever you cast an instant or sorcery spell while this creature is attacking, copy that \
+         spell. You may choose new targets for the copy.",
+    ] {
+        assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
+    }
+}

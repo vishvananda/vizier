@@ -28,11 +28,6 @@ fn admitted(text: &str) -> vizier_rules::Program {
     program
 }
 
-fn refused(text: &str) {
-    let audit = super::tests::audit("Creature — Human Wizard", text);
-    assert!(!audit[0].admitted(), "{text}");
-}
-
 fn object_parameters(program: &vizier_rules::Program) -> usize {
     program
         .parameters
@@ -113,10 +108,8 @@ fn a_condition_of_an_entry_event_reads_the_source() {
     admitted(
         "Whenever another creature you control enters while this creature has a -1/-1 counter on it, remove a -1/-1 counter from this creature.",
     );
-    // A departure looks back and the costs of a cast can still change the
-    // game, so those conditions read no live fact. The grammar reads no such
-    // departure.
-    refused("Whenever you cast a spell while this creature is attacking, you gain 1 life.");
+    // The state is read when the costs of the spell are paid (rule 601.2i).
+    admitted("Whenever you cast a spell while this creature is attacking, you gain 1 life.");
 }
 
 #[test]

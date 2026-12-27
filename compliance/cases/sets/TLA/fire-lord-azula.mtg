@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLA.fire-lord-azula";
+case = "While Azula attacks, the firebent mana pays for Shock, which is copied, and both deal their damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Fire Lord Azula"];
+covers = ["702.1", "603.2", "707.10", "707.10c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "2631130e-63e2-43a3-914a-648e76722203" as $azula { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+}
+
+actions {
+  A attack [$azula] at B hold;
+  A pass priority; B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $azula choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -290,7 +290,7 @@ fn damage_amount_observer(subject: TriggerSubject) -> bool {
 }
 
 /// Whether the event's observer reads the state that follows the event: an
-/// entry, a draw, a life change or an attack declaration.
+/// entry, a cast, a draw, a life change or an attack declaration.
 fn reads_after_event(spec: &TriggerSpec) -> bool {
     std::iter::once(spec.event)
         .chain(spec.additional_events.iter().copied())
@@ -298,6 +298,8 @@ fn reads_after_event(spec: &TriggerSpec) -> bool {
             matches!(
                 kind,
                 TriggerEventKind::DrawCard
+                    // A spell is cast when its costs are paid (rule 601.2i).
+                    | TriggerEventKind::SpellCast
                     | TriggerEventKind::LifeGain
                     | TriggerEventKind::LifeChange
                     | TriggerEventKind::AttackersDeclared
