@@ -286,11 +286,18 @@ pub(super) fn limited_action(
         if frequency != PlayFrequency::Unlimited {
             return Err(gap(lowering, rule, play_terms::USE_LIMIT));
         }
+        // The words name a spell, so they read the face that is cast and
+        // not the card (rules 601.3e and 715.3a).
+        let (cards, filter) = if let ir::ObjectSet::Matching { objects, filter } = cards {
+            (objects.as_ref(), filter)
+        } else {
+            (cards, &ir::ObjectFilter::Any)
+        };
         let stated = Stated {
             cards,
             origins: None,
             action,
-            filter: &ir::ObjectFilter::Any,
+            filter,
             terms,
             frequency: PlayFrequency::Total(uses),
             condition,
