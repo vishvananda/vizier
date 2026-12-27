@@ -399,6 +399,8 @@ mod flow61_tests;
 mod flow62_tests;
 #[cfg(test)]
 mod flow63_tests;
+#[cfg(test)]
+mod flow64_tests;
 mod frame;
 mod friend_or_foe;
 mod game_action;
