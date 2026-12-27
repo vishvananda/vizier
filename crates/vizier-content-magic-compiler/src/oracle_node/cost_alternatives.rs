@@ -326,6 +326,16 @@ pub(super) fn activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lower
     split(lowering, ability).unwrap_or_else(|| super::frame::lower_activated(lowering, ability))
 }
 
+/// The alternatives of a cost that is one choice, where one of them is mana
+/// and no hybrid symbol states the choice.
+fn mana_choice(lowering: &mut Lowering, cost: &ir::Cost) -> Option<Vec<ir::Cost>> {
+    let [ir::CostPart::Choice(options)] = cost.parts.as_slice() else {
+        return None;
+    };
+    let mana = |option: &ir::Cost| matches!(option.parts.as_slice(), [ir::CostPart::Mana(_)]);
+    (options.iter().any(mana) && hybrid(lowering, options).is_none()).then(|| options.clone())
+}
+
 /// "Pay {3} or discard a card": where an alternative is mana, the mana to pay
 /// differs between the alternatives, so each is one activated ability with its
 /// own total cost. The player chooses as the ability is announced either way
@@ -343,23 +353,22 @@ fn split(lowering: &mut Lowering, ability: &ir::Ability) -> Option<Lowered<NodeA
     else {
         return None;
     };
-    let [ir::CostPart::Choice(options)] = cost.parts.as_slice() else {
-        return None;
-    };
-    let mana = |option: &ir::Cost| matches!(option.parts.as_slice(), [ir::CostPart::Mana(_)]);
     if !matches!(
         origin,
         ir::ActivationOrigin::Ordinary | ir::ActivationOrigin::Equip
-    ) || !options.iter().any(mana)
-        || limits.once
+    ) || limits.once
         || limits.once_each_turn
         || limits.keyword.is_some()
-        || hybrid(lowering, options).is_some()
     {
         return None;
     }
+    // The two ways to forage choose different objects (rule 701.61a).
+    let options = match super::forage::activation_costs(cost) {
+        Some(ways) => ways,
+        None => mana_choice(lowering, cost)?,
+    };
     let mut parts = Vec::new();
-    for option in options {
+    for option in &options {
         let one = ir::Ability::Activated {
             origin: origin.clone(),
             cost: option.clone(),

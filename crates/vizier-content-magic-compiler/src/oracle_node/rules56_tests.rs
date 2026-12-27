@@ -101,3 +101,15 @@ fn a_recover_cost_of_life_is_offered_by_the_program() {
         "Recover—Pay half your life, rounded up.",
     );
 }
+
+#[test]
+fn a_forage_cost_is_one_activated_ability_for_each_way() {
+    lowers(
+        "Legendary Creature — Squirrel Warlock",
+        "{2}, Forage: Put a +1/+1 counter on each other Squirrel you control.",
+    );
+    lowers(
+        "Creature — Squirrel Ranger",
+        "{T}, Forage: Add two mana in any combination of colors.",
+    );
+}
