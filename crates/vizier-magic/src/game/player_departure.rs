@@ -4,10 +4,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::EngineFault;
 use crate::state::{
-    CharacteristicRules, CombatStage, EffectKind, GameInstanceId, GameInstanceStatus,
-    MagicEventKind, MagicState, MatchStatus, ObjectRole, PlayerParticipation, PriorityState,
-    RegionPlacement, RuleTag, StepKind, TurnPlayer, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
-    derive_controller, player_is_playing, propose_zone_changes,
+    AffectedSetPolicy, CharacteristicRules, CombatStage, ContinuousEffect, EffectId, EffectKind,
+    EffectState, GameInstanceId, GameInstanceStatus, LayerPart, MagicEventKind, MagicState,
+    MatchStatus, ObjectReference, ObjectRole, PartAffectedSet, PlayerParticipation, PriorityState,
+    RegionPlacement, RuleTag, StepKind, TurnPlayer, TypedValue, ZoneChangeContext,
+    ZoneChangeRequest, ZoneKind, derive_controller, player_is_playing, propose_zone_changes,
 };
 use vizier_core::{PlayerId, StateRevision};
 
@@ -182,29 +183,124 @@ fn control_effects(
         .iter()
         .filter(|(_, effect)| effect.game == game)
     {
-        let mut ends = departed
+        if departed
             .iter()
-            .any(|player| super::controlled_play::gives_player_control(effect, *player));
-        if let EffectKind::Continuous(continuous) = &effect.kind {
-            for part in &continuous.parts {
-                ends |= rules
-                    .control_recipient(
-                        part.operation,
-                        part.captures(&effect.captured)
-                            .ok_or(EngineFault::Characteristics)?,
-                    )
-                    .map_err(|_| EngineFault::Characteristics)?
-                    .is_some_and(|player| departed.contains(&player));
-            }
-        }
-        if ends {
+            .any(|player| super::controlled_play::gives_player_control(effect, *player))
+        {
             removals.push(MagicEventKind::EffectRemoved {
                 effect: id,
                 before: Box::new(effect.clone()),
             });
+        } else if let EffectKind::Continuous(continuous) = &effect.kind {
+            removals.extend(control_parts_ended(
+                id, effect, continuous, rules, departed,
+            )?);
         }
     }
     Ok(removals)
+}
+
+/// The change of a continuous effect whose parts give a player of `departed`
+/// control. Only those parts end: the other parts of the same effect, such as
+/// haste, last as long as they would (rule 800.4a). One pass of the parts.
+fn control_parts_ended(
+    id: EffectId,
+    effect: &EffectState,
+    continuous: &ContinuousEffect,
+    rules: &CharacteristicRules,
+    departed: &BTreeSet<PlayerId>,
+) -> Result<Option<MagicEventKind>, EngineFault> {
+    let mut kept = Vec::with_capacity(continuous.parts.len());
+    for (index, part) in continuous.parts.iter().enumerate() {
+        let gives = rules
+            .control_recipient(
+                part.operation,
+                part.captures(&effect.captured)
+                    .ok_or(EngineFault::Characteristics)?,
+            )
+            .map_err(|_| EngineFault::Characteristics)?
+            .is_some_and(|player| departed.contains(&player));
+        if !gives {
+            kept.push((index, part.clone()));
+        }
+    }
+    if kept.len() == continuous.parts.len() {
+        return Ok(None);
+    }
+    let before = Box::new(effect.clone());
+    if kept.is_empty() {
+        return Ok(Some(MagicEventKind::EffectRemoved { effect: id, before }));
+    }
+    let affected = match &continuous.affected {
+        AffectedSetPolicy::PerPart(sets) => {
+            let mut renumbered = Vec::with_capacity(sets.len());
+            for (position, (index, _)) in kept.iter().enumerate() {
+                let position = u16::try_from(position).map_err(|_| EngineFault::Characteristics)?;
+                renumbered.extend(
+                    sets.iter()
+                        .filter(|set| usize::from(set.part) == *index)
+                        .map(|set| PartAffectedSet {
+                            part: position,
+                            objects: set.objects.clone(),
+                        }),
+                );
+            }
+            AffectedSetPolicy::PerPart(renumbered)
+        }
+        AffectedSetPolicy::Dynamic(_)
+        | AffectedSetPolicy::Locked(_)
+        | AffectedSetPolicy::LockedSpellToPermanent(_) => continuous.affected.clone(),
+    };
+    let mut kept: Vec<_> = kept.into_iter().map(|(_, part)| part).collect();
+    let mut after = effect.clone();
+    after.captured = captures_of(&affected, &mut kept, &effect.captured)?;
+    after.kind = EffectKind::Continuous(ContinuousEffect {
+        affected,
+        duration_conditions: continuous.duration_conditions.clone(),
+        parts: kept,
+    });
+    Ok(Some(MagicEventKind::EffectChanged {
+        effect: id,
+        before,
+        after: Box::new(after),
+    }))
+}
+
+/// The captured values that `parts` read or that lock the affected set, with
+/// the range of each part moved to the values that stay. An effect holds no
+/// value of a part that ended. One pass of the parts and the values.
+fn captures_of(
+    affected: &AffectedSetPolicy,
+    parts: &mut [LayerPart],
+    captured: &[TypedValue],
+) -> Result<Vec<TypedValue>, EngineFault> {
+    let locked: BTreeSet<&ObjectReference> = match affected {
+        AffectedSetPolicy::Locked(objects) => objects.iter().collect(),
+        AffectedSetPolicy::Dynamic(_)
+        | AffectedSetPolicy::LockedSpellToPermanent(_)
+        | AffectedSetPolicy::PerPart(_) => BTreeSet::new(),
+    };
+    let mut read = vec![false; captured.len()];
+    for part in parts.iter() {
+        read.get_mut(usize::from(part.capture_range.start)..usize::from(part.capture_range.end))
+            .ok_or(EngineFault::Characteristics)?
+            .fill(true);
+    }
+    let mut values = Vec::with_capacity(captured.len());
+    // For each old position, the number of values that stay before it.
+    let mut moved = Vec::with_capacity(captured.len() + 1);
+    for (value, read) in captured.iter().zip(read) {
+        moved.push(u16::try_from(values.len()).map_err(|_| EngineFault::Characteristics)?);
+        if read || matches!(value, TypedValue::Object(object) if locked.contains(object)) {
+            values.push(value.clone());
+        }
+    }
+    moved.push(u16::try_from(values.len()).map_err(|_| EngineFault::Characteristics)?);
+    for part in parts {
+        let range = &mut part.capture_range;
+        *range = moved[usize::from(range.start)]..moved[usize::from(range.end)];
+    }
+    Ok(values)
 }
 
 pub(crate) fn priority_recipient(
