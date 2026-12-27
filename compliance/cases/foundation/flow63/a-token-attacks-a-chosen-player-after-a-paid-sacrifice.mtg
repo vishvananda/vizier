@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.flow63.a_token_attacks_a_chosen_player_after_a_paid_sacrifice";
+case = "Gut, True Soul Zealot: after the sacrifice A chooses whether the Skeleton attacks B or the planeswalker of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow63-a_token_attacks_a_chosen_player_after_a_paid_sacrifice"];
+covers = ["508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "60e7130a-d321-4e50-93a4-999013c76054" as $gut { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$gut] at B hold;
+  A pass priority; B pass priority;
+  A choose for $gut choice 0 = [$bears];
+  checkpoint;
+  A choose for $gut choice 0 = B;
+  A pass priority; B pass priority;
+  B block [];
+}

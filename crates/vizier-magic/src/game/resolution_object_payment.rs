@@ -180,10 +180,12 @@ pub(super) fn resume(
     }
     let suspended = engine.in_flight.take();
     let outcome = finish(engine, meta, object, selected.map(Vec::as_slice));
-    if !outcome.accepted_boundary() {
+    // The payment's effect can ask its own question, as whom a token
+    // attacks (rule 508.4).
+    if !outcome.accepted_payment_boundary() {
         engine.in_flight = suspended;
     }
-    if outcome.accepted_boundary() {
+    if outcome.accepted_payment_boundary() {
         return engine.record_resumed_outcome(key, meta, command, outcome);
     }
     outcome
