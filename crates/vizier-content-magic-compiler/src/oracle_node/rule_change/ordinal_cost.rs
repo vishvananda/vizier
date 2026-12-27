@@ -65,6 +65,41 @@ fn lower(
     ),
     modifier: &ir::SpellCostModifier,
 ) -> Lowered<NodePart> {
+    let condition = ordinal_condition(lowering, players, spells, (ordinal, described, by, scope))?;
+    // No offer reads the count of the turn's casts.
+    if super::offered_cost::states_offer(modifier) {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            spells,
+            NodeCapability::Engine("offered cost of a spell by its place in the turn"),
+        ));
+    }
+    let program = super::spell_cost::spell_cost(lowering, players, described, modifier)?;
+    let condition = match lowering.spell_cost_guard.take() {
+        Some(guard) => ir::Condition::AllOf(vec![*guard, condition]),
+        None => condition,
+    };
+    let condition = lowering.field("spells", |lowering| {
+        condition_frame::lower(lowering, &condition, FRAME)
+    })?;
+    let mut part = group::part(library_access::restriction(program), PartRole::Printed);
+    part.condition = Some(condition);
+    Ok(part)
+}
+
+/// That the controller has cast `ordinal - 1` of the described spells this
+/// turn, so the next one has the printed place.
+pub(super) fn ordinal_condition(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    spells: &ir::ObjectFilter,
+    (ordinal, described, by, scope): (
+        &ir::Expr,
+        &ir::ObjectFilter,
+        Option<&ir::PlayerSet>,
+        ir::CastScope,
+    ),
+) -> Lowered<ir::Condition> {
     let is_you = |players: &ir::PlayerSet| {
         matches!(
             players,
@@ -91,16 +126,7 @@ fn lower(
             NodeCapability::Engine("computed spell ordinal"),
         ));
     };
-    // No offer reads the count of the turn's casts.
-    if super::offered_cost::states_offer(modifier) {
-        return Err(lowering.refuse(
-            "ObjectFilter",
-            spells,
-            NodeCapability::Engine("offered cost of a spell by its place in the turn"),
-        ));
-    }
-    let program = super::spell_cost::spell_cost(lowering, players, described, modifier)?;
-    let condition = ir::Condition::Compare {
+    Ok(ir::Condition::Compare {
         left: ir::Expr::EventHistory {
             event: Box::new(ir::EventSpec::Spell {
                 event: ir::SpellEvent::Cast,
@@ -114,15 +140,5 @@ fn lower(
             comparison: ir::Comparison::Equal,
             value: ir::Expr::Constant(earlier),
         },
-    };
-    let condition = match lowering.spell_cost_guard.take() {
-        Some(guard) => ir::Condition::AllOf(vec![*guard, condition]),
-        None => condition,
-    };
-    let condition = lowering.field("spells", |lowering| {
-        condition_frame::lower(lowering, &condition, FRAME)
-    })?;
-    let mut part = group::part(library_access::restriction(program), PartRole::Printed);
-    part.condition = Some(condition);
-    Ok(part)
+    })
 }

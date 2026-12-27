@@ -259,8 +259,12 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::Colorless => true,
         // The reader of a rule of a permanent binds its source and can ask
         // the exiled cards. An effect that waits for a spell has no source.
-        // It asks the objects that are present in the same way.
-        ObjectPredicate::SharesWithExiled { .. } | ObjectPredicate::SharesWithPresent { .. } => {
+        // It asks the objects that are present in the same way. The printed
+        // mana cost of the spell states its {X} (rule 107.3), and a face-down
+        // spell has no mana cost.
+        ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::CardProperty(vizier_rules::CardProperty::ManaCostContainsX) => {
             reading != Reading::FaceDownSpell
         }
         // A spell has no basic land type.

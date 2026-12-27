@@ -17,7 +17,9 @@ use vizier_content_magic::{
     SpellCostPayer, SpellFilterWords, SubtypeId, Supertype, TypeLine, TypeList,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ObjectPredicate, ObjectStateFact, RegionKind, Register, ValueType};
+use vizier_rules::{
+    CardProperty, ObjectPredicate, ObjectStateFact, RegionKind, Register, ValueType,
+};
 
 use super::MagicEngine;
 use super::evaluator::{
@@ -291,6 +293,9 @@ pub(super) fn announced<'a>(
         others: None,
         object: Some(object),
         owner: query.owner(object),
+        variable_cost: Some(
+            card.face.face_down.is_none() && query.pack.face_has_variable_mana_cost(card.face.face),
+        ),
     })
 }
 
@@ -507,6 +512,9 @@ pub(super) struct AsCast<'a> {
     /// The announced spell object itself, so a shared-quality test against
     /// another object delegates that other object's read to `others`.
     object: Option<ObjectId>,
+    /// Whether the mana cost of the announced face contains {X} (rule
+    /// 107.3). `None` is a reading that does not have the face.
+    variable_cost: Option<bool>,
 }
 
 fn printed_number(value: Option<&NumberExpr>) -> Option<i64> {
@@ -550,6 +558,7 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: None,
             object: None,
+            variable_cost: Some(pack.face_has_variable_mana_cost(face_id)),
         })
     }
 
@@ -578,6 +587,7 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: Some(owner),
             object: None,
+            variable_cost: None,
         }
     }
 
@@ -605,6 +615,7 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: None,
             object: None,
+            variable_cost: None,
         }
     }
 
@@ -635,6 +646,7 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: None,
             object: None,
+            variable_cost: Some(false),
         }
     }
 
@@ -786,6 +798,18 @@ impl AsCast<'_> {
 }
 
 impl RuntimeQueries for AsCast<'_> {
+    fn object_has_card_property(
+        &self,
+        _: &ObjectReference,
+        property: CardProperty,
+    ) -> Option<bool> {
+        if property == CardProperty::ManaCostContainsX {
+            self.variable_cost
+        } else {
+            None
+        }
+    }
+
     fn object_has_any_region_card_type(
         &self,
         _: &ObjectReference,
