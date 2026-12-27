@@ -475,6 +475,7 @@ fn ask_player_set(
         }
     };
     scope.resolution_player = Some(chosen);
+    scope.named_players.push(chosen);
     lowering.chooses_player = true;
     Ok(())
 }
@@ -498,6 +499,7 @@ pub(super) fn ask_player(
     }
     let chosen = asked(scope, opponents, by_chance);
     scope.resolution_player = Some(chosen);
+    scope.named_players.push(chosen);
     lowering.chooses_player = true;
     Ok(())
 }

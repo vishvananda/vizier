@@ -123,3 +123,10 @@ fn a_timed_block_rule_names_players_but_no_number_of_the_attacker() {
     let number = "Whenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat.";
     assert!(compile("Creature — Elf", number).is_err());
 }
+
+/// Players chosen one after another are named by their order (CR 608.2d).
+#[test]
+fn later_parts_name_the_players_chosen_one_after_another() {
+    let text = "At the beginning of your end step, choose a player. They put two +1/+1 counters on a creature they control. Choose a second player to draw a card. Then choose a third player to create two Treasure tokens.";
+    compile("Creature — Cat", text).unwrap_or_else(|error| panic!("{error}"));
+}
