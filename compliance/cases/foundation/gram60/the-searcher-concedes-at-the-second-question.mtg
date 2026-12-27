@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.gram60.the_searcher_concedes_at_the_second_question";
+case = "A concedes while the question about the found Plains is open and the game continues";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram60", "multiplayer", "concession"];
+covers = ["104.3a", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "3c7ea603-c985-4107-806b-a467b5fcca36" as $scholar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdeep; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cdeep; }
+}
+
+actions {
+  A activate $scholar ability printed 2;
+  A payment remove "+1/+1" from $bears;
+  A payment commit;
+  A choose for $scholar choice 0 = [$plains];
+  A concede;
+}

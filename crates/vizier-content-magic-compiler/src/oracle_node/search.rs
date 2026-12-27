@@ -65,6 +65,30 @@ pub fn lower(
     search(lowering, scope, result, operation, rest, false)
 }
 
+/// The ability is one of a permanent: it states no other zone.
+fn from_battlefield(lowering: &Lowering) -> bool {
+    matches!(
+        lowering.zones.as_deref(),
+        None | Some([crate::AbilityZone::Battlefield])
+    )
+}
+
+/// "If ..., you may put that card onto the battlefield instead": a later
+/// branch chooses among the found cards, which only the open search keeps.
+/// Work: linear in the instructions and their branches.
+fn chooses_again(rest: &[ir::Instruction]) -> bool {
+    rest.iter().any(|instruction| {
+        matches!(instruction, ir::Instruction::If { then, .. }
+        if then.instructions.iter().any(|step| matches!(
+            step,
+            ir::Instruction::Effect {
+                operation: ir::Operation::WithSelections { .. },
+                ..
+            }
+        )))
+    })
+}
+
 /// Bind a bounded search at its own instruction. Later operations consume
 /// this result by identity; the frame checks that the procedure completed.
 fn single_instruction(
@@ -445,8 +469,8 @@ fn search(
     // needs the selected set in the program until the last instruction.
     if !optional
         && scope.resolution == Resolution::Activated
-        && (lowering.zones.is_none()
-            || lowering.zones.as_deref() == Some(&[crate::AbilityZone::Battlefield]))
+        && from_battlefield(lowering)
+        && !chooses_again(rest)
         && (reveal_shuffle_top(result, rest).is_some()
             || matches!(choice.count, ir::Count::AnyNumber)
             || scope.chooses_cost_object
@@ -467,8 +491,7 @@ fn search(
         && reveal_shuffle_top(result, rest).is_none()
     {
         if scope.resolution == Resolution::Activated
-            && (lowering.zones.is_none()
-                || lowering.zones.as_deref() == Some(&[crate::AbilityZone::Battlefield]))
+            && from_battlefield(lowering)
             && scope.emitter.body_is_empty()
             && !scope.bindings.announces()
             && let Some((false, Destination::Battlefield { tapped }, consumed)) = tail(result, rest)
