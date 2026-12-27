@@ -580,6 +580,12 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     // this exact source incarnation damaged before it left.
                     follow(source);
                 }
+                // "Each player this creature attacked this turn" still asks
+                // about an attacker that left (rule 608.2h).
+                HistoryFactKind::Happened {
+                    object,
+                    happening: Happening::AttackedPlayer(_),
+                } => follow(object),
                 HistoryFactKind::FriendlyTargeted { object }
                 | HistoryFactKind::Happened { object, .. } => {
                     if object == old {

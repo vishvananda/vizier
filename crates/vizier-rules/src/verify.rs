@@ -2432,15 +2432,16 @@ fn verify_count_moves(
         rest
     } else if matches!(
         moves.event,
-        crate::HistoryEvent::DamageDealt {
-            to: crate::DamagedRole::ThePlayer,
-            ..
-        }
+        crate::HistoryEvent::AttackOnPlayer
+            | crate::HistoryEvent::DamageDealt {
+                to: crate::DamagedRole::ThePlayer,
+                ..
+            }
     ) {
         let Some((player, rest)) = inputs.split_last() else {
             return Err(VerificationError::new(
                 VerificationErrorKind::ArityMismatch,
-                "damage to one player names that player",
+                "a count about one player names that player",
             ));
         };
         require_inputs(

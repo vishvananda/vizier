@@ -655,6 +655,20 @@ pub(super) fn tallied_act(
     if let Some(holds) = last_turn_attack(lowering, scope, player, event, window) {
         return Some(holds);
     }
+    if let ir::PlayerHistory::AttackedBy(objects) = event
+        && matches!(window, ir::ObjectWindow::ThisTurn)
+    {
+        let player = lowering.field("player", |lowering| {
+            super::players::lower_player(lowering, scope, player)
+        });
+        return Some(player.and_then(|player| {
+            lowering.field("event", |lowering| {
+                super::filtered_history::combat_attacks::attacked_by(
+                    lowering, scope, objects, player,
+                )
+            })
+        }));
+    }
     let fact = if let Some(fact) = act_of_this_turn(event, window) {
         fact
     } else if let ir::PlayerHistory::PlayedFromExile(cards) = event
