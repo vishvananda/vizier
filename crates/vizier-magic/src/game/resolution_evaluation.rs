@@ -1938,7 +1938,7 @@ fn request_entry_decision(
     else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
-    entry_recorded::record_answer(evaluation, &mut request)?;
+    entry_recorded::record_answer(&entry_view, evaluation, &mut request)?;
     if let crate::state::EvaluationRequest::EntryInteger(entry) = &request {
         entry_copy::refuse_unreplayable(&entry_view, evaluation, entry, &copy_answers)?;
     }

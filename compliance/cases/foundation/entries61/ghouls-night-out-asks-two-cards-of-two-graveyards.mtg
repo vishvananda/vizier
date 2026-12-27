@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.entries61.ghouls_night_out_asks_two_cards_of_two_graveyards";
+case = "Ghouls' Night Out returns a Voice of All from one graveyard and a Clone from the other, and A answers both questions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries61-night_out_two"];
+covers = ["614.12a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "cc9f9f14-a11c-4e33-9e11-8bf6ef13cf2b" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = B; zone = graveyard; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $host { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $voice;
+  A choose for $card choice 0 = $clone;
+  checkpoint;
+  A choose for $card choice 0 = $host;
+  A choose for $card choice 0 = 4;
+}

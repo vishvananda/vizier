@@ -173,7 +173,7 @@ pub(in crate::game::resolution_evaluation) fn continue_to_entry(
         // The entry may ask for a copy, which is a choice of an object.
         if matches!(
             evaluation.requests.front(),
-            Some(EvaluationRequest::EntryInteger(_))
+            Some(EvaluationRequest::EntryInteger(_) | EvaluationRequest::ObjectSelection(_))
         ) {
             break;
         }

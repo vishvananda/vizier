@@ -15,6 +15,7 @@ use crate::state::{
     CauseRef, EntryIntegerInstruction, EvaluationRequest, EvaluationValue, ObjectReference,
     ProgramEvaluation, ResolutionMutation, RulesSource, ZoneKind,
 };
+use std::collections::BTreeSet;
 use vizier_core::{ActorId, ClientCommandId, ObjectId, PlayerId};
 
 fn unanswered(
@@ -184,6 +185,7 @@ pub(super) fn hold_selected(
 /// The program replay cannot answer a choice of objects. A question that
 /// follows one records the answer.
 pub(super) fn record_answer(
+    view: &MagicEngine,
     evaluation: &ProgramEvaluation,
     request: &mut EvaluationRequest,
 ) -> Result<(), EngineFault> {
@@ -202,7 +204,30 @@ pub(super) fn record_answer(
         ObjectReference::Live(card) => Ok(*card),
         ObjectReference::LastKnown(_) => Err(EngineFault::InvalidInFlightCursor),
     });
-    request.recorded = Some(cards.collect::<Result<_, _>>()?);
+    let mut cards = cards.collect::<Result<Vec<_>, EngineFault>>()?;
+    // A loop of choices captures the last one only. The entry moves what the
+    // earlier players chose too, and the replay answers each choice from it.
+    // Only a card of a graveyard is added, which every player already sees.
+    let in_graveyard = |card| {
+        view.owner(card)
+            .is_some_and(|owner| view.object_in_player_region(card, ZoneKind::Graveyard, owner))
+    };
+    let chosen = cards.iter().copied().collect::<BTreeSet<_>>();
+    let mut earlier = Vec::new();
+    entry_integer::inspect(&request.mutations, &mut |operand| {
+        if matches!(operand, entry_integer::operand::Operand::Move(_))
+            && !chosen.contains(&operand.object())
+            && in_graveyard(operand.object())
+        {
+            earlier.push(operand.object());
+        }
+        Ok(())
+    })?;
+    if !earlier.is_empty() {
+        earlier.append(&mut cards);
+        cards = earlier;
+    }
+    request.recorded = Some(cards);
     Ok(())
 }
 
@@ -216,9 +241,21 @@ fn replay_answer(
     let Ok(mut evaluation) = super::selection_prefix::rebuild_for(view, object, None, None) else {
         return Ok(None);
     };
-    super::object_selection::replay_answer(view, object, &mut evaluation, cards)?;
     let context = context::Context::load(view.rules_query(), object)?;
-    entry_integer::continue_to_entry(view, object, &context, &mut evaluation)?;
+    // Each player of a loop has a choice of their own, and the record holds
+    // the cards of all of them. Each choice takes its own cards.
+    for _ in 0..view.rules_query().players_in_apnap_order_iter().count() {
+        let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() else {
+            break;
+        };
+        let chosen = cards
+            .iter()
+            .copied()
+            .filter(|card| request.candidates.contains(card))
+            .collect::<Vec<_>>();
+        super::object_selection::replay_answer(view, object, &mut evaluation, &chosen)?;
+        entry_integer::continue_to_entry(view, object, &context, &mut evaluation)?;
+    }
     Ok(Some(evaluation))
 }
 

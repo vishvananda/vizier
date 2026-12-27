@@ -35,15 +35,7 @@ pub(super) fn rebuild_for(
         return result;
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
-    let selects = |operation: &Operation| {
-        matches!(
-            operation,
-            Operation::ApplyAction {
-                kind: ActionKind::ObjectSelection,
-                ..
-            }
-        )
-    };
+    let selects = |operation: &Operation| selects_objects(operation);
     let position =
         super::modal_prefix::position(engine, &context, object, mode_position, &selects)?;
     let mut evaluation = super::modal_prefix::rebuild(engine, object, position)?;
@@ -86,7 +78,13 @@ pub(super) fn rebuild_for(
         available = available
             .checked_sub(work)
             .ok_or(EngineFault::ProgramEvaluation)?;
-        let chunk = context.resume(engine.rules_query(), object, &mut evaluation, work)?;
+        // A loop stops at its first selection, which costs more than the loop.
+        let budget = if selection && matches!(operation, Operation::ForEach { .. }) {
+            available + work
+        } else {
+            work
+        };
+        let chunk = context.resume(engine.rules_query(), object, &mut evaluation, budget)?;
         if chunk.fizzled || chunk.complete {
             return Err(EngineFault::InvalidInFlightCursor);
         }
@@ -115,6 +113,20 @@ pub(super) fn rebuild_for(
         }
     }
     Err(EngineFault::InvalidInFlightCursor)
+}
+
+/// A choice of objects, or a loop that makes one for each of its items.
+fn selects_objects(operation: &Operation) -> bool {
+    if let Operation::ForEach { operations, .. } = operation {
+        return operations.iter().any(selects_objects);
+    }
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::ObjectSelection,
+            ..
+        }
+    )
 }
 
 /// Turn-boundary decisions have no stack object and use their own root owner.

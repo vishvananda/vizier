@@ -164,6 +164,9 @@ pub struct CardPack {
     /// Whether a program can put a hone counter (rule 122.1j). The pack
     /// reads it from the programs, so no artifact holds it.
     hone_counters: bool,
+    /// The programs that create an effect of an arrival. A slice of one of
+    /// them may have to start again (rule 614.12).
+    arrival_programs: Arc<CatalogTable<bool>>,
     runtime_index: Arc<runtime_index::PackRuntimeIndex>,
     /// The release and closure of a pack that holds the cards of one match.
     match_content: Option<(ReleaseRoot, ClosureHash)>,
@@ -189,6 +192,21 @@ fn puts_hone_counters(catalog: &DefinitionCatalog) -> bool {
     catalog.programs.iter().any(|program| {
         vizier_content_magic::any_operation(&program.operations, &|operation| {
             matches!(operation, vizier_rules::Operation::ConstInt { value, .. } if *value == tag)
+        })
+    })
+}
+
+/// One walk of the programs when the pack is built.
+fn arrival_programs(catalog: &DefinitionCatalog) -> CatalogTable<bool> {
+    catalog.programs.map(|program| {
+        vizier_content_magic::any_operation(&program.operations, &|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::EntryContinuousEffect,
+                    ..
+                }
+            )
         })
     })
 }
@@ -534,6 +552,7 @@ impl CardPack {
         let retrace_keyword = catalog.registries.keywords.id_for("Retrace");
         let aftermath_keyword = catalog.registries.keywords.id_for("Aftermath");
         let hone_counters = puts_hone_counters(&catalog);
+        let arrival_programs = Arc::new(arrival_programs(&catalog));
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
         let runtime_index = Arc::new(runtime_index::PackRuntimeIndex::build(
@@ -551,6 +570,7 @@ impl CardPack {
             static_restrictions: Arc::new(static_restrictions),
             flags,
             hone_counters,
+            arrival_programs,
             runtime_index,
             match_content: None,
             canonical_hash,
@@ -773,6 +793,14 @@ impl CardPack {
     /// Whether a counter of this pack changes the power of another object.
     pub(crate) const fn puts_hone_counters(&self) -> bool {
         self.hone_counters
+    }
+
+    /// Whether the program creates an effect of an arrival.
+    pub(crate) fn creates_arrival_effects(&self, program: ProgramId) -> bool {
+        usize::try_from(program.index())
+            .ok()
+            .and_then(|index| self.arrival_programs.get(index))
+            .is_some_and(|creates| *creates)
     }
 
     /// Whether a condition program guards any static ability of the pack.

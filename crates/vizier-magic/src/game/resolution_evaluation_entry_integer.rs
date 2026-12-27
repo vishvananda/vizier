@@ -482,6 +482,7 @@ pub(in crate::game) fn settled_entry(
     let mut events = life_events(view, request)?;
     let mut mutations = request.mutations.clone();
     values::settle_offers(view, &mut mutations)?;
+    crate::game::entry_effects::made_by_now(&mut mutations, view.state.next_timestamp);
     let mut requests = Vec::new();
     for mutation in mutations {
         if let ResolutionMutation::Events(paid) = mutation {
@@ -547,6 +548,7 @@ pub(super) fn step(
     let life = life_events(view, request)?;
     let mut mutations = request.mutations.clone();
     values::settle_offers(view, &mut mutations)?;
+    crate::game::entry_effects::made_by_now(&mut mutations, view.state.next_timestamp);
     if !life.is_empty() {
         mutations.insert(0, ResolutionMutation::Events(life));
     }
