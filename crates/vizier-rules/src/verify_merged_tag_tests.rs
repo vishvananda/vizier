@@ -488,6 +488,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::OwnedCommandersOnBattlefieldOrCommand, 92),
         (QueryKind::ImmediateSuccessor, 93),
         (QueryKind::AttachedObject, 94),
+        (QueryKind::AttachedObjects, 124),
         (QueryKind::ObjectReferenceCounterCount, 95),
         (QueryKind::ImmediateSuccessorInRegion, 96),
         (QueryKind::ResolvingSourceCounterCount, 97),

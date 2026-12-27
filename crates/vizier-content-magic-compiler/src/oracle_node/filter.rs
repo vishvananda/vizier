@@ -1774,6 +1774,21 @@ fn same_object(
             input: inputs.index(Input::Register(set)),
         });
     }
+    // An unattached source has no "equipped creature", and the candidate is
+    // then none of it.
+    // A static value and a live condition read the host themselves.
+    if inputs.reads.computed
+        && !scope.static_value
+        && !scope.live_condition
+        && let ir::ObjectRef::AttachedTo(attachment)
+        | ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object
+        && matches!(attachment.as_ref(), ir::ObjectRef::Source)
+    {
+        let set = super::attachment::attached_host_set(lowering, scope, object, attachment)?;
+        return Ok(ObjectPredicate::InSet {
+            input: inputs.index(Input::Register(set)),
+        });
+    }
     let input = object_input(lowering, scope, inputs.reads.computed, object)?;
     Ok(ObjectPredicate::SameObject(inputs.index(input)))
 }

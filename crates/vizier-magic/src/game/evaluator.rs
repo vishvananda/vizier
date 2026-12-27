@@ -626,7 +626,10 @@ fn evaluate_query(
                 return Err(EvaluationError::UnavailableStateQuery(kind));
             }
         }
-    } else if kind == QueryKind::AttachedObject || kind == QueryKind::ChosenObject {
+    } else if kind == QueryKind::AttachedObject
+        || kind == QueryKind::ChosenObject
+        || kind == QueryKind::AttachedObjects
+    {
         let [source] = inputs else {
             return Err(EvaluationError::UnsupportedOperation("Query"));
         };
@@ -637,6 +640,12 @@ fn evaluate_query(
             queries.attached_object(source)
         };
         match related {
+            RuntimeLookup::Present(attached) if kind == QueryKind::AttachedObjects => {
+                registers.insert(out.index, RuntimeValue::ObjectSet(vec![attached]));
+            }
+            RuntimeLookup::Absent if kind == QueryKind::AttachedObjects => {
+                registers.insert(out.index, RuntimeValue::ObjectSet(Vec::new()));
+            }
             RuntimeLookup::Present(attached) => {
                 registers.insert(out.index, RuntimeValue::Object(attached));
             }
