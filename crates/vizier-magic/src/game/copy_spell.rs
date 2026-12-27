@@ -89,7 +89,7 @@ pub(super) fn resolve_ability(
     let Some(mut context) = context_for_effect(engine, ability.controller, copy, true) else {
         return Some(faulted(EngineFault::ProgramEvaluation));
     };
-    context.marks = match marks(engine, &ability.source, &taken) {
+    context.marks = match marks(engine, &ability.source, ability.controller, &taken) {
         Ok(marks) => marks,
         Err(error) => return Some(faulted(error)),
     };
@@ -361,6 +361,7 @@ fn split_ability_effects(effects: &[ProgramEffect]) -> Option<(&ProgramEffect, V
 fn marks(
     engine: &MagicEngine,
     source: &ObjectReference,
+    player: PlayerId,
     taken: &[AbilityDefId],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut events = Vec::new();
@@ -368,6 +369,7 @@ fn marks(
         super::trigger_once_each_turn::take_action(
             engine.rules_query(),
             source,
+            player,
             *ability,
             &mut events,
         )?;
@@ -409,7 +411,7 @@ fn resolving_context(
     )?;
     let (_, taken) = split_ability_effects(&effects).ok_or(EngineFault::ProgramEvaluation)?;
     context.epic = is_epic(engine, ability.definition);
-    context.marks = marks(engine, &ability.source, &taken)?;
+    context.marks = marks(engine, &ability.source, ability.controller, &taken)?;
     Ok(context)
 }
 

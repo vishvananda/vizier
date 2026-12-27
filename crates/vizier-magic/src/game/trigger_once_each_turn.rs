@@ -15,7 +15,7 @@ use vizier_content_magic::{
     AbilityDefId, AbilityDefinition, AbilityZone, TriggerEventKind, TriggerObservationCondition,
     TriggerUseLimit,
 };
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
 
 pub(in crate::game) const MARKER: DesignationKindId = DesignationKindId(603_002);
 
@@ -108,19 +108,28 @@ pub(super) fn spent_before_departure(
     })
 }
 
-/// Whether the source already took the action that `ability` limits to once
-/// each turn (rule 603.2h). Such an ability has no trigger limit, so only its
-/// own action writes this mark. A source that left keeps its marks in its last
-/// known information.
+/// The slot of the mark that says who took an action. A trigger limit counts
+/// for every controller and has slot zero.
+fn actor_slot(player: PlayerId) -> u16 {
+    u16::try_from(player.0).map_or(u16::MAX, |seat| seat.saturating_add(1))
+}
+
+/// Whether `player` already took with this source the action that `ability`
+/// limits to once each turn (rule 603.2h). Another player who controls the
+/// source later has not taken it. Such an ability has no trigger limit, so
+/// only its own action writes this mark. A source that left keeps its marks in
+/// its last known information.
 pub(super) fn action_taken(
     query: RulesQuery<'_>,
     source: &ObjectReference,
+    player: PlayerId,
     ability: AbilityDefId,
 ) -> bool {
     let ability = mark_key(query.pack.catalog(), ability);
     query.reference_object(source).is_some_and(|object| {
         object.designations.iter().any(|record| {
             record.kind == MARKER
+                && record.slot == actor_slot(player)
                 && record.value == TypedValue::AbilityDefinition(ability)
                 && query.duration_active(&record.duration)
         })
@@ -143,11 +152,12 @@ pub(super) fn marks_action(pack: &crate::CardPack, ability: AbilityDefId) -> boo
         })
 }
 
-/// Record that the source took the action, for each instance of the ability
-/// that it has. A source that left is a new object later and keeps no mark.
+/// Record that `player` took the action with this source, for each instance of
+/// the ability that it has. A source that left is a new object later and keeps no mark.
 pub(super) fn take_action(
     query: RulesQuery<'_>,
     source: &ObjectReference,
+    player: PlayerId,
     ability: AbilityDefId,
     events: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
@@ -161,7 +171,7 @@ pub(super) fn take_action(
     if origins.is_empty() {
         origins.push((source, None));
     }
-    spend(query, source, ability, origins, events)?;
+    spend_in_slot(query, source, ability, origins, actor_slot(player), events)?;
     Ok(())
 }
 
@@ -179,7 +189,7 @@ pub(super) fn unused_origins(
         object
             .designations
             .iter()
-            .filter(|record| matches_instance(query, record, ability, origin, epoch))
+            .filter(|record| matches_instance(query, record, ability, (origin, epoch), 0))
             .count()
             < uses
     });
@@ -205,7 +215,7 @@ pub(super) fn ability_origins(
 pub(super) fn event_holds(
     query: RulesQuery<'_>,
     source: &ObjectReference,
-    controller: vizier_core::PlayerId,
+    controller: PlayerId,
     ability: &AbilityDefinition,
 ) -> Result<bool, EngineFault> {
     if !uses_limit(ability) {
@@ -335,6 +345,17 @@ pub(super) fn spend(
     origins: impl IntoIterator<Item = AbilityOrigin>,
     events: &mut Vec<MagicEventKind>,
 ) -> Result<usize, EngineFault> {
+    spend_in_slot(query, source, ability, origins, 0, events)
+}
+
+fn spend_in_slot(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    ability: AbilityDefId,
+    origins: impl IntoIterator<Item = AbilityOrigin>,
+    slot: u16,
+    events: &mut Vec<MagicEventKind>,
+) -> Result<usize, EngineFault> {
     let object = query.object(source).ok_or(EngineFault::AbilityDefinition)?;
     let limit = limit_of(query, ability);
     let before = events
@@ -355,7 +376,7 @@ pub(super) fn spend(
         let current = updated.as_ref().map_or(before, |(after, _)| after);
         if current
             .iter()
-            .filter(|record| matches_instance(query, record, ability, origin, epoch))
+            .filter(|record| matches_instance(query, record, ability, (origin, epoch), slot))
             .count()
             >= limit.uses as usize
         {
@@ -383,7 +404,7 @@ pub(super) fn spend(
         after.push(DesignationState {
             id: DesignationOccurrenceId(*next),
             kind: MARKER,
-            slot: 0,
+            slot,
             value: TypedValue::AbilityDefinition(mark_key(query.pack.catalog(), ability)),
             source: RulesSource::Object(ObjectReference::Live(origin)),
             created_at: query.next_timestamp(),
@@ -416,11 +437,11 @@ fn matches_instance(
     query: RulesQuery<'_>,
     record: &DesignationState,
     ability: AbilityDefId,
-    origin: ObjectId,
-    epoch: Option<Timestamp>,
+    (origin, epoch): AbilityOrigin,
+    slot: u16,
 ) -> bool {
     record.kind == MARKER
-        && record.slot == 0
+        && record.slot == slot
         && record.value == TypedValue::AbilityDefinition(mark_key(query.pack.catalog(), ability))
         && record.source == RulesSource::Object(ObjectReference::Live(origin))
         && epoch.is_none_or(|epoch| record.created_at >= epoch)
@@ -470,7 +491,7 @@ pub(in crate::game) fn expired(
                         .map_err(|_| EngineFault::Characteristics)?
                         .into_iter()
                         .any(|(origin, epoch)| {
-                            matches_instance(query, record, ability, origin, epoch)
+                            matches_instance(query, record, ability, (origin, epoch), record.slot)
                         })
             } else {
                 true

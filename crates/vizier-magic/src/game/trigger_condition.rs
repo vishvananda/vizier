@@ -130,7 +130,7 @@ pub(super) fn boundary_holds_with_captures(
     // An ability does not trigger after its source took the action that it
     // limits to once each turn (rule 603.2h).
     if !super::trigger_once_each_turn::uses_limit(ability)
-        && super::trigger_once_each_turn::action_taken(query, source, ability.id)
+        && super::trigger_once_each_turn::action_taken(query, source, controller, ability.id)
     {
         return Ok(false);
     }
