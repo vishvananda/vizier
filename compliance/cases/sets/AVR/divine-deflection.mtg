@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AVR.divine-deflection";
+case = "Three damage to the player and two creatures is prevented and Divine Deflection deals that much";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Divine Deflection"];
+covers = ["615.5", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "fe4a9464-1581-40a3-a50f-fc4df8f91444" as $defl { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B cast $quake hold choosing { variable x = 2; };
+  B pass priority;
+  A cast $defl hold choosing { variable x = 3; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $defl choice 0 = 3;
+  A choose for $defl choice 0 = 2;
+}

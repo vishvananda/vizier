@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WWK.refraction-trap-red-price";
+case = "A red instant of the opponent allows the white price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Refraction Trap"];
+covers = ["118.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "0fc0554d-da45-49d2-941b-3f6c6458e823" as $trap { owner = A; zone = hand; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $strike { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B cast $strike hold choosing { target_group 1 = [$bears]; };
+  B pass priority;
+  A cast $trap hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}
