@@ -16,6 +16,7 @@ use vizier_rules::{
 
 use crate::static_play_permission::lasts_without_a_source;
 use crate::{
+    StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient, StaticDamageSource,
     StaticLandPlayPermission, StaticLibraryTopPermission, StaticRestriction,
     decode_static_land_play_permission, decode_static_library_top_permission,
     decode_static_play_permissions, decode_static_restriction, has_static_play_permission,
@@ -119,7 +120,13 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
     }
     matches!(
         restriction,
-        StaticRestriction::PlayersCantGainLife
+        // "Damage that would reduce your life total to less than 1."
+        StaticRestriction::DamageInterception {
+            source: StaticDamageSource::Any,
+            recipient: StaticDamageRecipient::Controller,
+            condition: StaticDamageCondition::Always,
+            outcome: StaticDamageOutcome::ControllerLifeFloor { .. },
+        } | StaticRestriction::PlayersCantGainLife
             | StaticRestriction::PlayersCantPlayLands
             | StaticRestriction::ControllerHasHexproof
             | StaticRestriction::ControllerIgnoresOpponentsHexproof
