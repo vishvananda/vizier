@@ -641,8 +641,7 @@ pub fn each_recipient<T: Copy>(
         return Ok(());
     }
     if let ir::Recipients::Targets(slot) = recipients
-        && let Some((bound_slot, targets, maximum)) = scope.bindings.mixed_targets
-        && slot.0 == bound_slot
+        && let Some((targets, maximum)) = scope.bindings.any_targets(slot.0)
     {
         let prepared = prepare(lowering, scope)?;
         let item = scope.emitter.register(ValueType::Target);
