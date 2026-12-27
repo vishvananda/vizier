@@ -155,7 +155,17 @@ pub(in crate::oracle_node) fn lower(
             NodeCapability::Engine("object value inside a player loop"),
         ));
     }
-    Ok(aggregate_one(scope, input, number))
+    // "The exiled card" of a linked ability is every card of the record when
+    // the ability that exiled them ran more than once (rule 607.3).
+    // A stated X stays a number of one card: with no card it has no value.
+    let linked = !scope.static_value
+        && !scope.emitter.reads_only()
+        && matches!(
+            object,
+            ir::ObjectRef::Query { objects, index: 0 }
+                if super::super::exile_record::names(objects)
+        );
+    Ok(aggregate_one(scope, input, number, linked))
 }
 
 /// "The number of times it's been cast from the command zone this game": the
@@ -203,7 +213,7 @@ pub(in crate::oracle_node) fn command_casts(
 ) -> Lowered<Register> {
     let read = Read::CommandZoneCasts;
     let input = bind(lowering, scope, expr, object, read)?;
-    Ok(aggregate_one(scope, input, read.number()))
+    Ok(aggregate_one(scope, input, read.number(), false))
 }
 
 /// A number of the one card that a reveal or a walk of the library named.
@@ -217,7 +227,7 @@ pub(in crate::oracle_node) fn of_named_card(
 ) -> Lowered<Register> {
     let read = Read::of(property)
         .map_err(|operand| lowering.refuse("Expr", expr, NodeCapability::Engine(operand)))?;
-    Ok(aggregate_one(scope, card, read.number()))
+    Ok(aggregate_one(scope, card, read.number(), false))
 }
 
 /// The power or the mana value of the card that the casting cost revealed. A
@@ -422,7 +432,7 @@ fn total(
 }
 
 /// The number of one object, as the sum over a set of that object alone.
-fn aggregate_one(scope: &mut Scope, input: Register, number: ObjectNumber) -> Register {
+fn aggregate_one(scope: &mut Scope, input: Register, number: ObjectNumber, many: bool) -> Register {
     scope.emitter.require(Capability::StateQuery);
     let mut reads = Vec::with_capacity(3);
     let object = if input.value_type == ValueType::Target {
@@ -444,7 +454,7 @@ fn aggregate_one(scope: &mut Scope, input: Register, number: ObjectNumber) -> Re
         out
     };
     // An exiled melded or merged permanent is more than one card there.
-    let maximum = if scope.moved_permanents.is_empty() {
+    let maximum = if scope.moved_permanents.is_empty() && !many {
         1
     } else {
         MAXIMUM_BOUNDED_ITEMS
