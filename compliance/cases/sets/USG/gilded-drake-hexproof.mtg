@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.USG.gilded-drake-hexproof";
+case = "A target that gains hexproof is illegal, and Gilded Drake is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Gilded Drake"];
+covers = ["608.2b", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "7f06c098-6482-4bf3-a9a1-110d6d5b5703" as $drake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "694cb93a-bcc5-44b0-a76c-19ae4a4e5e0f" as $guile { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $drake;
+  A choose for $drake choice 0 = $theirs;
+  A pass priority;
+  B cast $guile targeting $theirs;
+  A pass priority;
+  B pass priority;
+}

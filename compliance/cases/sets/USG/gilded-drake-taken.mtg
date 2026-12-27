@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.USG.gilded-drake-taken";
+case = "A player who takes Gilded Drake and controls the target keeps both, and Drake cannot be sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Gilded Drake"];
+covers = ["701.12b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "7f06c098-6482-4bf3-a9a1-110d6d5b5703" as $drake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $drake;
+  A choose for $drake choice 0 = $theirs;
+  A pass priority;
+  B cast $ray targeting $drake;
+  A pass priority;
+  B pass priority;
+}
