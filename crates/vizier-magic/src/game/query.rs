@@ -267,7 +267,7 @@ pub(super) fn attached_object_in(
 
 #[path = "query_ability_targets.rs"]
 mod ability_targets;
-pub(super) use ability_targets::AbilityTargetQueries;
+pub(super) use ability_targets::{AbilityTargetQueries, stays_with_its_chooser};
 
 pub(super) const fn region_zone(kind: RegionKind) -> ZoneKind {
     match kind {

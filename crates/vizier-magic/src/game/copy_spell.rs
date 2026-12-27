@@ -9,7 +9,7 @@ use super::evaluator::{CoreActionEffect, ProgramEffect};
 use super::in_flight::{InFlightStage, InFlightSubject};
 use super::query::AbilityTargetQueries;
 use super::resolve::{start_resolving, stop_resolving};
-use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup};
+use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup, Target};
 use crate::state::{
     MagicEventKind, MagicState, ObjectReference, ObjectRole, RegionPlacement, RulesSource,
     SpellState, StackAbilityState, StackChoices, TargetRef, ZoneChangeRequest,
@@ -648,6 +648,7 @@ fn replacement_target_context(
             source_colors: Some(copy_colors),
         },
     );
+    keep_to_target_chooser(engine, ability, &target_spell.choices, &mut groups);
     groups = super::splice::append_target_groups(
         engine,
         controller,
@@ -657,6 +658,30 @@ fn replacement_target_context(
         groups,
     );
     target_groups_for_copy(groups, &target_spell.choices)
+}
+
+/// A new target of "target creature they control" is one of the player who
+/// chose the original (rules 115.7 and 707.10c).
+fn keep_to_target_chooser(
+    engine: &MagicEngine,
+    ability: &vizier_content_magic::AbilityDefinition,
+    choices: &StackChoices,
+    groups: &mut [PendingTargetGroup],
+) {
+    let Some(chooser) = choices.target_chooser() else {
+        return;
+    };
+    for group in groups {
+        let definition = usize::try_from(group.id)
+            .ok()
+            .and_then(|id| id.checked_sub(1))
+            .and_then(|position| ability.targets.get(position));
+        if definition.is_some_and(super::query::stays_with_its_chooser) {
+            group.legal_targets.retain(|target| {
+                matches!(target, Target::Object(object) if engine.controller(*object) == Some(chooser))
+            });
+        }
+    }
 }
 
 fn target_groups_for_copy(
@@ -918,6 +943,8 @@ pub(super) fn offered_targets(
                     source_colors: None,
                 },
             );
+            let mut groups = groups;
+            keep_to_target_chooser(engine, definition, &ability.choices, &mut groups);
             let (groups, choices) = target_groups_for_copy(groups, &ability.choices)?;
             (
                 CopyPayload::Ability(ability.as_ref().clone()),
