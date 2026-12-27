@@ -93,3 +93,11 @@ fn a_cumulative_upkeep_discard_is_one_counted_payment() {
         "Flying\nCumulative upkeep—Discard a card.",
     );
 }
+
+#[test]
+fn a_recover_cost_of_life_is_offered_by_the_program() {
+    lowers(
+        "Creature — Human Assassin",
+        "Recover—Pay half your life, rounded up.",
+    );
+}
