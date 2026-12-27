@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.vraska-the-silencer-deathtouch";
+case = "Vraska destroys a larger creature that she blocks by deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Vraska, the Silencer"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e7c5a568-3855-4a20-9edf-01a8a6a4ba97" as $vraska { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$ogre] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$vraska -> $ogre];
+  B pass priority;
+  A pass priority;
+}
