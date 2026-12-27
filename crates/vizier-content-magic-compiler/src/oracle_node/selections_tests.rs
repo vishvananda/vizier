@@ -91,8 +91,11 @@ fn a_grouped_trigger_that_cannot_keep_its_members_refuses() {
 }
 
 #[test]
-fn a_created_watcher_keeps_no_members() {
+fn a_created_watcher_reads_its_attackers() {
     let text = "Until end of turn, whenever one or more creatures attack, those creatures get +1/+1 until end of turn.";
+    assert!(refusals("Instant", text).is_empty(), "{text}");
+    // The cards of dead creatures are not the creatures that died.
+    let text = "Until end of turn, whenever one or more creatures you control die, those creatures get +1/+1 until end of turn.";
     assert!(!refusals("Instant", text).is_empty(), "{text}");
 }
 

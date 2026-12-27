@@ -770,6 +770,8 @@ fn check_watcher(
         (
             zoneless && (shaped || spec.observation_condition.is_none()),
             matches!(captures, [] | [TriggerCapture::DefendingPlayer] if shaped)
+                // The members of the declaration, "those creatures".
+                || matches!(captures, [TriggerCapture::EventMembers] if shaped || declaration)
                 || captures.is_empty() && declaration,
             shaped || declaration,
         )
