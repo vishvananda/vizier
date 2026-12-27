@@ -1729,6 +1729,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         RulesQuery::targets_damaged_by_source(self, source, controller).ok()
     }
 
+    fn object_excess_damage_this_turn(&self, object: &ObjectReference) -> Option<i64> {
+        crate::game::turn_history::excess_damage_of(*self, object)
+    }
+
     fn object_dealt_damage_to_opponent_this_turn(
         &self,
         source: &ObjectReference,

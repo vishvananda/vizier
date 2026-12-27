@@ -131,8 +131,11 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
                 // The source of a damage gets its place from the facts before it.
                 HistoryObservationKind::Moved { change, .. } => change.damage.is_some(),
+                // A new sum of excess damage replaces the one before it.
+                HistoryObservationKind::Happened { happening, .. } => {
+                    matches!(happening, super::Happening::ExcessDamaged(_))
+                }
                 HistoryObservationKind::FriendlyTargeted { .. }
-                | HistoryObservationKind::Happened { .. }
                 | HistoryObservationKind::PermanentAcquired { .. }
                 | HistoryObservationKind::CardDiscarded { .. }
                 | HistoryObservationKind::NonlandPermanentLeft

@@ -841,6 +841,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::targets_damaged_by_source(&self.query, source, controller)
     }
 
+    fn object_excess_damage_this_turn(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_excess_damage_this_turn(&self.query, object)
+    }
+
     fn object_dealt_damage_to_opponent_this_turn(
         &self,
         source: &ObjectReference,

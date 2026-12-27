@@ -1678,6 +1678,15 @@ pub(super) fn check_damage_watch_condition(
     let watches = std::iter::once(&trigger.spec)
         .chain(&trigger.alternatives)
         .any(|spec| matches!(spec.subject, crate::TriggerSubject::MatchingDamage(_)));
+    // "If that creature was dealt excess damage" asks about the damaged
+    // permanent, which each observation of such a watch keeps.
+    if let Some(kept) = super::super::excess_history::asks_damaged(ability, trigger) {
+        return if kept && condition.is_some() {
+            Ok(())
+        } else {
+            Err(lowering.refuse(TYPE, ability, damage_watch_gap()))
+        };
+    }
     if printed && watches && !condition.is_some_and(|program| program.captures.is_empty()) {
         return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }

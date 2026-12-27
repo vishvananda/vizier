@@ -114,6 +114,17 @@ fn asks_combat(predicate: &ObjectPredicate) -> bool {
     ) || predicate.children().iter().any(asks_combat)
 }
 
+/// Whether the program reads the excess damage of one object.
+fn asks_excess_amount(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::ObjectExcessDamageThisTurn,
+            ..
+        }
+    )
+}
+
 /// Whether the operation tests how an object was cast.
 fn asks_cast_origin(operation: &Operation) -> bool {
     if let Operation::EmitDamageRule { rule } = operation {
@@ -317,6 +328,8 @@ const MANA_PRODUCERS: u16 = 1 << 6;
 const FIRST_DRAW_REVEALS: u16 = 1 << 7;
 /// A program asks who put counters on a permanent this turn.
 const COUNTER_ACTORS: u16 = 1 << 8;
+/// A program asks how much excess damage an object was dealt this turn.
+const EXCESS_DAMAGE_AMOUNTS: u16 = 1 << 9;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -325,7 +338,8 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | CAST_ORIGINS
     | MANA_PRODUCERS
     | FIRST_DRAW_REVEALS
-    | COUNTER_ACTORS;
+    | COUNTER_ACTORS
+    | EXCESS_DAMAGE_AMOUNTS;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -546,6 +560,10 @@ impl ReleaseFlags {
         self.set(
             EXCESS_DAMAGE_WATCHERS,
             reads_player_fact(operations, PlayerFact::ExcessDamagedPermanents),
+        );
+        self.set_more(
+            EXCESS_DAMAGE_AMOUNTS,
+            any_operation(operations, &asks_excess_amount),
         );
         self.set(MOVES, any_operation(operations, &reads_moves));
         if any_operation(operations, &|operation| {
@@ -977,7 +995,13 @@ impl ReleaseFlags {
     /// before the damage is dealt (rule 120.10).
     #[must_use]
     pub const fn watches_excess_damage(self) -> bool {
-        self.has(EXCESS_DAMAGE_WATCHERS)
+        self.has(EXCESS_DAMAGE_WATCHERS) || self.records_excess_amounts()
+    }
+
+    /// Whether each damaged object keeps the excess damage of the turn.
+    #[must_use]
+    pub const fn records_excess_amounts(self) -> bool {
+        self.more & EXCESS_DAMAGE_AMOUNTS != 0
     }
 
     #[must_use]

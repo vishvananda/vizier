@@ -781,6 +781,15 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         } if super::filtered_history::damage_dealt::takes(event, measure) => {
             super::filtered_history::damage_dealt::lower(lowering, scope, expr, event, measure)
         }
+        // "Where X is that excess damage" (rule 120.10).
+        ir::Expr::EventHistory {
+            event,
+            measure,
+            window,
+        } if super::excess_history::takes(event, measure, window) => {
+            super::excess_history::of_damaged(scope)
+                .ok_or_else(|| lowering.refuse("Expr", expr, unlowered::gap(expr)))
+        }
         // Rules 120.4b–d and 608.2h. The history records actual damage,
         // independent of its results. Read it before this program can
         // change that history and never rescan it inside a player loop.

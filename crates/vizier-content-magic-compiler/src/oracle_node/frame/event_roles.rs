@@ -593,6 +593,7 @@ pub(super) fn check_event(
     // the condition keeps no damaged player for the body.
     if condition.is_some_and(|program| event_parameter(program, EventRole::Object).is_some())
         && (!crate::oracle_node::trigger::supplies_event_object(trigger)
+            && crate::oracle_node::excess_history::asks_damaged(ability, trigger) != Some(true)
             || crate::oracle_node::trigger::hits_a_player(&trigger.spec)
                 && (body.event_player.is_some() || takes_another_object(&body.program)))
     {

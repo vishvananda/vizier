@@ -559,6 +559,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::ObjectColorMask, 122),
         (QueryKind::ObjectTimesMutated, 167),
         (QueryKind::ObjectAsTarget, 132),
+        (QueryKind::ObjectExcessDamageThisTurn, 133),
     ];
     assert_eq!(QueryKind::ALL.as_slice(), queries.map(|(kind, _)| kind));
     for (kind, tag) in queries {

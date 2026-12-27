@@ -90,6 +90,21 @@ pub fn event_parameter(program: &Program, role: EventRole) -> Option<Register> {
     })
 }
 
+/// Whether the one value of an event that the program reads is its object,
+/// beside no other object. The other parameters are the controller.
+#[must_use]
+pub fn reads_damaged_only(program: &Program) -> bool {
+    let object = event_parameter(program, EventRole::Object);
+    object.is_some()
+        && program.parameters.iter().all(|parameter| {
+            Some(*parameter) == object || parameter.value_type == ValueType::Player
+        })
+        && program
+            .captures
+            .iter()
+            .all(|capture| capture.tag == EventRole::Object.capture_tag())
+}
+
 /// Whether `program` binds its event values by role.
 #[must_use]
 pub fn reads_event_values(program: &Program) -> bool {

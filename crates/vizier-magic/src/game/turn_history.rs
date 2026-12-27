@@ -16,7 +16,7 @@ use vizier_core::PlayerId;
 use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
-    DamageEvent, DamageRecipient, FlowId, GameInstanceId, GameInt, HistoryFactKind,
+    DamageEvent, DamageRecipient, FlowId, GameInstanceId, GameInt, Happening, HistoryFactKind,
     HistoryObservation, HistoryObservationKind, HistoryRecipient, HistorySpan, MagicEventKind,
     MagicState, ObjectReference, ObjectRole, PlayerTally, RuleTag, RulesHistory, TurnId,
     ZoneChangeBatch, ZoneKind,
@@ -236,6 +236,9 @@ fn observe_into(
         }
         MagicEventKind::DamageDealt(damage) => {
             damage_facts(state, pack, rules, damage, &mut facts)?;
+            if pack.records_excess_amounts() {
+                super::happenings::excess_damage(state, excess, &mut facts);
+            }
             if pack.tracks_player_acts() {
                 super::player_facts::excess_damage(state, pack, rules, excess, &mut facts)?;
                 super::player_facts::damage(state, damage, &mut facts)?;
@@ -607,6 +610,24 @@ pub(super) fn player_damage_this_turn(
         }),
         _ => None,
     })
+}
+
+/// The excess damage dealt to this object this turn (rule 120.10), also
+/// after it left (608.2h). An object that returned is a new one (400.7).
+/// Work: one pass of the facts of the turn.
+pub(super) fn excess_damage_of(query: RulesQuery<'_>, object: &ObjectReference) -> Option<i64> {
+    let wanted = query.information_reference(object)?;
+    let found = this_turn(query).find_map(|kind| {
+        let HistoryFactKind::Happened {
+            object: kept,
+            happening: Happening::ExcessDamaged(amount),
+        } = kind
+        else {
+            return None;
+        };
+        (query.information_reference(kept).as_ref() == Some(&wanted)).then_some(*amount)
+    });
+    Some(found.map_or(0, i64::from))
 }
 
 /// Whether `source`, or any source when it is `None`, dealt damage to

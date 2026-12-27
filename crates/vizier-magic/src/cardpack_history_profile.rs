@@ -61,6 +61,11 @@ impl CardPack {
         self.flags.conjures_duplicates()
     }
 
+    /// Whether an ability reads how much excess damage an object was dealt.
+    pub(crate) fn records_excess_amounts(&self) -> bool {
+        self.flags.records_excess_amounts()
+    }
+
     /// Whether an ability counts excess damage.
     pub(crate) fn watches_excess_damage(&self) -> bool {
         self.flags.watches_excess_damage()

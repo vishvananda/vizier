@@ -601,20 +601,24 @@ fn attack_group_capture(trigger: &crate::TriggerDefinition) -> bool {
 
 /// A damage watch keeps a condition of the event itself, or an intervening
 /// "if" that reads no value of the event: the boundary tests that one for
-/// each observed trigger (rule 603.4).
+/// each observed trigger (rule 603.4). A watch of one damaged permanent also
+/// keeps a condition about that permanent.
 pub(super) fn valid_watch_condition(
     ability: &AbilityDefinition,
     catalog: &crate::DefinitionCatalog,
 ) -> bool {
     ability.trigger.as_ref().is_none_or(|trigger| {
-        !matches!(trigger.subject, crate::TriggerSubject::MatchingDamage(_))
-            || trigger.condition_program.is_none_or(|id| {
-                catalog.program(id).is_some_and(|program| {
-                    program.kind == vizier_rules::ProgramKind::TriggerEventCondition
-                        || program.kind == vizier_rules::ProgramKind::TriggerCondition
-                            && !crate::reads_event_values(program)
-                })
+        let crate::TriggerSubject::MatchingDamage(watch) = trigger.subject else {
+            return true;
+        };
+        trigger.condition_program.is_none_or(|id| {
+            catalog.program(id).is_some_and(|program| {
+                let of_damaged = watch.stores_damaged() && crate::reads_damaged_only(program);
+                program.kind == vizier_rules::ProgramKind::TriggerEventCondition
+                    || program.kind == vizier_rules::ProgramKind::TriggerCondition
+                        && (of_damaged || !crate::reads_event_values(program))
             })
+        })
     })
 }
 

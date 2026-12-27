@@ -18,3 +18,15 @@ fn an_activation_observer_reads_an_intervening_condition() {
         "Whenever a player taps a land for mana, if it's not that player's turn, destroy that land."
     ));
 }
+
+#[test]
+fn a_damage_trigger_reads_the_excess_damage_of_the_creature() {
+    assert!(admitted(
+        "Creature",
+        "Whenever this creature deals combat damage to a creature, if that creature was dealt excess damage this turn, you get X {E}, where X is that excess damage."
+    ));
+    assert!(admitted(
+        "Creature",
+        "Whenever this creature deals damage to a creature, if that creature was dealt excess damage this turn, that creature's controller sacrifices a noncreature, nonland permanent."
+    ));
+}

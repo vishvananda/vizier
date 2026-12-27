@@ -550,13 +550,13 @@ fn a_damage_watch_tests_a_condition_that_names_nothing_of_the_damage() {
         refusals("Creature \u{2014} Nightmare", delirium),
         Vec::<String>::new()
     );
-    // The observation keeps no value of the damage for the condition.
+    // The excess damage of the creature is a record of the turn.
     let damaged = refusals(
         "Creature \u{2014} Human",
         "Whenever this creature deals damage to a creature, if that creature was dealt excess \
          damage this turn, draw a card.",
     );
-    assert!(!damaged.is_empty());
+    assert_eq!(damaged, Vec::<String>::new());
 }
 
 #[test]

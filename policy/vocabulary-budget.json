@@ -1593,6 +1593,15 @@
         "Counts of what opponents did this turn (`oracle_node/player_count.rs`, `oracle_node/condition_frame.rs`).",
         "`PlayersInTurnOrder` leaves a departed player out, so such a count forgot them."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectExcessDamageThisTurn",
+      "operation": "The excess damage dealt to one object this turn (rule 120.10), read by its last known object after it left.",
+      "consumers": [
+        "\"Was dealt excess damage this turn\" and \"that excess damage\" (`oracle_node/excess_history.rs`).",
+        "`PlayerFact::ExcessDamagedPermanents` counts objects for a player and holds no amount for one object."
+      ]
     }
   ]
 }
