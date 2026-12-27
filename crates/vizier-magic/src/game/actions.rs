@@ -238,7 +238,7 @@ impl MagicEngine {
         }
         if super::adventure_layout::is_hand_cast_choice(self, object, meta.player)
             || super::adventure_layout::is_granted_adventure(self, object, meta.player)
-            || (self.can_play_card_from_hand_or_exile(object, meta.player)
+            || (self.may_cast_bestowed(meta.player, object)
                 && super::bestow::cost_id(self, object).is_some())
         {
             if self.priority_holder() != Some(meta.player) {
@@ -317,6 +317,50 @@ impl MagicEngine {
             || super::aftermath::can_cast(self, object, player)
             || super::mutate::graveyard_permission(self, object, player, choices)
             || super::graveyard_spell_permission::can_start(self, player, object, back, choices)
+    }
+
+    /// Whether some permission lets `player` start a cast of this card.
+    pub(super) fn can_announce_cast(&self, player: PlayerId, object: ObjectId) -> bool {
+        self.can_play_card_from_hand_or_exile(object, player)
+            || self.has_cast_permission(player, object, false, &StackChoices::default())
+    }
+
+    /// Whether `player` may cast this card by a permission that sets no cost,
+    /// so that the player can pay an alternative cost of the card (rules 118.9
+    /// and 118.9a).
+    pub(super) fn may_cast_at_an_alternative_cost(
+        &self,
+        player: PlayerId,
+        object: ObjectId,
+    ) -> bool {
+        self.object_in_player_region(object, ZoneKind::Hand, player)
+            || super::commander_cast::can_cast(self, player, object)
+            || super::library_top_permission::can_cast(self, player, object, false)
+            || super::graveyard_spell_permission::can_start(
+                self,
+                player,
+                object,
+                false,
+                &StackChoices::default(),
+            )
+            || (super::exile_play_permission::allows(self, player, object)
+                && !super::foretell::can_cast(self, object, player)
+                && !super::airbend::can_cast(self, object, player)
+                && !super::plot::can_cast(self, player, object))
+    }
+
+    /// Whether `player` may cast this card bestowed. The spell is then an Aura
+    /// and no creature spell (rule 702.103b), so a permission that names a
+    /// kind of card is not taken from the card's face.
+    pub(super) fn may_cast_bestowed(&self, player: PlayerId, object: ObjectId) -> bool {
+        self.object_in_player_region(object, ZoneKind::Hand, player)
+            || super::commander_cast::can_cast(self, player, object)
+            || super::play_permission::names_no_kind(self, player, object)
+            || super::graveyard_spell_permission::casts_as_a_permanent_spell(self, player, object)
+            || (super::exile_play_permission::allows(self, player, object)
+                && !super::foretell::can_cast(self, object, player)
+                && !super::airbend::can_cast(self, object, player)
+                && !super::plot::can_cast(self, player, object))
     }
 
     pub(super) fn begin_cast_selected_face(

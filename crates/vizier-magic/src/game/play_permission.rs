@@ -475,6 +475,16 @@ fn accepts(
     })
 }
 
+/// Whether a permission of an ability names no kind of card and lets `player`
+/// cast this card from where it is.
+pub(super) fn names_no_kind(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
+    zone_of(engine, player, card).is_some_and(|zone| {
+        live(engine, player, card, zone, PlayPermission::spells)
+            .iter()
+            .any(|permission| marked::face_predicate(&permission.row).is_none())
+    })
+}
+
 /// The face that a cast of `card` announces.
 pub(super) fn announced_face(
     engine: &MagicEngine,

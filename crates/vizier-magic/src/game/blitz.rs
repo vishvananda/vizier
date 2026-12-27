@@ -25,16 +25,16 @@ pub(super) fn graveyard_allowed(engine: &MagicEngine, object: ObjectId, player: 
 
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     ability(engine, object).is_some()
-        && (engine.object_in_player_region(object, ZoneKind::Hand, player)
-            || graveyard_allowed(engine, object, player)
-            || super::exile_play_permission::allows(engine, player, object)
-            || super::library_top_permission::can_cast(engine, player, object, false))
+        && (engine.may_cast_at_an_alternative_cost(player, object)
+            || graveyard_allowed(engine, object, player))
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
 }
 
 pub(super) fn cast_modes(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> Vec<ModeId> {
-    if graveyard_allowed(engine, object, player) {
+    if graveyard_allowed(engine, object, player)
+        && !engine.may_cast_at_an_alternative_cost(player, object)
+    {
         vec![ModeId(2)]
     } else {
         vec![ModeId(1), ModeId(2)]

@@ -134,6 +134,40 @@ pub(super) fn select(
     }
 }
 
+/// Whether the card states the cost that was paid, so that something else
+/// allowed the cast (rule 118.9). A blitz from the graveyard can be allowed
+/// by the keyword itself, which the caller asks about first.
+pub(super) fn pays_a_card_cost(spell: &crate::state::SpellState) -> bool {
+    let CastMethod::Alternative(rule) = spell.cast_via else {
+        return false;
+    };
+    spell.choices.surged.is_paid()
+        || [
+            super::evoke::EVOKE_CAST,
+            super::dash::DASH_CAST,
+            super::blitz::BLITZ_CAST,
+            super::emerge::EMERGE_CAST,
+            super::bestow::BESTOW_CAST,
+            super::prowl::RULE,
+            super::freerunning::RULE,
+            super::spectacle::RULE,
+            super::impending::IMPENDING_CAST,
+        ]
+        .contains(&rule)
+        || names_only_the_cost(spell.cast_via)
+}
+
+/// Whether nothing reads this method once the spell has been announced with
+/// its form, so that the method of an exiling permission can take its place.
+pub(super) fn names_only_the_cost(method: CastMethod) -> bool {
+    matches!(method, CastMethod::Alternative(rule) if [
+        super::overload::OVERLOAD_CAST,
+        super::casting_form::CLEAVE_CAST,
+        super::casting_form::AWAKEN_CAST,
+    ]
+    .contains(&rule))
+}
+
 pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
     match method {
         CastMethod::Alternative(rule)

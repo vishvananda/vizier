@@ -4,7 +4,7 @@ use super::in_flight::{InFlightAction, InFlightSubject};
 use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, MagicEventKind,
-    MagicState, ModeId, RuleTag, RulesSource, StackChoices, TurnIdRef, TypedValue, ZoneKind,
+    MagicState, ModeId, RuleTag, RulesSource, StackChoices, TurnIdRef, TypedValue,
 };
 use vizier_content_magic::CostExprId;
 use vizier_core::{ObjectId, PlayerId};
@@ -22,10 +22,7 @@ pub(super) fn cost(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId>
 
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     cost(engine, object).is_some()
-        && (engine.object_in_player_region(object, ZoneKind::Hand, player)
-            || (super::exile_play_permission::allows(engine, player, object)
-                && !super::foretell::can_cast(engine, object, player)
-                && !super::plot::can_cast(engine, player, object)))
+        && engine.may_cast_at_an_alternative_cost(player, object)
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
         && engine

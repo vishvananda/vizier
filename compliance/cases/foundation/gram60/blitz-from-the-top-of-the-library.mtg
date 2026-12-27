@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.gram60.blitz_from_the_top_of_the_library";
+case = "A card with blitz on top of the library with Future Sight is cast for its blitz cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.9", "702.152a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "469f25de-c180-47e9-9b1b-e23269139bbd" as $card; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

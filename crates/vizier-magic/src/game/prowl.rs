@@ -18,8 +18,7 @@ pub(super) fn cost(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId>
 
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     cost(engine, object).is_some()
-        && (engine.can_play_card_from_hand_or_exile(object, player)
-            || super::library_top_permission::can_cast(engine, player, object, false))
+        && engine.may_cast_at_an_alternative_cost(player, object)
         && !super::foretell::can_cast(engine, object, player)
         && !super::plot::can_cast(engine, player, object)
         && !super::airbend::can_cast(engine, object, player)

@@ -44,7 +44,7 @@ pub(super) fn begin(
     if engine.priority_holder() != Some(meta.player) {
         return rejected(CommandRejection::NoPriority);
     }
-    if !engine.can_play_card_from_hand_or_exile(object, meta.player) {
+    if !engine.can_announce_cast(meta.player, object) {
         return rejected(CommandRejection::NotInHand);
     }
     let cursor = match InFlightAction::for_subject_modes(
