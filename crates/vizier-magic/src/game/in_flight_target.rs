@@ -70,6 +70,23 @@ impl InFlightAction {
         )
     }
 
+    /// Ask for a player inside this transaction, which keeps what its cursor
+    /// holds.
+    pub(crate) fn begin_player_choice(
+        &mut self,
+        candidates: Vec<vizier_core::PlayerId>,
+        purpose: super::PlayerChoicePurpose,
+    ) -> Result<(), EngineFault> {
+        self.stage = InFlightStage::PlayerChoice {
+            candidates,
+            purpose,
+        };
+        self.decision = decision_id(self.base_transaction, self.stage.tag())?;
+        self.bump_decision_revision()?;
+        self.refresh_hash();
+        Ok(())
+    }
+
     pub(crate) fn begin_targets(
         &mut self,
         groups: Vec<PendingTargetGroup>,
