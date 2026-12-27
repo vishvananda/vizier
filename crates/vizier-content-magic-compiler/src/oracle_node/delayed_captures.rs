@@ -41,6 +41,9 @@ enum Named {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Captured {
     Damaged,
+    /// The permanent that the source is attached to, or was as it left
+    /// ("sacrifice it" after "equipped creature ...").
+    Host,
     Result(u32),
     /// The one new object of one part of a payment of the creator.
     Paid {
@@ -54,6 +57,7 @@ impl Captured {
     pub(super) fn names(self, object: &ir::ObjectRef) -> bool {
         match self {
             Self::Damaged => matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient)),
+            Self::Host => is_source_host(object),
             Self::Result(captured) => matches!(
                 object,
                 ir::ObjectRef::Result {
@@ -71,6 +75,9 @@ impl Captured {
     fn reference(self) -> ir::ObjectRef {
         match self {
             Self::Damaged => ir::ObjectRef::Damage(ir::DamageSubject::Recipient),
+            Self::Host => {
+                ir::ObjectRef::AttachedToCurrentOrLastKnown(Box::new(ir::ObjectRef::Source))
+            }
             Self::Result(result) => ir::ObjectRef::Result {
                 result: ir::ResultId(result),
                 phase: ir::ObjectPhase::After,
@@ -87,6 +94,12 @@ impl Captured {
             },
         }
     }
+}
+
+/// "Equipped creature" or "enchanted creature" of the source.
+fn is_source_host(object: &ir::ObjectRef) -> bool {
+    matches!(object, ir::ObjectRef::AttachedToCurrentOrLastKnown(source)
+        if matches!(source.as_ref(), ir::ObjectRef::Source))
 }
 
 #[derive(Default)]
@@ -128,6 +141,10 @@ impl Visitor for References {
             });
         } else if matches!(object, ir::ObjectRef::EventSubject) {
             self.others.insert(Named::Event);
+        } else if is_source_host(object) {
+            // The source inside names the host, not a second object.
+            self.others.insert(Named::Captured(Captured::Host));
+            return false;
         } else if matches!(object, ir::ObjectRef::Source) {
             self.source = true;
         } else if matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient)) {
@@ -215,7 +232,9 @@ impl Reference {
             Named::Captured(Captured::Paid { payment, part }) => {
                 scope.paid.contains_key(&(*payment, *part))
             }
-            Named::Captured(Captured::Damaged) | Named::Target { .. } | Named::Event => true,
+            Named::Captured(Captured::Damaged | Captured::Host)
+            | Named::Target { .. }
+            | Named::Event => true,
         });
         let pair = references.source && references.others.iter().eq([&Named::Event]);
         if references.others.len() + usize::from(references.source) > 1 && !pair {
@@ -279,7 +298,9 @@ impl Reference {
                 }
                 later.delayed_captured = true;
             }
-            Some(Named::Captured(captured @ (Captured::Damaged | Captured::Result(_)))) => {
+            Some(Named::Captured(
+                captured @ (Captured::Damaged | Captured::Host | Captured::Result(_)),
+            )) => {
                 let value = later.emitter.parameter(ValueType::Target);
                 later.scheduled_object = Some((captured, value));
                 later.delayed_captured = true;
@@ -352,6 +373,10 @@ impl Reference {
             }
             Some(Named::Event) => (
                 object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?,
+                CaptureKind::ChosenValue,
+            ),
+            Some(Named::Captured(Captured::Host)) => (
+                object_refs::lower_object(lowering, scope, &Captured::Host.reference())?,
                 CaptureKind::ChosenValue,
             ),
             Some(Named::Captured(captured)) => (

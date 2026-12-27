@@ -1787,6 +1787,8 @@ fn same_object(
         && !inputs.conjunctive
         && !scope.static_value
         && !scope.live_condition
+        // A scheduled body holds the host that its creator captured.
+        && super::object_refs::scheduled(scope, object).is_none()
         && let ir::ObjectRef::AttachedTo(attachment)
         | ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object
         && matches!(attachment.as_ref(), ir::ObjectRef::Source)
@@ -2001,6 +2003,15 @@ fn object_input(
         && scope.observed_permanent.is_none()
     {
         return Ok(Input::Source);
+    }
+    // A scheduled body holds the host that its creator captured.
+    if computed
+        && let ir::ObjectRef::AttachedToCurrentOrLastKnown(_) = object
+        && let Some(target) = super::object_refs::scheduled(scope, object)
+    {
+        return Ok(Input::Register(super::object_refs::object_of(
+            scope, target,
+        )));
     }
     if let ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object {
         return super::attachment::attached_host_object(lowering, scope, object, attachment)

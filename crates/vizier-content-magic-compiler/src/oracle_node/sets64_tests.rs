@@ -27,3 +27,12 @@ fn the_attachments_of_a_departed_host_are_refused() {
     );
     assert!(audit.iter().any(|ability| !ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_scheduled_sacrifice_keeps_the_host_of_a_sacrificed_equipment() {
+    let audit = super::tests::audit(
+        "Artifact — Equipment",
+        "Sacrifice this Equipment: Equipped creature can't be blocked this turn. Sacrifice it at the beginning of the next end step.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
