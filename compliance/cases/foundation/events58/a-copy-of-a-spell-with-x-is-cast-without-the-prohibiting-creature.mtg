@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.events58.a_copy_of_a_spell_with_x_is_cast_without_the_prohibiting_creature";
+case = "A copy of an instant with X is cast when the prohibiting creature is not on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events58"];
+covers = ["707.12", "107.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  zone B.graveyard bottom_to_top { card oracle "98dd6d43-cc56-4656-9e0c-240d0679b404" as $teeg { owner = B; } }
+  card oracle "ddd649f4-dbaf-48ec-8ff7-95581257772d" as $scepter { owner = A; zone = hand; }
+  card oracle "b1a23235-3076-475c-a68a-db29cf2a9dba" as $imprint { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scepter;
+  A choose for $scepter choice 0 = true;
+  A choose for $scepter choice 0 = $imprint;
+  A activate $scepter ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $scepter choice 0 = $created_copy_1;
+  A variables x = 0;
+  A pass priority;
+  B pass priority;
+}

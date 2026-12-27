@@ -568,6 +568,7 @@ impl<'a> AsCast<'a> {
         current: &'a CurrentCharacteristics,
         mana_value: Option<i64>,
         owner: PlayerId,
+        face: FaceDefId,
     ) -> Self {
         Self {
             pack,
@@ -587,7 +588,8 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: Some(owner),
             object: None,
-            variable_cost: None,
+            // The characteristics state no mana cost; the face does.
+            variable_cost: Some(pack.face_has_variable_mana_cost(face)),
         }
     }
 
@@ -615,7 +617,12 @@ impl<'a> AsCast<'a> {
             others: None,
             owner: None,
             object: None,
-            variable_cost: None,
+            // A copy has the mana cost of its values (rule 707.2).
+            variable_cost: Some(
+                values
+                    .mana_cost
+                    .is_some_and(|cost| pack.cost_contains_x(cost)),
+            ),
         }
     }
 
