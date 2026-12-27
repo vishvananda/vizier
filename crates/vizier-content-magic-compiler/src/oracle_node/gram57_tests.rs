@@ -39,3 +39,20 @@ fn a_countered_card_can_be_cast_as_the_counter_resolves() {
                 graveyard, then you may cast it without paying its mana cost.";
     assert_eq!(compile("Creature — Dragon", text), Ok(()));
 }
+
+#[test]
+fn the_other_target_of_a_pair_is_one_object_after_the_first_left() {
+    let text = "Choose up to two target creature cards in your graveyard. An opponent chooses \
+                one of them. Return that card to your hand. Return the other to the \
+                battlefield under your control. It gains haste. Exile it at the beginning of \
+                the next end step.";
+    assert_eq!(compile("Sorcery", text), Ok(()));
+}
+
+#[test]
+fn the_next_spell_from_the_hand_returns_to_it() {
+    let text = "{2}: The next time you cast an instant or sorcery spell from your hand this \
+                turn, put that card into your hand instead of into your graveyard as it \
+                resolves.";
+    assert_eq!(compile("Creature", text), Ok(()));
+}
