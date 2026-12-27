@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKM.yarus-roar-of-the-old-gods-itself-partner";
+case = "A face-up creature cast after Yarus attacks, and its combat damage draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Yarus, Roar of the Old Gods"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 3 };
+  card oracle "30fd6171-3e57-4c05-a86b-e1c0479ba236" as $yarus { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $yarus;
+  A cast $bear;
+  A attack [$bear] at B;
+}

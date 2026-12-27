@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.yarus-roar-of-the-old-gods-other";
+case = "With Yarus on both sides only the controller of the face-down attacker draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Yarus, Roar of the Old Gods"];
+covers = ["702.37c", "708.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "30fd6171-3e57-4c05-a86b-e1c0479ba236" as $yarus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30fd6171-3e57-4c05-a86b-e1c0479ba236" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $morph { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deepb; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $topb; }
+}
+
+actions {
+  A activate $morph ability printed 1;
+  A attack [$morph] at B;
+}
