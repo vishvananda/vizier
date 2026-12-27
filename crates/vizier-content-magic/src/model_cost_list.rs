@@ -19,6 +19,9 @@ pub enum CostListPart {
     LibraryTop,
     /// Paid with the mana of the cost.
     Mana,
+    /// Counters of any kind that the payer names (rule 122.1). They leave
+    /// permanents before an object of the list moves (rule 601.2h).
+    Counters,
     /// This many objects, one slot each.
     Objects {
         count: usize,
@@ -106,6 +109,7 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         Cost::GraveyardCardsToLibraryBottom { count, source } => (!*source)
             .then(|| objects(usize::from(*count), CostListAct::Graveyard))
             .flatten(),
+        Cost::RemoveAnyCounters { .. } => Some(CostListPart::Counters),
         // A list reads its pools from the payer's zones; exile is shared.
         Cost::PutOpponentExiledCardIntoGraveyard
         | Cost::PutExiledWithSourceIntoGraveyard { .. }
@@ -132,7 +136,6 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         | Cost::EachOtherPlayerGainsLife(_)
         | Cost::Alternatives { .. }
         | Cost::RemoveCountersExact { .. }
-        | Cost::RemoveAnyCounters { .. }
         | Cost::TapAttachedPermanent
         | Cost::ExileXCardsFromYourGraveyard
         | Cost::DiscardXCards(_)
@@ -181,6 +184,7 @@ pub fn cost_list_parts_payable(parts: &[CostListPart]) -> bool {
         | CostListPart::SourceCounterPlacement
         | CostListPart::SourceReveal
         | CostListPart::LibraryTop
+        | CostListPart::Counters
         | CostListPart::Mana => Some(total),
     });
     !resource_twice

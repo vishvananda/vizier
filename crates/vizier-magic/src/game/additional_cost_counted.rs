@@ -148,7 +148,8 @@ pub(in crate::game) fn range(
                     | CostListPart::SourceCounterPlacement
                     | CostListPart::SourceReveal
                     | CostListPart::LibraryTop
-                    | CostListPart::Mana,
+                    | CostListPart::Mana
+                    | CostListPart::Counters,
                 )
                 | None => None,
             })
