@@ -1369,6 +1369,23 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::game::casting_mana::convoked(record, object))
     }
 
+    fn object_counters_put(
+        &self,
+        object: &ObjectReference,
+        by: Option<PlayerId>,
+        kind: Option<vizier_content_magic::CounterKind>,
+    ) -> Option<bool> {
+        // Counters are noted on permanents alone, and a departed one is a new
+        // object (rule 400.7).
+        let ObjectReference::Live(object) = object else {
+            return Some(false);
+        };
+        let kind = kind.map(crate::game::counter_kind::kind_id);
+        Some(crate::game::happenings::counters_put(
+            *self, *object, by, kind,
+        ))
+    }
+
     fn object_damaged_player(&self, object: &ObjectReference, player: PlayerId) -> Option<bool> {
         let record = self.reference_object(object)?;
         Some(crate::state::characteristics::damaged_player_this_turn(

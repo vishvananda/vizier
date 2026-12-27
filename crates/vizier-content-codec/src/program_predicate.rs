@@ -225,6 +225,14 @@ pub fn encode_predicate<E: From<CodecError>>(
         }
         ObjectPredicate::NonManaActivatedAbility => encoder.u8(48),
         ObjectPredicate::HasBasicLandType => encoder.u8(56),
+        ObjectPredicate::CountersPut { by, kind } => {
+            encoder.u8(201);
+            encoder.u8(u8::from(by.is_some()));
+            if let Some(by) = by {
+                encoder.u16(*by);
+            }
+            encoder.u8(kind.map_or(0, vizier_rules::CounterKind::tag));
+        }
         ObjectPredicate::DamagedPlayerThisTurn(input) => {
             encoder.u8(44);
             encoder.u16(*input);
@@ -470,6 +478,7 @@ fn decode_node<E: From<CodecError>>(
         110 => ObjectPredicate::ConvokedSource(decoder.u16()?),
         44 => ObjectPredicate::DamagedPlayerThisTurn(decoder.u16()?),
         45 => ObjectPredicate::OwnedByOpponentOf(decoder.u16()?),
+        201 => decode_counters_put(decoder)?,
         46 => {
             let tag = decoder.u8()?;
             ObjectPredicate::OnStack(
@@ -586,6 +595,24 @@ fn decode_extreme_among_present<E: From<CodecError>>(
         highest,
         member: Box::new(decode_node(decoder, depth + 1, nodes)?),
     })
+}
+
+fn decode_counters_put<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<ObjectPredicate, E> {
+    let by = match decoder.u8()? {
+        0 => None,
+        1 => Some(decoder.u16()?),
+        tag => return Err(unknown::<E>("counters_put_actor", tag)),
+    };
+    let kind = match decoder.u8()? {
+        0 => None,
+        tag => Some(
+            vizier_rules::CounterKind::from_runtime_tag(i64::from(tag))
+                .ok_or_else(|| unknown::<E>("counter_kind", tag))?,
+        ),
+    };
+    Ok(ObjectPredicate::CountersPut { by, kind })
 }
 
 fn decode_cast_from<E: From<CodecError>>(

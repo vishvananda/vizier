@@ -312,6 +312,8 @@ const CAST_ORIGINS: u16 = 1 << 5;
 const MANA_PRODUCERS: u16 = 1 << 6;
 /// A static rule reveals the first card that a player draws in a turn.
 const FIRST_DRAW_REVEALS: u16 = 1 << 7;
+/// A program asks who put counters on a permanent this turn.
+const COUNTER_ACTORS: u16 = 1 << 8;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -319,7 +321,8 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | GRAVEYARD_COUNT_RULES
     | CAST_ORIGINS
     | MANA_PRODUCERS
-    | FIRST_DRAW_REVEALS;
+    | FIRST_DRAW_REVEALS
+    | COUNTER_ACTORS;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -580,6 +583,9 @@ impl ReleaseFlags {
                 )
             }),
         );
+        self.watch_counter_puts(any_operation(operations, &|operation| {
+            operation_tests(operation, asks_counter_puts)
+        }));
         self.set(
             CASTING_SOURCE_RECORDS,
             any_operation(operations, &asks_mana_sources),
@@ -652,6 +658,7 @@ impl ReleaseFlags {
         self.set(GUARDED_STATICS, guards_static(ability));
         self.set(COUNTED_MANA_CONDITIONS, counts_for_mana(ability));
         self.set(ENTRY_ABILITY_GRANTS, grants_replacement(catalog, ability));
+        self.watch_counter_puts(ability_asks_counter_puts(ability));
         // An unavailable program cannot prove that there is no source, so the
         // ordinary live checks stay enabled for it.
         self.set(
@@ -663,6 +670,13 @@ impl ReleaseFlags {
                 }
             }),
         );
+    }
+
+    fn watch_counter_puts(&mut self, on: bool) {
+        if on {
+            self.player_actions |= OBJECT_HAPPENINGS;
+            self.more |= COUNTER_ACTORS;
+        }
     }
 
     fn set(&mut self, bit: u32, on: bool) {
@@ -938,6 +952,11 @@ impl ReleaseFlags {
     }
 
     #[must_use]
+    pub const fn watches_counter_actors(self) -> bool {
+        self.more & COUNTER_ACTORS != 0
+    }
+
+    #[must_use]
     pub const fn watches_counter_placement(self) -> bool {
         self.has(COUNTER_PLACEMENTS)
     }
@@ -1042,17 +1061,38 @@ fn reads_moves(operation: &Operation) -> bool {
         )
         || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
             if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
-        || matches!(operation, Operation::SelectMatching { predicate, .. }
-                | Operation::SelectEntering { predicate, .. }
-            if reads_arrival(predicate))
+        || operation_tests(operation, reads_arrival)
+}
+
+/// Whether a predicate that the operation selects or rules by passes `test`.
+fn operation_tests(operation: &Operation, test: fn(&ObjectPredicate) -> bool) -> bool {
+    matches!(operation, Operation::SelectMatching { predicate, .. }
+            | Operation::SelectEntering { predicate, .. }
+        if test(predicate))
         || matches!(operation, Operation::CountMoves { predicate: Some(predicate), .. }
                 | Operation::EmitProhibition { predicate: Some(predicate), .. }
                 | Operation::EmitSpellCostAdjustment { predicate: Some(predicate), .. }
                 | Operation::EmitPlayPermission { predicate: Some(predicate), .. }
                 | Operation::EmitGraveyardExile { predicate: Some(predicate), .. }
-            if reads_arrival(predicate))
+            if test(predicate))
         || matches!(operation, Operation::EmitProtection { quality, .. }
-            if reads_arrival(quality))
+            if test(quality))
+}
+
+/// Whether the predicate asks which counters were put on an object this turn.
+fn asks_counter_puts(predicate: &ObjectPredicate) -> bool {
+    matches!(predicate, ObjectPredicate::CountersPut { .. })
+        || predicate.children().iter().any(asks_counter_puts)
+}
+
+/// Whether a program, a target or an affected set of the ability asks which
+/// counters were put on an object this turn.
+fn ability_asks_counter_puts(ability: &AbilityDefinition) -> bool {
+    a_target_or_trigger_tests(ability, asks_counter_puts)
+        || ability.static_contributions.iter().any(|contribution| {
+            let selector = contribution.selector.predicate.as_deref();
+            selector.is_some_and(|definition| asks_counter_puts(&definition.predicate))
+        })
 }
 
 /// Whether a target of the ability is a card selected by how it arrived. A

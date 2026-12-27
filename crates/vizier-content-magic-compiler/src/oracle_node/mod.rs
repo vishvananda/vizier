@@ -143,6 +143,7 @@ pub(crate) mod cost_x;
 mod counted_cost;
 #[cfg(test)]
 mod counter_objects_tests;
+mod counters_put;
 mod craft;
 pub(crate) mod craft_vocabulary;
 #[cfg(test)]
@@ -1467,6 +1468,8 @@ mod events53_tests;
 mod events54_tests;
 #[cfg(test)]
 mod events55_tests;
+#[cfg(test)]
+mod events56_tests;
 #[cfg(test)]
 mod forms43_tests;
 #[cfg(test)]

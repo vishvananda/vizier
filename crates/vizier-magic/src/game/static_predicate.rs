@@ -176,6 +176,7 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::DamagedThisTurnBy(_)
         | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::CountersPut { .. }
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType => {}
     }
@@ -304,6 +305,14 @@ impl RuntimeQueries for LayerView<'_> {
         land_type: BasicLandType,
     ) -> Option<bool> {
         self.object_has_subtype(object, land_type.oracle_name())
+    }
+    fn object_counters_put(
+        &self,
+        object: &crate::state::ObjectReference,
+        by: Option<vizier_core::PlayerId>,
+        kind: Option<vizier_content_magic::CounterKind>,
+    ) -> Option<bool> {
+        self.raw.object_counters_put(object, by, kind)
     }
     fn resolve_card_name(&self, hash: vizier_core::Hash256) -> Option<CardNameId> {
         self.raw.resolve_card_name(hash)

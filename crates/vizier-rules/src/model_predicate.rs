@@ -797,6 +797,13 @@ pub enum ObjectPredicate {
         role: PairRole,
         partner: Box<ObjectPredicate>,
     },
+    /// This turn counters of this kind, or of any kind without one, were put
+    /// on the candidate: by the player in this input if one is named (rule
+    /// 122.6).
+    CountersPut {
+        by: Option<u16>,
+        kind: Option<crate::CounterKind>,
+    },
     /// The candidate is paired with a creature that the member matches
     /// (rule 702.95b).
     PairedWith(Box<ObjectPredicate>),
@@ -906,6 +913,7 @@ impl ObjectPredicate {
             | Self::Modified
             | Self::HasCounter
             | Self::CounterCount { .. }
+            | Self::CountersPut { .. }
             | Self::Token
             | Self::Tapped
             | Self::Attacking
@@ -978,6 +986,9 @@ impl ObjectPredicate {
             | Self::ControlledBy(input)
             | Self::ControlledByOpponentOf(input)
             | Self::DamagedPlayerThisTurn(input)
+            | Self::CountersPut {
+                by: Some(input), ..
+            }
             | Self::OwnedBy(input)
             | Self::OwnedByOpponentOf(input) => Some((*input, ValueType::Player)),
             Self::CompareInput { input, .. } | Self::ParityInput { input, .. } => {
@@ -1012,6 +1023,7 @@ impl ObjectPredicate {
             | Self::OnStack(_)
             | Self::AbilityOf(_)
             | Self::CastFrom { by: None, .. }
+            | Self::CountersPut { by: None, .. }
             | Self::NonManaActivatedAbility
             | Self::HasBasicLandType
             | Self::CardProperty(_)

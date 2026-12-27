@@ -42,25 +42,7 @@ pub(super) fn observe(
             )?;
         }
     }
-    for placement in super::counter_placement_triggers::placements(None, event) {
-        if placement.removed {
-            continue;
-        }
-        let Some(object) = state.objects().get(placement.object) else {
-            continue;
-        };
-        record(
-            state,
-            pack,
-            rules,
-            (
-                object.game,
-                placement.object,
-                Happening::CountersPut(placement.kind),
-            ),
-            facts,
-        )?;
-    }
+    counters(state, pack, rules, event, facts)?;
     for (game, attacker, player) in super::attack_ban::declared_players(event) {
         record(
             state,
@@ -120,6 +102,102 @@ fn milled(
         }
     }
     Ok(())
+}
+
+/// The counters that the event puts on permanents, and for a pack that asks
+/// who put them one more fact with that player. Work: one classification of
+/// the event and, for damage, one query.
+fn counters(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event: &MagicEventKind,
+    facts: &mut GameObservations,
+) -> Result<(), EngineFault> {
+    let actors = pack.watches_counter_actors();
+    // Damage names no player: the controller of its source puts the counters.
+    let query = if actors && matches!(event, MagicEventKind::DamageDealt(_)) {
+        let address = state.active_flow_address();
+        let query = RulesQuery::for_flow(state, address, pack, rules);
+        Some(query.map_err(|_| EngineFault::ZoneTriggerRegion)?)
+    } else {
+        None
+    };
+    for placement in super::counter_placement_triggers::placements(query, event) {
+        if placement.removed {
+            continue;
+        }
+        let Some(object) = state.objects().get(placement.object) else {
+            continue;
+        };
+        let put = |happening| (object.game, placement.object, happening);
+        record(
+            state,
+            pack,
+            rules,
+            put(Happening::CountersPut(placement.kind)),
+            facts,
+        )?;
+        if !actors {
+            continue;
+        }
+        // Rule 122.6a: the controller puts the counters that an object
+        // enters with.
+        let player = match placement.by {
+            Some(player) => Some(player),
+            None => entering_controller(state, pack, rules, (object.game, placement.object))?,
+        };
+        if let Some(player) = player {
+            let kind = placement.kind;
+            record(
+                state,
+                pack,
+                rules,
+                put(Happening::CountersPutBy { player, kind }),
+                facts,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn entering_controller(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    (game, object): (crate::state::GameInstanceId, ObjectId),
+) -> Result<Option<vizier_core::PlayerId>, EngineFault> {
+    let Some(context) = state.active_or_enclosing_flow(game) else {
+        return Ok(None);
+    };
+    let query = RulesQuery::for_flow(state, context.address(), pack, rules)
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    Ok(query
+        .current_characteristics_shared(object)
+        .map_err(|_| EngineFault::Characteristics)?
+        .controller)
+}
+
+/// Whether such counters were put on the object in this turn, of one kind or
+/// of any, by one player or by anyone.
+pub(super) fn counters_put(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    by: Option<vizier_core::PlayerId>,
+    kind: Option<CounterKindId>,
+) -> bool {
+    let asked = |known: CounterKindId| kind.is_none_or(|kind| kind == known);
+    happened(query, object, |known| match known {
+        Happening::CountersPut(known) => by.is_none() && asked(known),
+        Happening::CountersPutBy {
+            player,
+            kind: known,
+        } => by == Some(player) && asked(known),
+        Happening::Targeted
+        | Happening::Tapped
+        | Happening::Milled
+        | Happening::AttackedPlayer(_) => false,
+    })
 }
 
 /// Record one happening of a permanent that has no such fact yet.

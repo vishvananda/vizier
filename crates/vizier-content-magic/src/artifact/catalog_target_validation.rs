@@ -238,6 +238,7 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::CountersPut { .. }
             | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::SharesWithPresent { .. }
             | ObjectPredicate::ExtremeAmongPresent { .. }

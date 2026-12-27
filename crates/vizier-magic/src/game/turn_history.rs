@@ -86,7 +86,13 @@ pub(super) fn record(
         observed.retain_observations(|fact| {
             !matches!(
                 fact.kind,
-                HistoryObservationKind::Tallied { .. } | HistoryObservationKind::Moved { .. }
+                HistoryObservationKind::Tallied { .. }
+                    | HistoryObservationKind::Moved { .. }
+                    | HistoryObservationKind::Happened {
+                        happening: crate::state::Happening::CountersPut(_)
+                            | crate::state::Happening::CountersPutBy { .. },
+                        ..
+                    }
             )
         });
     }

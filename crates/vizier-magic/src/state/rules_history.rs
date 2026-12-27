@@ -56,9 +56,18 @@ pub enum Happening {
     AttackedPlayer(vizier_core::PlayerId),
     /// A mill put the card where it is (rule 701.17a).
     Milled,
+    /// This player put counters of this kind on it (rule 122.6). It is kept
+    /// only for a pack that asks who put counters.
+    CountersPutBy {
+        player: vizier_core::PlayerId,
+        kind: super::CounterKindId,
+    },
 }
 
 const FIRST_COUNTER_CODE: u32 = 16;
+/// The codes from this one up to the attacked players name who put counters:
+/// the player above the low sixteen bits, which hold the kind.
+const FIRST_ACTOR_CODE: u32 = 1 << 30;
 /// The codes from this one on name an attacked player.
 const FIRST_PLAYER_CODE: u32 = 1 << 31;
 
@@ -72,6 +81,7 @@ impl Happening {
             Self::Milled => 3,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
+            Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
         }
     }
 
@@ -85,6 +95,10 @@ impl Happening {
             FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
                 code - FIRST_PLAYER_CODE,
             ))),
+            FIRST_ACTOR_CODE.. => Some(Self::CountersPutBy {
+                player: vizier_core::PlayerId((code - FIRST_ACTOR_CODE) >> 16),
+                kind: super::CounterKindId((code - FIRST_ACTOR_CODE) & 0xffff),
+            }),
             _ => code
                 .checked_sub(FIRST_COUNTER_CODE)
                 .map(|kind| Self::CountersPut(super::CounterKindId(kind))),
