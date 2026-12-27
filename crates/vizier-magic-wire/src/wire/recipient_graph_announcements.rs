@@ -610,6 +610,7 @@ mod tests {
             gift: vizier_magic::state::GiftPromise::Unannounced,
             mode_chooser: None,
             target_chooser: None,
+            cost_recipient: None,
             main_phase_caster: None,
             held_as_cast: false,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,

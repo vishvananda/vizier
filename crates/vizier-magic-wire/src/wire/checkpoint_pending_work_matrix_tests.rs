@@ -66,6 +66,7 @@ variant_names!(purpose_name, PURPOSES, PlayerChoicePurpose, {
     PlayerChoicePurpose::TargetChooser(_) => target_chooser,
     PlayerChoicePurpose::ResolutionNumber(_) => resolution_number,
     PlayerChoicePurpose::ModeChooser(_) => mode_chooser,
+    PlayerChoicePurpose::CostRecipient(_) => cost_recipient,
 });
 
 variant_names!(proposal_name, PROPOSALS, RuleReplacementProposal, {
@@ -229,6 +230,10 @@ fn stages() -> Vec<InFlightStage> {
         InFlightStage::PlayerChoice {
             candidates: vec![PlayerId(2)],
             purpose: PlayerChoicePurpose::ModeChooser(choices()),
+        },
+        InFlightStage::PlayerChoice {
+            candidates: vec![PlayerId(2)],
+            purpose: PlayerChoicePurpose::CostRecipient(choices()),
         },
         InFlightStage::TapStateChoice {
             target: id(14),

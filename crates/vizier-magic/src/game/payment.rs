@@ -103,6 +103,9 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let timing_choices = super::paid_flash::timing_choices(self, subject, choices);
         let choices = timing_choices.as_ref();
+        if let Some(outcome) = super::cost_recipient::ask(self, meta, subject, choices) {
+            return outcome;
+        }
         if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
             && self
                 .in_flight

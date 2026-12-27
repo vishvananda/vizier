@@ -29,6 +29,7 @@ fn dash_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() {
             splices: Vec::new(),
             mode_chooser: None,
             target_chooser: None,
+            cost_recipient: None,
             gift: vizier_magic::state::GiftPromise::Unannounced,
             main_phase_caster: None,
             held_as_cast: false,

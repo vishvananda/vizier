@@ -8,7 +8,8 @@ pub(super) fn plan<'a>(
     payer: PlayerId,
     recipient: &TargetPredicate,
     amount: &NumberExpr,
-    preceding: impl DoubleEndedIterator<Item = &'a MagicEventKind>,
+    chosen: Option<PlayerId>,
+    preceding: impl DoubleEndedIterator<Item = &'a MagicEventKind> + Clone,
 ) -> Option<MagicEventKind> {
     if *recipient != TargetPredicate::OpponentPlayer {
         return None;
@@ -19,12 +20,37 @@ pub(super) fn plan<'a>(
     if *amount <= 0 {
         return None;
     }
-    let opponents = crate::game::entry_values::opponents(engine, payer);
-    let [opponent] = opponents.as_slice() else {
-        return None;
+    // The first opponent who can gain the life stands for the payment until
+    // the payer has chosen one (rule 601.2h).
+    let opponent = match chosen {
+        Some(opponent) => recipients(engine, payer, *amount)
+            .contains(&opponent)
+            .then_some(opponent)?,
+        None => recipients(engine, payer, *amount).first().copied()?,
     };
-    crate::game::trigger_life::change_after(engine.rules_query(), preceding, *opponent, *amount)
+    crate::game::trigger_life::change_after(engine.rules_query(), preceding, opponent, *amount)
         .ok()?
+}
+
+/// The opponents of `payer` who can gain `amount` life (rules 118.3 and
+/// 119.7).
+pub(in crate::game) fn recipients(
+    engine: &MagicEngine,
+    payer: PlayerId,
+    amount: i64,
+) -> Vec<PlayerId> {
+    crate::game::entry_values::opponents(engine, payer)
+        .into_iter()
+        .filter(|opponent| {
+            crate::game::trigger_life::change_after(
+                engine.rules_query(),
+                std::iter::empty(),
+                *opponent,
+                amount,
+            )
+            .is_ok_and(|change| change.is_some())
+        })
+        .collect()
 }
 
 /// Keep ordered life planning beside its admission hook.
@@ -32,6 +58,7 @@ pub(super) fn append(
     engine: &MagicEngine,
     payer: PlayerId,
     cost: &vizier_content_magic::AdditionalCostDefinition,
+    chosen: Option<PlayerId>,
     preceding: &[MagicEventKind],
     mutations: &mut Vec<MagicEventKind>,
 ) -> Option<()> {
@@ -44,6 +71,7 @@ pub(super) fn append(
         payer,
         recipient,
         amount,
+        chosen,
         preceding.iter().chain(mutations.iter()),
     )?;
     mutations.push(event);

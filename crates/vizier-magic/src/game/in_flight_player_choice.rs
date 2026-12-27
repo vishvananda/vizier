@@ -11,6 +11,8 @@ pub enum PlayerChoicePurpose {
     ResolutionNumber(StackChoices),
     /// The caster names the opponent who chooses the mode of the spell.
     ModeChooser(StackChoices),
+    /// The payer names the opponent whom a cost gives life.
+    CostRecipient(StackChoices),
 }
 
 impl PlayerChoicePurpose {
@@ -28,6 +30,10 @@ impl PlayerChoicePurpose {
             }
             Self::ResolutionNumber(choices) => {
                 hash.tag(2);
+                hash.value(choices);
+            }
+            Self::CostRecipient(choices) => {
+                hash.tag(6);
                 hash.value(choices);
             }
             Self::ModeChooser(choices) => {

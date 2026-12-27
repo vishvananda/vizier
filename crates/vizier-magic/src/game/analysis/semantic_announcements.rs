@@ -35,6 +35,7 @@ pub struct SemanticAnnouncementChoices {
     pub gift: crate::state::GiftPromise,
     pub mode_chooser: Option<vizier_core::PlayerId>,
     pub target_chooser: Option<vizier_core::PlayerId>,
+    pub cost_recipient: Option<vizier_core::PlayerId>,
     /// Caster of this spell in their own main phase; copies were never cast.
     pub main_phase_caster: Option<vizier_core::PlayerId>,
     pub held_as_cast: bool,
@@ -114,6 +115,7 @@ pub(super) fn export(
         gift: choices.gift,
         mode_chooser: choices.mode_chooser(),
         target_chooser: choices.target_chooser(),
+        cost_recipient: choices.cost_recipient(),
         main_phase_caster: choices.main_phase_caster(),
         held_as_cast: choices.held_as_cast,
         cast_outside_sorcery_timing: choices.cast_outside_sorcery_timing,
@@ -296,6 +298,7 @@ impl SemanticAnnouncementChoices {
                 .collect::<Result<_, SimulationError>>()?,
             mode_chooser: self.mode_chooser,
             target_chooser: self.target_chooser,
+            cost_recipient: self.cost_recipient,
             main_phase_caster: self.main_phase_caster,
             replicate_payments: self.replicate_payments.clone(),
             sneak_defender: super::super::sneak_recipient::reconstruct_defender(

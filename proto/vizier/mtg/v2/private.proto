@@ -713,6 +713,7 @@ message InFlightPlayerChoiceStage {
     bool clash = 4;
     vizier.mtg.v2.StackChoices gift_choices = 5;
     vizier.mtg.v2.StackChoices mode_chooser_choices = 6;
+    vizier.mtg.v2.StackChoices cost_recipient_choices = 171;
   }
 }
 message InFlightTapStateStage {

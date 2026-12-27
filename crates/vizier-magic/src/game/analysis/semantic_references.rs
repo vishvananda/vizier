@@ -694,6 +694,8 @@ pub enum SemanticTargetChoicePurpose {
     ResolutionNumber,
     /// Which opponent chooses the mode of the spell being cast.
     ModeChooser,
+    /// Which opponent a cost of the spell gives life.
+    CostRecipient,
 }
 
 impl SemanticTargetChoicePurpose {
@@ -710,7 +712,8 @@ impl SemanticTargetChoicePurpose {
             | Self::TargetChooser
             | Self::ResolutionOpponent
             | Self::ResolutionNumber
-            | Self::ModeChooser => false,
+            | Self::ModeChooser
+            | Self::CostRecipient => false,
         }
     }
 }

@@ -74,6 +74,7 @@ pub(super) fn encode_pending_targets(
         Purpose::ResolutionOpponent => (3, None, None),
         Purpose::ResolutionNumber => (4, None, None),
         Purpose::ModeChooser => (10, None, None),
+        Purpose::CostRecipient => (11, None, None),
     };
     Ok(proto::PendingTargets {
         entry_values: entry_values::encode_choices(&value.entry_values),
@@ -381,6 +382,7 @@ pub(super) fn semantic_pending_targets(
             3 => Purpose::ResolutionOpponent,
             4 => Purpose::ResolutionNumber,
             10 => Purpose::ModeChooser,
+            11 => Purpose::CostRecipient,
             _ => return Err(invalid("graph.pending_targets.purpose")),
         },
         subject: semantic_cast_subject(

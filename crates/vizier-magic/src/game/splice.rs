@@ -121,6 +121,10 @@ pub(super) fn elect(
         selected.divisions.clear();
         return engine.suspend_for_target_with_choices(meta, subject, &groups, selected);
     }
+    // A splice cost can give an opponent life, whom the payer now names.
+    if let Some(outcome) = super::cost_recipient::ask(engine, meta, subject, &selected) {
+        return outcome;
+    }
     engine.pending_payment().map_or_else(
         || faulted(EngineFault::PaymentProjection),
         MagicOutcome::SuspendedPayment,

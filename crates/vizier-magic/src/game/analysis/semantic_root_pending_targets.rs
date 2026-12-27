@@ -371,6 +371,7 @@ fn restore_cursor(
         Purpose::Gift => PlayerChoicePurpose::Gift(choices),
         Purpose::TargetChooser => PlayerChoicePurpose::TargetChooser(choices),
         Purpose::ModeChooser => PlayerChoicePurpose::ModeChooser(choices),
+        Purpose::CostRecipient => PlayerChoicePurpose::CostRecipient(choices),
         Purpose::ResolutionNumber => PlayerChoicePurpose::ResolutionNumber(choices),
         Purpose::ResolutionOpponent if choices == StackChoices::default() => {
             PlayerChoicePurpose::ResolutionOpponent
