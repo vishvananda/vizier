@@ -29,16 +29,24 @@ impl CardPack {
         if riot_instances > 0 {
             return Some(vizier_content_magic::riot::choice(riot_instances));
         }
-        abilities
+        let mut stored = abilities
             .iter()
             .filter(|id| !self.is_riot_ability(**id))
             .filter_map(|id| self.catalog().ability(*id))
             .filter_map(|ability| ability.programs.replacement)
             .filter_map(|id| self.catalog().program(id))
-            .find_map(|program| {
+            .filter_map(|program| {
                 vizier_content_magic::decode_entry_stored_integer(program)
                     .ok()
                     .flatten()
-            })
+            });
+        let mut choice = stored.next()?;
+        // Each instance of unleash may put its own counter (rules 113.2c and
+        // 702.98a), so one answer counts the instances that are used.
+        if choice.slot == vizier_content_magic::unleash::CHOICE_SLOT {
+            let others = stored.filter(|other| other.slot == choice.slot).count();
+            choice.maximum += i64::try_from(others).expect("bounded catalog abilities");
+        }
+        Some(choice)
     }
 }
