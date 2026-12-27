@@ -303,12 +303,12 @@ fn change_observers_require_their_own_active_zone() {
         players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
         objects: Some(ir::ObjectFilter::CardType(CardType::Land)),
     };
-    // The collectors of day and night also read cards in graveyards (rule
-    // 113.6k). Those of the other three events do not.
+    // The collectors of day and night and of a sacrifice also read cards in
+    // graveyards (rule 113.6k). Those of the other two events do not.
     for (event, graveyard) in [
         (day, true),
         (land, false),
-        (sacrifice_event(ir::ObjectFilter::Any), false),
+        (sacrifice_event(ir::ObjectFilter::Any), true),
         (event(ir::PlayerSet::All), false),
     ] {
         let mut lowering = Lowering::default();
