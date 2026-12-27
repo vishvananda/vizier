@@ -208,7 +208,7 @@ pub(super) fn next_events(
                 observation: super::query::TargetObservation::for_ability(
                     ability,
                     &first.captured,
-                    query.active_flow().combat.as_ref(),
+                    query,
                 ),
                 variables: None,
                 modes: None,
@@ -277,7 +277,7 @@ fn incomplete_target_events(
             observation: super::query::TargetObservation::for_ability(
                 definition,
                 &ability.captured,
-                query.active_flow().combat.as_ref(),
+                query,
             ),
             variables: None,
             modes: None,

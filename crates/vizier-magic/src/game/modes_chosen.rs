@@ -76,9 +76,7 @@ pub(in crate::game) fn trigger_can_choose(
                 source,
                 TargetOfferBindings {
                     observation: super::query::TargetObservation::for_ability(
-                        ability,
-                        captured,
-                        query.active_flow().combat.as_ref(),
+                        ability, captured, query,
                     ),
                     variables: None,
                     modes: Some(&[ModeId(mode.ordinal)]),

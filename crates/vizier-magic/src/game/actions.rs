@@ -1330,7 +1330,7 @@ impl MagicEngine {
                     super::query::TargetObservation::for_ability(
                         ability,
                         &stack.captured,
-                        self.active_flow().combat.as_ref(),
+                        self.into(),
                     )
                 }),
                 variables,

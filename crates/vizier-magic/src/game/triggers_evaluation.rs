@@ -150,7 +150,7 @@ pub(in crate::game) fn resume_stack_evaluation(
                 observation: crate::game::query::TargetObservation::for_ability(
                     definition,
                     &ability.captured,
-                    engine.active_flow().combat.as_ref(),
+                    engine,
                 ),
                 query: engine.of_activation_paid_by(&ability.payment),
                 ability: definition.id,
@@ -311,7 +311,7 @@ pub(in crate::game) fn evaluate_stack_program(
             observation: crate::game::query::TargetObservation::for_ability(
                 definition,
                 &ability.captured,
-                engine.active_flow().combat.as_ref(),
+                engine,
             ),
             query: engine.of_activation_paid_by(&ability.payment),
             ability: definition.id,
@@ -346,6 +346,15 @@ pub(in crate::game) fn resolves_without_attachment(
                     | vizier_content_magic::TriggerCapture::StepAttachedObject
             )
         })
+    }) {
+        return false;
+    }
+    // An attack observer of the attached object keeps the attacker in its
+    // capture, so the rest of its effect happens after the attacker left
+    // (rules 508.5 and 608.2h).
+    if definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.subject == vizier_content_magic::TriggerSubject::AttachedObject
+            && trigger.event == vizier_content_magic::TriggerEventKind::AttackersDeclared
     }) {
         return false;
     }

@@ -334,11 +334,9 @@ fn observation(
     definition: &AbilityDefinition,
 ) -> crate::game::query::TargetObservation {
     match context {
-        Context::Ability(ability) => crate::game::query::TargetObservation::for_ability(
-            definition,
-            &ability.captured,
-            query.active_flow().combat.as_ref(),
-        ),
+        Context::Ability(ability) => {
+            crate::game::query::TargetObservation::for_ability(definition, &ability.captured, query)
+        }
         Context::Spell { .. } | Context::Inherent { .. } => {
             crate::game::query::TargetObservation::default()
         }

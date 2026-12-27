@@ -1,0 +1,49 @@
+compliance = 5;
+id = "foundation.flow64.a-destroyed-attacker-of-a-battle-keeps-its-protector-as-defending-player";
+case = "Greatsword of Tyr: the attacker of a battle is destroyed, and the creature of its protector is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:flow64-a-destroyed-attacker-of-a-battle-keeps-its-protector-as-defending-player"];
+covers = ["310.9d", "508.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81a602b6-a4f9-4534-a84e-2fa7556c2309" as $eq { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $spell { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l0 { owner = B; controller = B; zone = battlefield; }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $inv { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $m0 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $m2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl; }
+}
+
+actions {
+  A cast $inv;
+  A choose for $inv choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A activate $eq ability printed 2 targeting $bear;
+  A attack [$bear -> $inv] at B hold;
+  A choose for $eq choice 0 = $wurm;
+  A pass priority;
+  B cast $murder targeting $bear hold;
+  checkpoint;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

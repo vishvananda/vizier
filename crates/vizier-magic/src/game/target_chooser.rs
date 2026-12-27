@@ -23,11 +23,7 @@ pub(super) fn named(
     let ObjectRole::StackAbility(stack) = &query.resolution_object(subject.object())?.role else {
         return None;
     };
-    let observation = TargetObservation::for_ability(
-        ability,
-        &stack.captured,
-        engine.active_flow().combat.as_ref(),
-    );
+    let observation = TargetObservation::for_ability(ability, &stack.captured, engine.into());
     match chooser {
         TargetChooser::EventPlayer => observation.event_player(),
         TargetChooser::EventObjectController => {
