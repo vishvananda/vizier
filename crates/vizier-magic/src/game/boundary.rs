@@ -555,6 +555,7 @@ mod tests {
             step,
             step_ordinal: turn,
             cleanup_iteration: 0,
+            past_second_main: false,
             schedule: None,
         }
     }

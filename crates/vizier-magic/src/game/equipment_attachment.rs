@@ -36,6 +36,9 @@ pub(super) fn invalid_relations(
     pack: &CardPack,
     rules: &CharacteristicRules,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if state.relations().is_empty() {
+        return Ok(Vec::new());
+    }
     let mut invalid = Vec::new();
     let subtypes = &pack.catalog().registries.subtypes;
     let attaching = [

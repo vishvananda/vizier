@@ -450,9 +450,6 @@ pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
     /// Extra turns that wait for the next turn that their player takes:
     /// each is taken after that turn (CR 500.7).
     pub turns_after_next: Vec<TurnGrant<R, T>>,
-    /// A postcombat main phase of this turn is over, so a later one is not
-    /// the second main phase (CR 505.1b).
-    pub past_second_main: bool,
 }
 
 impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
@@ -466,7 +463,6 @@ impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
             phase_upkeep_only: false,
             controls: Vec::new(),
             turns_after_next: Vec::new(),
-            past_second_main: false,
         }
     }
 }
@@ -490,7 +486,6 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
             && !self.phase_upkeep_only
             && self.controls.is_empty()
             && self.turns_after_next.is_empty()
-            && !self.past_second_main
     }
 }
 
@@ -514,6 +509,10 @@ pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub step: Option<StepKind>,
     pub step_ordinal: u64,
     pub cleanup_iteration: u32,
+    /// A postcombat main phase of this turn is over, so a later one is not
+    /// the second main phase (CR 505.1b). Stored inline in padding so setting
+    /// it never allocates `TurnScheduleExtras`.
+    pub past_second_main: bool,
     /// Optional turn-schedule overrides; kept `None` when empty so
     /// `TurnMachineState` and `TurnChanged` events stay compact.
     pub schedule: Option<Box<TurnScheduleExtras<U, T, R>>>,
@@ -533,6 +532,7 @@ impl<U: PartialEq, T: PartialEq, R: PartialEq> PartialEq for TurnMachineState<U,
             && self.step == other.step
             && self.step_ordinal == other.step_ordinal
             && self.cleanup_iteration == other.cleanup_iteration
+            && self.past_second_main == other.past_second_main
             && self.schedule.as_deref().filter(|value| !value.is_empty())
                 == other.schedule.as_deref().filter(|value| !value.is_empty())
     }
@@ -605,9 +605,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
 
     #[must_use]
     pub fn past_second_main(&self) -> bool {
-        self.schedule
-            .as_deref()
-            .is_some_and(|schedule| schedule.past_second_main)
+        self.past_second_main
     }
 
     pub fn upcoming_turns_iter(&self) -> impl Iterator<Item = &TurnGrant<R, T>> {

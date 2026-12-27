@@ -657,6 +657,7 @@ mod tests {
                 step: Some(runtime_step),
                 step_ordinal: 1,
                 cleanup_iteration: 0,
+                past_second_main: false,
                 schedule: None,
             };
             for scoped in [false, true] {

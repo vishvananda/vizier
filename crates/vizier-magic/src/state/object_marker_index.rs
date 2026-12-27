@@ -119,8 +119,32 @@ impl MagicState {
         self.marked_objects(|index| index.by_method.get(&method).map_or(&[], Vec::as_slice))
     }
 
+    pub(crate) fn has_objects_cast_with(&self, method: RuleTag) -> bool {
+        self.instances.live_runtimes().any(|runtime| {
+            !runtime.objects.is_empty()
+                && self.with_runtime_object_markers(runtime, |index| {
+                    index
+                        .by_method
+                        .get(&method)
+                        .is_some_and(|list| !list.is_empty())
+                })
+        })
+    }
+
     pub(crate) fn objects_with_designations(&self) -> Vec<ObjectId> {
         self.marked_objects(|index| &index.designations)
+    }
+
+    pub(crate) fn has_objects_with_designations(&self) -> bool {
+        self.instances.live_runtimes().any(|runtime| {
+            !runtime.objects.is_empty()
+                && self.with_runtime_object_markers(runtime, |index| !index.designations.is_empty())
+        })
+    }
+
+    pub(crate) fn has_tokens_in(&self, game: GameInstanceId) -> bool {
+        self.with_object_markers(game, |index| !index.tokens.is_empty())
+            .unwrap_or(false)
     }
 
     pub(crate) fn objects_with_designations_in(&self, game: GameInstanceId) -> Vec<ObjectId> {

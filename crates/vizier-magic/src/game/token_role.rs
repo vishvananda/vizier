@@ -67,19 +67,29 @@ pub(super) fn state_based_requests(
     queries: super::query_environment::RulesEnvironment<'_>,
     checked: bool,
 ) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    let no_relations = state.relations().is_empty();
+    if !checked
+        && !crate::state::verifying_memos()
+        && no_relations
+        && !state.has_tokens_in(state.active_game_id())
+    {
+        return Ok(Vec::new());
+    }
     // An unattached nontoken cannot fail either rule below. Include every
     // token and every attachment source: current subtypes are still derived,
     // so copied Roles and type-changing effects remain candidates.
     let mut candidates = state.token_objects_in(state.active_game_id());
-    candidates.extend(state.relations().iter().filter_map(|(_, relation)| {
-        if relation.kind == RelationKind::Attachment
-            && let RelationEndpoint::Object(source) = relation.from
-        {
-            Some(source)
-        } else {
-            None
-        }
-    }));
+    if !no_relations {
+        candidates.extend(state.relations().iter().filter_map(|(_, relation)| {
+            if relation.kind == RelationKind::Attachment
+                && let RelationEndpoint::Object(source) = relation.from
+            {
+                Some(source)
+            } else {
+                None
+            }
+        }));
+    }
     candidates.sort_unstable();
     candidates.dedup();
     let result = derive_requests(

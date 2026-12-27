@@ -583,7 +583,7 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
         if schedule.phase_upkeep_only {
             hash.tag(1);
         }
-        if schedule.past_second_main {
+        if value.past_second_main {
             hash.tag(4);
         }
         super::player_control::hash(hash, &schedule.controls);
@@ -601,6 +601,9 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
         hash_len(hash, 0);
         hash_len(hash, 0);
         hash_len(hash, 0);
+        if value.past_second_main {
+            hash.tag(4);
+        }
     }
 }
 

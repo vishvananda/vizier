@@ -63,6 +63,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
             step,
             step_ordinal,
             cleanup_iteration,
+            past_second_main,
             schedule,
         } = self;
         let current = mapper.turn(turn)?;
@@ -127,7 +128,6 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                 resume_phase: schedule.resume_phase,
                 pending_skips: schedule.pending_skips.clone(),
                 phase_upkeep_only: schedule.phase_upkeep_only,
-                past_second_main: schedule.past_second_main,
                 controls: schedule
                     .controls
                     .iter()
@@ -178,6 +178,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
             step: *step,
             step_ordinal: *step_ordinal,
             cleanup_iteration: *cleanup_iteration,
+            past_second_main: *past_second_main,
             schedule: mapped_schedule,
         })
     }

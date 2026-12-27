@@ -26,6 +26,7 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         step,
         step_ordinal,
         cleanup_iteration,
+        past_second_main,
         schedule,
     } = value;
     wire::TurnMachineState {
@@ -89,7 +90,7 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
                 .collect()
         }),
         phase_upkeep_only: value.phase_upkeep_only(),
-        past_second_main: value.past_second_main(),
+        past_second_main: *past_second_main,
         player_controls: schedule
             .as_deref()
             .map_or_else(Vec::new, |schedule| control::encode(&schedule.controls)),
@@ -123,7 +124,6 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
         resume_phase: value.resume_phase.map(decode_phase).transpose()?,
         pending_skips: decode_pending_skips(value.pending_skips)?,
         phase_upkeep_only: value.phase_upkeep_only,
-        past_second_main: value.past_second_main,
         controls: control::decode(value.player_controls)?,
         turns_after_next: value
             .turns_after_next
@@ -159,6 +159,7 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
         step: value.step.map(decode_step).transpose()?,
         step_ordinal: value.step_ordinal,
         cleanup_iteration: value.cleanup_iteration,
+        past_second_main: value.past_second_main,
         schedule: (!schedule.is_empty()).then(|| Box::new(schedule)),
     })
 }

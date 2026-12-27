@@ -55,6 +55,7 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
         step: Some(StepKind::Cleanup),
         step_ordinal: 9,
         cleanup_iteration: 2,
+        past_second_main: true,
         schedule: Some(Box::new(crate::state::TurnScheduleExtras {
             upcoming_turns: [
                 TurnGrant {
@@ -101,7 +102,6 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
                 active: true,
             }],
             turns_after_next: Vec::new(),
-            past_second_main: true,
         })),
     }
 }

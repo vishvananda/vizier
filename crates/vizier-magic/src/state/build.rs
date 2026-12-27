@@ -426,6 +426,7 @@ fn new_flow(
             step: Some(StepKind::Untap),
             step_ordinal: 1,
             cleanup_iteration: 0,
+            past_second_main: false,
             schedule: None,
         },
         stack: StackState {
