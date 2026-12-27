@@ -723,3 +723,53 @@ pub(super) fn follow_redirection(
         }
     }
 }
+
+/// A replacement can add the damage of another source to what it replaced, as
+/// Eye for an Eye does. A rule that already applied for the replaced damage
+/// does not apply to the added damage (rule 614.5). A player who takes other
+/// damage in the same event keeps each rule, which that damage still needs.
+pub(super) fn follow_added(
+    consumed: &mut BTreeSet<DamageInterception>,
+    before: &DamageEvent,
+    after: &DamageEvent,
+    replaced_for: DamageAffected,
+) {
+    let (before, after) = (totals(before), totals(after));
+    let added = after
+        .keys()
+        .filter(|(source, to)| {
+            before
+                .keys()
+                .all(|(earlier, hit)| earlier != source && hit != to)
+        })
+        .map(|(_, to)| *to)
+        .collect::<BTreeSet<_>>();
+    let rules = consumed
+        .iter()
+        .filter_map(|interception| match *interception {
+            DamageInterception::StaticAbilityForAffected {
+                source,
+                program,
+                affected,
+            } if affected == replaced_for => Some((source, program)),
+            DamageInterception::StaticAbilityForAffected { .. }
+            | DamageInterception::Effect(_)
+            | DamageInterception::EffectForObject { .. }
+            | DamageInterception::DeclineForObject { .. }
+            | DamageInterception::StaticAbility { .. }
+            | DamageInterception::StaticAbilityForOccurrence { .. }
+            | DamageInterception::CounterBacked { .. }
+            | DamageInterception::ShieldCounter { .. }
+            | DamageInterception::EffectPart { .. } => None,
+        })
+        .collect::<Vec<_>>();
+    for to in added {
+        consumed.extend(rules.iter().map(|&(source, program)| {
+            DamageInterception::StaticAbilityForAffected {
+                source,
+                program,
+                affected: to,
+            }
+        }));
+    }
+}
