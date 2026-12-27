@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.ONS.wheel-and-deal-both";
+case = "Wheel and Deal affects each of two chosen opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Wheel and Deal"];
+covers = ["601.2c", "701.9a", "121.1", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "a7c6f07c-3cc3-4271-bbc7-9f7d5bbed3e8" as $card { owner = A; zone = hand; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $mine { owner = A; zone = hand; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $b1card { owner = B; zone = hand; }
+  card oracle "00e35322-1a9a-41e3-9ce1-359c8eaa3bc7" as $b2card { owner = B; zone = hand; }
+  card oracle "2d8e1054-654f-42e8-8c29-12c3cf13a3eb" as $c1card { owner = C; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+  }
+  zone C.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B, C]; };
+}
