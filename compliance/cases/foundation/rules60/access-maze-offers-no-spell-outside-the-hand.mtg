@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules60.access_maze_offers_no_spell_outside_the_hand";
+case = "Access Maze gives no price in life to a spell that another permission casts from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60"];
+covers = ["601.2b", "118.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 5, red: 3 };
+  mana B = {};
+  card oracle "1e847d69-e527-4bb9-a624-17c25ac4fed4" as $room { owner = A; zone = hand; }
+  card oracle "481fb71a-11b9-462e-a4da-ca35ffd1bd22" as $squee { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 2]; };
+  A cast $squee choosing { mode_group 1 = [mode 701600]; };
+}
