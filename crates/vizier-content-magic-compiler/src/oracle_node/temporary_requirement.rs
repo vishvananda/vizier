@@ -22,7 +22,8 @@ use super::continuous::{
 use super::objects::{self, Objects};
 use super::rule_change::{self, Rule};
 
-/// Lower a "must be blocked" or "all creatures able to block it do so"
+/// Lower a "must be blocked", "all creatures able to block it do so" or
+/// "can't be the target of spells or abilities your opponents control"
 /// effect. `None` leaves every other effect to its own owner.
 pub(super) fn create(
     lowering: &mut Lowering,
@@ -39,6 +40,20 @@ pub(super) fn create(
     else {
         return None;
     };
+    if let [ir::Change::Rule(ir::RuleChange::Prohibit(ir::ObjectAction::BeTargeted(written)))] =
+        changes.as_slice()
+        && rule_change::targeting::keeps_out_opponents(written)
+    {
+        let effect = Effect {
+            source,
+            affected,
+            changes,
+            duration,
+            evaluation,
+        };
+        let stated = Stated::Rule(LiveRule::CantBeTargetedByOpponents);
+        return Some(live::create(lowering, scope, operation, &effect, stated));
+    }
     let [ir::Change::Rule(change @ ir::RuleChange::RequireCombat { .. })] = changes.as_slice()
     else {
         return None;

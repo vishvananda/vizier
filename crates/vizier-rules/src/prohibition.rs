@@ -670,6 +670,9 @@ pub enum LiveRule {
     /// It assigns its combat damage as though it weren't blocked (rule
     /// 510.1c). The player does not choose.
     AssignsDamageAsUnblocked,
+    /// The opponents of the controller of the effect can't target it with
+    /// spells or abilities (rule 115.4).
+    CantBeTargetedByOpponents,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -827,6 +830,7 @@ impl LiveRule {
             Self::ShroudIgnoredByCapturedPlayer => 17,
             Self::AssignsDamageAsUnblocked => 18,
             Self::CantAttackControllerOrPermanents => 19,
+            Self::CantBeTargetedByOpponents => 28,
         }
     }
 
@@ -853,6 +857,7 @@ impl LiveRule {
             17 => Some(Self::ShroudIgnoredByCapturedPlayer),
             18 => Some(Self::AssignsDamageAsUnblocked),
             19 => Some(Self::CantAttackControllerOrPermanents),
+            28 => Some(Self::CantBeTargetedByOpponents),
             _ => None,
         }
     }
