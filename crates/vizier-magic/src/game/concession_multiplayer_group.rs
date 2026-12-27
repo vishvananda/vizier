@@ -59,6 +59,11 @@ pub(super) fn prepare(
             return Ok(None);
         };
 
+    // The object leaves with its controller, so no other player chooses any
+    // more (rule 800.4a).
+    if engine.rules_query().controller(spell) == Some(meta.player) {
+        return super::leaves_with_its_player(engine, meta, departure, spell).map(Some);
+    }
     let mut cursor = cursor.clone();
     let players = multiplayer_group_history::prior_players(engine, spell)
         .ok_or(EngineFault::InvalidInFlightChoices)?;
