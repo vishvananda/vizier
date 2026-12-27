@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events63.savior-without-a-counter-does-not-train";
+case = "Savior of Ollenbock does not train when the counter cannot be put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63"];
+covers = ["702.149c"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "1857dc32-8ff1-4519-b1ca-480a5c2d3b3c" as $savior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$savior, $giant] at B hold;
+  A pass priority;
+  B pass priority;
+}

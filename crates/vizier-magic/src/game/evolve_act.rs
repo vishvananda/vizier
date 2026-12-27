@@ -56,5 +56,9 @@ pub(super) fn resolved(
         };
         (*kind == plus_one && after > before).then_some(*object)
     })?;
+    // A counter that can't be put is planned here and dropped at its commit.
+    if !super::forbidden_change::can_receive(engine.rules_query(), creature, plus_one) {
+        return None;
+    }
     super::object_act_triggers::performed(engine, action, creature)
 }
