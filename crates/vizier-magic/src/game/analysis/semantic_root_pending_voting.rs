@@ -175,7 +175,7 @@ fn restore_ballots(
     }
     // In a secret ballot the asked player knows its own answers and no
     // other one. A public ballot hides none.
-    let secret = matches!(request.domain, vizier_rules::VoteDomain::Secret { .. });
+    let secret = request.domain.is_secret();
     let history = choice
         .voters
         .iter()

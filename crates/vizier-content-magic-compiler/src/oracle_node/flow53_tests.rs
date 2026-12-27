@@ -471,18 +471,14 @@ fn a_payoff_of_a_vote_may_ask_again() {
 /// what the members give by one action (rules 101.4 and 608.2e). Another
 /// pair of words is no such choice.
 #[test]
-fn friend_or_foe_lowers_and_another_pair_of_words_does_not() {
+fn friend_or_foe_lowers_also_when_the_foes_discard_their_hands() {
     let text = "For each player, choose friend or foe. Each friend puts a +1/+1 counter on each \
                 creature they control. Each foe chooses one untapped creature they control, then \
                 taps the rest.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
     let text = "For each player, choose friend or foe. Each friend draws two cards. Each foe \
                 discards their hand.";
-    let found = compile("Sorcery", text).expect_err(text);
-    assert!(
-        found.contains("discard of the hands of a selected set"),
-        "{found}"
-    );
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
 
 /// A life total is exchanged with the power or toughness of the source

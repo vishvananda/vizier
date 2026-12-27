@@ -1987,6 +1987,14 @@ fn for_each_player(
             super::voting::begin(lowering, scope, ballot, Some(opponents_only))
         });
     }
+    if let Some(domain) = super::secret_number::domain(instruction) {
+        return lowering.field("body", |lowering| {
+            super::voting::begin_numbers(lowering, scope, instruction, domain)
+        });
+    }
+    if let Some(lowered) = super::secret_number::extreme_loop(lowering, scope, instruction) {
+        return lowered;
+    }
     super::player_loop::lower(lowering, scope, instruction)
 }
 

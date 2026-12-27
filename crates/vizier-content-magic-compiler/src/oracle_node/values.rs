@@ -763,6 +763,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             Ok(query_int(scope, QueryKind::PlayerStartingLife, player))
         }
         ir::Expr::PlayerNumber { player, number } => {
+            if let Some(chosen) = super::secret_number::of_member(scope, player, number) {
+                return Ok(chosen);
+            }
             player_number::lower(lowering, scope, expr, player, number)
         }
         ir::Expr::AmongPlayers {

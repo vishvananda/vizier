@@ -1932,12 +1932,18 @@ message VoteDomain {
     uint32 colors = 2;
     VoteNames named = 3;
     SecretVoteNames secret = 190;
+    SecretNumbers number = 191;
   }
 }
 message VoteNames { repeated string names = 1; }
 message SecretVoteNames {
   repeated string names = 1;
   bool opponents_only = 2;
+}
+message SecretNumbers {
+  uint32 lowest = 1;
+  uint32 highest = 2;
+  bool opponents_only = 3;
 }
 message VoteChoice {
   oneof kind {

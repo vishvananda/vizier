@@ -1,10 +1,14 @@
-//! Secret votes, and the near misses that stay refused.
+//! Secret votes and numbers, and the near misses that stay refused.
 use super::CompilePath;
 use super::tests::probe_source;
 use vizier_rules::{Operation, VoteDomain};
 
 fn ballot(text: &str) -> Result<Option<VoteDomain>, String> {
-    let source = probe_source("Sorcery", text);
+    typed_ballot("Sorcery", text)
+}
+
+fn typed_ballot(kind: &str, text: &str) -> Result<Option<VoteDomain>, String> {
+    let source = probe_source(kind, text);
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     let (path, card) = compiler.compile_with_path(&source, &rules);
@@ -59,6 +63,35 @@ fn a_secret_vote_for_a_player_stays_refused() {
         ballot(
             "Secret council — Each player secretly votes for another player, then those votes are \
              revealed. For each vote you received, draw a card."
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn a_secret_number_is_a_hidden_ballot_over_numbers() {
+    let numbers = Some(VoteDomain::Number {
+        lowest: 0,
+        highest: 62,
+        opponents_only: false,
+    });
+    assert_eq!(
+        typed_ballot(
+            "Creature",
+            "When this creature enters, each player secretly chooses a number. Then those numbers \
+             are revealed. Each player with the highest number loses that much life. If you are \
+             one of those players, put two +1/+1 counters on this creature."
+        ),
+        Ok(numbers)
+    );
+    // Only the loop over those with the highest or the lowest number knows
+    // the number of each of its players.
+    assert!(
+        ballot(
+            "Each player hides at least one item, then all players reveal them simultaneously. \
+             Each player loses life equal to the number of items they revealed. The player who \
+             revealed the fewest items then loses half their life, rounded up. If two or more \
+             players are tied for fewest, each loses half their life, rounded up."
         )
         .is_err()
     );

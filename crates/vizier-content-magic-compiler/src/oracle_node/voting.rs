@@ -19,6 +19,27 @@ pub(super) struct Vote {
     pub domain: VoteDomain,
     pub stage: voting_choices::Stage,
     zone: Option<RegionKind>,
+    /// The loop binding whose players chose the highest (`true`) or the
+    /// lowest number, while that loop lowers.
+    known: Option<(u32, bool)>,
+}
+
+/// Whether the ballot of this program is over numbers.
+pub(super) fn chooses_numbers(scope: &Scope) -> bool {
+    matches!(
+        scope.vote.as_deref().map(|vote| &vote.domain),
+        Some(VoteDomain::Number { .. })
+    )
+}
+
+pub(super) fn known_extreme(scope: &Scope) -> Option<(u32, bool)> {
+    scope.vote.as_deref().and_then(|vote| vote.known)
+}
+
+pub(super) fn know_extreme(scope: &mut Scope, known: Option<(u32, bool)>) {
+    if let Some(vote) = scope.vote.as_deref_mut() {
+        vote.known = known;
+    }
 }
 
 pub(crate) fn controller_ordered_ballot(instruction: &ir::Instruction) -> Option<&Ballot> {
@@ -86,15 +107,19 @@ pub(super) fn secret_ballot(instruction: &ir::Instruction) -> Option<(&Ballot, b
 /// "Then those votes are revealed": a secret vote shows its answers with the
 /// last one, so the instruction adds nothing to the program.
 pub(super) fn reveals(scope: &Scope, operation: &ir::Operation) -> bool {
+    let domain = scope.vote.as_deref().map(|vote| &vote.domain);
     matches!(
         operation,
         ir::Operation::RevealChoices {
             kind: ir::ValueKind::Word
         }
-    ) && matches!(
-        scope.vote.as_deref().map(|vote| &vote.domain),
-        Some(VoteDomain::Secret { .. })
-    )
+    ) && matches!(domain, Some(VoteDomain::Secret { .. }))
+        || matches!(
+            operation,
+            ir::Operation::RevealChoices {
+                kind: ir::ValueKind::Number
+            }
+        ) && chooses_numbers(scope)
 }
 
 pub(super) fn card_type(filter: &Filter) -> Option<crate::PermanentType> {
@@ -214,16 +239,47 @@ pub(super) fn begin(
             names,
             opponents_only,
         },
-        (Some(_), VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Secret { .. }) => {
+        (
+            Some(_),
+            VoteDomain::Objects
+            | VoteDomain::Colors(_)
+            | VoteDomain::Secret { .. }
+            | VoteDomain::Number { .. },
+        ) => {
             let gap = NodeCapability::Engine("no hidden ballot before the votes are revealed");
             return Err(lowering.refuse("Ballot", ballot, gap));
         }
     };
+    conduct(lowering, scope, ("Ballot", ballot), domain, selection)
+}
+
+/// The secret choice of a number, which the engine asks as a ballot over
+/// numbers.
+pub(super) fn begin_numbers(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    domain: VoteDomain,
+) -> Lowered<()> {
+    if let Some(gap) = opening_gap(scope) {
+        return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
+    }
+    conduct(lowering, scope, ("Instruction", instruction), domain, None)
+}
+
+/// Ask every voter, after the candidates of an object ballot are read.
+fn conduct<T: serde::Serialize>(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (kind, node): (&'static str, &T),
+    domain: VoteDomain,
+    selection: Option<VotingSelection>,
+) -> Lowered<()> {
     let source = if scope.source_entry || scope.resolution == Resolution::Triggered {
         scope.source_object().ok_or_else(|| {
             lowering.refuse(
-                "Ballot",
-                ballot,
+                kind,
+                node,
                 NodeCapability::Engine("no vote from an ability without a source object"),
             )
         })?
@@ -270,6 +326,7 @@ pub(super) fn begin(
         domain,
         stage: voting_choices::Stage::Open,
         zone: selection.map(|s| s.region),
+        known: None,
     }));
     Ok(())
 }
@@ -314,6 +371,9 @@ pub(super) fn condition(
     condition: &ir::Condition,
 ) -> Option<Lowered<Register>> {
     scope.vote.as_ref()?;
+    if let Some(chose) = super::secret_number::condition(scope, condition) {
+        return Some(Ok(chose));
+    }
     if let ir::Condition::Voted(option) = condition {
         let one = |count, one| (count, one, IntegerComparison::GreaterThanOrEqual);
         return Some(compare_count(lowering, scope, option, (false, 1), one));
@@ -562,6 +622,7 @@ fn vote_counts_are_bound_to_the_declared_options() {
         domain: VoteDomain::Named(vec!["time".into(), "money".into()]),
         zone: None,
         stage: voting_choices::Stage::Open,
+        known: None,
     }));
     assert!(tally(&mut lowering, &mut scope, &word("other"), None).is_err());
     let result = tally(&mut lowering, &mut scope, &word("MONEY"), None).unwrap();
