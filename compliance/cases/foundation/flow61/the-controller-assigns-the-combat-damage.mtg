@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.flow61.the_controller_assigns_the_combat_damage";
+case = "The controller divides the combat damage of the controlled attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow61-the_controller_assigns_the_combat_damage"];
+covers = ["723.5", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "a806f4ee-f48a-46c3-8772-5aaabebe4c7e" as $slaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b215196a-3716-451f-bdbd-d16c05ace5b4" as $kavu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A activate $slaver ability printed 1 targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$kavu] at A hold;
+  B pass priority; A pass priority;
+  A block [$w1 -> $kavu, $w2 -> $kavu];
+  checkpoint;
+  B pass priority; A pass priority;
+  B assign combat_damage from $kavu = [$w1: 3, $w2: 1];
+}
