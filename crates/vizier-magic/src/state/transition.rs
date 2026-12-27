@@ -860,7 +860,18 @@ pub(crate) fn relation_snapshots(state: &MagicState, object: ObjectId) -> Vec<Re
 /// the player that it was attacking and whether it was blocking.
 pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<RelationSnapshot> {
     let mut snapshots = relation_snapshots(state, object);
-    let attacked = state
+    snapshots.extend(attack_snapshots(state, object));
+    snapshots.extend(blocking_snapshot(state, object));
+    snapshots.extend(ring_bearer_snapshots(state, object));
+    snapshots
+}
+
+/// The defending player of each attack of the creature, and the player that it
+/// attacks when it attacks no planeswalker or battle.
+fn attack_snapshots(state: &MagicState, object: ObjectId) -> Vec<RelationSnapshot> {
+    let mut defending = BTreeSet::new();
+    let mut attacked = BTreeSet::new();
+    let assignments = state
         .objects()
         .get(object)
         .and_then(|found| state.instances.get(found.game))
@@ -868,17 +879,27 @@ pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<
         .flat_map(|game| game.flows.iter())
         .filter_map(|(_, flow)| flow.combat.as_ref())
         .flat_map(|combat| combat.attackers.iter())
-        .filter(|assignment| assignment.attacker == object)
-        .map(|assignment| assignment.defending_player)
-        .collect::<BTreeSet<_>>();
-    snapshots.extend(attacked.into_iter().map(|player| RelationSnapshot {
-        kind: super::RelationKind::CombatAttacking,
+        .filter(|assignment| assignment.attacker == object);
+    for assignment in assignments {
+        defending.insert(assignment.defending_player);
+        if let Some(super::DefenderRef::Player(player)) = assignment.current_defender {
+            attacked.insert(player);
+        }
+    }
+    let snapshot = |kind, player| RelationSnapshot {
+        kind,
         from: RelationEndpoint::Object(object),
         to: RelationEndpoint::Player(player),
-    }));
-    snapshots.extend(blocking_snapshot(state, object));
-    snapshots.extend(ring_bearer_snapshots(state, object));
-    snapshots
+    };
+    defending
+        .into_iter()
+        .map(|player| snapshot(super::RelationKind::CombatAttacking, player))
+        .chain(
+            attacked
+                .into_iter()
+                .map(|player| snapshot(super::RelationKind::AttackingPlayer, player)),
+        )
+        .collect()
 }
 
 /// The players whose Ring-bearer the creature is (rule 701.54e). A game in

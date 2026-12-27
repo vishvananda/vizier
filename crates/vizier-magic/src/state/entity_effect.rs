@@ -405,6 +405,9 @@ pub enum RelationKind {
     /// Only in last known information: the creature was the Ring-bearer of
     /// the player (rule 701.54e).
     RingBearer,
+    /// Only in last known information: the creature was attacking the player
+    /// itself, not a planeswalker or a battle of the player.
+    AttackingPlayer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

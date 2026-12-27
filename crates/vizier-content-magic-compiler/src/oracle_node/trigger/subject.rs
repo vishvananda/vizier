@@ -4,7 +4,7 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 
-use vizier_rules::{ObjectPredicate, ObjectStateFact};
+use vizier_rules::{AttackedKind, ObjectPredicate, ObjectStateFact};
 
 use super::{any_owner, is_source, scope_of};
 use crate::oracle_node::bindings::Scope;
@@ -313,7 +313,17 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         }
         ObjectPredicate::State(fact) => (!fact.last_known()).then(|| state_gap(*fact)),
         ObjectPredicate::HasCardNameInput(_) => Some("last known chosen card name"),
-        ObjectPredicate::AttackingPlayer { .. } => Some("last known attack"),
+        // A departed creature keeps the player that it attacked and its
+        // defending player, and no planeswalker or battle.
+        ObjectPredicate::AttackingPlayer { defender, .. } => match defender {
+            AttackedKind::Player
+            | AttackedKind::DefendingPlayer
+            | AttackedKind::OpponentPlayer
+            | AttackedKind::AnyPlayer => None,
+            AttackedKind::PlayerOrPlaneswalker
+            | AttackedKind::OpponentPlayerOrPlaneswalker
+            | AttackedKind::Battle => Some("last known attack"),
+        },
         ObjectPredicate::BlockRelation { .. } => Some("last known block"),
         // A departed object keeps its host (rule 608.2h).
         ObjectPredicate::AttachedTo(host) => unretained(host),

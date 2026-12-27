@@ -45,3 +45,15 @@ fn a_departed_source_knows_that_it_was_the_ring_bearer() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_departed_creature_knows_the_player_that_it_attacked() {
+    let audit = super::tests::audit(
+        "Legendary Creature — Inkling Bird",
+        "Whenever this creature enters or attacks, create a white Aura enchantment token named \
+         Contract attached to target creature an opponent controls. The token has enchant \
+         creature and \"Whenever enchanted creature attacks, it gets +2/+0 until end of turn if \
+         it's attacking one of your opponents. Otherwise, its controller loses 2 life.\"",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

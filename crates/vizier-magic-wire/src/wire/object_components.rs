@@ -331,6 +331,7 @@ pub(crate) const fn encode_relation_kind(value: RelationKind) -> i32 {
         RelationKind::CombatAttacking => wire::RelationKind::CombatAttacking as i32,
         RelationKind::CombatBlocking => wire::RelationKind::CombatBlocking as i32,
         RelationKind::RingBearer => wire::RelationKind::RingBearer as i32,
+        RelationKind::AttackingPlayer => wire::RelationKind::AttackingPlayer as i32,
     }
 }
 
@@ -346,6 +347,7 @@ pub(crate) fn decode_relation_kind(value: i32) -> Result<RelationKind, WireError
         Ok(wire::RelationKind::CombatAttacking) => Ok(RelationKind::CombatAttacking),
         Ok(wire::RelationKind::CombatBlocking) => Ok(RelationKind::CombatBlocking),
         Ok(wire::RelationKind::RingBearer) => Ok(RelationKind::RingBearer),
+        Ok(wire::RelationKind::AttackingPlayer) => Ok(RelationKind::AttackingPlayer),
         Ok(wire::RelationKind::Unspecified) | Err(_) => Err(WireError::new(
             super::super::WireErrorKind::UnknownEnum,
             "relation.kind",

@@ -1,0 +1,46 @@
+compliance = 5;
+id = "foundation.sets64.departed_attacker_attacked_an_opponent";
+case = "A destroyed creature that was attacking another opponent costs its controller no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets64-departed-attacker-attacked-an-opponent"];
+covers = ["608.2h", "303.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "64c986f0-e786-419c-9b51-8c316c8fae0e" as $scriv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $clib; }
+}
+
+actions {
+  A attack [$scriv] at B hold;
+  A choose for $scriv choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  B attack [$bear] at C hold;
+  B pass priority;
+  C pass priority;
+  A cast $murder targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}
