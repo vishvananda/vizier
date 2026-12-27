@@ -227,8 +227,16 @@ pub(super) fn of_set(
             NodeCapability::Engine("token copy that names no creating effect"),
         ));
     }
-    // An attacker replaces the combat record once for each proposal.
-    if entry.attacking {
+    // An attacker replaces the combat record once for each proposal. The one
+    // token of a copy that the controller chooses is one proposal.
+    if entry.attacking
+        && !(matches!(members, Members::Chosen)
+            && matches!(
+                players,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            )
+            && matches!(token.amount, ir::Expr::Constant(1)))
+    {
         return Err(lowering.refuse(
             "TokenRecipe",
             &token.recipe,
@@ -272,12 +280,16 @@ fn each_of(
     insert_links(lowering, token, &spec, links)?;
     scope.tokens.push(spec);
     scope.emitter.require(Capability::CreateTokenProposal);
+    // The fifth input enters the tokens tapped, the sixth attacking.
+    let used = if entry.attacking {
+        2
+    } else {
+        usize::from(entry.tapped)
+    };
     let mut flags = Vec::new();
-    if entry.tapped {
+    for value in [entry.tapped, entry.attacking].into_iter().take(used) {
         let out = scope.emitter.register(ValueType::Bool);
-        scope
-            .emitter
-            .push(Operation::ConstBool { out, value: true });
+        scope.emitter.push(Operation::ConstBool { out, value });
         flags.push(out);
     }
     // One proposal names the whole set, so its tokens enter at one time.
