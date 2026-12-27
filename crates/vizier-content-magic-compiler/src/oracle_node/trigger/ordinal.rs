@@ -289,6 +289,14 @@ pub(super) fn ordinal_value(
     {
         return first_attack(lowering, event, counted);
     }
+    if nth == 1
+        && let ir::EventSpec::Turn {
+            point: ir::TurnPoint::CombatEnds,
+            ..
+        } = counted
+    {
+        return first_combat_end(lowering, counted);
+    }
     if let Some((players, fact)) = grouped_act(counted) {
         return history_ordinal(lowering, counted, &players, fact, nth);
     }
@@ -413,6 +421,24 @@ pub(super) fn ordinal_value(
     spec.observation_condition = Some(observation);
     spec.controller_scope = scope;
     Ok(NodeTrigger::single(spec, true))
+}
+
+/// "At the end of the first combat phase": the step of the event is read with
+/// the count of the combat phases that this turn has begun.
+fn first_combat_end(lowering: &mut Lowering, counted: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    let mut trigger = lowering.field("event", |lowering| super::lower_event(lowering, counted))?;
+    let observation = trigger.spec.observation_condition.take().map(Box::new);
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
+        condition: Box::new(count_is(
+            lowering,
+            PlayerFact::InFirstCombatPhase,
+            1,
+            true,
+            false,
+        )?),
+        observation,
+    });
+    Ok(trigger)
 }
 
 /// Combat damage that this permanent deals to a player. One permanent deals

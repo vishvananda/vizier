@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.zariel-archduke-of-avernus";
+case = "The plus ability gives only your creatures +1/+0 and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Zariel, Archduke of Avernus"];
+covers = ["606.3", "606.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "04ddb495-e9b0-47bf-b892-c7ae7b87c10c" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
+}
+
+actions {
+  A cast $mine;
+  A activate $z ability printed 1;
+  A attack [$mine] at B;
+}

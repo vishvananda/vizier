@@ -205,6 +205,19 @@ fn own_turn_first(inner: &ir::EventSpec, condition: &ir::Condition) -> Option<ir
     let ir::EventSpec::FirstEachTurn(counted) = inner else {
         return None;
     };
+    // "The first combat phase on your turn": a point of your own turn.
+    if let ir::EventSpec::Turn {
+        point,
+        players: ir::PlayerSet::All,
+    } = counted.as_ref()
+    {
+        return Some(ir::EventSpec::FirstEachTurn(Box::new(
+            ir::EventSpec::Turn {
+                point: point.clone(),
+                players: you,
+            },
+        )));
+    }
     let ir::EventSpec::Player {
         event,
         players,
