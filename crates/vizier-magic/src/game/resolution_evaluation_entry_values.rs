@@ -139,13 +139,14 @@ pub(in crate::game) fn settle_offers(
         let mut settlement = settlement;
         moved.extend(settlement.sacrifices.iter().copied());
         sacrifices.extend_from_slice(&settlement.sacrifices);
-        // A card leaves a hand or exile for one entry only (rule 614.13b):
+        // An object leaves its zone for one entry only (rule 614.13b):
         // the question did not offer a card that was already named.
         for card in settlement
             .payments
             .discards
             .iter()
             .chain(&settlement.payments.unexiled)
+            .chain(&settlement.payments.returned)
         {
             if !moved.insert(*card) {
                 return Err(EngineFault::InvalidInFlightChoices);
@@ -157,6 +158,9 @@ pub(in crate::game) fn settle_offers(
         payments
             .unexiled
             .extend_from_slice(&settlement.payments.unexiled);
+        payments
+            .returned
+            .extend_from_slice(&settlement.payments.returned);
         if !settlement.player_counters.is_empty() {
             counters.push((player, std::mem::take(&mut settlement.player_counters)));
         }

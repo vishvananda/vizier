@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers61.an_entry_offer_returns_a_token_to_hand";
+case = "Rescuer Sphinx returns a token as it enters while a third player watches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61", "persistence:layers61-entry_offer_return", "boundary:recipient-root-order"];
+covers = ["614.12a", "614.13b", "111.7"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, blue: 2, colorless: 3 };
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "d4c4ad11-7e71-4ad0-aee7-58ac7b1b38f8" as $sphinx { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $sphinx;
+  checkpoint;
+  A choose for $sphinx choice 0 = 2;
+}

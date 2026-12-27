@@ -70,6 +70,8 @@ pub enum EntryAct {
     Behold,
     /// Put exiled cards into their owners' graveyards.
     ExiledToGraveyard,
+    /// Return permanents the payer controls to their owners' hands.
+    ReturnToHand,
 }
 
 impl EntryAct {
@@ -81,6 +83,7 @@ impl EntryAct {
             Self::Reveal => 1,
             Self::Behold => 2,
             Self::ExiledToGraveyard => 3,
+            Self::ReturnToHand => 4,
         }
     }
 
@@ -90,6 +93,7 @@ impl EntryAct {
             Self::Reveal,
             Self::Behold,
             Self::ExiledToGraveyard,
+            Self::ReturnToHand,
         ]
         .into_iter()
         .find(|act| act.code() == code)

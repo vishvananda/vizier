@@ -88,7 +88,13 @@ pub(super) fn claim(
                     &mut Vec::new(),
                 );
                 if taken.is_ok() {
-                    moved.extend(named.discards.into_iter().chain(named.unexiled));
+                    moved.extend(
+                        named
+                            .discards
+                            .into_iter()
+                            .chain(named.unexiled)
+                            .chain(named.returned),
+                    );
                 }
             }
             slot = slot.saturating_add(1);
