@@ -33,13 +33,10 @@ pub(super) fn observe(
             continue;
         };
         for target in observed.targets {
-            record(
-                state,
-                pack,
-                rules,
-                (stack.game, target, Happening::Targeted),
-                facts,
-            )?;
+            let by = Happening::TargetedBy(observed.controller);
+            for happening in [Happening::Targeted, by] {
+                record(state, pack, rules, (stack.game, target, happening), facts)?;
+            }
         }
     }
     counters(state, pack, rules, event, facts)?;
@@ -228,7 +225,8 @@ pub(super) fn counters_put(
         | Happening::Tapped
         | Happening::Milled
         | Happening::AttackedPlayer(_)
-        | Happening::ExcessDamaged(_) => false,
+        | Happening::ExcessDamaged(_)
+        | Happening::TargetedBy(_) => false,
     })
 }
 
