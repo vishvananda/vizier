@@ -262,6 +262,7 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
                 | TriggerCapture::LifeGained
                 | TriggerCapture::LifeLost
                 | TriggerCapture::ActivatedStackAbility
+                | TriggerCapture::EventMembers
         )
     }) {
         return Some("emblem trigger capture");
@@ -456,7 +457,8 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::SpellCardProperty(_)
             | TriggerObservationCondition::SpellCastOrdinal(_)
             | TriggerObservationCondition::TurnSpellOrdinal { .. }
-            | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. } => {
+            | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. }
+            | TriggerObservationCondition::SpellTargetsPermanentTypes(_) => {
                 *event == TriggerEventKind::SpellCast
             }
             TriggerObservationCondition::DamagedPermanent(_) => *event == TriggerEventKind::Damage,
@@ -468,7 +470,6 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::HauntedCreatureDies
             | TriggerObservationCondition::PermanentSet(_)
             | TriggerObservationCondition::FriendlyTargetOrdinal(_)
-            | TriggerObservationCondition::SpellTargetsPermanentTypes(_)
             | TriggerObservationCondition::SourceSaddled
             | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)

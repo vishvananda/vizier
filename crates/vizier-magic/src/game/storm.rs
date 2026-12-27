@@ -14,6 +14,9 @@ pub(super) fn cast_captures(
             caster.ok_or(EngineFault::ZoneTriggerMissingMetadata)?,
         )]);
     }
+    if super::event_members::keeps(ability) {
+        return super::event_members::targeted(query, ability, source);
+    }
     let mut captures = vec![TypedValue::Object(source.clone())];
     if matches!(
         ability.trigger.as_ref().map(|t| t.captures.as_slice()),

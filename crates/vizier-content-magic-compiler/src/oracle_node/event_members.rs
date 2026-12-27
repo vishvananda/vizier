@@ -17,7 +17,10 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::objects::Objects;
 use super::trigger::NodeTrigger;
 use super::{event_attack, frame};
-use crate::{AbilityZone, TriggerCapture, TriggerConditionSpec, TriggerEventKind, TriggerSubject};
+use crate::{
+    AbilityZone, TriggerCapture, TriggerConditionSpec, TriggerEventKind,
+    TriggerObservationCondition, TriggerSpec, TriggerSubject,
+};
 
 /// Where the members are when the trigger resolves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -102,6 +105,11 @@ pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
         let one = trigger.alternatives.is_empty() && spec.additional_events.is_empty();
         return (one && groups_dealers(watch)).then_some(Group::Dealers);
     }
+    // "Those creatures" of a spell that targets them: the cast observer
+    // takes them from the announced targets (rule 601.2c).
+    if targeted_by_spell(spec) {
+        return trigger.alternatives.is_empty().then_some(Group::Present);
+    }
     let grouped = spec.subject == TriggerSubject::SimultaneousMatching
         || spec.event == TriggerEventKind::AttackersDeclared && spec.subject == TriggerSubject::Any;
     if !grouped
@@ -123,6 +131,15 @@ pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
             Group::Present
         },
     )
+}
+
+fn targeted_by_spell(spec: &TriggerSpec) -> bool {
+    spec.event == TriggerEventKind::SpellCast
+        && spec.additional_events.is_empty()
+        && matches!(
+            spec.observation_condition,
+            Some(TriggerObservationCondition::SpellTargetsPermanentTypes(_))
+        )
 }
 
 fn input(lowering: &mut Lowering, scope: &mut Scope) -> Option<(Group, Register)> {
@@ -249,6 +266,7 @@ pub(super) fn keep(
     }
     if trigger.spec.subject != TriggerSubject::SimultaneousMatching
         && group(trigger) != Some(Group::Dealers)
+        && !targeted_by_spell(&trigger.spec)
     {
         group_attackers(lowering, event, trigger)?;
     }
