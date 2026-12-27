@@ -1333,3 +1333,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **"You may sacrifice one of them"** (*Descendants' Fury*): `A choose for $card choice 0 = true;`, then the creature alone, `= $bear;`. A list is refused.
 - **"You may untap it instead" for a player who did not start** (*Forsaken Crossroads*): `choice 0 = true;` or `false`. The starting player of a script is the active player of its state block, also when `turn.number` is not 1. For the other player begin in the turn of the opponent and pass.
 - **"Unless its controller pays" with no mana at all** (*Kazuul, Tyrant of the Cliffs*): nothing is asked. With mana: `B payment auto;` or `B payment cancel;`.
+- **A copy keeps its targets when the old target is illegal for the new controller** (*Twincast* on *Wheel and Deal*, *Lithoform Engine*): `B cancel decision;`, or an empty list `= [];`. To name the old target is refused ("chosen target is not eligible"). With several targets: `B choose for $fork choice 0 = [A, C];`. This answers only the choice: the copy and the original need their own passes.
+- **A secret number** (*Goblin Game*, *Wheel of Misfortune*): the answer is the number plus one. *Prisoner's Dilemma*: 1 silence, 2 snitch.
+- **An exiled commander that would go to the library** (*Riftsweeper*): `B choose for $leader choice 0 = [$leader];`.
+- **"Choose a player" as a permanent's ability resolves** (*The Black Gate*): `A choose for $g choice 0 = B;` also resolves the ability, no passes after it.
+- **A card that *Cloudshift* returned** keeps its name in the script (`$card`).
+- **A defeated Siege**: `A choose for $siege choice 0 = $siege;` casts the back, `= [];` leaves it in exile.
+- **A copy that enters** (*Clone*, *Echoing Deeps*): one line, `A choose for $clone choice 0 = $x;`, no `true` before it.
+- **Two permanents or players that a triggered ability targets by kind** (*Volatile Arsonist*): `choice 0`, `choice 1`, `choice 2` in the printed order, `[]` for none.
+- **A clash in the turn of the opponent** (*Pollen Lullaby*): the active player answers top or bottom first.
+- **Two triggers of two permanents with the same text** (*Sunfire Torch* twice): the order belongs to the creature that attacks, `A choose for $bear choice 0 = ordered [1, 2];`.
+- **The cleanup step**: a state-based action alone gives no priority there (a fault, number 11 of W39). A trigger does.
