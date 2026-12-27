@@ -95,6 +95,13 @@ impl MagicEngine {
                     ActivationTargetNumber::ColorCount => {
                         i64::from(current.colors.bits().count_ones())
                     }
+                    ActivationTargetNumber::Counters(counter) => self
+                        .state
+                        .objects()
+                        .get(*object)?
+                        .counters
+                        .get(&super::source_counter::kind_id(counter))
+                        .map_or(0, |count| count.get()),
                 })
             }
             TargetRef::Player(_) | TargetRef::Team(_) => None,
