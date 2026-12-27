@@ -328,6 +328,8 @@ pub(super) fn export_opaque(
         .face
         .face_down
         .ok_or(SimulationError::IncompleteKnowledge)?;
+    // A copy effect under the face-down status is as hidden as the card: the
+    // row says no more than for a printed card (rules 707.2 and 708.2a).
     let opaque = SemanticOpaqueFaceDown {
         rule,
         cast_method: card.face.cast_method,
@@ -337,7 +339,6 @@ pub(super) fn export_opaque(
         || !opaque.supported_public_profile()
         || !normal
         || !engine.characteristic_rules.supports_face_down(rule)
-        || card.copy.is_some()
     {
         return Err(SimulationError::IncompleteKnowledge);
     }

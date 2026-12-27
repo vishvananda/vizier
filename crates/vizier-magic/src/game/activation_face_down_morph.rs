@@ -18,18 +18,24 @@ impl MagicEngine {
         else {
             return Vec::new();
         };
-        if card.copy.is_some() {
-            return Vec::new();
-        }
-        let Some(definition) = card.card_definition() else {
-            return Vec::new();
+        // The abilities the permanent would have face up: those of its copiable
+        // values for a copy (rules 707.2 and 702.37e).
+        let face_up: Vec<_> = if let Some(copy) = &card.copy {
+            super::super::morph::copied_abilities(self, copy).collect()
+        } else {
+            let Some(face) = card
+                .card_definition()
+                .and_then(|definition| self.pack.default_face(definition))
+            else {
+                return Vec::new();
+            };
+            face.abilities
+                .iter()
+                .filter_map(|id| self.pack.catalog().ability(*id))
+                .collect()
         };
-        let Some(face) = self.pack.default_face(definition) else {
-            return Vec::new();
-        };
-        face.abilities
-            .iter()
-            .filter_map(|id| self.pack.catalog().ability(*id))
+        face_up
+            .into_iter()
             .filter(|ability| {
                 ability.kind == vizier_content_magic::AbilityKind::Activated
                     && ability.active_zones.zones.contains(&zone)
