@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.ghost-of-ramirez-depietro-toughness-three";
+case = "A creature with toughness three cannot block Ramirez";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Ghost of Ramirez DePietro"];
+covers = ["509.1b"];
+state {
+ turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+ mana A = {}; mana B = {};
+ card oracle "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91" as $ghost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+ card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+actions {
+ A attack [$ghost] at B hold;
+ A pass priority; B pass priority;
+ B block [$bear -> $ghost];
+}
