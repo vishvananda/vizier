@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets58.an_adventure_exiled_this_turn_gives_the_haste";
+case = "A guard that reads the Adventure of a card in exile follows the card that an Adventure spell exiles during the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sets58", "persistence:sets58-an_adventure_exiled_this_turn_gives_the_haste"];
+covers = ["715.3d", "715.2", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f12c2b65-4a04-4fab-ae77-973fe5cc823d" as $gale { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $crush { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $gale;
+  A cast $crush choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  checkpoint;
+  A attack [$gale] at B;
+}

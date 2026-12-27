@@ -7,8 +7,8 @@
 //! ability, power or toughness could depend on the change it guards.
 
 use vizier_rules::{
-    KeywordFamilyFact, ObjectMeasure, ObjectNumber, ObjectPredicate, ObjectRelationKind, Operation,
-    Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
+    KeywordFamilyFact, ObjectMeasure, ObjectNumber, ObjectPredicate, ObjectRelationKind,
+    ObjectStateFact, Operation, Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use crate::StaticOperation;
@@ -544,7 +544,11 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType => false,
-        ObjectPredicate::State(fact) => fact.settled(),
+        // The Adventure is on the face of the card (rule 715.2), which the
+        // guard reads without deriving a characteristic.
+        ObjectPredicate::State(fact) => {
+            fact.settled() || *fact == ObjectStateFact::HasAdventure
+        }
         ObjectPredicate::KeywordFamily(family) => settled_family(*family),
         }
 }
