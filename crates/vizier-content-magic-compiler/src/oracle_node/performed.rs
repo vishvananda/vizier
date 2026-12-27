@@ -76,6 +76,10 @@ const MOVED: u16 = u16::MAX - 1;
 /// is that of the permanents that left the battlefield.
 const TAKEN: u16 = u16::MAX - 2;
 
+/// The mark of an exchange of life totals. It is no capture: its number is
+/// the life that the controller lost by it (rules 119.5 and 701.12c).
+const EXCHANGED: u16 = u16::MAX - 3;
+
 /// Oracle IR does not say in which zone the text looks for what a
 /// destruction or a sacrifice took. The record of a draw and a discard
 /// holds the drawn cards as well as the discarded ones.
@@ -200,6 +204,15 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         ir::Operation::Destroy { .. } | ir::Operation::Sacrifice { .. }
     ) {
         Some((TAKEN, false))
+    } else if matches!(
+        operation,
+        ir::Operation::TowardPlayer {
+            action: ir::PlayerPairAction::ExchangeLife,
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            ..
+        }
+    ) {
+        Some((EXCHANGED, false))
     } else {
         None
     }
@@ -430,6 +443,9 @@ fn read(
 /// with no amount, or an instruction whose place the program no longer shows.
 pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
     let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total == EXCHANGED {
+        return life_lost(scope, &instruction);
+    }
     if instruction.total == TAKEN {
         // "Destroyed this way": each one left the battlefield, wherever a
         // replacement put it (rules 701.8a and 608.2c).
@@ -461,6 +477,34 @@ pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
         },
     ];
     scope.emitter.insert_after(&last, reads).then_some(amount)
+}
+
+/// The life that the controller had before the instruction less the life
+/// after it, or zero if the controller gained life.
+fn life_lost(scope: &mut Scope, instruction: &Instruction) -> Option<Register> {
+    let tag = vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE;
+    let (first, last) = span(scope, instruction, tag)?;
+    let player = scope.controller();
+    scope.emitter.require(Capability::StateQuery);
+    let before = scope.emitter.register(ValueType::Int);
+    let after = scope.emitter.register(ValueType::Int);
+    let amount = scope.emitter.register(ValueType::Int);
+    let life = |out| Operation::Query {
+        out,
+        kind: QueryKind::PlayerLifeTotal,
+        inputs: vec![player],
+    };
+    let reads = vec![
+        life(after),
+        Operation::CheckedSubtractFloorZero {
+            out: amount,
+            left: before,
+            right: after,
+        },
+    ];
+    (scope.emitter.insert_before(&first, vec![life(before)])
+        && scope.emitter.insert_after(&last, reads))
+    .then_some(amount)
 }
 
 /// The number of objects that one move or discard instruction moved, when the
