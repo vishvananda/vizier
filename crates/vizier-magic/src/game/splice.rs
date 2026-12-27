@@ -5,6 +5,22 @@ use super::{CommandRejection, EngineFault, MagicEngine, MagicOutcome};
 use crate::state::{SplicedText, StackChoices, ZoneKind};
 use vizier_core::{ObjectId, PlayerId};
 
+/// The player who casts the spell, from whose hand a card is spliced (rule
+/// 702.47a). The spell can be a card that another player owns.
+fn caster(engine: &MagicEngine, subject: InFlightSubject) -> Option<PlayerId> {
+    let object = subject.object();
+    engine
+        .priority_holder()
+        .map(|player| super::cast_method::controller(engine, object, player))
+        .or_else(|| {
+            engine
+                .in_flight
+                .as_ref()
+                .map(|pending| pending.decision_player)
+        })
+        .or_else(|| engine.owner(object))
+}
+
 fn candidate(
     engine: &MagicEngine,
     subject: InFlightSubject,
@@ -18,11 +34,7 @@ fn candidate(
     {
         return None;
     }
-    let player = engine
-        .in_flight
-        .as_ref()
-        .map(|pending| pending.decision_player)
-        .or_else(|| engine.owner(subject.object()))?;
+    let player = caster(engine, subject)?;
     if !engine.object_in_player_region(source, ZoneKind::Hand, player) {
         return None;
     }
@@ -49,7 +61,7 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> bool 
     ) {
         return false;
     }
-    let Some(player) = engine.owner(subject.object()) else {
+    let Some(player) = caster(engine, subject) else {
         return false;
     };
     engine
@@ -202,12 +214,7 @@ pub(super) fn target_groups(
     if choices.splices().is_empty() {
         return groups;
     }
-    let Some(player) = engine
-        .in_flight
-        .as_ref()
-        .map(|pending| pending.decision_player)
-        .or_else(|| engine.owner(subject.object()))
-    else {
+    let Some(player) = caster(engine, subject) else {
         return groups;
     };
     append_target_groups(
