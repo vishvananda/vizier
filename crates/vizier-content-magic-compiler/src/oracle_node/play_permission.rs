@@ -323,9 +323,9 @@ fn permitted(
             ));
         }
     }
-    // The engine waives the mana cost by the rule that a resolution gives
-    // over an exile record. A permission of a permanent keeps it.
-    if read.terms.free && !(timed && permitted == PlayPermissionCards::ExiledWith) {
+    // The engine waives the mana cost only for the cards of an exile record,
+    // by the rule of a resolution or by the permission of a permanent.
+    if read.terms.free && permitted != PlayPermissionCards::ExiledWith {
         return Err(gap(lowering, rule, play_terms::FREE));
     }
     // The tags of a static permission have no code for this rule.

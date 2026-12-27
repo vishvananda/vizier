@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOW.jacob-hauken-inspector-land";
+case = "Hauken's Insight exiles the top card in the upkeep and its controller plays that land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Jacob Hauken, Inspector // Hauken's Insight"];
+covers = ["503.1a", "305.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16d2a56a-7181-4ef3-866b-10dd8615d9e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $top;
+}

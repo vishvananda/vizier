@@ -23,6 +23,11 @@ fn a_resolution_waives_the_mana_cost_of_a_cast_from_its_exile_record() {
         "Enchantment",
         "When this enchantment enters, you become the monarch.\nAt the beginning of your upkeep, exile the top card of target opponent's library. You may play that card for as long as it remains exiled, and mana of any type can be spent to cast it. If you're the monarch, until end of turn, you may cast a spell from among cards exiled with this enchantment without paying its mana cost.",
     );
+    // A permission of a permanent waives it too.
+    lowers(
+        "Legendary Enchantment",
+        "At the beginning of your upkeep, exile the top card of your library face down. You may look at that card for as long as it remains exiled.\nOnce during each of your turns, you may play a land or cast a spell from among the cards exiled with this enchantment without paying its mana cost.",
+    );
     // A cast from the library top can be priced in life.
     lowers(
         "Legendary Creature \u{2014} Spider Hero",
