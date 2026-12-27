@@ -64,6 +64,7 @@ pub(super) fn binds(
             .is_some_and(|you| query.players_are_opponents(you, player)),
         ProhibitedPlayers::EnchantedPlayer => query.attached_player(live.source) == Some(player),
         ProhibitedPlayers::DefendingPlayer => query.defending_player(live.source) == Some(player),
+        ProhibitedPlayers::NotActive => query.active_player() != Some(player),
     }
 }
 
