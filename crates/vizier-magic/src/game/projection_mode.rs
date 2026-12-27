@@ -288,8 +288,8 @@ impl MagicEngine {
                     false,
                 )
             }
-            // As the spell of a permanent with a profile choice asks, the
-            // modes carry no label.
+            // The modes of a profile carry no label, as when the spell of the
+            // permanent asks. The modes of a number carry one.
             InFlightStage::EntryValues(_)
                 if let Some(count) = entry_values::current_profile(self, in_flight) =>
             {
@@ -297,7 +297,7 @@ impl MagicEngine {
                     1,
                     1,
                     (1..=count).map(crate::state::ModeId).collect(),
-                    std::collections::BTreeMap::new(),
+                    entry_values::current_mode_labels(self, in_flight),
                     "Choose modes",
                     false,
                 )
