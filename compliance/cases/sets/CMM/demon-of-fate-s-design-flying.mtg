@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.demon-of-fate-s-design-flying";
+case = "A creature without flying cannot block Fate's Design";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Demon of Fate's Design"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $anthem hold choosing { mode_group 1 = [mode 701600]; };
+  A pass priority; B pass priority;
+  A activate $demon ability printed 3 hold choosing { sacrifice = $anthem; };
+  A pass priority; B pass priority;
+  A attack [$demon] at B hold;
+  B block [$other -> $demon];
+}

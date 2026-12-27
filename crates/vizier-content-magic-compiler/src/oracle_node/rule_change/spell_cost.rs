@@ -816,7 +816,13 @@ pub(in crate::oracle_node) fn spell_cost(
         ir::SpellCostModifier::Alternate { .. } | ir::SpellCostModifier::AlternateDuring { .. }
             if offered_cost::states_offer(modifier) =>
         {
-            return offered_cost::lower(lowering, players, spells, modifier);
+            let (program, added) = offered_cost::lower(lowering, players, spells, modifier)?;
+            // A static ability reads an offer with such parts before here.
+            return if added.is_empty() {
+                Ok(program)
+            } else {
+                Err(refuse(lowering, modifier))
+            };
         }
         ir::SpellCostModifier::Alternate { .. }
         | ir::SpellCostModifier::AlternateDuring { .. }

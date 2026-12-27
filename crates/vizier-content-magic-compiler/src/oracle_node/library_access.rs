@@ -284,6 +284,10 @@ pub(super) fn player_rules(
             separate = true;
             return part;
         }
+        if let Some(part) = super::rule_change::offered_with_parts(lowering, players, node) {
+            separate = true;
+            return part;
+        }
         // A counted change of a spell cost beside another rule keeps its
         // own count.
         if let Some(counted) =

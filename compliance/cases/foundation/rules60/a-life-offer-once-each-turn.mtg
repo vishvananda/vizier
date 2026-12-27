@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules60.a_life_offer_once_each_turn";
+case = "A life offer works once in each turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $first { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 701600]; };
+  A cast $second choosing { mode_group 1 = [mode 701600]; };
+}
