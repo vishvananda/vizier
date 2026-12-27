@@ -622,7 +622,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - Freerunning: `mode_group 1 = [mode 2]` pays the freerunning cost. The refused partner is an attack by a creature that is no Assassin.
 - "You may choose not to untap": `choice 0 = tap;` keeps it tapped, `choice 0 = untap;` untaps it.
 - "Put up to X counters", "create up to N tokens": `choice 0 = N;` is the number itself. **"Choose a number between 0 and N" as a spell or ability resolves** (*Expel the Interlopers*, *By Invitation Only*) is a list that starts with zero: `choice 0 = 1;`
-  is the number 0, `choice 0 = 4;` the number 3, and N + 2 is refused. Show it with a case for zero and a case for N. "Choose odd or even": `1` is even, `2` is odd. "Choose creature or land" (*Winding Way*): the word, `choice 0 = Creature;`. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
+  is the number 0, `choice 0 = 4;` the number 3, and N + 2 is refused. Show it with a case for zero and a case for N. "Choose odd or even" while something resolves: `1` is even, `2` is odd (as a permanent enters it is the other way round, see *Gollum* below). "Choose creature or land" (*Winding Way*): the word, `choice 0 = Creature;`. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
 - "Sacrifices two lands or takes 5 damage" (*Worms of the Earth*): `[]` takes the damage, `cancel decision;` does neither.
 - *Camouflage*: one `choose` line for each creature of a pile, `[]` closes the pile, one pile for each attacker.
 - Several prevention effects at once: one `choose for $source choice 0 = 1;` for each source.
@@ -1315,3 +1315,21 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A counter on a permanent that is no creature**: *Animation Module*, `A activate $m ability printed 2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$ring]; };` and `A choose for $m choice 0 = "+1/+1";`. The counter that is there already stands in the state block.
 - **First strike**: a combat with a first striker has two damage steps also when nothing else fights, so the way to the second main phase needs one more pair of passes.
 - **An artifact token of each player in one case** (*Worldwalker Helm*): *Prismari Command* with `[mode 1, mode 3]` gives the Treasure to the player in `target_group 2`.
+- **Odd or even, second numbering**: a card that chooses *as it enters* (*Gollum, Riddle Master*) takes `choice 0 = 1` for odd and `= 2` for even, in the printed order. A card that chooses while an ability or a spell resolves (*Extinction Event*, *Thanos, the Mad Titan*, *Twins of Discord*) takes `1` for even and `2` for odd.
+- **"Return it unless its owner pays" for each object** (*Cut the Tethers*): one question for each object, also when the player has no mana. `B choose for $card choice 0 = [$spirit];`, then `B payment auto;` pays, `= [];` declines.
+- **Remove a counter of a kind that the resolving effect chooses** (*Thornmantle Striker*): the kind is a number, `choice 0 = 1;` or `= 2;`; the names are refused.
+- **Explore by a creature that an ability of another permanent names** (*Twists and Turns*): the question belongs to the permanent with the ability (`A choose for $card ...`), not to the creature that explores.
+- **"For each card, put it into your graveyard unless you pay life"** (*Moonlight Bargain*): one list for each card, the top card first. `A choose for $card choice 0 = [$l1];` pays, `= [];` declines.
+- **"Remove any number of counters from among permanents"** (*Eventide's Shadow*): one number for each object and kind of counter, the count that is removed plus one.
+- **"Unless its controller has you draw a card"** (*Decoy Gambit*): `B choose for $card choice 0 = [$theirs];` lets the caster draw, `= [];` returns the creature. With several opponents the targets are `target_group 65538`, `65539` and so on.
+- **A copy keeps its target** (*Twincast* on *Decoy Gambit*, *Draconic Roar*, *Silumgar's Scorn*): the answer is the list with the old target, `choice 0 = [$x];`, not `false`.
+- **Names of tokens move down**: when a token dies, the later `$created_token_N` lose one. Make the token that must keep its name first.
+- **A mana ability that sacrifices a creature** (*Ashnod's Altar*) can only be used before the cast: `A activate $altar ability printed 1 choosing { sacrifice = $bear; };`. During the payment it is not offered (`cannot_pay`).
+- **Odd or even as a permanent enters**: *Lavabrink Venturer* has the numbers of *Gollum* (1 odd, 2 even).
+- **"You may reveal a ... card from your hand" in a trigger** (*Armored Kincaller*): `A choose for $card choice 0 = true;`, then `A choose for $card choice 0 = $dino;`.
+- **"Enters under the control of an opponent of your choice"** (*Abby*, *Xantcha*): asked also with one opponent. Cast: `A choose for $card choice 0 = B;`. Put onto the battlefield by another spell: the line names that spell (`A choose for $zombify ...`).
+- **"Remove a counter from each of two creatures"** (*Dyadrine*): `A choose for $card choice 0 = true;`, then `= [$card, $bear];`.
+- **Added upkeeps** (*Obeka, Splitter of Seconds*): `attack` without `hold` stops in the first added upkeep if something triggers there. Each upkeep with one trigger needs two pairs of passes.
+- **"You may sacrifice one of them"** (*Descendants' Fury*): `A choose for $card choice 0 = true;`, then the creature alone, `= $bear;`. A list is refused.
+- **"You may untap it instead" for a player who did not start** (*Forsaken Crossroads*): `choice 0 = true;` or `false`. The starting player of a script is the active player of its state block, also when `turn.number` is not 1. For the other player begin in the turn of the opponent and pass.
+- **"Unless its controller pays" with no mana at all** (*Kazuul, Tyrant of the Cliffs*): nothing is asked. With mana: `B payment auto;` or `B payment cancel;`.
