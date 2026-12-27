@@ -727,6 +727,9 @@ pub(in super::super) fn each_players_own(
     binding: u32,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
+    if let Some(lowered) = named_players_own(lowering, scope, domain, binding, body) {
+        return Some(lowered);
+    }
     let [
         ir::Instruction::Effect {
             operation:
@@ -757,6 +760,69 @@ pub(in super::super) fn each_players_own(
     Some(gather_and_sacrifice(
         lowering, scope, operation, domain, binding, objects, count,
     ))
+}
+
+/// The same for a set of players that no domain of the engine names, such as
+/// announced targets or those who lost life, when "they" is part of what each
+/// one sacrifices. Only a player of the set has candidates, so only those
+/// players are asked. `None` is another body.
+fn named_players_own(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                operation @ ir::Operation::Sacrifice {
+                    players: ir::PlayerSet::One(ir::PlayerRef::Bound(member)),
+                    objects,
+                    choose: Some(choose),
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    if member.0 != binding
+        || each_player_choice::choosing_players(domain).is_some()
+        || !each_player_choice::reads_player(objects, binding)
+    {
+        return None;
+    }
+    let (minimum, maximum) = each_player_choice::count_bounds(choose)?;
+    let lowered = may_choose_jointly(lowering, scope, operation, domain).and_then(|()| {
+        let bounds = each_player_choice::bound_operands(lowering, scope, minimum, maximum)?;
+        let candidates = each_player_choice::gather_by_player(
+            lowering,
+            scope,
+            domain,
+            |lowering, scope, item| {
+                let own = each_player_choice::visit_set(lowering, scope, (binding, item), objects)?;
+                under_control(lowering, scope, item, (own, MAXIMUM_BOUNDED_ITEMS))
+            },
+        )?;
+        let chooser = scope.controller();
+        let (chosen, _) = each_player_choice::select_by_players_bounded(
+            scope,
+            chooser,
+            ChoosingPlayers::All,
+            candidates,
+            false,
+            bounds,
+        );
+        apply(
+            scope,
+            ActionKind::BatchSacrifice,
+            vec![chosen],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+        Ok(())
+    });
+    Some(lowered)
 }
 
 fn gather_and_sacrifice(
