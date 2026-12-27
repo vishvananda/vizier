@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SPM.mister-negative-gains";
+case = "A controller who gains life by the exchange draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Mister Negative"];
+covers = ["119.5", "701.12c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 8; }
+  player B { life = 20; }
+  card oracle "c8da3262-826d-4ea8-bb22-06374bebefe5" as $neg { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib13; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $neg;
+  A payment auto;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $neg choice 0 = true;
+}
