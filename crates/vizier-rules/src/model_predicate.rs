@@ -20,6 +20,8 @@ pub enum ObjectNumber {
     /// How often the card was cast from the command zone this game, which is
     /// the count of its commander tax (rule 903.8).
     CommandZoneCasts,
+    /// The total toxic value of a permanent (rule 702.164b).
+    ToxicValue,
 }
 
 impl ObjectNumber {
@@ -34,6 +36,7 @@ impl ObjectNumber {
             Self::BasePower => 107,
             Self::BaseToughness => 108,
             Self::CommandZoneCasts => 109,
+            Self::ToxicValue => 110,
         }
     }
 
@@ -48,6 +51,7 @@ impl ObjectNumber {
             107 => Some(Self::BasePower),
             108 => Some(Self::BaseToughness),
             109 => Some(Self::CommandZoneCasts),
+            110 => Some(Self::ToxicValue),
             _ => None,
         }
     }

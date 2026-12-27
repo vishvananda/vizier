@@ -42,3 +42,12 @@ fn a_spell_can_watch_its_own_cast_from_the_hand() {
          if you control an enchantment. You may choose new targets for the copies.",
     ));
 }
+
+#[test]
+fn a_draw_can_count_the_total_toxic_value_of_a_chosen_creature() {
+    assert!(lowers(
+        "Enchantment",
+        "At the beginning of your upkeep, choose a creature you control, then draw cards equal to \
+         its total toxic value.",
+    ));
+}

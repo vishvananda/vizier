@@ -300,7 +300,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             | ObjectNumber::PowerPlusToughness => creature,
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
-            | ObjectNumber::CommandZoneCasts => false,
+            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue => false,
         },
         ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_) => {
             reading == Reading::RuleAnnouncement

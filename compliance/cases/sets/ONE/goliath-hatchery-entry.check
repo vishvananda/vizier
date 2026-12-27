@@ -1,0 +1,9 @@
+legal;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Phyrexian", "Beast"];
+$created_token_2.zone = battlefield;
+battlefield.objects = [$hatch, $created_token_1, $created_token_2];
+$a1.zone = A.hand;
+$a2.zone = A.library;

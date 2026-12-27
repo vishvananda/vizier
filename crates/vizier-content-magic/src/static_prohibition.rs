@@ -41,7 +41,8 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
             | ObjectNumber::PowerPlusToughness => true,
             ObjectNumber::BasePower
             | ObjectNumber::BaseToughness
-            | ObjectNumber::CommandZoneCasts => false,
+            | ObjectNumber::CommandZoneCasts
+            | ObjectNumber::ToxicValue => false,
         },
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }

@@ -429,7 +429,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
         // no count of casts.
         ObjectPredicate::Compare { number, .. } => !matches!(
             number,
-            ObjectNumber::BasePower | ObjectNumber::BaseToughness | ObjectNumber::CommandZoneCasts
+            ObjectNumber::BasePower | ObjectNumber::BaseToughness | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue
         ),
         ObjectPredicate::Keyword(_) => cast,
         ObjectPredicate::State(fact) => {

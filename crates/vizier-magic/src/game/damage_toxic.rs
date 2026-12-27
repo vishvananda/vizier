@@ -20,33 +20,7 @@ pub(super) fn counter_events(
         if !assignment.combat {
             continue;
         }
-        let amount = match &assignment.source {
-            // Each grant of one toxic ability adds its value (rule 702.164b).
-            ObjectReference::Live(object) => {
-                let current = query
-                    .current_characteristics_shared(*object)
-                    .map_err(|_| EngineFault::Characteristics)?;
-                let abilities = query
-                    .ability_instances(*object, &current.abilities, |ability| {
-                        toxic_amount(pack, ability) > 0
-                    })
-                    .map_err(|_| EngineFault::Characteristics)?;
-                toxic_value(pack, abilities)?
-            }
-            ObjectReference::LastKnown(known) => {
-                let abilities = &query
-                    .last_known(*known)
-                    .ok_or(EngineFault::Characteristics)?
-                    .characteristics
-                    .abilities;
-                toxic_value(
-                    pack,
-                    abilities
-                        .iter()
-                        .filter_map(|id| pack.catalog().ability(*id)),
-                )?
-            }
-        };
+        let amount = source_toxic_value(&query, pack, &assignment.source)?;
         if amount == GameInt::ZERO {
             continue;
         }
@@ -97,6 +71,51 @@ pub(super) fn counter_events(
             })
         })
         .collect()
+}
+
+/// The total toxic value of one object (rule 702.164b). Each grant of one
+/// toxic ability adds its value.
+fn source_toxic_value(
+    query: &super::query::RulesQuery<'_>,
+    pack: &CardPack,
+    source: &ObjectReference,
+) -> Result<GameInt, EngineFault> {
+    match source {
+        ObjectReference::Live(object) => {
+            let current = query
+                .current_characteristics_shared(*object)
+                .map_err(|_| EngineFault::Characteristics)?;
+            let abilities = query
+                .ability_instances(*object, &current.abilities, |ability| {
+                    toxic_amount(pack, ability) > 0
+                })
+                .map_err(|_| EngineFault::Characteristics)?;
+            toxic_value(pack, abilities)
+        }
+        ObjectReference::LastKnown(known) => {
+            let abilities = &query
+                .last_known(*known)
+                .ok_or(EngineFault::Characteristics)?
+                .characteristics
+                .abilities;
+            toxic_value(
+                pack,
+                abilities
+                    .iter()
+                    .filter_map(|id| pack.catalog().ability(*id)),
+            )
+        }
+    }
+}
+
+/// The total toxic value that a value of an effect reads.
+pub(super) fn object_toxic_value(
+    query: &super::query::RulesQuery<'_>,
+    object: &ObjectReference,
+) -> Option<i64> {
+    source_toxic_value(query, query.pack, object)
+        .ok()
+        .map(GameInt::get)
 }
 
 fn toxic_value<'a>(

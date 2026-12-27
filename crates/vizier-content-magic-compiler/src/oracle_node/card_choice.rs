@@ -269,7 +269,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         ObjectPredicate::Compare { number, .. } => match number {
             ObjectNumber::ManaValue
             | ObjectNumber::ColorCount
-            | ObjectNumber::CommandZoneCasts => true,
+            | ObjectNumber::CommandZoneCasts | ObjectNumber::ToxicValue => true,
             ObjectNumber::Power
             | ObjectNumber::Toughness
             | ObjectNumber::PowerPlusToughness

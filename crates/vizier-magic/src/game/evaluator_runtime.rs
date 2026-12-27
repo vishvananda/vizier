@@ -907,6 +907,10 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_command_casts(&self, _object: &ObjectReference) -> Option<i64> {
         None
     }
+    /// The sum of the toxic values of the object (rule 702.164b).
+    fn object_toxic_value(&self, _object: &ObjectReference) -> Option<i64> {
+        None
+    }
     /// The X announced for the spell, and 0 for another object.
     /// The objects that a spell or ability on the stack targets, each once.
     /// `None` is an object that has no announced choices.

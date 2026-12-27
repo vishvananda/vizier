@@ -126,7 +126,8 @@ fn quality_words(
                 | ObjectNumber::PowerPlusToughness
                 | ObjectNumber::BasePower
                 | ObjectNumber::BaseToughness
-                | ObjectNumber::CommandZoneCasts => return Err(INVALID),
+                | ObjectNumber::CommandZoneCasts
+                | ObjectNumber::ToxicValue => return Err(INVALID),
             };
             let bound = match comparison {
                 IntegerComparison::Equal => format!("{value}"),

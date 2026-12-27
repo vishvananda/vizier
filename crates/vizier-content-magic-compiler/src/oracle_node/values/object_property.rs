@@ -28,6 +28,8 @@ enum Read {
     BaseToughness,
     /// No property of the grammar: a history of the casts of one card.
     CommandZoneCasts,
+    /// The total toxic value of a permanent (rule 702.164b).
+    ToxicValue,
 }
 
 impl Read {
@@ -40,6 +42,7 @@ impl Read {
             P::Toughness => return Ok(Self::Toughness),
             P::ManaValue => return Ok(Self::ManaValue),
             P::ColorCount => return Ok(Self::ColorCount),
+            P::ToxicValue => return Ok(Self::ToxicValue),
             P::BasePower => return Ok(Self::BasePower),
             P::BaseToughness => return Ok(Self::BaseToughness),
             P::SpellX => "announced X of an object",
@@ -53,7 +56,6 @@ impl Read {
             P::CrewCount => "crew history",
             P::SubtypeCount => "subtype count",
             P::SupertypeCount => "supertype count",
-            P::ToxicValue => "toxic value",
             P::BushidoValue => "bushido value",
             P::RegenerationsThisTurn => "regeneration history",
             P::GenericManaInCost => "generic mana in a cost",
@@ -71,6 +73,7 @@ impl Read {
             Self::BasePower => ObjectNumber::BasePower,
             Self::BaseToughness => ObjectNumber::BaseToughness,
             Self::CommandZoneCasts => ObjectNumber::CommandZoneCasts,
+            Self::ToxicValue => ObjectNumber::ToxicValue,
         }
     }
 
@@ -84,9 +87,11 @@ impl Read {
             Self::Toughness => Some(QueryKind::ObjectToughness),
             Self::ManaValue if announced => Some(QueryKind::TargetManaValue),
             Self::ManaValue => Some(QueryKind::ObjectManaValue),
-            Self::ColorCount | Self::BasePower | Self::BaseToughness | Self::CommandZoneCasts => {
-                None
-            }
+            Self::ColorCount
+            | Self::BasePower
+            | Self::BaseToughness
+            | Self::CommandZoneCasts
+            | Self::ToxicValue => None,
         }
     }
 }
@@ -114,9 +119,11 @@ pub(in crate::oracle_node) fn lower(
     // A static value reads under the static guard contract, which states
     // mana value and color count only as aggregates of an object set.
     let aggregate = match read {
-        Read::ColorCount | Read::BasePower | Read::BaseToughness | Read::CommandZoneCasts => {
-            Some(read.number())
-        }
+        Read::ColorCount
+        | Read::BasePower
+        | Read::BaseToughness
+        | Read::CommandZoneCasts
+        | Read::ToxicValue => Some(read.number()),
         Read::ManaValue => scope.static_value.then_some(ObjectNumber::ManaValue),
         Read::Power | Read::Toughness => None,
     };
@@ -247,7 +254,13 @@ pub(in crate::oracle_node) fn revealed(
     });
     let kind = match Read::of(property) {
         Ok(read @ (Read::Power | Read::Toughness | Read::ManaValue)) => read.query(false),
-        Ok(Read::ColorCount | Read::BasePower | Read::BaseToughness | Read::CommandZoneCasts)
+        Ok(
+            Read::ColorCount
+            | Read::BasePower
+            | Read::BaseToughness
+            | Read::CommandZoneCasts
+            | Read::ToxicValue,
+        )
         | Err(_) => None,
     };
     let (true, Some(kind)) = (unrevealed, kind) else {
