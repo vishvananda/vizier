@@ -53,6 +53,9 @@ impl super::RuntimeQueries for OneLegalTarget {
     fn region(&self, _: RegionKind, _: Option<PlayerId>) -> Option<ObjectLocation> {
         None
     }
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         vec![PlayerId(1), PlayerId(2)]
     }

@@ -26,6 +26,9 @@ impl RuntimeQueries for PartialRegions {
     fn target_owner(&self, _: &TargetRef) -> Option<PlayerId> {
         None
     }
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         vec![PlayerId(1), PlayerId(2)]
     }

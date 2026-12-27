@@ -1690,9 +1690,9 @@ impl RuntimeQueries for RulesQuery<'_> {
         from_active(self.participating_players(), self.active_player())
     }
 
-    fn players_of_the_game(&self) -> Vec<PlayerId> {
-        let ring = self.active_game().player_ring.to_vec();
-        from_active(ring, self.active_player())
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        let ring = self.active_game().player_ring.clone();
+        Some(from_active(ring, self.active_player()))
     }
 
     fn opponent_of(&self, player: PlayerId) -> Option<PlayerId> {
