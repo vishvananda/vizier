@@ -13,6 +13,7 @@ use super::{
 mod labels;
 
 impl MagicEngine {
+    #[inline(never)]
     pub(super) fn project_payment(
         &self,
         viewer: PlayerId,
@@ -263,6 +264,8 @@ impl MagicEngine {
         offers
     }
 
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_mana_ability(
         &self,
         viewer: PlayerId,

@@ -9,6 +9,7 @@ use vizier_content_magic::{AdditionalCostDefinition, BeholdQuality};
 use vizier_core::{ObjectId, PlayerId};
 
 impl MagicEngine {
+    #[inline(never)]
     pub(in crate::game) fn lock_cast_reveals(
         &self,
         player: PlayerId,

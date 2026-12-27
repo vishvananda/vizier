@@ -192,6 +192,7 @@ struct CoreCardTypes {
     creature: Option<CardTypeId>,
     companion_creature_subtypes: [Option<vizier_content_magic::SubtypeId>; 5],
     aura_equipment_subtypes: [Option<vizier_content_magic::SubtypeId>; 2],
+    saga: Option<vizier_content_magic::SubtypeId>,
     damageable: [Option<CardTypeId>; 3],
     land: Option<CardTypeId>,
     permanent: [Option<CardTypeId>; 6],
@@ -209,6 +210,7 @@ impl CoreCardTypes {
             creature: catalog.registries.card_types.id_for("Creature"),
             aura_equipment_subtypes: ["Aura", "Equipment"]
                 .map(|name| catalog.registries.subtypes.id_for(name)),
+            saga: catalog.registries.subtypes.id_for("Saga"),
             companion_creature_subtypes: ["Cat", "Elemental", "Nightmare", "Dinosaur", "Beast"]
                 .map(|name| catalog.registries.subtypes.id_for(name)),
             damageable: ["Creature", "Planeswalker", "Battle"]
@@ -277,6 +279,10 @@ impl CardPack {
         self.core_types.aura_equipment_subtypes[0]
     }
 
+    pub(crate) const fn saga_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
+        self.core_types.saga
+    }
+
     pub(crate) const fn spend_keywords(
         &self,
     ) -> [Option<vizier_content_magic::KeywordAbilityId>; 3] {
@@ -314,6 +320,14 @@ impl CardPack {
 
     pub(crate) fn has_discard_to_battlefield(&self) -> bool {
         self.runtime_index.has_discard_to_battlefield()
+    }
+
+    pub(crate) fn has_suspend(&self) -> bool {
+        self.runtime_index.has_suspend()
+    }
+
+    pub(crate) fn has_damage_triggers(&self) -> bool {
+        self.runtime_index.has_damage_triggers()
     }
 
     pub(crate) fn face_spell_info(

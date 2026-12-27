@@ -4,6 +4,8 @@ use crate::state::ObjectReference;
 use crate::{VisibleTriggerOrderCandidate, VisibleTriggerOrderDecision};
 
 impl MagicEngine {
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_trigger_order(
         &self,
         viewer: PlayerId,

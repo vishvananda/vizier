@@ -15,8 +15,14 @@ const HAS_STANDING_SPELL_RULES: u32 = 1 << 4;
 const HAS_EXILE_RECORD_READERS: u32 = 1 << 5;
 const HAS_MADNESS: u32 = 1 << 6;
 const HAS_DISCARD_TO_BATTLEFIELD: u32 = 1 << 7;
+const HAS_SUSPEND: u32 = 1 << 8;
+const HAS_DAMAGE_TRIGGERS: u32 = 1 << 9;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "precomputed per-face fast-path flags loaded once from the catalog"
+)]
 pub(crate) struct FaceSpellInfo {
     pub(crate) card: CardDefId,
     pub(crate) spell_ability: Option<AbilityDefId>,
@@ -67,6 +73,17 @@ impl PackRuntimeIndex {
             {
                 flags |= HAS_DRAW_CARD_TRIGGERS;
             }
+            if flags & HAS_DAMAGE_TRIGGERS == 0
+                && ability.kind == AbilityKind::Triggered
+                && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                && ability.programs.resolution.is_some()
+                && ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::Damage))
+            {
+                flags |= HAS_DAMAGE_TRIGGERS;
+            }
             if flags & HAS_SELF_COST_REDUCTIONS == 0
                 && ability
                     .programs
@@ -78,7 +95,7 @@ impl PackRuntimeIndex {
                 flags |= HAS_SELF_COST_REDUCTIONS;
             }
         }
-        for entry in static_restrictions.iter() {
+        for entry in static_restrictions {
             match entry {
                 Some(StaticRestriction::SpellRule { .. }) => flags |= HAS_STANDING_SPELL_RULES,
                 Some(StaticRestriction::OpponentDiscardToBattlefield { .. }) => {
@@ -91,6 +108,9 @@ impl PackRuntimeIndex {
         let face_spell_info = catalog.faces.map(|face| {
             if face.madness_cost.is_some() {
                 flags |= HAS_MADNESS;
+            }
+            if face.suspend.is_some() {
+                flags |= HAS_SUSPEND;
             }
             let card_def = catalog.card(face.card);
             let is_split = card_def.is_some_and(|card| card.layout == Layout::Split);
@@ -189,6 +209,16 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_discard_to_battlefield(&self) -> bool {
         self.flags & HAS_DISCARD_TO_BATTLEFIELD != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_suspend(&self) -> bool {
+        self.flags & HAS_SUSPEND != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_damage_triggers(&self) -> bool {
+        self.flags & HAS_DAMAGE_TRIGGERS != 0
     }
 
     #[must_use]

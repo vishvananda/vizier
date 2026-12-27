@@ -60,93 +60,7 @@ impl MagicEngine {
             // Search chooses variables and targets from the prompts
             // themselves; only the combat options are its inputs.
             if let Some(subject) = subject.filter(|_| !projection.is_search()) {
-                let division =
-                    self.target_division_total(subject, &crate::state::StackChoices::default());
-                let variable = match subject {
-                    InFlightSubject::Cast(_)
-                    | InFlightSubject::CastBack(_)
-                    | InFlightSubject::ActivatedAbility(_) => {
-                        self.subject_has_variable_cost(subject)
-                    }
-                    InFlightSubject::ResolutionAbility(_)
-                    | InFlightSubject::ResolutionSpell(_)
-                    | InFlightSubject::SpecialAction(_)
-                    | InFlightSubject::PlayLand(_)
-                    | InFlightSubject::TurnUntap(_)
-                    | InFlightSubject::CombatDamage
-                    | InFlightSubject::CombatDamageAssignment
-                    | InFlightSubject::CombatDeclaration
-                    | InFlightSubject::ReturnEntry(_)
-                    | InFlightSubject::TurnBoundary
-                    | InFlightSubject::TriggerPlacement(_)
-                    | InFlightSubject::OpeningHand => false,
-                };
-                if variable {
-                    preview.variables = self
-                        .payable_variable_range(holder, subject)
-                        .ok()
-                        .flatten()
-                        .into_iter()
-                        .collect();
-                }
-
-                let mut groups = self.legal_target_groups_for_subject(subject);
-                if variable
-                    && self
-                        .ability_for_subject(subject)
-                        .is_some_and(target_reassignment::spell_target_defines_x)
-                    && let [group] = groups.as_mut_slice()
-                {
-                    let query = self.rules_query();
-                    group.legal_targets.retain(|target| {
-                        target_reassignment::spell_target_cost(query, &target_reference(*target))
-                            .is_some_and(|cost| preview.variables.iter().any(|x| x.contains(cost)))
-                    });
-                }
-                preview.targets = groups
-                    .into_iter()
-                    .map(|group| TargetGroupRequest {
-                        id: group.id,
-                        occurrence_id: 0,
-                        minimum: group.minimum,
-                        maximum: if group.allow_repeated {
-                            group.maximum
-                        } else {
-                            group.maximum.min(
-                                u32::try_from(group.legal_targets.len())
-                                    .expect("bounded target group"),
-                            )
-                        },
-                        ordered: group.ordered,
-                        allow_repeated: group.allow_repeated,
-                        prompt: String::new(),
-                        division_total: division
-                            .filter(|(id, _)| *id == group.id)
-                            .map(|(_, total)| total),
-                        division_at_most: division.is_some_and(|(id, _)| id == group.id)
-                            && self.divides_at_most(subject),
-                        candidates: group
-                            .legal_targets
-                            .into_iter()
-                            .map(|target| super::project_domain_target(target, projection))
-                            .collect(),
-                        relations: group
-                            .relations
-                            .iter()
-                            .map(|relation| super::project_relation(relation, projection))
-                            .collect(),
-                        candidate_partitions: group
-                            .candidate_partitions
-                            .into_iter()
-                            .map(|partition| {
-                                partition
-                                    .into_iter()
-                                    .map(|target| super::project_domain_target(target, projection))
-                                    .collect()
-                            })
-                            .collect(),
-                    })
-                    .collect();
+                self.project_subject_preview(holder, projection, subject, &mut preview);
             }
             if action.kind == VisibleActionKind::DeclareAttackers {
                 let _span = crate::state::profile::span("preview_attacks");
@@ -174,6 +88,101 @@ impl MagicEngine {
         }
     }
 
+    #[cold]
+    #[inline(never)]
+    fn project_subject_preview(
+        &self,
+        holder: PlayerId,
+        projection: &mut ViewerProjection,
+        subject: InFlightSubject,
+        preview: &mut VisibleActionPreview,
+    ) {
+        let division = self.target_division_total(subject, &crate::state::StackChoices::default());
+        let variable = match subject {
+            InFlightSubject::Cast(_)
+            | InFlightSubject::CastBack(_)
+            | InFlightSubject::ActivatedAbility(_) => self.subject_has_variable_cost(subject),
+            InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::PlayLand(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => false,
+        };
+        if variable {
+            preview.variables = self
+                .payable_variable_range(holder, subject)
+                .ok()
+                .flatten()
+                .into_iter()
+                .collect();
+        }
+
+        let mut groups = self.legal_target_groups_for_subject(subject);
+        if variable
+            && self
+                .ability_for_subject(subject)
+                .is_some_and(target_reassignment::spell_target_defines_x)
+            && let [group] = groups.as_mut_slice()
+        {
+            let query = self.rules_query();
+            group.legal_targets.retain(|target| {
+                target_reassignment::spell_target_cost(query, &target_reference(*target))
+                    .is_some_and(|cost| preview.variables.iter().any(|x| x.contains(cost)))
+            });
+        }
+        preview.targets = groups
+            .into_iter()
+            .map(|group| TargetGroupRequest {
+                id: group.id,
+                occurrence_id: 0,
+                minimum: group.minimum,
+                maximum: if group.allow_repeated {
+                    group.maximum
+                } else {
+                    group.maximum.min(
+                        u32::try_from(group.legal_targets.len()).expect("bounded target group"),
+                    )
+                },
+                ordered: group.ordered,
+                allow_repeated: group.allow_repeated,
+                prompt: String::new(),
+                division_total: division
+                    .filter(|(id, _)| *id == group.id)
+                    .map(|(_, total)| total),
+                division_at_most: division.is_some_and(|(id, _)| id == group.id)
+                    && self.divides_at_most(subject),
+                candidates: group
+                    .legal_targets
+                    .into_iter()
+                    .map(|target| super::project_domain_target(target, projection))
+                    .collect(),
+                relations: group
+                    .relations
+                    .iter()
+                    .map(|relation| super::project_relation(relation, projection))
+                    .collect(),
+                candidate_partitions: group
+                    .candidate_partitions
+                    .into_iter()
+                    .map(|partition| {
+                        partition
+                            .into_iter()
+                            .map(|target| super::project_domain_target(target, projection))
+                            .collect()
+                    })
+                    .collect(),
+            })
+            .collect();
+    }
+
+    #[inline(never)]
     fn project_attack_options(
         &self,
         viewer: PlayerId,
@@ -276,6 +285,7 @@ impl MagicEngine {
         Some(saturating_u32(limit.saturating_sub(declared)))
     }
 
+    #[inline(never)]
     fn project_block_options(
         &self,
         viewer: PlayerId,
@@ -379,6 +389,8 @@ impl MagicEngine {
         options
     }
 
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_decision_source(
         &self,
         viewer: PlayerId,

@@ -23,6 +23,8 @@ impl MagicEngine {
     /// The rules history of the active flow as `viewer` knows it: an object
     /// the viewer was not shown is not named, a snapshot is named by its
     /// card, and which card an opponent drew is theirs to know.
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_history(
         &self,
         viewer: PlayerId,

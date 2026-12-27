@@ -207,14 +207,14 @@ pub(super) fn mutations_with_choices(
     if super::turn::in_opening_setup(state) {
         return Ok(terminal);
     }
-    let mut mutations = super::speed::starting_mutations(state, pack, rules, checked)?;
+    let mutations = super::speed::starting_mutations(state, pack, rules, checked)?;
     let invalid_equipment = super::equipment_attachment::invalid_relations(state, pack, rules)?;
     let creature_type = pack.creature_type();
     let planeswalker_type = pack.planeswalker_type();
     let battlefield = location(state, ZoneKind::Battlefield, None);
-    let world = pack.catalog().registries.supertypes.id_for("World");
-    let aura_type = pack.catalog().registries.subtypes.id_for("Aura");
-    let saga_type = pack.catalog().registries.subtypes.id_for("Saga");
+    let world = pack.supertype_id(vizier_content_magic::Supertype::World);
+    let aura_type = pack.aura_subtype();
+    let saga_type = pack.saga_subtype();
     let mut cancellations = Vec::new();
     let mut worlds = Vec::new();
     let mut requests = token_retirements(state, battlefield, checked);
@@ -227,9 +227,8 @@ pub(super) fn mutations_with_choices(
     // One record for the whole pass: every regeneration in it removes its
     // creature from the same combat, and each event must follow the last.
     let mut destroyed = Vec::new();
-    let mut combat = super::regeneration::CombatProgress::new();
     let mut recorded = Vec::new();
-    for object in objects_in(state, location(state, ZoneKind::Battlefield, None)) {
+    for object in objects_in(state, battlefield) {
         recorded.extend(deathtouch::record(state, *object));
         if deferred.contains(object) {
             continue;
@@ -325,25 +324,72 @@ pub(super) fn mutations_with_choices(
         }
         requests.push(to_graveyard(state, *object)?);
     }
-    let destruction = super::umbra_armor::plan_with_protections(
-        queries.query(state),
-        destroyed,
-        true,
-        &mut combat,
-        destruction_answers,
-        effect_choices,
-        false,
-    )
-    .map_err(|error| match error {
-        super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
-        super::umbra_armor::PlanError::Choice { target, options } => {
-            ActionError::Destruction { target, options }
-        }
-    })?;
-    mutations.extend(destruction.mutations);
-    requests.extend(destruction.requests);
-    super::world_rule::append_requests(state, &worlds, &mut requests);
+    if !worlds.is_empty() {
+        super::world_rule::append_requests(state, &worlds, &mut requests);
+    }
     super::commander_return::append_moves(state, &mut requests);
+    if destroyed.is_empty()
+        && requests.is_empty()
+        && cancellations.is_empty()
+        && recorded.is_empty()
+        && invalid_equipment.is_empty()
+        && terminal.is_empty()
+    {
+        return Ok(mutations);
+    }
+    finalize_state_based_mutations(
+        state,
+        queries,
+        (destruction_answers, death_answers, effect_choices),
+        mutations,
+        destroyed,
+        requests,
+        cancellations,
+        recorded,
+        invalid_equipment,
+        terminal,
+    )
+}
+
+#[cold]
+#[inline(never)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "outlined slow finalizer when state-based actions occur"
+)]
+fn finalize_state_based_mutations(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    (destruction_answers, death_answers, effect_choices): ReplacementAnswers<'_>,
+    mut mutations: Vec<MagicEventKind>,
+    destroyed: Vec<vizier_core::ObjectId>,
+    mut requests: Vec<ZoneChangeRequest>,
+    cancellations: Vec<(vizier_core::ObjectId, [MagicEventKind; 2])>,
+    recorded: Vec<(vizier_core::ObjectId, crate::state::DamageState)>,
+    invalid_equipment: Vec<MagicEventKind>,
+    terminal: Vec<MagicEventKind>,
+) -> Result<Vec<MagicEventKind>, ActionError> {
+    let (pack, rules) = (queries.pack, queries.rules);
+    if !destroyed.is_empty() {
+        let mut combat = super::regeneration::CombatProgress::new();
+        let destruction = super::umbra_armor::plan_with_protections(
+            queries.query(state),
+            destroyed,
+            true,
+            &mut combat,
+            destruction_answers,
+            effect_choices,
+            false,
+        )
+        .map_err(|error| match error {
+            super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
+            super::umbra_armor::PlanError::Choice { target, options } => {
+                ActionError::Destruction { target, options }
+            }
+        })?;
+        mutations.extend(destruction.mutations);
+        requests.extend(destruction.requests);
+    }
     let mut seen = BTreeSet::new();
     requests.retain(|request| seen.insert(request.object));
     if !requests.is_empty() {
@@ -367,9 +413,13 @@ pub(super) fn mutations_with_choices(
     // The exiles are applied here so that the bodies of their rules are read
     // from the state before the move.
     let original = requests;
-    let requests = crate::state::replace_graveyard_requests(state, &context, &original)
-        .map_err(|_| EngineFault::ZoneChange)?
-        .into_owned();
+    let requests = if original.is_empty() {
+        Vec::new()
+    } else {
+        crate::state::replace_graveyard_requests(state, &context, &original)
+            .map_err(|_| EngineFault::ZoneChange)?
+            .into_owned()
+    };
     let mut shuffle_owners = Vec::new();
     let departures = if requests.is_empty() {
         None

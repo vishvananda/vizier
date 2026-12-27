@@ -236,6 +236,38 @@ pub(super) fn collect_in_flow(
         return Ok(());
     }
     let observations = observations()?;
+    collect_in_flow_matched(
+        query,
+        &sources,
+        &mut delayed,
+        observations,
+        caused_by,
+        output,
+        removals,
+        departure_limits,
+    )
+}
+
+#[inline(never)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "outlined slow path of collect_in_flow"
+)]
+fn collect_in_flow_matched(
+    query: RulesQuery<'_>,
+    sources: &[observation::TriggerSource],
+    delayed: &mut [(
+        crate::state::EffectId,
+        &crate::state::EffectState,
+        &crate::state::DelayedTriggerEffect,
+        bool,
+    )],
+    observations: Vec<observation::ObservedZoneChange>,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+    removals: &mut Vec<MagicEventKind>,
+    departure_limits: &mut DepartureLimits,
+) -> Result<(), EngineFault> {
     // A batch casts at most one spell.
     let query = observations
         .iter()
@@ -248,7 +280,7 @@ pub(super) fn collect_in_flow(
     grouped::collect(
         query,
         (&rules, &departure_limits.before),
-        &sources,
+        sources,
         &observations,
         caused_by,
         output,
@@ -259,7 +291,7 @@ pub(super) fn collect_in_flow(
         collect_catalog_triggers(
             query,
             (&rules, &cause, &departure_limits.before),
-            &sources,
+            sources,
             &observed_zone_change,
             caused_by,
             output,
@@ -281,7 +313,7 @@ pub(super) fn collect_in_flow(
             output,
             removals,
         )?;
-        for (id, effect, delayed_trigger, consumed) in &mut delayed {
+        for (id, effect, delayed_trigger, consumed) in delayed.iter_mut() {
             if *consumed {
                 continue;
             }

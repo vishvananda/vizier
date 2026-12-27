@@ -48,6 +48,8 @@ impl MagicEngine {
         }
     }
 
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_object_group(
         &self,
         viewer: PlayerId,
