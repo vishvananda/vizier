@@ -75,3 +75,9 @@ fn a_step_narrowed_to_your_turn_is_your_step() {
     let text = "At end of combat on your turn, if you attacked this turn, you gain 1 life.";
     assert_eq!(refusals("Creature", text), Vec::<String>::new());
 }
+
+#[test]
+fn your_activation_is_observed_beside_another_event() {
+    let text = "Whenever a creature you control enters and whenever you activate a power-up ability, you gain 1 life.";
+    assert_eq!(refusals("Creature", text), Vec::<String>::new());
+}
