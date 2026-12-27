@@ -170,6 +170,13 @@ fn forget_unread(engine: &MagicEngine, waiting: &mut ProgramEvaluation) -> Resul
             read.extend(register_flow::live_at_start(block));
         }
     }
+    // The inputs of the program stay: its checks read them at each pause.
+    read.extend(
+        program
+            .parameters
+            .iter()
+            .map(|parameter| (parameter.index, *parameter)),
+    );
     let values = &mut waiting.continuation.registers.values;
     for (index, value) in values.iter_mut().enumerate() {
         if !u16::try_from(index).is_ok_and(|index| read.contains_key(&index)) {
