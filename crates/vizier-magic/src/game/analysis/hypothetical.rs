@@ -1128,16 +1128,9 @@ fn declaring_player(engine: &MagicEngine) -> Option<PlayerId> {
     let combat = flow.combat.as_ref()?;
     match (flow.turn.step?, combat.stage) {
         (StepKind::DeclareAttackers, CombatStage::Beginning) => engine.active_player(),
-        (StepKind::DeclareBlockers, CombatStage::AttackersDeclared) => {
-            engine
-                .blocker_due(combat)
-                .or_else(|| {
-                    // Nobody can block, so the view offers the declaration to
-                    // every defending player, and the first of them acts.
-                    combat.defending_players.iter().min().copied()
-                })
-                .map(|defender| crate::game::rule_query_effect::block_declarer(engine, defender))
-        }
+        (StepKind::DeclareBlockers, CombatStage::AttackersDeclared) => engine
+            .next_block_declaration(combat)
+            .map(|defender| crate::game::rule_query_effect::block_declarer(engine, defender)),
         _ => None,
     }
 }

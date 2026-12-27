@@ -599,6 +599,19 @@ impl MagicEngine {
         })
     }
 
+    /// The defending player whose declaration comes next: the one that has a
+    /// block to declare, or when nobody can block, the first one in APNAP
+    /// order that is still in the game and has not declared (rule 800.4a).
+    pub(super) fn next_block_declaration(&self, combat: &CombatState) -> Option<PlayerId> {
+        self.blocker_due(combat).or_else(|| {
+            self.players_in_apnap_order().into_iter().find(|player| {
+                combat.defending_players.contains(player)
+                    && self.rules_query().player_is_playing(*player)
+                    && !combat.declared_defenders.contains(player)
+            })
+        })
+    }
+
     /// The defending players whose blocks `player` can declare now: their own,
     /// or those that an effect gave to `player` (rule 509.1). A declarer who
     /// is not the next one can only say that there is nothing to block. The
