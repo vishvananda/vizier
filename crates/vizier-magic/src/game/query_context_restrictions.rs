@@ -199,21 +199,16 @@ impl RulesQuery<'_> {
         host: vizier_core::ObjectId,
         attachment: vizier_core::ObjectId,
     ) -> bool {
-        let (Ok(attached), Ok(holder)) = (
-            self.current_characteristics_shared(attachment),
-            self.current_characteristics_shared(host),
-        ) else {
+        let Ok(attached) = self.current_characteristics_shared(attachment) else {
             return false;
         };
         let aura = self.pack.catalog().registries.subtypes.id_for("Aura");
         if aura.is_some_and(|aura| attached.type_line.subtypes.contains(&aura)) {
             return self.can_attach_aura(attachment, host);
         }
-        crate::game::equipment_attachment::legal_type_relationship(
-            self.pack,
-            &attached.type_line,
-            &holder.type_line,
-        ) && self.can_attach_equipment(attachment, host)
+        // It reads the types of both, and an Equipment with reconfigure is no
+        // creature as it becomes attached (rule 702.151b).
+        self.can_attach_equipment(attachment, host)
     }
 
     pub(in crate::game) fn prevent_protected_damage(
