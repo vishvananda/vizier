@@ -206,5 +206,6 @@ fn reopened(
                 .pending_variable_decision()
                 .map(MagicOutcome::SuspendedVariables)
         })
+        .or_else(|| engine.pending_entry_value_decision())
         .ok_or(EngineFault::InvalidInFlightCursor)
 }
