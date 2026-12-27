@@ -20,7 +20,7 @@ pub(super) fn is_mark(cards: PlayPermissionCards) -> bool {
         PlayPermissionCards::OwnCard
         | PlayPermissionCards::ZoneCards
         | PlayPermissionCards::Granted
-        | PlayPermissionCards::ExiledWith => false,
+        | PlayPermissionCards::ExiledWith(_) => false,
     }
 }
 
@@ -70,6 +70,6 @@ pub(super) fn face_predicate<'a>(row: &StaticPlayPermission<'a>) -> Option<&'a O
         PlayPermissionCards::OwnCard
         | PlayPermissionCards::ZoneCards
         | PlayPermissionCards::Granted
-        | PlayPermissionCards::ExiledWith => super::arrival::face_predicate(row),
+        | PlayPermissionCards::ExiledWith(_) => super::arrival::face_predicate(row),
     }
 }

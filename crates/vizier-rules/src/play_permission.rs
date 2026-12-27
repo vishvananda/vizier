@@ -35,12 +35,21 @@ pub enum PlayPermissionCards {
     /// The cards in exile on the record of the permission's source (rule
     /// 607.2a) that satisfy the predicate, whoever owns them. A face-down
     /// card is not named.
-    ExiledWith,
+    ExiledWith(RecordOwner),
     /// The cards in exile that have a counter of one kind and satisfy the
     /// predicate, of the owners that the mark names. The first conjunct of
     /// the predicate is the counter test. The ability functions on the
     /// battlefield.
     Marked(ExileMark),
+}
+
+/// Whose cards of the exile record a permission names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum RecordOwner {
+    /// Cards of every owner.
+    Any,
+    /// Cards that the permitted player owns (rule 108.3).
+    Permitted,
 }
 
 /// Whose marked cards a permission names.
@@ -411,8 +420,9 @@ impl PlayPermission {
                 }
                 PlayZone::LibraryTop => false,
             },
-            PlayPermissionCards::ExiledWith => {
-                matches!(self.zone, PlayZone::Exile)
+            PlayPermissionCards::ExiledWith(owner) => {
+                (matches!(owner, RecordOwner::Any) || self.terms.mana_price_code() < 3)
+                    && matches!(self.zone, PlayZone::Exile)
                     && !self.terms.life
                     && matches!(self.terms.entry, EntryTerm::None)
             }
@@ -433,7 +443,7 @@ impl PlayPermission {
         if matches!(self.actions, PlayActions::SpellsAsFlash)
             && !matches!(
                 self.cards,
-                PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith
+                PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith(_)
             )
         {
             return false;
@@ -445,7 +455,7 @@ impl PlayPermission {
                 PlayActions::Spells | PlayActions::SpellsAsFlash => true,
                 PlayActions::LandsAndSpells => matches!(
                     self.cards,
-                    PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith
+                    PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith(_)
                 ),
                 PlayActions::Lands => false,
             },
@@ -456,7 +466,7 @@ impl PlayPermission {
                     || uses == 1
                         && matches!(
                             self.cards,
-                            PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith
+                            PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith(_)
                         )
             }
         }
@@ -506,7 +516,7 @@ impl PlayPermission {
                 PlayPermissionCards::OwnCard
                 | PlayPermissionCards::ZoneCards
                 | PlayPermissionCards::Granted
-                | PlayPermissionCards::ExiledWith
+                | PlayPermissionCards::ExiledWith(_)
                 | PlayPermissionCards::Marked(_) => 0,
             };
         }
@@ -514,11 +524,12 @@ impl PlayPermission {
             PlayPermissionCards::OwnCard if code == 0 => 1,
             PlayPermissionCards::ZoneCards if code == 0 => 2,
             PlayPermissionCards::Granted if code < 12 => 3 + code,
-            PlayPermissionCards::ExiledWith if code < 12 => 232 + code,
+            PlayPermissionCards::ExiledWith(RecordOwner::Any) if code < 12 => 232 + code,
+            PlayPermissionCards::ExiledWith(RecordOwner::Permitted) if code < 3 => 251 + code,
             PlayPermissionCards::Marked(ExileMark::Owned) if code < 3 => 244 + code,
             PlayPermissionCards::Marked(ExileMark::NotOwned) if code < 3 => 247 + code,
             // No reader takes an entry term here, so no tag names one.
-            PlayPermissionCards::ExiledWith | PlayPermissionCards::Marked(_) => 0,
+            PlayPermissionCards::ExiledWith(_) | PlayPermissionCards::Marked(_) => 0,
             PlayPermissionCards::OwnCard => 16 + 3 * code,
             PlayPermissionCards::ZoneCards => 17 + 3 * code,
             PlayPermissionCards::Granted => 18 + 3 * code,
@@ -541,7 +552,14 @@ impl PlayPermission {
             2 => (PlayPermissionCards::ZoneCards, 0),
             3..=14 => (PlayPermissionCards::Granted, cards - 3),
             Self::COLORLESS_GRANT => (PlayPermissionCards::Granted, 2 * PlayTerms::MANA_CODES),
-            232..=243 => (PlayPermissionCards::ExiledWith, cards - 232),
+            232..=243 => (
+                PlayPermissionCards::ExiledWith(RecordOwner::Any),
+                cards - 232,
+            ),
+            251..=253 => (
+                PlayPermissionCards::ExiledWith(RecordOwner::Permitted),
+                cards - 251,
+            ),
             244..=246 => (PlayPermissionCards::Marked(ExileMark::Owned), cards - 244),
             247..=249 => (
                 PlayPermissionCards::Marked(ExileMark::NotOwned),

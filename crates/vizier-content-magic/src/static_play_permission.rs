@@ -120,7 +120,7 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                         ..permission.terms
                     } == PlayTerms::NORMAL
                 }
-                (PlayPermissionCards::ExiledWith, PlayZone::Exile) => {
+                (PlayPermissionCards::ExiledWith(_), PlayZone::Exile) => {
                     PlayTerms {
                         free: false,
                         mana: GrantMana::Normal,
@@ -129,7 +129,7 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                 }
                 (
                     PlayPermissionCards::ZoneCards
-                    | PlayPermissionCards::ExiledWith
+                    | PlayPermissionCards::ExiledWith(_)
                     | PlayPermissionCards::OwnCard
                     | PlayPermissionCards::Granted
                     | PlayPermissionCards::Marked(_),
@@ -250,7 +250,7 @@ fn predicate_fits(
         PlayPermissionCards::OwnCard
         | PlayPermissionCards::ZoneCards
         | PlayPermissionCards::Granted
-        | PlayPermissionCards::ExiledWith => predicate,
+        | PlayPermissionCards::ExiledWith(_) => predicate,
     };
     face.map_or(no_words, spell_cost_predicate_is_supported)
 }

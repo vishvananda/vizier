@@ -205,6 +205,8 @@ mod gram56_tests;
 mod gram57_tests;
 #[cfg(test)]
 mod gram58_tests;
+#[cfg(test)]
+mod gram59_tests;
 mod granted_static;
 mod hand_size_rule;
 #[cfg(test)]
