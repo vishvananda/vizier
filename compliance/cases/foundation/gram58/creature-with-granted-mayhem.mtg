@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.gram58.creature_with_granted_mayhem";
+case = "The creature half is cast with a granted mayhem for its own mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram58"];
+covers = ["715.3", "702.187b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "aa5b06a4-90c3-45e7-ab83-cb5c96ded21d" as $card { owner = A; controller = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $giant; };
+  A cast $giant choosing { mode_group 1 = [mode 1]; };
+}

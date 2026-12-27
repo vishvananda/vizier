@@ -69,8 +69,8 @@ pub(super) fn is_land_with_spell_face(pack: &CardPack, card: CardDefId) -> bool 
 }
 
 /// Whether a permission lets `player` cast the Adventure face of a card in a
-/// graveyard or in exile. The cast then asks which face it is for (rules
-/// 715.3 and 715.3a).
+/// graveyard, in exile or on top of their library. The cast then asks which
+/// face it is for (rules 715.3 and 715.3a).
 pub(super) fn is_granted_adventure(
     engine: &MagicEngine,
     object: ObjectId,
@@ -80,27 +80,29 @@ pub(super) fn is_granted_adventure(
     let Some(card) = query.object(object) else {
         return false;
     };
-    let exiled = card.location == query.location(ZoneKind::Exile, None);
-    if !matches!(card.role, ObjectRole::ZoneCard)
-        || !exiled && !engine.object_in_player_region(object, ZoneKind::Graveyard, player)
-    {
-        return false;
-    }
-    engine
+    // Only a card with a spell face has something to ask.
+    let Some(adventure) = engine
         .card_definition(object)
         .and_then(|definition| spell_face(&engine.pack, definition))
-        .is_some_and(|adventure| {
-            super::play_grant::permits_face(engine, player, object, adventure)
-                || exiled
-                    && super::play_permission::cast_grants(
-                        engine,
-                        player,
-                        object,
-                        adventure,
-                        &StackChoices::default(),
-                    )
-                    .allows_one()
-        })
+    else {
+        return false;
+    };
+    let exiled = card.location == query.location(ZoneKind::Exile, None);
+    let in_zone = matches!(card.role, ObjectRole::ZoneCard)
+        && (exiled || engine.object_in_player_region(object, ZoneKind::Graveyard, player));
+    if !in_zone && !super::library_top_permission::is_top(engine, player, object) {
+        return false;
+    }
+    super::play_grant::permits_face(engine, player, object, adventure)
+        || super::mayhem::can_play(engine, object, player)
+        || super::play_permission::cast_grants(
+            engine,
+            player,
+            object,
+            adventure,
+            &StackChoices::default(),
+        )
+        .allows_one()
 }
 
 /// A static rule can give flash to one face of the card only. The player
