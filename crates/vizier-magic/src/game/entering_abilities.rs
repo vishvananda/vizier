@@ -157,6 +157,10 @@ impl RulesQuery<'_> {
     }
 
     fn may_change_entry_abilities(&self, own: &[AbilityDefId]) -> Result<bool, EngineFault> {
+        // Humility and the like take an entry ability away (rule 613.1f).
+        if self.entry_abilities_may_be_lost()? {
+            return Ok(true);
+        }
         if !self.pack.grants_entry_abilities() {
             return Ok(false);
         }
@@ -177,7 +181,20 @@ impl RulesQuery<'_> {
                 .map_err(|_| EngineFault::Characteristics)?)
     }
 
-    /// `own` without the replacement abilities that `entrant` lost, and one
+    /// Whether a static ability on the battlefield takes abilities away.
+    pub(in crate::game) fn entry_abilities_may_be_lost(&self) -> Result<bool, EngineFault> {
+        Ok(!self
+            .state
+            .static_ability_removal_sources(
+                self.address().game,
+                self.pack.catalog(),
+                self.characteristic_rules,
+            )
+            .map_err(|_| EngineFault::Characteristics)?
+            .is_empty())
+    }
+
+    /// `own` without the abilities that `entrant` lost, and one
     /// entry for each instance of a replacement ability that it gained:
     /// each instance applies by itself (rules 113.2c and 614.1c).
     pub(in crate::game) fn held_as_it_enters(
@@ -195,7 +212,8 @@ impl RulesQuery<'_> {
                 .is_some_and(|ability| ability.programs.replacement.is_some())
         };
         let mut entering = own;
-        entering.retain(|id| !replaces(id) || current.abilities.contains(id));
+        let lost = self.entry_abilities_may_be_lost()?;
+        entering.retain(|id| !(lost || replaces(id)) || current.abilities.contains(id));
         let gained: std::collections::BTreeSet<_> =
             current.abilities.iter().copied().filter(replaces).collect();
         for id in gained {

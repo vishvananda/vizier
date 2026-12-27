@@ -38,11 +38,36 @@ fn abilities(
 }
 
 pub(super) fn applies(engine: &MagicEngine, stack_object: ObjectId) -> bool {
-    abilities(engine, stack_object).is_some_and(|abilities| {
-        abilities
-            .iter()
+    let Some(printed) = abilities(engine, stack_object) else {
+        return false;
+    };
+    let copies = |ids: &[AbilityDefId]| {
+        ids.iter()
             .any(|&ability| engine.pack.copy_entry(ability).is_some())
-    })
+    };
+    if !copies(&printed) {
+        return false;
+    }
+    let Some(ObjectRole::Spell(spell)) = engine
+        .state
+        .objects()
+        .get(stack_object)
+        .map(|object| &object.role)
+    else {
+        return true;
+    };
+    // A permanent that would have no ability does not copy (rule 614.12). A
+    // failed preview leaves the question to the entry, which reports it.
+    engine
+        .rules_query()
+        .entering_abilities(
+            stack_object,
+            spell.controller,
+            None,
+            None,
+            printed.into_owned(),
+        )
+        .map_or(true, |kept| copies(&kept))
 }
 
 /// The next copy effect that `entrant` can apply, with its pool.
