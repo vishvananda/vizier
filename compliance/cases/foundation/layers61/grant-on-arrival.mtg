@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers61.a_returned_permanent_gains_a_whole_ability";
+case = "Princess Yue returns as a land with a granted mana ability while a third player watches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61", "persistence:layers61-grant_on_arrival", "boundary:recipient-root-order"];
+covers = ["613.1f", "611.2e", "603.10a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, blue: 1, colorless: 1 };
+  card oracle "08c59e5e-d01c-49b7-a812-8ea75e9e945d" as $yue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $yue;
+  checkpoint;
+  A cast $twiddle targeting $yue;
+  A choose for $twiddle choice 0 = untap;
+  checkpoint;
+  A activate $yue ability printed 3;
+}

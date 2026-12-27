@@ -146,6 +146,16 @@ fn create(
         })?,
     };
     let contributions = lower_changes(lowering, scope, changes, None, false)?;
+    // The host of a returned Aura is found before its granted abilities are
+    // on it.
+    let becomes_aura = changes
+        .iter()
+        .any(|change| matches!(change, ir::Change::Subtypes(edit) if gives_aura(edit)));
+    // A printed ability loss beside a grant as a permanent arrives has no
+    // proven order (rule 613.7a), so that form stays refused.
+    let loses_abilities = contributions
+        .iter()
+        .any(|change| matches!(change.kind, Emission::AbilityLoss));
     for change in &contributions {
         match change.kind {
             Emission::Contribution(_)
@@ -154,6 +164,7 @@ fn create(
             | Emission::ColorProtection
             | Emission::AbilityLoss
             | Emission::Captured(_) => {}
+            Emission::GrantedInstance if !becomes_aura && !loses_abilities => {}
             Emission::GrantedStatic | Emission::GrantedInstance => {
                 return Err(lowering.refuse(
                     "Change",
@@ -219,5 +230,22 @@ fn create(
             });
             Ok(())
         }
+    }
+}
+
+/// Whether the edit can give its object the Aura subtype.
+fn gives_aura(edit: &ir::SubtypeEdit) -> bool {
+    use oracle_ir_grammar::model::mtg_types::{EnchantmentType, SubType};
+    match edit {
+        ir::SubtypeEdit::Add(types) => types.iter().any(|kind| matches!(kind, SubType::Aura)),
+        ir::SubtypeEdit::Replace(replacement) => match replacement {
+            ir::SubtypeReplacement::Enchantment(types) => types
+                .iter()
+                .any(|kind| matches!(kind, EnchantmentType::Aura)),
+            ir::SubtypeReplacement::Land(_)
+            | ir::SubtypeReplacement::Artifact(_)
+            | ir::SubtypeReplacement::Creature(_) => false,
+        },
+        ir::SubtypeEdit::Remove(_) | ir::SubtypeEdit::Clear(_) => false,
     }
 }
