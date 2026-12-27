@@ -553,7 +553,7 @@ pub(in crate::oracle_node) fn check_links(
     ability: &ir::Ability,
     node: NodeAbility,
 ) -> Lowered<NodeAbility> {
-    if grants(&node).is_some_and(|bodies| bodies <= 1) {
+    if grants(&node).is_some_and(|bodies| bodies <= 1) || shared_chapters(&node) {
         return Ok(node);
     }
     Err(lowering.refuse(
@@ -561,6 +561,37 @@ pub(in crate::oracle_node) fn check_links(
         ability,
         NodeCapability::Engine("more than one ability grant beneath one printed ability"),
     ))
+}
+
+/// The chapters of one line, as in "I, II", are one ability with one body
+/// (rule 714.2c). The line joins them only when they are alike, so their
+/// grant is one grant.
+fn shared_chapters(node: &NodeAbility) -> bool {
+    let NodeAbility::Group(group) = node else {
+        return false;
+    };
+    if group.kind != GroupKind::Chapters {
+        return false;
+    }
+    let mut first: Option<&Box<NodeTriggered>> = None;
+    for part in &group.parts {
+        if grants(&part.ability) == Some(0) {
+            continue;
+        }
+        let NodeAbility::Triggered(chapter) = &part.ability else {
+            return false;
+        };
+        let Some(first) = first else {
+            first = Some(chapter);
+            continue;
+        };
+        let mut alike = chapter.clone();
+        alike.trigger.spec.event = first.trigger.spec.event;
+        if alike != *first {
+            return false;
+        }
+    }
+    first.is_some_and(|first| first.body.continuous_grants.len() == 1)
 }
 
 /// The number of bodies beneath one printed ability that grant, or `None`
