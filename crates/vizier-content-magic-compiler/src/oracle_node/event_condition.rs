@@ -154,12 +154,54 @@ pub(super) fn all_attack(
     filtered(lowering, event, &declaration, &condition)
 }
 
+/// The same event with "their turn" in its players, for a first act of the
+/// turn that only your own turn counts.
+fn own_turn_first(inner: &ir::EventSpec, condition: &ir::Condition) -> Option<ir::EventSpec> {
+    let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+    if !matches!(
+        condition,
+        ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController)
+    ) {
+        return None;
+    }
+    let ir::EventSpec::FirstEachTurn(counted) = inner else {
+        return None;
+    };
+    let ir::EventSpec::Player {
+        event,
+        players,
+        objects: None,
+    } = counted.as_ref()
+    else {
+        return None;
+    };
+    matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    )
+    .then(|| {
+        ir::EventSpec::FirstEachTurn(Box::new(ir::EventSpec::Player {
+            event: *event,
+            players: ir::PlayerSet::Intersection(vec![
+                you,
+                ir::PlayerSet::One(ir::PlayerRef::Active),
+            ]),
+            objects: None,
+        }))
+    })
+}
+
 pub(super) fn filtered(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
     inner: &ir::EventSpec,
     condition: &ir::Condition,
 ) -> Lowered<NodeTrigger> {
+    // "For the first time during each of your turns": the count of the acts
+    // of your own turn.
+    if let Some(in_turn) = own_turn_first(inner, condition) {
+        return lowering.field("event", |lowering| trigger::lower_event(lowering, &in_turn));
+    }
     let mut observed = lowering.field("event", |lowering| trigger::lower_event(lowering, inner))?;
     if let ir::Condition::Not(excepted) = condition
         && matches!(

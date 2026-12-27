@@ -4,11 +4,13 @@
 //! is one reading of the turn history, tested as the event happens. Both
 //! counts include the events before the source entered (rule 603.2).
 
-use vizier_content_magic::ObjectAct;
+use std::borrow::Cow;
+
+use vizier_content_magic::{EventRole, ObjectAct};
 use vizier_rules::{
     Capability, DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction,
-    IntegerComparison, ObjectPredicate, Operation, PlayerFact, Program, ProgramKind, Register,
-    ValueType,
+    IntegerComparison, ObjectPredicate, Operation, PlayerFact, Program, ProgramKind, QueryKind,
+    Register, ValueType,
 };
 
 use super::super::bindings::Scope;
@@ -469,9 +471,22 @@ fn counted_act(event: ir::PlayerEvent) -> Option<PlayerFact> {
     }
 }
 
+/// "During their turn": the players of a counted act who are also the active
+/// player.
+fn in_own_turn(players: &ir::PlayerSet) -> Option<&ir::PlayerSet> {
+    let ir::PlayerSet::Intersection(parts) = players else {
+        return None;
+    };
+    let [base, ir::PlayerSet::One(ir::PlayerRef::Active)] = parts.as_slice() else {
+        return None;
+    };
+    Some(base)
+}
+
 /// The observer tests the count after the history records its event, so the
 /// first event of the turn counts one. The reading is one pass over the facts
-/// of the turn for each new trigger.
+/// of the turn for each new trigger. Another player than the controller is
+/// named by the event.
 fn history_ordinal(
     lowering: &mut Lowering,
     counted: &ir::EventSpec,
@@ -479,10 +494,11 @@ fn history_ordinal(
     fact: PlayerFact,
     nth: u32,
 ) -> Lowered<NodeTrigger> {
-    if !matches!(
-        players,
-        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-    ) {
+    let (players, own_turn) = match in_own_turn(players) {
+        Some(base) => (base, true),
+        None => (players, false),
+    };
+    if scope_of(players).is_none() {
         return Err(lowering.field("event", |lowering| {
             lowering.refuse(
                 "PlayerSet",
@@ -499,21 +515,66 @@ fn history_ordinal(
             NodeCapability::Engine("player event observer zone"),
         ));
     }
-    let mut trigger = lowering.field("event", |lowering| super::lower_event(lowering, counted))?;
+    // "In their turn" leaves the players of the act to the event itself.
+    let acted = if own_turn && let ir::EventSpec::Player { event, objects, .. } = counted {
+        Cow::Owned(ir::EventSpec::Player {
+            event: *event,
+            players: players.clone(),
+            objects: objects.clone(),
+        })
+    } else {
+        Cow::Borrowed(counted)
+    };
+    let mut trigger = lowering.field("event", |lowering| super::lower_event(lowering, &acted))?;
     let observation = trigger.spec.observation_condition.take().map(Box::new);
+    let own = matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    );
     trigger.spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
-        condition: Box::new(count_is(fact, nth)),
+        condition: Box::new(count_is(lowering, fact, nth, own, own_turn)?),
         observation,
     });
     Ok(trigger)
 }
 
-fn count_is(fact: PlayerFact, nth: u32) -> Program {
+fn count_is(
+    lowering: &mut Lowering,
+    fact: PlayerFact,
+    nth: u32,
+    own: bool,
+    own_turn: bool,
+) -> Lowered<Program> {
     let mut scope = Scope::default();
     scope.emitter.read_only();
-    let controller = scope.controller();
-    let count = super::super::player_facts::read(&mut scope, controller, fact);
-    fail_unless_equal(scope, count, nth)
+    let player = if own {
+        scope.controller()
+    } else {
+        scope.emitter.parameter(ValueType::Player)
+    };
+    let count = super::super::player_facts::read(&mut scope, player, fact);
+    if own_turn {
+        let active =
+            super::super::players::lower_player(lowering, &mut scope, &ir::PlayerRef::Active)?;
+        let theirs = scope.emitter.register(ValueType::Bool);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: theirs,
+            kind: QueryKind::SamePlayer,
+            inputs: vec![player, active],
+        });
+        scope.emitter.push(super::super::flow::conditional(
+            theirs,
+            false,
+            Vec::new(),
+            vec![Operation::Fail { code: 1 }],
+        ));
+    }
+    let mut program = fail_unless_equal(scope, count, nth);
+    if !own {
+        vizier_content_magic::tag_event_parameter(&mut program, EventRole::Player, player);
+    }
+    Ok(program)
 }
 
 /// Close an event condition that holds when the count is `nth`.

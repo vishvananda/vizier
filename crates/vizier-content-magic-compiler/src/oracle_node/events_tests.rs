@@ -225,18 +225,11 @@ fn a_counted_player_act_is_read_from_the_turn_history() {
 
 #[test]
 fn an_act_that_the_history_does_not_count_is_refused() {
-    for (text, gap) in [
-        (
-            "Whenever you investigate for the first time each turn, draw a card.",
-            "investigation count of a turn",
-        ),
-        (
-            "Whenever an opponent loses life for the first time each turn, draw a card.",
-            "turn count of the player who acts at observation",
-        ),
-    ] {
-        refuses("Enchantment", text, NodeCapability::Engine(gap));
-    }
+    refuses(
+        "Enchantment",
+        "Whenever you investigate for the first time each turn, draw a card.",
+        NodeCapability::Engine("investigation count of a turn"),
+    );
 }
 
 /// The observer fires as the mana spent this turn reaches the number
