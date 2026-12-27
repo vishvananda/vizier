@@ -811,6 +811,7 @@ impl MagicEngine {
                                     ) == Some(in_flight.decision_player))
                                 || super::super::resolution_evaluation::is_resolving(self, object)
                                 || super::super::resolution_object_set_choice::is_selection_subject(self, in_flight.subject)
+                                || super::super::commander_redirect::pending_choice(self).is_some()
                                 || current_object_choice(self, object).is_some()
                                 || super::super::optional_resolution::choice(self, object, ability)
                                     .is_some()
@@ -1168,6 +1169,7 @@ impl MagicEngine {
             }
             super::super::in_flight::InFlightStage::ObjectGroupChoice { .. } => {
                 super::super::resolution_object_set_choice::current_choice(self, object).is_some()
+                    || super::super::commander_redirect::pending_choice(self).is_some()
                     || super::super::resolution_evaluation::devour::pending(self)
                     || in_flight_entry_exile(self, object)
                     || super::super::chosen_hand_discard::current_choice(self, object).is_some()

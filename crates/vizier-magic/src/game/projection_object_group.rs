@@ -303,6 +303,12 @@ impl MagicEngine {
             ObjectGroupChoiceKind::RevealHandCards => "Reveal matching cards from your hand",
             ObjectGroupChoiceKind::PhaseOutSubset => "Choose any number of targets to phase out",
             ObjectGroupChoiceKind::FaceUpHost => "Choose a creature to attach this to",
+            // CR 903.9b: the commander has not moved yet.
+            ObjectGroupChoiceKind::CommanderReturn
+                if crate::game::commander_redirect::pending_choice(self).is_some() =>
+            {
+                "Choose commanders to put into the command zone instead"
+            }
             ObjectGroupChoiceKind::CommanderReturn => {
                 "Choose commanders to return to the command zone"
             }
