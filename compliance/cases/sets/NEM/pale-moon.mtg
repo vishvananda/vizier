@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NEM.pale-moon";
+case = "Under Pale Moon the nonbasic lands of both players produce colorless mana and a basic Island does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Pale Moon"];
+covers = ["106.12", "614.1a", "611.2a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "78e3a3c3-3091-46ab-a47a-86b7db68ced4" as $moon { owner = A; zone = hand; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $wail { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = hand; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $theirs { owner = B; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $u1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $u2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $moon;
+  A cast $wail targeting $crab;
+  A cast $wizard;
+  A pass priority;
+  B cast $theirs targeting $crab2;
+}

@@ -210,7 +210,7 @@ pub(super) fn land_bonus(program: &ir::Program) -> Option<super::NodeBody> {
         return None;
     };
     let (land, mana) = tap_bonus(operation)?;
-    land_change(Some(land), mana)
+    land_change(Some(land), None, mana)
 }
 
 pub(super) fn tap_bonus(
@@ -351,7 +351,7 @@ pub(super) fn controlled_production(program: &ir::Program) -> Option<super::Node
                 event:
                     ir::ReplacementEvent::ProduceMana {
                         sources: Filter::AllOf(filters),
-                        by: Some(AbilityController),
+                        by,
                     },
                 duration: ir::Duration::EndOfTurn,
                 limit: ir::ReplacementLimit::UntilExpired,
@@ -362,19 +362,30 @@ pub(super) fn controlled_production(program: &ir::Program) -> Option<super::Node
     else {
         return None;
     };
-    if filters.len() != 2
-        || !filters.iter().any(|f| {
-            matches!(
-                f,
-                Filter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)
-            )
-        })
-        || !filters
-            .iter()
-            .any(|f| matches!(f, Filter::ControlledBy(One(AbilityController))))
-    {
+    let land = |filter: &Filter| {
+        matches!(
+            filter,
+            Filter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)
+        )
+    };
+    let own = |filter: &Filter| matches!(filter, Filter::ControlledBy(One(AbilityController)));
+    let nonbasic = |filter: &Filter| {
+        matches!(filter, Filter::Not(inner) if matches!(
+            inner.as_ref(),
+            Filter::Supertype(oracle_ir_grammar::model::mtg_types::SuperType::Basic)
+        ))
+    };
+    if filters.len() != 2 || !filters.iter().any(land) {
         return None;
     }
+    // The lands that the controller taps, or the nonbasic lands of everyone.
+    let marker = match by {
+        Some(AbilityController) if filters.iter().any(own) => None,
+        None if filters.iter().any(nonbasic) => {
+            Some(vizier_content_magic::NONBASIC_LAND_MANA_MARKER_CAPTURE)
+        }
+        Some(_) | None => return None,
+    };
     let [
         ir::Instruction::Effect {
             operation:
@@ -391,11 +402,12 @@ pub(super) fn controlled_production(program: &ir::Program) -> Option<super::Node
     else {
         return None;
     };
-    land_change(None, mana)
+    land_change(None, marker, mana)
 }
 
 fn land_change(
     land: Option<crate::BasicLandType>,
+    marker: Option<u16>,
     mana: &ir::ManaProduction,
 ) -> Option<super::NodeBody> {
     use crate::compiler_mana_replacement::{
@@ -413,7 +425,7 @@ fn land_change(
     } else {
         (
             ContributionKind::ReplaceManaProduction,
-            ACTIVATED_MANA_REPLACE_MARKER_CAPTURE,
+            marker.unwrap_or(ACTIVATED_MANA_REPLACE_MARKER_CAPTURE),
             None,
         )
     };

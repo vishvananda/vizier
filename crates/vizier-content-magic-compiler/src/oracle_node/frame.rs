@@ -2437,6 +2437,7 @@ fn unannounced_body(
             .or_else(|| super::keyword_action::time_travel(program, ProgramKind::Resolution))
             .or_else(|| super::delayed::copy_next_spell(program))
             .or_else(|| super::mana::land_bonus(program))
+            .or_else(|| super::mana::controlled_production(program))
     {
         return Some(Ok(body));
     }

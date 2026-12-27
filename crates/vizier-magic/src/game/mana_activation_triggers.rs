@@ -20,6 +20,9 @@ use crate::state::{
     ManaUnit, ObjectReference, ObjectRole, RuleQueryKind, RuleTag, TypedValue, ZoneKind,
 };
 
+/// The captured land type of a change of every nonbasic land.
+pub(super) const NONBASIC_LANDS: i64 = -1;
+
 /// A captured permission effect that changes the mana produced by a matching
 /// basic-land subtype. Its captures are land-type bit, output kind tag, and
 /// either a positive added amount or -1 for replacement.
@@ -667,6 +670,15 @@ fn mana_production_effect_matches(
 ) -> bool {
     if land_type == 0 {
         return effect_controller == Some(land_controller);
+    }
+    if land_type == NONBASIC_LANDS {
+        return query
+            .pack
+            .catalog()
+            .registries
+            .supertypes
+            .id_for("Basic")
+            .is_none_or(|basic| !characteristics.type_line.supertypes.contains(&basic));
     }
     vizier_content_magic::BasicLandType::ALL
         .into_iter()

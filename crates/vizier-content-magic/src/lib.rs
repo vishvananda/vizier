@@ -7,6 +7,9 @@ pub mod attached_upkeep_object_return;
 mod card_types;
 mod casting_grant;
 pub use card_types::DeckCardType;
+/// The capture that marks a mana production change of every nonbasic land, of
+/// any player, among the changes that name no land type.
+pub const NONBASIC_LAND_MANA_MARKER_CAPTURE: u16 = 8;
 pub mod chosen_color_mana_choice;
 pub mod chosen_color_protection;
 pub mod chosen_colors;

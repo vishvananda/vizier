@@ -954,6 +954,12 @@ fn mana_production_modification_mutation(
     let land_type = mutation.land_type.map(|land_type| {
         super::text_words::basic_land_type(engine, context.duration_source, land_type)
     });
+    let lands =
+        if mutation.marker_capture == vizier_content_magic::NONBASIC_LAND_MANA_MARKER_CAPTURE {
+            super::mana_activation_triggers::NONBASIC_LANDS
+        } else {
+            land_type.map_or(0, |value| i64::from(value.runtime_bit()))
+        };
     Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id: effect_id,
         game: engine.address().game,
@@ -970,11 +976,7 @@ fn mana_production_modification_mutation(
             priority: 0,
         }),
         captured: vec![
-            TypedValue::Integer(
-                land_type
-                    .map_or(0, |value| i64::from(value.runtime_bit()))
-                    .into(),
-            ),
+            TypedValue::Integer(lands.into()),
             TypedValue::Integer((mutation.output as i64).into()),
             TypedValue::Integer(mutation.amount.into()),
         ],
