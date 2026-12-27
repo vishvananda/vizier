@@ -82,22 +82,31 @@ impl<'a> Resolution<'a> {
             })
     }
 
-    fn life_events(&self, engine: &MagicEngine) -> Vec<MagicEventKind> {
-        self.players
-            .iter()
-            .filter_map(|player| {
-                if self.receipts.get(player) != Some(&true) {
-                    return None;
-                }
-                let before = engine.player(*player)?.life;
-                (before != self.total).then_some(MagicEventKind::LifeChanged {
-                    game: engine.state.active_game_id(),
-                    player: *player,
-                    before,
-                    after: self.total,
-                })
-            })
-            .collect()
+    /// Setting a life total is a gain or a loss of the difference, which
+    /// replacements and prohibitions apply to (rule 119.5).
+    fn life_events(&self, engine: &MagicEngine) -> Result<Vec<MagicEventKind>, EngineFault> {
+        let mut events = Vec::new();
+        for player in &self.players {
+            if self.receipts.get(player) != Some(&true) {
+                continue;
+            }
+            let Some(state) = engine.player(*player) else {
+                continue;
+            };
+            let change = self
+                .total
+                .get()
+                .checked_sub(state.life.get())
+                .ok_or(EngineFault::LifeOverflow)?;
+            let event = super::effect_creation::life_change_after(
+                engine.rules_query(),
+                *player,
+                change,
+                events.iter(),
+            )?;
+            events.extend(event);
+        }
+        Ok(events)
     }
 }
 
@@ -237,7 +246,7 @@ pub(super) fn after_departure(
         super::adventure_layout::resolved_spell_move(engine.rules_query(), object, owner)?;
     Ok((
         BoundaryPlan {
-            middle: phase.life_events(engine),
+            middle: phase.life_events(engine)?,
             zone_change_batches: vec![vec![request]],
             after: vec![super::resolve::stop_resolving(engine, object)],
             ..BoundaryPlan::default()
@@ -306,7 +315,7 @@ fn finish_visit(
         let phase = Resolution::load(staged, object)?;
         Ok::<_, EngineFault>(match phase.next(staged) {
             Some((_, player, _)) => (Some(player), Vec::new()),
-            None => (None, phase.life_events(staged)),
+            None => (None, phase.life_events(staged)?),
         })
     })?;
     if let Some(chooser) = chooser {
