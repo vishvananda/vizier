@@ -311,6 +311,7 @@ fn restriction_place(
         | R::DescribedBlock { .. }
         | R::ByPlayer { .. }
         | R::SpellRule { .. }
+        | R::ControllerDamageKeepsLife
         | R::ControllerHasHexproof
         | R::ControllerIgnoresOpponentsHexproof
         | R::ControllerIgnoresOpponentsCreatureHexproof

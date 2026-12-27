@@ -2890,6 +2890,10 @@ pub(super) fn player_static(
         && controller
     {
         restrict(RestrictionKind::ControllerHasHexproof, &[]);
+    } else if let ir::PlayerRule::DamageDoesNotCauseLifeLoss = rule
+        && controller
+    {
+        restrict(RestrictionKind::ControllerDamageKeepsLife, &[]);
     } else if ignores_hexproof_of_opponents(players, rule) {
         restrict(RestrictionKind::ControllerIgnoresOpponentsHexproof, &[]);
     } else if let Some((kind, operands)) = player_keeps::rule(rule, controller, everyone) {

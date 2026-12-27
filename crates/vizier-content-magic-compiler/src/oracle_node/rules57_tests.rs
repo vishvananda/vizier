@@ -81,3 +81,11 @@ fn a_time_and_a_count_of_casts_of_one_sentence_join() {
         "You can cast spells only during your turn and you can cast no more than two spells each turn.\nYou may cast spells with mana value less than or equal to the number of lands you control without paying their mana costs.",
     );
 }
+
+#[test]
+fn damage_that_costs_no_life_is_a_rule_of_one_player() {
+    lowers(
+        "Creature \u{2014} Archon",
+        "As long as you're the monarch, damage doesn't cause you to lose life.",
+    );
+}
