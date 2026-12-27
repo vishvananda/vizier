@@ -29,7 +29,14 @@ pub(crate) fn source_scope(
 ) -> Option<(AbilityZone, Timestamp)> {
     match &source.role {
         ObjectRole::Permanent(permanent) if !permanent.phased_out => {
-            Some((AbilityZone::Battlefield, permanent.battlefield_timestamp))
+            // An Aura, Equipment or Fortification takes a new timestamp as
+            // it becomes attached (rule 613.7e).
+            let timestamp = state
+                .attached_since(source.game, source.id)
+                .map_or(permanent.battlefield_timestamp, |since| {
+                    since.max(permanent.battlefield_timestamp)
+                });
+            Some((AbilityZone::Battlefield, timestamp))
         }
         ObjectRole::ZoneCard if !source.is_token() => {
             let region = state
