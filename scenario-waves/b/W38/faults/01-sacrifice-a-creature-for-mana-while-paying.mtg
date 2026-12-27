@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w38.sacrifice_a_creature_for_mana_while_paying";
+case = "A creature is sacrificed to Ashnod's Altar while the spell is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2g", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $card { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 0; target_group 1 = [$crab]; };
+  A payment activate $altar;
+  A choose for $altar choice 0 = $own;
+  A payment activate $rock;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

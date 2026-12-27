@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w38.token_copy_of_a_creature_that_escapes_with_a_counter";
+case = "A token copy of a creature that escapes with a counter is made without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.2", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 1};
+  mana B = {blue: 2, colorless: 1};
+  card oracle "fe983088-6e0d-4544-90bd-f5ebb95c3418" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $copy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $copy targeting $card;
+}

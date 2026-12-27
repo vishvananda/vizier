@@ -1,41 +1,7 @@
 {
  "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
- "cards": 4,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
-   "kind": "engine",
-   "card": "e1efd99f-d918-4cd1-b85f-b90b106c3c88",
-   "name": "Porcuparrot",
-   "case": "set.IKO.porcuparrot-twice",
-   "task": "B1139",
-   "kit": "B37",
-   "catalog_hash": "429a9a998b07fed6ceafa5cb9a6adbdad04460f15e3af10dd779ca48d9bc68ae",
-   "boundary": "both",
-   "rule": "702.140e",
-   "note": "Porcuparrot mutated onto a Bear, then Parcelbeast mutated UNDER the merged creature, then Porcuparrot tap ability: it must deal 2. The player view faults right after the second merge (export Graph(IncompleteKnowledge), recipient graph battlefield), also with no activation at all; native faults with engine fault: event_apply on activating printed 2 (target a creature or a player). Near cases that work: one mutation over or under; second mutation OVER (then the tap ability is printed 1 and X=2 kills the bear); X=1 killing a creature.",
-   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "b328bf6c44823627",
-   "mtg_sha": "f9c554f468c27030",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
-   "kind": "engine",
-   "card": "ae1df2ad-f34c-4569-92f2-98be776c612d",
-   "name": "Archipelagore",
-   "case": "set.IKO.archipelagore-twice",
-   "task": "B1155",
-   "kit": "B37",
-   "catalog_hash": "662fa084ee079f2317cc300141ec6ad3de456dcd3b5eb7d69b74473e52563353",
-   "boundary": "both",
-   "rule": "702.140e",
-   "note": "Rule: a second mutation on top of a merged creature keeps the abilities underneath, so the Archipelagore ability (X=2) resolves and taps two creatures. Engine: event_apply when that ability resolves from an underneath card after a mutation over, also with no target chosen. Near cases that work: Parcelbeast first and Archipelagore on top (X=2); Archipelagore on top and Parcelbeast underneath (X=2); one mutation with Archipelagore underneath; two Parcelbeasts, which have no trigger.",
-   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 9: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 0, generation: 3 }), Targets { groups: [PendingTargetGroup { id: 1, minimum: 0, maximum: 2, ordered: false, allow_repeated: false, legal_targets: [Object(EntityId { slot: ",
-   "check_sha": "12bd6681c146ddfb",
-   "mtg_sha": "cbb8840b1b8d38c9",
-   "state": "open"
-  },
   {
    "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
    "kind": "engine",
@@ -52,28 +18,11 @@
    "check_sha": "9903aec70958420e",
    "mtg_sha": "3322a5bf38f86428",
    "state": "open"
-  },
-  {
-   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
-   "kind": "engine",
-   "card": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9",
-   "name": "Huntmaster Liger",
-   "case": "set.IKO.huntmaster-liger-twice",
-   "task": "B1155",
-   "kit": "B37",
-   "catalog_hash": "06a4d242cb6976e40f6a5f040afe299c7aee2e433fc25166c02f3f83a2d0a568",
-   "boundary": "both",
-   "rule": "702.140e",
-   "note": "Rule: after a second mutation on top, the Liger ability underneath resolves and gives others +2/+2 more. Engine: event_apply when it resolves. Works: one mutation (over, under); Parcelbeast first and Liger on top (X=2); Liger on top and Parcelbeast underneath (X=2).",
-   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "60bda93597df1877",
-   "mtg_sha": "9172aa4e501aa8af",
-   "state": "open"
   }
  ],
  "smallest": {
-  "case": "set.IKO.porcuparrot-twice",
-  "mtg": "compliance = 5;\nid = \"set.IKO.porcuparrot-twice\";\ncase = \"After a second mutation it deals two damage, enough to destroy a creature\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:IKO\", \"Porcuparrot\"];\ncovers = [\"702.140e\", \"602.2b\", \"704.5g\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 2, green: 1, blue: 1 };\n  mana B = {};\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e1efd99f-d918-4cd1-b85f-b90b106c3c88\" as $card { owner = A; zone = hand; }\n  card oracle \"de83b309-ac31-4a57-95e6-ccd3659e6c1f\" as $parcel { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $card choice 0 = 1;\n  A cast $parcel choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $parcel choice 0 = 2;\n  A activate $host ability printed 2 targeting $theirs;\n}\n",
-  "check": "legal;\n$theirs.zone = B.graveyard;\n$host.tapped = true;\nB.life = 20;\n"
+  "case": "set.IKO.auspicious-starrix-twice",
+  "mtg": "compliance = 5;\nid = \"set.IKO.auspicious-starrix-twice\";\ncase = \"Auspicious Starrix under a second card on top puts two permanent cards onto the battlefield when the creature mutates again\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:IKO\", \"Auspicious Starrix\"];\ncovers = [\"702.140e\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, blue: 1, colorless: 5 };\n  mana B = {};\n  card oracle \"8432df19-dbf4-457b-8c0b-1f4b3a0a37d2\" as $card { owner = A; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"de83b309-ac31-4a57-95e6-ccd3659e6c1f\" as $beast { owner = A; zone = hand;  }\n  zone A.library bottom_to_top { card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $deep; card oracle \"e3886fe8-9b76-4613-8891-4ec74657c087\" as $p2; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $n2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $p1; card oracle \"273b339c-964b-4a18-8eb5-ceb8abcdfd9e\" as $n1; card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $first; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l1; card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $l2; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $card choice 0 = 1;\n  A pass priority; B pass priority;\n  A cast $beast choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };\n  A choose for $beast choice 0 = 1;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$host.power = 2;\n$host.toughness = 4;\n$first.zone = battlefield;\n$p1.zone = battlefield;\n$p2.zone = battlefield;\n$n1.zone = exile;\n$n2.zone = exile;\n$deep.zone = A.library;\nstack.objects = [];\n"
  }
 }

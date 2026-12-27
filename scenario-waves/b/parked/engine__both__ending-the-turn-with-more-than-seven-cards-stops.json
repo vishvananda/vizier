@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/ending-the-turn-with-more-than-seven-cards-stops",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/ending-the-turn-with-more-than-seven-cards-stops",
+   "kind": "engine",
+   "card": "21b76a94-d9f3-4c34-ab24-7e89321b04f0",
+   "name": "Obeka, Brute Chronologist",
+   "case": "set.CMR.obeka-brute-chronologist-discard-own",
+   "task": "B1173",
+   "kit": "B43",
+   "catalog_hash": "7de8866fde3ee15f06e931c476feeb0429d1f383e0838bb139529aa9eaf8ce8d",
+   "boundary": "both",
+   "rule": "724.1e",
+   "note": "Obeka ends a turn while the player whose turn it is holds 9 cards: that player must discard 2 in the cleanup step (724.1e, 514.1) and the next turn begins. Engine: player view ENGINE FAULT Graph(IncompleteKnowledge) at the CleanupDiscard choice, native refuses the answer (no_priority). Also with B as the player whose turn it is (case -discard: native stays in cleanup). Near cases: normal cleanup discard at the end of turn works; ending the turn with seven or fewer cards works.",
+   "observed": "native: expected legal; adapter returned category 1; no_priority\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 4: Graph(IncompleteKnowledge); native stage: Some((TurnBoundary, ObjectGroupChoice { source: None, kind: CleanupDiscard, minimum: 2, maximum: 2, ordered: false, candidates: [EntityId { slot: 4, generation: 1 }, EntityId { slot: 5, generation: 1 }, EntityId ",
+   "check_sha": "816cd38ae8eb2764",
+   "mtg_sha": "5db6d0e9e7c2fdd7",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/ending-the-turn-with-more-than-seven-cards-stops",
+   "kind": "engine",
+   "card": "c9a45c28-826e-4e6e-8adc-1368ea1af11a",
+   "name": "Ultima",
+   "case": "set.FIN.ultima-hand",
+   "task": "B1174",
+   "kit": "B43",
+   "catalog_hash": "8d5a95da88d7a4d4936069c401976179f7eb069049d10f4162b089abf5e58bdb",
+   "boundary": "both",
+   "rule": "514.1",
+   "note": "By 724.1d and 514.1 the cleanup step happens when Ultima ends the turn, and A with eight cards discards one of A's choice. Engine opens the CleanupDiscard choice (source None) at the turn boundary but refuses the answer 'A choose for $card choice 0 = [$h8]' with no_priority, and the player view export for player 1 ends in ENGINE FAULT Graph(IncompleteKnowledge). Also tried: cast with hold and two passes, choose for a hand card. Near forms that work: the same discard at a normal cleanup step (both boundaries), and Ultima with a hand of seven or fewer.",
+   "observed": "native: expected legal; adapter returned category 1; no_priority\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((TurnBoundary, ObjectGroupChoice { source: None, kind: CleanupDiscard, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId { slot: 3, generation: 1 }, EntityId { slot: 4, generation: 1 }, EntityId ",
+   "check_sha": "4f7bb9bfa014cf05",
+   "mtg_sha": "2aa9702ba2f8a5f8",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FIN.ultima-hand",
+  "mtg": "compliance = 5;\nid = \"set.FIN.ultima-hand\";\ncase = \"The player whose turn it is discards down to seven and the opponent keeps all cards\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FIN\", \"Ultima\"];\ncovers = [\"724.1d\", \"514.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana B = {};\n  mana A = { white: 2, colorless: 3 };\n  card oracle \"c9a45c28-826e-4e6e-8adc-1368ea1af11a\" as $card { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h1 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h2 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h3 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h4 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h5 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h6 { owner = A; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $h7 { owner = A; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $h8 { owner = A; zone = hand;  }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $lib; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$h8];\n}\n",
+  "check": "legal;\n$h8.zone = A.graveyard;\n$h1.zone = A.hand;\n$h7.zone = A.hand;\nturn.active_player = B;\n"
+ }
+}

@@ -1,0 +1,10 @@
+legal;
+$card.counter["loyalty"] = 1;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Dinosaur"];
+$created_token_1.colors = [];
+$created_token_5.power = 3;
+$created_token_5.zone = battlefield;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5];

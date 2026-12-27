@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-player-cannot-choose-the-kinds-of-counters-to-remove",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-player-cannot-choose-the-kinds-of-counters-to-remove",
+   "kind": "engine",
+   "card": "c180f21b-f553-4839-80c7-a3ce2fae9b5a",
+   "name": "Hex Parasite",
+   "case": "set.NPH.hex-parasite-kinds",
+   "task": "B1173",
+   "kit": "B43",
+   "catalog_hash": "2ac4ba9372ff8d373f08a2ef525c493ef7a7fbcced1659b9c20670f883dc15be",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "Target has two +1/+1 and two charge counters, X=2: ruling 2011-06-01 lets the player choose how many of each kind to remove as the ability resolves (608.2d); expected one of each. Engine asks only the number (choice 0 = 3) and then removes both +1/+1 counters itself; no kind question exists, so two charge counters cannot be removed. Near cases with one kind of counter all pass.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='t', key='+1/+1'); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='t', key='charge'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='t', key='+1/+1'); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='t', key='charge'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "6ef1559f907f1dc6",
+   "mtg_sha": "9f63b19067f7ed4f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NPH.hex-parasite-kinds",
+  "mtg": "compliance = 5;\nid = \"set.NPH.hex-parasite-kinds\";\ncase = \"From two kinds of counters one of each is removed\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NPH\", \"Hex Parasite\"];\ncovers = [\"122.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"c180f21b-f553-4839-80c7-a3ce2fae9b5a\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 2, \"charge\": 2}; }\n}\n\nactions {\n  A activate $card ability printed 1 choosing { variable x = 2; target_group 1 = [$t]; };\n  A choose for $card choice 0 = 3;\n}\n",
+  "check": "legal;\n$t.counter[\"+1/+1\"] = 1;\n$t.counter[\"charge\"] = 1;\n$card.power = 3;\n"
+ }
+}

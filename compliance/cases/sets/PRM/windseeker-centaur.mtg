@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PRM.windseeker-centaur";
+case = "Windseeker Centaur attacks and stays untapped while another attacking creature becomes tapped, and both deal their damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PRM", "Windseeker Centaur"];
+covers = ["702.20a", "702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3d40cf7-a529-4bd0-8df7-231630a49bb8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B;
+}
