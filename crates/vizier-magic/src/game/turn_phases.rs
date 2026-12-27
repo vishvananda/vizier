@@ -405,6 +405,17 @@ impl MagicEngine {
         normal: PhaseKind,
         skipped_draw: bool,
     ) -> MagicOutcome {
+        self.leave_phase_with(meta, normal, skipped_draw, Vec::new())
+    }
+
+    /// `leave_phase` with events that happen as the phase ends.
+    pub(super) fn leave_phase_with(
+        &mut self,
+        meta: MagicCommandMeta,
+        normal: PhaseKind,
+        skipped_draw: bool,
+        along: Vec<MagicEventKind>,
+    ) -> MagicOutcome {
         let holder = self.priority_starter();
         let active = self.active_player();
         let before_turn = self.active_flow().turn.clone();
@@ -457,7 +468,7 @@ impl MagicEngine {
         if step == Some(StepKind::Upkeep) {
             after_turn.record_upkeep_start(self.state.next_timestamp);
         }
-        let mut mutations = Vec::new();
+        let mut mutations = along;
         if before_turn.step == Some(StepKind::Upkeep)
             && let Some(player) = active
         {

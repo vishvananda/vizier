@@ -248,7 +248,31 @@ impl MagicEngine {
         }
     }
 
+    /// The player chose to skip the draw step. The life of that choice is
+    /// gained as the turn goes on to the main phase.
+    fn skip_draw_step(
+        &mut self,
+        meta: MagicCommandMeta,
+        (player, life): (PlayerId, i64),
+    ) -> MagicOutcome {
+        let gained = super::effect_creation::life_change_mutation(self.rules_query(), player, life);
+        // The answer is used: no draw of this step waits for it.
+        super::skip_replacement::clear_completed_draw_cursor(self);
+        match gained {
+            Ok(gained) => self.leave_phase_with(
+                meta,
+                PhaseKind::PrecombatMain,
+                false,
+                gained.into_iter().collect(),
+            ),
+            Err(error) => faulted(error),
+        }
+    }
+
     fn begin_draw_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        if let Some(skipped) = super::skip_replacement::skipped_draw_step(self) {
+            return self.skip_draw_step(meta, skipped);
+        }
         let active = self.priority_starter();
         let before_turn = self.active_flow().turn.clone();
         let after_turn = match with_part(&before_turn, PhaseKind::Beginning, Some(StepKind::Draw)) {
