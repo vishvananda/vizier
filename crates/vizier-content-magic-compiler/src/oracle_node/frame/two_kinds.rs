@@ -22,7 +22,7 @@ const MAXIMUM_KINDS: usize = 4;
 
 /// The zone and the object that one option of the target names.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
+pub(super) enum Kind {
     Spell,
     Permanent,
     GraveyardCard,
@@ -305,7 +305,7 @@ fn slot(announcement: &ir::Announcement) -> Option<&ir::TargetSpec> {
         .then_some(target)
 }
 
-fn kind(target: &ir::TargetSpec) -> Option<Kind> {
+pub(super) fn kind(target: &ir::TargetSpec) -> Option<Kind> {
     [
         (Kind::Spell, ir::ObjectKind::Spell, ir::EventZone::Stack),
         (
@@ -450,7 +450,7 @@ fn one_of_them(selection: &ir::ModeSelection) -> bool {
         )
 }
 
-fn join<N: serde::Serialize>(
+pub(super) fn join<N: serde::Serialize>(
     lowering: &mut Lowering,
     frame: Frame,
     node: &N,
