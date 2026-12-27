@@ -65,6 +65,34 @@ fn half_event_amount(value: &ir::Expr) -> Option<&ir::Rounding> {
     }
 }
 
+fn source_power(value: &ir::Expr) -> bool {
+    matches!(
+        value,
+        ir::Expr::ObjectProperty {
+            object: ir::ObjectRef::Source,
+            property: ir::Property::Power,
+            information: ir::Information::CurrentOrLastKnown,
+        }
+    )
+}
+
+/// "The number of age counters on this enchantment": the counter kind.
+fn source_counters(value: &ir::Expr) -> Option<u32> {
+    let ir::Expr::CountCounters {
+        recipients,
+        kind: Some(kind),
+        information: ir::Information::CurrentOrLastKnown,
+    } = value
+    else {
+        return None;
+    };
+    if !on_source(recipients) {
+        return None;
+    }
+    let counter = crate::oracle_node::vocabulary::resolved_counter(kind)?;
+    u32::try_from(counter.runtime_tag()).ok()
+}
+
 /// The number beside the event's amount in a commutative operation.
 fn beside_event_amount<'a>(left: &'a ir::Expr, right: &'a ir::Expr) -> Option<&'a ir::Expr> {
     if matches!(left, ir::Expr::EventAmount) {
@@ -92,9 +120,14 @@ fn set_amount(value: &ir::Expr) -> Option<DamageChange> {
         )?)?));
     }
     if let ir::Expr::Add(left, right) = value {
-        return Some(DamageChange::Add(constant(beside_event_amount(
-            left, right,
-        )?)?));
+        let added = beside_event_amount(left, right)?;
+        return Some(if let Some(kind) = source_counters(added) {
+            DamageChange::AddSourceCounters(kind)
+        } else if source_power(added) {
+            DamageChange::AddSourcePower
+        } else {
+            DamageChange::Add(constant(added)?)
+        });
     }
     if let ir::Expr::Subtract(left, right) = value
         && matches!(left.as_ref(), ir::Expr::EventAmount)
