@@ -536,6 +536,13 @@ pub(super) fn count(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Regist
     .flatten()
 }
 
+/// Whether the instruction of `result` moves objects to a hand.
+pub(super) fn to_hand(scope: &Scope, result: u32) -> bool {
+    scope.performed.get(&result).is_some_and(|instruction| {
+        instruction.total == vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE
+    })
+}
+
 /// Whether the instruction of `result` put objects onto the battlefield, and
 /// with `one` set, at most one. Each such object is a permanent.
 pub(super) fn entered(scope: &Scope, result: u32, one: bool) -> bool {
