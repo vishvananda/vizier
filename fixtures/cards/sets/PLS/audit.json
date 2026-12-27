@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 137,
-    "unsupported": 6
+    "parsed": 138,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -736,19 +736,9 @@
     {
       "name": "Planeswalker's Mischief",
       "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this duration of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Planeswalker's Scorn",
@@ -1196,34 +1186,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this duration of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Planeswalker's Mischief",
-          "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Planeswalker's Mischief",
-          "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
         "ability:activated"
@@ -1245,7 +1207,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a kicker cost that takes a card from a hidden zone]",
       "semantic_fragments": [
@@ -1268,7 +1230,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1291,7 +1253,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -1314,7 +1276,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -1337,7 +1299,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -1365,7 +1327,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -1391,7 +1353,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -1414,7 +1376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -1452,14 +1414,13 @@
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this duration of a permission]",
         "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4610,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3509,
       "blocked_cards": [
         {
           "name": "Draco",
@@ -1485,11 +1446,6 @@
           "name": "Noxious Vapors",
           "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Planeswalker's Mischief",
-          "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1504,10 +1460,6 @@
         {
           "name": "Magnigoth Treefolk",
           "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945"
-        },
-        {
-          "name": "Planeswalker's Mischief",
-          "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297"
         }
       ]
     },

@@ -225,17 +225,8 @@
       "name": "Transmutation Font",
       "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "instruction::chooseone at abilities[{number}].options[{number}] [engine:choice, payment or added mana inside a resolution choice]",
@@ -269,6 +260,37 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::chooseone at abilities[{number}].options[{number}] [engine:choice, payment or added mana inside a resolution choice]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Transmutation Font",
+          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Transmutation Font",
+          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::colorsamong at abilities[{number}].body.instructions[{number}].operation.mana [engine:a mana color among the colors of objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -295,7 +317,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
       "semantic_fragments": [
@@ -321,55 +343,6 @@
           "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Transmutation Font",
-          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::chooseone at abilities[{number}].options[{number}] [engine:choice, payment or added mana inside a resolution choice]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Transmutation Font",
-          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -379,15 +352,14 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "manaproduction::colorsamong at abilities[{number}].body.instructions[{number}].operation.mana [engine:a mana color among the colors of objects]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2303,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Esoteric Duplicator",
@@ -398,11 +370,6 @@
           "name": "Tarnation Vista",
           "oracle_id": "b0be3f25-edb1-4299-959c-9aad909730ca",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Transmutation Font",
-          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -430,16 +397,21 @@
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Transmutation Font",
           "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Transmutation Font",
+          "oracle_id": "a68e57f3-f138-4c26-b8d5-55d1adec44a8"
+        }
+      ]
     }
   ]
 }

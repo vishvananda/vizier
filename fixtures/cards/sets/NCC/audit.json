@@ -1997,17 +1997,8 @@
       "name": "Parnesse, the Subtle Brush",
       "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::spell at abilities[{number}].event [engine:observer of a copied spell alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerref::target at abilities[{number}].body.instructions[{number}].decider [engine:one player of a group of targets]",
@@ -4210,6 +4201,37 @@
     {
       "rank": 33,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].decider [engine:one player of a group of targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Parnesse, the Subtle Brush",
+          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Parnesse, the Subtle Brush",
+          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86"
+        }
+      ]
+    },
+    {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::damagedoesnotcauselifeloss at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no damage result without life loss]",
       "semantic_fragments": [
         "ability:activated",
@@ -4241,7 +4263,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
       "semantic_fragments": [
@@ -4269,7 +4291,7 @@
       ]
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4297,7 +4319,7 @@
       ]
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
       "semantic_fragments": [
@@ -4325,7 +4347,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
       "semantic_fragments": [
@@ -4352,7 +4374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4379,7 +4401,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -4409,7 +4431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -4432,7 +4454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -4455,7 +4477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -4478,7 +4500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -4504,7 +4526,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -4530,7 +4552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -4556,7 +4578,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation[{number}].tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -4577,29 +4599,6 @@
         {
           "name": "Master of Ceremonies",
           "oracle_id": "18ed0c8a-db8f-4247-87c4-544b833f01bd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::spell at abilities[{number}].event [engine:observer of a copied spell alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Parnesse, the Subtle Brush",
-          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86"
         }
       ],
       "unlocked_cards": []
@@ -4984,32 +4983,6 @@
     {
       "rank": 64,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].decider [engine:one player of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Parnesse, the Subtle Brush",
-          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 65,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
         "ability:activated"
@@ -5031,7 +5004,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -5054,7 +5027,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5077,7 +5050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -5100,7 +5073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5123,7 +5096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5146,7 +5119,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::copyspell at abilities[{number}].event [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5169,7 +5142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -5204,7 +5177,6 @@
         "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "costpart::choice at abilities[{number}].cost.parts[{number}] [engine:an activation whose mana depends on the chosen alternative]",
-        "eventspec::spell at abilities[{number}].event [engine:observer of a copied spell alone]",
         "expr::eventamount at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.placements[{number}].amount [engine:object recorded by an earlier instruction]",
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
@@ -5255,9 +5227,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 41,
+      "blocked_count": 40,
       "complete_unlock_count": 38,
-      "score": 42153,
+      "score": 42052,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -5383,11 +5355,6 @@
           "name": "Oskar, Rubbish Reclaimer",
           "oracle_id": "14c2c818-0ce2-4809-a5ff-ee4a6253defa",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Parnesse, the Subtle Brush",
-          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Path of Ancestry",
@@ -5638,8 +5605,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4505,
+      "complete_unlock_count": 5,
+      "score": 5505,
       "blocked_cards": [
         {
           "name": "Kros, Defense Contractor",
@@ -5659,7 +5626,7 @@
         {
           "name": "Parnesse, the Subtle Brush",
           "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "The Beamtown Bullies",
@@ -5679,6 +5646,10 @@
         {
           "name": "Obscura Confluence",
           "oracle_id": "1f2fb1dd-82e4-45fa-b2a9-7df7b8a4d533"
+        },
+        {
+          "name": "Parnesse, the Subtle Brush",
+          "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86"
         },
         {
           "name": "The Beamtown Bullies",

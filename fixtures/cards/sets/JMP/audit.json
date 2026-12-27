@@ -8,8 +8,8 @@
   },
   "card_count": 460,
   "status_counts": {
-    "parsed": 451,
-    "unsupported": 9
+    "parsed": 452,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -2149,19 +2149,9 @@
     {
       "name": "Ormos, Archive Keeper",
       "oracle_id": "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ornery Goblin",
@@ -3375,34 +3365,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ormos, Archive Keeper",
-          "oracle_id": "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ormos, Archive Keeper",
-          "oracle_id": "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::object at abilities[{number}].event.events[{number}].event [engine:group of simultaneous events of this kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -3429,7 +3391,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.condition.left [engine:history total inside a player loop]",
       "semantic_fragments": [
@@ -3457,7 +3419,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3485,7 +3447,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -3513,7 +3475,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
@@ -3536,7 +3498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
       "semantic_fragments": [
@@ -3559,7 +3521,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3582,7 +3544,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3605,7 +3567,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3631,7 +3593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -3654,7 +3616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3677,7 +3639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3700,7 +3662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3732,7 +3694,6 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
         "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
-        "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "eventspec::object at abilities[{number}].event.events[{number}].event [engine:group of simultaneous events of this kind]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].ability.intervening_if.condition.left [engine:history total inside a player loop]",
@@ -3746,9 +3707,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8913,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7812,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -3778,11 +3739,6 @@
         {
           "name": "Neyith of the Dire Hunt",
           "oracle_id": "aba04455-c13f-48f7-9674-56803b39a42b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ormos, Archive Keeper",
-          "oracle_id": "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3",
           "remaining_blocker_count": 0
         },
         {
@@ -3816,10 +3772,6 @@
         {
           "name": "Neyith of the Dire Hunt",
           "oracle_id": "aba04455-c13f-48f7-9674-56803b39a42b"
-        },
-        {
-          "name": "Ormos, Archive Keeper",
-          "oracle_id": "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3"
         },
         {
           "name": "Sin Prodder",
