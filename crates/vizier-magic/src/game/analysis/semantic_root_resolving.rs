@@ -5,7 +5,9 @@ use super::{
     RootBinder, SemanticEffectBinder, SemanticReferenceGraph, SemanticSetup, SimulationError,
     setup_error,
 };
-use crate::state::{MagicEventKind, ObjectReference, PriorityState, ZoneKind};
+use crate::state::{
+    MagicEventKind, ObjectLocation, ObjectReference, PriorityState, RegionPlacement, ZoneKind,
+};
 use crate::{AnalysisHandle, SemanticCostSource, SemanticObjectReference};
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::ObjectId;
@@ -35,6 +37,22 @@ pub(super) fn start_departing(
             observed_draw_floor: binder.graph.resolving_draw_floor,
         }])
         .map_err(setup_error)
+}
+
+/// Where a history visit to `location` stands. No history records a place on
+/// the stack, and nothing but a spell cast during the resolution may stand
+/// above the resolving object, so an earlier visit stands below it.
+pub(super) fn visit_placement(
+    engine: &crate::MagicEngine,
+    location: ObjectLocation,
+) -> RegionPlacement {
+    if engine.active_flow().stack.resolving.is_some()
+        && location == engine.location(ZoneKind::Stack, None)
+    {
+        RegionPlacement::Bottom
+    } else {
+        RegionPlacement::Top
+    }
 }
 
 pub(super) fn install(
