@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow66.a_copied_next_attack_trigger_fires_both_at_one_attack";
+case = "Two created triggers of the next attack both fire at it and neither at the one after";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "flow66", "All-Out Assault", "Strionic Resonator"];
+covers = ["603.7b", "707.10", "603.3b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, white: 1, black: 1, colorless: 4};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3 { owner = B; } }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de8c0e2d-3207-4bc6-83ef-91e33b26a981" as $aoa { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aoa hold;
+  A pass priority;
+  B pass priority;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$x] at B hold;
+  A choose for $aoa choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$x] at B;
+}
