@@ -335,7 +335,13 @@ pub(in crate::oracle_node) fn create_block_requirement(
     let ir::EffectSubjects::Objects(set) = effect.affected else {
         return state(lowering, scope, operation, effect, stated, second);
     };
-    if matches!(set, ir::ObjectSet::One(..)) || !fixed_set(effect.affected, effect.evaluation) {
+    // A creature that was chosen as the effect resolved is held in a
+    // register, which no predicate describes.
+    let chosen = matches!(set, ir::ObjectSet::One(ir::ObjectRef::Result { result, .. })
+        if scope.chosen_results.contains(&result.0));
+    if !chosen
+        && (matches!(set, ir::ObjectSet::One(..)) || !fixed_set(effect.affected, effect.evaluation))
+    {
         return state(lowering, scope, operation, effect, stated, second);
     }
     // Each creature that the effect fixes keeps its own requirement
