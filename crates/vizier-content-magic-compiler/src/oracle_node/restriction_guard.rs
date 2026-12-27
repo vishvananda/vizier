@@ -315,6 +315,7 @@ fn restriction_place(
         | R::ControllerIgnoresOpponentsHexproof
         | R::ControllerIgnoresOpponentsCreatureHexproof
         | R::CountRule(_)
+        | R::MaximumHandSize { .. }
         // The engine asks the guard of the ability that states it.
         | R::ReplaceGameLossWithBody
         | R::ReplaceActionWithBody { .. } => on_ability(effects.is_empty()),
@@ -389,7 +390,6 @@ fn restriction_place(
         | R::PlayersHandsRevealed
         | R::OpponentsHandsRevealed
         | R::PlayersTopCardsRevealed
-        | R::MaximumHandSize { .. }
         | R::EffectDiscardMayTopdeck
         | R::OpponentDiscardToBattlefield { .. } => Err("guarded hand rule"),
         // The targeting check asks the guard of the ability that states it.

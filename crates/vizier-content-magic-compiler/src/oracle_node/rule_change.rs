@@ -3036,7 +3036,8 @@ fn hand_size_program(
         ir::HandSizeRule::Adjust(ir::Expr::Constant(value)) => {
             MaximumHandSize::Adjust(i32::try_from(*value).ok()?)
         }
-        ir::HandSizeRule::Set(..) | ir::HandSizeRule::Adjust(..) => return None,
+        ir::HandSizeRule::Set(value) => super::hand_size_rule::computed(value)?,
+        ir::HandSizeRule::Adjust(..) => return None,
     };
     Some(crate::compiler_effects::constant_restriction_program(
         vec![player.runtime_tag(), maximum.runtime_value()],
