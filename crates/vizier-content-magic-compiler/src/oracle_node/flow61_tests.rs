@@ -15,18 +15,14 @@ fn compile(type_line: &str, oracle_text: &str) -> Result<crate::CompiledCard, St
         .map_err(|coverage| format!("{coverage:?}"))
 }
 
-/// Control for the next turn lowers (CR 723.1). Control for a combat phase
-/// has no span yet.
+/// Control for the next turn and for the next combat phase lower
+/// (CR 723.1).
 #[test]
-fn control_of_the_next_turn_lowers_and_of_a_combat_does_not() {
+fn control_of_the_next_turn_and_of_the_next_combat_lowers() {
     let text = "You control target player during that player's next turn. (You see all cards that player could see and make all decisions for them.)";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
     let text = "As an additional cost to cast this spell, you may waterbend {10}.\nYou control target opponent during their next combat phase. If this spell's additional cost was paid, you control that player during their next turn instead. (You see all cards that player could see and make all decisions for them.)\nExile Flow Probe.";
-    let found = compile("Instant", text).expect_err(text);
-    assert!(
-        found.contains("control of a player during their combat"),
-        "{found}"
-    );
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
 }
 
 /// An extra turn after the named turn lowers (CR 500.7).

@@ -6,13 +6,15 @@
 use vizier_core::PlayerId;
 
 use super::hash_key::StateHasher;
-use super::{DecisionAuthority, GameInstanceState, ObjectReference, TurnMachineState};
+use super::{DecisionAuthority, GameInstanceState, ObjectReference, PhaseKind, TurnMachineState};
 
 /// The time for which a player is controlled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ControlSpan {
     /// The next turn that the player really takes (CR 723.1).
     NextTurn,
+    /// The next combat phase that the player really has (CR 723.1).
+    NextCombat,
 }
 
 /// One effect of control of a player.
@@ -31,6 +33,27 @@ pub struct PlayerControl<R = ObjectReference> {
 }
 
 impl<R> PlayerControl<R> {
+    /// A phase of the turn of `player` ends and another begins: the control
+    /// of a combat phase ends with it, and one that waits for this combat
+    /// phase starts.
+    pub(crate) fn change_phase(
+        controls: &mut Vec<Self>,
+        player: PlayerId,
+        before: PhaseKind,
+        after: PhaseKind,
+    ) {
+        if before == PhaseKind::Combat {
+            controls.retain(|control| !control.active || control.span != ControlSpan::NextCombat);
+        }
+        if after == PhaseKind::Combat {
+            for control in controls {
+                if control.controlled == player && control.span == ControlSpan::NextCombat {
+                    control.active = true;
+                }
+            }
+        }
+    }
+
     /// A turn of `player` begins: the active effects end, and each effect that
     /// waits for this turn starts.
     pub(crate) fn begin_turn(controls: &mut Vec<Self>, player: PlayerId) {
@@ -106,6 +129,7 @@ pub(super) fn hash<H: StateHasher>(hash: &mut H, controls: &[PlayerControl]) {
         hash.u32(control.controlled.0);
         hash.tag(match control.span {
             ControlSpan::NextTurn => 1,
+            ControlSpan::NextCombat => 2,
         });
         super::hash_entity::hash_object_reference(hash, &control.source);
         hash.tag(u8::from(control.active));
@@ -115,7 +139,7 @@ pub(super) fn hash<H: StateHasher>(hash: &mut H, controls: &[PlayerControl]) {
 /// A waiting and an active effect for each player and span bound the list.
 pub(super) fn valid(turn: &TurnMachineState, game: &GameInstanceState) -> bool {
     turn.schedule().is_none_or(|schedule| {
-        schedule.controls.len() <= game.players.len().saturating_mul(2)
+        schedule.controls.len() <= game.players.len().saturating_mul(4)
             && schedule.controls.iter().all(|control| {
                 game.players.contains_key(&control.controller)
                     && game.players.contains_key(&control.controlled)

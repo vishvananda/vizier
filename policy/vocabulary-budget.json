@@ -1539,6 +1539,15 @@
         "\"Whenever a creature you control enters, it explores\" and \"it connives\" on a creature of the event (`oracle_node/event_subject.rs`).",
         "AsTarget gives no value for an object that left, and TargetObject reads the other direction."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ControlPlayerNextCombat",
+      "operation": "Give a player control of another player during the next combat phase that the other player has (rule 723.1).",
+      "consumers": [
+        "\"You control target opponent during their next combat phase\" (`oracle_node/players.rs`).",
+        "ControlPlayerNextTurn lasts for a whole turn, which is not what the text names."
+      ]
     }
   ]
 }

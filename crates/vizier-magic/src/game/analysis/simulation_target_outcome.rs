@@ -579,6 +579,7 @@ fn action(
         | ActionKind::GrantExtraTurn
         | ActionKind::GrantExtraTurns
         | ActionKind::GrantExtraTurnAfterNext
+        | ActionKind::ControlPlayerNextCombat
         | ActionKind::ControlPlayerNextTurn
         | ActionKind::MayDrawCards
         | ActionKind::CreatePreventionShield => Some(TargetOutcome::Helps),

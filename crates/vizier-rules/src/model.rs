@@ -834,6 +834,7 @@ tagged_kinds! {
         GrantExtraTurns = 1100 => simple_action_contract(kind),
         ControlPlayerNextTurn = 1170 => simple_action_contract(kind),
         GrantExtraTurnAfterNext = 1171 => simple_action_contract(kind),
+        ControlPlayerNextCombat = 1172 => simple_action_contract(kind),
         InspectHand = 12 => simple_action_contract(kind),
         RelocateObject = 95 => effect_action_contract::contract(kind),
         LoseGame = 13 => simple_action_contract(kind),

@@ -596,6 +596,7 @@ pub(in crate::game) enum CoreActionEffect {
     ControlPlayer {
         controller: PlayerId,
         player: PlayerId,
+        span: crate::state::ControlSpan,
     },
     InspectObject {
         viewer: PlayerId,

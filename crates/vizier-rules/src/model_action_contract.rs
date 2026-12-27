@@ -201,7 +201,7 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
             ActionVisibility::Public,
             ActionSuspension::Never,
         ),
-        ActionKind::ControlPlayerNextTurn => (
+        ActionKind::ControlPlayerNextTurn | ActionKind::ControlPlayerNextCombat => (
             &[ValueType::Player, ValueType::Player],
             &[],
             RESOLUTION,
