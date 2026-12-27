@@ -11,7 +11,7 @@ use super::{
     Affected, Atoms, NodeStatic, PermanentType, StaticObjectRelation, affected_with_host,
     counted_value, selected_contribution, selector,
 };
-use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use crate::oracle_node::emit::Emitter;
 use crate::oracle_node::group::{PartRole, part, printed_parts};
 use crate::oracle_node::{NodeAbility, rule_change};
@@ -97,13 +97,19 @@ pub(super) fn lower(
     });
     let (affected, costs) = (affected?, costs?);
     let selected = match affected {
-        Affected::Source if lowering.source_creature => selector(
-            vec![PermanentType::Creature],
-            Atoms {
-                relation: Some(StaticObjectRelation::Source),
-                ..Atoms::default()
-            },
-        ),
+        // A permanent that gains the ability is read while it attacks or
+        // blocks, so it is a creature then.
+        Affected::Source
+            if lowering.source_creature || lowering.origin == AbilityOrigin::Recipient =>
+        {
+            selector(
+                vec![PermanentType::Creature],
+                Atoms {
+                    relation: Some(StaticObjectRelation::Source),
+                    ..Atoms::default()
+                },
+            )
+        }
         Affected::Selector(selected)
             if !matches!(
                 selected.object_relation,
