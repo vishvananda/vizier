@@ -443,6 +443,20 @@ impl MagicEngine {
                 )
                 .is_ok_and(|none| none)
         {
+            if crate::state::verifying_memos() {
+                assert_eq!(
+                    self.apply_static_cost_modifiers_slow(
+                        subject,
+                        choices,
+                        &mut requirements.clone(),
+                        sources,
+                        caster,
+                        target_choices,
+                    ),
+                    Some(AppliedStaticCostModifiers::default()),
+                    "a spell that nothing changes keeps its printed cost",
+                );
+            }
             return Some(AppliedStaticCostModifiers::default());
         }
         self.apply_static_cost_modifiers_slow(
