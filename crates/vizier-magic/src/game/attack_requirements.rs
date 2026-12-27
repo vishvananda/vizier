@@ -134,6 +134,7 @@ impl AttackConditions {
                 }
             }
         }
+        each_combat.retain(|object| accompaniable(engine, player, *object, &accompanied));
         if required.is_empty()
             && caps.attackers.is_empty()
             && caps.demands.is_empty()
@@ -425,7 +426,10 @@ fn accompaniable(
     let others = engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
-        .filter(|other| **other != object && engine.can_attack(**other, player))
+        .filter(|other| {
+            // A requirement never makes a player pay for the companion.
+            **other != object && engine.can_attack(**other, player) && !has_cost(engine, **other)
+        })
         .collect::<Vec<_>>();
     restricted.all(|(_, needs)| combat_companion::met(needs, others.iter().copied()))
 }
