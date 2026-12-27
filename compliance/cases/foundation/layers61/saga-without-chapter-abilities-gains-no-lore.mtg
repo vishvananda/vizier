@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers61.saga_without_chapter_abilities_gains_no_lore";
+case = "Under Dress Down a Saga with two lore counters gets no third one and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["714.3c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c1cbbda0-e02b-4b9c-8669-ea87ca629520" as $dress { owner = B; controller = B; zone = battlefield; }
+  card oracle "032f59c3-9f47-4db3-a43c-065a99ed7efe" as $odin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $padA0; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+}

@@ -72,6 +72,8 @@ pub(super) fn advance_lore(
                 .subtypes
                 .id_for("Saga")
                 .is_some_and(|saga| current.type_line.subtypes.contains(&saga))
+            // Only a Saga with a chapter ability gets a counter (rule 714.3c).
+            || frame(query.pack, &current.abilities).is_none()
         {
             continue;
         }
@@ -244,8 +246,11 @@ pub(super) fn completion_request(
         .iter()
         .filter_map(|id| query.pack.catalog().ability(*id))
         .flat_map(chapters)
-        .max()
-        .unwrap_or(0);
+        .max();
+    // A Saga without a chapter ability has no final chapter (rule 714.4).
+    let Some(last) = last else {
+        return Ok(None);
+    };
     let count = object
         .counters
         .get(&LORE_COUNTER)
