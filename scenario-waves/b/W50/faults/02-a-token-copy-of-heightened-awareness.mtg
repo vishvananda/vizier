@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w50.a_token_copy_of_heightened_awareness";
+case = "A token copy of Heightened Awareness enters, and its controller discards their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a69a0720-35fb-450d-8d48-8e51a14ffa49" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $mythos { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mythos targeting $first;
+}

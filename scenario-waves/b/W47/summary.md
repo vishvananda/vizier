@@ -39,7 +39,7 @@
 | Summon: Magus Sisters; Umaro, Raging Yeti | "choose one at random" where the mode has a target: the target is never asked, and the game cannot go on. A random mode without a target works | engine, both |
 | Abzan Charm | the third mode, two counters on one or two targets: the division is refused. *Synchronized Charge*, the same without modes, works | engine, both |
 | Untimely Malfunction; Hydroelectric Specimen | a new target for a spell: each answer is refused. *Imp's Mischief* works | engine, both |
-| Melek, Reforged Researcher | the first instant of its controller in the turn of the OPPONENT costs the full price. In the own turn it is right | engine, both |
+| Melek, Reforged Researcher | *Withdrawn: no fault.* In the scripts the graveyard was empty, so *Melek* was 0/0 and had died. With one instant or sorcery card there the discount works in each turn | |
 | Multiversal Passage | a land that is played and asks for a basic land type: no source is right for the answer. *Eclipsed Realms* asks and takes its answer | engine, both |
 | Regal Behemoth | the additional mana is only of the color of the land while a spell is paid. When the land is tapped before the cast, each color works | engine, both |
 | Lord of the Forsaken | "Pay 1 life: Add {C}" can be used once in a payment, not twice | engine, both |
