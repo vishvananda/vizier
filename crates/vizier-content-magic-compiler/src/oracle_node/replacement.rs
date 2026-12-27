@@ -141,6 +141,7 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
             event,
             ir::ReplacementEvent::Counters { .. }
                 | ir::ReplacementEvent::Tokens { .. }
+                | ir::ReplacementEvent::Caused { .. }
                 | ir::ReplacementEvent::Player {
                     event: ir::ReplacedPlayerEvent::Mill
                         | ir::ReplacedPlayerEvent::Proliferate

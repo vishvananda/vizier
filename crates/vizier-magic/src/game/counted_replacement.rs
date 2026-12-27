@@ -86,6 +86,23 @@ pub(in crate::game) struct Placement<'a> {
     pub effect: bool,
 }
 
+/// Whether the ability that resolves is a modular triggered ability (rule
+/// 702.43a). Its mechanic names it, also when an effect granted modular.
+fn modular_resolving(query: RulesQuery<'_>) -> bool {
+    let Some(ObjectReference::Live(object)) = query.active_flow().stack.resolving.as_ref() else {
+        return false;
+    };
+    let Some(ObjectRole::StackAbility(ability)) = query.object(*object).map(|value| &value.role)
+    else {
+        return false;
+    };
+    let catalog = query.pack.catalog();
+    let modular = catalog.registries.mechanics.id_for("keyword.modular.death");
+    catalog
+        .ability(ability.definition)
+        .is_some_and(|definition| Some(definition.mechanic) == modular)
+}
+
 /// The changes that apply to one event, in the order in which they apply.
 pub(in crate::game) struct Applying {
     /// The player who orders them: the one who is affected (rule 616.1).
@@ -655,7 +672,8 @@ impl CountRules {
         let mut matching = Vec::new();
         let mut chooser = None;
         for rule in &self.rules {
-            if rule.event != CountEvent::Counters
+            if !rule.event.puts_counters()
+                || (rule.event == CountEvent::ModularCounters && !modular_resolving(query))
                 || (rule.effect_only && !placement.effect)
                 || rule.counter.is_some_and(|kind| kind != placement.kind)
                 || !stands(query, rule.by, rule.controller, placement.by)
@@ -1725,8 +1743,7 @@ pub(in crate::game) fn validate(
                 sources.insert(source)
                     && rules.rules.iter().any(|rule| {
                         rule.source == source
-                            && (rule.event == CountEvent::Counters
-                                || rule.event == CountEvent::Mill)
+                            && (rule.event.puts_counters() || rule.event == CountEvent::Mill)
                             && choice_of(rule.change) == option.kind
                     })
             })
