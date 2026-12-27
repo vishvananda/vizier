@@ -86,7 +86,9 @@ class Task:
     def __init__(self, path):
         self.dir = Path(path).resolve()
         self.id = self.dir.name
-        self.ids = json.loads((self.dir / "task.json").read_text())["cards"]
+        task = json.loads((self.dir / "task.json").read_text())
+        self.ids = task["cards"]
+        self.attack = bool(task.get("attack"))      # the cards have landed: only the new cases are here, and they need not prove each word
         self.cards = {r["oracle_id"]: r for r in map(json.loads, open(KIT / "cards.jsonl")) if r["oracle_id"] in self.ids}
         self.kit = {"rules": (KIT / "rules.txt").read_text(errors="replace"), "taken": dict(line.split() for line in (KIT / "taken-ids.txt").read_text().splitlines())}
         self.kit_hash = json.loads((KIT / "KIT.json").read_text())["kit_hash"][:16]
@@ -632,7 +634,7 @@ def controls(task, card, cases, partners, agreed=()):
         return "refused" if code and v.get("strip") is not None else "kill", code
 
     parts, unproved, why = [], [], {}
-    for v in todo if live else ():
+    for v in todo if live and not task.attack else ():
         best, proved = "none", False
         for name in live:
             effect = name not in legal and v["key"].endswith("effect")
@@ -658,11 +660,13 @@ def controls(task, card, cases, partners, agreed=()):
             continue
         # A legal partner may pass without the text, if its refused case then becomes legal and the cases together prove each required part.
         mate = next((i for i in live if i not in legal and partners.get(i) == name and ask(i, variants[1]) == ("kill", 0)), None)
-        if mate and not unproved:
+        if task.attack and name in partners.values():
+            report.append(f"{name}: passes when the card has no text. It is a legal partner, and the older cases of the card prove the text")
+        elif mate and not unproved:
             report.append(f"{name}: passes when the card has no text. It is the legal partner of {mate}, which becomes legal without the text")
         else:
             out.append(("C1-blank", f"{name}: passes when the card has no text" + (f". It is a legal partner, but the control does not prove {', '.join(unproved)}" if mate else "")))
-    out += parts + silent(row, [(Path(cases[n].input_path).read_text(), cases[n].expected_source.decode()) for n in legal])
+    out += parts + ([] if task.attack else silent(row, [(Path(cases[n].input_path).read_text(), cases[n].expected_source.decode()) for n in legal]))
     adapter.close()
     return out, report
 
@@ -737,6 +741,8 @@ def check(task, key, quiet=False, log=True):
     out = [f for p in found for f in L.lint_case(task.kit, card, task.load(p)[0], p)] + L.lint_proof(task.kit, card, row, cases)
     if not any(c.expected_document.result is not E.ExpectedResult.ILLEGAL for c in cases.values()):
         out.append(("L7-legal", "the card has no legal case"))
+    if task.attack:
+        out = [(r, t) for r, t in out if r != "L6-ast"]
     adapter = E.Adapter(paired=True)
     for p in found:
         if not execute(task, card, p, adapter, quiet=True):
@@ -781,7 +787,7 @@ def check_all(task):
     """`scn check` without a name: every card of the task that has a script and is not parked."""
     good = True
     for oid, card in task.cards.items():
-        if state(task, card)[0] not in ("not started", "parked"):
+        if state(task, card)[0] not in ("not started", "nothing new", "parked"):
             print(card["source"]["name"])
             good &= check(task, oid)
     return good
@@ -1005,7 +1011,7 @@ def state(task, card, any_kit=False):
     paths = task.paths(card)
     parked = set(parked_cases(task, oid)) & {f"set.{card['set']}.{p.stem}" for p in paths}
     if not paths:
-        return "not started", ""
+        return ("nothing new" if task.attack else "not started"), ""
     if parked:
         return "parked", ", ".join(sorted(parked))
     try:
