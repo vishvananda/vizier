@@ -28,11 +28,22 @@ pub(super) fn restore(
     {
         return Err(Error::InvalidObservation);
     }
-    let hand_handles = graph
-        .recipient_hand
-        .iter()
-        .map(|card| card.handle)
-        .collect::<BTreeSet<_>>();
+    // The chooser is the viewer, or a player whom the viewer controls and
+    // whose hand the viewer therefore sees (CR 723.4).
+    let hand_handles = if choice.decision_player == graph.viewer {
+        graph
+            .recipient_hand
+            .iter()
+            .map(|card| card.handle)
+            .collect::<BTreeSet<_>>()
+    } else {
+        graph
+            .visible_other_hands
+            .iter()
+            .filter(|card| card.owner == choice.decision_player)
+            .map(|card| card.handle)
+            .collect()
+    };
     let choice_handles = choice.candidates.iter().copied().collect::<BTreeSet<_>>();
     if hand_handles != choice_handles || choice_handles.len() != choice.candidates.len() {
         return Err(Error::InvalidObservation);

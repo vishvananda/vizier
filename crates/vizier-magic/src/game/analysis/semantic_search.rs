@@ -611,7 +611,7 @@ impl MagicEngine {
                 actor,
                 // The accepted action belongs to the authority; the native
                 // continuation still belongs to the decision's subject.
-                player: crate::game::analysis::hypothetical::decision_seat(self)
+                player: crate::game::analysis::hypothetical::command_seat(self, &command)
                     .unwrap_or(action.player),
                 base_revision: self.state.revision,
                 origin: CommandOrigin::Player,
