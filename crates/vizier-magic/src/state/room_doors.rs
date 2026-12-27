@@ -163,17 +163,41 @@ pub(crate) fn room_faces(
     object: &super::ObjectState,
     catalog: &vizier_content_magic::DefinitionCatalog,
 ) -> Option<[vizier_content_magic::FaceDefId; 2]> {
-    let card = object.representation.card_like()?.card_definition()?;
+    representation_room_faces(catalog, &object.representation)
+}
+
+/// The two halves of the Room that the values of `representation` are of. A
+/// copy of a Room has the existence of each half (rule 709.5b): its copiable
+/// values state an unlock ability, and the card of that ability has the halves.
+/// A face-down permanent has no halves.
+pub(crate) fn representation_room_faces(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    representation: &super::Representation,
+) -> Option<[vizier_content_magic::FaceDefId; 2]> {
+    let card = representation.card_like()?;
+    if card.face.face_down.is_some() {
+        return None;
+    }
+    let unlocks = |id: &vizier_content_magic::AbilityDefId| {
+        vizier_content_magic::room_unlock_selection(catalog, *id).is_some()
+    };
+    let card = if let Some(copy) = &card.copy {
+        let ability = copy.copiable.abilities.iter().find(|id| unlocks(id))?;
+        match catalog.ability(*ability)?.owner {
+            vizier_content_magic::AbilityOwner::Face(face) => catalog.face(face)?.card,
+            vizier_content_magic::AbilityOwner::Token(_) => return None,
+        }
+    } else {
+        card.card_definition()?
+    };
     let definition = catalog.card(card)?;
     let faces: [vizier_content_magic::FaceDefId; 2] =
         definition.faces.as_slice().try_into().ok()?;
     (definition.layout == vizier_content_magic::Layout::Split
         && faces.iter().all(|face| {
-            catalog.face(*face).is_some_and(|face| {
-                face.abilities
-                    .iter()
-                    .any(|id| vizier_content_magic::room_unlock_selection(catalog, *id).is_some())
-            })
+            catalog
+                .face(*face)
+                .is_some_and(|face| face.abilities.iter().any(unlocks))
         }))
     .then_some(faces)
 }
@@ -212,6 +236,36 @@ pub(crate) fn candidate_ability_ids<'a>(
     Ok(std::borrow::Cow::Owned(abilities))
 }
 
+/// The abilities of a Room with both halves. A copy keeps each ability that an
+/// exception of the copy effect added to the copied values (rules 707.2 and
+/// 707.9a).
+pub(crate) fn ability_ids(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    representation: &super::Representation,
+    faces: [vizier_content_magic::FaceDefId; 2],
+) -> Vec<vizier_content_magic::AbilityDefId> {
+    let mut abilities: Vec<_> = faces
+        .iter()
+        .filter_map(|face| catalog.face(*face))
+        .flat_map(|face| face.abilities.iter().copied())
+        .collect();
+    let copy = representation
+        .card_like()
+        .and_then(|card| card.copy.as_deref());
+    if let Some(copy) = copy {
+        let added = |id: &&vizier_content_magic::AbilityDefId| !abilities.contains(id);
+        let added: Vec<_> = copy
+            .copiable
+            .abilities
+            .iter()
+            .filter(added)
+            .copied()
+            .collect();
+        abilities.extend(added);
+    }
+    abilities
+}
+
 pub(crate) fn apply(
     object: &super::ObjectState,
     catalog: &vizier_content_magic::DefinitionCatalog,
@@ -243,14 +297,44 @@ pub(crate) fn apply(
             .expect("valid color union");
             current.keywords.extend_from_slice(&face.keywords);
         }
-        current.abilities.extend(
-            face.abilities
-                .iter()
-                .filter(|id| {
-                    unlocked || vizier_content_magic::room_unlock_selection(catalog, **id).is_some()
-                })
-                .copied(),
-        );
+    }
+    // The abilities of an unlocked door, both unlock abilities and each
+    // ability that no half states.
+    let locked = |id: &vizier_content_magic::AbilityDefId| {
+        vizier_content_magic::room_unlock_selection(catalog, *id).is_none()
+            && faces.iter().enumerate().any(|(index, face)| {
+                let door = if index == 0 {
+                    RoomDoor::Left
+                } else {
+                    RoomDoor::Right
+                };
+                !doors.is_unlocked(door)
+                    && catalog
+                        .face(*face)
+                        .is_some_and(|face| face.abilities.contains(id))
+            })
+    };
+    current.abilities.extend(
+        ability_ids(catalog, &object.representation, faces)
+            .into_iter()
+            .filter(|id| !locked(id)),
+    );
+    // A keyword that an exception gave to a copy stays whatever the doors are.
+    let copy = object
+        .representation
+        .card_like()
+        .and_then(|card| card.copy.as_deref());
+    if let Some(copy) = copy {
+        let stated = |keyword: &&vizier_content_magic::KeywordAbilityId| {
+            faces.iter().all(|face| {
+                catalog
+                    .face(*face)
+                    .is_none_or(|face| !face.keywords.contains(keyword))
+            })
+        };
+        current
+            .keywords
+            .extend(copy.copiable.keywords.iter().filter(stated).copied());
     }
     current.abilities.sort_unstable();
     current.abilities.dedup();

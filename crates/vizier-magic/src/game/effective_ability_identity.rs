@@ -76,28 +76,17 @@ pub(super) fn intrinsic_ability_ids<'a>(
     if card.face.face_down.is_some() {
         return Some(Cow::Borrowed(&[]));
     }
+    // A Room has the abilities of each half, as does a copy of one.
+    let room = crate::state::room_doors::representation_room_faces(catalog, representation);
+    if let Some(faces) = room {
+        return Some(Cow::Owned(crate::state::room_doors::ability_ids(
+            catalog,
+            representation,
+            faces,
+        )));
+    }
     if let Some(copy) = &card.copy {
         return Some(Cow::Borrowed(&copy.copiable.abilities));
-    }
-    if let Some(definition) = card.card_definition().and_then(|id| catalog.card(id))
-        && definition.layout == vizier_content_magic::Layout::Split
-        && definition.faces.len() == 2
-        && definition.faces.iter().all(|face| {
-            catalog.face(*face).is_some_and(|face| {
-                face.abilities
-                    .iter()
-                    .any(|id| vizier_content_magic::room_unlock_selection(catalog, *id).is_some())
-            })
-        })
-    {
-        return Some(Cow::Owned(
-            definition
-                .faces
-                .iter()
-                .filter_map(|id| catalog.face(*id))
-                .flat_map(|face| face.abilities.iter().copied())
-                .collect(),
-        ));
     }
     let card = card.top_component();
     match &card.substrate {
