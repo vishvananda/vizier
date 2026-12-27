@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GRN.creeping-chill-milled";
+case = "A milled Chill is exiled and drains once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Creeping Chill"];
+covers = ["603.6c", "701.17a", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $milled { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1 { owner = C; } }
+  card oracle "83101ba8-a569-4827-8c53-9ca0dfcd59a7" as $scour { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scour targeting A;
+  A choose for $milled choice 0 = true;
+}
