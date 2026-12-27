@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.UNF.celebr-8000-indestructible";
+case = "A roll of 3 and 6 gives indestructible, so lethal damage of a large blocker does not destroy Celebr-8000";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 6;
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Celebr-8000"];
+covers = ["702.12b", "706.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "058f74f6-eeed-4ee8-8574-f95fea8d8f14" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $bear1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$c] at B hold;
+  B block [$bear1 -> $c];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PIP.luck-bobblehead";
+case = "One Bobblehead gives white mana for a creature, four dice then make a tapped Treasure for each of the two even results, and the Bobblehead of the opponent adds no die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 2;
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Luck Bobblehead"];
+covers = ["706.1", "706.2", "111.10a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A activate $b2 ability printed 1 producing white;
+  A cast $lions;
+  A activate $b1 ability printed 2;
+}

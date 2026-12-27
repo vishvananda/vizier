@@ -126,6 +126,9 @@ pub const DIE_RESULT_CAPTURE: u16 = 65_514;
 /// Of a roll of several dice, how many showed an odd result. That roll keeps
 /// the total of the results under [`DIE_RESULT_CAPTURE`].
 pub const DIE_ODD_CAPTURE: u16 = 65_531;
+/// Of a roll of several dice with at most six sides, how many showed each
+/// face, in the order of the faces 1 to 6.
+pub const DIE_FACE_CAPTURES: [u16; 6] = [65_430, 65_431, 65_432, 65_433, 65_434, 65_435];
 /// Of a roll of several dice, the lowest result that it keeps.
 pub const DIE_LOW_CAPTURE: u16 = 65_459;
 /// Of a roll of several dice, how many different results it showed.
