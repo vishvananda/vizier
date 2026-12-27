@@ -49,6 +49,7 @@ fn encode_damage_party<E: From<CodecError>>(
     match party {
         DamageParty::Any => encoder.u8(0),
         DamageParty::Host => encoder.u8(1),
+        DamageParty::OfThosePlayers => encoder.u8(22),
         DamageParty::Described { predicate, inputs } => {
             encoder.u8(2);
             encode_predicate(encoder, predicate)?;
@@ -116,6 +117,7 @@ fn decode_damage_party<E: From<CodecError>>(
     Ok(match decoder.u8()? {
         0 => DamageParty::Any,
         1 => DamageParty::Host,
+        22 => DamageParty::OfThosePlayers,
         2 => DamageParty::Described {
             predicate: decode_predicate(decoder)?,
             inputs: decoder.vec(decode_register)?,

@@ -544,7 +544,10 @@ fn extra_turn_players(
     match super::prevention::protected_players(players)? {
         vizier_rules::ProtectedPlayers::Each => Some(StaticPlayerReference::EachPlayer),
         vizier_rules::ProtectedPlayers::Opponents => Some(StaticPlayerReference::Opponents),
-        vizier_rules::ProtectedPlayers::None | vizier_rules::ProtectedPlayers::Controller => None,
+        vizier_rules::ProtectedPlayers::None
+        | vizier_rules::ProtectedPlayers::Controller
+        | vizier_rules::ProtectedPlayers::Chosen
+        | vizier_rules::ProtectedPlayers::Enchanted => None,
     }
 }
 

@@ -219,6 +219,9 @@ impl DamageSourceKind {
 /// The objects on one side of the damage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DamageParty<I> {
+    /// The objects that the players of the same event control, as in "that
+    /// player or a permanent they control".
+    OfThosePlayers,
     Any,
     /// The object that the rule's source is attached to.
     Host,
@@ -232,14 +235,14 @@ pub enum DamageParty<I> {
 impl<I> DamageParty<I> {
     fn inputs(&self) -> &[I] {
         match self {
-            Self::Any | Self::Host => &[],
+            Self::Any | Self::Host | Self::OfThosePlayers => &[],
             Self::Described { inputs, .. } => inputs,
         }
     }
 
     fn inputs_mut(&mut self) -> &mut [I] {
         match self {
-            Self::Any | Self::Host => &mut [],
+            Self::Any | Self::Host | Self::OfThosePlayers => &mut [],
             Self::Described { inputs, .. } => inputs,
         }
     }
@@ -248,6 +251,7 @@ impl<I> DamageParty<I> {
         Some(match self {
             Self::Any => DamageParty::Any,
             Self::Host => DamageParty::Host,
+            Self::OfThosePlayers => DamageParty::OfThosePlayers,
             Self::Described { predicate, inputs } => DamageParty::Described {
                 predicate: predicate.clone(),
                 inputs: inputs.iter().map(map).collect::<Option<Vec<_>>>()?,
