@@ -49,6 +49,54 @@ pub(crate) fn controller_ordered_ballot(instruction: &ir::Instruction) -> Option
     (voter.0 == binding.0).then_some(ballot)
 }
 
+/// "Each player secretly votes for ...": the ballot, and whether only the
+/// opponents of the controller vote.
+pub(super) fn secret_ballot(instruction: &ir::Instruction) -> Option<(&Ballot, bool)> {
+    let ir::Instruction::ForEachPlayer {
+        players,
+        binding,
+        starting_with: None,
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let opponents_only = matches!(players, PlayerSet::OpponentsOf(AbilityController));
+    if !(opponents_only || matches!(players, PlayerSet::All)) {
+        return None;
+    }
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Vote {
+                    actor: PlayerSet::One(ir::PlayerRef::Bound(voter)),
+                    ballot,
+                    secret: true,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    (voter.0 == binding.0).then_some((ballot, opponents_only))
+}
+
+/// "Then those votes are revealed": a secret vote shows its answers with the
+/// last one, so the instruction adds nothing to the program.
+pub(super) fn reveals(scope: &Scope, operation: &ir::Operation) -> bool {
+    matches!(
+        operation,
+        ir::Operation::RevealChoices {
+            kind: ir::ValueKind::Word
+        }
+    ) && matches!(
+        scope.vote.as_deref().map(|vote| &vote.domain),
+        Some(VoteDomain::Secret { .. })
+    )
+}
+
 pub(super) fn card_type(filter: &Filter) -> Option<crate::PermanentType> {
     let Filter::CardType(kind) = filter else {
         return None;
@@ -147,13 +195,30 @@ fn domain_gap(ballot: &Ballot) -> &'static str {
     }
 }
 
-pub(super) fn begin(lowering: &mut Lowering, scope: &mut Scope, ballot: &Ballot) -> Lowered<()> {
+/// `secret` is a hidden ballot, and whether only opponents cast it.
+pub(super) fn begin(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    ballot: &Ballot,
+    secret: Option<bool>,
+) -> Lowered<()> {
     if let Some(gap) = opening_gap(scope) {
         return Err(lowering.refuse("Ballot", ballot, NodeCapability::Engine(gap)));
     }
     let (domain, selection) = domain(ballot).ok_or_else(|| {
         lowering.refuse("Ballot", ballot, NodeCapability::Engine(domain_gap(ballot)))
     })?;
+    let domain = match (secret, domain) {
+        (None, domain) => domain,
+        (Some(opponents_only), VoteDomain::Named(names)) => VoteDomain::Secret {
+            names,
+            opponents_only,
+        },
+        (Some(_), VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Secret { .. }) => {
+            let gap = NodeCapability::Engine("no hidden ballot before the votes are revealed");
+            return Err(lowering.refuse("Ballot", ballot, gap));
+        }
+    };
     let source = if scope.source_entry || scope.resolution == Resolution::Triggered {
         scope.source_object().ok_or_else(|| {
             lowering.refuse(
@@ -229,7 +294,9 @@ fn load(scope: &mut Scope, tag: u16, ty: ValueType) -> Register {
 
 impl Vote {
     pub(super) fn index(&self, option: &VoteOption) -> Option<usize> {
-        let (VoteDomain::Named(names), VoteOption::Word(word)) = (&self.domain, option) else {
+        let (VoteDomain::Named(names) | VoteDomain::Secret { names, .. }, VoteOption::Word(word)) =
+            (&self.domain, option)
+        else {
             return None;
         };
         names

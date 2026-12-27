@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKC.prisoner-s-dilemma-flashback";
+case = "Cast with flashback the card is exiled and one opponent in silence takes four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Prisoner's Dilemma"];
+covers = ["702.34a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "fecbbc79-2f74-46b3-a049-45736f904f58" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $spell;
+  B choose for $spell choice 0 = 1;
+}

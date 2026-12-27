@@ -17,11 +17,20 @@ pub struct SemanticPendingVoting {
     pub decision_player: PlayerId,
     /// Turn-ring order starting with the ability controller, including votes already cast.
     pub voters: Vec<PlayerId>,
-    /// Index into the alternatives independently derived from the pinned code.
-    pub answers: Vec<Option<u16>>,
+    /// `None` is a ballot that is not cast yet.
+    pub answers: Vec<Option<SemanticVoteAnswer>>,
     pub objects: Vec<super::AnalysisHandle>,
     pub historical_objects: Vec<SemanticObjectReference>,
     pub values: Vec<crate::state::DecisionValue>,
+}
+
+/// One cast ballot, as the player who is asked may know it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SemanticVoteAnswer {
+    /// Index into the alternatives independently derived from the pinned code.
+    Alternative(u16),
+    /// Another player's answer to a secret ballot.
+    Hidden,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,20 +68,24 @@ pub(super) fn export(
         .ok_or(SimulationError::InvalidObservation)?;
     let mut voters = Vec::new();
     let mut answers = Vec::new();
+    // Another player's secret answer goes out as cast and not shown.
+    let secret = matches!(request.domain, vizier_rules::VoteDomain::Secret { .. });
     for (voter, answer) in ballots.ballots() {
         voters.push(*voter);
-        answers.push(
-            answer
-                .map(|answer| {
-                    ballots
-                        .alternatives()
-                        .iter()
-                        .position(|candidate| candidate == answer)
-                        .and_then(|index| u16::try_from(index).ok())
-                        .ok_or(SimulationError::InvalidObservation)
-                })
-                .transpose()?,
-        );
+        answers.push(match answer {
+            None => None,
+            Some(_) if secret && *voter != cursor.decision_player => {
+                Some(SemanticVoteAnswer::Hidden)
+            }
+            Some(answer) => Some(SemanticVoteAnswer::Alternative(
+                ballots
+                    .alternatives()
+                    .iter()
+                    .position(|candidate| candidate == answer)
+                    .and_then(|index| u16::try_from(index).ok())
+                    .ok_or(SimulationError::InvalidObservation)?,
+            )),
+        });
     }
     Ok(Some(SemanticPendingVoting {
         subject,

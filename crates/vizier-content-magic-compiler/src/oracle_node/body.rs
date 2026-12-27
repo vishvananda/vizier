@@ -1979,7 +1979,12 @@ fn for_each_player(
     }
     if let Some(ballot) = super::voting::controller_ordered_ballot(instruction) {
         return lowering.field("body", |lowering| {
-            super::voting::begin(lowering, scope, ballot)
+            super::voting::begin(lowering, scope, ballot, None)
+        });
+    }
+    if let Some((ballot, opponents_only)) = super::voting::secret_ballot(instruction) {
+        return lowering.field("body", |lowering| {
+            super::voting::begin(lowering, scope, ballot, Some(opponents_only))
         });
     }
     super::player_loop::lower(lowering, scope, instruction)

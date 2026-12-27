@@ -184,12 +184,11 @@ fn a_triggered_ability_holds_its_vote() {
 }
 
 #[test]
-fn each_unlowered_procedure_names_its_engine_part() {
-    assert_gap(
+fn a_secret_ballot_is_counted_after_the_last_vote() {
+    assert_node(
         "Sorcery",
         "Secret council — Each player secretly votes for truth or consequences, then those votes \
          are revealed. You draw cards equal to the number of truth votes.",
-        "no hidden ballot before the votes are revealed",
     );
 }
 

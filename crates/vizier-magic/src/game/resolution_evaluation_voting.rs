@@ -73,6 +73,26 @@ pub(in crate::game) fn fresh(
 ) -> Result<history::Schedule, EngineFault> {
     rebind_ballots(engine, request, &[])
 }
+/// Whether the next answer completes a vote that holds an answer which this
+/// state does not know, so that its tally cannot be computed.
+pub(in crate::game) fn hidden_tally_due(engine: &MagicEngine) -> bool {
+    engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .and_then(|evaluation| request(evaluation).ok())
+        .and_then(|request| request.ballots.as_ref())
+        .is_some_and(|ballots| {
+            ballots
+                .ballots()
+                .filter(|(_, answer)| answer.is_none())
+                .count()
+                == 1
+                && ballots
+                    .ballots()
+                    .any(|(_, answer)| answer == Some(&VoteChoice::Hidden))
+        })
+}
 pub(super) fn validate_instruction(
     engine: &MagicEngine,
     request: &VotingInstruction,
@@ -99,12 +119,13 @@ pub(in crate::game) fn values(
     let optional = request.next_ballot_is_optional();
     alternatives(request)?
         .into_iter()
+        .filter(|choice| *choice != VoteChoice::Hidden)
         .filter(|choice| optional || *choice != VoteChoice::Abstain)
         .map(|choice| match choice {
             VoteChoice::Color(color) => Ok(DecisionValue::Color(color)),
             VoteChoice::Option(index) => Ok(DecisionValue::VoteOption(index)),
             VoteChoice::Abstain => Ok(DecisionValue::Bool(false)),
-            VoteChoice::Object(_) => Err(EngineFault::InvalidInFlightChoices),
+            VoteChoice::Object(_) | VoteChoice::Hidden => Err(EngineFault::InvalidInFlightChoices),
         })
         .collect()
 }
@@ -243,6 +264,8 @@ pub(super) fn step(
                 }
                 VoteChoice::Option(index) => mask |= 1 << index,
                 VoteChoice::Object(ObjectReference::LastKnown(_)) | VoteChoice::Abstain => {}
+                // A state that does not know an answer has no tally.
+                VoteChoice::Hidden => return Err(EngineFault::InvalidInFlightChoices),
             }
         }
         if retained.domain == VoteDomain::Objects {
@@ -378,7 +401,7 @@ pub(super) fn resume_value(
 pub(in crate::game) fn option_label(engine: &MagicEngine, index: u16) -> Option<String> {
     let cursor = engine.in_flight.as_ref()?;
     let request = request(cursor.evaluation.as_ref()?).ok()?;
-    let VoteDomain::Named(names) = &request.domain else {
+    let (VoteDomain::Named(names) | VoteDomain::Secret { names, .. }) = &request.domain else {
         return None;
     };
     names.get(usize::from(index)).cloned()

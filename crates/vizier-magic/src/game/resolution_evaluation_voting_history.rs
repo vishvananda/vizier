@@ -112,6 +112,31 @@ fn schedule(
     Ok((voters, optional))
 }
 
+/// The players who vote, in the order in which they are asked. A public vote
+/// starts with its controller. A secret one follows turn order from the
+/// active player (rule 101.4).
+fn electorate(
+    engine: &MagicEngine,
+    request: &VotingInstruction,
+) -> Result<Vec<PlayerId>, EngineFault> {
+    let query = engine.rules_query();
+    let (first, opponents_only) = match &request.domain {
+        VoteDomain::Secret { opponents_only, .. } => (
+            engine.active_player().unwrap_or(request.controller),
+            *opponents_only,
+        ),
+        VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Named(_) => {
+            (request.controller, false)
+        }
+    };
+    let mut seats = starting_with(&query.active_game().player_ring, &first)
+        .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+    if opponents_only {
+        seats.retain(|seat| *seat != request.controller);
+    }
+    Ok(seats)
+}
+
 pub(in crate::game) fn rebind_ballots(
     engine: &MagicEngine,
     request: &VotingInstruction,
@@ -133,8 +158,7 @@ pub(in crate::game) fn rebind_ballots(
         return Err(EngineFault::InvalidInFlightChoices);
     }
     let choices_remain = request.domain != VoteDomain::Objects || !request.objects.is_empty();
-    let seats = starting_with(&query.active_game().player_ring, &request.controller)
-        .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+    let seats = electorate(engine, request)?;
     let (voters, optional_ballots) = schedule(engine, seats, history, choices_remain)?;
     let mut alternatives = VotingInstruction {
         optional_ballots: Vec::new(),

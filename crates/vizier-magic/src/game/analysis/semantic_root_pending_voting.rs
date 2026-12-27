@@ -8,7 +8,7 @@ use crate::state::{
 use crate::{
     AnalysisHandle, MagicCommand, MagicEngine, SemanticObjectReference, SemanticPendingSubject,
     SemanticPendingVoting, SemanticReferenceGraph, SemanticResolvingReference,
-    SemanticSnapshotHandle, SemanticVotingSubject, SimulationError,
+    SemanticSnapshotHandle, SemanticVoteAnswer, SemanticVotingSubject, SimulationError,
 };
 use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
@@ -173,17 +173,33 @@ fn restore_ballots(
     if choice.answers[boundary..].iter().any(Option::is_some) {
         return Err(Error);
     }
+    // In a secret ballot the asked player knows its own answers and no
+    // other one. A public ballot hides none.
+    let secret = matches!(request.domain, vizier_rules::VoteDomain::Secret { .. });
     let history = choice
         .voters
         .iter()
         .zip(&choice.answers[..boundary])
         .map(|(voter, answer)| {
-            let index = usize::from(answer.ok_or(Error)?);
-            // The empty ballot follows the printed alternatives.
-            let answer = if index == alternatives.len() {
-                VoteChoice::Abstain
-            } else {
-                alternatives.get(index).ok_or(Error)?.clone()
+            let other = secret && *voter != choice.decision_player;
+            let answer = match (*answer).ok_or(Error)? {
+                SemanticVoteAnswer::Hidden if other => VoteChoice::Hidden,
+                SemanticVoteAnswer::Alternative(index) if !other => {
+                    let index = usize::from(index);
+                    // The empty ballot follows the printed alternatives.
+                    if index == alternatives.len() {
+                        VoteChoice::Abstain
+                    } else {
+                        alternatives
+                            .get(index)
+                            .filter(|choice| **choice != VoteChoice::Hidden)
+                            .ok_or(Error)?
+                            .clone()
+                    }
+                }
+                SemanticVoteAnswer::Hidden | SemanticVoteAnswer::Alternative(_) => {
+                    return Err(Error);
+                }
             };
             Ok((*voter, answer))
         })

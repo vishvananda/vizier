@@ -1,0 +1,65 @@
+//! Secret votes, and the near misses that stay refused.
+use super::CompilePath;
+use super::tests::probe_source;
+use vizier_rules::{Operation, VoteDomain};
+
+fn ballot(text: &str) -> Result<Option<VoteDomain>, String> {
+    let source = probe_source("Sorcery", text);
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{text}");
+    let card = card.map_err(|_| format!("{:?}", compiler.audit_nodes(&source)))?;
+    let program = &card.abilities.last().expect("an ability").program;
+    let domain = program.operations.iter().find_map(|operation| {
+        if let Operation::ConstVoteDomain { value, .. } = operation {
+            Some(value.clone())
+        } else {
+            None
+        }
+    });
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    Ok(domain)
+}
+
+#[test]
+fn a_secret_vote_over_two_words_names_its_voters() {
+    let secret = |names: [&str; 2], opponents_only| {
+        Some(VoteDomain::Secret {
+            names: names.map(str::to_owned).to_vec(),
+            opponents_only,
+        })
+    };
+    assert_eq!(
+        ballot(
+            "Secret council — Each player secretly votes for truth or consequences, then those \
+             votes are revealed. You draw cards equal to the number of truth votes. Then choose an \
+             opponent at random. Node Probe deals 3 damage to that player for each consequences \
+             vote."
+        ),
+        Ok(secret(["truth", "consequences"], false))
+    );
+    assert_eq!(
+        ballot(
+            "Each opponent secretly chooses silence or snitch, then the choices are revealed. If \
+             each opponent chose silence, Node Probe deals 4 damage to each of them. If each \
+             opponent chose snitch, Node Probe deals 8 damage to each of them. Otherwise, Node \
+             Probe deals 12 damage to each opponent who chose silence."
+        ),
+        Ok(secret(["silence", "snitch"], true))
+    );
+}
+
+/// A vote for a player has no hidden ballot yet.
+#[test]
+fn a_secret_vote_for_a_player_stays_refused() {
+    assert!(
+        ballot(
+            "Secret council — Each player secretly votes for another player, then those votes are \
+             revealed. For each vote you received, draw a card."
+        )
+        .is_err()
+    );
+}

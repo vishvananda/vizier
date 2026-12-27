@@ -10,6 +10,9 @@ pub enum VoteChoice {
     Option(u16),
     /// A ballot that its voter may leave empty, left empty.
     Abstain,
+    /// A secret answer of another player, in a state rebuilt from a player's
+    /// view. No tally counts it.
+    Hidden,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VotingInstruction {
@@ -41,10 +44,13 @@ impl VotingInstruction {
                     (mask & (1 << index) != 0).then_some(VoteChoice::Color(color))
                 })
                 .collect(),
-            VoteDomain::Named(names) => (0..names.len())
+            VoteDomain::Named(names) | VoteDomain::Secret { names, .. } => (0..names.len())
                 .map(|index| u16::try_from(index).ok().map(VoteChoice::Option))
                 .collect::<Option<_>>()?,
         };
+        if matches!(self.domain, VoteDomain::Secret { .. }) {
+            alternatives.push(VoteChoice::Hidden);
+        }
         if !self.optional_ballots.is_empty() {
             alternatives.push(VoteChoice::Abstain);
         }
@@ -79,6 +85,7 @@ impl vizier_core::CanonicalEncode for VoteChoice {
                 hash.u32(u32::from(*index));
             }
             Self::Abstain => hash.tag(4),
+            Self::Hidden => hash.tag(5),
         }
     }
 }

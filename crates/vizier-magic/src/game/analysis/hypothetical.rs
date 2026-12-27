@@ -995,6 +995,13 @@ impl HypotheticalPosition {
             meta.command_id = in_flight.meta.command_id;
             meta.base_revision = in_flight.meta.base_revision;
         }
+        // A tally needs every answer. A root does not hold another player's
+        // secret one.
+        if !matches!(command, crate::MagicCommand::PassPriority)
+            && crate::game::resolution_evaluation::voting::hidden_tally_due(engine)
+        {
+            return Err(SimulationError::IncompleteKnowledge);
+        }
         let span_submit = crate::state::profile::span("advance_submit");
         // Armed only by a diagnostic run: a fault names itself but not the
         // position it came from, and the position is what a fix needs.
