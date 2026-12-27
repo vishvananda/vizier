@@ -50,6 +50,9 @@ pub enum CapturedRuleKind {
     PlaneswalkByDieIsChaos,
     /// Each blank roll of the planar die is a chaos roll (rule 901.9).
     BlankPlanarRollsAreChaos,
+    /// The captured player chooses how the creatures of their opponents
+    /// block, and no others (rule 509.1).
+    ControlOpposingBlockers,
 }
 
 impl CapturedRuleKind {
@@ -83,6 +86,7 @@ impl CapturedRuleKind {
             Self::LastingGoad => 27,
             Self::PlaneswalkByDieIsChaos => 116,
             Self::BlankPlanarRollsAreChaos => 117,
+            Self::ControlOpposingBlockers => 137,
         }
     }
 
@@ -116,6 +120,7 @@ impl CapturedRuleKind {
             36 => Some(Self::ExileOwnedCardsInsteadOfGraveyard),
             116 => Some(Self::PlaneswalkByDieIsChaos),
             117 => Some(Self::BlankPlanarRollsAreChaos),
+            137 => Some(Self::ControlOpposingBlockers),
             _ => None,
         }
     }
