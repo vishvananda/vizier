@@ -551,6 +551,7 @@ mod planes34_tests;
 mod player_action;
 #[cfg(test)]
 mod player_acts_tests;
+mod player_batch_exile;
 #[cfg(test)]
 mod player_batches_tests;
 mod player_count;
