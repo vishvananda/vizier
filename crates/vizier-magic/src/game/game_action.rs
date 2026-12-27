@@ -33,9 +33,14 @@ pub(super) fn plan(
         super::turn::push_turn_after_next(sink.turn_after, from, *player, at);
         return Ok(());
     }
-    if let CoreActionEffect::ControlPlayer { controller, player } = action {
+    if let CoreActionEffect::ControlPlayer {
+        controller,
+        player,
+        span,
+    } = action
+    {
         let from = source.source.clone();
-        super::turn::push_player_control(sink.turn_after, *controller, *player, from);
+        super::turn::push_player_control(sink.turn_after, *controller, *player, *span, from);
         return Ok(());
     }
     if matches!(action, CoreActionEffect::EndTheTurn) {

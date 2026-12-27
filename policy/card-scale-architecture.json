@@ -1146,6 +1146,15 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Control",
+        "members": [
+          "ControlPlayerNextCombat",
+          "ControlPlayerNextTurn",
+          "ControlPlayerToPlayChosenHandCard"
+        ],
+        "reason": "ControlPlayerNextTurn and ControlPlayerNextCombat give control of a player for a turn or for a combat phase (rule 723.1). They differ only in the span and are candidates to merge. ControlPlayerToPlayChosenHandCard is an older action that also chooses the card that the controlled player plays."
+      },
+      {
         "id": "ActionKind::prefix:Copy",
         "members": [
           "CopyResolvingSpell",
@@ -1646,6 +1655,7 @@
       "ActionKind::CoinFlipTargetSacrifice",
       "ActionKind::Connive",
       "ActionKind::ConsultLibraryForNamedCard",
+      "ActionKind::ControlPlayerNextCombat",
       "ActionKind::ControlPlayerToPlayChosenHandCard",
       "ActionKind::CopyTargetSpell",
       "ActionKind::CreateChosenSourceDamageRedirection",

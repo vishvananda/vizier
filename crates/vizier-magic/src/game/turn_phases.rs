@@ -63,6 +63,19 @@ pub(super) fn take_skip(
     true
 }
 
+/// Starts and ends the control of a combat phase as the phase changes.
+pub(in crate::game) fn control_phase(
+    turn: &mut TurnMachineState,
+    active: Option<PlayerId>,
+    before: PhaseKind,
+    after: PhaseKind,
+) {
+    let (Some(player), Some(schedule)) = (active, turn.schedule.as_deref_mut()) else {
+        return;
+    };
+    crate::state::PlayerControl::change_phase(&mut schedule.controls, player, before, after);
+}
+
 /// Turn-bounded schedule entries end with the turn, and "their next turn"
 /// becomes this turn when the player's turn starts.
 pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
@@ -271,6 +284,12 @@ impl MagicEngine {
         };
         let mut scheduled = before.clone();
         next_phase(&mut scheduled, normal, Some(player));
+        control_phase(
+            &mut scheduled,
+            Some(player),
+            before.phase,
+            PhaseKind::Beginning,
+        );
         let mut step_removed = false;
         if let Some(schedule) = scheduled.schedule.as_deref_mut() {
             step_removed = take_skip(&mut schedule.pending_skips, player, TurnSkipPart::UntapStep);
@@ -398,6 +417,7 @@ impl MagicEngine {
             scheduled.normalize_schedule();
         }
         let (next, upkeep_only) = next_phase(&mut scheduled, normal, active);
+        control_phase(&mut scheduled, active, before_turn.phase, next);
         // A whole beginning phase starts with its untap step, which can ask
         // for choices before anything changes.
         if next == PhaseKind::Beginning && !upkeep_only {

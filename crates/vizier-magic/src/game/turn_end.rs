@@ -49,6 +49,9 @@ pub(super) fn plan(
     }
     let before = engine.active_flow().turn.clone();
     let mut after = super::turn::with_part(&before, PhaseKind::Ending, Some(StepKind::Cleanup))?;
+    // A turn that ends in combat ends the combat phase too (CR 724.1d).
+    let active = engine.active_player();
+    super::turn::phases::control_phase(&mut after, active, before.phase, PhaseKind::Ending);
     after.cleanup_iteration = 0;
     let transition = engine.push_turn_transition(sink.mutations, before, after);
     // Effects "until end of turn" end with the cleanup step, after the damage

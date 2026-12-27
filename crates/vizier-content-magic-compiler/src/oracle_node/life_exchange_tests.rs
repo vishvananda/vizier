@@ -94,13 +94,6 @@ fn exchange_life_refuses_an_unbound_player() {
     // The engine exchanges totals in a triggered resolution also.
     scope.resolution = super::super::bindings::Resolution::Triggered;
     assert!(lower_operation(&mut Lowering::default(), &mut scope, &operation).is_ok());
-    let other = ir::Operation::TowardPlayer {
-        action: ir::PlayerPairAction::ControlNextCombat,
-        actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-        player: ir::PlayerRef::AbilityController,
-    };
-    scope.resolution = super::super::bindings::Resolution::Activated;
-    assert!(lower_operation(&mut Lowering::default(), &mut scope, &other).is_err());
 }
 
 #[test]
