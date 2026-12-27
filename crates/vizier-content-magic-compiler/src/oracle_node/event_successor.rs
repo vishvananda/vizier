@@ -416,6 +416,22 @@ pub(super) fn instruction(
     lowered
 }
 
+/// Lower the branches of an operation that reads no card itself, a clash:
+/// each instruction under it tests the card's zone for itself.
+pub(super) fn branches<T>(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    lower: impl FnOnce(&mut Lowering, &mut Scope) -> T,
+) -> T {
+    if scope.event_card.open.is_some() {
+        return lower(lowering, scope);
+    }
+    let outer = scope.event_card.instruction.take();
+    let lowered = lower(lowering, scope);
+    scope.event_card.instruction = outer;
+    lowered
+}
+
 /// Lower an `if` whose condition reads the card, "return that card if it's a
 /// Samurai card". One zone test covers the condition and the instructions
 /// under it: with the card gone, nothing happens (rule 608.2h). An
@@ -810,6 +826,8 @@ fn ordered<'a>(
                     ActionKind::CreateContinuousEffect
                         | ActionKind::CreateRuleEffect
                         | ActionKind::ScheduleProgram
+                        // A clash moves only the top cards of libraries.
+                        | ActionKind::Clash
                 );
             }
             Operation::ProposeZoneMoveThen { .. }
