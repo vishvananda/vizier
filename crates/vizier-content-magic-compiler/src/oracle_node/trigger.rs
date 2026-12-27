@@ -1787,6 +1787,11 @@ fn other_zone_change(
         ]));
         return Ok(NodeTrigger::single(trigger, true));
     }
+    if to_zone == AbilityZone::Graveyard
+        && let Some(rest) = super::event_subject::narrowed_damaged_creature(objects)
+    {
+        return damaged::narrowed(lowering, &rest);
+    }
     // Observe the host before it leaves play (rule 603.10a). The frame
     // chooses the captured incarnation from the body's use of the event.
     if from_zone == Some(AbilityZone::Battlefield)
@@ -2690,6 +2695,9 @@ fn cast(
 }
 
 mod spell;
+
+/// A death of a creature that the source damaged this turn.
+mod damaged;
 pub(crate) use spell::outside_controller_hand;
 use spell::{spell_alternatives, spell_filter, spell_observation};
 
