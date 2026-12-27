@@ -2173,17 +2173,18 @@ impl Emitter {
         }
     }
 
-    /// Append Learn at the end of a resolution (701.48). Its decoder
-    /// removes the last controller parameter to recover the prefix.
-    /// Give Learn a dedicated parameter so the prefix remains executable
-    /// even if it already uses its own controller.
+    /// Append Learn at the end of a resolution (701.48). Its questions take
+    /// the next free continuation slots, so it can follow other choices.
+    /// Learn has a dedicated controller parameter. After a resolution that
+    /// waits for nothing, its decoder removes that parameter to recover the
+    /// prefix; after other choices the whole program runs as one sequence.
     pub(super) fn append_learn(&mut self) -> bool {
-        if self.continuations != 0
-            || self.sole_end.is_some()
-            || !self.blocks.is_empty()
-            || self.operations.is_empty()
-            || self.capabilities.contains(&Capability::PlayerDecision)
-            || self.operations.iter().any(|op| {
+        if self.sole_end.is_some() || !self.blocks.is_empty() || self.operations.is_empty() {
+            return false;
+        }
+        let alone = self.continuations == 0
+            && !self.capabilities.contains(&Capability::PlayerDecision)
+            && !self.operations.iter().any(|op| {
                 matches!(
                     op,
                     Operation::If { .. }
@@ -2193,10 +2194,7 @@ impl Emitter {
                             ..
                         }
                 )
-            })
-        {
-            return false;
-        }
+            });
         let controller = Register::new(self.next, ValueType::Player);
         let Some(mut learn) = vizier_content_magic::learn_program_with_controller_at(
             ProgramKind::Resolution,
@@ -2210,10 +2208,15 @@ impl Emitter {
             return false;
         }
         self.parameters.push(controller);
-        self.continuations = 4;
+        move_slots(&mut learn.operations, self.continuations);
+        // Learn numbers its four questions from zero through three.
+        self.continuations += 4;
+        self.reserve_through(controller.index.saturating_add(11));
         self.capabilities.extend(learn.required_capabilities);
         self.operations.extend(learn.operations);
-        self.sole_end = Some(self.operations.len());
+        if alone {
+            self.sole_end = Some(self.operations.len());
+        }
         true
     }
 
@@ -2337,4 +2340,31 @@ fn moves_no_other(operation: &Operation, names: &mut BTreeSet<u16>) -> bool {
             .into_iter()
             .flatten()
             .all(|nested| moves_no_other(nested, names))
+}
+
+/// Number the questions of `operations` from `first`.
+fn move_slots(operations: &mut [Operation], first: u16) {
+    for operation in operations {
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            move_slots(then_operations, first);
+            move_slots(else_operations, first);
+        } else if let Operation::Choose {
+            continuation_slot, ..
+        }
+        | Operation::ChooseOutsideCard {
+            continuation_slot, ..
+        }
+        | Operation::ApplyAction {
+            continuation_slot: Some(continuation_slot),
+            ..
+        } = operation
+        {
+            *continuation_slot += first;
+        }
+    }
 }

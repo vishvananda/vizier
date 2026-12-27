@@ -1317,8 +1317,8 @@ fn connive_target(scope: &Scope, slot: u16, index: u16) -> bool {
     )
 }
 
-/// Learn owns the decision slots. It can follow a straight-line
-/// spell resolution when no earlier operation suspended.
+/// Learn ends a resolution. Its questions follow those of the earlier
+/// instructions.
 fn learn(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1326,13 +1326,15 @@ fn learn(
     actor: &ir::PlayerSet,
 ) -> Lowered<()> {
     use super::bindings::{Extent, Resolution};
-    let final_step =
-        scope.extent == Extent::Step && scope.final_step && scope.resolution == Resolution::Spell;
+    // One mode of a modal spell resolves as that spell.
+    let spell = scope.resolution == Resolution::Spell || scope.spell_mode;
+    let final_step = scope.extent == Extent::Step && scope.final_step && spell;
     if !(scope.extent == Extent::Whole || final_step)
-        || !matches!(
-            scope.resolution,
-            Resolution::Spell | Resolution::Triggered | Resolution::Activated
-        )
+        || !(spell
+            || matches!(
+                scope.resolution,
+                Resolution::Triggered | Resolution::Activated
+            ))
         || !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
         || scope.optional_resolution
         || scope.payment.is_some()
