@@ -487,7 +487,10 @@ fn when(
     // With no host the branch below is not taken for either polarity, so a
     // negated test would refuse a condition that holds. An empty library has
     // no top card, and a negated test of it would hold for no card.
-    if inverted && (host_can_be_absent(lowering, condition) || tests_top_card(condition)) {
+    if inverted
+        && (host_can_be_absent(lowering, condition) && !lowering.guards.changes_host_only
+            || tests_top_card(condition))
+    {
         return Err(lowering.refuse(
             "Condition",
             condition,

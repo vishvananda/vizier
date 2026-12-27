@@ -253,6 +253,10 @@ pub(super) struct StoredNumber {
 
 /// Branch-local facts available to static ability consumers.
 #[derive(Default, Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one independent fact about the branch"
+)]
 pub(super) struct StaticGuards {
     /// Source-state guard available to a battlefield damage replacement.
     pub(super) damage: Option<crate::StaticDamageCondition>,
@@ -263,6 +267,10 @@ pub(super) struct StaticGuards {
     /// A condition gates the ability, so a rule takes a form that the
     /// condition can guard.
     pub(super) conditional: bool,
+    /// The condition gates a change of the attached permanent only, so it
+    /// decides nothing when the source is attached to nothing: a negated
+    /// test of the host can be read.
+    pub(super) changes_host_only: bool,
 }
 
 /// The announced target that a prevention body names.
