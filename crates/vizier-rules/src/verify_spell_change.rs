@@ -164,7 +164,9 @@ fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
     };
     let named = !matches!(
         standing.players,
-        ProhibitedPlayers::EnchantedPlayer | ProhibitedPlayers::DefendingPlayer
+        ProhibitedPlayers::EnchantedPlayer
+            | ProhibitedPlayers::DefendingPlayer
+            | ProhibitedPlayers::NotActive
     );
     read && zone && frequency && named
 }

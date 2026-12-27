@@ -395,7 +395,9 @@ fn awaiting(
                 ProhibitedPlayers::EachPlayer => true,
                 ProhibitedPlayers::Controller => *player == caster,
                 ProhibitedPlayers::Opponents => query.players_are_opponents(*player, caster),
-                ProhibitedPlayers::EnchantedPlayer | ProhibitedPlayers::DefendingPlayer => false,
+                ProhibitedPlayers::EnchantedPlayer
+                | ProhibitedPlayers::DefendingPlayer
+                | ProhibitedPlayers::NotActive => false,
             });
         if binds && accepts(next, &declared.words) {
             accepted.push((id, record, declared.changes));

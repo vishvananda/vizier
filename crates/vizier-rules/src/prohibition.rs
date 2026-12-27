@@ -15,6 +15,8 @@ pub enum ProhibitedPlayers {
     /// The player that the object attacks (rule 508.5). No player while it
     /// does not attack.
     DefendingPlayer,
+    /// Each player during the turn of another player.
+    NotActive,
 }
 
 /// What a prohibition forbids.
@@ -955,6 +957,7 @@ impl ProhibitedPlayers {
             Self::Opponents => 3,
             Self::EnchantedPlayer => 4,
             Self::DefendingPlayer => 24,
+            Self::NotActive => 44,
         }
     }
 
@@ -967,6 +970,7 @@ impl ProhibitedPlayers {
             3 => Some(Self::Opponents),
             4 => Some(Self::EnchantedPlayer),
             24 => Some(Self::DefendingPlayer),
+            44 => Some(Self::NotActive),
             _ => None,
         }
     }

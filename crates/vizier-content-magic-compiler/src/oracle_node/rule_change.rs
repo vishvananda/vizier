@@ -2784,6 +2784,15 @@ pub(super) fn player_static(
     if battlefield && let Some(program) = fixed_restriction(players, rule) {
         return Ok(program);
     }
+    // "Players can activate abilities only during their own turns".
+    if matches!(
+        rule,
+        ir::PlayerRule::ActivationTiming(ir::SpellTiming::OwnTurnOnly)
+    ) && battlefield
+        && matches!(players, ir::PlayerSet::All)
+    {
+        return Ok(prohibition::activation_outside_own_turn());
+    }
     if let ir::PlayerRule::SpellTiming { spells, timing } = rule
         && battlefield
     {
