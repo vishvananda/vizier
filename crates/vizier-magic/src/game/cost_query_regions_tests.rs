@@ -497,7 +497,8 @@ fn native_region_queries_keep_a_known_top_and_refuse_unknown_order() {
         RuntimeQueries::objects_above_source_by_card_type_count(
             &query,
             &TargetRef::Object(object),
-            &[PermanentType::Creature]
+            &[PermanentType::Creature],
+            false
         ),
         None
     );

@@ -70,7 +70,11 @@ pub(super) fn assert_foreign_reference(query: RulesQuery<'_>, foreign: &ObjectRe
         assert_eq!(query.target_power(&target), None);
         assert_eq!(query.object_counter_count(&target, 1), None);
         assert_eq!(
-            query.objects_above_source_by_card_type_count(&target, &[PermanentType::Creature]),
+            query.objects_above_source_by_card_type_count(
+                &target,
+                &[PermanentType::Creature],
+                false
+            ),
             None
         );
     }

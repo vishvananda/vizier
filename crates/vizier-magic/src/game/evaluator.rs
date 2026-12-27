@@ -1602,13 +1602,18 @@ fn evaluate_state_query(
                 .object_mana_value(&ObjectReference::Live(*object))
                 .ok_or(EvaluationError::MissingStateQuery(kind))?
         }
-        (QueryKind::ObjectsAboveSourceByCardTypeCount, [source, card_types]) => {
+        (
+            QueryKind::ObjectsAboveSourceByCardTypeCount
+            | QueryKind::ObjectDirectlyAboveSourceByCardTypeCount,
+            [source, card_types],
+        ) => {
             let mask = int_value(registers, card_types.index)?;
             let permanent_types = permanent_types(mask)?;
             queries
                 .objects_above_source_by_card_type_count(
                     target_value(registers, source.index)?,
                     &permanent_types,
+                    kind == QueryKind::ObjectDirectlyAboveSourceByCardTypeCount,
                 )
                 .ok_or(EvaluationError::MissingStateQuery(kind))?
         }

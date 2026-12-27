@@ -130,6 +130,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::TargetMatchesCharacteristics
             | QueryKind::ObjectHasCardName
             | QueryKind::ObjectsAboveSourceByCardTypeCount
+            | QueryKind::ObjectDirectlyAboveSourceByCardTypeCount
             | QueryKind::ObjectInRegion
             | QueryKind::ObjectInSet
             | QueryKind::TargetManaValue

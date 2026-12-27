@@ -969,11 +969,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         &self,
         source: &crate::state::TargetRef,
         permanent_types: &[vizier_content_magic::PermanentType],
+        next_only: bool,
     ) -> Option<i64> {
         RuntimeQueries::objects_above_source_by_card_type_count(
             &self.query,
             source,
             permanent_types,
+            next_only,
         )
     }
 
