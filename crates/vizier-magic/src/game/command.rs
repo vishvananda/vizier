@@ -1467,31 +1467,11 @@ fn stage_boundary_events_with_buffer(
     } else {
         remaining.pop_front()
     } {
-        if (matches!(
-            kind,
-            MagicEventKind::LifeChanged { before, after, .. } if after != before
-        ) && !life_gain_allowed(transaction.state(), context.queries, &kind)?)
-            || (may_be_forbidden_change(&kind)
-                && !super::forbidden_change::admit(
-                    transaction.state(),
-                    context.queries,
-                    &mut kind,
-                )?)
-        {
+        if !boundary_change_allowed(transaction.state(), context, &mut kind)? {
             continue;
         }
         let event_source = context.source.clone();
-        let phasing_markers = if transaction.state().effects().is_empty() {
-            Vec::new()
-        } else {
-            match &kind {
-                MagicEventKind::ZoneChanged(batch)
-                | MagicEventKind::CardsDrawn { cards: batch, .. } => {
-                    super::phasing::source_departure_markers(transaction.state(), batch)
-                }
-                _ => Vec::new(),
-            }
-        };
+        let phasing_markers = boundary_phasing_markers(transaction.state(), &kind);
         if matches!(kind, MagicEventKind::PlayerDesignationsChanged { .. }) {
             super::ability_resolutions::keep_concurrent_records(transaction.state(), &mut kind);
         }
@@ -1562,29 +1542,14 @@ fn stage_boundary_events_with_buffer(
         if matches!(event.kind, MagicEventKind::LifeChanged { .. }) {
             observe_life_change_event(transaction.state(), context, &event)?;
         }
-        let inherent = inherent_events(transaction.state(), context, &event)?;
-        for mutation in inherent.into_iter().rev() {
-            remaining.push_front(mutation);
-        }
-        let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. }) {
-            boundary_work::observe_permanent_tap(transaction.state(), context, &event)?
-        } else {
-            Vec::new()
-        };
-        remove_after_creations(&mut remaining, &mut tap_removals);
-        if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
-            boundary_work::observe_land_play(transaction.state(), context, &event, &events)?;
-        }
-        if has_ward_or_target
-            && matches!(
-                event.kind,
-                MagicEventKind::ZoneChanged(_)
-                    | MagicEventKind::ObjectCreated { .. }
-                    | MagicEventKind::StackChoicesChanged { .. }
-            )
-        {
-            boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
-        }
+        let tap_removals = observe_boundary_mutations(
+            transaction,
+            context,
+            &event,
+            &mut remaining,
+            &events,
+            has_ward_or_target,
+        )?;
         let mut release_parent = Some(
             controller_retirements
                 .last()
@@ -1680,17 +1645,7 @@ fn stage_boundary_events_with_buffer(
         if let Some(usage) = cast_usage {
             remaining.push_front(usage);
         }
-        if remaining.is_empty()
-            && context.pack.bound_keywords != [None; 2]
-            && (transaction.validates_indexes()
-                || !transaction.state().has_stable_battlefield(
-                    transaction.state().active_game_id(),
-                    context.pack.catalog(),
-                    context.rules,
-                ))
-        {
-            synchronize_day_night(transaction.state(), context, &mut remaining)?;
-        }
+        synchronize_boundary_day_night(transaction, context, &mut remaining)?;
     }
     stage_group_consequences(
         transaction,
@@ -1699,15 +1654,131 @@ fn stage_boundary_events_with_buffer(
         (&departures, &combat_games, owns_control_changes),
         &mut events,
     )?;
+    finish_group_triggers(
+        transaction,
+        context,
+        state_based_removals,
+        observed_before,
+        &events,
+    )?;
+    Ok(events)
+}
+
+/// Refuse forbidden boundary changes before preparing the event.
+#[inline]
+fn boundary_change_allowed(
+    state: &MagicState,
+    context: &mut BoundaryContext<'_>,
+    kind: &mut MagicEventKind,
+) -> Result<bool, EngineFault> {
+    if matches!(
+        kind,
+        MagicEventKind::LifeChanged { before, after, .. } if after != before
+    ) && !life_gain_allowed(state, context.queries, kind)?
+    {
+        return Ok(false);
+    }
+    if may_be_forbidden_change(kind)
+        && !super::forbidden_change::admit(state, context.queries, kind)?
+    {
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+/// Collect deferred counter removals and merge triggers after group consequences.
+fn finish_group_triggers(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    state_based_removals: Vec<super::counter_removal_trigger::LastRemoval>,
+    observed_before: usize,
+    events: &[CommittedEvent],
+) -> Result<(), EngineFault> {
     if !state_based_removals.is_empty() {
         collect_state_based_counter_removals(transaction, context, state_based_removals)?;
     }
     if context.observed_triggers.len() > observed_before + 1 {
         super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
-            tap_payer(&context.tap_payers, &events, cause)
+            tap_payer(&context.tap_payers, events, cause)
         })?;
     }
-    Ok(events)
+    Ok(())
+}
+
+/// Synchronize day and night after the last pending event when needed.
+#[inline]
+fn synchronize_boundary_day_night(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    remaining: &mut VecDeque<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    if remaining.is_empty()
+        && context.pack.bound_keywords != [None; 2]
+        && (transaction.validates_indexes()
+            || !transaction.state().has_stable_battlefield(
+                transaction.state().active_game_id(),
+                context.pack.catalog(),
+                context.rules,
+            ))
+    {
+        synchronize_day_night(transaction.state(), context, remaining)?;
+    }
+    Ok(())
+}
+
+/// Capture phasing departures before applying the event.
+#[inline]
+fn boundary_phasing_markers(
+    state: &MagicState,
+    kind: &MagicEventKind,
+) -> Vec<crate::state::EffectId> {
+    if state.effects().is_empty() {
+        Vec::new()
+    } else {
+        match kind {
+            MagicEventKind::ZoneChanged(batch)
+            | MagicEventKind::CardsDrawn { cards: batch, .. } => {
+                super::phasing::source_departure_markers(state, batch)
+            }
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// Observe event mutations and preserve their pending queue order.
+#[inline]
+fn observe_boundary_mutations(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    remaining: &mut VecDeque<MagicEventKind>,
+    events: &[CommittedEvent],
+    has_ward_or_target: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let inherent = inherent_events(transaction.state(), context, event)?;
+    for mutation in inherent.into_iter().rev() {
+        remaining.push_front(mutation);
+    }
+    let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. }) {
+        boundary_work::observe_permanent_tap(transaction.state(), context, event)?
+    } else {
+        Vec::new()
+    };
+    remove_after_creations(remaining, &mut tap_removals);
+    if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
+        boundary_work::observe_land_play(transaction.state(), context, event, events)?;
+    }
+    if has_ward_or_target
+        && matches!(
+            event.kind,
+            MagicEventKind::ZoneChanged(_)
+                | MagicEventKind::ObjectCreated { .. }
+                | MagicEventKind::StackChoicesChanged { .. }
+        )
+    {
+        boundary_work::observe_becomes_target(transaction.state(), context, event)?;
+    }
+    Ok(tap_removals)
 }
 
 type PreparedDamageEvent = (
