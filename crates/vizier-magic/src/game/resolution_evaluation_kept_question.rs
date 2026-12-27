@@ -22,6 +22,9 @@ enum Kept {
     /// opponent pays its tribute. It asks before it starts to resolve and has
     /// no program that could ask again.
     SpellEntry,
+    /// The drawn card is in the hand and its miracle reveal is asked in the
+    /// middle of the draws, which must not run again (rule 702.94a).
+    Reveal,
     /// The "may" of an ability is asked before the ability starts to resolve
     /// (rule 603.5), and the answer starts it.
     UnstartedMay,
@@ -40,6 +43,9 @@ fn kept(engine: &MagicEngine, cursor: &InFlightAction) -> Option<Kept> {
     if super::discover::instruction(engine).is_some() {
         return matches!(cursor.stage, InFlightStage::ObjectChoice { .. })
             .then_some(Kept::Discover);
+    }
+    if matches!(request, EvaluationRequest::MiracleReveal { .. }) {
+        return Some(Kept::Reveal);
     }
     let InFlightSubject::ResolutionSpell(object) = cursor.subject else {
         return None;
@@ -81,7 +87,9 @@ pub(super) fn reask(
         forget_departed(engine, evaluation, meta.player);
     }
     Some(match wait {
-        Kept::Discover => offer_again(engine, meta, departure, object, cursor, evaluation),
+        Kept::Discover | Kept::Reveal => {
+            resolving_again(engine, meta, departure, object, cursor, evaluation)
+        }
         Kept::SpellEntry | Kept::UnstartedMay => {
             ask_unstarted_again(engine, meta, departure, cursor, evaluation)
         }
@@ -97,7 +105,9 @@ fn forget_departed(engine: &MagicEngine, evaluation: &mut ProgramEvaluation, lea
     }
 }
 
-fn offer_again(
+/// The object resolves already, so the question stays in its resolution. A
+/// discovered card is offered from what can still be cast.
+fn resolving_again(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
@@ -107,25 +117,29 @@ fn offer_again(
 ) -> MagicOutcome {
     let mut plan: BoundaryPlan = super::resolution_prefix(engine, object);
     plan.before.extend_from_slice(departure);
-    let cause = CauseRef::Command(meta.command_id);
-    let candidates =
-        super::departure::preview_departure(engine, object, cause, &plan).and_then(|state| {
-            engine.query_staged_state(state, |view| {
-                crate::game::cascade::current_candidates(view, object)
-                    .ok_or(EngineFault::ProgramEvaluation)
-            })
-        });
-    let candidates = match candidates {
-        Ok(candidates) => candidates,
-        Err(error) => return faulted(error),
+    let stage = if matches!(cursor.stage, InFlightStage::ObjectChoice { .. }) {
+        let cause = CauseRef::Command(meta.command_id);
+        let candidates = super::departure::preview_departure(engine, object, cause, &plan)
+            .and_then(|state| {
+                engine.query_staged_state(state, |view| {
+                    crate::game::cascade::current_candidates(view, object)
+                        .ok_or(EngineFault::ProgramEvaluation)
+                })
+            });
+        match candidates {
+            Ok(candidates) => InFlightStage::ObjectChoice {
+                candidates,
+                chosen: Vec::new(),
+            },
+            Err(error) => return faulted(error),
+        }
+    } else {
+        cursor.stage.clone()
     };
     let decision = ResolutionDecision {
         subject: cursor.subject,
         player: cursor.decision_player,
-        stage: InFlightStage::ObjectChoice {
-            candidates,
-            chosen: Vec::new(),
-        },
+        stage,
         mana_abilities: Vec::new(),
         special_mana: Vec::new(),
         answers: ResolutionAnswers::from_cursor(&cursor),
