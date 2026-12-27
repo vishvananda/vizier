@@ -4,7 +4,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::ProgramKind;
 
 use super::{Frame, Lowered, Lowering, NodeBody, captures, lower_spell};
-use crate::oracle_node::bindings::EventAmount;
+use crate::oracle_node::bindings::{EventAmount, EventPlayer};
 
 /// Lower a body of the ability's controller. It binds "you", the source of
 /// the ability and, for an event that has one, the amount of the replaced
@@ -18,11 +18,15 @@ pub(in crate::oracle_node) fn lower(
     if let Frame::Triggered {
         reads_source,
         damage_amount,
+        event_player,
         ..
     } = &mut frame
     {
         *reads_source = true;
         *damage_amount = amount;
+        if lowering.replaced_player {
+            *event_player = EventPlayer::Available;
+        }
     }
     let nothing = ir::Announcement {
         targets: Vec::new(),
