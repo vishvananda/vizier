@@ -19,6 +19,7 @@ pub(super) fn plan_objects(
     predicate: &TargetPredicate,
     plan: &mut PlanContext<'_>,
 ) -> Option<()> {
+    let start = plan.requests.len();
     let paid = vizier_engine::object_cost::execute(
         &mut Rules {
             engine,
@@ -31,6 +32,7 @@ pub(super) fn plan_objects(
         printed_objects,
     )
     .ok()?;
+    super::lock::merge_from(plan.requests, start);
     for (index, reference) in paid.into_iter().enumerate() {
         plan.locked_choices.ordered_objects[index] = reference;
     }

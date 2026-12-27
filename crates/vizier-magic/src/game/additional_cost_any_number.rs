@@ -90,6 +90,7 @@ pub(super) fn plan(
             super::LastKnownId::from_index(u32::try_from(lki_index).ok()?),
         );
     }
+    super::lock::merge_from(&mut zone_change_batches, 0);
     engine.append_static_sacrifice_costs(
         choices,
         dynamic_count,
