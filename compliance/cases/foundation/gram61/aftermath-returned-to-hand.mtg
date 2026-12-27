@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gram61.aftermath_returned_to_hand";
+case = "A spell cast with aftermath is exiled when an effect would return it to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram61"];
+covers = ["702.127a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 4 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "c387f46f-ad91-4964-8dc6-acefe537fe3c" as $unsub { owner = B; zone = hand; }
+  card oracle "6dd7e861-7ae2-49e6-a9ab-8fd761939e22" as $s { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $unsub targeting $s;
+}

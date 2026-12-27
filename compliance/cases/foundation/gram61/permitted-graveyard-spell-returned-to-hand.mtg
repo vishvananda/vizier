@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gram61.permitted_graveyard_spell_returned_to_hand";
+case = "A spell that a permission without an exile clause lets you cast from your graveyard returns to your hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram61"];
+covers = ["601.3b", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "c387f46f-ad91-4964-8dc6-acefe537fe3c" as $unsub { owner = B; zone = hand; }
+  card oracle "09ff28b1-b6c9-48e6-b12e-2f0e644f709f" as $s { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s hold;
+  A pass priority;
+  B cast $unsub targeting $s;
+}

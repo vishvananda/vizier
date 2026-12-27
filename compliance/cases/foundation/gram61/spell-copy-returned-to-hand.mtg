@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.gram61.spell_copy_returned_to_hand";
+case = "A copy of a spell that an effect returns to the hand ceases to exist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram61"];
+covers = ["707.10", "704.5e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "c387f46f-ad91-4964-8dc6-acefe537fe3c" as $unsub { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $verb { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting B hold;
+  A cast $verb targeting $s hold;
+  A pass priority;
+  B pass priority;
+  A choose for $verb choice 0 = B;
+  A pass priority;
+  B cast $unsub targeting $created_copy_1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.gram61.jump_start_returned_to_hand";
+case = "A spell cast with jump-start is exiled when an effect would return it to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram61"];
+covers = ["702.133a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "c387f46f-ad91-4964-8dc6-acefe537fe3c" as $unsub { owner = B; zone = hand; }
+  card oracle "fd51dce2-8e8a-4686-910e-1bbc2825d190" as $s { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $pay { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $s hold choosing { discard = $pay; };
+  A pass priority;
+  B cast $unsub targeting $s;
+}
