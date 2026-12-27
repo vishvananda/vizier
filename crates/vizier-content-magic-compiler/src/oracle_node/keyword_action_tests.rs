@@ -201,7 +201,6 @@ fn learn_refuses_unsupported_actor_and_decision_contexts() {
     };
     for (resolution, extent, optional, acting) in [
         (Resolution::Spell, Extent::Whole, false, ir::PlayerSet::All),
-        (Resolution::Activated, Extent::Whole, false, actor.clone()),
         (Resolution::Spell, Extent::Branch, false, actor.clone()),
         (Resolution::Spell, Extent::Whole, true, actor.clone()),
         (Resolution::Spell, Extent::Step, false, actor.clone()),

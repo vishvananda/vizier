@@ -62,3 +62,10 @@ fn an_attack_on_a_poorer_player_lowers() {
     let text = "Whenever an opponent attacks a player with a lower life total than them, the attacking player loses 3 life and you proliferate.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// An activated ability learns (CR 701.48a).
+#[test]
+fn an_activated_ability_learns() {
+    let text = "{2}, Sacrifice this creature: Learn.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
+}

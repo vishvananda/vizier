@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.STX.overgrown-arch";
+case = "Tapping the Arch gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Overgrown Arch"];
+covers = ["119.3", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}
