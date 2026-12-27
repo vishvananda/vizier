@@ -15,9 +15,8 @@ fn compiles(type_line: &str, text: &str) -> bool {
     path == CompilePath::Node && result.is_ok()
 }
 
-/// A permanent can be unattached by any instruction (rule 701.3d). The
-/// instruction that unattaches the attachments of another object is another
-/// action.
+/// A permanent can be unattached by any instruction (rule 701.3d), also the
+/// attachments of another object.
 #[test]
 fn an_instruction_unattaches_a_permanent() {
     assert!(compiles(
@@ -26,7 +25,7 @@ fn an_instruction_unattaches_a_permanent() {
     ));
     let equipment = "Equipped creature gets +1/+0.\nWhen equipped creature deals combat damage to a player, unattach this Equipment, then draw a card.\nEquip {1}";
     assert!(compiles("Artifact — Equipment", equipment));
-    assert!(!compiles(
+    assert!(compiles(
         "Artifact Creature — Construct",
         "When this creature attacks, unattach all Equipment from target creature you control, then draw a card."
     ));

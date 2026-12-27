@@ -279,6 +279,21 @@ fn unattach(lowering: &mut Lowering, scope: &mut Scope, object: &ir::ObjectRef) 
     Ok(())
 }
 
+fn unattach_selected(scope: &mut Scope, selected: &objects::Objects) {
+    let (set, maximum) = match *selected {
+        objects::Objects::One(object) => {
+            let set = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.push(Operation::AsObjectSet {
+                out: set,
+                input: object,
+            });
+            (set, 1)
+        }
+        objects::Objects::Set(set, maximum) => (set, maximum),
+    };
+    apply(scope, ActionKind::UnattachObjects, vec![set], maximum);
+}
+
 fn play_subgame(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1857,11 +1872,27 @@ pub fn lower_keyword_each(
             operation,
             NodeCapability::Engine("decision inside a loop over objects"),
         )),
-        ir::ObjectKeywordAction::Unattach => Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("action that unattaches the attachments of another object"),
-        )),
+        // The permanents of the set come off in one event (rule 701.3d).
+        ir::ObjectKeywordAction::Unattach => {
+            controller_acts(lowering, operation, actor)?;
+            let battlefield = if let ir::ObjectSet::Matching { objects, .. } = objects {
+                objects
+            } else {
+                objects
+            };
+            if !battlefield_permanents(lowering, scope, battlefield) {
+                return Err(lowering.refuse(
+                    "ObjectSet",
+                    objects,
+                    NodeCapability::Engine("unattaching outside the battlefield"),
+                ));
+            }
+            let selected = lowering.field("objects", |lowering| {
+                objects::lower_objects(lowering, scope, objects)
+            })?;
+            unattach_selected(scope, &selected);
+            Ok(())
+        }
         ir::ObjectKeywordAction::PhaseOut { .. } => {
             refuse_each(lowering, operation, "phase out until a stated event")
         }
