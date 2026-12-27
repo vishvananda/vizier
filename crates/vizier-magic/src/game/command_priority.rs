@@ -662,10 +662,10 @@ impl MagicEngine {
         meta: MagicCommandMeta,
     ) -> Option<MagicOutcome> {
         use crate::state::{
-            HistoryObservation, HistoryObservationKind, ObjectRole, PhaseKind, PriorityState,
-            StepKind, TurnId, TurnPlayer, ZoneKind,
+            HistoryObservation, HistoryObservationKind, PhaseKind, PriorityState, StepKind, TurnId,
+            TurnPlayer, ZoneKind,
         };
-        use vizier_core::{CheckedI64, StateRevision};
+        use vizier_core::StateRevision;
 
         if !self.settled_single_game()
             || self.active_flow().turn.schedule.is_some()
@@ -710,32 +710,8 @@ impl MagicEngine {
             .position(|player| *player == before_turn.normal_turn_player)?;
         let next = ring[(normal_index + 1) % ring.len()];
 
-        // Collect tapped permanents owned by `next` and verify no damage or
-        // counters require cleanup or stun-counter replacement.
         let ts = self.state.next_timestamp;
-        let mut untaps = Vec::new();
-        for &object in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
-            let state = self.state.objects().get(object)?;
-            let ObjectRole::Permanent(permanent) = &state.role else {
-                continue;
-            };
-            if permanent.damage.marked != CheckedI64::ZERO {
-                return None;
-            }
-            if !permanent.phased_out && permanent.tapped && permanent.base_controller == next {
-                if !state.counters.is_empty() {
-                    return None;
-                }
-                let mut after = permanent.clone();
-                after.set_tapped(false, ts);
-                untaps.push(MagicEventKind::PermanentChanged {
-                    object,
-                    before: permanent.clone(),
-                    after,
-                    tapped_by: None,
-                });
-            }
-        }
+        let untaps = self.settled_turn_untaps(next, ts)?;
 
         let turn_id = TurnId(before_turn.turn.0.checked_add(1)?);
         let ordinal = before_turn.ordinal.checked_add(1)?;
@@ -920,6 +896,41 @@ impl MagicEngine {
             return Some(faulted(event_apply(error)));
         }
         Some(self.accept_events(meta, revision, events))
+    }
+
+    /// Collect untaps only when cleanup and stun replacement need no work.
+    fn settled_turn_untaps(
+        &self,
+        next: vizier_core::PlayerId,
+        ts: crate::state::Timestamp,
+    ) -> Option<Vec<MagicEventKind>> {
+        use crate::state::{ObjectRole, ZoneKind};
+        use vizier_core::CheckedI64;
+        let mut untaps = Vec::new();
+        for &object in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
+            let state = self.state.objects().get(object)?;
+            let ObjectRole::Permanent(permanent) = &state.role else {
+                continue;
+            };
+            if permanent.damage.marked != CheckedI64::ZERO {
+                return None;
+            }
+            if !permanent.phased_out && permanent.tapped && permanent.base_controller == next {
+                if !state.counters.is_empty() {
+                    return None;
+                }
+                let mut after = permanent.clone();
+                after.set_tapped(false, ts);
+                untaps.push(MagicEventKind::PermanentChanged {
+                    object,
+                    before: permanent.clone(),
+                    after,
+                    tapped_by: None,
+                });
+            }
+        }
+
+        Some(untaps)
     }
 }
 
