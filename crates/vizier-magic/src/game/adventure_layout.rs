@@ -107,14 +107,16 @@ pub(super) fn is_granted_adventure(
     }
     super::play_grant::permits_face(engine, player, object, adventure)
         || super::mayhem::can_play(engine, object, player)
-        || super::play_permission::cast_grants(
+        || super::graveyard_spell_permission::grants(
             engine,
             player,
             object,
             adventure,
             &StackChoices::default(),
         )
-        .allows_cast()
+        // The choice of a face does not go on to the choice between two
+        // permissions.
+        .allows_one()
 }
 
 /// A static rule can give flash to one face of the card only. The player
