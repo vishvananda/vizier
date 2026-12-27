@@ -9,7 +9,7 @@ covers = ["614.12a", "701.20e", "602.5"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = {colorless: 1};
+  mana A = {colorless: 2};
   mana B = {colorless: 1};
   card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $glass { owner = A; zone = hand; }
   card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
