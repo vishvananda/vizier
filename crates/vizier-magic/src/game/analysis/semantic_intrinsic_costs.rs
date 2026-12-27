@@ -154,6 +154,7 @@ fn printed_self_adjustment(program: &vizier_rules::Program) -> Option<SelfAdjust
         | vizier_content_magic::StaticCostModifier::ActivationAdjustment { .. }
         | vizier_content_magic::StaticCostModifier::ControllerNonmanaActivationReduction { .. }
         | vizier_content_magic::StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
+        | vizier_content_magic::StaticCostModifier::CommanderSpellReductionPerCast
         | vizier_content_magic::StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
             None
         }
