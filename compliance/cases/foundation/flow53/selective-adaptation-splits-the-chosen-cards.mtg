@@ -24,6 +24,6 @@ state {
 
 actions {
   A cast $card;
-  A choose for $card choice 0 = [$drake, $knight, $rats];
+  A choose for $card choice 0 = [$drake, $knight, $rats, $goblin, $spider];
   A choose for $card choice 0 = [$knight];
 }

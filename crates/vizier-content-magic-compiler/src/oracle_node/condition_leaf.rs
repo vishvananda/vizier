@@ -943,9 +943,10 @@ pub(super) fn gap(condition: &ir::Condition) -> NodeCapability {
         ir::Condition::ValueChosen(_) => Engine("record of the value that was chosen"),
         ir::Condition::Outcome(outcome) => outcome_gap(outcome),
         ir::Condition::MostCommonColor { .. } => Slot("most common color"),
-        // The node says the same for "directly above it" and for "one or
-        // more above it".
         ir::Condition::GraveyardPosition { .. } => {
+            Engine("no count of the cards above another card of a graveyard")
+        }
+        ir::Condition::GraveyardDirectlyAbove { .. } => {
             Engine("no read that tells a card directly above from one anywhere above")
         }
         ir::Condition::AsCast { .. } => Engine("no record of what was shown as a spell was cast"),
