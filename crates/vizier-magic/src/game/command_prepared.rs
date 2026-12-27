@@ -17,6 +17,12 @@ pub(super) fn stage_entries(
             .filter(|successor| matches!(successor.object.role, ObjectRole::Permanent(_)))
             .map(|successor| (successor.object.id, false))
             .collect::<Vec<_>>(),
+        // A token copy has the ability too (rules 707.5 and 722.3a).
+        MagicEventKind::ObjectCreated { object, .. }
+            if matches!(object.role, ObjectRole::Permanent(_)) =>
+        {
+            vec![(object.id, false)]
+        }
         MagicEventKind::PermanentChanged {
             object,
             before,
