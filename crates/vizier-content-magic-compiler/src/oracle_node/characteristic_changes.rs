@@ -95,7 +95,9 @@ fn supertype(value: &mtg_types::SuperType) -> Supertype {
 }
 
 /// Every land type of a scope (rules 205.3i and 305.6). A set of basic land
-/// types replaces the land types and abilities of the land (rule 305.7).
+/// types replaces the land types and abilities of the land (rule 305.7). A
+/// set of every nonbasic land type takes no nonbasic type away, so it only
+/// adds.
 fn land_types(
     lowering: &mut Lowering,
     change: &ir::Change,
@@ -119,9 +121,9 @@ fn land_types(
         }
     });
     let replaces = match (mode, scope) {
-        (ir::ChangeMode::Add, _) => false,
+        (ir::ChangeMode::Add, _) | (ir::ChangeMode::Set, ir::LandTypeScope::Nonbasic) => false,
         (ir::ChangeMode::Set, ir::LandTypeScope::Basic) => true,
-        (ir::ChangeMode::Set, ir::LandTypeScope::All | ir::LandTypeScope::Nonbasic) => {
+        (ir::ChangeMode::Set, ir::LandTypeScope::All) => {
             // `replace_land_subtypes` also removes the abilities, which only
             // a basic land type does (rule 305.7).
             return Err(lowering.refuse(

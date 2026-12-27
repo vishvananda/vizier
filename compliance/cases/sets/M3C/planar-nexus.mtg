@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M3C.planar-nexus";
+case = "Two Planar Nexus make mana and give the Urza land types that Tower reads";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Planar Nexus"];
+covers = ["205.3i", "605.1a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "26005003-afcb-4c32-a760-be950246ff0f" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "26005003-afcb-4c32-a760-be950246ff0f" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32fbb638-ab14-4e8b-a07a-d4c44e3496f2" as $tower { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $first ability printed 3 producing green;
+  A activate $second ability printed 2;
+  A activate $tower ability printed 1;
+}
