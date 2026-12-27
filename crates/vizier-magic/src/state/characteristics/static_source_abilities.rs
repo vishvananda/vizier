@@ -92,7 +92,10 @@ pub(super) fn abilities_removed(
         return Ok(false);
     };
     let can_lose_ability = !starts_before_ability(starting_operations);
-    let can_lose_ability_in_type_layer = !starts_in_or_before_type_layer(starting_operations);
+    let can_lose_ability_in_type_layer = !starts_before_type_layer(starting_operations);
+    let sets_types = starting_operations
+        .iter()
+        .any(super::land_types::removes_abilities_in_type_layer);
     if !can_lose_ability && !can_lose_ability_in_type_layer {
         return Ok(false);
     }
@@ -162,20 +165,29 @@ pub(super) fn abilities_removed(
                 {
                     continue;
                 }
-                if catalog
+                let operations = catalog
                     .static_operations(contribution.program)
-                    .map_err(|_| CharacteristicError::UnknownEffectOperation)?
-                    .iter()
-                    .any(|operation| {
-                        (matches!(operation, StaticOperation::RemoveAllAbilities { .. })
-                            && can_lose_ability
-                            && !(is_creature
-                                && crate::state::retained_static::continues_after_departure(
-                                    operation,
-                                )))
-                            || (super::land_types::removes_abilities_in_type_layer(operation)
-                                && can_lose_ability_in_type_layer)
-                    })
+                    .map_err(|_| CharacteristicError::UnknownEffectOperation)?;
+                if operations.iter().any(|operation| {
+                    matches!(operation, StaticOperation::RemoveAllAbilities { .. })
+                        && can_lose_ability
+                        && !(is_creature
+                            && crate::state::retained_static::continues_after_departure(operation))
+                }) {
+                    return Ok(true);
+                }
+                if can_lose_ability_in_type_layer
+                    && operations
+                        .iter()
+                        .any(super::land_types::removes_abilities_in_type_layer)
+                    && !(sets_types
+                        && sets_types_of(
+                            state,
+                            catalog,
+                            rules,
+                            (object, current),
+                            (source, &source_current),
+                        )?)
                 {
                     return Ok(true);
                 }
@@ -185,25 +197,55 @@ pub(super) fn abilities_removed(
     Ok(false)
 }
 
-// CR 613.6: an effect that already began in an earlier layer continues.
-// Color (layer 5), ability (layer 6), and numeric effects cannot start after
-// a layer-4 replacement has removed their source's printed ability.
-fn starts_in_or_before_type_layer(operations: &[StaticOperation]) -> bool {
+// A land type setter removes the printed rules text of a land in layer 4
+// (CR 305.7). Another layer-4 effect of that text depends on the setter
+// (CR 613.8a), so it never exists, whatever the timestamps are. An effect that
+// started in an earlier layer continues (CR 613.6).
+fn starts_before_type_layer(operations: &[StaticOperation]) -> bool {
     operations.iter().any(|operation| {
         matches!(
             operation,
-            StaticOperation::SetCardName(_)
-                | StaticOperation::SetControllerToSourceController
-                | StaticOperation::ChangeSelectedCardTypes { .. }
-                | StaticOperation::ChangeToSourceChosenSubtype { .. }
-                | StaticOperation::SetCreatureTypesFromSet { .. }
-                | StaticOperation::SetBasicLandType(_)
-                | StaticOperation::SetNonbasicLandType(_)
-                | StaticOperation::SetAttachedChosenBasicLandType
-                | StaticOperation::GrantSelectedSupertype(_)
-                | StaticOperation::RemoveSelectedSupertype(_)
-                | StaticOperation::AnimateBasicLand { .. }
-                | StaticOperation::AnimateNoncreatureArtifactManaValue { .. }
+            StaticOperation::SetCardName(_) | StaticOperation::SetControllerToSourceController
         )
     })
+}
+
+/// Whether a land type setter of `land` applies to `other` too, so the two
+/// setters depend on each other and keep the timestamp order (CR 613.8b).
+fn sets_types_of(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    (land, current): (ObjectId, &CurrentCharacteristics),
+    other: (ObjectId, &CurrentCharacteristics),
+) -> Result<bool, CharacteristicError> {
+    let Some(controller) = current.controller else {
+        return Ok(false);
+    };
+    for ability in current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+    {
+        for contribution in &ability.static_contributions {
+            let setter = catalog
+                .static_operations(contribution.program)
+                .map_err(|_| CharacteristicError::UnknownEffectOperation)?
+                .iter()
+                .any(super::land_types::removes_abilities_in_type_layer);
+            if setter
+                && static_selector_matches(
+                    state,
+                    catalog,
+                    rules,
+                    other,
+                    (land, controller),
+                    &contribution.selector,
+                )?
+            {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
