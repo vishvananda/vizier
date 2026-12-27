@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.ashling-s-prerogative-x";
+case = "An X creature counts as mana value zero on the battlefield, which is even";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Ashling's Prerogative"];
+covers = ["202.3e", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b68bc097-482a-4fe5-9fca-df5941f3dc5c" as $card { owner = A; zone = hand; }
+  card oracle "7a51780a-fa28-4ee0-94c7-4330800ca9cb" as $one { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $one choosing { variable x = 1; };
+  A attack [$one] at B;
+}

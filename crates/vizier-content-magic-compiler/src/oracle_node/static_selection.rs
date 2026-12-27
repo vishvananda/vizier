@@ -697,13 +697,14 @@ fn readable(
             | EntryValueKind::BasicLandType
             | EntryValueKind::CardType => TYPE_LAYER,
             EntryValueKind::CardName(_) => TEXT,
+            // Mana value is a copiable value.
+            EntryValueKind::Parity => COPIABLE,
             EntryValueKind::Opponent
             | EntryValueKind::Player
             | EntryValueKind::LookedAtOpponent
             | EntryValueKind::Listed(_)
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::ControllingOpponent
-            | EntryValueKind::Parity
             | EntryValueKind::OtherCreature => return Err(UNSUPPORTED),
         },
         ObjectPredicate::State(fact) => {

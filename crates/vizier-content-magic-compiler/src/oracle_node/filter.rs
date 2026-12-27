@@ -1886,8 +1886,9 @@ fn property_test(
     }
     // "Mana value of the chosen quality", of the parity that the source chose
     // as it entered (rule 607.2d).
+    // "Without mana value of the chosen quality" is the other parity.
     if let ir::NumberTest::Compare {
-        comparison: ir::Comparison::SameParity,
+        comparison: comparison @ (ir::Comparison::SameParity | ir::Comparison::DifferentParity),
         value: ir::Expr::ChosenParity,
     } = test
         && inputs.reads.source
@@ -1895,9 +1896,14 @@ fn property_test(
         && number == Ok(vizier_rules::ObjectNumber::ManaValue)
         && super::chosen_filter::declared(lowering, crate::EntryValueKind::Parity)
     {
-        return Ok(ObjectPredicate::ChosenBySource {
+        let chosen = ObjectPredicate::ChosenBySource {
             kind: crate::EntryValueKind::Parity,
             source: inputs.index(Input::Source),
+        };
+        return Ok(if matches!(comparison, ir::Comparison::DifferentParity) {
+            ObjectPredicate::Not(Box::new(chosen))
+        } else {
+            chosen
         });
     }
     let reads = inputs.reads;
