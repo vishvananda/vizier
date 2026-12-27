@@ -466,6 +466,7 @@ impl<'a> EventTransaction<'a> {
     /// Starts a pre-validated settled batch on a non-checked engine: captures
     /// the prior memo epoch once and enters a scratch epoch so intermediate
     /// events do not pay per-event memo renewal or expiration scans.
+    #[inline]
     pub(crate) fn begin_settled(&mut self) -> (u64, u64, bool) {
         let before = (
             self.journal.state().memo_epoch.derived(),
@@ -478,6 +479,7 @@ impl<'a> EventTransaction<'a> {
 
     /// Stages one event inside a settled batch, folding its `MemoChange` into
     /// `combined_change` for a single renewal at commit time.
+    #[inline]
     pub(crate) fn stage_settled(
         &mut self,
         event: &CommittedEvent,
@@ -494,6 +496,7 @@ impl<'a> EventTransaction<'a> {
 
     /// Commits a settled batch with a single memo-epoch renewal across all
     /// staged events and the transaction cursor update.
+    #[inline]
     pub(crate) fn commit_settled(
         mut self,
         before: (u64, u64, bool),

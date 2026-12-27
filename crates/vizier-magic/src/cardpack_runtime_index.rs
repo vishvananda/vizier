@@ -542,6 +542,7 @@ impl PackRuntimeIndex {
         self.flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS != 0
     }
 
+    #[inline]
     #[must_use]
     pub(crate) fn face_spell_info(&self, face: FaceDefId) -> Option<FaceSpellInfo> {
         self.face_spell_info

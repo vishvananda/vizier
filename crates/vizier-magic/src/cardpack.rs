@@ -407,6 +407,7 @@ impl CardPack {
         self.runtime_index.has_non_battlefield_step_triggers()
     }
 
+    #[inline]
     pub(crate) fn face_spell_info(
         &self,
         face: vizier_content_magic::FaceDefId,

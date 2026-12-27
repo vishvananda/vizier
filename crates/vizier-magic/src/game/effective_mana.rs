@@ -379,6 +379,16 @@ impl MagicEngine {
                 });
             }
         }
+        self.effective_mana_ability_definition_slow(object, ordinal)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn effective_mana_ability_definition_slow(
+        &self,
+        object: ObjectId,
+        ordinal: u32,
+    ) -> Option<&AbilityDefinition> {
         self.with_mana_ability_inputs(object, |current, intrinsic| {
             self.mana_abilities_with_ordinals(current, intrinsic)
                 .find_map(|(effective, ability)| (effective == ordinal).then_some(ability))

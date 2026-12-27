@@ -273,6 +273,12 @@ impl MagicEngine {
         if let Some(outcome) = self.try_commit_settled_draw_step(meta) {
             return outcome;
         }
+        self.begin_draw_step_slow(meta)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn begin_draw_step_slow(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         if let Some(skipped) = super::skip_replacement::skipped_draw_step(self) {
             return self.skip_draw_step(meta, skipped);
         }

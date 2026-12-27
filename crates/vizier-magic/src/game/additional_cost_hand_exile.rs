@@ -23,6 +23,16 @@ impl MagicEngine {
         {
             return face_info.spell_ability.is_some().then(Vec::new);
         }
+        self.additional_costs_for_subject_slow(subject, choices)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn additional_costs_for_subject_slow(
+        &self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+    ) -> Option<Vec<AdditionalCostDefinition>> {
         // A resolving ability's payment states its own parts; the ability's
         // activation or casting costs are already paid.
         if let Some(parts) = super::composite::resolution_parts(self, subject) {

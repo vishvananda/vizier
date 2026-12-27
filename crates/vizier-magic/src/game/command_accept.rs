@@ -60,6 +60,44 @@ impl MagicEngine {
         batch: CommittedBatch,
         ends_turn: bool,
     ) -> MagicOutcome {
+        if self.in_flight.is_some()
+            || matches!(self.state.status(), crate::state::MatchStatus::Ended { .. })
+            || matches!(
+                self.active_game().status,
+                crate::state::GameInstanceStatus::Complete { .. }
+            )
+        {
+            return MagicOutcome::Committed(batch);
+        }
+        let flow = self.active_flow();
+        let stack = self.objects_in(self.location(crate::state::ZoneKind::Stack, None));
+        let has_stack_abilities = !stack.is_empty()
+            && stack.iter().any(|id| {
+                self.state.objects().get(*id).is_some_and(|object| {
+                    matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                })
+            });
+        if !ends_turn
+            && flow.stack.live_resolving().is_none()
+            && flow.pending_triggers.is_empty()
+            && !has_stack_abilities
+            && !self.pack.has_event_bodies()
+            && !crate::game::turn::in_opening_setup(&self.state)
+        {
+            return MagicOutcome::Committed(batch);
+        }
+        self.open_post_boundary_choices_slow(meta, batch, ends_turn, has_stack_abilities)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn open_post_boundary_choices_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        batch: CommittedBatch,
+        ends_turn: bool,
+        abilities: bool,
+    ) -> MagicOutcome {
         // A choice opened after accepting this boundary is answered against
         // the newly committed state, while its command identity still points
         // at the command that produced the boundary. Keep those two fences
@@ -68,17 +106,6 @@ impl MagicEngine {
             base_revision: self.state.revision(),
             ..meta
         };
-        if matches!(self.state.status(), crate::state::MatchStatus::Ended { .. })
-            || matches!(
-                self.active_game().status,
-                crate::state::GameInstanceStatus::Complete { .. }
-            )
-        {
-            return MagicOutcome::Committed(batch);
-        }
-        if self.in_flight.is_some() {
-            return MagicOutcome::Committed(batch);
-        }
         if crate::game::turn::in_opening_setup(&self.state) {
             match crate::game::mulligan_choice::begin_pending(self, meta) {
                 Ok(true) => return MagicOutcome::Committed(batch),
@@ -103,13 +130,6 @@ impl MagicEngine {
         }
         // Modes and targets are choices on stack abilities. Ordering applies
         // to the waiting queue even when no ability has reached the stack.
-        let stack = self.objects_in(self.location(crate::state::ZoneKind::Stack, None));
-        let abilities = !stack.is_empty()
-            && stack.iter().any(|id| {
-                self.state.objects().get(*id).is_some_and(|object| {
-                    matches!(object.role, crate::state::ObjectRole::StackAbility(_))
-                })
-            });
         if abilities {
             match super::trigger_modes::draw_pending(self, meta) {
                 Ok(true) => return MagicOutcome::Committed(batch),

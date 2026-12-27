@@ -78,6 +78,17 @@ pub(super) fn select(
     {
         return CastMethod::Normal;
     }
+    select_slow(engine, object, player, suspend_stack)
+}
+
+#[cold]
+#[inline(never)]
+fn select_slow(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    suspend_stack: Option<ObjectId>,
+) -> CastMethod {
     if let Some(resolving) = super::cascade::cast_context(engine, object, player) {
         let energy = engine
             .rules_query()

@@ -671,49 +671,75 @@ impl MagicEngine {
         if !self.idempotency.is_empty()
             && let Some(stored) = self.idempotency.get(&key)
         {
-            return stored
-                .replay(&meta, &command)
-                .cloned()
-                .unwrap_or_else(|_| rejected(CommandRejection::CommandIdPayloadMismatch));
+            return Self::replay_stored_action(stored, &meta, &command);
         }
-        let outcome = match self.validate_meta(meta) {
-            Err(code) => rejected(code),
-            Ok(())
-                if matches!(self.state.status, MatchStatus::Ended { .. })
-                    || matches!(
-                        self.active_game().status,
-                        crate::state::GameInstanceStatus::Complete { .. }
-                    ) =>
-            {
-                rejected(CommandRejection::GameEnded)
-            }
-            Ok(()) if matches!(command, MagicCommand::Concede) => {
-                let outcome = super::concession::submit(self, meta);
-                if self.boundary_work.is_some()
-                    && matches!(
-                        outcome,
-                        MagicOutcome::Rejected(CommandRejection::DecisionPending)
-                    )
-                {
-                    // A prior transaction owns execution. This request has not
-                    // been admitted; retry it through revision validation after
-                    // that transaction finishes, including any game handoff.
-                    return outcome;
-                }
-                outcome
-            }
-            Ok(())
-                if self.in_flight.is_some()
-                    || self.boundary_work.is_some()
-                    || !matches!(
-                        self.active_game().execution,
-                        crate::state::ExecutionState::Ready
-                    ) =>
-            {
-                rejected(CommandRejection::DecisionPending)
-            }
-            Ok(()) => self.execute(meta, &command),
+        let outcome = if let Err(code) = self.validate_meta(meta) {
+            rejected(code)
+        } else if matches!(self.state.status, MatchStatus::Ended { .. })
+            || matches!(
+                self.active_game().status,
+                crate::state::GameInstanceStatus::Complete { .. }
+            )
+        {
+            rejected(CommandRejection::GameEnded)
+        } else if matches!(command, MagicCommand::Concede) {
+            return self.submit_concede_slow(key, meta, command);
+        } else if self.in_flight.is_some()
+            || self.boundary_work.is_some()
+            || !matches!(
+                self.active_game().execution,
+                crate::state::ExecutionState::Ready
+            )
+        {
+            rejected(CommandRejection::DecisionPending)
+        } else {
+            self.execute(meta, &command)
         };
+        self.idempotency.insert(
+            key,
+            StoredOutcome {
+                meta,
+                command,
+                resumes: Vec::new(),
+                outcome: outcome.clone(),
+            },
+        );
+        outcome
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn replay_stored_action(
+        stored: &StoredOutcome,
+        meta: &MagicCommandMeta,
+        command: &MagicCommand,
+    ) -> MagicOutcome {
+        stored
+            .replay(meta, command)
+            .cloned()
+            .unwrap_or_else(|_| rejected(CommandRejection::CommandIdPayloadMismatch))
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn submit_concede_slow(
+        &mut self,
+        key: (ActorId, ClientCommandId),
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicOutcome {
+        let outcome = super::concession::submit(self, meta);
+        if self.boundary_work.is_some()
+            && matches!(
+                outcome,
+                MagicOutcome::Rejected(CommandRejection::DecisionPending)
+            )
+        {
+            // A prior transaction owns execution. This request has not
+            // been admitted; retry it through revision validation after
+            // that transaction finishes, including any game handoff.
+            return outcome;
+        }
         self.idempotency.insert(
             key,
             StoredOutcome {
@@ -732,17 +758,34 @@ impl MagicEngine {
         command: &MagicCommand,
     ) -> MagicOutcome {
         match command {
+            MagicCommand::PassPriority => self.pass_priority(meta),
+            MagicCommand::PlayLand { object } => self.play_land(meta, *object),
+            MagicCommand::ActivateManaAbility { activation } => {
+                self.activate_mana_ability(meta, *activation)
+            }
+            MagicCommand::CastSpell { object } => self.begin_cast(meta, *object),
+            MagicCommand::DeclareAttackers {
+                attacker_defenders,
+                attackers,
+                defender,
+                bands,
+            } => self.declare_attackers(meta, attackers, *defender, bands, attacker_defenders),
+            MagicCommand::DeclareBlockers { blocks } => self.declare_blockers(meta, blocks),
+            _ => self.execute_cold(meta, command),
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn execute_cold(&mut self, meta: MagicCommandMeta, command: &MagicCommand) -> MagicOutcome {
+        match command {
             MagicCommand::ChooseStartingPlayer { on_play } => {
                 super::opening_start::choose(self, meta, *on_play)
             }
             MagicCommand::KeepOpeningHand => super::mulligan::declare(self, meta, false),
             MagicCommand::Mulligan => super::mulligan::declare(self, meta, true),
             MagicCommand::Concede => super::concession::submit(self, meta),
-            MagicCommand::PlayLand { object } => self.play_land(meta, *object),
             MagicCommand::PlayBackFace { object } => self.play_back_face(meta, *object),
-            MagicCommand::ActivateManaAbility { activation } => {
-                self.activate_mana_ability(meta, *activation)
-            }
             MagicCommand::ActivateManaAbilityWithTriggeredMana {
                 activation,
                 accepted,
@@ -781,7 +824,15 @@ impl MagicEngine {
                     self.begin_effect_payment_special_action(meta, *effect)
                 }
             }
-            MagicCommand::CastSpell { object } => self.begin_cast(meta, *object),
+            MagicCommand::AssignCombatDamage { assignments } => {
+                self.assign_combat_damage(meta, assignments)
+            }
+            MagicCommand::PassPriority
+            | MagicCommand::PlayLand { .. }
+            | MagicCommand::ActivateManaAbility { .. }
+            | MagicCommand::CastSpell { .. }
+            | MagicCommand::DeclareAttackers { .. }
+            | MagicCommand::DeclareBlockers { .. } => unreachable!("handled in execute"),
             MagicCommand::ChooseModes { .. }
             | MagicCommand::ChooseTriggerOrder { .. }
             | MagicCommand::ChooseVariables { .. }
@@ -801,17 +852,6 @@ impl MagicEngine {
             | MagicCommand::DecisionCancellation { .. }
             | MagicCommand::ChooseValue { .. }
             | MagicCommand::ChoosePayment { .. } => faulted(EngineFault::DecisionRouting),
-            MagicCommand::DeclareAttackers {
-                attacker_defenders,
-                attackers,
-                defender,
-                bands,
-            } => self.declare_attackers(meta, attackers, *defender, bands, attacker_defenders),
-            MagicCommand::DeclareBlockers { blocks } => self.declare_blockers(meta, blocks),
-            MagicCommand::AssignCombatDamage { assignments } => {
-                self.assign_combat_damage(meta, assignments)
-            }
-            MagicCommand::PassPriority => self.pass_priority(meta),
         }
     }
 

@@ -99,6 +99,17 @@ impl MagicEngine {
         {
             return outcome;
         }
+        self.play_land_selected_face_slow(meta, object, selected_face)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn play_land_selected_face_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        selected_face: Option<vizier_content_magic::FaceDefId>,
+    ) -> MagicOutcome {
         if !super::exile_play_permission::land_origin_allowed(self, meta.player, object) {
             return rejected(CommandRejection::NotInHand);
         }
@@ -251,6 +262,12 @@ impl MagicEngine {
                 false,
             );
         }
+        self.begin_cast_slow(meta, object)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn begin_cast_slow(&mut self, meta: MagicCommandMeta, object: ObjectId) -> MagicOutcome {
         let subject = super::in_flight::InFlightSubject::Cast(object);
         if let Some(modes) = super::offered_cost::election(self, meta.player, subject) {
             return super::offered_cost::begin(self, meta, subject, modes);
@@ -258,6 +275,8 @@ impl MagicEngine {
         self.begin_cast_without_offered_cost(meta, object)
     }
 
+    #[cold]
+    #[inline(never)]
     pub(super) fn begin_cast_without_offered_cost(
         &mut self,
         meta: MagicCommandMeta,

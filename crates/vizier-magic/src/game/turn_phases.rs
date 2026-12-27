@@ -373,6 +373,17 @@ impl MagicEngine {
     /// Ends an end step: an added end step follows (CR 500.9), and else the
     /// turn goes on to its cleanup step.
     pub(super) fn leave_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        if self.active_flow().turn.schedule.is_none()
+            && let Some(outcome) = self.try_commit_settled_turn_advance(meta)
+        {
+            return outcome;
+        }
+        self.leave_end_step_slow(meta)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn leave_end_step_slow(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         let added = self.active_flow().turn.schedule().and_then(|schedule| {
             schedule
                 .extra_phases
@@ -380,11 +391,6 @@ impl MagicEngine {
                 .position(|grant| grant.phase == PhaseKind::Ending)
         });
         let Some(added) = added else {
-            if self.active_flow().turn.schedule.is_none()
-                && let Some(outcome) = self.try_commit_settled_turn_advance(meta)
-            {
-                return outcome;
-            }
             return self.advance_turn(meta);
         };
         let holder = self.priority_starter();

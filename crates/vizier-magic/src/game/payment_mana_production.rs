@@ -244,6 +244,15 @@ impl MagicEngine {
                 expires: ManaExpiry::Step,
             }));
         }
+        self.mana_unit_uncached_slow(activation)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn mana_unit_uncached_slow(
+        &self,
+        activation: ManaAbilityActivation,
+    ) -> Result<ManaProductionQuery, EngineFault> {
         let Some(effects) = self.mana_effects(activation, None)? else {
             return Ok(ManaProductionQuery::NoProduction);
         };

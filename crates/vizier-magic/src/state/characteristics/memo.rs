@@ -75,22 +75,26 @@ impl MemoEpoch {
         }
     }
 
+    #[inline]
     pub(crate) fn get(&self) -> u64 {
         self.mutation.load(Ordering::Relaxed)
     }
 
     /// Rule inputs, shared across cursor-only events. Full-state caches must
     /// use `get` instead: cursors still change the state's canonical identity.
+    #[inline]
     pub(crate) fn derived(&self) -> u64 {
         self.derived.load(Ordering::Relaxed)
     }
 
     /// Characteristic memo key, shared across cursor-only events and selectively
     /// pruned in place on exclusive object changes.
+    #[inline]
     pub(crate) fn characteristics(&self) -> u64 {
         self.characteristics.load(Ordering::Relaxed)
     }
 
+    #[inline]
     pub(crate) fn is_shared(&self) -> bool {
         self.shared.load(Ordering::Relaxed)
     }
@@ -117,6 +121,7 @@ impl MemoEpoch {
     /// Renews after an event, coalescing characteristic memos in place into
     /// `before_characteristics` when no other state shares it, while always
     /// advancing `derived` on non-cursor changes for external board caches.
+    #[inline]
     pub(crate) fn renew_after_with_sharing(
         &self,
         before_derived: u64,

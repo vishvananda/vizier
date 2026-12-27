@@ -223,6 +223,17 @@ impl MagicEngine {
                 cancelable: true,
             });
         }
+        self.pending_payment_slow(in_flight, life_payment, sources)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn pending_payment_slow(
+        &self,
+        in_flight: &super::in_flight::InFlightAction,
+        life_payment: bool,
+        sources: Vec<ManaAbilityActivation>,
+    ) -> Option<PendingManaPaymentDecision> {
         let mut result = PendingManaPaymentDecision {
             teamwork_available: match &in_flight.stage { super::in_flight::InFlightStage::Payment(choices) => super::teamwork_announcement::offer(self, in_flight.subject, choices), _ => super::TeamworkAvailability::Unavailable },
             replicate_available: super::replicate::available(self, in_flight.subject),
