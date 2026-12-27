@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow58.copy_has_the_copied_value";
+case = "A permanent that is a copy has the mana value of the copied cost under March of the Machines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["202.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "51092634-308e-4779-aa51-182715dbc734" as $march { owner = A; controller = A; zone = battlefield; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $ingot { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $steel;
+  A choose for $steel choice 0 = $ring;
+}
