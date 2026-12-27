@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w48.jhoira_loses_life_for_the_permanent_not_the_card";
+case = "Sculpting Steel found by Jhoira enters as a copy of Assault Suit, and the life loss is four, the mana value of the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.2", "202.3"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cf9b0bb5-d545-4efd-9255-39b10c2be0ee" as $jhoira { owner = A; zone = hand; }
+  card oracle "c3b6e114-7bc8-4890-97d9-edbeea1f425f" as $suit { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+}
+actions {
+  A cast $jhoira;
+  A choose for $jhoira choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A choose for $jhoira choice 0 = $suit;
+}
