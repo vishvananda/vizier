@@ -258,6 +258,16 @@ impl StaticContributionSourceIndex {
         catalog: &DefinitionCatalog,
         rules: &CharacteristicRules,
     ) -> Result<Self, CharacteristicError> {
+        let runtime = state
+            .instances
+            .runtime(game)
+            .ok_or(CharacteristicError::UnknownObject)?;
+        let has_variant_deck = runtime
+            .state
+            .regions
+            .values()
+            .iter()
+            .any(crate::state::variant_deck::is_variant_deck);
         let mut sources = SourceCandidates::default();
         let mut before_power_toughness = SourceCandidates::default();
         let mut control = SourceCandidates::default();
@@ -271,7 +281,13 @@ impl StaticContributionSourceIndex {
         let mut static_granters = Vec::new();
         let mut zone_reaching = Vec::new();
         let mut printed = printed::PrintedSourceCache::default();
-        for (object, value) in state.objects_in_game(game) {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        let mut scanned = 0usize;
+        for (object, value) in runtime.objects.iter_unordered() {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            {
+                scanned += 1;
+            }
             let entry = printed.entry(state, catalog, rules, object, value)?;
             let (
                 all,
@@ -284,7 +300,7 @@ impl StaticContributionSourceIndex {
                 grants_static,
                 reaches,
             ) = entry.scopes;
-            if observers::candidate(state, catalog, rules, object) {
+            if observers::candidate_for_object(state, catalog, rules, value, has_variant_deck) {
                 observer_sources.push(object);
             }
             if entry.supplies_from_a_zone {
@@ -322,18 +338,16 @@ impl StaticContributionSourceIndex {
                 zone_reaching.push(object);
             }
         }
+        observer_sources.sort_unstable();
+        zone_supplier_cards.sort_unstable();
+        ability_removal_sources.sort_unstable();
+        keyword_removal_sources.sort_unstable();
+        static_granters.sort_unstable();
+        zone_reaching.sort_unstable();
         #[cfg(any(test, feature = "runtime-profiling"))]
-        super::profile::record_static_contribution_source_index_build(
-            state.objects_in_game(game).count(),
-            sources.all.len(),
-        );
+        super::profile::record_static_contribution_source_index_build(scanned, sources.all.len());
         Ok(Self {
-            mutation: state
-                .instances
-                .runtime(game)
-                .ok_or(CharacteristicError::UnknownObject)?
-                .objects
-                .mutation(),
+            mutation: runtime.objects.mutation(),
             sources,
             before_power_toughness,
             control,

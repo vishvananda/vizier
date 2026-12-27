@@ -1,5 +1,8 @@
 //! Game-owned payloads backed by the existing match-level ID allocator.
 
+use std::cell::OnceCell;
+use std::sync::Arc;
+
 use vizier_core::{ArenaError, EntityId};
 
 use super::GameInstanceId;
@@ -18,7 +21,11 @@ pub use directory::{GameEntityDirectory, GameEntityLocation};
 pub(super) struct GameEntityStore<K: Ord, T> {
     game: GameInstanceId,
     entries: Payloads<(EntityId<K>, T)>,
-    order: Vec<usize>,
+    /// Lazy canonical ID order built only when ordered iteration is requested
+    /// and shared across forks until this store mutates.
+    order: OnceCell<Arc<Vec<usize>>>,
+    /// True while every stored entry was appended in strictly ascending ID order.
+    ascending: bool,
     /// Local cache version, excluded from equality and serialization.
     mutation: u64,
     recent_changes: [Option<EntityId<K>>; RECENT_CHANGES],
@@ -37,7 +44,8 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         Self {
             game,
             entries: Payloads::new(),
-            order: Vec::new(),
+            order: OnceCell::new(),
+            ascending: true,
             mutation: 0,
             recent_changes: [None; RECENT_CHANGES],
         }
@@ -116,9 +124,38 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         rows
     }
 
+    /// Visits payloads sequentially in dense chunk order without building or
+    /// sorting the canonical ID index. Callers that need deterministic order
+    /// must sort their own filtered outputs.
+    #[cfg_attr(feature = "scan-profiling", track_caller)]
+    pub(super) fn iter_unordered(&self) -> impl Iterator<Item = (EntityId<K>, &T)> {
+        let rows = self.entries.iter().map(|(id, value)| (*id, value));
+        #[cfg(feature = "scan-profiling")]
+        let rows = super::scan_profile::track(
+            rows,
+            std::any::type_name::<K>(),
+            super::scan_profile::Scope::Game(self.game.index()),
+            super::scan_profile::Rows::Entity,
+        );
+        rows
+    }
+
     /// Raw rows for adapters that attribute the traversal before a deferred closure.
     pub(super) fn iter_rows(&self) -> impl Iterator<Item = (EntityId<K>, &T)> {
-        self.order.iter().map(|position| {
+        let slice: &[usize] = if self.entries.is_empty() {
+            &[]
+        } else {
+            self.order
+                .get_or_init(|| {
+                    let mut indices: Vec<usize> = (0..self.entries.len()).collect();
+                    if !self.ascending {
+                        indices.sort_unstable_by_key(|&position| self.entries[position].0);
+                    }
+                    Arc::new(indices)
+                })
+                .as_slice()
+        };
+        slice.iter().map(|position| {
             let (id, value) = &self.entries[*position];
             (*id, value)
         })
@@ -126,6 +163,20 @@ impl<K: Ord, T> GameEntityStore<K, T> {
 
     pub(super) fn is_empty(&self) -> bool {
         self.entries.is_empty()
+    }
+
+    fn push_unchecked(&mut self, id: EntityId<K>, value: T) -> usize
+    where
+        T: Clone,
+    {
+        if self.ascending && self.entries.last().is_some_and(|(last, _)| *last >= id) {
+            self.ascending = false;
+        }
+        self.order.take();
+        self.changed(id);
+        let position = self.entries.len();
+        self.entries.push((id, value));
+        position
     }
 
     pub(super) fn insert_with(
@@ -140,8 +191,7 @@ impl<K: Ord, T> GameEntityStore<K, T> {
             game: self.game,
             position: self.entries.len(),
         })?;
-        self.load(id, make_value(id))
-            .expect("allocator selected an unused identity");
+        self.push_unchecked(id, make_value(id));
         Ok(id)
     }
 
@@ -184,7 +234,7 @@ impl<K: Ord, T> GameEntityStore<K, T> {
     where
         T: Clone,
     {
-        if self.ordered_position(id).is_ok() {
+        if directory.get(id).is_some() {
             return Err(ArenaError::StaleId);
         }
         directory.rollback_remove(
@@ -194,7 +244,7 @@ impl<K: Ord, T> GameEntityStore<K, T> {
                 position: self.entries.len(),
             },
         )?;
-        self.load(id, value).expect("checked missing payload");
+        self.push_unchecked(id, value);
         Ok(())
     }
 
@@ -203,20 +253,12 @@ impl<K: Ord, T> GameEntityStore<K, T> {
     where
         T: Clone,
     {
-        let ordered = self
-            .ordered_position(id)
-            .err()
-            .ok_or(ArenaError::InvalidSnapshot("duplicate game-owned entity"))?;
-        self.changed(id);
-        let position = self.entries.len();
-        self.entries.push((id, value));
-        self.order.insert(ordered, position);
-        Ok(position)
-    }
-
-    fn ordered_position(&self, id: EntityId<K>) -> Result<usize, usize> {
-        self.order
-            .binary_search_by_key(&id, |position| self.entries[*position].0)
+        let strictly_greater =
+            self.ascending && self.entries.last().is_none_or(|(last, _)| *last < id);
+        if !strictly_greater && self.entries.iter().any(|(existing, _)| *existing == id) {
+            return Err(ArenaError::InvalidSnapshot("duplicate game-owned entity"));
+        }
+        Ok(self.push_unchecked(id, value))
     }
 
     fn remove_payload(
@@ -229,22 +271,18 @@ impl<K: Ord, T> GameEntityStore<K, T> {
         T: Clone,
     {
         self.changed(id);
-        let ordered = self.ordered_position(id).expect("checked payload");
-        self.order.remove(ordered);
-        let moved = (position + 1 != self.entries.len()).then(|| {
-            let moved_id = self.entries.last().expect("occupied store").0;
-            let ordered = self
-                .ordered_position(moved_id)
-                .expect("remaining payload order");
-            (moved_id, ordered)
-        });
+        self.order.take();
+        let moved_id = (position + 1 != self.entries.len())
+            .then(|| self.entries.last().expect("occupied store").0);
         let (_, value) = self.entries.swap_remove(position);
-        if let Some((moved_id, ordered)) = moved {
+        if let Some(moved_id) = moved_id {
+            self.ascending = false;
             directory
                 .get_mut(moved_id)
                 .expect("remaining payload directory")
                 .position = position;
-            self.order[ordered] = position;
+        } else if self.entries.is_empty() {
+            self.ascending = true;
         }
         value
     }

@@ -250,8 +250,10 @@ impl ObjectMarkerIndex {
             face_down: BTreeMap::new(),
             named_conjured: Vec::new(),
         };
-        for (id, object) in store.iter() {
-            index.insert(id, object);
+        for (id, object) in store.iter_unordered() {
+            if Self::has_any_markers(object) {
+                index.insert(id, object);
+            }
         }
         index
     }

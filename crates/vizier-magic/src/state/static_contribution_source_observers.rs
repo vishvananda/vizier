@@ -19,9 +19,20 @@ pub(super) fn candidate(
     let Some(object) = state.objects().get(id) else {
         return true;
     };
+    candidate_for_object(state, catalog, rules, object, true)
+}
+
+pub(super) fn candidate_for_object(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: &crate::state::ObjectState,
+    may_have_variant_deck: bool,
+) -> bool {
     let ObjectRole::Permanent(permanent) = &object.role else {
         // A face-up scheme or plane states rules from the command zone.
-        return crate::state::variant_deck::is_face_up(state, catalog, object);
+        return may_have_variant_deck
+            && crate::state::variant_deck::is_face_up(state, catalog, object);
     };
     let Some(card) = object.representation.card_like() else {
         return true;

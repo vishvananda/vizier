@@ -32,6 +32,10 @@ impl<T> Payloads<T> {
     pub(super) fn last(&self) -> Option<&T> {
         self.chunks.last()?.last()
     }
+
+    pub(super) fn iter(&self) -> impl Iterator<Item = &T> {
+        self.chunks.iter().flat_map(|chunk| chunk.iter())
+    }
 }
 
 impl<T: Clone> Payloads<T> {

@@ -1,5 +1,5 @@
 //! Reuse identical printed inputs within one immutable source-index build.
-use vizier_content_magic::{AbilityZone, CardDefId, DefinitionCatalog, FaceDefId};
+use vizier_content_magic::{CardDefId, DefinitionCatalog, FaceDefId};
 use vizier_core::ObjectId;
 
 use super::{
@@ -16,11 +16,11 @@ struct PrintedSourceKey {
     definition: CardDefId,
     face: FaceDefId,
     permanent: bool,
-    zone: Option<AbilityZone>,
+    region: Option<crate::state::RegionId>,
 }
 
 impl PrintedSourceKey {
-    fn for_object(state: &MagicState, object: &ObjectState) -> Option<Self> {
+    fn for_object(object: &ObjectState) -> Option<Self> {
         let permanent = match object.role {
             ObjectRole::Permanent(_) => true,
             ObjectRole::ZoneCard => false,
@@ -50,16 +50,14 @@ impl PrintedSourceKey {
             CardSubstrate::Components { definition, .. }
             | CardSubstrate::Virtual { definition, .. } => *definition,
         };
-        // Permanent/zone-card base values have no chosen-X operand. The
-        // static-zone filter reads the zone, but never its entry timestamp.
+        // Permanent/zone-card base values have no chosen-X operand. Keying
+        // non-permanents by their RegionId uniquely identifies their zone
+        // without repeated region-arena lookups on every library card.
         Some(Self {
             definition,
             face: card.face.face,
             permanent,
-            zone: (!permanent)
-                .then(|| crate::state::characteristics::static_source_scope(state, object))
-                .flatten()
-                .map(|(zone, _)| zone),
+            region: (!permanent).then_some(object.location.region),
         })
     }
 }
@@ -85,7 +83,7 @@ impl PrintedSourceCache {
         id: ObjectId,
         object: &ObjectState,
     ) -> Result<CachedPrintedSource, CharacteristicError> {
-        let key = PrintedSourceKey::for_object(state, object);
+        let key = PrintedSourceKey::for_object(object);
         if let Some(value) = key.as_ref().and_then(|key| self.entries.get(key)) {
             if crate::state::verifying_memos() {
                 assert_eq!(
