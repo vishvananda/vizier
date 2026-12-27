@@ -52,7 +52,7 @@ mod trigger;
 
 pub use activation::{
     ActivationAuthority, ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection,
-    ActivationManaCost, ActivationTiming,
+    ActivationManaCost, ActivationTargetNumber, ActivationTiming,
 };
 pub use additional_cost::{
     AdditionalCostDefinition, BeholdQuality, CostAmount, DiscardAlternative, LibraryTopDestination,

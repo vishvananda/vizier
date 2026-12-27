@@ -17,6 +17,7 @@ use super::condition_frame::{self, Frame};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::values;
 use crate::{ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection};
+use vizier_content_magic::ActivationTargetNumber;
 
 const TYPE: &str = "SpellCostModifier";
 
@@ -53,6 +54,14 @@ pub(super) fn lower(
                 condition_frame::lower(lowering, condition, FRAME)
             })?;
             (program, ActivationCostCount::Condition, per)
+        }
+        (None, Amount::Each(per, value)) if of_target(value).is_some() => {
+            // The count reads the chosen target. The program is not run.
+            let (program, _) = lowering.field("amount", |lowering| {
+                counted(lowering, &ir::Expr::Constant(0), "activation cost count")
+            })?;
+            let number = of_target(value).expect("guarded");
+            (program, ActivationCostCount::OfTarget(number), per)
         }
         (None, Amount::Each(per, value)) => {
             let (program, register) = lowering.field("amount", |lowering| {
@@ -115,6 +124,26 @@ fn change<'a>(
             NodeCapability::Engine("no cost program states this generic activation cost change"),
         )
     })
+}
+
+/// "Where X is the power of the creature it targets": a number of the only
+/// target of the ability.
+fn of_target(value: &ir::Expr) -> Option<ActivationTargetNumber> {
+    let ir::Expr::ObjectProperty {
+        object: ir::ObjectRef::Target { slot, index: 0 },
+        property,
+        ..
+    } = value
+    else {
+        return None;
+    };
+    if slot.0 != 0 {
+        None
+    } else if matches!(property, ir::Property::Power) {
+        Some(ActivationTargetNumber::Power)
+    } else {
+        matches!(property, ir::Property::ColorCount).then_some(ActivationTargetNumber::ColorCount)
+    }
 }
 
 /// A number, or a printed number multiplied by a value of the game.

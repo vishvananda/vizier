@@ -3,7 +3,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{ArtifactError, Decoder, Encoder, decode_id, encode_id, unknown};
-use crate::{ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection};
+use crate::{
+    ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection, ActivationTargetNumber,
+};
 
 pub(super) fn encode(encoder: &mut Encoder, value: ActivationCostAdjustment) {
     encode_id(encoder, value.program);
@@ -13,6 +15,10 @@ pub(super) fn encode(encoder: &mut Encoder, value: ActivationCostAdjustment) {
             encoder.u8(2);
             encoder.u16(register);
         }
+        ActivationCostCount::OfTarget(number) => encoder.u8(match number {
+            ActivationTargetNumber::Power => 3,
+            ActivationTargetNumber::ColorCount => 4,
+        }),
     }
     encoder.u32(value.per);
     encoder.u8(match value.direction {
@@ -26,6 +32,8 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ActivationCostAdjustme
     let count = match decoder.u8()? {
         1 => ActivationCostCount::Condition,
         2 => ActivationCostCount::Register(decoder.u16()?),
+        3 => ActivationCostCount::OfTarget(ActivationTargetNumber::Power),
+        4 => ActivationCostCount::OfTarget(ActivationTargetNumber::ColorCount),
         tag => return Err(unknown("activation cost count", tag)),
     };
     let per = decoder.u32()?;

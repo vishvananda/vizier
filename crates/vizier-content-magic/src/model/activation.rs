@@ -138,6 +138,16 @@ pub enum ActivationCostCount {
     Condition,
     /// The integer that the program leaves in this register.
     Register(u16),
+    /// A number of the object that the ability targets. The program does not
+    /// run.
+    OfTarget(ActivationTargetNumber),
+}
+
+/// The number that an [`ActivationCostCount::OfTarget`] reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivationTargetNumber {
+    Power,
+    ColorCount,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

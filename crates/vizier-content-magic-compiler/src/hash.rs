@@ -262,6 +262,13 @@ impl CompiledAbility {
                     hash.tag(2);
                     hash.u32(u32::from(register));
                 }
+                vizier_content_magic::ActivationCostCount::OfTarget(number) => {
+                    hash.tag(3);
+                    hash.tag(match number {
+                        vizier_content_magic::ActivationTargetNumber::Power => 1,
+                        vizier_content_magic::ActivationTargetNumber::ColorCount => 2,
+                    });
+                }
             }
             hash.u32(adjustment.per);
             hash.tag(match adjustment.direction {
