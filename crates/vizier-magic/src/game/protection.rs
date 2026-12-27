@@ -607,6 +607,7 @@ fn token_quality_holds(
         | ObjectPredicate::CardName(_)
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::ManaSpentFrom { .. } => Err(EngineFault::AbilityDefinition),
     })
 }
@@ -738,7 +739,8 @@ fn quality_holds(
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::ManaSpentFrom { .. }
-        | ObjectPredicate::CardName(_) => return Err(EngineFault::AbilityDefinition),
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => return Err(EngineFault::AbilityDefinition),
     })
 }
 

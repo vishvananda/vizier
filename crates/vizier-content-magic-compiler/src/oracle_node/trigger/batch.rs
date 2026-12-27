@@ -504,6 +504,7 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }

@@ -484,6 +484,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_)
-        | ProhibitedAct::EntersUncastExiled => None,
+        | ProhibitedAct::EntersUncastExiled
+        | ProhibitedAct::CountsAsNamed => None,
     }
 }

@@ -380,6 +380,8 @@ pub struct Lowering<'a> {
     pub(super) class_level: Option<u32>,
     /// Cold linker inputs for literal names referenced by this ability.
     pub card_names: std::collections::BTreeSet<String>,
+    /// The name of the card whose spell ability is lowered.
+    pub spell_name: Option<String>,
     pub ruleset: Option<&'a vizier_rules::Ruleset>,
     pub token_links: super::TokenLinks,
     /// The zones the scoped ability being lowered functions in (rule
@@ -475,6 +477,7 @@ impl Lowering<'_> {
         self.path = std::mem::take(&mut card.path);
         self.refusals = std::mem::take(&mut card.refusals);
         self.card_names = std::mem::take(&mut card.card_names);
+        self.spell_name = None;
         self.token_links = std::mem::take(&mut card.token_links);
         self.exile = std::mem::take(&mut card.exile);
         self.ruleset = card.ruleset;

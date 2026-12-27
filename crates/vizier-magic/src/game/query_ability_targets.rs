@@ -391,6 +391,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query.object_has_any_card_name(object, names)
     }
 
+    fn object_counts_as_named(
+        &self,
+        object: &ObjectReference,
+        name: vizier_core::Hash256,
+    ) -> Option<bool> {
+        RuntimeQueries::object_counts_as_named(&self.query, object, name)
+    }
+
     fn object_has_card_name(
         &self,
         object: &ObjectReference,

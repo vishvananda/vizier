@@ -498,6 +498,14 @@ impl RuntimeQueries for RulesQuery<'_> {
         self.shared_values(object, quality)
     }
 
+    fn object_counts_as_named(
+        &self,
+        object: &ObjectReference,
+        name: vizier_core::Hash256,
+    ) -> Option<bool> {
+        self.counts_as_named(object, name)
+    }
+
     fn object_has_card_name(
         &self,
         object: &ObjectReference,

@@ -517,6 +517,8 @@ fn before_abilities(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Token => true,
         ObjectPredicate::Keyword(_)
+        // An ability of the card states this name.
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
@@ -603,7 +605,9 @@ fn readable(
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::AttackingPlayer { .. } => CONTROL,
-        ObjectPredicate::CardName(_) | ObjectPredicate::HasCardNameInput(_) => TEXT,
+        ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
+        | ObjectPredicate::HasCardNameInput(_) => TEXT,
         // The cost symbols are copiable values. No layer changes the card.
         ObjectPredicate::CardProperty(_) => COPIABLE,
         ObjectPredicate::CardTypes(_)

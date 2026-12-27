@@ -1958,6 +1958,7 @@ pub(super) fn face_down_card_fails(predicate: &ObjectPredicate) -> bool {
             | ObjectPredicate::Keyword(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::State(
                 vizier_rules::ObjectStateFact::Suspended
                     // The Adventure is on the face of the card (rule 715.1).
