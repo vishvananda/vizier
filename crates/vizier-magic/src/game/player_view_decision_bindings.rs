@@ -43,10 +43,10 @@ pub(super) fn validate_pinned_wait(
     public_revealed_wait::validate_pinned(graph, pack)?;
     public_library_piles::validate_pinned(view, graph, pack)?;
     if graph.pending_object_group.as_ref().is_some_and(|group| {
-        matches!(
-            group.kind,
-            ObjectGroupChoiceKind::CommanderReturn | ObjectGroupChoiceKind::FaceUpHost
-        )
+        // 903.9b asks while an object resolves and has its own checks.
+        group.kind == ObjectGroupChoiceKind::FaceUpHost
+            || group.kind == ObjectGroupChoiceKind::CommanderReturn
+                && group.subject == SemanticPendingSubject::TurnBoundary
     }) && !public_boundary_group(graph)
     {
         return Err(Wrong("decision.object_group.commander_return"));
@@ -358,6 +358,7 @@ fn permitted_public_wait(graph: &SemanticReferenceGraph) -> bool {
             })
             || public_devour_wait::permitted(graph)
             || public_boundary_group(graph)
+            || commander_redirect_group(graph)
             || public_revealed_wait::permitted(graph)
             || draw_cast_wait(graph)
             || exile_face_wait(graph)
@@ -614,7 +615,7 @@ fn validate_object_group(
     let Some(visible) = &view.object_group else {
         return if graph.pending_object_group.as_ref().is_some_and(|pending| {
             !(public_devour_wait::permitted(graph)
-                || (public_boundary_group(graph)
+                || ((public_boundary_group(graph) || commander_redirect_group(graph))
                     && graph
                         .decision_control
                         .is_some_and(|control| control.authority != graph.viewer))
@@ -722,6 +723,25 @@ fn face_up_host_group(graph: &SemanticReferenceGraph) -> bool {
             && group.prior.is_empty()
             && group.prior_placements.is_empty()
             && group.inspected.is_empty()
+    })
+}
+
+/// CR 903.9b. The question of a resolving object is public: its commanders
+/// are in public zones.
+fn commander_redirect_group(graph: &SemanticReferenceGraph) -> bool {
+    graph.pending_object_group.as_ref().is_some_and(|group| {
+        group.kind == ObjectGroupChoiceKind::CommanderReturn
+            && matches!(
+                group.subject,
+                SemanticPendingSubject::ResolutionSpell(_)
+                    | SemanticPendingSubject::ResolutionAbility(_)
+            )
+            && group.candidates.iter().all(|handle| {
+                graph
+                    .commanders
+                    .iter()
+                    .any(|commander| commander.object == *handle)
+            })
     })
 }
 

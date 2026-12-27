@@ -63,10 +63,10 @@ pub(super) fn export(
         || crate::game::exert_attack::is_pending(engine, cursor);
     let evidence = crate::game::collect_evidence_cast::pending(engine);
     let miracle = *kind == crate::ObjectGroupChoiceKind::MiracleReveal;
-    let commander = matches!(
-        kind,
-        crate::ObjectGroupChoiceKind::CommanderReturn | crate::ObjectGroupChoiceKind::FaceUpHost
-    ) && cursor.subject == InFlightSubject::TurnBoundary;
+    // 903.9a at a turn boundary, 903.9b as an object resolves. Both are public.
+    let commander = *kind == crate::ObjectGroupChoiceKind::CommanderReturn
+        || *kind == crate::ObjectGroupChoiceKind::FaceUpHost
+            && cursor.subject == InFlightSubject::TurnBoundary;
     if !(evidence
         || (miracle && cursor.subject == InFlightSubject::TurnBoundary)
         || combat
@@ -169,6 +169,7 @@ pub(super) fn export(
     // Direct families recheck the complete prior prefix against their shared
     // production planners before any permitted answer is exported.
     if !evaluated
+        && !commander
         && !cursor.object_group_selections.is_empty()
         && !matches!(cursor.subject, InFlightSubject::ResolutionSpell(object) | InFlightSubject::ResolutionAbility(object)
             if crate::game::multiplayer_group_history::supports(engine, object))
@@ -395,6 +396,9 @@ pub(super) fn bound_prior(
     } else if crate::game::resolution_evaluation::devour::pending(engine) {
         crate::game::resolution_evaluation::devour::public::validate_history(engine, cursor)
             .map_err(|_| SimulationError::InvalidObservation)?
+    } else if crate::game::commander_redirect::pending_choice(engine).is_some() {
+        crate::game::commander_redirect::answered_players(engine, cursor)
+            .ok_or(SimulationError::IncompleteKnowledge)?
     } else if cursor.evaluation.is_some() {
         let InFlightStage::ObjectGroupChoice { kind, .. } = &cursor.stage else {
             return Err(SimulationError::IncompleteKnowledge);

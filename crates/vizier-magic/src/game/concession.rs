@@ -93,7 +93,11 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
     let reask = (!ends_game && resolution.is_none())
         .then(|| chooser::interrupted(engine, meta.player))
         .flatten();
+    let redirect = (!ends_game && resolution.is_none())
+        .then(|| super::commander_redirect::interrupted(engine))
+        .flatten();
     if engine.in_flight.is_some()
+        && redirect.is_none()
         && !ends_game
         && resolution.is_none()
         && reask.is_none()
@@ -118,6 +122,8 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
     }
     if let Some(reask) = reask {
         chooser::ask_again(engine, reask, outcome)
+    } else if let Some(redirect) = redirect {
+        super::commander_redirect::resolve_again(engine, redirect, outcome)
     } else {
         retire_interrupted_choice(engine, interrupted_meta);
         outcome

@@ -215,14 +215,22 @@ pub(super) fn semantic_pending_object_group(
 
 fn validate_commander_return(value: &SemanticPendingObjectGroup) -> Wired<()> {
     let host = value.kind == vizier_magic::ObjectGroupChoiceKind::FaceUpHost;
+    // 903.9a asks at a turn boundary, 903.9b as an object resolves.
+    let boundary = value.subject == SemanticPendingSubject::TurnBoundary;
+    let resolving = !host
+        && matches!(
+            value.subject,
+            SemanticPendingSubject::ResolutionSpell(_)
+                | SemanticPendingSubject::ResolutionAbility(_)
+        );
     if (host || value.kind == vizier_magic::ObjectGroupChoiceKind::CommanderReturn)
-        && (value.subject != SemanticPendingSubject::TurnBoundary
+        && (!(boundary || resolving)
             || value.source.is_some()
             || value.minimum != 0
             || value.maximum as usize != if host { 1 } else { value.candidates.len() }
             || value.candidates.is_empty()
             || value.ordered
-            || !value.prior.is_empty()
+            || (boundary && !value.prior.is_empty())
             || !value.prior_placements.is_empty()
             || !value.inspected.is_empty()
             || value.optional_sacrifice_or_damage
