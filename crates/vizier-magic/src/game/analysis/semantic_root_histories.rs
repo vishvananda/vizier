@@ -587,6 +587,12 @@ fn retire_cards<'a>(
         } else {
             (card.object, None)
         };
+        super::designations::choose_before_leaving(
+            setup,
+            &card.snapshot.designations,
+            moving,
+            binder,
+        )?;
         let engine = setup.engine();
         let mut batch = engine
             .construction_batch(&[ZoneChangeRequest::move_to(
@@ -776,6 +782,12 @@ fn retire_independent(
     binder: &mut RootBinder<'_>,
 ) -> Result<(), SimulationError> {
     let card = &standing.cards[index];
+    super::designations::choose_before_leaving(
+        setup,
+        &card.snapshot.designations,
+        card.object,
+        binder,
+    )?;
     let engine = setup.engine();
     let mut batch = engine
         .construction_batch(&[ZoneChangeRequest::retire(card.object)])
