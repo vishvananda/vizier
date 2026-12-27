@@ -296,6 +296,9 @@ pub(super) fn announced<'a>(
         variable_cost: Some(
             card.face.face_down.is_none() && query.pack.face_has_variable_mana_cost(card.face.face),
         ),
+        commander: query
+            .object(object)
+            .map(|state| crate::state::commander::is_commander(query.magic_state(), state)),
     })
 }
 
@@ -515,6 +518,9 @@ pub(super) struct AsCast<'a> {
     /// Whether the mana cost of the announced face contains {X} (rule
     /// 107.3). `None` is a reading that does not have the face.
     variable_cost: Option<bool>,
+    /// Whether the card that is cast is a commander (rule 903.3). `None` is a
+    /// reading without the card.
+    commander: Option<bool>,
 }
 
 fn printed_number(value: Option<&NumberExpr>) -> Option<i64> {
@@ -559,6 +565,7 @@ impl<'a> AsCast<'a> {
             owner: None,
             object: None,
             variable_cost: Some(pack.face_has_variable_mana_cost(face_id)),
+            commander: None,
         })
     }
 
@@ -590,6 +597,7 @@ impl<'a> AsCast<'a> {
             object: None,
             // The characteristics state no mana cost; the face does.
             variable_cost: Some(pack.face_has_variable_mana_cost(face)),
+            commander: None,
         }
     }
 
@@ -623,6 +631,7 @@ impl<'a> AsCast<'a> {
                     .mana_cost
                     .is_some_and(|cost| pack.cost_contains_x(cost)),
             ),
+            commander: None,
         }
     }
 
@@ -654,11 +663,20 @@ impl<'a> AsCast<'a> {
             owner: None,
             object: None,
             variable_cost: Some(false),
+            commander: None,
         }
     }
 
     pub(super) fn type_line(&self) -> &TypeLine {
         &self.type_line
+    }
+
+    /// The same spell, knowing whether `card` is a commander.
+    pub(super) fn of_card(mut self, query: RulesQuery<'_>, card: ObjectId) -> Self {
+        self.commander = query
+            .object(card)
+            .map(|object| crate::state::commander::is_commander(query.magic_state(), object));
+        self
     }
 
     /// The same spell, for a rule whose filter can read its source's choice.
@@ -934,6 +952,9 @@ impl RuntimeQueries for AsCast<'_> {
                     .zip(self.toughness)
                     .is_some_and(|(power, toughness)| power == toughness),
             );
+        }
+        if fact == ObjectStateFact::Commander {
+            return self.commander;
         }
         (fact == ObjectStateFact::FaceDown).then_some(self.face_down)
     }

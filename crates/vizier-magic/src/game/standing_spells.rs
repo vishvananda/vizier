@@ -72,6 +72,14 @@ fn standing(restriction: &StaticRestriction) -> Option<Standing<'_>> {
     Some((*rule, changes, predicate.as_ref(), words))
 }
 
+/// Whether the filter asks if the card is a commander (rule 903.3).
+fn asks_commander(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(vizier_rules::ObjectStateFact::Commander)
+    ) || predicate.children().iter().any(asks_commander)
+}
+
 /// Whether the rule describes the spell which `caster` casts. `object` is the
 /// card or the spell; a permission that is asked about a face alone has none,
 /// and no permission names a zone.
@@ -85,6 +93,14 @@ fn describes(
 ) -> bool {
     let Some((rule, _, predicate, words)) = standing(&live.restriction) else {
         return false;
+    };
+    let known;
+    let spell = match object.filter(|_| predicate.is_some_and(asks_commander)) {
+        Some(card) => {
+            known = spell.clone().of_card(query, card);
+            &known
+        }
+        None => spell,
     };
     rule.origin
         .is_none_or(|origin| object.is_some_and(|object| cast_from(query, caster, object, origin)))

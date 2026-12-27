@@ -575,9 +575,10 @@ pub use static_cost::{
 };
 pub use static_cost_filtered::{
     ActivationClass, ActivationSourceControl, SpellFilterWords,
-    activation_source_predicate_is_supported, next_spell_predicate_is_supported, reads_targets,
-    reduction_predicate_is_offerable, rule_adjustment_predicate_is_supported,
-    spell_adjustment_predicate_is_supported, spell_cost_predicate_is_supported,
+    activation_source_predicate_is_supported, granted_spell_predicate_is_supported,
+    next_spell_predicate_is_supported, reads_targets, reduction_predicate_is_offerable,
+    rule_adjustment_predicate_is_supported, spell_adjustment_predicate_is_supported,
+    spell_cost_predicate_is_supported,
 };
 pub use static_cost_offer::{
     OfferedActivations, OfferedFrom, SpellCostOffer, decode_keyword_cost_offer,

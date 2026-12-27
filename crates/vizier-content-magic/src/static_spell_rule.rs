@@ -31,10 +31,12 @@ pub(crate) fn restriction(
             .iter()
             .all(|change| change.stands() && change.is_positive())
         || !crate::static_cost_filtered::source_bound(program, constants.len(), inputs)
-        || !next.predicate.as_ref().map_or(
-            constants.is_empty(),
-            crate::spell_cost_predicate_is_supported,
-        )
+        || !next
+            .predicate
+            .as_ref()
+            .map_or(constants.is_empty(), |predicate| {
+                crate::granted_spell_predicate_is_supported(predicate, changes)
+            })
         || standing.frequency == SpellFrequency::FirstEachTurn
             && !next.predicate.as_ref().is_none_or(history_predicate)
     {

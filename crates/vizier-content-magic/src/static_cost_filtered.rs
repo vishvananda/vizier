@@ -38,6 +38,25 @@ pub fn spell_cost_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
     supported(predicate, false, Reading::Characteristics)
 }
 
+/// Whether a static rule that grants abilities to spells can read `predicate`
+/// from the spell that is cast: a characteristic, or that the card is a
+/// commander (rule 903.3). Only a grant asks with the card at hand.
+#[must_use]
+pub fn granted_spell_predicate_is_supported(
+    predicate: &ObjectPredicate,
+    changes: &[vizier_rules::SpellChange],
+) -> bool {
+    let reading = if changes
+        .iter()
+        .all(|change| matches!(change, vizier_rules::SpellChange::GrantAbility(_)))
+    {
+        Reading::GrantedAbility
+    } else {
+        Reading::Characteristics
+    };
+    supported(predicate, false, reading)
+}
+
 /// Whether every atom of `predicate` reads a fact that a cost adjustment has
 /// as it determines a total cost (rule 601.2f): a characteristic, or a fact
 /// of the announcement, which is where the spell is cast from, what it
@@ -59,6 +78,8 @@ pub fn next_spell_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Reading {
     Characteristics,
+    /// Also whether the card is a commander.
+    GrantedAbility,
     /// Also whether the spell is cast face down.
     FaceDownSpell,
     /// Also the facts of the announcement.
@@ -219,6 +240,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         ObjectPredicate::Not(member) => supported(member, creature, reading),
         ObjectPredicate::State(fact) => match reading {
             Reading::Characteristics => false,
+            Reading::GrantedAbility => *fact == ObjectStateFact::Commander,
             Reading::FaceDownSpell => *fact == ObjectStateFact::FaceDown,
             // The caster chooses a kicker and a face-down cast before the
             // total cost (rules 601.2b and 708.4). A creature spell also has
@@ -237,13 +259,13 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             }
         },
         ObjectPredicate::TargetsPermanent(test) => match reading {
-            Reading::Characteristics | Reading::FaceDownSpell => false,
+            Reading::Characteristics | Reading::GrantedAbility | Reading::FaceDownSpell => false,
             Reading::Announcement => target_supported(test, false, false),
             Reading::RuleAnnouncement => target_supported(test, true, false),
         },
         // Only a rule of a permanent has a player input.
         ObjectPredicate::TargetsPlayer(players) => match reading {
-            Reading::Characteristics | Reading::FaceDownSpell => false,
+            Reading::Characteristics | Reading::GrantedAbility | Reading::FaceDownSpell => false,
             Reading::Announcement => players.input().is_none(),
             Reading::RuleAnnouncement => true,
         },

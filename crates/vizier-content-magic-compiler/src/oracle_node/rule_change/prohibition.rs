@@ -560,6 +560,24 @@ pub(super) fn described(
     filter: &ir::ObjectFilter,
     refused: impl FnOnce(&mut Lowering) -> Refused,
 ) -> Lowered<(Option<ObjectPredicate>, Vec<Register>)> {
+    described_for(
+        lowering,
+        scope,
+        filter,
+        vizier_content_magic::spell_cost_predicate_is_supported,
+        refused,
+    )
+}
+
+/// `described` for a rule whose reader answers the atoms that `reads_it`
+/// accepts.
+pub(super) fn described_for(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    reads_it: impl Fn(&ObjectPredicate) -> bool,
+    refused: impl FnOnce(&mut Lowering) -> Refused,
+) -> Lowered<(Option<ObjectPredicate>, Vec<Register>)> {
     // The rule's permanent supplies the entry choice that a filter names.
     scope.bindings.source = SourceBinding::Available;
     let reads = filter::Reads {
@@ -569,10 +587,7 @@ pub(super) fn described(
     };
     let lowered = filter::lower_reading(lowering, scope, reads, filter)?;
     let readable = chosen_filter::static_inputs(&lowered.inputs)
-        && lowered
-            .predicate
-            .as_ref()
-            .is_none_or(vizier_content_magic::spell_cost_predicate_is_supported);
+        && lowered.predicate.as_ref().is_none_or(reads_it);
     if !readable {
         return Err(refused(lowering));
     }
