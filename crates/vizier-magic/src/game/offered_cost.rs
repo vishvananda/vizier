@@ -12,8 +12,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, OfferedByValue, OfferedFrom, SpellCostOffer, SpellCostPayer,
-    decode_spell_cost_offer, offer_bound,
+    AbilityDefId, AbilityDefinition, FaceDefId, OfferedByValue, OfferedFrom, SpellCostOffer,
+    SpellCostPayer, decode_spell_cost_offer, offer_bound,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -112,13 +112,66 @@ fn offered_by(engine: &MagicEngine, player: PlayerId) -> Vec<Offer> {
     offers
 }
 
+/// Whether the offered cost that `choices` name is for a spell of `face`.
+/// True where they name no offered cost.
+pub(super) fn takes_face(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    choices: &StackChoices,
+    face: FaceDefId,
+) -> bool {
+    let Some(ability) = cost_of(&engine.pack, choices) else {
+        return true;
+    };
+    let Some(source) = source_of(engine, player, ability) else {
+        return true;
+    };
+    applies_to(
+        engine,
+        player,
+        InFlightSubject::Cast(object),
+        choices,
+        Offer { source, ability },
+        Some(face),
+    )
+}
+
 /// Whether the spell, as it is announced with `choices`, can take this offer.
+/// A card with an Adventure whose face is not chosen yet can take it when the
+/// spell of either face can (rules 601.3e and 715.3b).
 fn applies(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
     choices: &StackChoices,
     offer: Offer,
+) -> bool {
+    let object = subject.object();
+    let adventure = (matches!(subject, InFlightSubject::Cast(_))
+        && !engine.chose_adventure_face(object)
+        && (super::adventure_layout::is_hand_cast_choice(engine, object, player)
+            || super::adventure_layout::is_granted_adventure(engine, object, player)))
+    .then(|| engine.card_definition(object))
+    .flatten();
+    let Some(definition) = adventure else {
+        return applies_to(engine, player, subject, choices, offer, None);
+    };
+    // The main face of a land with a spell face is never cast.
+    (!engine.pack.is_land(definition) && applies_to(engine, player, subject, choices, offer, None))
+        || super::adventure_layout::spell_face(&engine.pack, definition)
+            .is_some_and(|face| applies_to(engine, player, subject, choices, offer, Some(face)))
+}
+
+/// `applies` for the spell of `face`, or of the face that the announcement
+/// shows.
+fn applies_to(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+    offer: Offer,
+    face: Option<FaceDefId>,
 ) -> bool {
     let catalog = engine.pack.catalog();
     let Some(stated) = catalog
@@ -166,10 +219,10 @@ fn applies(
     let Ok(characteristics) = engine.current_characteristics(object) else {
         return false;
     };
-    super::cost_spell_filter::matches(
+    super::cost_spell_filter::matches_face(
         engine,
         subject,
-        &characteristics,
+        (&characteristics, face),
         &super::cost_spell_filter::Filter {
             source: offer.source,
             payer: SpellCostPayer::SourceController,
@@ -615,7 +668,7 @@ pub(super) fn proceed(
         InFlightSubject::Cast(object),
         1,
         1,
-        super::adventure_layout::hand_cast_modes(&engine.pack, engine.card_definition(object)),
+        super::adventure_layout::face_modes(engine, meta.player, object, &choices),
     ) {
         Ok(cursor) => cursor,
         Err(error) => return faulted(error),

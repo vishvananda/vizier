@@ -244,8 +244,18 @@ impl MagicEngine {
             if self.priority_holder() != Some(meta.player) {
                 return rejected(CommandRejection::NoPriority);
             }
-            let modes =
-                super::adventure_layout::hand_cast_modes(&self.pack, self.card_definition(object));
+            let modes = if super::adventure_layout::is_hand_cast_choice(self, object, meta.player)
+                || super::adventure_layout::is_granted_adventure(self, object, meta.player)
+            {
+                super::adventure_layout::face_modes(
+                    self,
+                    meta.player,
+                    object,
+                    &StackChoices::default(),
+                )
+            } else {
+                super::adventure_layout::hand_cast_modes(&self.pack, self.card_definition(object))
+            };
             let subject = super::in_flight::InFlightSubject::Cast(object);
             let cursor = match super::in_flight::InFlightAction::for_subject_modes(
                 &self.state,
