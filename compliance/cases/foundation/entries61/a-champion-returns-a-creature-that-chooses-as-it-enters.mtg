@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.entries61.a_champion_returns_a_creature_that_chooses_as_it_enters";
+case = "The championed Voice of All returns when Changeling Hero dies, and its owner B is asked for the color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries61-champion_return_color"];
+covers = ["702.72a", "614.12a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "fc893d4a-debd-4df0-ae83-d3ebd2f0fefe" as $hero { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $hero;
+  A choose for $hero choice 0 = $voice;
+  A cast $kill targeting $hero hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $hero choice 0 = 4;
+}

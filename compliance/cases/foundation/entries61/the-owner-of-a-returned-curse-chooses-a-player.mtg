@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.entries61.the_owner_of_a_returned_curse_chooses_a_player";
+case = "Three players: B owns the Curse of Thirst that A's Oblivion Ring exiled, and B chooses the player that it enchants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries61-returned_curse"];
+covers = ["303.4f", "303.4g"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = { black: 1, colorless: 4 };
+  mana C = {};
+  card oracle "bd9b9772-f5f9-4c6b-913e-7193bea5d0a7" as $ring { owner = A; zone = hand; }
+  card oracle "ffe3ad06-50d8-4ca3-a1f7-aa31dc2c486e" as $curse { owner = B; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $curse targeting A;
+  A cast $ring;
+  A choose for $ring choice 0 = $curse;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A cast $d targeting $ring hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  B choose for $ring choice 0 = C;
+}
