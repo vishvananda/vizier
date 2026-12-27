@@ -1084,13 +1084,33 @@ pub(super) fn decision_actor(engine: &MagicEngine) -> PlayerId {
 }
 
 /// The player whose decision the game waits for, when the flow names one.
-pub(super) fn decision_seat(engine: &MagicEngine) -> Option<PlayerId> {
+fn decision_seat(engine: &MagicEngine) -> Option<PlayerId> {
     engine
         .in_flight
         .as_ref()
         .map(|action| action.decision_player)
         .or_else(|| engine.priority_holder())
         .or_else(|| declaring_player(engine))
+}
+
+/// The player whose decision this command makes, when the game names one. No
+/// flow field names who assigns combat damage; the first source does.
+pub(super) fn command_seat(
+    engine: &MagicEngine,
+    command: &crate::MagicCommand,
+) -> Option<PlayerId> {
+    decision_seat(engine).or_else(|| {
+        let crate::MagicCommand::AssignCombatDamage { assignments } = command else {
+            return None;
+        };
+        let combat = engine.active_flow().combat.as_ref()?;
+        let source = assignments.first()?.source;
+        engine
+            .combat_damage_authorities(combat)
+            .ok()?
+            .get(&source)
+            .copied()
+    })
 }
 
 /// The player a combat declaration window belongs to, read from the flow

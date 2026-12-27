@@ -420,7 +420,12 @@ pub(super) fn validate(
 fn offer_view<'a>(view: &'a MagicView, graph: &SemanticReferenceGraph) -> Cow<'a, MagicView> {
     let acts = |seat: vizier_core::PlayerId| match &graph.priority {
         SemanticPriorityState::Window { holder, .. } => *holder == seat,
-        SemanticPriorityState::Unavailable => graph.turn.player.id() == seat,
+        // No priority: a declaration is open. The defender declares the
+        // blockers, and a controlled turn is never the defender's own.
+        SemanticPriorityState::Unavailable => {
+            graph.turn.player.id() == seat
+                && graph.turn.step != Some(crate::state::StepKind::DeclareBlockers)
+        }
         SemanticPriorityState::TriggerPlacement { .. } => false,
     };
     let seat = graph.turn.schedule().and_then(|schedule| {

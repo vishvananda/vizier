@@ -44,18 +44,19 @@ impl<R> PlayerControl<R> {
 }
 
 /// Sets each decision authority of `game` from the active effects of `after`.
-/// The latest effect on a player works (CR 723.1a). A turn change of a flow
-/// without any effect leaves the authorities as they are.
+/// The latest effect on a player works (CR 723.1a).
 pub(super) fn apply(
     game: &mut GameInstanceState,
     before: &TurnMachineState,
     after: &TurnMachineState,
 ) {
+    // Only a change of the effects changes an authority: another turn event
+    // in a resolution leaves every authority as it is.
     let held = |turn: &TurnMachineState| {
         turn.schedule()
-            .is_some_and(|schedule| !schedule.controls.is_empty())
+            .map_or_else(Vec::new, |schedule| schedule.controls.clone())
     };
-    if !held(before) && !held(after) {
+    if held(before) == held(after) {
         return;
     }
     for (player, authority) in &mut game.decision_authority {
