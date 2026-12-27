@@ -5,8 +5,18 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.self_cost_condition.tapped_target"
+  ],
+  "set_cases": [
+    "set.TDM.dragon-s-prey",
+    "set.TDM.dragon-s-prey-changeling",
+    "set.TDM.dragon-s-prey-dragon-short",
+    "set.TDM.dragon-s-prey-noncreature",
+    "set.TDM.dragon-s-prey-nondragon",
+    "set.TDM.dragon-s-prey-nondragon-short"
+  ]
 }

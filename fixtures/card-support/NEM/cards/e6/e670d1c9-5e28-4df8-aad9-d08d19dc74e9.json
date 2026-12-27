@@ -6,7 +6,19 @@
     "111"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.snuff_out",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.NEM.reverent-silence",
+    "set.NEM.reverent-silence-countered",
+    "set.NEM.reverent-silence-no-forest",
+    "set.NEM.reverent-silence-no-gain",
+    "set.NEM.reverent-silence-paid",
+    "set.NEM.reverent-silence-refused",
+    "set.NEM.reverent-silence-taxed",
+    "set.NEM.reverent-silence-taxed-unpaid"
+  ]
 }

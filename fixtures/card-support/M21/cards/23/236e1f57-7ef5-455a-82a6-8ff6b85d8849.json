@@ -7,7 +7,22 @@
     "344"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.state_trigger_waits_once",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.M21.nine-lives",
+    "set.M21.nine-lives-bounce",
+    "set.M21.nine-lives-countered",
+    "set.M21.nine-lives-eight",
+    "set.M21.nine-lives-hexproof",
+    "set.M21.nine-lives-hexproof-ok",
+    "set.M21.nine-lives-lose",
+    "set.M21.nine-lives-nine",
+    "set.M21.nine-lives-own-disenchant",
+    "set.M21.nine-lives-ten",
+    "set.M21.nine-lives-unpreventable"
+  ]
 }

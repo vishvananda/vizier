@@ -6,8 +6,26 @@
     "185",
     "419"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.DMU.threats-undetected",
+    "set.DMU.threats-undetected-five",
+    "set.DMU.threats-undetected-no-creature",
+    "set.DMU.threats-undetected-noncreature",
+    "set.DMU.threats-undetected-opponent-one",
+    "set.DMU.threats-undetected-opponent-outside",
+    "set.DMU.threats-undetected-opponent-three",
+    "set.DMU.threats-undetected-same-power",
+    "set.DMU.threats-undetected-self",
+    "set.DMU.threats-undetected-star",
+    "set.DMU.threats-undetected-star-partner",
+    "set.DMU.threats-undetected-three-found",
+    "set.DMU.threats-undetected-three-players",
+    "set.DMU.threats-undetected-two-found"
+  ]
 }

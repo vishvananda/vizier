@@ -6,7 +6,22 @@
     "16"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.convoke_buyback",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.TSP.evangelize-artifact",
+    "set.TSP.evangelize-bought",
+    "set.TSP.evangelize-buyback-unresolved",
+    "set.TSP.evangelize-castable",
+    "set.TSP.evangelize-choose",
+    "set.TSP.evangelize-copy-new-target",
+    "set.TSP.evangelize-none",
+    "set.TSP.evangelize-one",
+    "set.TSP.evangelize-own-creature",
+    "set.TSP.evangelize-theirs",
+    "set.TSP.evangelize-unbought"
+  ]
 }

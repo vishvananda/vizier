@@ -6,7 +6,25 @@
     "14"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.timed_rules.silence_opponent"
+  ],
+  "set_cases": [
+    "set.MMQ.cornered-market",
+    "set.MMQ.cornered-market-cast-opponents-name",
+    "set.MMQ.cornered-market-cast-opponents-name-ok",
+    "set.MMQ.cornered-market-cast-your-turn",
+    "set.MMQ.cornered-market-cast-your-turn-ok",
+    "set.MMQ.cornered-market-face-down",
+    "set.MMQ.cornered-market-face-up",
+    "set.MMQ.cornered-market-play-nonbasic",
+    "set.MMQ.cornered-market-play-nonbasic-ok",
+    "set.MMQ.cornered-market-play-your-turn",
+    "set.MMQ.cornered-market-play-your-turn-ok",
+    "set.MMQ.cornered-market-put-and-basic",
+    "set.MMQ.cornered-market-put-then-play-refused",
+    "set.MMQ.cornered-market-token-original-stays"
+  ]
 }

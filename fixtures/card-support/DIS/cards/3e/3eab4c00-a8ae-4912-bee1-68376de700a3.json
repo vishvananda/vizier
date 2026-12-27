@@ -6,7 +6,20 @@
     "135"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.DIS.vigean-hydropon-attack",
+    "set.DIS.vigean-hydropon-attack-ok",
+    "set.DIS.vigean-hydropon-block",
+    "set.DIS.vigean-hydropon-block-ok",
+    "set.DIS.vigean-hydropon-brk-season",
+    "set.DIS.vigean-hydropon-decline",
+    "set.DIS.vigean-hydropon-enter",
+    "set.DIS.vigean-hydropon-graft",
+    "set.DIS.vigean-hydropon-their"
+  ]
 }

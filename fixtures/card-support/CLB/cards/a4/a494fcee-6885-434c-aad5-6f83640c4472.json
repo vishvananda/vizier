@@ -7,7 +7,17 @@
     "450"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.CLB.stonespeaker-crystal",
+    "set.CLB.stonespeaker-crystal-both",
+    "set.CLB.stonespeaker-crystal-conceded",
+    "set.CLB.stonespeaker-crystal-creature",
+    "set.CLB.stonespeaker-crystal-none",
+    "set.CLB.stonespeaker-crystal-one"
+  ]
 }

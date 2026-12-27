@@ -7,7 +7,24 @@
     "371"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card"
+  ],
+  "set_cases": [
+    "set.ECL.dream-harvest",
+    "set.ECL.dream-harvest-black",
+    "set.ECL.dream-harvest-blue",
+    "set.ECL.dream-harvest-copy",
+    "set.ECL.dream-harvest-expired",
+    "set.ECL.dream-harvest-expired-partner",
+    "set.ECL.dream-harvest-opponent-partner",
+    "set.ECL.dream-harvest-own-partner",
+    "set.ECL.dream-harvest-refused-land",
+    "set.ECL.dream-harvest-refused-opponent",
+    "set.ECL.dream-harvest-refused-own",
+    "set.ECL.dream-harvest-x-three",
+    "set.ECL.dream-harvest-x-zero"
+  ]
 }

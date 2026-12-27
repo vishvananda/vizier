@@ -6,7 +6,21 @@
     "47"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.perms53.ripple_without_a_namesake_casts_nothing"
+  ],
+  "set_cases": [
+    "set.CSP.surging-aether",
+    "set.CSP.surging-aether-bad-target",
+    "set.CSP.surging-aether-chain",
+    "set.CSP.surging-aether-fifth",
+    "set.CSP.surging-aether-not-cast",
+    "set.CSP.surging-aether-not-revealed",
+    "set.CSP.surging-aether-other-name",
+    "set.CSP.surging-aether-same-name",
+    "set.CSP.surging-aether-target",
+    "set.CSP.surging-aether-two-copies"
+  ]
 }

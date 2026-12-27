@@ -6,7 +6,16 @@
     "11"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_before_counters",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CNS.sentinel-dispatch",
+    "set.CNS.sentinel-dispatch-defender",
+    "set.CNS.sentinel-dispatch-defender-ok",
+    "set.CNS.sentinel-dispatch-first-turn",
+    "set.CNS.sentinel-dispatch-other-player-starts"
+  ]
 }

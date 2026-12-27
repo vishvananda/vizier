@@ -8,8 +8,18 @@
     "615",
     "863"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.evolve.both_greater_one_counter"
+  ],
+  "set_cases": [
+    "set.PIP.watchful-radstag",
+    "set.PIP.watchful-radstag-doubled",
+    "set.PIP.watchful-radstag-gone",
+    "set.PIP.watchful-radstag-other-counter",
+    "set.PIP.watchful-radstag-power",
+    "set.PIP.watchful-radstag-token"
+  ]
 }

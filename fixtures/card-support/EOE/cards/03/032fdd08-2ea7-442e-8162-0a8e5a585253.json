@@ -5,8 +5,27 @@
   "collector_numbers": [
     "176"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.EOE.close-encounter",
+    "set.EOE.close-encounter-artifact-choice",
+    "set.EOE.close-encounter-artifact-target",
+    "set.EOE.close-encounter-beside-warped",
+    "set.EOE.close-encounter-copied",
+    "set.EOE.close-encounter-grows",
+    "set.EOE.close-encounter-left",
+    "set.EOE.close-encounter-new-object",
+    "set.EOE.close-encounter-nothing",
+    "set.EOE.close-encounter-one",
+    "set.EOE.close-encounter-opponent-creature",
+    "set.EOE.close-encounter-opponent-warped",
+    "set.EOE.close-encounter-self",
+    "set.EOE.close-encounter-unwarped",
+    "set.EOE.close-encounter-warped"
+  ]
 }

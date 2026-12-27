@@ -5,8 +5,27 @@
   "collector_numbers": [
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.payment",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.ALL.tornado",
+    "set.ALL.tornado-age-counter",
+    "set.ALL.tornado-donated",
+    "set.ALL.tornado-donated-fresh",
+    "set.ALL.tornado-enough-life",
+    "set.ALL.tornado-graveyard-card",
+    "set.ALL.tornado-low-life",
+    "set.ALL.tornado-next-turn",
+    "set.ALL.tornado-once",
+    "set.ALL.tornado-second",
+    "set.ALL.tornado-third",
+    "set.ALL.tornado-twice",
+    "set.ALL.tornado-upkeep",
+    "set.ALL.tornado-upkeep-declined",
+    "set.ALL.tornado-upkeep-second"
+  ]
 }

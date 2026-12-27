@@ -5,8 +5,19 @@
   "collector_numbers": [
     "458"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.FIC.vivi-s-persistence",
+    "set.FIC.vivi-s-persistence-attacks",
+    "set.FIC.vivi-s-persistence-declined",
+    "set.FIC.vivi-s-persistence-double",
+    "set.FIC.vivi-s-persistence-enters",
+    "set.FIC.vivi-s-persistence-noncommander",
+    "set.FIC.vivi-s-persistence-stolen"
+  ]
 }

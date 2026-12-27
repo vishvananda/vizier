@@ -5,8 +5,17 @@
   "collector_numbers": [
     "120"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.BOK.twist-allegiance",
+    "set.BOK.twist-allegiance-ends",
+    "set.BOK.twist-allegiance-named-opponent",
+    "set.BOK.twist-allegiance-three-players",
+    "set.BOK.twist-allegiance-yourself"
+  ]
 }

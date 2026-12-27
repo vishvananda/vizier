@@ -5,8 +5,23 @@
   "collector_numbers": [
     "131"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_changeling",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.5DN.helm-of-kaldra",
+    "set.5DN.helm-of-kaldra-haste-other",
+    "set.5DN.helm-of-kaldra-haste-partner",
+    "set.5DN.helm-of-kaldra-kaldra",
+    "set.5DN.helm-of-kaldra-kaldra-attacks",
+    "set.5DN.helm-of-kaldra-no-shield",
+    "set.5DN.helm-of-kaldra-no-sword",
+    "set.5DN.helm-of-kaldra-own",
+    "set.5DN.helm-of-kaldra-second",
+    "set.5DN.helm-of-kaldra-seized",
+    "set.5DN.helm-of-kaldra-theirs"
+  ]
 }

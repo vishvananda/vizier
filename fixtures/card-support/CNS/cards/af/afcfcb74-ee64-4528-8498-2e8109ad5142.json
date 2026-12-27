@@ -6,7 +6,19 @@
     "33"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.CNS.grenzo-s-rebuttal",
+    "set.CNS.grenzo-s-rebuttal-both-types",
+    "set.CNS.grenzo-s-rebuttal-indestructible",
+    "set.CNS.grenzo-s-rebuttal-left-partner",
+    "set.CNS.grenzo-s-rebuttal-no-creature",
+    "set.CNS.grenzo-s-rebuttal-no-land",
+    "set.CNS.grenzo-s-rebuttal-ogre",
+    "set.CNS.grenzo-s-rebuttal-refused-right"
+  ]
 }

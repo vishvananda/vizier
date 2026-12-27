@@ -6,7 +6,20 @@
     "62"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.offered_mana.mana_value_unpayable"
+  ],
+  "set_cases": [
+    "set.LEG.invoke-prejudice",
+    "set.LEG.invoke-prejudice-caster",
+    "set.LEG.invoke-prejudice-colorless",
+    "set.LEG.invoke-prejudice-decline",
+    "set.LEG.invoke-prejudice-face-down",
+    "set.LEG.invoke-prejudice-noncreature",
+    "set.LEG.invoke-prejudice-own-creature",
+    "set.LEG.invoke-prejudice-shared",
+    "set.LEG.invoke-prejudice-short"
+  ]
 }

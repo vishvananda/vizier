@@ -10,7 +10,18 @@
     "229"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.temporary_grants.lost_flying_is_blocked"
+  ],
+  "set_cases": [
+    "set.MAT.spark-rupture",
+    "set.MAT.spark-rupture-in-hand",
+    "set.MAT.spark-rupture-no-ability",
+    "set.MAT.spark-rupture-p-newer-humility",
+    "set.MAT.spark-rupture-p-older-humility",
+    "set.MAT.spark-rupture-p-static",
+    "set.MAT.spark-rupture-proliferate"
+  ]
 }

@@ -8,7 +8,22 @@
     "437"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.spell_moves_two_tapped",
+    "foundation.resolution_counter_distribution.hydra_retained_counters"
+  ],
+  "set_cases": [
+    "set.NEO.invoke-justice",
+    "set.NEO.invoke-justice-battlefield",
+    "set.NEO.invoke-justice-controller",
+    "set.NEO.invoke-justice-copy",
+    "set.NEO.invoke-justice-no-receiver",
+    "set.NEO.invoke-justice-noncreature",
+    "set.NEO.invoke-justice-nonpermanent",
+    "set.NEO.invoke-justice-one-receiver",
+    "set.NEO.invoke-justice-their-graveyard",
+    "set.NEO.invoke-justice-total",
+    "set.NEO.invoke-justice-zero-toughness"
+  ]
 }

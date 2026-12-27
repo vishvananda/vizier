@@ -6,7 +6,21 @@
     "294"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.MIR.basalt-golem",
+    "set.MIR.basalt-golem-artifact",
+    "set.MIR.basalt-golem-artifact-partner",
+    "set.MIR.basalt-golem-one-dies",
+    "set.MIR.basalt-golem-one-flickered",
+    "set.MIR.basalt-golem-other-attacker",
+    "set.MIR.basalt-golem-seized",
+    "set.MIR.basalt-golem-two-blockers",
+    "set.MIR.basalt-golem-wall-defender",
+    "set.MIR.basalt-golem-wall-stays"
+  ]
 }

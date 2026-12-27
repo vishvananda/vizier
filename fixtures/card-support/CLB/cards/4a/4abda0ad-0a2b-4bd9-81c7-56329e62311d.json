@@ -6,8 +6,19 @@
     "611",
     "661"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CLB.stick-together",
+    "set.CLB.stick-together-changelings",
+    "set.CLB.stick-together-none",
+    "set.CLB.stick-together-partner",
+    "set.CLB.stick-together-refused-bear",
+    "set.CLB.stick-together-refused-theirs",
+    "set.CLB.stick-together-refused-two"
+  ]
 }

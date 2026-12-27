@@ -6,7 +6,28 @@
     "208"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.MOM.tandem-takedown",
+    "set.MOM.tandem-takedown-battle",
+    "set.MOM.tandem-takedown-land",
+    "set.MOM.tandem-takedown-none",
+    "set.MOM.tandem-takedown-one",
+    "set.MOM.tandem-takedown-one-dies",
+    "set.MOM.tandem-takedown-own",
+    "set.MOM.tandem-takedown-p-taken",
+    "set.MOM.tandem-takedown-player",
+    "set.MOM.tandem-takedown-ring",
+    "set.MOM.tandem-takedown-same",
+    "set.MOM.tandem-takedown-source-ring",
+    "set.MOM.tandem-takedown-target-gone",
+    "set.MOM.tandem-takedown-theirs",
+    "set.MOM.tandem-takedown-three",
+    "set.MOM.tandem-takedown-turn-ends",
+    "set.MOM.tandem-takedown-walker"
+  ]
 }

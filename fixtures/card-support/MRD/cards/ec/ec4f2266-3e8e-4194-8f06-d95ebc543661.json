@@ -6,7 +6,20 @@
     "160"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MRD.culling-scales",
+    "set.MRD.culling-scales-face-down",
+    "set.MRD.culling-scales-higher-refused",
+    "set.MRD.culling-scales-itself",
+    "set.MRD.culling-scales-land-refused",
+    "set.MRD.culling-scales-no-longer-lowest",
+    "set.MRD.culling-scales-not-the-opponents-upkeep",
+    "set.MRD.culling-scales-token",
+    "set.MRD.culling-scales-token-ring-refused"
+  ]
 }

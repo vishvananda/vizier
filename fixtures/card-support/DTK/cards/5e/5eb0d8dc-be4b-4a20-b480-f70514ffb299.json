@@ -5,8 +5,23 @@
   "collector_numbers": [
     "73"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.DTK.shorecrasher-elemental",
+    "set.DTK.shorecrasher-elemental-cloned",
+    "set.DTK.shorecrasher-elemental-combat",
+    "set.DTK.shorecrasher-elemental-down-no-ability",
+    "set.DTK.shorecrasher-elemental-ends",
+    "set.DTK.shorecrasher-elemental-face-down",
+    "set.DTK.shorecrasher-elemental-minus",
+    "set.DTK.shorecrasher-elemental-plus",
+    "set.DTK.shorecrasher-elemental-response",
+    "set.DTK.shorecrasher-elemental-return",
+    "set.DTK.shorecrasher-elemental-up-ability"
+  ]
 }

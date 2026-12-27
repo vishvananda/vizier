@@ -93,6 +93,7 @@ foundation.choice_sequence.destroyed_target_is_gone	action:Proliferate	yes	$bear
 foundation.choice_sequence.discard_then_scry	operation:Scry	yes	A.library.objects reordered to [$first, $bottom, $second]
 foundation.choices51.computed_discover_declines_to_hand	action:Discover	yes	$hit.zone = A.hand needs the discover
 foundation.choose_objects.revealed_hand_small_card	operation:Reveal	weak	Both cards stay in hand; nothing observes the reveal.
+foundation.chosen_self.chosen_color_prohibition_near_miss	changes:CastSpell	no	The spell has another color; without the prohibition the case passes too.
 foundation.cleave.cleaved_controller	abilities:CostBranch	yes	$opposing.zone = B.hand; without cleave that target is illegal.
 foundation.cleave.printed_controller_own_control	abilities:CostBranch	weak	Own creature is legal under either cost; payment is unchecked.
 foundation.color_change.colorless	changes:Colors	yes	Checked colours are empty after activation.
@@ -178,6 +179,7 @@ foundation.cost_parts.energy_paid	parts:ObjectProperty	yes	Paying exactly 2 need
 foundation.cost_parts.energy_too_little	action:GainEnergy	yes	A.counter["energy"] = 4 needs the energy gain.
 foundation.cost_parts.energy_too_little	parts:Energy	weak	Nothing is paid; same facts if the payment were ignored.
 foundation.costs.blight_by_counters	parts:PutCounters	yes	$bears.counter["-1/-1"] = 1 needs the counter cost.
+foundation.costs.ward_sacrifice_wrong_object	abilities:Ward	yes	The sacrifice is asked only because ward triggered, and a land with mana value 0 is refused.
 foundation.costs3.exiled_card_to_graveyard	parts:Card	yes	$lion.zone = B.graveyard needs the card cost.
 foundation.costs3.exiled_card_to_graveyard	parts:ExiledToGraveyard	yes	$lion.zone = B.graveyard needs this cost.
 foundation.costs3.exiled_card_to_graveyard	parts:Zone	yes	$lion must be taken from exile to reach B.graveyard.
@@ -387,6 +389,7 @@ foundation.events34.clash_won	event:WinsClash	yes	$mine.zone = A.hand needs the 
 foundation.events34.lifelink_gain_is_doubled	event:GainLife	yes	A.life = 22 needs the doubled gain
 foundation.events34.protection_does_not_prevent_unpreventable_damage	abilities:DamageCantBePrevented	yes	$knight.zone = B.graveyard in spite of its protection
 foundation.events34.trample_assigns_excess_to_the_planeswalker	keyword:Trample	yes	$jace.counter["loyalty"] = 4 needs the excess damage of trample
+foundation.events53.a_chosen_mode_lets_the_caretaker_exile_from_the_library	event:FacesDilemma	yes	$bl6.zone = exile needs the end step trigger, which asks for the dilemma that the chosen mode made.
 foundation.events53.a_discover_is_seen_once_each_turn	action:Discover	yes	$first.zone = A.hand
 foundation.events53.a_discover_is_seen_once_each_turn	event:Discovers	yes	$second.zone = A.hand needs the trigger for the first discover
 foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys	event:Caused	yes	{G} pays only after the destruction that an opponent caused.
@@ -404,6 +407,7 @@ foundation.filter_readers.attackers_group_one_event	event:Batch	yes	$second.zone
 foundation.filter_readers.block_filter_allows_other	changes:BeBlocked	weak	Bear is no Dinosaur; no block is refused
 foundation.filter_readers.block_filter_except_allows	changes:BeBlocked	weak	Blocker is a Rogue; block legal if restriction ignored.
 foundation.filter_readers.subtype_union_neither	changes:Menace	weak	Bear is neither subtype; only absent menace is shown.
+foundation.filters34.exiled_name_other_spell	changes:CastSpell	no	The spell has another name; without the prohibition the case passes too.
 foundation.firebending.retained	keyword:Firebending	yes	Casting $spend with no other mana needs firebending mana.
 foundation.fixed-step-counters.combat-qualified-target	event:Turn	yes	$borrowed would get no counter at beginning of combat.
 foundation.fixed_token_owners.departing_food	operation:CreateTokens	yes	battlefield.objects would lack the Food token.
@@ -513,6 +517,7 @@ foundation.living_weapon.other_entry	operation:Attach	no	Living weapon never tri
 foundation.loop_decisions.replaced_draw_waits_in_loop	keyword:Dredge	yes	Thug returns to hand and four cards mill.
 foundation.loops48.once_each_turn_copy_taken_once	body:Program	yes	The choice for $donal exists only when the body runs.
 foundation.loops48.once_each_turn_copy_taken_once	operation:PlayersDo	yes	The choice for $donal is the action that the player may take.
+foundation.magecraft.pump_cast_and_copy	event:Copy	yes	A power of 8 needs four triggers: three casts and the copy.
 foundation.mana.assist_sources	keyword:Assist	yes	Assist payment by B would be impossible.
 foundation.mana.cumulative_upkeep_mixed_mana	restriction:Purpose	weak	No payment is refused; only the mana is counted.
 foundation.mana.delve_casts_sorcery	keyword:Delve	yes	One blue mana cannot cast Cruise without delve.
@@ -592,6 +597,9 @@ foundation.perms53.dash_cost_less	keyword:Dash	yes	The dash cost is chosen and p
 foundation.perms53.replicate_granted_source_left	abilities:List	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_granted_source_left	changes:SpellsHaveAbilities	yes	B.life = 14 needs the granted replicate
 foundation.perms53.replicate_printed_and_granted	keyword:Replicate	yes	B.life = 17 needs both copies
+foundation.perms53.ripple_without_a_namesake_casts_nothing	keyword:Ripple	yes	The reveal and the order of the four other cards are asked only by ripple.
+foundation.perms53.suspend_price_creature	action:Suspend	no	The refused attack passes too when the creature was never cast.
+foundation.perms53.suspend_price_without_suspend	action:Suspend	no	Only a card without suspend is refused; no spell is cast for its suspend cost.
 foundation.persist.exile	operation:Move to Exile	yes	$subject.zone = exile
 foundation.pilot.combined	changes:TapPowerBonus	yes	Crew 4 is impossible without the bonus.
 foundation.pilot.crew_four	changes:TapPowerBonus	yes	Crewing with one 2-power creature needs the bonus.
@@ -660,10 +668,20 @@ foundation.rule_changes.timed_block_capacity_admits_two	changes:Additional	yes	B
 foundation.rule_changes.timed_block_capacity_admits_two	changes:BlockCapacity	yes	Blocking two attackers needs raised block capacity.
 foundation.rules51.samut_split_second_blocks_counter	keyword:SplitSecond	yes	The answer of B would be legal without split second.
 foundation.rules53.demonstrate_own_permanent	keyword:Demonstrate	yes	$created_token_1.controller = B
+foundation.rules53.entry-plotted-no-mana	keyword:Plot	yes	The card is exiled for the plot cost and cast on a later turn without mana.
+foundation.rules53.focus_blocked_and_unblocked	changes:AsUnblocked	yes	B.life = 16 needs the damage of the blocked creature on the player.
 foundation.rules53.forbidding_spirit_paid	action:Attack	yes	$forest1.tapped and $forest2.tapped = true: the attack costs {2}
 foundation.rules53.forbidding_spirit_paid	action:PlayersAndPlaneswalkers	weak	The attack is on the player; no planeswalker is attacked.
+foundation.rules53.imperiosaur_basic_lands	abilities:RestrictMana	no	Basic lands pay; the case passes without the restriction.
+foundation.rules53.imperiosaur_creature_mana	abilities:RestrictMana	yes	Three Forests and an Elf could pay; only the restriction refuses the spell.
+foundation.rules53.imperiosaur_hand_paid	abilities:RestrictMana	no	Basic lands pay; the case passes without the restriction.
+foundation.rules53.superion_creature_mana	abilities:RestrictMana	no	Only creatures can pay here; the case passes without the restriction.
+foundation.rules53.superion_floated_mana	abilities:RestrictMana	no	The mana is of creatures; the case passes without the restriction.
+foundation.rules53.superion_land_mana	abilities:RestrictMana	yes	A Forest and an Elf could pay {2}; only the restriction refuses the spell.
 foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped = true after the untap step
 foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
+foundation.rules53.willow_target_player	changes:TargetableDespite	yes	The target is legal only because the ability names B.
+foundation.rules53.willow_target_player	keyword:Shroud	no	The target is legal; without shroud the case passes too.
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
 foundation.scavenge.zero_power	keyword:Scavenge	yes	Activating the granted ability and $source.zone = exile need scavenge.
 foundation.scavenge.zero_power	parts:ManaCostOf	weak	Mana cost is zero; free activation gives the same facts.
@@ -672,6 +690,8 @@ foundation.scenario_faults2.counted_tokens_doubled	event:Tokens	yes	Two of the f
 foundation.second_effect.reused_set	operation:CreateContinuousEffect	yes	$lion and $giant control and B.life = 13 would differ.
 foundation.second_effect.stolen_creature	changes:SetController	yes	A attacking with $giant needs control; B.life = 15.
 foundation.self_cost_condition.creature_died	rule:ReduceCost	yes	Bone Picker cannot be cast with one black mana without reduction
+foundation.self_cost_condition.tapped_target	condition:Permanent	yes	Two mana pay for the spell only when the target is tapped.
+foundation.self_cost_condition.tapped_target	condition:TargetsMatch	yes	Two mana pay for the spell only when a target matches.
 foundation.sequence_decisions.explore_twice_keeps_the_card	action:Explore	yes	$jade.counter["+1/+1"] = 2 needs both explores.
 foundation.sequences.hand_size_before_draw	operation:BindValue	yes	Two cards drawn into hand need the bound count.
 foundation.sets53.legion_angel_takes_a_legion_angel_from_outside_the_game	operation:Wish	yes	The choice of a card from outside the game exists only with it.
@@ -769,7 +789,10 @@ foundation.tests_i.interface_ace_own_turn	changes:TapCostUsesToughness	yes	Power
 foundation.timed_rules.cease_fire_instant	changes:CastSpell	weak	Instant is allowed; no creature spell is refused.
 foundation.timed_rules.explore_second_land	changes:AdditionalLandPlays	yes	Second land play would be impossible without the extra play.
 foundation.timed_rules.explore_second_land	changes:Exactly	yes	Without the one extra play, second Forest is refused.
+foundation.timed_rules.ranger_captain_creature	changes:CastSpell	no	A creature spell is legal; without the prohibition the case passes too.
 foundation.timed_rules.silence_controller	changes:CastSpell	weak	Only the controller casts; no spell is refused.
+foundation.timed_rules.silence_ends	changes:CastSpell	no	The spell is cast after the effect ended; without the prohibition the case passes too.
+foundation.timed_rules.silence_opponent	changes:CastSpell	yes	The same spell is legal after the effect ended (silence_ends).
 foundation.timed_sets.attack_requirement_later_creature_attacks	action:Attack	weak	Goblin attacks by choice; requirement never forces it.
 foundation.timed_sets.blocking_strips_first_strike	changes:LosesAbility	yes	$champion.damage = 0 needs the Knight losing first strike.
 foundation.timed_sets.hunted_creature_blocks_the_named_attacker	action:Block	weak	Bears block Giant by choice; no other block refused.

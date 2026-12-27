@@ -6,7 +6,17 @@
     "126"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.DSC.retreat-to-coralhelm",
+    "set.DSC.retreat-to-coralhelm-aim",
+    "set.DSC.retreat-to-coralhelm-decline",
+    "set.DSC.retreat-to-coralhelm-noncreature",
+    "set.DSC.retreat-to-coralhelm-scry",
+    "set.DSC.retreat-to-coralhelm-untap"
+  ]
 }

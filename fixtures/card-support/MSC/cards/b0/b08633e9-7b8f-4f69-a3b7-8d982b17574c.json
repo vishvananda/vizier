@@ -6,8 +6,24 @@
     "101",
     "425"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_discard.trigger_old",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.MSC.willie-lumpkin-postman",
+    "set.MSC.willie-lumpkin-postman-block-other",
+    "set.MSC.willie-lumpkin-postman-block-partner",
+    "set.MSC.willie-lumpkin-postman-cannot-attack",
+    "set.MSC.willie-lumpkin-postman-declined",
+    "set.MSC.willie-lumpkin-postman-free-again",
+    "set.MSC.willie-lumpkin-postman-gone",
+    "set.MSC.willie-lumpkin-postman-gone-partner",
+    "set.MSC.willie-lumpkin-postman-new-attacker",
+    "set.MSC.willie-lumpkin-postman-new-attacker-partner",
+    "set.MSC.willie-lumpkin-postman-walker",
+    "set.MSC.willie-lumpkin-postman-walker-declined"
+  ]
 }

@@ -6,7 +6,20 @@
     "85"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.DIS.flash-foliage",
+    "set.DIS.flash-foliage-early",
+    "set.DIS.flash-foliage-flanking",
+    "set.DIS.flash-foliage-flyer",
+    "set.DIS.flash-foliage-held",
+    "set.DIS.flash-foliage-idle",
+    "set.DIS.flash-foliage-other-player",
+    "set.DIS.flash-foliage-three",
+    "set.DIS.flash-foliage-token"
+  ]
 }

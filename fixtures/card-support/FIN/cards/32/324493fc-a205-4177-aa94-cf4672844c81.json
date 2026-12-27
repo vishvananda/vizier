@@ -6,7 +6,16 @@
     "150"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.FIN.random-encounter-count",
+    "set.FIN.random-encounter-exiled",
+    "set.FIN.random-encounter-flashback",
+    "set.FIN.random-encounter-haste",
+    "set.FIN.random-encounter-return"
+  ]
 }
