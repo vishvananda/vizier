@@ -168,6 +168,11 @@ pub fn lower_at(
     instructions: &[ir::Instruction],
     index: usize,
 ) -> (usize, Lowered<()>) {
+    if let Some(paying) = super::forage::rewrite(instructions, index) {
+        let added = paying.len() - instructions.len();
+        let (taken, result) = lower_at(lowering, scope, &paying, index);
+        return (taken.saturating_sub(added).max(1), result);
+    }
     // "When you do" after a payment is the test that payment needs.
     if let Some(paired) = super::reflexive::payment_test(instructions, index) {
         return lower_at(lowering, scope, &paired, index);
