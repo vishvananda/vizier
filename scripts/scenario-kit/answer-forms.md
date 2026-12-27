@@ -734,7 +734,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - If the **last** action needs one more answer (above all the order of two triggers), the run can stop there, and the facts show the state before the triggers. `./scn run` notes this. Count the triggers of your last action, answer them, and end with a fact that they have changed.
 - An unanswered choice at the end shows `ENGINE FAULT: in_flight_outcome_mismatch`. It is often the commander that dies: `choose for $x choice 0 = [];`
   leaves it in the graveyard, `= [$x]` moves it to the command zone.
-  For a commander that goes to the **hand or library** the engine never asks (903.9b, known fault, parked with *Sanctum of Eternity*): do not return or shuffle away a commander in a case unless the card is about it.
+  A commander that would go to the **hand or library** is asked too (903.9b, since the base of W38): `A choose for $leader choice 0 = [];` lets it go there, `= [$leader];` moves it to the command zone.
 - A creature without `controlled_since` can still attack. To show that a creature came this turn, cast it in the script.
 - To pay by hand with a land that has two colors, give each payment its own land, or let the engine pay.
 - The number of kicks and other repeated costs: `choosing { choice 0 = 3; }`.
@@ -1306,7 +1306,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **"You may pay {X}. If you do"** (*Halo Forager*): there is no line for X. The lands or the mana that the payment uses set it.
 - **A land on the back of a card from the graveyard or from exile**: `A play $sf face back;`. A fused split card in a cast during a resolution is face `264003`.
 - **X of a spell that is cast from the graveyard for its mana cost** (*Toshiro Umezawa*): `A choose for $x choice 0 = 2;`, then the target.
-- **The order of two effects on the same damage**: `B choose for $card choice 0 = 1;` applies the effect of `$card` first, `= 2` the other one. With a shield of *Healing Salve* the question comes right after the cast of the source.
+- **The order of two effects on the same damage or mill**: the number is the place in the engine's list and not always the card in the line. Seen: `$furnace choice 0 = 2;` applies *Furnace of Rath* first beside *Barbed Wire* and *Undead Alchemist*, `$furnace choice 0 = 1;` beside *Ojer Axonil* and *Ajani*. Work out both results before the run and look which one comes. With a shield of *Healing Salve* the question comes right after the cast of the source.
 - **"Instead that player draws" for each of several draws** (*Notion Thief* with *Bard, King of Dale*): one line for each draw, `A choose for $card choice 0 = true;`.
 - **Rooms**: the unlock of the second door is `ability printed 2` for the first half and `ability printed 4` for the second half when each half has one ability.
 - **A Siege with three players**: first `A choose for $s choice 0 = C;` for the protector, then `choice 0` and `choice 1` for the targets of its trigger. With two players the protector is not asked.
@@ -1344,3 +1344,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A clash in the turn of the opponent** (*Pollen Lullaby*): the active player answers top or bottom first.
 - **Two triggers of two permanents with the same text** (*Sunfire Torch* twice): the order belongs to the creature that attacks, `A choose for $bear choice 0 = ordered [1, 2];`.
 - **The cleanup step**: a state-based action alone gives no priority there (a fault, number 11 of W39). A trigger does.
+- **A copied trigger with two targets** (*Strionic Resonator* on *Spawnbroker*): `A choose for $res choice 0 = [$a];` and then `A choose for $res choice 1 = [$b];`.
+- **An attack trigger that is copied** (*War-Trained Slasher*): `A activate $res ability printed 1 hold targeting $created_ability_1;`, then one pair of passes for each ability on the stack.
+- **A creature that chooses as it returns by *Cloudshift*** (*Tyrannical Pitlord*): the question belongs to the spell, `A choose for $cs choice 0 = $other;`.
+- **A shield counter beside another effect that replaces destruction** (*Dr. McCoy*): `A choose for $mccoy choice 0 = 2;` uses the effect of McCoy, `A choose for $bear choice 0 = 1;` the shield counter.
+- **Attach an Equipment to a creature as something resolves** (*Raubahn, Bull of Ala Mhigo*): `A choose for $r choice 0 = $eq;` and then `A choose for $r choice 1 = $bear;`.
+- **Scry with nothing on the bottom** (*Boon of Safety*): `A choose for $boon choice 0 = [];`.
+- **"You may forage"** (*Bushy Bodyguard*): `A choose for $c choice 0 = 3;` declines.
+- **Two permanents that replace the same event in the same way** (two *Void Maw*): the answer is a boolean and names one of them, `B choose for $card choice 0 = true;`.
+- **Tokens that enter attacking while the defender has a planeswalker** (*Undercellar Sweep*): one `A choose for $card choice 0 = B;` for each token.
+- **A forage that nobody can pay** (*Treetop Sentries*): it is still asked, and `= 3;` declines.
+- **Damage that the damaged creature takes as counters** (*Soul-Scar Mage* beside *Furnace of Rath*): `B choose for $furnace choice 0 = 2;` doubles first.
