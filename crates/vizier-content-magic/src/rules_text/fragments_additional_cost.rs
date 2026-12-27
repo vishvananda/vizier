@@ -92,7 +92,7 @@ pub(super) fn append(
             each,
             amount: crate::CostAmount::ChosenX,
             reduces: 0,
-        } => append_x_sacrifice(catalog, output, each)?,
+        } => append_x_cost(catalog, output, each)?,
         crate::AdditionalCostDefinition::DiscardXCards(permanent_type) => {
             output.text("discard X ");
             if let Some(permanent_type) = permanent_type {
@@ -780,12 +780,20 @@ fn append_sacrifice_permanents(
     Ok(())
 }
 
-/// "Sacrifice X Mountains": one permanent for each of the announced X.
-fn append_x_sacrifice(
+/// "Sacrifice X Mountains", "pay X {E}": one for each of the announced X.
+fn append_x_cost(
     catalog: &DefinitionCatalog,
     output: &mut TokenBuilder,
     each: &crate::AdditionalCostDefinition,
 ) -> Result<(), RulesTextErrorKind> {
+    if let crate::AdditionalCostDefinition::PayPlayerCounters {
+        counter: crate::CounterKind::Energy,
+        count: 1,
+    } = each
+    {
+        output.text("pay X {E}");
+        return Ok(());
+    }
     let crate::AdditionalCostDefinition::SacrificePermanents {
         predicate,
         count: 1,

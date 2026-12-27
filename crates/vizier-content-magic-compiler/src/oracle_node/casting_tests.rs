@@ -136,8 +136,10 @@ fn energy_casting_cost_refuses_unrepresented_elections_and_alternatives() {
         optional: true,
         repetition: CostRepetition::Once,
     }));
+    // The caster announces the X of an alternative cost, and the counters of
+    // the caster bound it (rules 107.14 and 601.2b).
+    assert!(lowers(CastingRule::AlternativeCost(announced())));
     for rule in [
-        CastingRule::AlternativeCost(announced()),
         CastingRule::AlternativeCostWithFlash(energy()),
         CastingRule::AdditionalCost {
             cost: energy(),
