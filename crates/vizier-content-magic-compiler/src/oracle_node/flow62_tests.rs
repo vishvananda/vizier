@@ -69,3 +69,10 @@ fn an_activated_ability_learns() {
     let text = "{2}, Sacrifice this creature: Learn.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// Two sets change their tapped state together (CR 608.2c).
+#[test]
+fn a_tap_and_an_untap_of_two_sets_lower_together() {
+    let text = "Simultaneously untap all tapped creatures and tap all untapped creatures.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+}
