@@ -121,3 +121,21 @@ fn a_target_kept_from_opponents_for_the_turn_is_a_live_rule() {
         "Target creature can't be the target of spells or abilities your opponents control this turn.",
     );
 }
+
+#[test]
+fn a_timed_rule_keeps_spells_of_named_colors_from_targeting() {
+    lowers(
+        "Instant",
+        "Permanents you control can't be the targets of blue or black spells your opponents control this turn.",
+    );
+    lowers(
+        "Instant",
+        "Creatures you control can't be the targets of blue or black spells this turn.",
+    );
+    // Another quality of the spell than its color has no timed form.
+    refuses(
+        "Instant",
+        "Permanents you control can't be the targets of artifact spells this turn.",
+        NodeCapability::Engine("targeting restriction for a duration"),
+    );
+}

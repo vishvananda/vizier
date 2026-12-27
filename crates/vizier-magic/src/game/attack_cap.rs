@@ -139,6 +139,7 @@ impl Caps {
                     | ProhibitedAct::MayExert
                     | ProhibitedAct::SpendAsAny(..)
                     | ProhibitedAct::TargetedInGraveyards
+                    | ProhibitedAct::KeptFromColoredSpells { .. }
                     | ProhibitedAct::DamageUnpreventable { .. }
                     | ProhibitedAct::ReceiveCounters(_)
                     | ProhibitedAct::KeepsCounters(_)

@@ -154,6 +154,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::MayExert
         | ProhibitedAct::DemandsAttack { .. }
         | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::KeptFromColoredSpells { .. }
         | ProhibitedAct::DamageUnpreventable { .. }
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)
@@ -643,6 +644,7 @@ fn cast_forbidden(
         | ProhibitedAct::MayExert
         | ProhibitedAct::DemandsAttack { .. }
         | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::KeptFromColoredSpells { .. }
         | ProhibitedAct::DamageUnpreventable { .. }
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)

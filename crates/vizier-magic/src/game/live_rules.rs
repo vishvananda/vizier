@@ -301,6 +301,25 @@ pub(super) fn requirements<'a>(
     })
 }
 
+/// Each active rule that keeps spells of some colors from targeting the
+/// object: the color bits, whether it names only opponents, and the
+/// controller of its effect.
+pub(super) fn colored_spell_bans<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+) -> impl Iterator<Item = (u8, bool, Option<PlayerId>)> + 'a {
+    binding_acts(engine.into(), object, None, |act| {
+        matches!(act, ProhibitedAct::KeptFromColoredSpells { .. })
+    })
+    .filter_map(|(act, effect)| {
+        if let ProhibitedAct::KeptFromColoredSpells { colors, opponents } = act {
+            Some((colors, opponents, effect.controller))
+        } else {
+            None
+        }
+    })
+}
+
 /// The players that active requirements make `attacker` attack, each the one
 /// that its effect captured (rule 508.1d).
 pub(super) fn attacked_players<'a>(

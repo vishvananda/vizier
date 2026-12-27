@@ -54,6 +54,20 @@ pub(super) fn create(
         let stated = Stated::Rule(LiveRule::CantBeTargetedByOpponents);
         return Some(live::create(lowering, scope, operation, &effect, stated));
     }
+    if let [ir::Change::Rule(ir::RuleChange::Prohibit(ir::ObjectAction::BeTargeted(written)))] =
+        changes.as_slice()
+        && let Some((colors, opponents)) = rule_change::targeting::keeps_out_colored_spells(written)
+    {
+        let effect = Effect {
+            source,
+            affected,
+            changes,
+            duration,
+            evaluation,
+        };
+        let stated = Stated::ColoredSpells { colors, opponents };
+        return Some(live::create(lowering, scope, operation, &effect, stated));
+    }
     let [ir::Change::Rule(change @ ir::RuleChange::RequireCombat { .. })] = changes.as_slice()
     else {
         return None;
