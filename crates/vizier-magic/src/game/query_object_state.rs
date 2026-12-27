@@ -221,6 +221,10 @@ pub(super) fn holds(
             if card.copy.is_some() {
                 return None;
             }
+            // A face-down card has no characteristics (rule 406.3).
+            if card.face.face_down.is_some() {
+                return Some(false);
+            }
             Some(card.card_definition().is_some_and(|definition| {
                 crate::game::adventure_layout::shows_adventure(query.pack, definition)
             }))
