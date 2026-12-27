@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.flow58.second_defender_leaves_after_a_block";
+case = "The blocks of one defending player stand when the other concedes before their own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["800.4a", "509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = C; zone = battlefield; controller = C; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$bear -> B, $other -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [$guard -> $bear];
+  C concede;
+  A pass priority; B pass priority;
+}

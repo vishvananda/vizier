@@ -378,7 +378,12 @@ impl MagicEngine {
             before: self.active_flow().priority.clone(),
             after: PriorityState::Unavailable,
         });
-        self.commit(meta, RulesSource::Rule(RuleTag(22)), mutations)
+        let source = RulesSource::Rule(RuleTag(22));
+        let combat = self.active_flow().combat.as_ref();
+        if combat.is_some_and(|combat| !self.blocks_awaited(combat, None)) {
+            return self.end_block_declaration(meta, source, mutations);
+        }
+        self.commit(meta, source, mutations)
     }
 
     fn cleanup_combat_effects(

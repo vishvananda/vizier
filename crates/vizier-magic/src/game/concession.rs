@@ -111,6 +111,8 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
     let interrupted = engine.in_flight.take();
     let outcome = if let Some(resolution) = resolution {
         resolution.commit(engine, meta)
+    } else if leaves_blocks_unmade(engine, meta.player) {
+        engine.end_block_declaration(meta, RulesSource::Rule(RULE), events)
     } else if opening {
         engine.commit_opening_hand(meta, RulesSource::Rule(RULE), events)
     } else {
@@ -128,6 +130,19 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
         retire_interrupted_choice(engine, interrupted_meta);
         outcome
     }
+}
+
+/// Whether the declare blockers step waits for this player and no other, so
+/// their concession ends the declaration (rules 509.1 and 800.4a).
+fn leaves_blocks_unmade(engine: &MagicEngine, player: vizier_core::PlayerId) -> bool {
+    let flow = engine.active_flow();
+    flow.turn.step == Some(crate::state::StepKind::DeclareBlockers)
+        && engine.in_flight.is_none()
+        && flow.combat.as_ref().is_some_and(|combat| {
+            combat.stage == crate::state::CombatStage::AttackersDeclared
+                && engine.blocks_awaited(combat, None)
+                && !engine.blocks_awaited(combat, Some(player))
+        })
 }
 
 fn retire_interrupted_choice(engine: &mut MagicEngine, meta: Option<MagicCommandMeta>) {
