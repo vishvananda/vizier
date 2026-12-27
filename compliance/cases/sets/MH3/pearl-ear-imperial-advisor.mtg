@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MH3.pearl-ear-imperial-advisor";
+case = "Pearl-Ear counts only its controller's Auras for enchantment spells and draws only for an Aura on an own modified permanent.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Pearl-Ear, Imperial Advisor"];
+covers = ["601.2f", "702.15b", "702.41a", "700.9"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, green: 2, colorless: 2 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "9bdc1e63-1cf9-4ddb-a7d5-f2a2eb91bdfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; counters = { "+1/+1": 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; counters = { "+1/+1": 1 }; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; }
+  card oracle "5b3c069b-5bed-4b70-b04c-b7143a4a6e96" as $their_aura { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card oracle "6d6ba936-4a15-4c40-aaa6-71605fb732d1" as $embrace { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $own_aura { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $floor1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $floor2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $floor3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $their_aura targeting $theirs;
+  A cast $own_aura targeting $plain;
+  A cast $embrace targeting $mine;
+  A cast $growth targeting $mine;
+  A cast $strength targeting $theirs;
+  A cast $creature;
+}
