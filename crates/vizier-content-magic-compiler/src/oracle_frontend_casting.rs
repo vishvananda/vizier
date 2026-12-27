@@ -243,13 +243,16 @@ impl Declaration {
                     face_index,
                     FrameSyntaxSubject::KickerCost,
                     crate::compiler_kicker::registered_cost_registry(),
-                    // A cost without mana prints as "Kicker—" and the cost's
-                    // words. The grammar read those words into the cost.
+                    // A cost with more than mana prints as "Kicker—", its
+                    // mana if it has any, and the other words. The grammar
+                    // read those words into the cost.
                     |text| {
                         if cost.mana_cost.symbols.is_empty() {
                             !repeats && text.starts_with("Kicker\u{2014}")
                         } else {
+                            let mana = printed_mana(&cost.mana_cost);
                             text == printed
+                                || !repeats && text.starts_with(&format!("Kicker\u{2014}{mana}, "))
                         }
                     },
                 )?;

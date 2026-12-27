@@ -65,3 +65,17 @@ fn a_cost_of_x_random_discards_takes_any_card() {
     let cost = "As an additional cost to cast this spell, discard X cards at random.";
     lowers("Sorcery", &format!("{cost}\n{body}"));
 }
+
+#[test]
+fn a_kicker_cost_of_mana_and_a_component() {
+    let body = "Destroy target land. If this spell was kicked, destroy another target land.";
+    lowers(
+        "Sorcery",
+        &format!("Kicker\u{2014}{{2}}{{R}}, Sacrifice a land.\n{body}"),
+    );
+    refuses(
+        "Sorcery",
+        &format!("Kicker\u{2014}{{2}}{{R}}, Discard a card.\n{body}"),
+        NodeCapability::Engine("a kicker cost that takes a card from a hidden zone"),
+    );
+}
