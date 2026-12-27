@@ -158,6 +158,7 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::State(_)
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)

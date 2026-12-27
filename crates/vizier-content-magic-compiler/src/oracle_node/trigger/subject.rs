@@ -328,7 +328,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::HasBasicLandType => Some("last known basic land types"),
         ObjectPredicate::InSet { .. } => Some("last known set membership"),
         ObjectPredicate::Shares { .. } => Some("last known shared characteristic"),
-        ObjectPredicate::CardName(_) => Some("last known name"),
+        ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_) => Some("last known name"),
         ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
         | ObjectPredicate::OnStack(_)

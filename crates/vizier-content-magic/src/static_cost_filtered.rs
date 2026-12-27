@@ -165,6 +165,7 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
@@ -317,7 +318,8 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::ExtremeAmongPresent { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
 
@@ -613,6 +615,7 @@ pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> 
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)

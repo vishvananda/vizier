@@ -220,7 +220,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
-        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::SameObject(_)

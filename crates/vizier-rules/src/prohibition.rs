@@ -87,6 +87,10 @@ pub enum ProhibitedAct {
     /// "If it would enter and it wasn't cast, exile it instead" (rules 614.1a
     /// and 614.12). The rule names the permanent as it would exist.
     EntersUncastExiled,
+    /// No prohibition: a card in a graveyard that a spell of the name in the
+    /// predicate counts as a card of that name. It is held here because it
+    /// names one predicate of the card, as a rule of an entry does.
+    CountsAsNamed,
     /// Countering a spell of these players that satisfies the predicate
     /// (rule 701.6a); without one, every spell of theirs.
     CounterSpell(ProhibitedPlayers),
@@ -1016,6 +1020,7 @@ impl ProhibitedAct {
             Self::EntersTappedUnderOpponent => (13, 4),
             Self::EntersTappedUnderController => (13, 5),
             Self::EntersUncastExiled => (13, 6),
+            Self::CountsAsNamed => (200, 0),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, live_byte(rule, window)),
             Self::Tax(tax, unit) => (TAX_TAG, unit.tag() * TAX_UNITS + tax.tag()),
@@ -1070,6 +1075,13 @@ impl ProhibitedAct {
 
     #[must_use]
     pub const fn from_tags(act: u8, players: u8) -> Option<Self> {
+        if act == 200 {
+            return if players == 0 {
+                Some(Self::CountsAsNamed)
+            } else {
+                None
+            };
+        }
         if act == 54 {
             return if players != 0 && players <= Self::FROM_ANY_ZONE {
                 Some(Self::EnterBattlefieldFrom(players))

@@ -971,6 +971,7 @@ pub(crate) fn lower_printed<'a>(
     lowering.placement = chosen_color::placement(ability);
     lowering.display = display;
     lowering.ruleset = ruleset;
+    lowering.spell_name = matches!(ability, ir::Ability::Spell { .. }).then(|| card.name.clone());
     // The definition of a face holds a printed number (rule 306.5b). The first
     // ability carries the refusal of the whole face.
     if ordinal == 0

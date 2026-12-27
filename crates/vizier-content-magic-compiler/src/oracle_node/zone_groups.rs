@@ -640,6 +640,7 @@ fn card_atom(atom: &ObjectPredicate) -> bool {
             | ObjectPredicate::HasCardNameInput(_)
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::Shares { .. }
             | ObjectPredicate::InSet { .. }

@@ -524,7 +524,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_)
         // A permanent keeps the record of its spell (rule 400.7d).
         | ObjectPredicate::CastFrom { .. }
         // No layer changes the card that represents an object.

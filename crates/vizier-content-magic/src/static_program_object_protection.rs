@@ -91,7 +91,7 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
 
@@ -165,7 +165,8 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }
-        | ObjectPredicate::CardName(_) => protection_quality_is_supported(predicate),
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => protection_quality_is_supported(predicate),
     }
 }
 
@@ -318,6 +319,7 @@ fn shares_input_matches_source(
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }
-        | ObjectPredicate::CardName(_) => true,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => true,
     }
 }

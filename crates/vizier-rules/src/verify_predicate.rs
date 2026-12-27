@@ -132,6 +132,7 @@ fn node_is_valid(
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::State(_)
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)

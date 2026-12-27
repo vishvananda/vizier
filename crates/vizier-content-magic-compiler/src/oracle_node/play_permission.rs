@@ -875,7 +875,8 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
 
@@ -939,7 +940,8 @@ fn requires_land(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
 

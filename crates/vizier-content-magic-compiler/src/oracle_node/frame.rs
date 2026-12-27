@@ -23,6 +23,7 @@ use super::trigger::{self, NodeTrigger};
 use super::trigger_rule;
 use super::{body, targets};
 
+mod counted_name;
 #[path = "counter_stages.rs"]
 mod counter_stages;
 mod depletion;
@@ -779,8 +780,8 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         ir::Ability::Tiered { modes } => {
             spree::lower(lowering, ability, spree::Choice::Tiered, modes)
         }
-        ir::Ability::CountsAsNamed { .. } => {
-            gap(lowering, ability, "card name that counts as another")
+        ir::Ability::CountsAsNamed { name, for_spells } => {
+            counted_name::lower(lowering, ability, name, for_spells)
         }
         ir::Ability::WhileOnTopOfLibrary(..) => {
             gap(lowering, ability, "ability on top of a library")

@@ -20,10 +20,12 @@ use vizier_content_magic::{
     AbilityDefinition, ActivationSourceDisposition, CardDeckRestriction, FaceDefinition,
     GrantedCasting, PartnerAbility, StaticRestriction,
 };
-use vizier_rules::{KeywordFamilyFact, SpellAbility, SpellChange};
+use vizier_rules::{
+    KeywordFamilyFact, ObjectPredicate, Operation, ProhibitedAct, SpellAbility, SpellChange,
+};
 
 use super::RulesQuery;
-use crate::state::{ObjectReference, ObjectRole, ObjectState};
+use crate::state::{ObjectReference, ObjectRole, ObjectState, ZoneKind};
 
 impl crate::CardPack {
     /// Whether the face prints flashback. A lowering drops the keyword name of
@@ -51,6 +53,40 @@ impl RulesQuery<'_> {
         self.has_ability(&reference, |ability| {
             ability.kind == vizier_content_magic::AbilityKind::Activated
                 && !crate::game::effective_mana::is_mana_ability(ability)
+        })
+    }
+
+    /// The ability functions in a graveyard only, so a card elsewhere keeps
+    /// its own name alone.
+    pub(super) fn counts_as_named(
+        &self,
+        reference: &ObjectReference,
+        name: vizier_core::Hash256,
+    ) -> Option<bool> {
+        let object = self.reference_object(reference)?;
+        let region = self.active_game().regions.get(object.location.region)?;
+        if region.kind != ZoneKind::Graveyard {
+            return Some(false);
+        }
+        let counts = |program: &vizier_content_magic::ProgramId| {
+            self.pack
+                .catalog()
+                .program(*program)
+                .is_some_and(|program| {
+                    program.operations.iter().any(|operation| {
+                        matches!(
+                            operation,
+                            Operation::EmitProhibition {
+                                act: ProhibitedAct::CountsAsNamed,
+                                predicate: Some(ObjectPredicate::CardName(named)),
+                                ..
+                            } if **named == name
+                        )
+                    })
+                })
+        };
+        self.has_ability(reference, |ability| {
+            ability.programs.continuous.iter().any(counts)
         })
     }
 

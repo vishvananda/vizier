@@ -950,6 +950,7 @@ impl SpellCondition {
             | ObjectPredicate::Attacking
             | ObjectPredicate::Blocking
             | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::State(_)
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::HasColorInput(_)
