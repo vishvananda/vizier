@@ -211,24 +211,21 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
                 .gather(),
         ));
     }
-    // "Two cards that share a color were milled": some color has that many of
-    // the cards, so five counts answer it (rule 105.2). A colorless card
-    // shares no color.
+    // "Two cards that share a color were milled", "as long as they all share
+    // a color": some color has that many of the objects, so five counts
+    // answer it (rule 105.2). A colorless object shares no color.
     if let ir::Condition::SubsetMeets {
         objects,
         comparison: ir::Comparison::Equal | ir::Comparison::GreaterOrEqual,
-        amount: ir::Expr::Constant(count),
+        amount,
         constraints,
     } = condition
-        && *count >= 2
-        && matches!(
-            constraints.as_slice(),
-            [ir::SelectionConstraint::CommonProperty(
-                ir::DistinctProperty::Colors
-            )]
-        )
+        && (matches!(amount, ir::Expr::Constant(count) if *count >= 2)
+            || counts_all(amount, objects))
+        && let [ir::SelectionConstraint::CommonProperty(ir::DistinctProperty::Colors)] =
+            constraints.as_slice()
     {
-        return Some(shared_color(objects, *count));
+        return Some(shared_color(objects, amount));
     }
     // "Cards with at least six different mana values": some that many of them
     // differ pairwise when the set has that many values.
@@ -368,7 +365,19 @@ fn some_player(
     None
 }
 
-fn shared_color(objects: &ir::ObjectSet, count: i64) -> ir::Condition {
+/// Whether the number is the count of the whole set.
+fn counts_all(amount: &ir::Expr, objects: &ir::ObjectSet) -> bool {
+    let ir::Expr::CountObjects(counted) = amount else {
+        return false;
+    };
+    matches!(
+        (serde_json::to_value(counted), serde_json::to_value(objects)),
+        (Ok(counted), Ok(objects)) if counted == objects
+    )
+}
+
+/// Some color is on at least this many objects of the set.
+fn shared_color(objects: &ir::ObjectSet, count: &ir::Expr) -> ir::Condition {
     ir::Condition::AnyOf(
         [
             ir::ManaColor::White,
@@ -385,7 +394,7 @@ fn shared_color(objects: &ir::ObjectSet, count: i64) -> ir::Condition {
             })),
             test: ir::NumberTest::Compare {
                 comparison: ir::Comparison::GreaterOrEqual,
-                value: ir::Expr::Constant(count),
+                value: count.clone(),
             },
         })
         .gather(),
