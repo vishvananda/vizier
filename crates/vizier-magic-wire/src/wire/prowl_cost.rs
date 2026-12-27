@@ -25,11 +25,11 @@ pub(super) mod tests {
     pub(crate) fn election_roundtrips_and_refuses_unknown_tags() {
         for election in [ProwlCost::Unpaid, ProwlCost::Paid] {
             assert_eq!(decode(encode(election)).unwrap(), election);
-            let choices = vizier_magic::state::StackChoices {
+            let mut choices = vizier_magic::state::StackChoices {
                 prowl: election,
-                main_phase_caster: Some(vizier_core::PlayerId(1)),
                 ..Default::default()
             };
+            choices.set_main_phase_caster(Some(vizier_core::PlayerId(1)));
             assert_eq!(
                 crate::wire::object::decode_choices(crate::wire::object::encode_choices(&choices))
                     .unwrap(),

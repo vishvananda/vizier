@@ -205,7 +205,7 @@ pub(in crate::state) fn validate_role(
             }
             if (spell.cast_via == super::super::CastMethod::Alternative(super::super::SNEAK_CAST))
                 != spell.choices.sneak.is_some()
-                || (spell.choices.sneak.is_some() && spell.choices.sneak_defender.is_none())
+                || (spell.choices.sneak.is_some() && spell.choices.sneak_defender().is_none())
             {
                 return Err(StateValidationError::InvalidCost);
             }

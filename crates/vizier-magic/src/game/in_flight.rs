@@ -1307,13 +1307,13 @@ impl InFlightAction {
         };
         if splice.announcement_source.is_none()
             || choices
-                .splices
+                .splices()
                 .iter()
                 .any(|prior| prior.announcement_source == splice.announcement_source)
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        choices.splices.push(splice);
+        choices.extras_mut().splices.push(splice);
         self.bump_decision_revision()?;
         self.refresh_hash();
         Ok(())
@@ -1326,7 +1326,11 @@ impl InFlightAction {
         let InFlightStage::Payment(choices) = &mut self.stage else {
             return Err(EngineFault::InvalidInFlightCursor);
         };
-        let count = choices.replicate_payments.entry(ability).or_default();
+        let count = choices
+            .extras_mut()
+            .replicate_payments
+            .entry(ability)
+            .or_default();
         *count = count
             .checked_add(1)
             .filter(|n| *n <= u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
@@ -1455,7 +1459,7 @@ impl InFlightAction {
         let InFlightStage::Payment(choices) = &mut self.stage else {
             return Err(EngineFault::InvalidInFlightSource);
         };
-        choices.counter_picks.push(pick);
+        choices.extras_mut().counter_picks.push(pick);
         self.bump_decision_revision()?;
         self.refresh_hash();
         Ok(())

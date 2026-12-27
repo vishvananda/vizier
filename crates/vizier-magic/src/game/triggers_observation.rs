@@ -155,7 +155,7 @@ pub(super) fn repeated_payments(
     role: &ObjectRole,
 ) -> std::collections::BTreeMap<vizier_content_magic::AbilityDefId, u32> {
     if let ObjectRole::Spell(spell) = role {
-        spell.choices.replicate_payments.clone()
+        spell.choices.replicate_payments().clone()
     } else {
         std::collections::BTreeMap::new()
     }

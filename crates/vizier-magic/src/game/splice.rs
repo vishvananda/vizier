@@ -81,14 +81,14 @@ pub(super) fn elect(
         return rejected(CommandRejection::IllegalPaymentDecision);
     };
     if choices
-        .splices
+        .splices()
         .iter()
         .any(|text| text.announcement_source == Some(source))
     {
         return rejected(CommandRejection::IllegalPaymentDecision);
     }
     let mut selected = choices.clone();
-    selected.splices.push(text.clone());
+    selected.extras_mut().splices.push(text.clone());
     let groups = engine.legal_target_groups_for_subject_with_choices(subject, &selected);
     if groups.iter().any(|group| {
         group.legal_targets.len() < usize::try_from(group.minimum).unwrap_or(usize::MAX)
@@ -120,7 +120,7 @@ pub(super) fn add_costs(
     choices: &StackChoices,
     mut options: Vec<crate::cardpack::CostPaymentOption>,
 ) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
-    for text in &choices.splices {
+    for text in choices.splices() {
         let face = engine.pack.catalog().face(text.face)?;
         let splice = face
             .splice
@@ -150,7 +150,7 @@ pub(super) fn append_additional_costs(
     choices: &StackChoices,
     costs: &mut Vec<vizier_content_magic::AdditionalCostDefinition>,
 ) -> Option<()> {
-    for text in &choices.splices {
+    for text in choices.splices() {
         let face = engine.pack.catalog().face(text.face)?;
         let splice = face
             .splice
@@ -166,15 +166,17 @@ pub(super) fn lock(
     choices: &mut StackChoices,
 ) -> Option<Vec<ObjectId>> {
     let mut sources = Vec::new();
-    for text in &mut choices.splices {
-        let source = text.announcement_source?;
-        if sources.contains(&source)
-            || candidate(engine, subject, source, text.ability_ordinal)? != *text
-        {
-            return None;
+    if let Some(extras) = choices.extras.as_deref_mut() {
+        for text in &mut extras.splices {
+            let source = text.announcement_source?;
+            if sources.contains(&source)
+                || candidate(engine, subject, source, text.ability_ordinal)? != *text
+            {
+                return None;
+            }
+            sources.push(source);
+            text.announcement_source = None;
         }
-        sources.push(source);
-        text.announcement_source = None;
     }
     Some(sources)
 }
@@ -184,7 +186,7 @@ pub(super) fn target_definitions<'a>(
     choices: &StackChoices,
 ) -> Vec<&'a vizier_content_magic::TargetGroupDefinition> {
     choices
-        .splices
+        .splices()
         .iter()
         .filter_map(|text| engine.pack.spell_ability_of_face(text.face))
         .flat_map(|ability| &ability.targets)
@@ -197,7 +199,7 @@ pub(super) fn target_groups(
     choices: &StackChoices,
     groups: Vec<super::PendingTargetGroup>,
 ) -> Vec<super::PendingTargetGroup> {
-    if choices.splices.is_empty() {
+    if choices.splices().is_empty() {
         return groups;
     }
     let Some(player) = engine
@@ -226,7 +228,7 @@ pub(super) fn append_target_groups(
     colors: Option<vizier_content_magic::ColorSet>,
     mut groups: Vec<super::PendingTargetGroup>,
 ) -> Vec<super::PendingTargetGroup> {
-    for text in &choices.splices {
+    for text in choices.splices() {
         let Some(ability) = engine.pack.spell_ability_of_face(text.face) else {
             continue;
         };
@@ -265,7 +267,7 @@ pub(super) fn invocation<'a>(
 ) -> Option<&'a vizier_content_magic::AbilityDefinition> {
     spell
         .choices
-        .splices
+        .splices()
         .iter()
         .filter_map(|text| engine.pack.spell_ability_of_face(text.face))
         .find(|ability| ability.primary_program() == Some(spell.program))

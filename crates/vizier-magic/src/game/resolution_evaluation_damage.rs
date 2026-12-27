@@ -47,7 +47,7 @@ pub(in crate::game) fn rebuild_first_spell_request(
         .pack
         .verified_program(spell.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if !spell.choices.splices.is_empty() {
+    if !spell.choices.splices().is_empty() {
         return Err(invalid);
     }
     let mut evaluation = context.new_evaluation(query)?;

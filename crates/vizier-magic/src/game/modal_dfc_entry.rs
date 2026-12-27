@@ -52,7 +52,14 @@ pub(super) fn spell_entry_abilities(
     };
     engine
         .rules_query()
-        .entering_abilities(object, spell.controller, copy, None, own)
+        .entering_abilities(
+            object,
+            spell.controller,
+            copy,
+            None,
+            std::borrow::Cow::Owned(own),
+        )
+        .map(std::borrow::Cow::into_owned)
 }
 
 /// What an effect gives the permanent spell `object`: the permanent enters

@@ -89,8 +89,8 @@ pub(crate) fn election_cost_retention_execution_and_checkpoint() {
         else {
             panic!("spell");
         };
-        assert_eq!(spell.choices.splices.len(), 1);
-        assert_eq!(spell.choices.splices[0].announcement_source, None);
+        assert_eq!(spell.choices.splices().len(), 1);
+        assert_eq!(spell.choices.splices()[0].announcement_source, None);
         assert!(engine.object_in_player_region(text, ZoneKind::Hand, PlayerId(1)));
         driver.checkpoint(&engine);
         driver.resolve(&mut engine);

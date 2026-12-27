@@ -65,15 +65,22 @@ pub(super) fn counted_token_life_inputs(
     ])
 }
 
-pub(super) fn replace_discard_requests(
+pub(super) fn replace_discard_requests<'a>(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    requests: &[ZoneChangeRequest],
-) -> Vec<ZoneChangeRequest> {
+    mut requests: std::borrow::Cow<'a, [ZoneChangeRequest]>,
+) -> std::borrow::Cow<'a, [ZoneChangeRequest]> {
+    if !pack.has_madness()
+        || !requests
+            .iter()
+            .any(|request| matches!(request.reason, ZoneMoveReason::Discard(_)))
+    {
+        return requests;
+    }
     let query = RulesQuery::new(state, pack, rules);
-    let mut requests = requests.to_vec();
-    for request in &mut requests {
+    for index in 0..requests.len() {
+        let request = &requests[index];
         if !matches!(request.reason, ZoneMoveReason::Discard(_)) {
             continue;
         }
@@ -95,7 +102,7 @@ pub(super) fn replace_discard_requests(
         if face.madness_cost.is_none() {
             continue;
         }
-        let ZoneDestination::Move { game, location, .. } = &mut request.destination else {
+        let ZoneDestination::Move { game, location, .. } = &request.destination else {
             continue;
         };
         if *game != state.active_game_id()
@@ -103,7 +110,10 @@ pub(super) fn replace_discard_requests(
         {
             continue;
         }
-        *location = query.location(ZoneKind::Exile, None);
+        let exile = query.location(ZoneKind::Exile, None);
+        if let ZoneDestination::Move { location, .. } = &mut requests.to_mut()[index].destination {
+            *location = exile;
+        }
     }
     requests
 }
@@ -312,11 +322,12 @@ pub(crate) mod tests {
             )
             .with_reason(ZoneMoveReason::Discard(DiscardCause::Cost))
         };
+        let requests = [request(mad_object), request(plain_object)];
         let replaced = replace_discard_requests(
             &engine.state,
             &engine.pack,
             &engine.characteristic_rules,
-            &[request(mad_object), request(plain_object)],
+            std::borrow::Cow::Borrowed(&requests),
         );
         let ZoneDestination::Move { location, .. } = &replaced[0].destination else {
             panic!("madness move");

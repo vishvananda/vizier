@@ -29,10 +29,8 @@ pub(super) fn choices(
     } else if !engine.pack.is_land(definition) {
         return None;
     }
-    let abilities = engine
-        .rules_query()
-        .land_entry_abilities(object, player, face)
-        .ok()?;
+    let query = engine.rules_query();
+    let abilities = query.land_entry_abilities(object, player, face).ok()?;
     if super::copy_entry::land_candidates(engine, object, player, &abilities)
         .ok()?
         .is_none()
@@ -98,9 +96,8 @@ pub(super) fn chosen_copy(
     let Some(Some(TypedValue::Object(ObjectReference::Live(source)))) = chosen.first() else {
         return Ok(None);
     };
-    let abilities = engine
-        .rules_query()
-        .land_entry_abilities(object, player, face)?;
+    let query = engine.rules_query();
+    let abilities = query.land_entry_abilities(object, player, face)?;
     if super::copy_entry::land_candidates(engine, object, player, &abilities)?.is_none() {
         return Ok(None);
     }
@@ -144,6 +141,9 @@ pub(super) fn start(
     let Some(choices) = choices(engine, object, face, meta.player, &[]) else {
         return faulted(EngineFault::AbilityDefinition);
     };
+    if choices.is_empty() && engine.in_flight.is_none() {
+        return commit(engine, meta, object, face, Vec::new(), None);
+    }
     let cursor =
         match InFlightAction::for_land_entry_values(&engine.state, meta, meta.player, object, face)
         {

@@ -441,7 +441,7 @@ pub(super) fn pending_announcement(
         spell_is_copy: false,
         source: None,
         sneak_defender: crate::game::sneak_recipient::export_defender(
-            choices.sneak_defender.as_ref(),
+            choices.sneak_defender(),
             |reference| closure.reference(reference),
         )?,
         choices: Some(super::super::semantic_announcements::export(

@@ -308,6 +308,14 @@ impl CardPack {
         self.runtime_index.has_standing_spell_rules()
     }
 
+    pub(crate) fn has_madness(&self) -> bool {
+        self.runtime_index.has_madness()
+    }
+
+    pub(crate) fn has_discard_to_battlefield(&self) -> bool {
+        self.runtime_index.has_discard_to_battlefield()
+    }
+
     pub(crate) fn face_spell_info(
         &self,
         face: vizier_content_magic::FaceDefId,

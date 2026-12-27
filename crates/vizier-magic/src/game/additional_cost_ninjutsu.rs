@@ -13,9 +13,9 @@ impl MagicEngine {
         let (request, last_known) =
             self.plan_unblocked_attacker_cost(player, subject, objects, preceding_zone_changes)?;
         if choices.sneak.is_some() {
-            choices.sneak_defender = Some(super::super::sneak::capture_defender(
+            choices.set_sneak_defender(Some(super::super::sneak::capture_defender(
                 self, player, objects,
-            )?);
+            )?));
         }
         choices.ordered_objects[0] = ObjectReference::LastKnown(last_known);
         Some(request)

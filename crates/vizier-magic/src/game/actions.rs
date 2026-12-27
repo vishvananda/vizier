@@ -475,7 +475,7 @@ impl MagicEngine {
         {
             return self.suspend_subject_for_modes(meta, subject);
         }
-        if self.subject_has_variable_cost(subject) && choices.collect_evidence.is_none() {
+        if self.subject_has_variable_cost(subject) && choices.collect_evidence().is_none() {
             if !self
                 .payable_variable_range(meta.player, subject)
                 .is_ok_and(|range| range.is_some())
@@ -797,7 +797,7 @@ impl MagicEngine {
             .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
         let cast_via = self.selected_alternative_cast_method(subject, &locked_choices, cast_via);
         locked_choices.waiver_declined |= declined;
-        locked_choices.main_phase_caster = super::addendum::capture(self, caster, spell_program);
+        locked_choices.set_main_phase_caster(super::addendum::capture(self, caster, spell_program));
         locked_choices.held_as_cast =
             match super::held_as_cast::capture(self, caster, subject, &source_plan) {
                 Ok(held) => held,
@@ -1011,7 +1011,7 @@ impl MagicEngine {
         ordinary: crate::state::CastMethod,
     ) -> crate::state::CastMethod {
         let object = subject.object();
-        if choices.collect_evidence.is_some() {
+        if choices.collect_evidence().is_some() {
             crate::state::CastMethod::Alternative(super::collect_evidence_cast::CAST_TAG)
         } else if super::offered_cost::cost_of(&self.pack, choices).is_some() {
             crate::state::CastMethod::Alternative(super::offered_cost::CAST_TAG)
@@ -1127,8 +1127,11 @@ impl MagicEngine {
         &self,
         requests: &[ZoneChangeRequest],
     ) -> Result<crate::state::ZoneChangeBatch, crate::state::ZoneChangeError> {
-        let requests =
-            super::aftermath::replace_stack_departures(&self.state, &self.pack, requests);
+        let requests = super::aftermath::replace_stack_departures_cow(
+            &self.state,
+            &self.pack,
+            std::borrow::Cow::Borrowed(requests),
+        );
         propose_zone_changes(
             &self.state,
             &ZoneChangeContext {

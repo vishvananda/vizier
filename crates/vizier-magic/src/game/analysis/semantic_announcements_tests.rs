@@ -4,19 +4,12 @@ use vizier_core::PlayerId;
 fn fixture() -> (StackChoices, SemanticObjectReferences) {
     let choices = StackChoices {
         offered: None,
-        counter_picks: Vec::new(),
-        mode_chooser: None,
-        collect_evidence: None,
-        splices: Vec::new(),
         sneak: None,
-        sneak_defender: None,
         gift: crate::state::GiftPromise::Unannounced,
-        main_phase_caster: None,
         held_as_cast: false,
         cast_outside_sorcery_timing: crate::state::CastTiming::Sorcery,
         times_kicked: 1,
         second_kicker: crate::state::SecondKickerPayment::default(),
-        replicate_payments: std::collections::BTreeMap::new(),
         bargained: true.into(),
         casualty_paid: false.into(),
         offspring: crate::state::OffspringCost::Paid,
@@ -64,6 +57,7 @@ fn fixture() -> (StackChoices, SemanticObjectReferences) {
             },
         ],
         ordered_objects: Vec::new(),
+        extras: None,
     };
     let references = SemanticObjectReferences {
         source_control_epoch: None,

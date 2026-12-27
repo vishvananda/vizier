@@ -5,7 +5,6 @@ pub(crate) fn casting_election_roundtrips_without_losing_other_choices() {
     for casualty_paid in [false, true] {
         let mut choices = StackChoices {
             casualty_paid: casualty_paid.into(),
-            main_phase_caster: None,
             held_as_cast: false,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
             times_kicked: 1,

@@ -289,7 +289,6 @@ fn copy_state_and_stack_target_events_round_trip() {
             before: Box::new(crate::state::StackChoices::default()),
             after: Box::new(crate::state::StackChoices {
                 sneak: None,
-                sneak_defender: None,
                 target_groups: vec![crate::state::TargetGroup {
                     occurrence: crate::state::TargetOccurrenceId(1),
                     restriction: crate::state::TargetSpecId(0),

@@ -49,7 +49,6 @@ fn in_flight_target_opponent_choice_round_trips_partial_targets() {
         candidates: vec![PlayerId(2), PlayerId(3)],
         purpose: vizier_magic::PlayerChoicePurpose::TargetChooser(crate::state::StackChoices {
             sneak: None,
-            sneak_defender: None,
             target_groups: vec![crate::state::TargetGroup {
                 occurrence: crate::state::TargetOccurrenceId(1),
                 restriction: crate::state::TargetSpecId(1),

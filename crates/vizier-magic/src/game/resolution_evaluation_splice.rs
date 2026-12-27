@@ -20,7 +20,7 @@ pub(super) fn selected<'a>(
         return None;
     };
     let index = usize::try_from(ordinal).ok()?;
-    let text = spell.choices.splices.get(index)?;
+    let text = spell.choices.splices().get(index)?;
     let ability = query.pack.spell_ability_of_face(text.face)?;
     let host = query.pack.catalog().ability(*definition)?;
     let mut offset = if let Some(modal) = &host.mode_choice {
@@ -41,7 +41,7 @@ pub(super) fn selected<'a>(
     } else {
         host.targets.len()
     };
-    for text in spell.choices.splices.iter().take(index) {
+    for text in spell.choices.splices().iter().take(index) {
         offset = offset.checked_add(query.pack.spell_ability_of_face(text.face)?.targets.len())?;
     }
     let mut choices = super::modal::mode_choices(&spell.choices, offset, ability.targets.len())?;
@@ -125,7 +125,7 @@ pub(super) fn next(
         .map_or(Some(0), |ordinal| ordinal.checked_add(1))
         .ok_or(EngineFault::ProgramEvaluation)?;
     if usize::try_from(next).map_err(|_| EngineFault::ProgramEvaluation)?
-        >= spell.choices.splices.len()
+        >= spell.choices.splices().len()
     {
         return Ok(None);
     }
@@ -196,7 +196,7 @@ pub(super) fn added_work(
     };
     spell
         .choices
-        .splices
+        .splices()
         .iter()
         .enumerate()
         .filter(|(index, _)| after.is_none_or(|ordinal| *index > ordinal as usize))
@@ -230,7 +230,7 @@ pub(super) fn all_targets_illegal(
     else {
         return None;
     };
-    if spell.choices.splices.is_empty() {
+    if spell.choices.splices().is_empty() {
         return None;
     }
     if spell
@@ -265,7 +265,7 @@ pub(super) fn all_targets_illegal(
     if !host_illegal {
         return Some(false);
     }
-    for index in 0..spell.choices.splices.len() {
+    for index in 0..spell.choices.splices().len() {
         let (ability, choices) = selected(query, context, u32::try_from(index).ok()?)?;
         if choices
             .target_groups

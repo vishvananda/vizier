@@ -94,11 +94,12 @@ pub(in crate::game) fn from_mana_sacrifice(
     let request = engine
         .activation_source_disposition_request(source, disposition)
         .ok()??;
+    let request = [request];
     let requests = crate::game::damage_death_replacement::replace_death_requests(
         &engine.state,
         &engine.pack,
         &engine.characteristic_rules,
-        &[request],
+        &request,
     )
     .ok()?;
     let transition = engine.zone_batch(&requests).ok()?.transitions.pop()?;

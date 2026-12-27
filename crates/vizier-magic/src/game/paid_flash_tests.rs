@@ -51,9 +51,9 @@ fn unchanged_timing_quotes_borrow_in_main_combat_and_absent_priority() {
         let quoted = timing_choices(&engine, subject, &choices);
         if kind == "Sorcery" && text == FLASH_TEXT {
             assert!(matches!(quoted, Cow::Owned(_)));
-            assert_eq!(quoted.replicate_payments.len(), 1);
+            assert_eq!(quoted.replicate_payments().len(), 1);
             assert_eq!(quoted.variables, choices.variables);
-            assert!(choices.replicate_payments.is_empty());
+            assert!(choices.replicate_payments().is_empty());
         } else {
             assert!(matches!(quoted, Cow::Borrowed(_)));
             assert_eq!(quoted.as_ref(), &choices);
@@ -77,13 +77,16 @@ fn required_flash_election_preserves_existing_counts_and_original_choices() {
         .variables
         .insert(crate::state::VariableId(0), 3.into());
     let quoted = timing_choices(&engine, subject, &choices);
-    let ability = *quoted.replicate_payments.keys().next().unwrap();
+    let ability = *quoted.replicate_payments().keys().next().unwrap();
     let mut expected = choices.clone();
-    expected.replicate_payments.insert(ability, 1);
+    expected.extras_mut().replicate_payments.insert(ability, 1);
     assert_eq!(quoted.as_ref(), &expected);
-    assert!(choices.replicate_payments.is_empty());
+    assert!(choices.replicate_payments().is_empty());
     for count in [0, 1, 2, u32::MAX] {
-        choices.replicate_payments.insert(ability, count);
+        choices
+            .extras_mut()
+            .replicate_payments
+            .insert(ability, count);
         let quoted = timing_choices(&engine, subject, &choices);
         assert!(matches!(quoted, Cow::Borrowed(_)));
         assert_eq!(quoted.as_ref(), &choices);
@@ -142,7 +145,7 @@ pub(crate) fn flash_election_is_single_atomic_and_retained_through_payment_and_r
     driver.checkpoint(&engine);
     let subject = InFlightSubject::Cast(object);
     let mut forged = StackChoices::default();
-    forged.replicate_payments.insert(ability, 2);
+    forged.extras_mut().replicate_payments.insert(ability, 2);
     assert!(
         engine
             .spell_payment_options_with_static_modifiers(subject, &forged)
@@ -185,7 +188,7 @@ pub(crate) fn flash_election_is_single_atomic_and_retained_through_payment_and_r
     let ObjectRole::Spell(spell) = &engine.state().active_object(top).unwrap().role else {
         panic!("spell");
     };
-    assert_eq!(spell.choices.replicate_payments.get(&ability), Some(&1));
+    assert_eq!(spell.choices.replicate_payments().get(&ability), Some(&1));
     assert_recipient_roots(&engine);
     driver.checkpoint(&engine);
     // The second cast is a response: permission automatically elects the surcharge.
@@ -199,7 +202,7 @@ pub(crate) fn flash_election_is_single_atomic_and_retained_through_payment_and_r
     let ObjectRole::Spell(spell) = &engine.state().active_object(top).unwrap().role else {
         panic!("spell");
     };
-    assert_eq!(spell.choices.replicate_payments.get(&ability), Some(&1));
+    assert_eq!(spell.choices.replicate_payments().get(&ability), Some(&1));
     assert_recipient_roots(&engine);
     driver.resolve(&mut engine);
     driver.resolve(&mut engine);
@@ -233,7 +236,7 @@ pub(crate) fn optional_flash_mana_is_added_to_announced_x_without_replacing_the_
             .clone()
     };
     let plain = quote(&choices);
-    choices.replicate_payments.insert(ability, 1);
+    choices.extras_mut().replicate_payments.insert(ability, 1);
     let flash = quote(&choices);
     assert!(
         flash.starts_with(&plain),
@@ -246,7 +249,7 @@ pub(crate) fn optional_flash_mana_is_added_to_announced_x_without_replacing_the_
             crate::state::ManaRequirement::Colored(crate::state::Color::Blue, 1.into()),
         ]
     );
-    choices.replicate_payments.insert(ability, 2);
+    choices.extras_mut().replicate_payments.insert(ability, 2);
     assert!(
         engine
             .spell_payment_options_with_static_modifiers(subject, &choices)

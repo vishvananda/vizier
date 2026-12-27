@@ -89,7 +89,7 @@ pub(crate) fn energy_elections_are_atomic_bounded_and_checkpointed() {
     assert_eq!(engine.serialization_record().state, before.state);
     assert_eq!(engine.serialization_record().in_flight, before.in_flight);
     let mut forged = crate::state::StackChoices::default();
-    forged.replicate_payments.insert(ability, 3);
+    forged.extras_mut().replicate_payments.insert(ability, 3);
     assert!(
         super::plan(
             &engine,
@@ -100,7 +100,7 @@ pub(crate) fn energy_elections_are_atomic_bounded_and_checkpointed() {
         )
         .is_none()
     );
-    forged.replicate_payments.insert(ability, 1);
+    forged.extras_mut().replicate_payments.insert(ability, 1);
     let mut prior = Vec::new();
     crate::game::source_counter::change_target(
         &engine,
@@ -142,7 +142,7 @@ pub(crate) fn energy_elections_are_atomic_bounded_and_checkpointed() {
     else {
         panic!("spell");
     };
-    assert_eq!(spell.choices.replicate_payments[&ability], 2);
+    assert_eq!(spell.choices.replicate_payments()[&ability], 2);
     driver.checkpoint(&engine);
     assert_recipient_roots(&engine);
     driver.pass_window(&mut engine);

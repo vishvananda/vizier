@@ -84,7 +84,7 @@ fn sneak_cost_and_entry_survive_checkpoint() {
     };
     assert_eq!(spell.cast_via, CastMethod::Alternative(super::SNEAK_CAST));
     assert!(spell.choices.sneak.is_some());
-    assert!(spell.choices.sneak_defender.is_some());
+    assert!(spell.choices.sneak_defender().is_some());
     assert!(engine.state.active_object(attacker).is_none());
     driver.checkpoint(&engine);
     driver.resolve(&mut engine);

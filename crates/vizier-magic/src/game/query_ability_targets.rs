@@ -281,13 +281,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.choices.gift.recipient()
     }
     fn mode_chooser(&self) -> Option<PlayerId> {
-        self.choices.mode_chooser
+        self.choices.mode_chooser()
     }
     fn spell_used_teamwork(&self) -> Option<bool> {
         Some(self.choices.teamwork_paid.is_paid())
     }
     fn spell_cast_during_own_main_phase(&self) -> Option<bool> {
-        Some(self.choices.main_phase_caster == Some(self.source_controller))
+        Some(self.choices.main_phase_caster() == Some(self.source_controller))
     }
     fn spell_prowl_paid(&self) -> Option<bool> {
         Some(self.choices.prowl == crate::state::ProwlCost::Paid)

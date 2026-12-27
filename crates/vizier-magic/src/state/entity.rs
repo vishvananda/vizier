@@ -498,7 +498,45 @@ pub struct CounterPick {
     pub kind: super::CounterKindId,
 }
 
+/// Rarely populated announcement fields stored behind `Option<Box<...>>` on
+/// `StackChoices` so ordinary spells, abilities, and payment cursors stay compact.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct StackChoiceExtras {
+    /// Locked collect-evidence alternative cost and its graveyard subset.
+    pub collect_evidence: Option<(u16, Vec<ObjectReference>)>,
+    /// The other player who chose the modes of this spell (rule 700.2e).
+    pub mode_chooser: Option<vizier_core::PlayerId>,
+    /// Ordered text copied onto this spell during casting (CR 702.47).
+    pub splices: Vec<super::SplicedText>,
+    /// Caster of this spell in their own main phase; copies were never cast.
+    pub main_phase_caster: Option<vizier_core::PlayerId>,
+    /// Repeat counts keyed by the exact additional-cost ability elected at casting.
+    /// The historical wire field name is retained for replicate and squad alike.
+    pub replicate_payments: BTreeMap<vizier_content_magic::AbilityDefId, u32>,
+    /// Defender locked before the sneak cost removes its attacker from combat.
+    pub sneak_defender: Option<(super::DefenderRef, PlayerId)>,
+    /// The counters that a payment names for its cost, in order. A payment
+    /// is committed whole, so no wait and no stack object keeps them.
+    pub counter_picks: Vec<CounterPick>,
+}
+
+impl StackChoiceExtras {
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.collect_evidence.is_none()
+            && self.mode_chooser.is_none()
+            && self.splices.is_empty()
+            && self.main_phase_caster.is_none()
+            && self.replicate_payments.is_empty()
+            && self.sneak_defender.is_none()
+            && self.counter_picks.is_empty()
+    }
+}
+
+static EMPTY_REPLICATE_PAYMENTS: BTreeMap<vizier_content_magic::AbilityDefId, u32> =
+    BTreeMap::new();
+
+#[derive(Debug, Clone, Default)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "the announcement flags track independent elections"
@@ -506,16 +544,7 @@ pub struct CounterPick {
 pub struct StackChoices {
     /// The spell elected its CR 702.188 alternative cost and creature return.
     pub web_slinging: bool,
-    /// Locked collect-evidence alternative cost and its graveyard subset.
-    pub collect_evidence: Option<(u16, Vec<ObjectReference>)>,
-    /// The other player who chose the modes of this spell (rule 700.2e).
-    pub mode_chooser: Option<vizier_core::PlayerId>,
-    /// Ordered text copied onto this spell during casting (CR 702.47).
-    pub splices: Vec<super::SplicedText>,
     pub gift: super::GiftPromise,
-    /// This spell's optional kicker cost was elected during announcement.
-    /// Caster of this spell in their own main phase; copies were never cast.
-    pub main_phase_caster: Option<vizier_core::PlayerId>,
     /// The condition that the card reads "as you cast this spell" held when
     /// the casting was completed (rule 601.2i); copies were not cast.
     pub held_as_cast: bool,
@@ -524,9 +553,6 @@ pub struct StackChoices {
     pub times_kicked: u32,
     /// The second printed kicker was one of those kicks.
     pub second_kicker: crate::state::SecondKickerPayment,
-    /// Repeat counts keyed by the exact additional-cost ability elected at casting.
-    /// The historical wire field name is retained for replicate and squad alike.
-    pub replicate_payments: BTreeMap<vizier_content_magic::AbilityDefId, u32>,
     /// Teamwork was elected; its total-power tap cost must be paid before commit.
     pub teamwork_paid: crate::state::TeamworkPayment,
     /// Bargain was elected; the additional sacrifice must be paid before casting commits.
@@ -561,8 +587,6 @@ pub struct StackChoices {
     pub spectacle: crate::state::SpectacleCost,
     /// The spell's sneak alternative cost was elected.
     pub sneak: Option<crate::state::SneakCostElection>,
-    /// Defender locked before the sneak cost removes its attacker from combat.
-    pub sneak_defender: Option<(super::DefenderRef, PlayerId)>,
     pub modes: Vec<ModeId>,
     /// A completed optional modal announcement that selected no modes.
     /// This must be false whenever `modes` contains an elected mode.
@@ -571,12 +595,164 @@ pub struct StackChoices {
     pub target_groups: Vec<TargetGroup>,
     pub divisions: Vec<DivisionAssignment>,
     pub ordered_objects: Vec<ObjectReference>,
-    /// The counters that a payment names for its cost, in order. A payment
-    /// is committed whole, so no wait and no stack object keeps them.
-    pub counter_picks: Vec<CounterPick>,
+    /// Rarely populated announcement fields; kept `None` when empty so
+    /// `StackChoices`, `SpellState`, and `InFlightAction` stay compact.
+    pub extras: Option<Box<StackChoiceExtras>>,
 }
 
+impl PartialEq for StackChoices {
+    fn eq(&self, other: &Self) -> bool {
+        self.web_slinging == other.web_slinging
+            && self.gift == other.gift
+            && self.held_as_cast == other.held_as_cast
+            && self.cast_outside_sorcery_timing == other.cast_outside_sorcery_timing
+            && self.times_kicked == other.times_kicked
+            && self.second_kicker == other.second_kicker
+            && self.teamwork_paid == other.teamwork_paid
+            && self.bargained == other.bargained
+            && self.casualty_paid == other.casualty_paid
+            && self.offspring == other.offspring
+            && self.buyback_paid == other.buyback_paid
+            && self.evoked == other.evoked
+            && self.surged == other.surged
+            && self.offered == other.offered
+            && self.waiver_declined == other.waiver_declined
+            && self.emerged == other.emerged
+            && self.warped == other.warped
+            && self.blitzed == other.blitzed
+            && self.dashed == other.dashed
+            && self.freerunning == other.freerunning
+            && self.prowl == other.prowl
+            && self.spectacle == other.spectacle
+            && self.sneak == other.sneak
+            && self.modes == other.modes
+            && self.empty_modes_selected == other.empty_modes_selected
+            && self.variables == other.variables
+            && self.target_groups == other.target_groups
+            && self.divisions == other.divisions
+            && self.ordered_objects == other.ordered_objects
+            && self.extras.as_deref().filter(|value| !value.is_empty())
+                == other.extras.as_deref().filter(|value| !value.is_empty())
+    }
+}
+
+impl Eq for StackChoices {}
+
 impl StackChoices {
+    #[must_use]
+    pub fn extras(&self) -> Option<&StackChoiceExtras> {
+        self.extras.as_deref()
+    }
+
+    pub fn extras_mut(&mut self) -> &mut StackChoiceExtras {
+        self.extras
+            .get_or_insert_with(|| Box::new(StackChoiceExtras::default()))
+    }
+
+    pub fn normalize_extras(&mut self) {
+        if self
+            .extras
+            .as_deref()
+            .is_some_and(StackChoiceExtras::is_empty)
+        {
+            self.extras = None;
+        }
+    }
+
+    #[must_use]
+    pub fn collect_evidence(&self) -> Option<&(u16, Vec<ObjectReference>)> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.collect_evidence.as_ref())
+    }
+
+    pub fn set_collect_evidence(&mut self, value: Option<(u16, Vec<ObjectReference>)>) {
+        if value.is_some() {
+            self.extras_mut().collect_evidence = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.collect_evidence = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn mode_chooser(&self) -> Option<vizier_core::PlayerId> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.mode_chooser)
+    }
+
+    pub fn set_mode_chooser(&mut self, value: Option<vizier_core::PlayerId>) {
+        if value.is_some() {
+            self.extras_mut().mode_chooser = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.mode_chooser = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn splices(&self) -> &[super::SplicedText] {
+        self.extras
+            .as_deref()
+            .map_or(&[], |extras| extras.splices.as_slice())
+    }
+
+    #[must_use]
+    pub fn main_phase_caster(&self) -> Option<vizier_core::PlayerId> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.main_phase_caster)
+    }
+
+    pub fn set_main_phase_caster(&mut self, value: Option<vizier_core::PlayerId>) {
+        if value.is_some() {
+            self.extras_mut().main_phase_caster = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.main_phase_caster = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn replicate_payments(&self) -> &BTreeMap<vizier_content_magic::AbilityDefId, u32> {
+        self.extras
+            .as_deref()
+            .map_or(&EMPTY_REPLICATE_PAYMENTS, |extras| {
+                &extras.replicate_payments
+            })
+    }
+
+    #[must_use]
+    pub fn sneak_defender(&self) -> Option<&(super::DefenderRef, PlayerId)> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.sneak_defender.as_ref())
+    }
+
+    pub fn set_sneak_defender(&mut self, value: Option<(super::DefenderRef, PlayerId)>) {
+        if value.is_some() {
+            self.extras_mut().sneak_defender = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.sneak_defender = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn counter_picks(&self) -> &[CounterPick] {
+        self.extras
+            .as_deref()
+            .map_or(&[], |extras| extras.counter_picks.as_slice())
+    }
+
+    pub fn clear_counter_picks(&mut self) {
+        if let Some(extras) = self.extras.as_deref_mut() {
+            extras.counter_picks.clear();
+            self.normalize_extras();
+        }
+    }
+
     /// The kicks that are of the first or only printed kicker.
     #[must_use]
     pub fn first_kicks(&self) -> u32 {

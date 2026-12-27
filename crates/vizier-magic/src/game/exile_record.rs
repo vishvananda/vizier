@@ -189,11 +189,18 @@ fn in_exile(state: &MagicState, game: GameInstanceId, region: RegionId) -> bool 
 
 /// A spell keeps the record of its card, and the permanent that a spell
 /// becomes keeps the record of the spell (rule 400.7d).
-pub(super) fn carry(state: &MagicState, requests: &mut [ZoneChangeRequest]) {
-    for request in requests {
+pub(super) fn carry_cow(
+    state: &MagicState,
+    requests: &mut std::borrow::Cow<'_, [ZoneChangeRequest]>,
+) {
+    for index in 0..requests.len() {
+        let request = &requests[index];
         let Some(object) = state.objects().get(request.object) else {
             continue;
         };
+        if object.designations.is_empty() {
+            continue;
+        }
         let ZoneDestination::Move { role, .. } = &request.destination else {
             continue;
         };
@@ -205,8 +212,8 @@ pub(super) fn carry(state: &MagicState, requests: &mut [ZoneChangeRequest]) {
             | ObjectRole::InherentAbility(_)
             | ObjectRole::Emblem { .. } => false,
         };
-        if follows {
-            request
+        if follows && entries_of(object).next().is_some() {
+            requests.to_mut()[index]
                 .entering_designations
                 .extend(entries_of(object).cloned());
         }

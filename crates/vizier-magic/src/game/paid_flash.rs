@@ -66,9 +66,13 @@ fn elect_required(
             .abilities
             .iter()
             .find(|id| cost(engine, subject, **id).is_some())
-        && !choices.replicate_payments.contains_key(id)
+        && !choices.replicate_payments().contains_key(id)
     {
-        choices.to_mut().replicate_payments.insert(*id, 1);
+        choices
+            .to_mut()
+            .extras_mut()
+            .replicate_payments
+            .insert(*id, 1);
     }
 }
 

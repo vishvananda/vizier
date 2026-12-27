@@ -320,6 +320,37 @@ pub(super) fn retirement_events(
     state: &MagicState,
     requests: &mut Vec<ZoneChangeRequest>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !has_inherent_ability(state, requests) {
+        return Ok(Vec::new());
+    }
+    retirement_events_slow(state, requests)
+}
+
+pub(super) fn retirement_events_cow(
+    state: &MagicState,
+    requests: &mut std::borrow::Cow<'_, [ZoneChangeRequest]>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !has_inherent_ability(state, requests) {
+        return Ok(Vec::new());
+    }
+    retirement_events_slow(state, requests.to_mut())
+}
+
+fn has_inherent_ability(state: &MagicState, requests: &[ZoneChangeRequest]) -> bool {
+    requests.iter().any(|request| {
+        state
+            .objects()
+            .get(request.object)
+            .is_some_and(|object| matches!(object.role, ObjectRole::InherentAbility(_)))
+    })
+}
+
+#[cold]
+#[inline(never)]
+fn retirement_events_slow(
+    state: &MagicState,
+    requests: &mut Vec<ZoneChangeRequest>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut events = Vec::new();
     let mut kept = Vec::new();
     for request in requests.drain(..) {

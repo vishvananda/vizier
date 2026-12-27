@@ -71,11 +71,10 @@ pub(super) fn land_entry(
     play: &LandPlay<'_>,
     earlier: &[InitialMutation],
 ) -> Result<Option<LandEntry>, EngineFault> {
+    let query = engine.rules_query();
     let abilities = match play.copy {
-        Some(copy) => copy.copiable.abilities.to_vec(),
-        None => engine
-            .rules_query()
-            .land_entry_abilities(play.card, play.player, play.face)?,
+        Some(copy) => std::borrow::Cow::Borrowed(copy.copiable.abilities.as_slice()),
+        None => query.land_entry_abilities(play.card, play.player, play.face)?,
     };
     let operations = mutations(engine, resolver, play.card, play.player, &abilities)?;
     if operations.is_empty() {

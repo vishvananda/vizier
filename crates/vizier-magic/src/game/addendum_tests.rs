@@ -37,7 +37,7 @@ pub(crate) fn actual_casts_retain_the_caster_but_spell_copies_do_not() {
     let ObjectRole::Spell(spell) = &engine.state.objects().get(stack).unwrap().role else {
         panic!("spell");
     };
-    assert_eq!(spell.choices.main_phase_caster, Some(a));
+    assert_eq!(spell.choices.main_phase_caster(), Some(a));
     let mut queries = AbilityTargetQueries {
         observation: TargetObservation::default(),
         query: engine.rules_query(),
@@ -63,5 +63,5 @@ pub(crate) fn actual_casts_retain_the_caster_but_spell_copies_do_not() {
     let ObjectRole::Spell(copy) = copy.role else {
         panic!("copy");
     };
-    assert_eq!(copy.choices.main_phase_caster, None);
+    assert_eq!(copy.choices.main_phase_caster(), None);
 }

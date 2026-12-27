@@ -229,7 +229,7 @@ impl Closure<'_> {
             source,
             spell_is_copy,
             sneak_defender: crate::game::sneak_recipient::export_defender(
-                permitted.sneak_defender.as_ref(),
+                permitted.sneak_defender(),
                 |reference| self.reference(reference),
             )?,
             choices: Some(super::super::semantic_announcements::export(

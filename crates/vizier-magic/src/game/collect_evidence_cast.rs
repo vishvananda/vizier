@@ -205,17 +205,15 @@ pub(super) fn resume_group(
         ) {
             return rejected(CommandRejection::IllegalObjectDecision);
         }
-        let mut choices = StackChoices {
-            collect_evidence: Some((
-                minimum,
-                selected
-                    .iter()
-                    .copied()
-                    .map(ObjectReference::Live)
-                    .collect(),
-            )),
-            ..StackChoices::default()
-        };
+        let mut choices = StackChoices::default();
+        choices.set_collect_evidence(Some((
+            minimum,
+            selected
+                .iter()
+                .copied()
+                .map(ObjectReference::Live)
+                .collect(),
+        )));
         if engine.subject_has_variable_cost(subject) {
             choices.variables.insert(VariableId(0), 0_i64.into());
         }
@@ -239,7 +237,7 @@ pub(super) fn resume_group(
 
 /// Reuse the production cost planner to validate retained pre-announcement choices.
 pub(super) fn valid_retained(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
-    if cursor.cast_choices.collect_evidence.is_none() {
+    if cursor.cast_choices.collect_evidence().is_none() {
         return true;
     }
     if !matches!(
@@ -267,14 +265,18 @@ pub(super) fn lock(
     zone_changes: &mut Vec<Vec<crate::state::ZoneChangeRequest>>,
     preceding: usize,
 ) -> Option<()> {
-    if choices.collect_evidence.is_none() {
+    if choices.collect_evidence().is_none() {
         return Some(());
     }
     if super::casting_form::selected_cost(engine, subject, choices).is_some() {
         return None;
     }
     let object = subject.object();
-    let Some((minimum, cards)) = &mut choices.collect_evidence else {
+    let Some((minimum, cards)) = choices
+        .extras
+        .as_deref_mut()
+        .and_then(|extras| extras.collect_evidence.as_mut())
+    else {
         return Some(());
     };
     if threshold(engine, player).is_none_or(|available| available > *minimum)
@@ -346,7 +348,7 @@ pub(super) fn finish_plan(
                 })
                 .count()
         });
-    for _ in 0..printed + usize::from(choices.collect_evidence.is_some()) {
+    for _ in 0..printed + usize::from(choices.collect_evidence().is_some()) {
         prepared
             .plan
             .after

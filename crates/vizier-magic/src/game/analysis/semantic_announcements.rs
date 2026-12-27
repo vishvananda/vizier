@@ -85,8 +85,7 @@ pub(super) fn export(
         .collect::<BTreeMap<_, _>>();
     Ok(SemanticAnnouncementChoices {
         collect_evidence: choices
-            .collect_evidence
-            .as_ref()
+            .collect_evidence()
             .map(|(minimum, selected)| {
                 Ok::<_, SimulationError>((
                     *minimum,
@@ -98,7 +97,7 @@ pub(super) fn export(
             })
             .transpose()?,
         splices: choices
-            .splices
+            .splices()
             .iter()
             .map(|text| {
                 Ok(SemanticSplicedText {
@@ -112,13 +111,13 @@ pub(super) fn export(
             })
             .collect::<Result<_, SimulationError>>()?,
         gift: choices.gift,
-        mode_chooser: choices.mode_chooser,
-        main_phase_caster: choices.main_phase_caster,
+        mode_chooser: choices.mode_chooser(),
+        main_phase_caster: choices.main_phase_caster(),
         held_as_cast: choices.held_as_cast,
         cast_outside_sorcery_timing: choices.cast_outside_sorcery_timing,
         times_kicked: choices.times_kicked,
         second_kicker: choices.second_kicker,
-        replicate_payments: choices.replicate_payments.clone(),
+        replicate_payments: choices.replicate_payments().clone(),
         teamwork_paid: choices.teamwork_paid,
         bargained: choices.bargained,
         casualty_paid: choices.casualty_paid,
@@ -165,10 +164,9 @@ pub(super) fn validate(
     choices: &StackChoices,
     ordered_permitted: bool,
 ) -> Result<(), SimulationError> {
-    if choices.splices.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
+    if choices.splices().len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
         || choices
-            .collect_evidence
-            .as_ref()
+            .collect_evidence()
             .is_some_and(|(_, rows)| rows.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS)
     {
         return Err(SimulationError::WorkBudget);
@@ -261,7 +259,7 @@ impl SemanticAnnouncementChoices {
                 })
             })
             .collect::<Result<_, SimulationError>>()?;
-        let choices = StackChoices {
+        let extras = crate::state::StackChoiceExtras {
             // A payment names its counters inside one command.
             counter_picks: Vec::new(),
             collect_evidence: self
@@ -294,14 +292,20 @@ impl SemanticAnnouncementChoices {
                     })
                 })
                 .collect::<Result<_, SimulationError>>()?,
-            gift: self.gift,
             mode_chooser: self.mode_chooser,
             main_phase_caster: self.main_phase_caster,
+            replicate_payments: self.replicate_payments.clone(),
+            sneak_defender: super::super::sneak_recipient::reconstruct_defender(
+                references.sneak_defender.as_ref(),
+                &mut object,
+            )?,
+        };
+        let choices = StackChoices {
+            gift: self.gift,
             held_as_cast: self.held_as_cast,
             cast_outside_sorcery_timing: self.cast_outside_sorcery_timing,
             times_kicked: self.times_kicked,
             second_kicker: self.second_kicker,
-            replicate_payments: self.replicate_payments.clone(),
             teamwork_paid: self.teamwork_paid,
             bargained: self.bargained,
             casualty_paid: self.casualty_paid,
@@ -320,10 +324,6 @@ impl SemanticAnnouncementChoices {
             prowl: self.prowl,
             spectacle: self.spectacle,
             sneak: self.sneak,
-            sneak_defender: super::super::sneak_recipient::reconstruct_defender(
-                references.sneak_defender.as_ref(),
-                &mut object,
-            )?,
             modes: self.modes.clone(),
             empty_modes_selected: self.empty_modes_selected,
             variables,
@@ -350,6 +350,7 @@ impl SemanticAnnouncementChoices {
                     }
                 })
                 .collect::<Result<_, SimulationError>>()?,
+            extras: (!extras.is_empty()).then(|| Box::new(extras)),
         };
         crate::state::validate_stack_choices(&choices)
             .map_err(|_| SimulationError::InvalidObservation)?;

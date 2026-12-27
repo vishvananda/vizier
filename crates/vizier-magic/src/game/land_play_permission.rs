@@ -38,12 +38,10 @@ pub(super) fn entry_events(
     copy: Option<&CopyState>,
 ) -> Result<Option<Vec<MagicEventKind>>, EngineFault> {
     // A copy enters with the abilities that it copies (CR 614.12a).
+    let query = engine.rules_query();
     let abilities = match copy {
-        Some(copy) => copy.copiable.abilities.to_vec(),
-        None => engine
-            .rules_query()
-            .land_entry_abilities(object, player, face)?
-            .clone(),
+        Some(copy) => std::borrow::Cow::Borrowed(copy.copiable.abilities.as_slice()),
+        None => query.land_entry_abilities(object, player, face)?,
     };
     let applied = match copy {
         Some(copy) => {
@@ -112,8 +110,7 @@ pub(super) fn entry_events(
         &engine.pack,
         &engine.characteristic_rules,
         std::slice::from_ref(&request),
-    )?
-    .into_owned();
+    )?;
     let mut batch = engine
         .zone_batch(&request)
         .map_err(|_| EngineFault::ZoneChange)?;

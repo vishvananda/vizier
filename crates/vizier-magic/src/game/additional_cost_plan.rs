@@ -33,7 +33,7 @@ impl MagicEngine {
             (Vec::new(), Vec::new(), Vec::new());
         let mut locked_choices = paid_flash::timing_choices(self, subject, choices).into_owned();
         // The plan below reads the named counters; the stack object does not.
-        locked_choices.counter_picks.clear();
+        locked_choices.clear_counter_picks();
         match costs.as_slice() {
             // A list of several parts, or a resolution payment's own list.
             costs
@@ -80,7 +80,7 @@ impl MagicEngine {
                     player,
                     subject,
                     cost,
-                    &choices.counter_picks,
+                    choices.counter_picks(),
                     preceding_mutations,
                     &mut mutations,
                 )?;
