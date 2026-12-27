@@ -815,13 +815,16 @@ pub(super) fn payment_options(
     match stated.by_value {
         OfferedByValue::Nothing => {}
         OfferedByValue::GenericMana => {
-            let value = engine.current_mana_value(subject.object())?;
+            let value = super::cost_spell_filter::announced_mana_value(engine, subject, choices)?;
             if value.get() > 0 {
                 mana.push(ManaRequirement::Generic(value));
             }
         }
         OfferedByValue::Life => {
-            life = u32::try_from(engine.current_mana_value(subject.object())?.get()).ok()?;
+            life = u32::try_from(
+                super::cost_spell_filter::announced_mana_value(engine, subject, choices)?.get(),
+            )
+            .ok()?;
         }
     }
     Some(vec![crate::cardpack::CostPaymentOption {

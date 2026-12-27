@@ -327,6 +327,25 @@ pub(super) fn announced<'a>(
     })
 }
 
+/// The mana value of the announced spell, including its selected face.
+pub(super) fn announced_mana_value(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: &crate::state::StackChoices,
+) -> Option<GameInt> {
+    let object = subject.object();
+    let characteristics = engine.current_characteristics(object).ok()?;
+    let face = chosen_face(engine, subject, object);
+    let spell = announced(
+        engine.rules_query(),
+        object,
+        face,
+        &characteristics,
+        &choices.variables,
+    )?;
+    spell.mana_value.map(GameInt::new)
+}
+
 /// A card that is announced face down.
 pub(super) fn face_down_spell(query: RulesQuery<'_>) -> AsCast<'_> {
     AsCast::face_down(query.pack).reading(query.magic_state())

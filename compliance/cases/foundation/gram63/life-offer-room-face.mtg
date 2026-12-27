@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.gram63.life_offer_room_face";
+case = "A casts Restricted Office for life equal to that door's mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.9", "202.3d", "709.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b36286fa-4007-4276-af9c-d8f0da9e94d1" as $room { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 701600]; mode_group 2 = [mode 1]; };
+}
