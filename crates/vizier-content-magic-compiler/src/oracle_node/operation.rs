@@ -552,6 +552,9 @@ fn dispatch_operation(
             tokens,
             entry,
         } => super::tokens::create(lowering, scope, operation, players, tokens, entry),
+        ir::Operation::Populate { actor, entry } if players::is_controller(actor) => {
+            populate_with_entry(lowering, scope, operation, actor, entry)
+        }
         ir::Operation::AddMana { .. } => mana::lower_addition(lowering, scope, operation),
         ir::Operation::Discard {
             players,
@@ -1008,6 +1011,44 @@ fn split_granted_triggers(operation: &ir::Operation) -> Option<ir::Operation> {
         })
         .collect();
     Some(split)
+}
+
+/// "Populate. The token enters tapped and attacking." To populate is to
+/// create a copy of a creature token that its player chooses among those they
+/// control (rule 701.36a), so it is that creation with the stated entry.
+fn populate_with_entry(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    actor: &ir::PlayerSet,
+    entry: &ir::BattlefieldArrival,
+) -> Lowered<()> {
+    let token = ir::TokenSpec {
+        amount: ir::Expr::Constant(1),
+        words: ir::TokenWords::CreatingEffect,
+        recipe: ir::TokenRecipe::CopyOne {
+            objects: ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                kind: ir::ObjectKind::Permanent,
+                filter: ir::ObjectFilter::AllOf(vec![
+                    ir::ObjectFilter::CardType(
+                        oracle_ir_grammar::model::mtg_types::CardType::Creature,
+                    ),
+                    ir::ObjectFilter::Token,
+                    ir::ObjectFilter::ControlledBy(actor.clone()),
+                ]),
+            },
+            exceptions: Vec::new(),
+        },
+    };
+    super::tokens::create(
+        lowering,
+        scope,
+        operation,
+        actor,
+        std::slice::from_ref(&token),
+        entry,
+    )
 }
 
 /// The deployed delayed control resolution asks the ability controller to
