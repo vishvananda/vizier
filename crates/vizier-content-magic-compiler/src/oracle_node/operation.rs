@@ -978,6 +978,38 @@ fn lower_damage(
 mod gain;
 use gain::gain_life;
 
+/// "It gains 'When this dies or is exiled, ...'" with one event and effect
+/// for each: each of them is granted as an ability of its own. The work is
+/// linear in the changes of the effect.
+fn split_granted_triggers(operation: &ir::Operation) -> Option<ir::Operation> {
+    let mut split = operation.clone();
+    let ir::Operation::CreateContinuousEffect { changes, .. } = &mut split else {
+        return None;
+    };
+    let holds = |change: &ir::Change| {
+        matches!(change, ir::Change::GrantAbility(ability)
+            if matches!(ability.as_ref(), ir::Ability::Triggers(..)))
+    };
+    if !changes.iter().any(holds) {
+        return None;
+    }
+    *changes = std::mem::take(changes)
+        .into_iter()
+        .flat_map(|change| {
+            let ir::Change::GrantAbility(ability) = change else {
+                return vec![change];
+            };
+            let ir::Ability::Triggers(each) = *ability else {
+                return vec![ir::Change::GrantAbility(ability)];
+            };
+            each.into_iter()
+                .map(|one| ir::Change::GrantAbility(Box::new(one)))
+                .collect()
+        })
+        .collect();
+    Some(split)
+}
+
 /// The deployed delayed control resolution asks the ability controller to
 /// choose an opponent and changes control of the original source permanently.
 fn create_effect(
@@ -989,6 +1021,9 @@ fn create_effect(
         && matches!(operation, ir::Operation::CreateContinuousEffect { .. })
     {
         return players_do::control(lowering, scope, operation);
+    }
+    if let Some(split) = split_granted_triggers(operation) {
+        return create_effect(lowering, scope, &split);
     }
     if let ir::Operation::CreateContinuousEffect {
         source,
