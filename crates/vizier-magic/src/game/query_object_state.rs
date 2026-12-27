@@ -52,7 +52,12 @@ pub(super) fn holds(
     reference: &ObjectReference,
     fact: ObjectStateFact,
 ) -> Option<bool> {
-    let object = query.reference_object(reference)?;
+    let Some(object) = query.reference_object(reference) else {
+        // A token that has not entered has no object and no record (rule
+        // 614.12): it was not cast, and nothing was paid for it.
+        return matches!(reference, ObjectReference::Live(id) if query.entering_spell() == Some(*id))
+            .then_some(false);
+    };
     match fact {
         ObjectStateFact::Commander
         | ObjectStateFact::OnBattlefield

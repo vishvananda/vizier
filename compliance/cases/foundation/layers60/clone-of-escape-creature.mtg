@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers60.clone-of-escape-creature";
+case = "A Clone of a creature that escapes with a counter enters without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Clone"];
+covers = ["707.2", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {blue: 2, colorless: 1};
+  card oracle "fe983088-6e0d-4544-90bd-f5ebb95c3418" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $copy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $copy hold;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = $card;
+}
