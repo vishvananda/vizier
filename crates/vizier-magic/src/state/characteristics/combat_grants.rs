@@ -198,6 +198,42 @@ fn color_grants(
         })
 }
 
+/// The contributions that give the object a protection which it still has.
+fn protecting_contributions<'a>(
+    query: &mut super::CharacteristicQuery<'a>,
+    object: ObjectId,
+    current: &super::CurrentCharacteristics,
+) -> Result<Vec<super::MatchingStaticContribution<'a>>, CharacteristicError> {
+    let mut contributions =
+        matching_static_contributions(query.state, query.catalog, query.rules, object, current)?;
+    if contributions
+        .iter()
+        .any(|contribution| gives_protection(&contribution.operation))
+    {
+        let removal = super::ability_grant::last_removal(query, object, current, &contributions)?;
+        // An ability of the object itself has the timestamp of its card and
+        // gives nothing once it is lost.
+        contributions.retain(|contribution| {
+            contribution.source == object
+                || removal.is_none_or(|removal| contribution.timestamp >= removal)
+        });
+    }
+    Ok(contributions)
+}
+
+/// Whether the operation gives a protection outside the derived abilities.
+pub(super) const fn gives_protection(operation: &StaticOperation) -> bool {
+    matches!(
+        operation,
+        StaticOperation::ProtectionFromColor { .. }
+            | StaticOperation::ProtectionFromChosenColor { .. }
+            | StaticOperation::ProtectionFromMulticolored { .. }
+            | StaticOperation::ProtectionFromObjects { .. }
+            | StaticOperation::ProtectionFromSharedColors { .. }
+            | StaticOperation::GrantKeywordsFromSet { .. }
+    )
+}
+
 pub(crate) fn protection_grants(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -207,10 +243,16 @@ pub(crate) fn protection_grants(
     let current = derive_without_static(state, catalog, rules, object)?;
     let mut grants = Vec::new();
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
-    let contributions = matching_static_contributions(state, catalog, rules, object, &current)?;
+    let contributions = protecting_contributions(&mut query, object, &current)?;
     let lent =
         super::static_borrowed_keywords::protections(&mut query, object, &current, &contributions)?;
-    for ability_id in current.abilities.iter().chain(&lent) {
+    // A static effect can take the ability of the object itself away.
+    let held = derive_characteristics_shared(state, catalog, rules, object)?;
+    let own = current
+        .abilities
+        .iter()
+        .filter(|id| held.abilities.contains(id));
+    for ability_id in own.chain(&lent) {
         let ability = catalog
             .ability(*ability_id)
             .ok_or(CharacteristicError::UnknownAbility)?;
