@@ -62,8 +62,20 @@ pub(crate) fn placeholder_contribution(index: usize) -> Program {
 
 /// The ordinal of one granted ability of the printed ability `printed`. The
 /// first takes the companion ordinal. Only a printed ability has more.
+///
+/// A granted ability that grants one itself has a companion ordinal, and the
+/// companion of that is the printed ordinal again. Its grant takes a range of
+/// its own.
 pub(crate) fn grant_ordinal(printed: usize, index: usize) -> u32 {
     if index == 0 {
+        // The companions of printed abilities stand at the end of the numbers.
+        let companion_of = u32::try_from(printed)
+            .map(|ordinal| u32::MAX - ordinal)
+            .ok()
+            .filter(|ordinal| *ordinal < u32::MAX / 16);
+        if let Some(ordinal) = companion_of {
+            return u32::MAX / 16 * 3 - ordinal;
+        }
         return crate::oracle_node::attachment::companion_ordinal(printed);
     }
     (u32::MAX / 8)

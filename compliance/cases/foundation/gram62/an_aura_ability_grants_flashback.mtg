@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.gram62.an_aura_ability_grants_flashback";
+case = "A combat damage trigger of an enchanted creature gives a card flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["702.34a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "69ac3757-66f8-47d4-af7b-dda66c96c254" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A attack [$bear] at B;
+  A choose for $bear choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+}
