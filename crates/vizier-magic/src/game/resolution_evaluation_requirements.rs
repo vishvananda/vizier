@@ -110,13 +110,19 @@ pub(super) fn admits_draw(program: &Program) -> bool {
     program
         .required_capabilities
         .contains(&vizier_rules::Capability::DrawProposal)
-        && inspect_invocations(program).actions.iter().all(|action| {
-            action
-                .kind
-                .invocation_suspension(action.integer_inputs.len())
-                == vizier_rules::ActionSuspension::Never
-                || uses_evaluator(action.kind)
-        })
+        && knows_actions(program)
+}
+
+/// Whether the instruction cursor owns each action of `program` that can ask
+/// a question. A program with another one keeps the owner of that action.
+pub(super) fn knows_actions(program: &Program) -> bool {
+    inspect_invocations(program).actions.iter().all(|action| {
+        action
+            .kind
+            .invocation_suspension(action.integer_inputs.len())
+            == vizier_rules::ActionSuspension::Never
+            || uses_evaluator(action.kind)
+    })
 }
 
 /// A program that reads a running total of what its instructions did.

@@ -9,9 +9,11 @@
 //! resolves it without priority.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefId, DefinitionCatalog, ProgramId, StaticRestriction};
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, AbilityKind, DefinitionCatalog, ProgramId, StaticRestriction,
+};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{Operation, Program};
+use vizier_rules::{ActionKind, Capability, Operation, Program};
 
 use super::EngineFault;
 use super::query::RulesQuery;
@@ -152,18 +154,20 @@ fn effects(operations: &[Operation]) -> usize {
         .sum()
 }
 
-/// Whether the instruction cursor has to run `program`: a permanent or a
-/// created effect has an event body, and an instruction can follow the event
-/// that the body replaces. Linear in the permanents, the effects and the
+/// Whether the instruction cursor has to run `program`: a static rule of a
+/// permanent or a created effect has an event body, and an instruction can
+/// follow the event that the body replaces. A body in place of a draw matters
+/// only to a program that can draw. An ability that would create such an
+/// effect has not done so yet. Linear in the permanents, the effects and the
 /// program.
 pub(super) fn needs_cursor(query: RulesQuery<'_>, program: &Program) -> bool {
-    if effects(&program.operations) < 2 {
+    if !query.pack.has_event_bodies() || effects(&program.operations) < 2 {
         return false;
     }
-    if query
-        .effects()
-        .any(|(_, effect)| super::prevention::described::has_body(effect) || draws_a_body(effect))
-    {
+    let draws = draws(query, program);
+    if query.effects().any(|(_, effect)| {
+        super::prevention::described::has_body(effect) || draws && draws_a_body(effect)
+    }) {
         return true;
     }
     let battlefield = query.location(ZoneKind::Battlefield, None);
@@ -179,10 +183,50 @@ pub(super) fn needs_cursor(query: RulesQuery<'_>, program: &Program) -> bool {
                             .pack
                             .catalog()
                             .ability(*ability)
-                            .is_some_and(|ability| ability.programs.event_body.is_some())
+                            .is_some_and(|ability| {
+                                ability.kind == AbilityKind::Static
+                                    && ability.programs.event_body.is_some()
+                                    && (draws || !replaces_draws(query, ability))
+                            })
                     })
                 })
         })
+}
+
+/// Whether an instruction of `program` can make a player draw. A gain of life
+/// draws while a rule replaces it with draws.
+fn draws(query: RulesQuery<'_>, program: &Program) -> bool {
+    let capabilities = &program.required_capabilities;
+    capabilities.contains(&Capability::DrawProposal)
+        || [
+            ActionKind::BoundedPlayerDraws,
+            ActionKind::Connive,
+            ActionKind::DrawRevealDiscardUnlessCardTypes,
+            ActionKind::DrawThenDiscardChosen,
+            ActionKind::EachPlayerResourceSequence,
+            ActionKind::LibraryTopChoiceAfterDraw,
+            ActionKind::MayDrawCards,
+            ActionKind::ObjectSetZoneChange,
+            ActionKind::RandomHandProcedure,
+            ActionKind::Recruit,
+            ActionKind::RevealedDraw,
+            ActionKind::ThisTurnDrawnCardsLifeSettlement,
+        ]
+        .into_iter()
+        .any(|kind| capabilities.contains(&Capability::CoreAction(kind)))
+        || capabilities.contains(&Capability::LifeChangeProposal)
+            && query
+                .players_in_apnap_order()
+                .into_iter()
+                .any(|player| super::life_replacement::draws_instead(query, player).unwrap_or(true))
+}
+
+/// Whether the event body of a static `ability` runs in place of a draw.
+fn replaces_draws(query: RulesQuery<'_>, ability: &AbilityDefinition) -> bool {
+    query
+        .pack
+        .ability_static_restrictions(ability)
+        .any(|(_, restriction)| matches!(restriction, StaticRestriction::DrawRule(_)))
 }
 
 /// Whether the effect replaces a draw with a body.

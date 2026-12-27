@@ -40,6 +40,7 @@ pub(in crate::game) fn begin_spell(
         return None;
     }
     let body_follows = super::supports_actions(program)
+        && super::requirements::knows_actions(program)
         && crate::game::event_body::needs_cursor(engine.rules_query(), program);
     if spell.choices.splices.is_empty()
         && definition.mode_choice.is_none()
@@ -242,7 +243,8 @@ pub(in crate::game) fn begin(
     // body replaces. Both run on the cursor.
     let body_cursor = super::supports_actions(program)
         && (definition.programs.event_body == Some(program_id)
-            || crate::game::event_body::needs_cursor(engine.rules_query(), program));
+            || (super::requirements::knows_actions(program)
+                && crate::game::event_body::needs_cursor(engine.rules_query(), program)));
     // A token with devour asks while the ability that creates it resolves.
     let body_cursor = body_cursor
         || (super::supports_actions(program)

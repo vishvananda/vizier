@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_bodies.a_look_at_the_library_beside_a_draw_body";
+case = "Sensei's Divining Top looks at three cards while an opponent controls Notion Thief";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "event-bodies"];
+covers = ["608.2c", "614.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $thief { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "13575cf9-65c1-4861-b21e-eb2155e07766" as $top { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $top ability printed 1;
+  A choose for $top choice 0 = $isl;
+  A choose for $top choice 0 = $bear;
+}
