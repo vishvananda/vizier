@@ -621,6 +621,39 @@ pub(super) fn color_alternatives(filters: &[ir::ObjectFilter]) -> Option<Vec<Man
 /// printed words without spaces or hyphens.
 pub(crate) fn creature_type_name(kind: &SubType) -> Option<&'static str> {
     registered_creature_type(serde_json::to_value(kind).ok()?.as_str()?)
+        .or_else(|| card_subtype_name(kind, PrintedOn::Creature))
+}
+
+/// What has a subtype that the rules snapshot does not list.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PrintedOn {
+    Creature,
+    Other,
+}
+
+/// A subtype that the rules snapshot does not list and that a card prints
+/// (rule 205.3): playtest and newer cards name their own. It is not one of
+/// the creature types that a choice of a creature type offers.
+fn card_subtype_name(kind: &SubType, printed_on: PrintedOn) -> Option<&'static str> {
+    let (on, name) = if matches!(kind, SubType::Pigeon) {
+        // New Coopenna.
+        (PrintedOn::Creature, "Pigeon")
+    } else if matches!(kind, SubType::MindlessOne) {
+        // Rise from the Nether.
+        (PrintedOn::Creature, "Mindless-One")
+    } else if matches!(kind, SubType::Note) {
+        // Saheeli, Poet's Muse and Huatli, Inventor's Inspiration.
+        (PrintedOn::Other, "Note")
+    } else if matches!(kind, SubType::Rondvaartboot) {
+        // Grachtengordel.
+        (PrintedOn::Other, "Rondvaartboot")
+    } else if matches!(kind, SubType::Dimension) {
+        // Temple of Khonshu.
+        (PrintedOn::Other, "Dimension")
+    } else {
+        return None;
+    };
+    (on == printed_on).then_some(name)
 }
 
 pub(crate) fn land_type(value: &LandType) -> Option<BasicLandType> {
@@ -694,6 +727,9 @@ pub(super) fn permanent_subtype_name(kind: &SubType) -> Option<&'static str> {
                 return Some(stringify!($name));
             })+
         };
+    }
+    if let Some(name) = card_subtype_name(kind, PrintedOn::Other) {
+        return Some(name);
     }
     single_word_subtypes!(
         // Artifact
