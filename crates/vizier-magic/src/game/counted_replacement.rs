@@ -117,6 +117,27 @@ impl Applying {
             .try_fold(amount, |amount, (_, change)| changed(amount, *change))
     }
 
+    /// The number after the rules of `first` applied, and the rules that are
+    /// left.
+    fn without(&self, first: &[ObjectId], amount: i64) -> Result<(i64, Self), EngineFault> {
+        let (done, left): (Vec<_>, Vec<_>) = self
+            .rules
+            .iter()
+            .copied()
+            .partition(|(source, _)| first.contains(source));
+        let amount = done
+            .iter()
+            .try_fold(amount, |amount, (_, change)| changed(amount, *change))?;
+        let chooser = self.chooser;
+        Ok((
+            amount,
+            Self {
+                chooser,
+                rules: left,
+            },
+        ))
+    }
+
     /// The permanents whose rules apply, each once.
     pub(in crate::game) fn sources(&self) -> Vec<(ObjectId, CountChange)> {
         let mut seen = BTreeSet::new();
@@ -1734,15 +1755,7 @@ pub(in crate::game) fn plan_command(
     if rules.is_empty() {
         return Ok((first, None));
     }
-    let mut answers = cursor
-        .into_iter()
-        .flat_map(|cursor| &cursor.rule_replacement_selections)
-        .filter(|answer| {
-            matches!(
-                answer.proposal,
-                RuleReplacementProposal::CountedEvent { .. }
-            )
-        });
+    let mut answers = order_answers(cursor);
     let mut occurrence = 0_u32;
     for miller in millers(engine, plan)? {
         let applying = Applying {
@@ -1784,46 +1797,146 @@ pub(in crate::game) fn plan_command(
             if amount <= 0 {
                 continue;
             }
-            let Some(applying) = rules.counters(query, placement, &first)? else {
-                continue;
-            };
-            let sources = applying.sources();
-            if sources.len() < 2
-                || sources.iter().any(|(source, _)| first.contains(source))
-                || !applying.order_matters(amount)?
-            {
-                continue;
+            let asked = ask_order(
+                &rules,
+                query,
+                (placement, amount),
+                &mut first,
+                &mut answers,
+                &mut occurrence,
+            )?;
+            if asked.is_some() {
+                return Ok((first, asked));
             }
-            let question = Question {
-                chooser: applying.chooser,
-                sources,
-            };
-            let proposal = RuleReplacementProposal::CountedEvent {
-                player: question.chooser,
-                occurrence,
-            };
-            let options = options(&question)?;
-            let Some(answer) = answers.next() else {
-                return Ok((first, Some(PendingOrder { proposal, options })));
-            };
-            let chosen = answer.selected.and_then(|selected| selected.source);
-            let Some(chosen) = chosen.filter(|chosen| {
-                answer.is_valid()
-                    && answer.proposal == proposal
-                    && question.sources.iter().any(|(source, _)| source == chosen)
-            }) else {
-                return Err(EngineFault::InvalidInFlightChoices);
-            };
-            first.push(chosen);
-            occurrence = occurrence
-                .checked_add(1)
-                .ok_or(EngineFault::InvalidInFlightChoices)?;
         }
     }
     if answers.next().is_some() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     Ok((first, None))
+}
+
+/// The question of one placement of counters that has no answer (rule 616.1),
+/// or the answered rule added to `first`.
+fn ask_order<'a>(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    (placement, amount): (Placement<'_>, i64),
+    first: &mut Vec<ObjectId>,
+    answers: &mut impl Iterator<Item = &'a RuleReplacementSelection>,
+    occurrence: &mut u32,
+) -> Result<Option<PendingOrder>, EngineFault> {
+    loop {
+        let Some(applying) = rules.counters(query, placement, first)? else {
+            return Ok(None);
+        };
+        // After one rule is chosen the others are looked at again (rule
+        // 616.1f).
+        let (amount, rest) = applying.without(first, amount)?;
+        let sources = rest.sources();
+        if sources.len() < 2 || !rest.order_matters(amount)? {
+            return Ok(None);
+        }
+        let question = Question {
+            chooser: rest.chooser,
+            sources,
+        };
+        let proposal = RuleReplacementProposal::CountedEvent {
+            player: question.chooser,
+            occurrence: *occurrence,
+        };
+        let options = options(&question)?;
+        let Some(answer) = answers.next() else {
+            return Ok(Some(PendingOrder { proposal, options }));
+        };
+        let chosen = answer.selected.and_then(|selected| selected.source);
+        let Some(chosen) = chosen.filter(|chosen| {
+            answer.is_valid()
+                && answer.proposal == proposal
+                && question.sources.iter().any(|(source, _)| source == chosen)
+        }) else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        first.push(chosen);
+        *occurrence = occurrence
+            .checked_add(1)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+    }
+}
+
+/// The order of the rules for the counters that a resolving permanent spell
+/// enters with, with the next question that has no answer (rules 616.1 and
+/// 122.6a). Its controller puts them and is asked. The permanent's own rules
+/// have no object to name and keep their default place.
+pub(in crate::game) fn plan_entry(
+    engine: &MagicEngine,
+    events: &[MagicEventKind],
+) -> Result<(Vec<ObjectId>, Option<PendingOrder>), EngineFault> {
+    let mut first = Vec::new();
+    let cursor = super::life_replacement::pending(engine);
+    if !engine.pack.has_count_rules() || (engine.in_flight.is_some() && cursor.is_none()) {
+        return Ok((first, None));
+    }
+    let query = engine.rules_query();
+    let rules = CountRules::gather(query)?;
+    if rules.is_empty() {
+        return Ok((first, None));
+    }
+    let mut answers = order_answers(cursor);
+    let mut occurrence = 0_u32;
+    let batches = events.iter().filter_map(|event| {
+        if let MagicEventKind::ZoneChanged(batch) = event {
+            Some(batch)
+        } else {
+            None
+        }
+    });
+    let entering = batches
+        .flat_map(|batch| &batch.transitions)
+        .flat_map(|transition| &transition.successors)
+        .map(|successor| &successor.object);
+    for object in entering {
+        let ObjectRole::Permanent(permanent) = &object.role else {
+            continue;
+        };
+        for (kind, amount) in &object.counters {
+            let placement = Placement {
+                recipient: Recipient::Entering(object),
+                kind: *kind,
+                by: Some(permanent.base_controller),
+                effect: true,
+            };
+            let asked = ask_order(
+                &rules,
+                query,
+                (placement, amount.get()),
+                &mut first,
+                &mut answers,
+                &mut occurrence,
+            )?;
+            if asked.is_some() {
+                return Ok((first, asked));
+            }
+        }
+    }
+    if answers.next().is_some() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok((first, None))
+}
+
+fn order_answers(
+    cursor: Option<&InFlightAction>,
+) -> impl Iterator<Item = &RuleReplacementSelection> {
+    cursor
+        .into_iter()
+        .flat_map(|cursor| &cursor.rule_replacement_selections)
+        .filter(|answer| {
+            matches!(
+                answer.proposal,
+                RuleReplacementProposal::CountedEvent { .. }
+            )
+        })
 }
 
 fn options(question: &Question) -> Result<Vec<PendingReplacementOption>, EngineFault> {

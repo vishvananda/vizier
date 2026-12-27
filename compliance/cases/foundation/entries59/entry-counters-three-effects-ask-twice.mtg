@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entries59.entry_counters_three_effects_ask_twice";
+case = "With three effects the controller chooses again after the first one applies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spell", "persistence:entries59-entry-counters-three-effects"];
+covers = ["616.1e", "122.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "3eab4c00-a8ae-4912-bee1-68376de700a3" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "28fe909b-06e0-424c-9f75-c824a25f5865" as $be { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $hs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  checkpoint;
+  A choose for $ds choice 0 = true;
+  checkpoint;
+  A choose for $be choice 0 = true;
+}

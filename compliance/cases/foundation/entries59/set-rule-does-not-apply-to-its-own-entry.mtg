@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries59.set_rule_does_not_apply_to_its_own_entry";
+case = "A permanent does not get the extra counter of its own effect for a set that includes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["spell"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, white: 1};
+  mana B = {};
+  card oracle "bd655e8b-f192-4635-9e23-357b6f89ef8f" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2fe5937-212c-4e71-8d6e-f408b38100aa" as $c { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c hold;
+  A pass priority;
+  B pass priority;
+  A choose for $c choice 0 = 1;
+}
