@@ -66,6 +66,19 @@ pub(super) fn plan(
     Ok(plan)
 }
 
+/// Whether an effect replaces the next draw of `player`. Its body takes the
+/// later draws of the instruction with it, and they happen after it (rules
+/// 614.11 and 614.11a).
+pub(super) fn watches(engine: &MagicEngine, player: PlayerId) -> bool {
+    next(engine, player, &BTreeSet::new()).is_some()
+}
+
+/// Whether an instruction of `player` is carried out one card at a time,
+/// because a card can be offered or dredged between two of them.
+pub(super) fn draws_one_at_a_time(engine: &MagicEngine, player: PlayerId, interrupt: bool) -> bool {
+    (interrupt || super::dredge::in_pack(engine)) && !watches(engine, player)
+}
+
 /// The first unused effect that watches the next draw of `player`.
 fn next<'a>(
     engine: &'a MagicEngine,
