@@ -33,8 +33,8 @@ pub enum PlayPermissionCards {
     /// the player and the duration. The zone is where the cards are then.
     Granted,
     /// The cards in exile on the record of the permission's source (rule
-    /// 607.2a) that satisfy the predicate, whoever owns them. A face-down
-    /// card is not named.
+    /// 607.2a) that satisfy the predicate and the owner test. A face-down
+    /// card is named only to a player who may look at it (rule 406.3b).
     ExiledWith(RecordOwner),
     /// The cards in exile that have a counter of one kind and satisfy the
     /// predicate, of the owners that the mark names. The first conjunct of

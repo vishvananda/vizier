@@ -1245,6 +1245,19 @@ impl MagicEngine {
         let object = subject.object();
         let Some(source_controller) = super::delayed_free_cast::casting_player(self, subject)
             .or_else(|| self.controller(object))
+            .or_else(|| {
+                // A card to be cast has no controller. "You" is its caster,
+                // who need not own it (rules 109.5 and 112.2).
+                self.priority_holder()
+                    .filter(|_| {
+                        matches!(
+                            subject,
+                            super::in_flight::InFlightSubject::Cast(_)
+                                | super::in_flight::InFlightSubject::CastBack(_)
+                        )
+                    })
+                    .map(|player| super::cast_method::controller(self, object, player))
+            })
             .or_else(|| self.owner(object))
         else {
             return Vec::new();
