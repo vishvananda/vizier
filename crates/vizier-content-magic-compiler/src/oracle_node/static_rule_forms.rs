@@ -11,6 +11,7 @@ use super::{
 use crate::EffectSpec;
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CardType;
 use vizier_rules::{Operation, ProgramKind, RestrictionKind};
 
 /// `None` leaves the ability to the owners of its other forms.
@@ -326,6 +327,50 @@ fn combat_cost_recipient(
             NodeCapability::Slot("attack cost subject"),
         )),
     }
+}
+
+/// "Planeswalkers you control with zero loyalty aren't put into your
+/// graveyard" (rule 704.5i). The check of loyalty reads one rule of the
+/// controller of the source, so no other set of permanents has this form.
+pub(super) fn keeps_zero_loyalty<'a>(
+    affected: &ir::EffectSubjects,
+    changes: &'a [ir::Change],
+) -> Option<(NodeStatic, &'a [ir::Change])> {
+    let ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    }) = affected
+    else {
+        return None;
+    };
+    let [
+        ir::Change::Rule(ir::RuleChange::Unique(ir::UniqueObjectRule::SurvivesZeroLoyalty)),
+        others @ ..,
+    ] = changes
+    else {
+        return None;
+    };
+    let [
+        ir::ObjectFilter::CardType(CardType::Planeswalker),
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    let rule = NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        program: crate::compiler_effects::constant_restriction_program(
+            Vec::new(),
+            vizier_rules::RestrictionKind::ControllerPlaneswalkersKeepZeroLoyalty,
+        ),
+        zones: None,
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body: None,
+    };
+    Some((rule, others))
 }
 
 /// "Islands don't untap during their controllers' untap steps": the

@@ -317,6 +317,7 @@ pub(super) fn mutations_with_choices(
             .copied()
             .unwrap_or(CheckedI64::ZERO)
             <= CheckedI64::ZERO
+            && !keeps_zero_loyalty(state, pack, queries, *object)?
         {
             requests.push(to_graveyard(state, *object)?);
             continue;
@@ -608,6 +609,26 @@ pub(super) fn prepared_actions(
         ));
     }
     super::state_based_choice::derive(state, queries, checked, &[], waiting)
+}
+
+/// Whether a rule of the controller keeps this planeswalker on the
+/// battlefield with zero loyalty (rule 704.5i).
+fn keeps_zero_loyalty(
+    state: &MagicState,
+    pack: &CardPack,
+    queries: RulesEnvironment<'_>,
+    object: vizier_core::ObjectId,
+) -> Result<bool, EngineFault> {
+    let controller = derive_controller(state, pack.catalog(), queries.rules, object)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let Some(controller) = controller else {
+        return Ok(false);
+    };
+    super::loss::has_restriction(
+        queries.query(state),
+        controller,
+        &vizier_content_magic::StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty,
+    )
 }
 
 /// The legend-rule group whose controller must choose a survivor, if the

@@ -11,6 +11,12 @@ pub(super) fn render(
             return Ok(render_maximum_hand_size(*player, *maximum));
         }
         StaticRestriction::ControllerDamageKeepsLife => "Damage doesn't cause you to lose life.",
+        StaticRestriction::OpponentsHandsRevealed => {
+            "Your opponents play with their hands revealed."
+        }
+        StaticRestriction::PlayersTopCardsRevealed => {
+            "Players play with the top card of their libraries revealed."
+        }
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
         StaticRestriction::PlayersHaveHexproof => "Players have hexproof.",
         StaticRestriction::PlayersHandsRevealed => "Players play with their hands revealed.",
@@ -44,6 +50,9 @@ pub(super) fn render(
         }
         StaticRestriction::EffectDiscardMayTopdeck => {
             "If an effect causes you to discard a card, discard it, but you may put it on top of your library instead of into your graveyard."
+        }
+        StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty => {
+            "Planeswalkers you control with zero loyalty aren't put into your graveyard."
         }
         StaticRestriction::CantLoseForLifeTotal => {
             "You don't lose the game for having 0 or less life."

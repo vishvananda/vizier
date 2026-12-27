@@ -1171,6 +1171,7 @@ impl MagicEngine {
                 | StaticRestriction::UnspentManaBecomes { .. }
                 | StaticRestriction::AdditionalVote { .. }
                 | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
                 | StaticRestriction::ReplaceGameLossWithBody
                 | StaticRestriction::ReplaceActionWithBody { .. }
                 | StaticRestriction::PlayersCantGainLife

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.sanctum-lurker-keeps-jace";
+case = "A Jace that surveils to zero loyalty stays beside the Lurker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Sanctum Lurker"];
+covers = ["704.5i", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3ebd64d2-c178-45a2-a51f-9869754baa0f" as $lurker { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $lurker;
+  A choose for $lurker choice 0 = $created_token_1;
+  A activate $created_token_1 ability printed 1;
+  A choose for $created_token_1 choice 0 = $top;
+}

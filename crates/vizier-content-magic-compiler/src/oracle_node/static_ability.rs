@@ -30,7 +30,7 @@ mod composition;
 #[path = "static_rule_forms.rs"]
 mod rules;
 pub(super) use rules::counted_cost;
-use rules::{attached_rules, battlefield_untap};
+use rules::{attached_rules, battlefield_untap, keeps_zero_loyalty};
 
 #[path = "static_host.rs"]
 mod host_type;
@@ -261,6 +261,31 @@ pub fn lower_static(
     if let Some(fact) = super::chosen_color::lower(lowering, ability) {
         lowering.global_color = Some(fact);
         return Ok(super::NodeAbility::Static(super::chosen_color::pending()));
+    }
+    if let ir::Ability::Static {
+        kind: ir::StaticKind::Ordinary,
+        affected,
+        changes,
+    } = ability
+        && let Some((rule, others)) = keeps_zero_loyalty(affected, changes)
+    {
+        let rule = super::NodeAbility::Static(rule);
+        if others.is_empty() {
+            return Ok(rule);
+        }
+        // The other changes of the sentence keep their own contribution.
+        lowering.placement = super::chosen_color::Placement::Other;
+        let others = ir::Ability::Static {
+            kind: ir::StaticKind::Ordinary,
+            affected: affected.clone(),
+            changes: others.to_vec(),
+        };
+        let others = lower_contributions(lowering, &others, host)?;
+        let printed = super::group::PartRole::Printed;
+        return Ok(super::group::printed_parts(vec![
+            super::group::part(rule, printed),
+            super::group::part(others, printed),
+        ]));
     }
     // Nested granted or conditional statics cannot complete face-level bindings.
     lowering.placement = super::chosen_color::Placement::Other;

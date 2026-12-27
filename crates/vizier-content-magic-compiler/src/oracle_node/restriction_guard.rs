@@ -390,6 +390,7 @@ fn restriction_place(
         | R::ReplaceDrawWithRevealTopCreature
         | R::RevealedDrawDeniableForLife { .. } => Err("guarded turn or draw rule"),
         R::CantLoseForLifeTotal
+        | R::ControllerPlaneswalkersKeepZeroLoyalty
         | R::PlayersCantGainLife
         | R::ReplaceLifeGainWithDraw => Err("guarded life rule"),
         R::PlayWithHandRevealed
