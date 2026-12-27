@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SLD.jin-sakai-ghost-of-tsushima-opponent-attacks";
+case = "A lone attacker of an opponent gets no mode, and yours does on your turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Jin Sakai, Ghost of Tsushima"];
+covers = ["603.2", "702.4b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+  card oracle "76c43ac8-a878-4239-b0e3-f0254ef63e50" as $jin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$guard] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  A choose for $jin choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

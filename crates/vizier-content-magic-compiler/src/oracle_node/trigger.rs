@@ -138,8 +138,14 @@ impl NodeTrigger {
     }
 
     fn admits_modes(&self) -> bool {
-        self.captures.as_ref().is_none_or(Vec::is_empty)
-            && self.spec.resolution_payment.is_none()
+        // The defending player of an attacker is stored beside the permanent
+        // of the event, and a mode that does not name it reads neither.
+        self.captures.as_ref().is_none_or(|captures| {
+            matches!(
+                captures.as_slice(),
+                [] | [crate::TriggerCapture::DefendingPlayer]
+            )
+        }) && self.spec.resolution_payment.is_none()
             && self.spec.resolution_sacrifice.is_none()
     }
 
@@ -150,14 +156,25 @@ impl NodeTrigger {
         entry.to_zone = Some(AbilityZone::Battlefield);
         let attack = spec(TriggerEventKind::AttackersDeclared, TriggerSubject::Source);
         let source_entry_and_attack = self.spec == entry && self.alternatives == [attack];
+        // "Whenever you attack" and "becomes blocked" give a mode nothing but
+        // the source and the controller of the ability.
+        let your_attack = self.spec.event == TriggerEventKind::AttackersDeclared
+            && self.spec.subject == TriggerSubject::Any
+            && self.spec.controller_scope == TriggerControllerScope::SourceController
+            && self.spec.object_filter.is_none()
+            && self.spec.observation_condition.is_none()
+            && self.captures.as_ref().is_some_and(Vec::is_empty);
         (self.alternatives.is_empty() || source_entry_and_attack)
-            && self.captures.is_none()
+            && (self.captures.is_none() || your_attack)
             && self.spec.additional_events.is_empty()
             && self.spec.resolution_payment.is_none()
             && self.spec.resolution_sacrifice.is_none()
-            && ((self.spec.event == TriggerEventKind::ZoneChange
-                && self.spec.subject == TriggerSubject::Source
-                && self.spec.to_zone == Some(AbilityZone::Battlefield))
+            && (your_attack
+                || (self.spec.event == TriggerEventKind::BecomesBlocked
+                    && self.spec.subject == TriggerSubject::Source)
+                || (self.spec.event == TriggerEventKind::ZoneChange
+                    && self.spec.subject == TriggerSubject::Source
+                    && self.spec.to_zone == Some(AbilityZone::Battlefield))
                 || (self.spec.event == TriggerEventKind::StepOrPhase
                     && self.spec.controller_scope == TriggerControllerScope::SourceController)
                 || (self.spec.event == TriggerEventKind::PermanentTapped
