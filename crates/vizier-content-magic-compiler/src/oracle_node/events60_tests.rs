@@ -21,6 +21,16 @@ fn the_first_combat_damage_of_a_turn_is_counted_from_the_history() {
 }
 
 #[test]
+fn a_departure_of_the_source_while_it_has_a_power_is_an_intervening_if() {
+    assert!(admitted(
+        "When this creature dies or is put into exile while its power is 4 or greater, destroy up to one target nonland permanent."
+    ));
+    assert!(admitted(
+        "When this creature dies or is put into exile while its toughness is 4 or greater, you gain 3 life."
+    ));
+}
+
+#[test]
 fn a_permanent_that_becomes_saddled_is_watched() {
     assert!(admitted(
         "Whenever this creature becomes saddled for the first time each turn, you gain 2 life.\nSaddle 2 (Tap any number of other creatures you control with total power 2 or more: This Mount becomes saddled until end of turn. Saddle only as a sorcery.)"
