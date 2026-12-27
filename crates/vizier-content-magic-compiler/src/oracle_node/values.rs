@@ -808,7 +808,8 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::PartySize(ir::PlayerRef::AbilityController)
             if scope.loop_player.is_none()
                 && scope.acting_player.is_none()
-                && scope.emitter.reading_initial_state() =>
+                && (scope.emitter.reading_initial_state()
+                    || scope.emitter.effects().all(leaves_party)) =>
         {
             let player = scope.controller();
             scope.emitter.require(Capability::StateQuery);
@@ -1493,6 +1494,19 @@ pub(super) fn source_counter_read(amount: &ir::Expr) -> Option<vizier_rules::Cou
         return None;
     }
     super::vocabulary::resolved_counter(requested)
+}
+
+/// Whether a later read of the party is right after this operation: a read,
+/// or a change of life totals, which changes no creature (rule 700.8).
+fn leaves_party(operation: &Operation) -> bool {
+    super::aggregate::leaves_region_reads(operation)
+        || matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::LifeChange,
+                ..
+            }
+        )
 }
 
 /// Rule 700.5. Count the matching symbols in current mana costs. The
