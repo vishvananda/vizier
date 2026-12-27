@@ -259,6 +259,9 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
                 | TriggerCapture::SpellCaster
                 | TriggerCapture::DrawingPlayer
                 | TriggerCapture::DiscardingPlayer
+                | TriggerCapture::LifeGained
+                | TriggerCapture::LifeLost
+                | TriggerCapture::ActivatedStackAbility
         )
     }) {
         return Some("emblem trigger capture");
@@ -280,6 +283,9 @@ fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
         revealed_hand_library: body.revealed_hand_library,
         event_player: body.event_player,
         observed_permanent: body.observed_permanent,
+        // "That much life" and "copy it" read the event.
+        event_amount_read: body.event_amount_read,
+        activated_stack_read: body.activated_stack_read,
         // "Return that card" and "it gains haste" read the event's object.
         event_successor_read: body.event_successor_read,
         cast_spell: body.cast_spell,
@@ -322,7 +328,16 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
                 && watch.dealer != vizier_content_magic::DamageDealer::AttachedHost
                 && watch.recorded == vizier_content_magic::DamageRecorded::Nothing
     );
-    if let Some(reason) = uncollected(*event).filter(|_| !watched) {
+    // The attack collector reads an emblem for each described attacker.
+    let described_attack = *event == TriggerEventKind::AttackersDeclared
+        && *subject == TriggerSubject::Any
+        && matches!(
+            object_filter,
+            Some(TargetSpecPredicate::ObjectMatching { .. })
+        )
+        && *controller_scope == TriggerControllerScope::Any
+        && observation_condition.is_none();
+    if let Some(reason) = uncollected(*event).filter(|_| !watched && !described_attack) {
         return Some(reason);
     }
     if !additional_events.is_empty() {
@@ -342,8 +357,9 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
     {
         return Some("emblem trigger source");
     }
-    if *activation_cost_filter != TriggerActivationCostFilter::Any
-        || *activation_kind_filter != TriggerActivationKindFilter::Any
+    if (*event != TriggerEventKind::AbilityActivated
+        && (*activation_cost_filter != TriggerActivationCostFilter::Any
+            || *activation_kind_filter != TriggerActivationKindFilter::Any))
         || !matches!(
             zone_change_reason,
             ZoneChangeReasonFilter::Any
@@ -368,10 +384,16 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         TriggerEventKind::StepOrPhase => {
             step.is_some() && from_zone.is_none() && to_zone.is_none() && object_filter.is_none()
         }
-        TriggerEventKind::DrawCard => {
+        TriggerEventKind::ZoneChange | TriggerEventKind::SpellCast => step.is_none(),
+        TriggerEventKind::DrawCard
+        | TriggerEventKind::LifeGain
+        | TriggerEventKind::LifeChange
+        | TriggerEventKind::AbilityActivated => {
             step.is_none() && from_zone.is_none() && to_zone.is_none() && object_filter.is_none()
         }
-        TriggerEventKind::ZoneChange | TriggerEventKind::SpellCast => step.is_none(),
+        TriggerEventKind::AttackersDeclared => {
+            described_attack && step.is_none() && from_zone.is_none() && to_zone.is_none()
+        }
         TriggerEventKind::Damage => {
             watched && step.is_none() && from_zone.is_none() && to_zone.is_none()
         }
@@ -396,18 +418,15 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::Specializes
         | TriggerEventKind::AttractionVisited
         | TriggerEventKind::BecomesMonstrous
-        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::PermanentTapped
         | TriggerEventKind::LandPlayed
-        | TriggerEventKind::AttackersDeclared
         | TriggerEventKind::AttackerUnblocked
         | TriggerEventKind::BecomesBlocking
         | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::BecomesUntapped
         | TriggerEventKind::ControllerChanged
-        | TriggerEventKind::LifeChange
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::ClassLevel(_)
@@ -415,7 +434,6 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SpellCopied
-        | TriggerEventKind::LifeGain
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::PlayerAction(_)
@@ -484,15 +502,19 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
 }
 
 /// An emblem is in no index of the battlefield. These collectors read it:
-/// `trigger_step_sources` for steps, `class_level` for draws, and
-/// `triggers_zone` for zone changes and casts. Each other collector walks
+/// `trigger_step_sources` for steps, `class_level` for draws,
+/// `triggers_zone` for zone changes and casts, and `emblem_watchers` for life,
+/// activations and described attackers. Each other collector walks
 /// permanents only, so its trigger would never fire.
 fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
     match event {
         TriggerEventKind::StepOrPhase
         | TriggerEventKind::DrawCard
         | TriggerEventKind::ZoneChange
-        | TriggerEventKind::SpellCast => None,
+        | TriggerEventKind::SpellCast
+        | TriggerEventKind::LifeChange
+        | TriggerEventKind::LifeGain
+        | TriggerEventKind::AbilityActivated => None,
         TriggerEventKind::Damage => Some("emblem damage trigger"),
         TriggerEventKind::CombatBlock
         | TriggerEventKind::AttackersDeclared
@@ -502,14 +524,12 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::ExertedAsAttacker => Some("emblem combat trigger"),
-        TriggerEventKind::LifeChange | TriggerEventKind::LifeGain => Some("emblem life trigger"),
         TriggerEventKind::PermanentTapped | TriggerEventKind::BecomesUntapped => {
             Some("emblem tap trigger")
         }
         TriggerEventKind::PlayerAction(_) => Some("emblem player action trigger"),
         TriggerEventKind::ObjectAct(_) => Some("emblem object act trigger"),
         TriggerEventKind::SpellCopied => Some("emblem spell copy trigger"),
-        TriggerEventKind::AbilityActivated => Some("emblem ability activation trigger"),
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive

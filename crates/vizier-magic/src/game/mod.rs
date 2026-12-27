@@ -440,6 +440,7 @@ mod effective_ability_identity;
 mod effective_mana;
 #[cfg(test)]
 mod embalm_tests;
+mod emblem_watchers;
 mod emerge;
 mod enchanted_creature_return_hand;
 mod enchanted_damage_trigger;

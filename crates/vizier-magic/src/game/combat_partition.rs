@@ -45,9 +45,9 @@ pub(super) fn observe_attackers(
     observe_declared_attackers(engine, attackers, defending_player, caused_by, &[])
 }
 
-/// A card in a graveyard observes the declaration: each described attacker, or
-/// all of them as one group (rules 113.6k and 508.1m).
-fn observe_graveyard_attack(
+/// A card in a graveyard or an emblem observes the declaration: each described
+/// attacker, or all of them as one group (rules 113.6k, 114.4 and 508.1m).
+fn observe_outside_attack(
     engine: &MagicEngine,
     (attackers, defending_player, assignments): (
         &[ObjectId],
@@ -59,23 +59,20 @@ fn observe_graveyard_attack(
 ) -> Result<(), EngineFault> {
     let query = engine.rules_query();
     let kind = TriggerEventKind::AttackersDeclared;
-    for watcher in super::graveyard_watchers::watching(query, kind)? {
-        let each = described_subjects::Watcher::of(
-            query,
-            watcher.object,
-            watcher.controller,
-            watcher.ability,
-        );
+    let graveyard = super::graveyard_watchers::watching(query, kind)?
+        .into_iter()
+        .map(|watcher| (watcher.object, watcher.controller, watcher.ability));
+    let emblems = super::emblem_watchers::watching(query, kind)?
+        .into_iter()
+        .map(|watcher| (watcher.object, watcher.controller, watcher.ability));
+    for (object, controller, ability) in graveyard.chain(emblems) {
+        let each = described_subjects::Watcher::of(query, object, controller, ability);
         let declaration = (attackers, defending_player, assignments);
         if described_subjects::observe_attack(each, declaration, caused_by, observed) {
             continue;
         }
-        let Some(group) = described_subjects::Watcher::of_group(
-            query,
-            watcher.object,
-            watcher.controller,
-            watcher.ability,
-        ) else {
+        let Some(group) = described_subjects::Watcher::of_group(query, object, controller, ability)
+        else {
             continue;
         };
         if !group.observe_attack_groups(declaration, caused_by, observed)? {
@@ -362,7 +359,7 @@ pub(super) fn observe_declared_attackers(
         )?;
     }
 
-    observe_graveyard_attack(
+    observe_outside_attack(
         engine,
         (attackers, defending_player, assignments),
         caused_by,
