@@ -177,13 +177,13 @@ pub(super) fn observe(
     let captures = &mut evaluation.continuation.state.captures;
     for capture in &program.captures {
         if vizier_rules::performed_move_capture(capture.tag) {
+            if capture.tag == vizier_rules::PERFORMED_HAND_CARDS_CAPTURE {
+                extend(captures, capture.tag, cards.iter().cloned())?;
+                continue;
+            }
             if capture.tag >= vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE {
                 let zone = move_zone(capture.tag, vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE);
                 extend(captures, capture.tag, of_zone(&sent, zone))?;
-                continue;
-            }
-            if capture.tag == vizier_rules::PERFORMED_HAND_CARDS_CAPTURE {
-                extend(captures, capture.tag, cards.iter().cloned())?;
                 continue;
             }
             let (moved, base) = match capture.tag {
