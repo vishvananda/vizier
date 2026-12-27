@@ -118,6 +118,36 @@ fn threshold(comparison: &ir::Comparison, amount: &ir::Expr) -> Option<DamageThr
     }
 }
 
+/// "Would deal less damage than this creature's power" with "deals damage
+/// equal to its power instead": the event below the bound.
+pub(super) fn raised_to_power<'a>(
+    event: &'a ir::ReplacementEvent,
+    change: &ir::EventChange,
+) -> Option<&'a ir::ReplacementEvent> {
+    let ir::ReplacementEvent::Measured {
+        event,
+        comparison: ir::Comparison::Less,
+        amount,
+    } = event
+    else {
+        return None;
+    };
+    let ir::EventChange::SetAmount(set) = change else {
+        return None;
+    };
+    let source_power = |value: &ir::Expr| {
+        matches!(
+            value,
+            ir::Expr::ObjectProperty {
+                object: ir::ObjectRef::Source,
+                property: ir::Property::Power,
+                ..
+            }
+        )
+    };
+    (source_power(amount) && source_power(set)).then_some(event.as_ref())
+}
+
 /// The one damage recipient is the rule's own source.
 fn damage_to_source(event: &ir::ReplacementEvent) -> bool {
     matches!(

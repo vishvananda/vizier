@@ -25,6 +25,12 @@ pub(super) fn lower(
     // The engine runs no program as damage is dealt, so the rule holds one
     // change of the amount and at most a change of the source's counters.
     if let [instruction] = body.instructions.as_slice()
+        && let Some(inner) =
+            modification(instruction).and_then(|change| damage_rule::raised_to_power(event, change))
+    {
+        return damage_rule::lower(lowering, inner, DamageChange::RaiseToSourcePower, None);
+    }
+    if let [instruction] = body.instructions.as_slice()
         && let Some(change) = modification(instruction).and_then(damage_rule::change)
     {
         return damage_rule::lower(lowering, event, change, None);
