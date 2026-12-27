@@ -10,6 +10,7 @@ pub(super) fn render(
         StaticRestriction::MaximumHandSize { player, maximum } => {
             return Ok(render_maximum_hand_size(*player, *maximum));
         }
+        StaticRestriction::ControllerDamageKeepsLife => "Damage doesn't cause you to lose life.",
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
         StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof => {
             "You can target creatures of opponents as though they didn't have hexproof."

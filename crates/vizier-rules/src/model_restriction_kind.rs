@@ -150,6 +150,9 @@ tagged_kinds! {
         AllowControllerIgnoreAttachedRestrictions = 119,
         Companion = 120,
         ControllerHasHexproof = 121,
+        /// Damage dealt to the controller does not cause them to lose life
+        /// (rule 120.3a).
+        ControllerDamageKeepsLife = 160,
         /// The spells and abilities of the controller ignore the hexproof of
         /// that player's opponents (rule 702.11b).
         ControllerIgnoresOpponentsHexproof = 183,
@@ -544,6 +547,7 @@ impl RestrictionKind {
             | Self::RevealFirstDrawOnOwnTurns
             | Self::MayRevealFirstDrawEachTurn
             | Self::DiscardMayTopdeck
+            | Self::ControllerDamageKeepsLife
             | Self::ControllerHasHexproof
             | Self::ControllerIgnoresOpponentsHexproof
             | Self::ControllerIgnoresOpponentsCreatureHexproof

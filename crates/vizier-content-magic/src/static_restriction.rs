@@ -466,6 +466,8 @@ pub enum StaticRestriction {
         amount: i64,
         counter: i64,
     },
+    /// Damage dealt to the controller does not cause them to lose life.
+    ControllerDamageKeepsLife,
     ControllerHasHexproof,
     /// The spells and abilities of the controller ignore the hexproof of the
     /// controller's opponents.
@@ -1937,6 +1939,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
             Some(StaticRestriction::ReplaceDrawWithRevealTopCreature)
         }
         RestrictionKind::RollExtraDieIgnoreLowest => Some(StaticRestriction::RollExtraDie),
+        RestrictionKind::ControllerDamageKeepsLife => {
+            Some(StaticRestriction::ControllerDamageKeepsLife)
+        }
         RestrictionKind::ControllerHasHexproof => Some(StaticRestriction::ControllerHasHexproof),
         RestrictionKind::ControllerIgnoresOpponentsCreatureHexproof => {
             Some(StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof)

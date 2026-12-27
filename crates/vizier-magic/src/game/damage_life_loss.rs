@@ -91,7 +91,13 @@ pub(super) fn record(
     for player in losses.keys() {
         // A player who cannot lose life takes the damage and loses nothing
         // (rule 119.8), also where the life total cannot change.
-        if super::life_gain_prohibition::payment_locked(query, *player) {
+        if super::life_gain_prohibition::payment_locked(query, *player)
+            || super::loss::has_restriction(
+                query,
+                *player,
+                &StaticRestriction::ControllerDamageKeepsLife,
+            )?
+        {
             kept.push(*player);
         }
     }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMR.archon-of-coronation-opponent";
+case = "Damage to the opponent of the monarch costs life as usual";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Archon of Coronation"];
+covers = ["120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6 };
+  mana B = {};
+  card oracle "61f55e39-4028-4c91-910e-16b88c73beb5" as $archon { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $amtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; }
+}
+
+actions {
+  A cast $archon;
+  A cast $bolt targeting B;
+  A pass priority;
+  B cast $bolt2 targeting A;
+}

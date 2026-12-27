@@ -1123,6 +1123,7 @@ impl MagicEngine {
                 | StaticRestriction::OptionalSkipDrawStepGainLife { .. }
                 | StaticRestriction::MaximumHandSize { .. }
                 | StaticRestriction::EffectDiscardMayTopdeck
+                | StaticRestriction::ControllerDamageKeepsLife
                 | StaticRestriction::ControllerHasHexproof
                 | StaticRestriction::ControllerIgnoresOpponentsHexproof
                 | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
