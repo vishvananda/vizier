@@ -601,37 +601,70 @@ pub struct StackChoices {
 }
 
 impl PartialEq for StackChoices {
+    /// Names each field, so that a new one cannot be left out.
     fn eq(&self, other: &Self) -> bool {
-        self.web_slinging == other.web_slinging
-            && self.gift == other.gift
-            && self.held_as_cast == other.held_as_cast
-            && self.cast_outside_sorcery_timing == other.cast_outside_sorcery_timing
-            && self.times_kicked == other.times_kicked
-            && self.second_kicker == other.second_kicker
-            && self.teamwork_paid == other.teamwork_paid
-            && self.bargained == other.bargained
-            && self.casualty_paid == other.casualty_paid
-            && self.offspring == other.offspring
-            && self.buyback_paid == other.buyback_paid
-            && self.evoked == other.evoked
-            && self.surged == other.surged
-            && self.offered == other.offered
-            && self.waiver_declined == other.waiver_declined
-            && self.emerged == other.emerged
-            && self.warped == other.warped
-            && self.blitzed == other.blitzed
-            && self.dashed == other.dashed
-            && self.freerunning == other.freerunning
-            && self.prowl == other.prowl
-            && self.spectacle == other.spectacle
-            && self.sneak == other.sneak
-            && self.modes == other.modes
-            && self.empty_modes_selected == other.empty_modes_selected
-            && self.variables == other.variables
-            && self.target_groups == other.target_groups
-            && self.divisions == other.divisions
-            && self.ordered_objects == other.ordered_objects
-            && self.extras.as_deref().filter(|value| !value.is_empty())
+        let Self {
+            web_slinging,
+            gift,
+            held_as_cast,
+            cast_outside_sorcery_timing,
+            times_kicked,
+            second_kicker,
+            teamwork_paid,
+            bargained,
+            casualty_paid,
+            offspring,
+            buyback_paid,
+            evoked,
+            surged,
+            offered,
+            waiver_declined,
+            emerged,
+            warped,
+            blitzed,
+            dashed,
+            freerunning,
+            prowl,
+            spectacle,
+            sneak,
+            modes,
+            empty_modes_selected,
+            variables,
+            target_groups,
+            divisions,
+            ordered_objects,
+            extras,
+        } = self;
+        *web_slinging == other.web_slinging
+            && *gift == other.gift
+            && *held_as_cast == other.held_as_cast
+            && *cast_outside_sorcery_timing == other.cast_outside_sorcery_timing
+            && *times_kicked == other.times_kicked
+            && *second_kicker == other.second_kicker
+            && *teamwork_paid == other.teamwork_paid
+            && *bargained == other.bargained
+            && *casualty_paid == other.casualty_paid
+            && *offspring == other.offspring
+            && *buyback_paid == other.buyback_paid
+            && *evoked == other.evoked
+            && *surged == other.surged
+            && *offered == other.offered
+            && *waiver_declined == other.waiver_declined
+            && *emerged == other.emerged
+            && *warped == other.warped
+            && *blitzed == other.blitzed
+            && *dashed == other.dashed
+            && *freerunning == other.freerunning
+            && *prowl == other.prowl
+            && *spectacle == other.spectacle
+            && *sneak == other.sneak
+            && *modes == other.modes
+            && *empty_modes_selected == other.empty_modes_selected
+            && *variables == other.variables
+            && *target_groups == other.target_groups
+            && *divisions == other.divisions
+            && *ordered_objects == other.ordered_objects
+            && extras.as_deref().filter(|value| !value.is_empty())
                 == other.extras.as_deref().filter(|value| !value.is_empty())
     }
 }
