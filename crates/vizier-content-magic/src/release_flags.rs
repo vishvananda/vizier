@@ -94,7 +94,10 @@ fn asks_mana_sources(operation: &Operation) -> bool {
 /// Whether an operation asks what a creature did in the present combat.
 fn asks_combat_acts(operation: &Operation) -> bool {
     if let Operation::CountMoves { moves, .. } = operation {
-        return moves.event == HistoryEvent::CombatAttack;
+        return matches!(
+            moves.event,
+            HistoryEvent::AttackOnPlayer | HistoryEvent::CombatAttack
+        );
     }
     matches!(operation, Operation::SelectMatching { predicate, .. }
             | Operation::SelectEntering { predicate, .. }

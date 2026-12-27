@@ -158,3 +158,14 @@ fn a_state_is_read_as_a_spell_is_cast() {
         assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn a_player_who_was_attacked_by_a_described_permanent_is_read() {
+    let text = "Deathtouch\nOther Assassins you control get +1/+1.\nWhenever a player loses the \
+                game, if they were attacked this turn by an Assassin you controlled, you win the \
+                game.";
+    assert_eq!(
+        refusals("Legendary Creature — Human Assassin", text),
+        Vec::<String>::new()
+    );
+}

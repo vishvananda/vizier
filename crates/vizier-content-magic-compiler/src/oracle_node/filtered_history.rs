@@ -195,7 +195,8 @@ const fn casts(event: HistoryEvent) -> bool {
 type Refusal<'a> = dyn Fn(&mut Lowering, &'static str) -> super::context::Refused + 'a;
 
 /// The query of the events that `counted` names. A position takes the register
-/// of its spell as the last input, and damage to one player that of the player.
+/// of its spell as the last input, and damage to one player or an attack on
+/// one that of the player.
 fn emit(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -697,7 +698,7 @@ const fn zones(event: HistoryEvent) -> (Option<HistoryZone>, Option<HistoryZone>
         HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. } => (None, None),
         // A replaced sacrifice can arrive elsewhere than a graveyard.
         HistoryEvent::Sacrifice => (Some(HistoryZone::Battlefield), None),
-        HistoryEvent::Attack | HistoryEvent::CombatAttack => (
+        HistoryEvent::Attack | HistoryEvent::AttackOnPlayer | HistoryEvent::CombatAttack => (
             Some(HistoryZone::Battlefield),
             Some(HistoryZone::Battlefield),
         ),
