@@ -608,6 +608,43 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     {
         return false;
     }
+    // Waiting-turn tags must belong to the producer's own boundary. The
+    // generic reference-only capture fallback cannot prove that pairing.
+    if matches!(
+        trigger.event_kind,
+        super::schedule::turn_gate::THAT_TURN_WAITS | super::schedule::turn_gate::NEXT_TURN_WAITS
+    ) {
+        let producer = catalog.program(program);
+        let boundary =
+            producer.and_then(|producer| scheduled::retained_boundary(producer, captured));
+        let created = producer
+            .is_some_and(super::trigger_capture_schema::created_tokens::schedules_created_tokens)
+            && catalog.ability(trigger.ability).is_some_and(|child| {
+                super::trigger_capture_schema::created_tokens::valid(child, catalog, captured)
+                    && catalog
+                        .linked_ability_with_role(
+                            child.id,
+                            vizier_content_magic::AbilityLinkRole::LinkedReference,
+                        )
+                        .and_then(|id| catalog.ability(id))
+                        .is_some_and(|parent| {
+                            parent.programs.resolution == Some(program)
+                                || parent.mode_choice.as_ref().is_some_and(|choice| {
+                                    choice.modes.iter().any(|mode| mode.program == program)
+                                })
+                        })
+            });
+        let boundary = boundary.or_else(|| {
+            created
+                .then(|| {
+                    producer.and_then(vizier_content_magic::delayed_arrivals::created_schedule)
+                })
+                .flatten()
+        });
+        return boundary.is_some_and(|boundary| {
+            super::schedule::turn_gate::has_kind(boundary, trigger.event_kind)
+        });
+    }
     delayed_trigger_captures_disclosable(catalog, program, trigger.event_kind, captured)
 }
 

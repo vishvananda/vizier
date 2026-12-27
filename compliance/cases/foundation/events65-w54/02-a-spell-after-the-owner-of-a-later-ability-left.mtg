@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events65_w54.a_spell_after_the_owner_of_a_later_ability_left";
+case = "A leaves while an ability of Kav Landseeker waits for the next turn of A, and B casts Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["800.4a", "800.4d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { red: 1 };
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; }
+  card oracle "528fe479-dab9-4cf8-bda0-1d226a644366" as $kav { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $kav;
+  A concede;
+  B cast $shock targeting C;
+}

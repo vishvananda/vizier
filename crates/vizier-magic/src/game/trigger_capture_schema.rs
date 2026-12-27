@@ -34,7 +34,7 @@ pub(super) fn registered_object(
 #[path = "trigger_capture_schema_blitz.rs"]
 mod blitz;
 #[path = "trigger_capture_schema_created_tokens.rs"]
-mod created_tokens;
+pub(in crate::game) mod created_tokens;
 #[path = "trigger_capture_schema_creation_batch.rs"]
 mod creation_batch;
 #[path = "trigger_capture_schema_dash.rs"]

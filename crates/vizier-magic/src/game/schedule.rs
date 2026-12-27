@@ -168,7 +168,9 @@ pub(super) fn registered_event_kind(kind: RuleTag) -> bool {
     registration(kind).is_some()
         || matches!(
             kind,
-            CATALOG_EVENT_SCHEDULE
+            turn_gate::THAT_TURN_WAITS
+                | turn_gate::NEXT_TURN_WAITS
+                | CATALOG_EVENT_SCHEDULE
                 | CATALOG_CONTROLLER_CHANGE_SCHEDULE
                 | CATALOG_SPELL_CAST_SCHEDULE
                 | CATALOG_DAMAGE_SCHEDULE
@@ -1469,6 +1471,13 @@ mod tests {
     use super::*;
     use crate::game::boundary::{BoundaryEdge, BoundaryOccurrence};
     use crate::state::TurnId;
+
+    #[test]
+    fn waiting_turn_tags_are_registered_but_unknown_tags_are_not() {
+        assert!(registered_event_kind(turn_gate::THAT_TURN_WAITS));
+        assert!(registered_event_kind(turn_gate::NEXT_TURN_WAITS));
+        assert!(!registered_event_kind(RuleTag(999_999)));
+    }
 
     #[test]
     fn delayed_trigger_registrations_have_unique_event_kinds() {

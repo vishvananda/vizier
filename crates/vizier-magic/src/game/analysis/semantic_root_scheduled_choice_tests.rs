@@ -425,6 +425,37 @@ fn scheduled_public_captures_hide_library_twins_and_reject_forged_scalars() {
     }
 }
 
+#[test]
+fn waiting_turn_tags_reject_a_mismatched_scheduling_producer() {
+    let engine = produced(Scene::Choice, false);
+    for viewer in [PlayerId(1), PlayerId(2)] {
+        let player = projected_view(&engine, viewer);
+        let graph = player.recipient().graph();
+        for tag in [603_040, 603_060] {
+            let mut forged = graph.clone();
+            let effect = forged
+                .effects
+                .iter_mut()
+                .find(|effect| matches!(effect.kind, crate::state::EffectKind::DelayedTrigger(_)))
+                .expect("delayed effect");
+            let crate::state::EffectKind::DelayedTrigger(delayed) = &mut effect.kind else {
+                panic!("delayed effect");
+            };
+            delayed.event_kind = crate::state::RuleTag(tag);
+            assert!(
+                MagicEngine::from_semantic_graph_with_bindings(
+                    MatchId([233; 16]),
+                    [234; 32],
+                    engine.card_pack().clone(),
+                    &forged,
+                    &truth(&engine, graph),
+                )
+                .is_err()
+            );
+        }
+    }
+}
+
 fn advance_observably(engine: &mut MagicEngine, driver: &mut Driver) {
     for _ in 0..64 {
         for viewer in [PlayerId(1), PlayerId(2)] {

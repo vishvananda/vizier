@@ -5,6 +5,7 @@
 //! takes the set as its one object input, and its program first drops the
 //! objects that left the zone that they were in (rule 400.7). The work of each
 //! question is linear in the programs that it reads.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use crate::{
     AbilityDefinition, AbilityKind, AbilityLinkRole, DefinitionCatalog, ProgramId,
     TriggerEventKind, TriggerStep, TriggerSubject,
@@ -17,16 +18,24 @@ use vizier_rules::{
 /// The schedule of a program that captures a set for one later ability.
 #[must_use]
 pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
+    schedule_with_capture(program, SCHEDULED_SET_CAPTURE)
+}
+
+/// The boundary of a schedule that captures objects created by its producer.
+#[must_use]
+pub fn created_schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
+    schedule_with_capture(program, vizier_rules::CREATED_OBJECTS_CAPTURE)
+}
+
+fn schedule_with_capture(program: &Program, expected_capture: u16) -> Option<ScheduleBoundaryKind> {
     let mut captured = false;
     let mut boundaries = Vec::new();
     let mut scheduled = Vec::new();
     let mut pending = vec![program.operations.as_slice()];
     while let Some(operations) = pending.pop() {
         for operation in operations {
-            if let Operation::Capture {
-                capture_tag: SCHEDULED_SET_CAPTURE,
-                ..
-            } = operation
+            if let Operation::Capture { capture_tag, .. } = operation
+                && *capture_tag == expected_capture
             {
                 captured = true;
             }

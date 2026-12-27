@@ -11,10 +11,10 @@ use vizier_rules::{
     PERFORMED_ENTRIES_CAPTURE, Program, ProposalKind, Register,
 };
 
-pub(super) fn valid(
+pub(in crate::game) fn valid<O, C>(
     ability: &AbilityDefinition,
     catalog: &DefinitionCatalog,
-    values: &[TypedValue],
+    values: &[TypedValue<O, C>],
 ) -> bool {
     let Some(producer) = catalog
         .linked_ability_with_role(ability.id, AbilityLinkRole::LinkedReference)
@@ -73,7 +73,7 @@ fn payload(program: &Program) -> bool {
 /// The capture names what a creation of the same program made, and a schedule
 /// follows it. That is the result of the creation, or the new entries of this
 /// resolution when several instructions or visits create.
-fn schedules_created_tokens(program: &Program) -> bool {
+pub(in crate::game) fn schedules_created_tokens(program: &Program) -> bool {
     block_schedules(&program.operations)
 }
 
