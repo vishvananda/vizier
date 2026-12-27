@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow67.a_token_copy_of_clone_copies_as_it_enters";
+case = "A token copy of a Clone that copies nothing may copy a creature as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["614.12", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2 { owner = A; } }
+}
+
+actions {
+  A cast $m targeting $c;
+  A choose for $m choice 0 = $b;
+}

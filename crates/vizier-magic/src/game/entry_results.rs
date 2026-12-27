@@ -12,8 +12,8 @@ use vizier_core::{ObjectId, PlayerId};
 use super::command::InitialMutation;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    CauseRef, GameInt, MagicEventKind, ObjectReference, ObjectRole, RulesSource, TargetRef,
-    VariableId, ZoneKind,
+    CauseRef, GameInt, MagicEventKind, ObjectReference, ObjectRole, ResolutionMutation,
+    RulesSource, TargetRef, VariableId, ZoneKind,
 };
 
 /// What the entry operations of one entrant do and give.
@@ -56,6 +56,44 @@ pub(super) fn run(
         changes,
         counters: GameInt::new(counters),
     })
+}
+
+/// The game with the planned token `entrant` in it, for what reads an entrant
+/// before it enters (rules 614.12 and 614.13). As a card that waits to enter,
+/// it is an object that is not on the battlefield, so no operation takes it
+/// among the permanents. `None` when the entrant is an object already.
+pub(super) fn with_planned(
+    engine: &MagicEngine,
+    entrant: ObjectId,
+    mutations: &[ResolutionMutation],
+) -> Result<Option<MagicEngine>, EngineFault> {
+    if engine.state.objects().get(entrant).is_some() {
+        return Ok(None);
+    }
+    // The arena gives identities in order, so the tokens that were planned
+    // before this one wait with it.
+    let mut waiting = Vec::new();
+    for mutation in mutations {
+        let ResolutionMutation::Events(events) = mutation else {
+            continue;
+        };
+        for event in events {
+            let mut event = event.clone();
+            let MagicEventKind::ObjectCreated { object, .. } = &mut event else {
+                continue;
+            };
+            let found = object.id == entrant;
+            if engine.state.objects().get(object.id).is_none() {
+                object.location = engine.location(ZoneKind::Exile, None);
+                object.role = ObjectRole::ZoneCard;
+                waiting.push(event);
+            }
+            if found {
+                return after(engine, entrant, &[InitialMutation::Events(waiting)]).map(Some);
+            }
+        }
+    }
+    Err(EngineFault::InvalidResolutionEffect)
 }
 
 /// The game after `changes`, so that a later operation reads them.

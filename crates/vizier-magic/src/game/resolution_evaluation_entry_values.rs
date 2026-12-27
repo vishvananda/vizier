@@ -208,10 +208,33 @@ pub(in crate::game) fn admit_unasked(
     };
     let open = super::has_open_choice(view, &request);
     *mutations = request.mutations;
-    if open? {
+    if open? || creates_an_operator(view, mutations)? {
         return Err(EngineFault::UnsupportedSpellProgram);
     }
     settle_offers(view, mutations)
+}
+
+/// Whether a planned token runs an operation before it enters. Only the
+/// continuation of a resolution runs one, so without it the token would
+/// enter without its operation.
+fn creates_an_operator(
+    view: &MagicEngine,
+    mutations: &[ResolutionMutation],
+) -> Result<bool, EngineFault> {
+    let mut found = false;
+    super::inspect(mutations, &mut |operand| {
+        if matches!(operand, super::EntryOperandRef::Created(_))
+            && let Some((_, abilities)) = operand.entry(view)
+        {
+            found |= view
+                .pack
+                .entry_operation_programs(&abilities)
+                .next()
+                .is_some();
+        }
+        Ok(())
+    })?;
+    Ok(found)
 }
 
 /// A card turned face down before it enters has no printed ability to offer

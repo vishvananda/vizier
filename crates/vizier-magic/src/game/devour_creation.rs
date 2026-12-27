@@ -7,7 +7,7 @@ use super::super::entry_integer::{
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     CardSubstrate, CauseRef, ObjectProvenance, ObjectReference, Representation, ResolutionMutation,
-    RulesSource, ZoneChangeRequest,
+    RulesSource,
 };
 use vizier_core::ObjectId;
 
@@ -15,7 +15,7 @@ pub(super) fn after_sacrifices(
     engine: &MagicEngine,
     resolver: ObjectId,
     cause: CauseRef,
-    sacrifices: &[ZoneChangeRequest],
+    before: Vec<ResolutionMutation>,
     mutations: &mut [ResolutionMutation],
 ) -> Result<(), EngineFault> {
     let mut creations = 0;
@@ -23,7 +23,7 @@ pub(super) fn after_sacrifices(
         creations += usize::from(matches!(operand, EntryOperandRef::Created(_)));
         Ok(())
     })?;
-    if creations == 0 || sacrifices.is_empty() {
+    if creations == 0 || before.is_empty() {
         return Ok(());
     }
     // Sacrificed cards create successor incarnations before the created token
@@ -32,7 +32,7 @@ pub(super) fn after_sacrifices(
         &engine.state,
         RulesSource::Object(ObjectReference::Live(resolver)),
         cause,
-        vec![ResolutionMutation::ZoneChanges(sacrifices.to_vec())],
+        before,
     )?;
     let mut ids = after
         .objects()
