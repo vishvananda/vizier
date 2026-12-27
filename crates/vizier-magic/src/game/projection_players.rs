@@ -40,7 +40,7 @@ impl MagicEngine {
             speed: state.speed.value,
             speed_increase_triggered: state.speed.triggered_turn
                 == Some(self.active_flow().turn.turn),
-            hand_size: checked_len(hand.len()),
+            hand_size: self.cards_among(hand),
             hand: if self.viewer_controls_player(viewer, player)
                 || self.hand_revealed_to_all(Some(player))
             {

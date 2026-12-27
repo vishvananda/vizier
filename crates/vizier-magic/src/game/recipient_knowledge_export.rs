@@ -121,8 +121,13 @@ impl MagicEngine {
             .get(region)
             .filter(|region| region.containers.is_empty())
             .ok_or(RecipientStreamError::UnsupportedDomain)?;
-        let count = u32::try_from(region.loose_objects.len())
-            .map_err(|_| RecipientStreamError::UnsupportedDomain)?;
+        // A token that returned to a hand is no card of it, as in the view.
+        let count = if region.kind == ZoneKind::Hand {
+            self.cards_among(&region.loose_objects)
+        } else {
+            u32::try_from(region.loose_objects.len())
+                .map_err(|_| RecipientStreamError::UnsupportedDomain)?
+        };
         let mut minimum = BTreeMap::<CardDefId, u32>::new();
         let mut positions = BTreeMap::new();
         for (index, object, definition) in self.retained_region_definitions(viewer, region.id) {
