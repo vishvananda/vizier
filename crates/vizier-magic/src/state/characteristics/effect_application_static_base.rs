@@ -1,5 +1,5 @@
 //! Constant static base values share layer 7b and timestamp order with resolved effects.
-use super::super::static_matching::MatchingScope;
+use super::super::static_matching::{LayersRead, MatchingScope};
 use super::super::{CharacteristicQuery, matching_static_contributions_for_scope};
 use super::{
     CharacteristicEffectApplication, CharacteristicError, ContinuousLayer, CurrentCharacteristics,
@@ -50,6 +50,7 @@ pub(super) fn apply(
                 include_retained,
                 granted: true,
                 defer_keywords: false,
+                layers: LayersRead::Any,
             },
         )?
     } else {

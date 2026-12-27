@@ -11,7 +11,7 @@ use std::sync::Arc;
 use vizier_content_magic::{AbilityDefId, AbilityKind, DefinitionCatalog, StaticOperation};
 use vizier_core::ObjectId;
 
-use super::static_matching::MatchingScope;
+use super::static_matching::{LayersRead, MatchingScope};
 use super::{
     CharacteristicEffectOperation, CharacteristicError, CharacteristicQuery, CharacteristicRules,
     derive_for_guard, layer_order, matching_static_contributions_for_scope, memo,
@@ -98,6 +98,7 @@ fn collect(
                 include_retained: true,
                 granted: false,
                 defer_keywords: false,
+                layers: LayersRead::Any,
             },
         )?;
         if !contributions.iter().any(|contribution| {

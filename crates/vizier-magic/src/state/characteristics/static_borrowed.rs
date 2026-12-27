@@ -14,7 +14,7 @@ use vizier_content_magic::{
 use vizier_core::ObjectId;
 
 use super::permanent_set::derive_lent;
-use super::static_matching::MatchingScope;
+use super::static_matching::{LayersRead, MatchingScope};
 use super::{
     CharacteristicError, CharacteristicQuery, CharacteristicRules, CurrentCharacteristics,
     MagicState, matching_static_contributions_for_scope,
@@ -97,6 +97,7 @@ pub(super) fn lenders<T: Copy>(
                     include_retained: true,
                     granted: true,
                     defer_keywords: false,
+                    layers: LayersRead::Any,
                 },
             )?;
             pending.extend(theirs.iter().filter_map(|other| {
@@ -134,6 +135,7 @@ pub(crate) fn lent_once(
             include_retained: true,
             granted: true,
             defer_keywords: false,
+            layers: LayersRead::Any,
         },
     )?;
     let mut lent = Vec::new();
