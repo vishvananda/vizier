@@ -48,13 +48,17 @@ pub(super) fn restore(
         .role
         .clone();
     let meta = pending_meta(engine, choice.command_player);
-    let mut outcome = match role {
-        ObjectRole::Spell(role) => engine.resolve_spell(meta, object, &role),
-        ObjectRole::StackAbility(role) => engine.resolve_stack_ability(meta, object, &role),
-        ObjectRole::ZoneCard
-        | ObjectRole::Permanent(_)
-        | ObjectRole::Emblem { .. }
-        | ObjectRole::InherentAbility(_) => return Err(invalid),
+    let mut outcome = match (life::accepted_again(engine, meta, object), role) {
+        (Some(outcome), _) => outcome,
+        (None, ObjectRole::Spell(role)) => engine.resolve_spell(meta, object, &role),
+        (None, ObjectRole::StackAbility(role)) => engine.resolve_stack_ability(meta, object, &role),
+        (
+            None,
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::Emblem { .. }
+            | ObjectRole::InherentAbility(_),
+        ) => return Err(invalid),
     };
     record_pending(engine, meta, outcome.clone());
     for &previous in &choice.prior {

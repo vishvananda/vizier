@@ -255,7 +255,9 @@ pub(super) fn resolve_again(
     }
     let original = meta;
     meta.base_revision = engine.state.revision;
-    let outcome = engine.resolve_top(meta, object);
+    // An optional ability that asked was accepted; it is not asked again.
+    let outcome = super::life_replacement::accepted_again(engine, meta, object)
+        .unwrap_or_else(|| engine.resolve_top(meta, object));
     if let Some(stored) = engine
         .idempotency
         .get_mut(&(original.actor, original.command_id))

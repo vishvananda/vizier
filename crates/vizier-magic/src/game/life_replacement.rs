@@ -549,6 +549,26 @@ pub(super) fn validate(
     Ok(())
 }
 
+/// The optional ability on top of the stack. Its order question is asked only
+/// after its controller accepted it, and nothing of the answer is committed.
+/// The same resolution is planned again with that answer (rule 608.2c).
+pub(in crate::game) fn accepted_again(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+) -> Option<MagicOutcome> {
+    let ability = match &engine.rules_query().object(object)?.role {
+        ObjectRole::StackAbility(ability) => ability.as_ref().clone(),
+        ObjectRole::Spell(_)
+        | ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::Emblem { .. }
+        | ObjectRole::InherentAbility(_) => return None,
+    };
+    super::optional_resolution::choice(engine, object, &ability)?;
+    Some(engine.resolve_stack_ability_optional_outcome(meta, object, true, None))
+}
+
 pub(super) fn suspend(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -617,9 +637,15 @@ pub(super) fn resume(
     let gone = engine
         .player(original_meta.player)
         .is_none_or(|player| !matches!(player.participation, PlayerParticipation::Playing));
-    let outcome = match pending_stack_object(engine) {
-        Some(object) if gone => engine.resolve_top(original_meta, object),
-        Some(_) | None => engine.execute(original_meta, &original_command),
+    let object = pending_stack_object(engine);
+    let accepted = match object {
+        Some(object) => accepted_again(engine, original_meta, object),
+        None => None,
+    };
+    let outcome = match (accepted, object) {
+        (Some(outcome), _) => outcome,
+        (None, Some(object)) if gone => engine.resolve_top(original_meta, object),
+        (None, Some(_) | None) => engine.execute(original_meta, &original_command),
     };
     if matches!(
         outcome,

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries62.the_doubling_effect_is_chosen_first_for_a_moved_counter";
+case = "The controller applies Doubling Season first to the counter that is moved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "persistence:entries62-counter-order-first"];
+covers = ["122.5", "616.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "3eab4c00-a8ae-4912-bee1-68376de700a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $hs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g;
+  A choose for $card choice 0 = true;
+  checkpoint;
+  A choose for $ds choice 0 = true;
+}
