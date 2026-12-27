@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMD.malfegor-blocked-on-the-ground";
+case = "A creature without flying cannot block Malfegor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Malfegor"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "52e1546a-63eb-48d7-acc4-81b912aabc90" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$b1 -> $card];
+}
