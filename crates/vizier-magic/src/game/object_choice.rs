@@ -710,6 +710,11 @@ impl MagicEngine {
             // Prepared copy entry continues with the copied value declarations.
         } else if controlled_play_suspended || next_exile_play {
             // The instructed cast installed its own normal cast continuation.
+        } else if context == ObjectChoiceContext::CopyEntry
+            && self.in_flight.is_some()
+            && !outcome.refused()
+        {
+            // The entry of the copy asks its own question (rule 614.12a).
         } else if resolution_choice_suspended || attacker_payment_suspended {
             // The selection continuation or its payment boundary is already installed.
         } else if entry_question_suspended {

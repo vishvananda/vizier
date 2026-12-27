@@ -74,12 +74,28 @@ pub(in crate::game) fn initial(
         .ok_or(EngineFault::StackObject)?;
     let evaluation = match &state.role {
         ObjectRole::Spell(spell) => {
-            let copy = state
-                .representation
-                .card_like()
-                .and_then(|card| card.copy.as_deref());
+            // The spell keeps no copy that was chosen as it resolves. The
+            // one answer of that choice derives it.
+            let chosen = match entry_answers {
+                [Some(source)] => crate::game::copy_entry::prepared_copy(
+                    engine,
+                    object,
+                    spell.controller,
+                    &[*source],
+                ),
+                _ => None,
+            };
+            let copy = chosen.as_ref().or_else(|| {
+                state
+                    .representation
+                    .card_like()
+                    .and_then(|card| card.copy.as_deref())
+            });
             if super::applicable(engine, object, copy) {
                 let mut evaluation = spell_evaluation(engine, object, copy)?;
+                if chosen.is_some() {
+                    evaluation.entry_copy_answers = entry_answers.to_vec();
+                }
                 evaluation
                     .requests
                     .push_back(EvaluationRequest::EntryDevour(EntryDevourInstruction {

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers61.clone_of_living_lore_is_asked_once";
+case = "A Clone copies Living Lore and exiles Shock, so it is a 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["614.5", "707.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "7c48c341-1d56-4210-9d86-181ebb206098" as $ll { owner = A; zone = hand;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $dv { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = graveyard;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $ll;
+  A choose for $ll choice 0 = [$dv];
+  A cast $cl;
+  A choose for $cl choice 0 = $ll;
+  A choose for $cl choice 0 = [$s];
+}

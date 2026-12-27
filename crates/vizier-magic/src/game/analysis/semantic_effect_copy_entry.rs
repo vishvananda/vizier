@@ -74,6 +74,7 @@ impl SemanticReferenceGraph {
                     choice.kind,
                     crate::ObjectGroupChoiceKind::SacrificePermanents
                         | crate::ObjectGroupChoiceKind::RevealHandCards
+                        | crate::ObjectGroupChoiceKind::CostPayment
                 )
             })
     }
