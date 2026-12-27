@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RNA.undercity-scavenger";
+case = "Undercity Scavenger sacrifices a creature, gets two counters and scries two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Undercity Scavenger"];
+covers = ["603.6a", "118.12", "701.22a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5146ae31-9578-46e3-be78-eb90e4ba48cd" as $c { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $c;
+  A choose for $c choice 0 = [$s1];
+  A choose for $c choice 0 = [];
+  A choose for $c choice 0 = ordered [$a1, $a2];
+}
