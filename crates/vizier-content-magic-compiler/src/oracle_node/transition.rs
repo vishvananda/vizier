@@ -296,6 +296,8 @@ pub(super) fn return_transformed(
     ))
 }
 
+/// Return `card` from the graveyard with its back face up under `controller`
+/// (rule 712.14a). A card without a back face stays where it is.
 fn graveyard_return(
     scope: &mut Scope,
     card: vizier_rules::Register,

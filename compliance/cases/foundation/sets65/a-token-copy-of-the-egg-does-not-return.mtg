@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets65.a_token_copy_of_the_egg_does_not_return";
+case = "A sacrificed token copy of the Egg ceases to exist and nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Biolume Egg // Biolume Serpent"];
+covers = ["111.7", "712.14a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "7af3876e-5297-46e6-936e-6c8344f4b6ac" as $egg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $card { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $egg;
+  A activate $altar ability printed 1 choosing { sacrifice = $created_token_1; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
