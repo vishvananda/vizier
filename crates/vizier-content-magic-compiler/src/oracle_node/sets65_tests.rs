@@ -33,3 +33,12 @@ fn a_stated_x_is_marked_only_where_it_reads_the_exiled_card() {
         "{X}, {T}: Draw a card. X is the number of cards in your hand."
     ));
 }
+
+#[test]
+fn a_sacrificed_card_returns_transformed_at_a_later_step() {
+    let audit = super::tests::audit(
+        "Creature — Serpent Egg",
+        "When you sacrifice this creature, return it to the battlefield transformed under its owner's control at the beginning of the next end step.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

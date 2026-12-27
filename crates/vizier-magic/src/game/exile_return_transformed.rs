@@ -60,8 +60,18 @@ pub(super) fn plan_from_graveyard(
     let Some(owner) = query.owner(*card) else {
         return Ok(None);
     };
-    let graveyard = query.location(ZoneKind::Graveyard, Some(owner));
-    let Some(mut request) = transformed_entry_request(query, *card, graveyard, controller, tapped)?
+    // A card that a replacement sent to exile instead is found there, as
+    // the object that the event made (rule 400.7).
+    let exile = query.location(ZoneKind::Exile, None);
+    let origin = if query
+        .object(*card)
+        .is_some_and(|state| state.location == exile)
+    {
+        exile
+    } else {
+        query.location(ZoneKind::Graveyard, Some(owner))
+    };
+    let Some(mut request) = transformed_entry_request(query, *card, origin, controller, tapped)?
     else {
         return Ok(None);
     };
