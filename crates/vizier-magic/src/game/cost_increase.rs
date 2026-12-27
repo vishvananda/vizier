@@ -1,8 +1,8 @@
 use crate::state::MagicCost as _;
 use vizier_content_magic::{
-    AbilityTrait, ManaKind, StaticActivatedAbilityFilter, StaticActivatedAbilityTargetRelation,
-    StaticCostModifier, StaticGenericCostModification, StaticObjectRelation,
-    decode_static_cost_modifier,
+    AbilityTrait, ManaKind, ProgramId, StaticActivatedAbilityFilter,
+    StaticActivatedAbilityTargetRelation, StaticCostModifier, StaticGenericCostModification,
+    StaticObjectRelation, decode_static_cost_modifier,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -544,34 +544,9 @@ impl MagicEngine {
                         }
                         _ => matched.push((
                             RulesSource::Object(ObjectReference::Live(source)),
-                            if let StaticCostModifier::SelfSpellReductionByCount {
-                                generic,
-                                register,
-                                ..
-                            } = modifier
-                            {
-                                super::cost_count::modification(
-                                    self, generic, register, condition?, caster?, source,
-                                )?
-                            } else if let StaticCostModifier::FilteredSpellAdjustment {
-                                generic,
-                                increase,
-                                count: Some(register),
-                                ..
-                            } = modifier
-                            {
-                                super::cost_count::adjustment(
-                                    self,
-                                    generic,
-                                    increase,
-                                    register,
-                                    condition?,
-                                    source,
-                                    subject.object_opt()?,
-                                )?
-                            } else {
-                                cost_modification(modifier)
-                            },
+                            self.generic_modification(
+                                modifier, condition, caster, source, subject,
+                            )?,
                         )),
                     }
                 }
@@ -637,6 +612,50 @@ impl MagicEngine {
             increases: applied.increases,
             reductions: applied.reductions,
         })
+    }
+
+    /// The generic mana that one matched modifier adds or takes off, with
+    /// the number that it counts.
+    fn generic_modification(
+        &self,
+        modifier: StaticCostModifier<'_>,
+        condition: Option<ProgramId>,
+        caster: Option<PlayerId>,
+        source: ObjectId,
+        subject: InFlightSubject,
+    ) -> Option<StaticGenericCostModification> {
+        if modifier == StaticCostModifier::CommanderSpellReductionPerCast {
+            return Some(StaticGenericCostModification::Reduce {
+                amount: super::commander_cast::casts(self, subject.object_opt()?)?,
+                minimum_total_mana: 0,
+            });
+        }
+        if let StaticCostModifier::SelfSpellReductionByCount {
+            generic, register, ..
+        } = modifier
+        {
+            return super::cost_count::modification(
+                self, generic, register, condition?, caster?, source,
+            );
+        }
+        if let StaticCostModifier::FilteredSpellAdjustment {
+            generic,
+            increase,
+            count: Some(register),
+            ..
+        } = modifier
+        {
+            return super::cost_count::adjustment(
+                self,
+                generic,
+                increase,
+                register,
+                condition?,
+                source,
+                subject.object_opt()?,
+            );
+        }
+        Some(cost_modification(modifier))
     }
 
     /// What the objects of a counted additional cost take off the total cost
@@ -1153,6 +1172,12 @@ impl MagicEngine {
                 .targets()
                 .any(|target| target == &TargetRef::Object(modifier_source)),
             (
+                InFlightSubject::Cast(id) | InFlightSubject::CastBack(id),
+                StaticCostModifier::CommanderSpellReductionPerCast,
+            ) => self.controller(modifier_source).is_some_and(|controller| {
+                crate::state::commander::commanders(&self.state, id).contains(&controller)
+            }),
+            (
                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
                 StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol,
             )
@@ -1391,7 +1416,8 @@ const fn cost_modification(modifier: StaticCostModifier<'_>) -> StaticGenericCos
         }
         StaticCostModifier::SelfSpellReductionByCount { .. }
         | StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
-        | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
+        | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol
+        | StaticCostModifier::CommanderSpellReductionPerCast => {
             unreachable!()
         }
     }

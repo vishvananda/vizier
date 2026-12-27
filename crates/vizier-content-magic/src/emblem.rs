@@ -247,6 +247,7 @@ pub fn emblem_cost_modifier_supported(program: &vizier_rules::Program) -> bool {
         | M::ActivatedAbility { .. }
         | M::ControllerNonmanaActivationReduction { .. }
         | M::SpellSacrificeSwampPerBlackManaSymbol
+        | M::CommanderSpellReductionPerCast
         | M::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => false,
     }
 }

@@ -282,6 +282,10 @@ pub enum StaticCostModifier<'a> {
     },
     SpellSacrificeSwampPerBlackManaSymbol,
     ActivatedAbilitySacrificeSwampPerBlackManaSymbol,
+    /// A commander that the controller of the rule designated costs {1} less
+    /// for each time it was cast from the command zone this game, by any
+    /// caster (CR 601.2f, 903.8).
+    CommanderSpellReductionPerCast,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -384,6 +388,18 @@ fn decode_spell(program: &Program) -> Result<StaticCostModifier<'_>, StaticCostM
         ] if inputs.is_empty()
     ) {
         return Ok(StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol);
+    }
+    if matches!(
+        program.operations.as_slice(),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::CommanderSpellCostReductionPerCast,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.is_empty()
+    ) {
+        return Ok(StaticCostModifier::CommanderSpellReductionPerCast);
     }
     if let [
         Operation::ConstInt {

@@ -140,6 +140,23 @@ pub(super) fn form(
     None
 }
 
+/// "Your commander costs {1} less to cast for each time it's been cast from
+/// the command zone this game."
+fn commander_reduction(filter: &ir::ObjectFilter, modifier: &ir::SpellCostModifier) -> bool {
+    let ir::SpellCostModifier::Reduce { reductions, .. } = modifier else {
+        return false;
+    };
+    let [each] = reductions.as_slice() else {
+        return false;
+    };
+    super::super::vocabulary::own_commander(filter)
+        && each.color.is_none()
+        && matches!(
+            super::super::values::object_property::command_casts_of(&each.amount),
+            Some(ir::ObjectRef::Affected)
+        )
+}
+
 fn stack_restriction(
     lowering: &mut Lowering,
     affected: &ir::EffectSubjects,
@@ -186,6 +203,14 @@ fn stack_restriction(
     if let [ir::Change::SpellCost(modifier)] = changes
         && lowering.battlefield_only()
     {
+        if commander_reduction(filter, modifier) {
+            return Ok(super::super::library_access::restriction(
+                crate::compiler_effects::constant_restriction_program(
+                    Vec::new(),
+                    RestrictionKind::CommanderSpellCostReductionPerCast,
+                ),
+            ));
+        }
         // `EmitSpellCostAdjustment` holds one constant amount.
         if counted_cost(modifier) {
             return Err(lowering.refuse(

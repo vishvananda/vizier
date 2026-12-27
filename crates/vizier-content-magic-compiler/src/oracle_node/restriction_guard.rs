@@ -479,6 +479,7 @@ fn cost_place(modifier: StaticCostModifier<'_>, exact: bool) -> Result<Place, &'
         C::ActivatedAbility { .. } | C::ControllerNonmanaActivationReduction { .. } => {
             Err("guarded activation cost")
         }
+        C::CommanderSpellReductionPerCast => Err("guarded commander cost"),
         C::SpellSacrificeSwampPerBlackManaSymbol
         | C::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => Err("guarded sacrifice cost"),
     }

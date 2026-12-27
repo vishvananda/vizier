@@ -211,6 +211,7 @@ fn matched(
         | StaticCostModifier::SpellSubtypeReduction { .. }
         | StaticCostModifier::SpellTargetReduction { .. }
         | StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
+        | StaticCostModifier::CommanderSpellReductionPerCast
         | StaticCostModifier::SelfSpellReductionIfControlsSubtype { .. }
         | StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
         | StaticCostModifier::SelfSpellReductionByCount { .. }
