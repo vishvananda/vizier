@@ -226,8 +226,9 @@ pub(super) fn gained(
 }
 
 /// "You may play one of those cards this turn" can be written as an action
-/// with a use limit each turn. For an effect that ends with the turn, the
-/// limit is the count of the grant's uses. `None` is another action.
+/// with a use limit. A limit in total is the count of the grant's uses, and a
+/// limit each turn is too for an effect that ends with the turn. `None` is
+/// another action.
 pub(super) fn limited_action(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -246,8 +247,12 @@ pub(super) fn limited_action(
     else {
         return None;
     };
-    let Some(ir::PlayLimit::EachTurn(uses)) = limit else {
-        return None;
+    let (uses, each_turn) = match limit {
+        Some(ir::PlayLimit::EachTurn(uses)) => (uses, true),
+        Some(ir::PlayLimit::Total(uses)) => (uses, false),
+        Some(ir::PlayLimit::OnePerCardType(_) | ir::PlayLimit::OnePerColorEachTurn) | None => {
+            return None;
+        }
     };
     // The permission is over cards of an earlier instruction.
     if (matches!(cards, ir::ObjectSet::Zone { .. }) && narrowed(cards).is_none())
@@ -266,7 +271,7 @@ pub(super) fn limited_action(
     let (Some(uses), true) = (uses, held) else {
         return None;
     };
-    if !matches!(effect.duration, ir::Duration::EndOfTurn)
+    if each_turn && !matches!(effect.duration, ir::Duration::EndOfTurn)
         || !matches!(
             actor,
             ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController)
