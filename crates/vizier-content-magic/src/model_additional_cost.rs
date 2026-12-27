@@ -345,7 +345,8 @@ impl AdditionalCostDefinition {
             | Self::ExileCardFromHand { count: held, .. }
             | Self::RevealCardsFromHand { count: held, .. }
             | Self::RemoveCountersExact { count: held, .. }
-            | Self::PayPlayerCounters { count: held, .. } => *held = count,
+            | Self::PayPlayerCounters { count: held, .. }
+            | Self::DiscardRandomCards(held) => *held = count,
             Self::ReturnPermanentsToHand { count: held, .. }
             | Self::RemoveSourceCounters { count: held, .. } => {
                 *held = NumberExpr::Constant(i64::from(count));
@@ -398,7 +399,6 @@ impl AdditionalCostDefinition {
             | Self::TapPermanent(_)
             | Self::TapCreaturesTotalPower { .. }
             | Self::DiscardLastCardDrawnThisTurn
-            | Self::DiscardRandomCards(_)
             | Self::GainLife { .. }
             | Self::DiscardCard { .. } => return None,
         }

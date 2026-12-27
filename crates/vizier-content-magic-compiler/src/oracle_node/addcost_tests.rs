@@ -55,13 +55,9 @@ fn mandatory_discard_and_sacrifice_belong_to_the_spell() {
 fn costs_and_spell_shapes_without_a_proved_binding_are_refused() {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
-    for text in [
-        "As an additional cost to cast this spell, discard three cards.\nDraw two cards.",
-        "As an additional cost to cast this spell, discard X cards at random.\nDraw two cards.",
-    ] {
-        let (path, result) = compiler.compile_with_path(&source(text), &rules);
-        assert!(result.is_err(), "{text}: {path:?}");
-    }
+    let text = "As an additional cost to cast this spell, discard three cards.\nDraw two cards.";
+    let (path, result) = compiler.compile_with_path(&source(text), &rules);
+    assert!(result.is_err(), "{text}: {path:?}");
     // A mandatory cost of a modal spell is paid as its modes are announced
     // (rule 601.2b).
     let modal = "As an additional cost to cast this spell, discard a card.\nChoose one —\n• Draw a card.\n• You gain 2 life.";
