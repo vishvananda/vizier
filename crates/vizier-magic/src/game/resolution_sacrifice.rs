@@ -50,7 +50,9 @@ impl super::query::RulesQuery<'_> {
             super::triggers::resolution_trigger_player(*self, ability, sacrifice.controller)?;
         self.player(controller)?;
         let battlefield = self.location(ZoneKind::Battlefield, None);
+        // The controller of a departed host chooses among all they control.
         let requires_attached_object = !sacrifice.source_only
+            && sacrifice.controller != vizier_content_magic::TriggerPlayer::SubjectController
             && self.resolution_sacrifice_is_bound_to_attached_object(ability);
         let predicate = super::text_words::ability_predicate(
             *self,

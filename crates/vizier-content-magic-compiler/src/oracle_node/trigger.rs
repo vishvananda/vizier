@@ -557,9 +557,10 @@ impl NodeTrigger {
         match actor {
             crate::TriggerPlayer::SubjectController => {
                 self.spec.event == TriggerEventKind::ZoneChange
-                    && self.spec.subject == TriggerSubject::Any
                     && self.spec.from_zone == Some(AbilityZone::Battlefield)
-                    && self.spec.to_zone == Some(AbilityZone::Graveyard)
+                    && (self.spec.subject == TriggerSubject::AttachedObject
+                        || self.spec.subject == TriggerSubject::Any
+                            && self.spec.to_zone == Some(AbilityZone::Graveyard))
                     && self.spec.additional_events.is_empty()
                     && self.captures.is_none()
             }
