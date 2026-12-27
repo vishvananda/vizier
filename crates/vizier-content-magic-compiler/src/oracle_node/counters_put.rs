@@ -20,6 +20,14 @@ pub(super) struct Puts<'a> {
 }
 
 impl Puts<'_> {
+    /// Whether the question is for lore counters that the ability controller
+    /// put.
+    pub(super) fn own_lore(&self) -> bool {
+        matches!(self.by, Some(ir::PlayerRef::AbilityController))
+            && self.kind.and_then(super::vocabulary::resolved_counter)
+                == Some(vizier_content_magic::CounterKind::Lore)
+    }
+
     pub(super) fn predicate(
         self,
         lowering: &mut Lowering,
