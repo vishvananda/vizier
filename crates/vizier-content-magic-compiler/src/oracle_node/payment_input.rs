@@ -25,7 +25,7 @@ pub(super) enum PaidObject {
     CastingSacrifice,
     /// One controlled creature exiled as the named casting cost.
     CastingExileCreature(u32),
-    ExiledCard,
+    ExiledCard(u32),
     /// The card that the activation cost exiled from the hand, by the part of
     /// the cost. Only a comparison reads it, as it was paid.
     HandCard(u32),
@@ -139,9 +139,18 @@ impl PaidObject {
                 zone: crate::AbilityZone::Graveyard, card_types
             })
         ] if card_types == &[PermanentType::Creature])
-            && matches!(cost.parts.as_slice(), [ir::CostPart::Move { .. }])
         {
-            return Some(Self::ExiledCard);
+            // Mana and the tap symbol take no object, so the one move is
+            // the part that exiled the card.
+            let mut moves = cost
+                .parts
+                .iter()
+                .enumerate()
+                .filter(|(_, part)| matches!(part, ir::CostPart::Move { .. }));
+            let (index, _) = moves.next()?;
+            if moves.next().is_none() {
+                return Some(Self::ExiledCard(u32::try_from(index).ok()?));
+            }
         }
         if let Some(index) = hand_card(activation, cost) {
             return Some(Self::HandCard(index));
@@ -578,7 +587,14 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         | PaidObject::CastingWitness => return None,
         // Nothing moves, so each view and phase names the same card.
         PaidObject::CastingRevealed => true,
-        PaidObject::ExiledCard | PaidObject::CastingExiledCard => matches!(
+        // The card that the cost exiled is read as it is now, or as it was
+        // before the payment (rule 608.2h).
+        PaidObject::ExiledCard(_) => matches!(
+            (view, phase),
+            (ir::CostObjectView::Performed, ir::ObjectPhase::After)
+                | (ir::CostObjectView::Inputs, ir::ObjectPhase::Before)
+        ),
+        PaidObject::CastingExiledCard => matches!(
             (view, phase),
             (ir::CostObjectView::Performed, ir::ObjectPhase::After)
         ),
@@ -603,11 +619,11 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         (
             PaidObject::Activation(index)
             | PaidObject::Discard(index)
-            | PaidObject::ValueOnly(index),
+            | PaidObject::ValueOnly(index)
+            | PaidObject::ExiledCard(index),
             ir::PaymentRef::Activation,
         ) => index,
-        (PaidObject::ExiledCard, ir::PaymentRef::Activation)
-        | (
+        (
             PaidObject::Casting
             | PaidObject::CastingSacrifice
             | PaidObject::CastingExiledCard
@@ -626,7 +642,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
             _,
         )
         | (
-            PaidObject::ExiledCard
+            PaidObject::ExiledCard(_)
             | PaidObject::Activation(_)
             | PaidObject::Discard(_)
             | PaidObject::ValueOnly(_),
@@ -1026,11 +1042,12 @@ mod tests {
         assert!(object(&mut scope, &input(Payment::Activation, vec![0])).is_none());
         assert!(object(&mut scope, &spell).is_some());
         let mut scope = Scope {
-            payment_input: Some(PaidObject::ExiledCard),
+            payment_input: Some(PaidObject::ExiledCard(0)),
             ..Scope::default()
         };
+        assert!(object(&mut scope, &input(Payment::Activation, vec![0])).is_some());
         for invalid in [
-            input(Payment::Activation, vec![0]),
+            input(Payment::Activation, vec![1]),
             query(
                 Payment::Activation,
                 vec![0],
