@@ -420,6 +420,22 @@ fn ask_player_set(
             NodeCapability::Engine("player choice outside the resolution of a stack object"),
         ));
     }
+    let chosen = ask_among(lowering, scope, ("Operation", operation), players)?;
+    scope.resolution_player = Some(chosen);
+    scope.named_players.push(chosen);
+    lowering.chooses_player = true;
+    Ok(())
+}
+
+/// The controller chooses one player of a set that the game describes, such
+/// as the players tied for the lowest life total (rule 608.2d). The matching
+/// players are gathered into the offered options. Work: linear in the players.
+pub(super) fn ask_among<T: serde::Serialize>(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (kind, node): (&'static str, &T),
+    players: &ir::PlayerSet,
+) -> Lowered<vizier_rules::Register> {
     let visited = lowering.field("options", |lowering| {
         super::players::visited_players(lowering, scope, players)
     })?;
@@ -434,8 +450,8 @@ fn ask_player_set(
                 super::receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
             else {
                 return Err(lowering.refuse(
-                    "Operation",
-                    operation,
+                    kind,
+                    node,
                     NodeCapability::Engine(super::receipt::GATHERED_SETS_SPENT),
                 ));
             };
@@ -474,10 +490,7 @@ fn ask_player_set(
             chosen
         }
     };
-    scope.resolution_player = Some(chosen);
-    scope.named_players.push(chosen);
-    lowering.chooses_player = true;
-    Ok(())
+    Ok(chosen)
 }
 
 /// Ask the controller for one player where the choice is printed (rule

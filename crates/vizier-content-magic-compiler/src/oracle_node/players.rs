@@ -743,6 +743,14 @@ pub(super) fn chosen(
     } else {
         None
     };
+    // A described set, such as the players with the lowest life total.
+    let described = matches!(
+        players,
+        ir::PlayerSet::Matching { .. } | ir::PlayerSet::Intersection(..)
+    );
+    if described && resolves && scope.loop_player.is_none() {
+        return super::chosen::ask_among(lowering, scope, ("PlayerRef", player), players);
+    }
     let Some((selector, inputs)) = domain.filter(|_| resolves && scope.loop_player.is_none())
     else {
         return Err(lowering.refuse(
