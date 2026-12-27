@@ -67,7 +67,14 @@ pub(crate) fn valid_capture(
         && (trigger.subject == TriggerSubject::SimultaneousMatching
             || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch)))
         && trigger.intervening_condition.is_none()
-        && trigger.condition_program.is_none()
+        // A condition of the event alone is tested before the members are
+        // stored, and it reads none of them.
+        && trigger.condition_program.is_none_or(|id| {
+            catalog.program(id).is_some_and(|program| {
+                program.kind == ProgramKind::TriggerEventCondition
+                    && !crate::reads_event_values(program)
+            })
+        })
         && !hides_members(trigger.from_zone, trigger.to_zone)
         && ability.mode_choice.is_none()
         && ability.resolution_payment.is_none()

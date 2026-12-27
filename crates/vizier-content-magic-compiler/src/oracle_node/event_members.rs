@@ -178,6 +178,28 @@ pub(super) fn acted(
     )))
 }
 
+/// The only condition of the trigger is that its controller is the monarch
+/// as the event happens ("while you're the monarch"). It reads no member, so
+/// the body still gets every one. A turn condition has no run yet: the one
+/// card that prints it is a plane whose program the catalog refuses.
+pub(super) fn guards_the_event_alone(ability: &ir::Ability) -> bool {
+    let ir::Ability::Triggered {
+        event: ir::EventSpec::Filtered { condition, .. },
+        intervening_if: None,
+        ..
+    } = ability
+    else {
+        return false;
+    };
+    matches!(
+        condition,
+        ir::Condition::PlayerState {
+            player: ir::PlayerRef::AbilityController,
+            state: ir::PlayerState::Monarch,
+        }
+    )
+}
+
 /// Make the trigger of a body that read the members keep them. The list takes
 /// the place of each other value that the trigger could store.
 pub(super) fn keep(

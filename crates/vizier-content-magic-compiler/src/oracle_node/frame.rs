@@ -1253,7 +1253,8 @@ fn lower_triggered(
     staged::finish_trigger(lowering, ability, &mut trigger, &mut body)?;
     trigger_player::bind_you(lowering, &trigger, &mut body)?;
     if reads_members {
-        super::event_members::keep(lowering, ability, &mut trigger, &body, conditional, limited)?;
+        let guarded = conditional && !super::event_members::guards_the_event_alone(ability);
+        super::event_members::keep(lowering, ability, &mut trigger, &body, guarded, limited)?;
     }
     let announced = !announcement.targets.is_empty();
     super::group_trigger::check(lowering, ability, &trigger, announced, &body)?;
