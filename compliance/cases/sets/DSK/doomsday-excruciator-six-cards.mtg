@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DSK.doomsday-excruciator-six-cards";
+case = "A library of six cards or fewer keeps every card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Doomsday Excruciator"];
+covers = ["608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6 };
+  mana B = {};
+  card oracle "ad0db433-a406-4ef0-8ffa-416af610c4e7" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a7;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+  }
+}
+
+actions {
+  A cast $d;
+}
