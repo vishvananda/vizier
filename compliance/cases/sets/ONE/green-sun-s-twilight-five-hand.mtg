@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ONE.green-sun-s-twilight-five-hand";
+case = "At five both chosen cards may go to the hand instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Green Sun's Twilight"];
+covers = ["107.3a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 6 };
+  mana B = {};
+  card oracle "0221330a-3e7a-40aa-9c78-85c88a4c1a53" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; }
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $f1 { owner = A; }
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $f2 { owner = A; }
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $f3 { owner = A; }
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $f4 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; }
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 5; };
+  A choose for $card choice 0 = [$bear, $land];
+  A choose for $card choice 0 = 2;
+}
