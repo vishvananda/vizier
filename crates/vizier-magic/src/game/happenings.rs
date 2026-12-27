@@ -13,9 +13,9 @@ use super::EngineFault;
 use super::query::RulesQuery;
 use super::turn_history::GameObservations;
 use crate::state::{
-    CounterKindId, Happening, HistoryFactKind, HistoryObservation, HistoryObservationKind,
-    MagicEventKind, MagicState, ObjectReference, ObjectRole, ZoneChangeBatch, ZoneKind,
-    ZoneMoveReason,
+    CounterKindId, EXCESS_DAMAGE_LIMIT, Happening, HistoryFactKind, HistoryObservation,
+    HistoryObservationKind, MagicEventKind, MagicState, ObjectReference, ObjectRole,
+    ZoneChangeBatch, ZoneKind, ZoneMoveReason,
 };
 
 pub(super) fn observe(
@@ -102,6 +102,37 @@ fn milled(
         }
     }
     Ok(())
+}
+
+/// The excess damage that each permanent of one damage event was dealt, for a
+/// pack that asks for the amount (rule 120.10).
+pub(super) fn excess_damage(
+    state: &MagicState,
+    excess: &super::turn_history::Excess,
+    facts: &mut GameObservations,
+) {
+    for (object, amount) in excess {
+        let Ok(amount) = u32::try_from(*amount) else {
+            continue;
+        };
+        let Some(damaged) = state.objects().get(*object).filter(|_| amount > 0) else {
+            continue;
+        };
+        let Some(context) = state.active_or_enclosing_flow(damaged.game) else {
+            continue;
+        };
+        facts.push(
+            damaged.game,
+            HistoryObservation {
+                flow: context.address().flow,
+                turn: context.flow().turn.turn,
+                kind: HistoryObservationKind::Happened {
+                    object: ObjectReference::Live(*object),
+                    happening: Happening::ExcessDamaged(amount.min(EXCESS_DAMAGE_LIMIT)),
+                },
+            },
+        );
+    }
 }
 
 /// The counters that the event puts on permanents, and for a pack that asks
@@ -196,7 +227,8 @@ pub(super) fn counters_put(
         Happening::Targeted
         | Happening::Tapped
         | Happening::Milled
-        | Happening::AttackedPlayer(_) => false,
+        | Happening::AttackedPlayer(_)
+        | Happening::ExcessDamaged(_) => false,
     })
 }
 

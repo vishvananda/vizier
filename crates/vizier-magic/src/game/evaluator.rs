@@ -1407,6 +1407,13 @@ fn evaluate_state_query(
         registers.insert(out.index, RuntimeValue::Bool(open));
         return Ok(());
     }
+    if let (QueryKind::ObjectExcessDamageThisTurn, [object]) = (kind, inputs) {
+        let excess = queries
+            .object_excess_damage_this_turn(object_value(registers, object.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?;
+        registers.insert(out.index, RuntimeValue::Int(excess));
+        return Ok(());
+    }
     if let (QueryKind::ObjectDealtDamageToOpponentThisTurn, [object, player]) = (kind, inputs) {
         let dealt = queries
             .object_dealt_damage_to_opponent_this_turn(

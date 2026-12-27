@@ -459,6 +459,14 @@ fn validate_trigger(
                 {
                     return program.kind == vizier_rules::ProgramKind::TriggerCondition;
                 }
+                // A condition on the damaged permanent names it by role, and
+                // the watch keeps it.
+                if matches!(trigger.subject, TriggerSubject::MatchingDamage(watch)
+                    if watch.stores_damaged())
+                    && vizier_content_magic::reads_damaged_only(program)
+                {
+                    return program.kind == vizier_rules::ProgramKind::TriggerCondition;
+                }
                 program.kind == vizier_rules::ProgramKind::TriggerCondition
                     && match program.parameters.as_slice() {
                         [player] => is_player(player),
@@ -586,16 +594,24 @@ pub(super) fn watched_object(
     catalog: &vizier_content_magic::DefinitionCatalog,
     ability: &vizier_content_magic::AbilityDefinition,
 ) -> Option<vizier_content_magic::EventRole> {
-    let program = ability
-        .programs
-        .resolution
-        .and_then(|id| catalog.program(id))?;
+    // An intervening "if" can name the object too.
+    let condition = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.condition_program);
+    let programs = [ability.programs.resolution, condition];
     [
         vizier_content_magic::EventRole::Dealer,
         vizier_content_magic::EventRole::Object,
     ]
     .into_iter()
-    .find(|role| vizier_content_magic::event_parameter(program, *role).is_some())
+    .find(|role| {
+        programs
+            .into_iter()
+            .flatten()
+            .filter_map(|id| catalog.program(id))
+            .any(|program| vizier_content_magic::event_parameter(program, *role).is_some())
+    })
 }
 
 #[cfg(test)]

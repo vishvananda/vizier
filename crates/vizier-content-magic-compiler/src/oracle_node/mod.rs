@@ -315,6 +315,7 @@ mod event_triggers_tests;
 mod event_values_tests;
 #[cfg(test)]
 mod events_tests;
+mod excess_history;
 #[cfg(test)]
 mod exile_links_tests;
 mod exile_record;

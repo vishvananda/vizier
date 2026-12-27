@@ -852,6 +852,9 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<Vec<TargetRef>> {
         None
     }
+    fn object_excess_damage_this_turn(&self, _object: &ObjectReference) -> Option<i64> {
+        None
+    }
     fn object_dealt_damage_to_opponent_this_turn(
         &self,
         source: &ObjectReference,

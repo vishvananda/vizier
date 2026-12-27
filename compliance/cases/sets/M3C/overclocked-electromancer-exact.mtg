@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M3C.overclocked-electromancer-exact";
+case = "Lethal damage with no excess gives no energy, and a declined payment puts no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Overclocked Electromancer"];
+covers = ["603.4", "120.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"energy": 3}; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "8e576de0-0846-4665-a07c-83fe483ac196" as $el { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $el choice 0 = false;
+  A attack [$el -> B] at B hold;
+  B block [$wurm -> $el];
+  A pass priority;
+  B pass priority;
+}

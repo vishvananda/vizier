@@ -998,6 +998,22 @@ pub(super) fn permanent_operand(
     Ok(super::objects::as_target(scope, subject))
 }
 
+/// The object register of the permanent of the event, which a query reads
+/// also after the permanent left (rule 608.2h). `None` where the event names
+/// no such permanent.
+pub(super) fn retained_permanent(
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Option<vizier_rules::Register> {
+    if !names_permanent(scope, object) {
+        return None;
+    }
+    settle(scope, object);
+    let subject = observed_parameter(scope, scope.observed_permanent?);
+    scope.event_subject_read = true;
+    Some(subject)
+}
+
 /// The permanent of the event as the creature that explores or connives, and
 /// its object. A permanent that has left still does (rules 701.44c and
 /// 701.50b), so its target value is made from the object, not from the zone

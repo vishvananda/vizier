@@ -62,9 +62,19 @@ pub enum Happening {
         player: vizier_core::PlayerId,
         kind: super::CounterKindId,
     },
+    /// It was dealt this much excess damage (rule 120.10): one fact for the
+    /// object, which holds the sum of the turn. It is kept only for a pack
+    /// that asks for the amount.
+    ExcessDamaged(u32),
 }
 
+/// The largest excess that a code holds.
+pub const EXCESS_DAMAGE_LIMIT: u32 = FIRST_EXCESS_CODE - 1;
+
 const FIRST_COUNTER_CODE: u32 = 16;
+/// The codes from this one up to those of the counter actors hold an amount of
+/// excess damage.
+const FIRST_EXCESS_CODE: u32 = 1 << 29;
 /// The codes from this one up to the attacked players name who put counters:
 /// the player above the low sixteen bits, which hold the kind.
 const FIRST_ACTOR_CODE: u32 = 1 << 30;
@@ -82,6 +92,7 @@ impl Happening {
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
             Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
+            Self::ExcessDamaged(amount) => FIRST_EXCESS_CODE + amount,
         }
     }
 
@@ -99,6 +110,7 @@ impl Happening {
                 player: vizier_core::PlayerId((code - FIRST_ACTOR_CODE) >> 16),
                 kind: super::CounterKindId((code - FIRST_ACTOR_CODE) & 0xffff),
             }),
+            FIRST_EXCESS_CODE.. => Some(Self::ExcessDamaged(code - FIRST_EXCESS_CODE)),
             _ => code
                 .checked_sub(FIRST_COUNTER_CODE)
                 .map(|kind| Self::CountersPut(super::CounterKindId(kind))),
@@ -508,6 +520,50 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             Arc::make_mut(&mut self.facts).retain(|kept| {
                 kept.flow != fact.flow || kept.kind.tally_amount(player, tally).is_none()
             });
+        } else if let HistoryFactKind::Happened {
+            object,
+            happening: Happening::ExcessDamaged(amount),
+        } = &fact.kind
+        {
+            // The new sum replaces the fact of the object.
+            let earlier = |kept: &HistoryFact<R, T, F>| match &kept.kind {
+                HistoryFactKind::Happened {
+                    object: kept_object,
+                    happening: Happening::ExcessDamaged(kept_amount),
+                } if kept.flow == fact.flow && kept_object == object => Some(*kept_amount),
+                HistoryFactKind::FriendlyTargeted { .. }
+                | HistoryFactKind::Happened { .. }
+                | HistoryFactKind::PermanentAcquired { .. }
+                | HistoryFactKind::Discarded { .. }
+                | HistoryFactKind::NonlandPermanentLeft
+                | HistoryFactKind::SpellWarped
+                | HistoryFactKind::Damage { .. }
+                | HistoryFactKind::DamagedThisGame { .. }
+                | HistoryFactKind::Died { .. }
+                | HistoryFactKind::PermanentLeft { .. }
+                | HistoryFactKind::LifeGained { .. }
+                | HistoryFactKind::NonlandPermanentEntered { .. }
+                | HistoryFactKind::Drew { .. }
+                | HistoryFactKind::TappedForAbility { .. }
+                | HistoryFactKind::TurnEnded { .. }
+                | HistoryFactKind::Tallied { .. }
+                | HistoryFactKind::Moved { .. }
+                | HistoryFactKind::Paired { .. } => None,
+            };
+            let sum = self
+                .facts
+                .iter()
+                .find_map(earlier)
+                .map_or(*amount, |kept| kept.saturating_add(*amount))
+                .min(EXCESS_DAMAGE_LIMIT);
+            let mut summed = fact.clone();
+            if let HistoryFactKind::Happened { happening, .. } = &mut summed.kind {
+                *happening = Happening::ExcessDamaged(sum);
+            }
+            let facts = Arc::make_mut(&mut self.facts);
+            facts.retain(|kept| earlier(kept).is_none());
+            facts.push(summed);
+            return;
         } else if self.facts.iter().any(|kept| fact.repeats(kept)) {
             return;
         }
@@ -584,7 +640,9 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 // about an attacker that left (rule 608.2h).
                 HistoryFactKind::Happened {
                     object,
-                    happening: Happening::AttackedPlayer(_),
+                    // A trigger of the damage reads the excess of a creature
+                    // that the damage destroyed (rule 608.2h).
+                    happening: Happening::AttackedPlayer(_) | Happening::ExcessDamaged(_),
                 } => follow(object),
                 // A permission of a Saga can ask who put a lore counter on it
                 // after the Saga was sacrificed (rules 608.2h and 714.4).

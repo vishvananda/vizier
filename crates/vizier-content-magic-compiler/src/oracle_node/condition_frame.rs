@@ -787,6 +787,17 @@ fn object_test(
     object: &ir::ObjectRef,
     filter: &ir::ObjectFilter,
 ) -> Lowered<Register> {
+    // The observer of a damage watch keeps the damaged permanent, which the
+    // turn's history answers for after it left. The trigger refuses a watch
+    // that does not keep it.
+    if frame.general
+        && !frame.live
+        && matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient))
+        && super::excess_history::was_dealt_excess(filter)
+    {
+        let damaged = event_object(scope);
+        return Ok(super::excess_history::any(scope, damaged));
+    }
     // Only a condition that is read from the current state can look at it.
     if let Some((player, zone)) = object_test::top_of_zone(object)
         && frame.live
