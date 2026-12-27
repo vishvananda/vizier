@@ -113,6 +113,18 @@ fn render_maximum_hand_size(
         StaticPlayerReference::EachPlayer => "Each player's maximum hand size is ",
     });
     let amount = match maximum {
+        MaximumHandSize::SourceCounters(kind) => {
+            output.text("equal to the number of ");
+            output.text(kind.source_name());
+            output.text(" counters on this permanent.");
+            return output.finish();
+        }
+        MaximumHandSize::LessGraveyardCardTypes(value) => {
+            output.text("equal to ");
+            output.token(number(i64::from(value), NumberStyle::Word));
+            output.text(" minus the number of card types among cards in your graveyard.");
+            return output.finish();
+        }
         MaximumHandSize::Fixed(value) => i64::from(value),
         MaximumHandSize::Adjust(delta) => {
             output.text(if delta < 0 {

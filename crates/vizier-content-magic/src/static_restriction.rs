@@ -165,6 +165,11 @@ pub enum MaximumHandSize {
     Unlimited,
     Fixed(u16),
     Adjust(i32),
+    /// The number of counters of one kind on the source of the rule.
+    SourceCounters(crate::CounterKind),
+    /// This number less the number of card types among cards in the
+    /// graveyard of the controller of the rule.
+    LessGraveyardCardTypes(u16),
 }
 
 impl MaximumHandSize {
@@ -172,6 +177,8 @@ impl MaximumHandSize {
     // Preserve the original -1 and u16 encodings. A signed adjustment
     // occupies a separate interval, including a reduction by one.
     const ADJUSTMENT_BASE: i64 = 1 << 32;
+    const COUNTERS_BASE: i64 = 2 << 32;
+    const CARD_TYPES_BASE: i64 = 3 << 32;
 
     #[must_use]
     pub fn runtime_value(self) -> i64 {
@@ -179,6 +186,8 @@ impl MaximumHandSize {
             Self::Unlimited => Self::UNLIMITED_RUNTIME_VALUE,
             Self::Fixed(value) => i64::from(value),
             Self::Adjust(delta) => Self::ADJUSTMENT_BASE + i64::from(delta),
+            Self::SourceCounters(kind) => Self::COUNTERS_BASE + kind.runtime_tag(),
+            Self::LessGraveyardCardTypes(value) => Self::CARD_TYPES_BASE + i64::from(value),
         }
     }
 
@@ -188,6 +197,15 @@ impl MaximumHandSize {
         }
         if let Ok(fixed) = u16::try_from(value) {
             return Some(Self::Fixed(fixed));
+        }
+        if value >= Self::CARD_TYPES_BASE {
+            return u16::try_from(value - Self::CARD_TYPES_BASE)
+                .ok()
+                .map(Self::LessGraveyardCardTypes);
+        }
+        if value >= Self::COUNTERS_BASE {
+            return crate::CounterKind::from_runtime_tag(value - Self::COUNTERS_BASE)
+                .map(Self::SourceCounters);
         }
         i32::try_from(value.checked_sub(Self::ADJUSTMENT_BASE)?)
             .ok()

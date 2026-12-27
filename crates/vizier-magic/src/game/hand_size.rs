@@ -147,24 +147,20 @@ fn current_maximum(engine: &MagicEngine, player: PlayerId) -> Result<Option<usiz
                 restriction.source,
                 restriction.program,
             ),
+            restriction,
             maximum,
         ))
     });
     let latest = applicable
         .clone()
-        .filter_map(|(order, maximum)| match maximum {
-            MaximumHandSize::Fixed(size) => Some((order, Some(size))),
-            MaximumHandSize::Unlimited => Some((order, None)),
-            MaximumHandSize::Adjust(_) => None,
-        })
-        .max_by_key(|(order, _)| *order);
-    let (since, base) = match latest {
-        Some((_, None)) => return Ok(None),
-        Some((order, Some(size))) => (Some(order), size),
-        None => (None, format_maximum(engine, player)),
+        .filter(|(_, _, maximum)| !matches!(maximum, MaximumHandSize::Adjust(_)))
+        .max_by_key(|(order, _, _)| *order);
+    let (since, mut size) = match latest {
+        Some((_, _, MaximumHandSize::Unlimited)) => return Ok(None),
+        Some((order, live, maximum)) => (Some(order), set_size(engine, live, maximum)?),
+        None => (None, i64::from(format_maximum(engine, player))),
     };
-    let mut size = i64::from(base);
-    for (order, maximum) in applicable {
+    for (order, _, maximum) in applicable {
         if let MaximumHandSize::Adjust(delta) = maximum
             && since.is_none_or(|reset| order > reset)
         {
@@ -177,6 +173,42 @@ fn current_maximum(engine: &MagicEngine, player: PlayerId) -> Result<Option<usiz
     usize::try_from(size.max(0))
         .map(Some)
         .map_err(|_| EngineFault::ProgramEvaluation)
+}
+
+/// The size that a rule of the "is" form states now.
+fn set_size(
+    engine: &MagicEngine,
+    live: &super::turn::LiveStaticRestriction,
+    maximum: MaximumHandSize,
+) -> Result<i64, EngineFault> {
+    match maximum {
+        MaximumHandSize::Fixed(size) => Ok(i64::from(size)),
+        MaximumHandSize::SourceCounters(kind) => Ok(engine
+            .state
+            .objects()
+            .get(live.source)
+            .and_then(|object| object.counters.get(&super::source_counter::kind_id(kind)))
+            .map_or(0, |count| count.get())),
+        MaximumHandSize::LessGraveyardCardTypes(value) => {
+            let Some(controller) = live.you(engine.rules_query()) else {
+                return Err(EngineFault::Characteristics);
+            };
+            let graveyard = engine.location(ZoneKind::Graveyard, Some(controller));
+            let mut types = std::collections::BTreeSet::new();
+            for card in engine.objects_in(graveyard) {
+                let current = engine
+                    .rules_query()
+                    .current_characteristics_shared(*card)
+                    .map_err(|_| EngineFault::Characteristics)?;
+                types.extend(current.type_line.card_types.iter().copied());
+            }
+            let types = i64::try_from(types.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+            Ok(i64::from(value) - types)
+        }
+        MaximumHandSize::Unlimited | MaximumHandSize::Adjust(_) => {
+            Err(EngineFault::ProgramEvaluation)
+        }
+    }
 }
 
 fn player_matches(
