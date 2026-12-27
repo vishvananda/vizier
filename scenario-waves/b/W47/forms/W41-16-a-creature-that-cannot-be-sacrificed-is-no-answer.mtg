@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w41.a_creature_that_cannot_be_sacrificed_is_no_answer";
+case = "Keldon Twilight tells A to sacrifice a creature, and A may not name the creature with Assault Suit while the Hill Giant is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["101.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "c3b6e114-7bc8-4890-97d9-edbeea1f425f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c886a076-dbe2-4d80-8dab-537b84d0837a" as $tw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A activate $card ability printed 3 targeting $bear;
+A attack [] at B;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

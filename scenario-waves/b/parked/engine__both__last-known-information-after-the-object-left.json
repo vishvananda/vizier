@@ -1,6 +1,6 @@
 {
  "key": "engine/both/last-known-information-after-the-object-left",
- "cards": 4,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/last-known-information-after-the-object-left",
@@ -68,23 +68,6 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=26); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=26); observed TypedValue(kind='integer', value=20); ",
    "check_sha": "2aef56d089ce0c16",
    "mtg_sha": "5f385caf68ae4e0f",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/last-known-information-after-the-object-left",
-   "kind": "engine",
-   "card": "0f0f3712-8d13-41a5-b332-2ab34e48d79d",
-   "name": "Xantcha, Sleeper Agent",
-   "case": "set.CMM.xantcha-sleeper-agent-dies",
-   "task": "B1173",
-   "kit": "B43",
-   "catalog_hash": "8d16c463aca65ab77faff06cc8aad84772b2532ebf80737c51dffc764f1e46d6",
-   "boundary": "both",
-   "rule": "608.2h",
-   "note": "A activates {3} of Xantcha controlled by B; B destroys Xantcha in response (Murder). By 608.2h / 113.7a 'Xantcha's controller' uses last known information: B loses 2 life and A draws. Engine: A draws but nobody loses life (B.life 20, A.life 20). Near cases: with Xantcha on the battlefield the controller loses 2 for owner, controller and third-player activations.",
-   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); ",
-   "check_sha": "f5b98ab2f18acb3e",
-   "mtg_sha": "33e2e6014e38a8bc",
    "state": "open"
   }
  ],

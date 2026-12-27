@@ -1,24 +1,7 @@
 {
  "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
- "cards": 3,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
-   "kind": "engine",
-   "card": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
-   "name": "Abundance",
-   "case": "set.CMM.abundance-two-draws",
-   "task": "B975",
-   "kit": "B30",
-   "catalog_hash": "f2512d2f9b0cfe2ca6876b4a05e3d4cf62011306709f57ba4482bd1badd343ec",
-   "boundary": "both",
-   "rule": "121.2",
-   "note": "ENGINE FAULT by the rulings (the kind is harness only because the script is refused). Each draw of Divination is replaced separately (121.2; ruling: you do not have to choose how many of those draws will be replaced before you do any drawing): yes, land or nonland, the order, and only then the question for the second draw. The engine asks yes or no for both draws before it carries out the first one.",
-   "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
-   "check_sha": "b2b7e86fb363602d",
-   "mtg_sha": "d82cc45f687fed00",
-   "state": "open"
-  },
   {
    "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
    "kind": "engine",
@@ -34,23 +17,6 @@
    "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
    "check_sha": "a73facbc354d9065",
    "mtg_sha": "c9230098e30312f5",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
-   "kind": "engine",
-   "card": "5966c464-5f63-4c71-9317-e2ca79da5aba",
-   "name": "Archmage Ascension",
-   "case": "set.ZEN.archmage-ascension-divination",
-   "task": "B1014",
-   "kit": "B31",
-   "catalog_hash": "6d01c82aa79ad15f06581cbac9019549f9fca8d66ac3b330e3ac8a343b60f50e",
-   "boundary": "both",
-   "rule": "121.2",
-   "note": "Engine fault: Divination with the replacement must handle the first draw completely (yes, search) before the second draw is asked about; the engine asks yes or no for both draws first and refuses the search answer between them. With the answers in the engine order (true, true, pick, pick) the player-view path also stops with ENGINE FAULT Graph(IncompleteKnowledge).",
-   "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
-   "check_sha": "365c43ff8345b0bd",
-   "mtg_sha": "f67715e1d184b6e6",
    "state": "open"
   }
  ],

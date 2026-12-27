@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.YFRA.paradox-kraken-exiled";
+case = "An exiled Kraken conjures nothing while one that dies conjures one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:YFRA", "Paradox Kraken"];
+covers = ["603.6c", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "95019c17-996a-49c3-b7a7-5a1323e97135" as $gone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95019c17-996a-49c3-b7a7-5a1323e97135" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $s { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting $gone;
+  A cast $m targeting $card;
+}

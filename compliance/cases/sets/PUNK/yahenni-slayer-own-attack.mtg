@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PUNK.yahenni-slayer-own-attack";
+case = "The attack of the controller on a player with less life does nothing after the counter was removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PUNK", "Yahenni, Slayer"];
+covers = ["603.2", "102.3", "702.63a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 5; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8bf954ad-c855-48b2-bbf7-63b45e7d2bc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}
