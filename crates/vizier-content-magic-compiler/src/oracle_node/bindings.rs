@@ -959,6 +959,8 @@ pub struct Scope {
     pub(super) continuous_next: bool,
     /// The opponent that the current instruction gives its choice to.
     pub(super) choosing_opponent: Option<Register>,
+    /// The opponent of the clash of this program (rule 701.30b).
+    pub(super) clash_opponent: Option<Register>,
     pub(super) private_hand_choice: Option<PrivateHandChoice>,
     /// A number chosen on resolution. The upper bound can read announced X.
     pub number_choice: Option<Box<crate::ResolutionNumberChoiceDefinition>>,

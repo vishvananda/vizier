@@ -49,11 +49,6 @@ fn an_absent_player_or_recipient_is_named() {
         "Enchant player\nAt the beginning of enchanted player's upkeep, this Aura deals 1 damage to that player or a planeswalker that player controls.",
         "recipient chosen on resolution",
     );
-    names(
-        "Instant",
-        "Prevent all combat damage that would be dealt this turn. Clash with an opponent. If you win, creatures that player controls don't untap during the player's next untap step.",
-        "opponent of a clash",
-    );
 }
 
 /// A card name chosen as the ability resolves is a value of the predicate

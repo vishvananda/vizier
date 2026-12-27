@@ -509,6 +509,7 @@ pub fn lower_player(
         {
             super::chosen::one_opponent(lowering, scope, player)
         }
+        ir::PlayerRef::ClashOpponent if let Some(opponent) = scope.clash_opponent => Ok(opponent),
         ir::PlayerRef::Performer(..)
         | ir::PlayerRef::EventOtherPlayer
         | ir::PlayerRef::OneOf(..)

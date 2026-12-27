@@ -87,3 +87,21 @@ fn the_owner_of_searched_zones_draws_for_the_exiled_cards() {
     let text = "As an additional cost to cast this spell, you may collect evidence 6.\nDestroy all creatures. If evidence was collected, exile a card from an opponent's graveyard. Then search its owner's graveyard, hand, and library for any number of cards with that name and exile them. That player shuffles, then draws a card for each card exiled from their hand this way.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "That player" after a clash is the opponent that was chosen for it
+/// (CR 701.30b).
+#[test]
+fn a_later_part_names_the_opponent_of_the_clash() {
+    for (type_line, text) in [
+        (
+            "Enchantment — Aura",
+            "Enchant creature\nAt the beginning of your end step, clash with an opponent. If you win, gain control of enchanted creature. Otherwise, that player gains control of enchanted creature. (Each clashing player reveals the top card of their library, then puts that card on their choice of the top or bottom. A player wins if their card had a greater mana value.)",
+        ),
+        (
+            "Instant",
+            "Prevent all combat damage that would be dealt this turn. Clash with an opponent. If you win, creatures that player controls don't untap during the player's next untap step. (Each clashing player reveals the top card of their library, then puts that card on their choice of the top or bottom. A player wins if their card had a greater mana value.)",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}
