@@ -23,6 +23,7 @@ pub(crate) fn blitz_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() 
             collect_evidence: Some((3, vec![SemanticObjectReference::Present(AnalysisHandle(7))])),
             splices: Vec::new(),
             mode_chooser: None,
+            target_chooser: None,
             gift: vizier_magic::state::GiftPromise::Unannounced,
             main_phase_caster: None,
             held_as_cast: false,

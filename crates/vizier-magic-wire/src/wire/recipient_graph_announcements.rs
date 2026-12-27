@@ -607,6 +607,7 @@ mod tests {
             sneak: None,
             gift: vizier_magic::state::GiftPromise::Unannounced,
             mode_chooser: None,
+            target_chooser: None,
             main_phase_caster: None,
             held_as_cast: false,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,

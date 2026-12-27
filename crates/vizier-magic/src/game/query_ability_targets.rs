@@ -1396,8 +1396,33 @@ impl AbilityTargetQueries<'_> {
                     && self.attached_to_chosen(group, target)
                     && self.at_most_chosen(group, target)
                     && self.keeps_a_class(group, target)
+                    && self.of_target_chooser(group, target)
                     && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
             })
+    }
+
+    /// "An opponent chooses target creature they control": the permanent
+    /// stays one of the player who chose it (rule 608.2b).
+    fn of_target_chooser(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        let (crate::state::TargetRef::Object(object), Some(chooser)) =
+            (target, self.choices.target_chooser())
+        else {
+            return true;
+        };
+        definition.chooser != vizier_content_magic::TargetChooser::OpponentChosenByAbilityController
+            || !matches!(
+                definition.predicate,
+                vizier_content_magic::TargetPredicate::PermanentCharacteristics {
+                    controller:
+                        vizier_content_magic::TargetControllerRelation::OpponentOfSourceController,
+                    ..
+                }
+            )
+            || self.query.controller(*object) == Some(chooser)
     }
 
     /// "One target card of each color", read for one target (rule 608.2b). A
