@@ -63,3 +63,11 @@ fn a_condition_on_a_union_of_players_reads_each_set() {
     let text = "Whenever you attack, if you or a player you're attacking has the initiative, you create two 1/1 white Soldier creature tokens that are tapped and attacking.";
     compile("Enchantment", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "That player chooses up to two ... then sacrifices the rest": the player of
+/// the event is the only chooser (CR 608.2d).
+#[test]
+fn that_player_alone_chooses_in_a_loop_over_them() {
+    let text = "Flying\nAt the beginning of each opponent's end step, that player chooses up to two creatures they control, then sacrifices the rest.";
+    compile("Creature — Demon", text).unwrap_or_else(|error| panic!("{error}"));
+}
