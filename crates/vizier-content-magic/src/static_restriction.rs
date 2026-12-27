@@ -505,6 +505,9 @@ pub enum StaticRestriction {
         optional: bool,
     },
     CantLoseForLifeTotal,
+    /// The planeswalkers of the source's controller stay on the battlefield
+    /// with zero loyalty.
+    ControllerPlaneswalkersKeepZeroLoyalty,
     /// "If you would lose the game, instead ...": the event body of the
     /// ability runs in place of the loss (rule 614.1a).
     ReplaceGameLossWithBody,
@@ -1962,6 +1965,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
             Some(StaticRestriction::GraveyardCardsCantBeTargeted)
         }
         RestrictionKind::CantLoseForLifeTotal => Some(StaticRestriction::CantLoseForLifeTotal),
+        RestrictionKind::ControllerPlaneswalkersKeepZeroLoyalty => {
+            Some(StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty)
+        }
         RestrictionKind::ReplaceGameLossWithBody => {
             Some(StaticRestriction::ReplaceGameLossWithBody)
         }

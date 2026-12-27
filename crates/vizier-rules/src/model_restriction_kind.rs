@@ -40,6 +40,7 @@ tagged_kinds! {
         MaximumHandSize = 13,
         DiscardMayTopdeck = 14,
         CantLoseForLifeTotal = 15,
+        ControllerPlaneswalkersKeepZeroLoyalty = 163,
         ReplaceLifeGainWithDraw = 16,
         BlockableOnlyByWalls = 17,
         MustBeBlockedByAllAble = 18,
@@ -562,6 +563,7 @@ impl RestrictionKind {
             | Self::ControllerHasProtection
             | Self::GraveyardCardsCantBeTargeted
             | Self::CantLoseForLifeTotal
+            | Self::ControllerPlaneswalkersKeepZeroLoyalty
             | Self::ReplaceGameLossWithBody
             | Self::PlayersCantGainLife
             | Self::OpponentsMustChooseFlagbearer

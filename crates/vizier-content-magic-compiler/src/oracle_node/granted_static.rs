@@ -142,6 +142,7 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
             | StaticRestriction::ControllerIgnoresOpponentsHexproof
             | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
             | StaticRestriction::CantLoseForLifeTotal
+            | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
             | StaticRestriction::PlayWithHandRevealed
             | StaticRestriction::SplitSecond
             | StaticRestriction::Prohibition { .. }

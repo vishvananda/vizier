@@ -141,6 +141,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | StaticRestriction::KeepsUnspentMana { .. }
             | StaticRestriction::UnspentManaBecomes { .. }
             | StaticRestriction::CantLoseForLifeTotal
+            | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
             | StaticRestriction::MaximumHandSize { .. }
             | StaticRestriction::SpellRule { .. }
             | StaticRestriction::SpellLimitPerTurn { .. }

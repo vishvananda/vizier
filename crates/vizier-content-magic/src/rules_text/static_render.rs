@@ -1656,12 +1656,6 @@ fn render_evasion_restriction(
                 "If you would begin your draw step, you may skip that step instead. If you do, you gain {life} life."
             )),
         ]),
-        StaticRestriction::OpponentsHandsRevealed => Ok(vec![RulesTextToken::Text(
-            "Your opponents play with their hands revealed.".to_owned(),
-        )]),
-        StaticRestriction::PlayersTopCardsRevealed => Ok(vec![RulesTextToken::Text(
-            "Players play with the top card of their libraries revealed.".to_owned(),
-        )]),
         StaticRestriction::OpponentsMustChooseFlagbearer => {
             flagbearer_rule::render(catalog)
         }
@@ -1670,6 +1664,8 @@ fn render_evasion_restriction(
         }
         player @ (StaticRestriction::MaximumHandSize { .. }
         | StaticRestriction::PlayersHandsRevealed
+        | StaticRestriction::OpponentsHandsRevealed
+        | StaticRestriction::PlayersTopCardsRevealed
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerDamageKeepsLife
         | StaticRestriction::ControllerHasHexproof
@@ -1683,6 +1679,7 @@ fn render_evasion_restriction(
         | StaticRestriction::UnspentManaBecomes { .. }
         | StaticRestriction::AdditionalVote { .. }
         | StaticRestriction::CantLoseForLifeTotal
+        | StaticRestriction::ControllerPlaneswalkersKeepZeroLoyalty
         // Its sentence is the printed one; no words come from the restriction.
         | StaticRestriction::ReplaceGameLossWithBody
         | StaticRestriction::ReplaceActionWithBody { .. }
