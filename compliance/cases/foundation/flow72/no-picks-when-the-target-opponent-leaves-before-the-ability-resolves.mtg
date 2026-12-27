@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.flow72.no_picks_when_the_target_opponent_leaves_before_the_ability_resolves";
+case = "The target opponent concedes before the enters ability resolves, so no one picks and nothing is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow72", "boundary:recipient-root-order", "secret-choice"];
+covers = ["608.2b", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 1, white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "416608a1-89a4-44ce-8fd0-fab6b023d3d4" as $malik { owner = A; zone = hand; }
+  card oracle "385c1208-bfea-44e2-b236-4f38bc90db9f" as $ascout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $cgiant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; }
+}
+
+actions {
+  A cast $malik hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $malik choice 0 = C;
+  C concede;
+  A pass priority; B pass priority;
+}

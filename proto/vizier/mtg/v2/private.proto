@@ -1972,6 +1972,7 @@ message VoteDomain {
     SecretNumbers number = 191;
     SecretPlayers players = 192;
     SecretObjects secret_objects = 193;
+    ChosenObjects chosen = 202;
   }
 }
 message VoteNames { repeated string names = 1; }
@@ -1983,9 +1984,16 @@ message SecretNumbers {
   uint32 lowest = 1;
   uint32 highest = 2;
   bool opponents_only = 3;
+  // The controller and the player that the ability targets choose.
+  bool target_and_controller = 203;
 }
 message SecretPlayers { bool others_only = 1; }
 message SecretObjects { bool up_to_one = 1; }
+message ChosenObjects {
+  bool opponents_only = 1;
+  bool target_and_controller = 2;
+  bool own_and_other = 3;
+}
 message VoteChoice {
   oneof kind {
     vizier.core.v1.ObjectId object = 1;
@@ -2012,4 +2020,6 @@ message EvaluationVote {
   repeated vizier.mtg.v2.ObjectReference historical_objects = 5;
   // The ballots that a voter may leave empty, by their place in the schedule.
   repeated uint32 optional_ballots = 6;
+  // The targeted player who chooses beside the controller.
+  vizier.core.v1.PlayerId partner = 204;
 }

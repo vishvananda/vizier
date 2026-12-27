@@ -1736,6 +1736,8 @@ pub(super) fn lower_instruction(
                 super::player_loop::permitted_exile(lowering, scope, instruction, &rest[1..])
             {
                 lowered
+            } else if let Some(lowered) = super::secret_choice::lower(lowering, scope, rest) {
+                lowered
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
             }

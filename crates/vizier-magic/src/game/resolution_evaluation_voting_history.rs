@@ -3,14 +3,14 @@
 
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    EvaluationRequest, ObjectReference, ObjectRole, ProgramEvaluation, VoteChoice,
+    EvaluationRequest, ObjectReference, ObjectRole, ProgramEvaluation, TargetRef, VoteChoice,
     VotingInstruction,
 };
 use std::collections::BTreeMap;
 use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_engine::voting::{Voting, starting_with};
-use vizier_rules::VoteDomain;
+use vizier_rules::{SecretVoters, VoteDomain};
 
 pub(super) fn answers(ballots: &Voting<PlayerId, VoteChoice>) -> Vec<(PlayerId, VoteChoice)> {
     ballots
@@ -75,14 +75,18 @@ fn additional(engine: &MagicEngine) -> Result<BTreeMap<PlayerId, (usize, usize)>
 /// one that is already cast. Linear in the seats and ballots.
 fn schedule(
     engine: &MagicEngine,
+    request: &VotingInstruction,
     seats: Vec<PlayerId>,
     history: &[(PlayerId, VoteChoice)],
-    domain: &VoteDomain,
     choices_remain: bool,
 ) -> Result<(Vec<PlayerId>, Vec<u32>), EngineFault> {
-    let is_vote = !matches!(domain, VoteDomain::Number { .. });
+    let domain = &request.domain;
+    // A chosen number or object is no vote, so no rule gives a second one.
+    let is_vote = !matches!(
+        domain,
+        VoteDomain::Number { .. } | VoteDomain::Chosen { .. }
+    );
     let query = engine.rules_query();
-    // A chosen number is no vote, so no rule gives a player a second one.
     let extra = if is_vote {
         additional(engine)?
     } else {
@@ -103,7 +107,8 @@ fn schedule(
         let playing = choices_remain && query.player_is_playing(player);
         let (must, may) = extra.get(&player).copied().unwrap_or_default();
         let ballots = if playing && seat >= reached {
-            (1 + must + may).max(answered.len())
+            let own = own_ballots(engine, request, player);
+            (own + must + may).max(answered.len())
         } else {
             answered.len()
         };
@@ -130,24 +135,140 @@ fn electorate(
     request: &VotingInstruction,
 ) -> Result<Vec<PlayerId>, EngineFault> {
     let query = engine.rules_query();
-    let (first, opponents_only) = match &request.domain {
-        VoteDomain::Secret { opponents_only, .. } | VoteDomain::Number { opponents_only, .. } => (
-            engine.active_player().unwrap_or(request.controller),
-            *opponents_only,
+    let active = engine.active_player().unwrap_or(request.controller);
+    let (first, voters) = match &request.domain {
+        VoteDomain::Secret { opponents_only, .. } => (
+            active,
+            if *opponents_only {
+                SecretVoters::Opponents
+            } else {
+                SecretVoters::Everyone
+            },
         ),
+        VoteDomain::Number { voters, .. } | VoteDomain::Chosen { voters, .. } => (active, *voters),
         VoteDomain::Players { .. } | VoteDomain::SecretObjects { .. } => {
-            (engine.active_player().unwrap_or(request.controller), false)
+            (active, SecretVoters::Everyone)
         }
         VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Named(_) => {
-            (request.controller, false)
+            (request.controller, SecretVoters::Everyone)
         }
     };
     let mut seats = starting_with(&query.active_game().player_ring, &first)
         .map_err(|_| EngineFault::InvalidInFlightChoices)?;
-    if opponents_only {
-        seats.retain(|seat| *seat != request.controller);
+    match voters {
+        SecretVoters::Everyone => {}
+        SecretVoters::Opponents => seats.retain(|seat| *seat != request.controller),
+        SecretVoters::ControllerAndTarget => {
+            seats.retain(|seat| *seat == request.controller || Some(*seat) == request.partner);
+        }
     }
     Ok(seats)
+}
+
+/// The targeted player who chooses beside the controller. The ability has one
+/// target, and it is that player.
+pub(in crate::game) fn partner(
+    engine: &MagicEngine,
+    object: ObjectId,
+    domain: &VoteDomain,
+) -> Result<Option<PlayerId>, EngineFault> {
+    if !matches!(
+        domain,
+        VoteDomain::Number {
+            voters: SecretVoters::ControllerAndTarget,
+            ..
+        } | VoteDomain::Chosen {
+            voters: SecretVoters::ControllerAndTarget,
+            ..
+        }
+    ) {
+        return Ok(None);
+    }
+    let query = engine.rules_query();
+    let role = &query
+        .resolution_object(object)
+        .ok_or(EngineFault::StackObject)?
+        .role;
+    let choices = if let ObjectRole::Spell(spell) = role {
+        &spell.choices
+    } else if let ObjectRole::StackAbility(_) = role {
+        &query
+            .resolution_ability(object)
+            .ok_or(EngineFault::StackObject)?
+            .into_owned()
+            .choices
+    } else {
+        return Err(EngineFault::StackObject);
+    };
+    let target = choices.targets().find_map(|target| {
+        if let TargetRef::Player(player) = target {
+            Some(*player)
+        } else {
+            None
+        }
+    });
+    target.map(Some).ok_or(EngineFault::StackObject)
+}
+
+/// The candidates of the next choice of `voter`. A player who chooses one
+/// object of their own and one other object chooses their own first.
+pub(super) fn candidates(
+    engine: &MagicEngine,
+    request: &VotingInstruction,
+    voter: PlayerId,
+) -> Vec<ObjectId> {
+    let query = engine.rules_query();
+    let live = request.objects.iter().filter_map(|object| match object {
+        ObjectReference::Live(object) => Some(*object),
+        ObjectReference::LastKnown(_) => None,
+    });
+    if !matches!(
+        request.domain,
+        VoteDomain::Chosen {
+            own_and_other: true,
+            ..
+        }
+    ) {
+        return live.collect();
+    }
+    let answered = request.ballots.as_ref().is_some_and(|ballots| {
+        ballots
+            .ballots()
+            .any(|(player, answer)| *player == voter && answer.is_some())
+    });
+    let (own, other): (Vec<_>, Vec<_>) =
+        live.partition(|object| query.controller(*object) == Some(voter));
+    if answered || own.is_empty() {
+        other
+    } else {
+        own
+    }
+}
+
+/// The ballots that a voter has by their own right: one, or one for each set
+/// of candidates from which they choose.
+fn own_ballots(engine: &MagicEngine, request: &VotingInstruction, voter: PlayerId) -> usize {
+    if !matches!(
+        request.domain,
+        VoteDomain::Chosen {
+            own_and_other: true,
+            ..
+        }
+    ) {
+        return 1;
+    }
+    let query = engine.rules_query();
+    let (mut own, mut other) = (false, false);
+    for object in &request.objects {
+        if let ObjectReference::Live(object) = object {
+            if query.controller(*object) == Some(voter) {
+                own = true;
+            } else {
+                other = true;
+            }
+        }
+    }
+    usize::from(own) + usize::from(other)
 }
 
 pub(in crate::game) fn rebind_ballots(
@@ -172,8 +293,7 @@ pub(in crate::game) fn rebind_ballots(
     }
     let choices_remain = !request.domain.over_objects() || !request.objects.is_empty();
     let seats = electorate(engine, request)?;
-    let (voters, optional_ballots) =
-        schedule(engine, seats, history, &request.domain, choices_remain)?;
+    let (voters, optional_ballots) = schedule(engine, request, seats, history, choices_remain)?;
     let mut alternatives = VotingInstruction {
         optional_ballots: Vec::new(),
         ballots: None,
@@ -215,6 +335,11 @@ pub(in crate::game) fn refresh_after_departure(
         .ok_or(EngineFault::InvalidInFlightChoices)?;
     let mut history = answers(ballots);
     let query = engine.rules_query();
+    // A choice that was not revealed is not made when its player leaves (rule
+    // 800.4a). A vote stays (rule 800.4i).
+    if matches!(request.domain, VoteDomain::Chosen { .. }) {
+        history.retain(|(voter, _)| query.player_is_playing(*voter));
+    }
     for (_, answer) in &mut history {
         if let VoteChoice::Object(reference) = answer {
             query
@@ -223,6 +348,7 @@ pub(in crate::game) fn refresh_after_departure(
         }
     }
     request.historical_objects = historical_objects(request, &history);
+    request.partner = retained.partner;
     rebind_ballots(engine, request, &history)?.install(request);
     Ok(evaluation)
 }

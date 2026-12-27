@@ -14,8 +14,8 @@ use vizier_rules::{VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE, VoteDomain};
 pub(super) mod captures;
 #[path = "resolution_evaluation_voting_history.rs"]
 mod history;
-pub(in crate::game) use history::refresh_after_departure;
 pub(in crate::game) use history::{Schedule, rebind_ballots};
+pub(in crate::game) use history::{partner, refresh_after_departure};
 
 pub(super) fn evaluated_request(
     effects: &[crate::game::evaluator::ProgramEffect],
@@ -44,6 +44,7 @@ pub(super) fn evaluated_request(
         historical_objects: Vec::new(),
         domain: domain.clone(),
         optional_ballots: Vec::new(),
+        partner: None,
         ballots: None,
     })))
 }
@@ -153,6 +154,7 @@ pub(in crate::game) fn values(
         .collect()
 }
 pub(in crate::game) fn group(
+    engine: &MagicEngine,
     object: ObjectId,
     request: &VotingInstruction,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
@@ -168,14 +170,7 @@ pub(in crate::game) fn group(
             minimum: u32::from(!request.next_ballot_is_optional()),
             maximum: 1,
             ordered: false,
-            candidates: request
-                .objects
-                .iter()
-                .filter_map(|object| match object {
-                    ObjectReference::Live(object) => Some(*object),
-                    ObjectReference::LastKnown(_) => None,
-                })
-                .collect(),
+            candidates: history::candidates(engine, request, voter),
         },
     ))
 }
@@ -187,7 +182,7 @@ pub(in crate::game) fn current_choice(
     if cursor.subject.object() != object {
         return None;
     }
-    group(object, request(cursor.evaluation.as_ref()?).ok()?)
+    group(engine, object, request(cursor.evaluation.as_ref()?).ok()?)
 }
 pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<(), EngineFault> {
     let evaluation = cursor
@@ -201,6 +196,7 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
     if request.controller != expected.controller
         || request.domain != expected.domain
         || request.objects != expected.objects
+        || request.partner != history::partner(engine, cursor.subject.object(), &request.domain)?
         || evaluation.requests.len() != 1
         || evaluation.continuation != recovered.continuation
     {
@@ -215,8 +211,8 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         return Err(EngineFault::InvalidInFlightChoices);
     }
     if request.domain.over_objects() {
-        let (_, expected) =
-            group(cursor.subject.object(), request).ok_or(EngineFault::InvalidInFlightChoices)?;
+        let (_, expected) = group(engine, cursor.subject.object(), request)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
         if !super::object_group::matches_stage(&cursor.stage, &expected) {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -233,6 +229,9 @@ pub(super) fn step(
     cause: CauseRef,
 ) -> Result<Step, EngineFault> {
     let mut retained = request(evaluation)?.clone();
+    if retained.ballots.is_none() {
+        retained.partner = history::partner(view, object, &retained.domain)?;
+    }
     validate_instruction(view, &retained)?;
     if retained.ballots.is_none() {
         fresh(view, &retained)?.install(&mut retained);
@@ -246,7 +245,7 @@ pub(super) fn step(
             *voter,
             if retained.domain.over_objects() {
                 let (_, group) =
-                    group(object, &retained).ok_or(EngineFault::InvalidInFlightChoices)?;
+                    group(view, object, &retained).ok_or(EngineFault::InvalidInFlightChoices)?;
                 InFlightStage::ObjectGroupChoice {
                     source: group.source,
                     kind: group.kind,
@@ -280,8 +279,16 @@ pub(super) fn step(
             .counts()
             .iter()
             .filter(|(choice, _)| **choice != VoteChoice::Abstain);
-        let most = votes.clone().map(|(_, count)| *count).max();
-        for (choice, _) in votes.filter(|(_, count)| *count > 0 && Some(*count) == most) {
+        // Each object that a secret choice names is chosen; of votes only
+        // those of the most count.
+        let most = if matches!(retained.domain, VoteDomain::Chosen { .. }) {
+            None
+        } else {
+            votes.clone().map(|(_, count)| *count).max()
+        };
+        for (choice, _) in
+            votes.filter(|(_, count)| *count > 0 && most.is_none_or(|most| *count == most))
+        {
             match choice {
                 VoteChoice::Object(ObjectReference::Live(object)) => {
                     objects.push(ObjectReference::Live(*object));
@@ -487,6 +494,7 @@ pub(in crate::game) fn option_label(engine: &MagicEngine, index: u16) -> Option<
         VoteDomain::Number { .. } => Some(index.to_string()),
         VoteDomain::Objects
         | VoteDomain::SecretObjects { .. }
+        | VoteDomain::Chosen { .. }
         | VoteDomain::Colors(_)
         | VoteDomain::Players { .. } => None,
     }

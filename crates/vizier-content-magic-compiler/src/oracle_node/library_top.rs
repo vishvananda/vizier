@@ -325,5 +325,10 @@ fn keeps_libraries(operation: &Operation) -> bool {
                     continuation_slot: None,
                     ..
                 }
+                // A ballot moves no card.
+                | Operation::ApplyAction {
+                    kind: ActionKind::ConductVote,
+                    ..
+                }
         )
 }

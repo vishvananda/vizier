@@ -24,19 +24,22 @@ pub struct VotingInstruction {
     /// The ballots, by their place in the schedule, that a voter may leave
     /// empty, in order.
     pub optional_ballots: Vec<u32>,
+    /// The targeted player who chooses beside the controller.
+    pub partner: Option<PlayerId>,
     pub ballots: Option<Voting<PlayerId, VoteChoice>>,
 }
 impl VotingInstruction {
     #[must_use]
     pub fn alternatives(&self) -> Option<Vec<VoteChoice>> {
         let mut alternatives: Vec<VoteChoice> = match &self.domain {
-            VoteDomain::Objects | VoteDomain::SecretObjects { .. } => self
-                .objects
-                .iter()
-                .chain(&self.historical_objects)
-                .cloned()
-                .map(VoteChoice::Object)
-                .collect(),
+            VoteDomain::Objects | VoteDomain::SecretObjects { .. } | VoteDomain::Chosen { .. } => {
+                self.objects
+                    .iter()
+                    .chain(&self.historical_objects)
+                    .cloned()
+                    .map(VoteChoice::Object)
+                    .collect()
+            }
             VoteDomain::Colors(mask) => Color::ALL
                 .into_iter()
                 .enumerate()
@@ -133,6 +136,9 @@ impl vizier_core::CanonicalEncode for VotingInstruction {
             for ballot in &self.optional_ballots {
                 hash.u32(*ballot);
             }
+        }
+        if let Some(partner) = self.partner {
+            hash.value(&partner);
         }
     }
 }

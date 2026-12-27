@@ -456,6 +456,7 @@ fn vote() -> EvaluationRequest {
         historical_objects: vec![retired],
         domain: vizier_rules::VoteDomain::Objects,
         optional_ballots: Vec::new(),
+        partner: None,
         ballots: Some(ballots),
     }))
 }

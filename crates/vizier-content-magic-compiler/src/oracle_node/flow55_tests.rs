@@ -1,7 +1,7 @@
 //! Secret votes and numbers, and the near misses that stay refused.
 use super::CompilePath;
 use super::tests::probe_source;
-use vizier_rules::{Operation, VoteDomain};
+use vizier_rules::{Operation, SecretVoters, VoteDomain};
 
 fn ballot(text: &str) -> Result<Option<VoteDomain>, String> {
     typed_ballot("Sorcery", text)
@@ -81,7 +81,7 @@ fn a_secret_number_is_a_hidden_ballot_over_numbers() {
     let numbers = Some(VoteDomain::Number {
         lowest: 0,
         highest: 62,
-        opponents_only: false,
+        voters: SecretVoters::Everyone,
     });
     assert_eq!(
         typed_ballot(

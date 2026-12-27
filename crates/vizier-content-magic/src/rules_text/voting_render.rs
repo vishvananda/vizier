@@ -189,6 +189,7 @@ pub(super) fn render(
             );
         }
         VoteDomain::SecretObjects { .. }
+        | VoteDomain::Chosen { .. }
         | VoteDomain::Secret { .. }
         | VoteDomain::Number { .. }
         | VoteDomain::Players { .. } => {

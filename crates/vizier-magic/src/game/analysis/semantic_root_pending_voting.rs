@@ -34,6 +34,9 @@ pub(super) fn restore(
     let Some(EvaluationRequest::Vote(mut request)) = evaluation.requests.pop_front() else {
         return Err(Error);
     };
+    request.partner =
+        crate::game::resolution_evaluation::voting::partner(engine, object, &request.domain)
+            .map_err(|_| Error)?;
     let expected_objects = if request.domain.over_objects() {
         request.objects.clone()
     } else {
@@ -80,7 +83,8 @@ pub(super) fn restore(
     }
     let stage = if request.domain.over_objects() {
         let (_, group) =
-            crate::game::resolution_evaluation::voting::group(object, &request).ok_or(Error)?;
+            crate::game::resolution_evaluation::voting::group(engine, object, &request)
+                .ok_or(Error)?;
         InFlightStage::ObjectGroupChoice {
             source: group.source,
             kind: group.kind,

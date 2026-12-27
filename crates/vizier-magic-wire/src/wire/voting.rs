@@ -7,7 +7,7 @@ use super::{
 use crate::state::VotingBallots as Voting;
 use crate::state::{ObjectReference, VoteChoice, VotingInstruction};
 use vizier_protocol::vizier::mtg::private::v2 as proto;
-use vizier_rules::VoteDomain;
+use vizier_rules::{SecretVoters, VoteDomain};
 fn invalid() -> WireError {
     WireError::new(WireErrorKind::InvalidEnum, "vote")
 }
@@ -33,16 +33,33 @@ pub(super) fn encode_domain(domain: &VoteDomain) -> proto::VoteDomain {
             VoteDomain::Number {
                 lowest,
                 highest,
-                opponents_only,
+                voters,
             } => Kind::Number(proto::SecretNumbers {
                 lowest: u32::from(*lowest),
                 highest: u32::from(*highest),
-                opponents_only: *opponents_only,
+                opponents_only: *voters == SecretVoters::Opponents,
+                target_and_controller: *voters == SecretVoters::ControllerAndTarget,
+            }),
+            VoteDomain::Chosen {
+                voters,
+                own_and_other,
+            } => Kind::Chosen(proto::ChosenObjects {
+                opponents_only: *voters == SecretVoters::Opponents,
+                target_and_controller: *voters == SecretVoters::ControllerAndTarget,
+                own_and_other: *own_and_other,
             }),
             VoteDomain::Players { others_only } => Kind::Players(proto::SecretPlayers {
                 others_only: *others_only,
             }),
         }),
+    }
+}
+fn decode_voters(opponents: bool, pair: bool) -> Result<SecretVoters, WireError> {
+    match (opponents, pair) {
+        (false, false) => Ok(SecretVoters::Everyone),
+        (true, false) => Ok(SecretVoters::Opponents),
+        (false, true) => Ok(SecretVoters::ControllerAndTarget),
+        (true, true) => Err(invalid()),
     }
 }
 pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, WireError> {
@@ -62,7 +79,11 @@ pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, Wir
         Kind::Number(numbers) => VoteDomain::Number {
             lowest: u8::try_from(numbers.lowest).map_err(|_| invalid())?,
             highest: u8::try_from(numbers.highest).map_err(|_| invalid())?,
-            opponents_only: numbers.opponents_only,
+            voters: decode_voters(numbers.opponents_only, numbers.target_and_controller)?,
+        },
+        Kind::Chosen(chosen) => VoteDomain::Chosen {
+            voters: decode_voters(chosen.opponents_only, chosen.target_and_controller)?,
+            own_and_other: chosen.own_and_other,
         },
         Kind::Players(players) => VoteDomain::Players {
             others_only: players.others_only,
@@ -126,6 +147,7 @@ pub(super) fn encode(request: &VotingInstruction) -> proto::EvaluationVote {
             .map(encode_reference)
             .collect(),
         optional_ballots: request.optional_ballots.clone(),
+        partner: request.partner.map(encode_player),
         ballots: request.ballots.as_ref().map(|ballots| proto::VoteBallots {
             values: ballots
                 .ballots()
@@ -162,6 +184,7 @@ pub(super) fn decode(request: proto::EvaluationVote) -> Result<VotingInstruction
             .map(decode_reference)
             .collect::<Result<_, _>>()?,
         optional_ballots: request.optional_ballots,
+        partner: request.partner.map(decode_player),
         ballots: None,
     };
     if let Some(ballots) = request.ballots {

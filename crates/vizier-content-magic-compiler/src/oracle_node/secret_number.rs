@@ -47,13 +47,7 @@ pub(super) fn domain(instruction: &ir::Instruction) -> Option<VoteDomain> {
     else {
         return None;
     };
-    let opponents_only = matches!(
-        players,
-        PlayerSet::OpponentsOf(PlayerRef::AbilityController)
-    );
-    if !(opponents_only || matches!(players, PlayerSet::All)) {
-        return None;
-    }
+    let voters = super::secret_choice::voters(players)?;
     let [
         ir::Instruction::Effect {
             operation:
@@ -82,7 +76,7 @@ pub(super) fn domain(instruction: &ir::Instruction) -> Option<VoteDomain> {
     let domain = VoteDomain::Number {
         lowest,
         highest,
-        opponents_only,
+        voters,
     };
     domain.is_valid().then_some(domain)
 }

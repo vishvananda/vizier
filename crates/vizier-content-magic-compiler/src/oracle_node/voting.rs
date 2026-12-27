@@ -9,7 +9,7 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, ActionSuspension, Capability, CaptureKind, CaptureSpec, DurationKind,
     IntegerComparison, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramAction, QueryKind,
-    RegionKind, Register, TALLIED_PLAYERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE,
+    RegionKind, Register, SecretVoters, TALLIED_PLAYERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE,
     VOTE_FIRST_VOTERS_CAPTURE, VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE,
     VOTE_SECOND_COUNT_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE, ValueType, VoteDomain,
 };
@@ -155,7 +155,10 @@ pub(super) fn reveals(scope: &Scope, operation: &ir::Operation) -> bool {
             ir::Operation::RevealChoices {
                 kind: ir::ValueKind::Object
             }
-        ) && matches!(domain, Some(VoteDomain::SecretObjects { .. }))
+        ) && matches!(
+            domain,
+            Some(VoteDomain::SecretObjects { .. } | VoteDomain::Chosen { .. })
+        )
 }
 
 pub(super) fn card_type(filter: &Filter) -> Option<crate::PermanentType> {
@@ -249,15 +252,31 @@ fn domain(ballot: &Ballot) -> Option<(VoteDomain, Option<VotingSelection>)> {
 }
 
 /// The ballot opens the program, and its continuation asks for nothing.
-fn opening_gap(scope: &Scope) -> Option<&'static str> {
+fn opening_gap(scope: &Scope, domain: Option<&VoteDomain>) -> Option<&'static str> {
+    // "You and target opponent" announce that one target and no other.
+    let pair = matches!(
+        domain,
+        Some(
+            VoteDomain::Number {
+                voters: SecretVoters::ControllerAndTarget,
+                ..
+            } | VoteDomain::Chosen {
+                voters: SecretVoters::ControllerAndTarget,
+                ..
+            }
+        )
+    );
     if scope.extent != Extent::Step || !scope.emitter.body_is_empty() {
         Some("no vote after another instruction of the program")
-    } else if scope.bindings.announces() {
+    } else if pair && !scope.bindings.single_player_target() {
+        Some("no choice of the controller and one target player beside other targets")
+    } else if !pair && scope.bindings.announces() {
         Some("no vote in a resolution with targets")
     } else if scope.vote.is_some() {
         Some("no second vote in one program")
     } else if !(matches!(scope.resolution, Resolution::Spell | Resolution::Triggered)
-        || scope.source_entry)
+        || scope.source_entry
+        || pair)
     {
         Some("no vote while an activated ability resolves")
     } else {
@@ -283,7 +302,7 @@ pub(super) fn begin(
     ballot: &Ballot,
     secret: Option<bool>,
 ) -> Lowered<()> {
-    if let Some(gap) = opening_gap(scope) {
+    if let Some(gap) = opening_gap(scope, None) {
         return Err(lowering.refuse("Ballot", ballot, NodeCapability::Engine(gap)));
     }
     let (domain, selection) = domain(ballot)
@@ -315,13 +334,40 @@ pub(super) fn begin(
             | VoteDomain::Colors(_)
             | VoteDomain::Secret { .. }
             | VoteDomain::Number { .. }
-            | VoteDomain::Players { .. },
+            | VoteDomain::Players { .. }
+            | VoteDomain::Chosen { .. },
         ) => {
             let gap = NodeCapability::Engine("no hidden ballot before the votes are revealed");
             return Err(lowering.refuse("Ballot", ballot, gap));
         }
     };
-    conduct(lowering, scope, ("Ballot", ballot), domain, selection)
+    conduct(lowering, scope, ("Ballot", ballot), domain, selection, None)
+}
+
+/// The secret choice of an object by each of its choosers, which the engine
+/// asks as a ballot over the objects of `set`.
+pub(super) fn begin_choices(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    domain: VoteDomain,
+    set: &ir::ObjectSet,
+) -> Lowered<()> {
+    if let Some(gap) = opening_gap(scope, Some(&domain)) {
+        return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
+    }
+    let (set, _) = super::objects::lower_objects(lowering, scope, set)?.into_set(scope);
+    scope
+        .emitter
+        .capture(capture(VOTE_OBJECTS_CAPTURE, ValueType::ObjectSet));
+    conduct(
+        lowering,
+        scope,
+        ("Instruction", instruction),
+        domain,
+        None,
+        Some(set),
+    )
 }
 
 /// The secret choice of a number, which the engine asks as a ballot over
@@ -332,10 +378,17 @@ pub(super) fn begin_numbers(
     instruction: &ir::Instruction,
     domain: VoteDomain,
 ) -> Lowered<()> {
-    if let Some(gap) = opening_gap(scope) {
+    if let Some(gap) = opening_gap(scope, Some(&domain)) {
         return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
     }
-    conduct(lowering, scope, ("Instruction", instruction), domain, None)
+    conduct(
+        lowering,
+        scope,
+        ("Instruction", instruction),
+        domain,
+        None,
+        None,
+    )
 }
 
 /// Ask every voter, after the candidates of an object ballot are read.
@@ -345,6 +398,7 @@ fn conduct<T: serde::Serialize>(
     (kind, node): (&'static str, &T),
     domain: VoteDomain,
     selection: Option<VotingSelection>,
+    chosen_from: Option<Register>,
 ) -> Lowered<()> {
     let source = if scope.source_entry || scope.resolution == Resolution::Triggered {
         scope.source_object().ok_or_else(|| {
@@ -359,7 +413,9 @@ fn conduct<T: serde::Serialize>(
     };
     let controller = scope.controller();
     scope.ability();
-    let objects = if let Some(filter) = &selection {
+    let objects = if let Some(set) = chosen_from {
+        set
+    } else if let Some(filter) = &selection {
         let mut ops = Vec::new();
         let result = compiler_voting::select(
             filter,
@@ -601,6 +657,9 @@ pub(super) fn no_votes(scope: &mut Scope) -> Option<Register> {
 }
 
 pub(super) fn winners(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    if chosen(scope, objects) {
+        return Some(load(scope, VOTE_OBJECTS_CAPTURE, ValueType::ObjectSet));
+    }
     let zone = scope.vote.as_ref()?.zone?;
     let ir::ObjectSet::Zone {
         scope: region,
@@ -628,6 +687,27 @@ pub(super) fn winners(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Regi
         return None;
     }
     Some(load(scope, VOTE_OBJECTS_CAPTURE, ValueType::ObjectSet))
+}
+
+/// "Each creature chosen this way" after a secret choice of objects.
+fn chosen(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    matches!(
+        scope.vote.as_deref().map(|vote| &vote.domain),
+        Some(VoteDomain::Chosen { .. })
+    ) && matches!(
+        objects,
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: Filter::InSet(set),
+        } if matches!(
+            set.as_ref(),
+            ir::ObjectSet::Earlier {
+                what: ir::EarlierObjects::Selected,
+                by: None
+            }
+        )
+    )
 }
 
 pub(super) fn protect(scope: &mut Scope, operation: &ir::Operation) -> bool {

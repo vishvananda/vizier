@@ -425,6 +425,8 @@ mod flow66_tests;
 mod flow69_tests;
 #[cfg(test)]
 mod flow70_tests;
+#[cfg(test)]
+mod flow72_tests;
 mod frame;
 mod friend_or_foe;
 mod game_action;
@@ -708,6 +710,7 @@ mod search;
 mod search_quality;
 #[cfg(test)]
 mod second_effect_tests;
+mod secret_choice;
 mod secret_number;
 pub(crate) mod selected_move;
 #[cfg(test)]

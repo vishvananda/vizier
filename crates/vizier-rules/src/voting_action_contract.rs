@@ -36,15 +36,34 @@ pub enum VoteDomain {
     Number {
         lowest: u8,
         highest: u8,
-        /// Only the opponents of the controller choose.
-        opponents_only: bool,
+        voters: SecretVoters,
     },
     /// A player that each voter names without sight of the other answers.
     Players {
         /// A voter names another player.
         others_only: bool,
     },
+    /// Objects that players choose without sight of the other choices. A
+    /// choice is no vote: no rule gives a second one, and the choice of a
+    /// player who left before the reveal is not made (rule 800.4a).
+    Chosen {
+        voters: SecretVoters,
+        /// Each player chooses one of the candidates that they control and
+        /// one of the others, each from those that are there.
+        own_and_other: bool,
+    },
 }
+
+/// Who chooses without sight of the other choices.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SecretVoters {
+    Everyone,
+    /// The opponents of the controller.
+    Opponents,
+    /// The controller and the one player that the ability targets.
+    ControllerAndTarget,
+}
+
 impl VoteDomain {
     /// Whether each answer stays hidden until the last one.
     #[must_use]
@@ -55,19 +74,26 @@ impl VoteDomain {
                 | Self::Number { .. }
                 | Self::Players { .. }
                 | Self::SecretObjects { .. }
+                | Self::Chosen { .. }
         )
     }
 
     /// Whether each answer names one of the candidate objects.
     #[must_use]
     pub const fn over_objects(&self) -> bool {
-        matches!(self, Self::Objects | Self::SecretObjects { .. })
+        matches!(
+            self,
+            Self::Objects | Self::SecretObjects { .. } | Self::Chosen { .. }
+        )
     }
 
     #[must_use]
     pub fn is_valid(&self) -> bool {
         match self {
-            Self::Objects | Self::SecretObjects { .. } | Self::Players { .. } => true,
+            Self::Objects
+            | Self::SecretObjects { .. }
+            | Self::Players { .. }
+            | Self::Chosen { .. } => true,
             // The options and the hidden answer are at most 64.
             Self::Number {
                 lowest, highest, ..
@@ -115,12 +141,20 @@ impl vizier_core::CanonicalEncode for VoteDomain {
             Self::Number {
                 lowest,
                 highest,
-                opponents_only,
+                voters,
             } => {
                 hash.tag(5);
                 hash.tag(*lowest);
                 hash.tag(*highest);
-                hash.tag(u8::from(*opponents_only));
+                hash.tag(*voters as u8);
+            }
+            Self::Chosen {
+                voters,
+                own_and_other,
+            } => {
+                hash.tag(8);
+                hash.tag(*voters as u8);
+                hash.tag(u8::from(*own_and_other));
             }
             Self::Players { others_only } => {
                 hash.tag(6);

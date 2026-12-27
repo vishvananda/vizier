@@ -1,6 +1,10 @@
 //! Bind voting prompts to the complete public alternative list.
 #![forbid(clippy::wildcard_enum_match_arm)]
-use crate::{MagicView, ObjectGroupChoiceKind, PlayerViewError, SemanticReferenceGraph};
+use crate::{
+    MagicView, ObjectGroupChoiceKind, PlayerViewError, SemanticPendingVoting,
+    SemanticReferenceGraph,
+};
+use std::collections::BTreeSet;
 pub(super) fn validate(
     view: &MagicView,
     graph: &SemanticReferenceGraph,
@@ -22,12 +26,7 @@ pub(super) fn validate(
             || decision.ordered
             || decision.cancelable
             || !decision.prior_selections.is_empty()
-            || decision.candidates
-                != choice
-                    .objects
-                    .iter()
-                    .map(|handle| handle.0)
-                    .collect::<Vec<_>>()
+            || !offers(view, choice, &decision.candidates)
         {
             return Err(Wrong("decision.voting.objects"));
         }
@@ -45,4 +44,26 @@ pub(super) fn validate(
         }
     }
     Ok(())
+}
+
+/// The voter is offered every object of the vote. A player who chooses one
+/// object of their own and one other object is offered one of those two sides,
+/// which the public controllers name. Linear in the objects and permanents.
+fn offers(view: &MagicView, choice: &SemanticPendingVoting, candidates: &[u64]) -> bool {
+    let all = choice.objects.iter().map(|handle| handle.0);
+    if all.clone().eq(candidates.iter().copied()) {
+        return true;
+    }
+    let own = view
+        .battlefield
+        .iter()
+        .filter(|row| row.controller == choice.decision_player)
+        .map(|row| row.handle)
+        .collect::<BTreeSet<_>>();
+    !candidates.is_empty()
+        && [true, false].into_iter().any(|side| {
+            all.clone()
+                .filter(|object| own.contains(object) == side)
+                .eq(candidates.iter().copied())
+        })
 }
