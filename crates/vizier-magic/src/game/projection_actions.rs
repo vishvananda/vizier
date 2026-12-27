@@ -961,11 +961,15 @@ impl MagicEngine {
             // card exiled from the hand states it, rule 107.3a).
             self.payable_variable_range(viewer, subject)
                 .is_ok_and(|range| range.is_some())
-                || self.can_pay_one_of(
-                    viewer,
-                    subject,
-                    super::super::surge::offer_options(self, subject, object, viewer),
-                )
+                || self.can_pay_one_of(viewer, subject, {
+                    let mut options =
+                        super::super::surge::offer_options(self, subject, object, viewer);
+                    // The X of a cast for an offered cost is zero (rule 107.3b).
+                    options.extend(super::super::offered_cost::offer_options(
+                        self, subject, viewer,
+                    ));
+                    options
+                })
         } else {
             let mut options = self
                 .spell_payment_options_with_static_modifiers(
