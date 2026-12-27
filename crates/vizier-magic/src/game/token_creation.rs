@@ -152,15 +152,18 @@ fn plan_batch(
         definition,
         count: i64::from(count),
         copy: entry.is_some(),
+        asked: true,
     };
     let mut reserved = pending
         .iter()
         .filter(|event| matches!(event, MagicEventKind::ObjectCreated { .. }))
         .count();
     let mut planned = Vec::new();
-    // The counters and the values of the instruction are for its own tokens,
-    // not for the other tokens that a replacement adds to the creation.
-    let is_asked = |batch: &Batch| batch.definition == definition && batch.copy == entry.is_some();
+    // The values of the instruction describe its own token only. Its counters
+    // also go on a token that is created in place of that one, but on no
+    // token that a replacement adds to the creation (rule 614.1a).
+    let is_printed =
+        |batch: &Batch| batch.definition == definition && batch.copy == entry.is_some();
     for batch in replaced_batches(engine, source, controller, asked, (entry, given))? {
         let events = create_batch(
             engine,
@@ -169,8 +172,8 @@ fn plan_batch(
             batch,
             (
                 entry.filter(|_| batch.copy),
-                added.filter(|_| is_asked(&batch)),
-                given.filter(|_| is_asked(&batch)),
+                added.filter(|_| batch.asked),
+                given.filter(|_| is_printed(&batch)),
             ),
             reserved,
         )?;
