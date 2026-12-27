@@ -78,7 +78,8 @@ impl Grants {
     }
 
     /// Whether the cast has one permission to use. The engine has no choice
-    /// between two limited or termed permissions, so it offers neither.
+    /// between limited or termed permissions of two abilities, so it offers
+    /// neither.
     pub fn allows_one(&self) -> bool {
         self.unlimited
             || self.once.len() + self.termed.len() + usize::from(!self.timed.is_empty()) == 1

@@ -453,7 +453,14 @@ fn every_grant(
         .once
         .extend(permanent_grants(engine, player, card, face, announced));
     grants.once.sort_unstable();
-    grants.once.dedup();
+    // Two permissions of one ability allow the same: either one serves, and
+    // the other stays unused.
+    let mut abilities = BTreeSet::new();
+    grants.once.retain(|key| abilities.insert(key.ability));
+    grants.termed.sort_unstable();
+    grants
+        .termed
+        .retain(|termed| abilities.insert(termed.key.ability));
     grants
 }
 
@@ -519,8 +526,8 @@ fn permanent_grants(
 
 /// Whether the available source can open an ordinary graveyard announcement.
 /// The exact announced face and paid mana value are checked again before commit.
-/// Two different limited permissions are ambiguous: the engine has no choice
-/// between them, so the card is not offered. Two gifts are chosen between as
+/// Limited permissions of two abilities are ambiguous: the engine has no
+/// choice between them, so the card is not offered. Two gifts are chosen between as
 /// the cast is announced.
 pub(super) fn can_start(
     engine: &super::MagicEngine,
