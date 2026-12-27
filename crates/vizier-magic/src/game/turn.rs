@@ -688,9 +688,11 @@ impl MagicEngine {
                 before: plan.cleanup_turn,
                 after: plan.upkeep_turn,
             });
-            if plan.added {
-                after_turn_start.extend(self.expired_mana(&transition));
-            }
+            // Mana that lasts until end of turn is lost as the turn ends.
+            after_turn_start.extend(self.expired_mana(
+                plan.advance.query_state.as_deref().unwrap_or(&self.state),
+                &transition,
+            ));
             if leaves_combat {
                 self.leave_combat(&transition, &mut after_turn_start);
             }
@@ -724,10 +726,10 @@ impl MagicEngine {
                 before: plan.cleanup_turn,
                 after: plan.untap_turn.clone(),
             });
-            // The cleanup step before a new turn has emptied the pools.
-            if plan.added {
-                after_turn_start.extend(self.expired_mana(&transition));
-            }
+            after_turn_start.extend(self.expired_mana(
+                plan.advance.query_state.as_deref().unwrap_or(&self.state),
+                &transition,
+            ));
             if leaves_combat {
                 self.leave_combat(&transition, &mut after_turn_start);
             }
@@ -845,7 +847,7 @@ impl MagicEngine {
         }
         let transition = BoundaryTransition::between(&before, &after);
         self.clear_first_draws(&before, &after, mutations);
-        let expiration = self.expired_mana(&transition);
+        let expiration = self.expired_mana(&self.state, &transition);
         mutations.push(MagicEventKind::TurnChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
@@ -856,10 +858,15 @@ impl MagicEngine {
         transition
     }
 
-    /// The pools that empty as a step or phase ends (rules 106.4 and 500.5).
-    fn expired_mana(&self, transition: &BoundaryTransition) -> Vec<MagicEventKind> {
+    /// The pools of `state` that empty as `transition` ends a step, a phase or
+    /// the turn (rules 106.4 and 500.5).
+    fn expired_mana(
+        &self,
+        state: &crate::state::MagicState,
+        transition: &BoundaryTransition,
+    ) -> Vec<MagicEventKind> {
         let rules = std::cell::OnceCell::new();
-        mana_expiration_mutations(&self.state, transition, |player, pool| {
+        mana_expiration_mutations(state, transition, |player, pool| {
             let rules = rules.get_or_init(|| self.live_static_restrictions().unwrap_or_default());
             self.pool_after_emptying(player, pool, rules, |unit| {
                 transition.expires_mana(unit.expires)
