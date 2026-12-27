@@ -17,6 +17,7 @@ use vizier_rules::{
 use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::emit::Emitter;
 use crate::oracle_node::{chosen_filter, filter, vocabulary};
 
 const TYPE: &str = "PlayerRule";
@@ -577,4 +578,15 @@ pub(super) fn described(
     }
     let inputs = filter::registers(lowering, scope, lowered.inputs)?;
     Ok((lowered.predicate, inputs))
+}
+
+/// Each ability of each player during another player's turn (rule 602.5).
+pub(super) fn activation_outside_own_turn() -> Program {
+    let mut emitter = Emitter::default();
+    emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::Activate(ActivationClass::All, Some(ProhibitedPlayers::NotActive)),
+        predicate: None,
+        inputs: Vec::new(),
+    });
+    emitter.finish(ProgramKind::ContinuousContribution)
 }
