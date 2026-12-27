@@ -10,7 +10,7 @@ use super::{
 };
 use crate::state::StackChoices;
 use vizier_content_magic::{AdditionalCostDefinition, NumberExpr};
-use vizier_core::{PlayerId, StateRevision};
+use vizier_core::PlayerId;
 
 /// The opponents between whom the payer of this cast chooses. It is empty for
 /// a cast without such a cost.
@@ -84,25 +84,26 @@ pub(super) fn ask(
     if previous.is_some_and(|cursor| !cursor.matches_resume_meta(meta)) {
         return Some(rejected(CommandRejection::InvalidInFlightCast));
     }
-    let revision = previous.map(|cursor| cursor.decision_revision.0);
-    let mut cursor = match InFlightAction::for_player_choice(
-        &engine.state,
-        meta,
-        subject,
-        meta.player,
-        candidates.clone(),
-        PlayerChoicePurpose::CostRecipient(choices.clone()),
-    ) {
+    // The transaction keeps what its cursor holds, such as the mana ability
+    // whose cost is paid.
+    let purpose = PlayerChoicePurpose::CostRecipient(choices.clone());
+    let cursor = match previous.cloned() {
+        Some(mut cursor) => cursor
+            .begin_player_choice(candidates.clone(), purpose)
+            .map(|()| cursor),
+        None => InFlightAction::for_player_choice(
+            &engine.state,
+            meta,
+            subject,
+            meta.player,
+            candidates.clone(),
+            purpose,
+        ),
+    };
+    let cursor = match cursor {
         Ok(cursor) => cursor,
         Err(error) => return Some(faulted(error)),
     };
-    if let Some(revision) = revision {
-        let Some(revision) = revision.checked_add(1) else {
-            return Some(faulted(EngineFault::InvalidInFlightCursor));
-        };
-        cursor.decision_revision = StateRevision(revision);
-        cursor.refresh_hash();
-    }
     let pending = PendingTargetDecision {
         id: cursor.decision,
         player: meta.player,
