@@ -1099,7 +1099,7 @@ pub(super) fn visited_players(
 
 /// The players that an earlier instruction of this resolution damaged, or
 /// that gained life by it (rule 608.2c).
-fn affected(
+pub(super) fn affected(
     lowering: &mut Lowering,
     scope: &mut Scope,
     players: &ir::PlayerSet,

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DSK.screaming-nemesis-third";
+case = "A third player who was not dealt damage still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Screaming Nemesis"];
+covers = ["120.3a", "608.2c", "119.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1 };
+  mana C = { white: 2, colorless: 2 };
+  card oracle "fcb7c93c-46ab-49b5-a6e0-35d73f3be8f0" as $nemesis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $nemesis;
+  A choose for $nemesis choice 0 = B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C cast $mercy;
+}
