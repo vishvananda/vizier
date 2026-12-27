@@ -258,6 +258,7 @@ fn create(
         limits: ir::TriggerLimits::default(),
         announcement,
         body,
+        resolution_exception: None,
     };
     let kept = if once {
         crate::oracle_node::kept_number::keep(lowering, scope, &printed)?

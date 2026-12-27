@@ -31,6 +31,11 @@ fn players<'a>(
             defenders,
             NodeCapability::Engine("observer of attacks on a described permanent"),
         )),
+        ir::AttackDefenders::PlayersAttackedAlone(_) => Err(lowering.refuse(
+            "AttackDefenders",
+            defenders,
+            NodeCapability::Engine("observer of one attacker on a player"),
+        )),
     }
 }
 
@@ -40,6 +45,9 @@ fn on_player(defenders: &ir::AttackDefenders, player: ir::PlayerRef) -> ir::Obje
     let defenders = match defenders {
         ir::AttackDefenders::Any | ir::AttackDefenders::Objects(_) => ir::AttackDefenders::Any,
         ir::AttackDefenders::Players(_) => ir::AttackDefenders::Players(one),
+        ir::AttackDefenders::PlayersAttackedAlone(_) => {
+            ir::AttackDefenders::PlayersAttackedAlone(one)
+        }
         ir::AttackDefenders::PlayersAndPlaneswalkers(_) => {
             ir::AttackDefenders::PlayersAndPlaneswalkers(one)
         }

@@ -145,12 +145,9 @@ pub(super) fn poorer_defender(
     })
 }
 
-fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
-    if let Some(trigger) = exact_declaration(lowering, event) {
-        return trigger;
-    }
-    // The player-Aura collector groups a declaration by the directly
-    // attacked player and retains the appropriate participant.
+/// The player-Aura collector groups a declaration by the directly attacked
+/// player and retains the appropriate participant.
+fn attacked_enchanted_player(lowering: &Lowering, event: &ir::EventSpec) -> Option<NodeTrigger> {
     if lowering.enchanted_controller.is_some()
         && let ir::EventSpec::Batch {
             event: inner,
@@ -181,11 +178,21 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
             None
         };
         if let Some(subject) = subject {
-            return Ok(NodeTrigger::single(
+            return Some(NodeTrigger::single(
                 spec(TriggerEventKind::AttackersDeclared, subject),
                 true,
             ));
         }
+    }
+    None
+}
+
+fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    if let Some(trigger) = exact_declaration(lowering, event) {
+        return trigger;
+    }
+    if let Some(trigger) = attacked_enchanted_player(lowering, event) {
+        return Ok(trigger);
     }
     if let Some(trigger) = source_with_others(lowering, event) {
         return trigger;
@@ -290,6 +297,7 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         ir::AttackDefenders::Any => {}
         ir::AttackDefenders::Objects(_)
         | ir::AttackDefenders::Players(_)
+        | ir::AttackDefenders::PlayersAttackedAlone(_)
         | ir::AttackDefenders::PlayersAndPlaneswalkers(_)
         | ir::AttackDefenders::DefendingPlayers(_) => {
             return Err(lowering.refuse(
@@ -647,7 +655,9 @@ fn defender_groups(
         ir::AttackDefenders::Players(players) => (Some(players), false),
         ir::AttackDefenders::PlayersAndPlaneswalkers(players) => (Some(players), true),
         ir::AttackDefenders::Objects(_) => (None, true),
-        ir::AttackDefenders::Any | ir::AttackDefenders::DefendingPlayers(_) => {
+        ir::AttackDefenders::Any
+        | ir::AttackDefenders::PlayersAttackedAlone(_)
+        | ir::AttackDefenders::DefendingPlayers(_) => {
             return Err(lowering.refuse(
                 "AttackDefenders",
                 defenders,

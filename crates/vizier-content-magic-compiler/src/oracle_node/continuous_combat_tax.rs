@@ -35,7 +35,9 @@ fn declaration(action: &ir::ObjectAction) -> Option<CombatTax> {
         ir::AttackDefenders::PlayersAndPlaneswalkers(players) => {
             you(players).then_some(CombatTax::AttackControllerOrPlaneswalkers)
         }
-        ir::AttackDefenders::DefendingPlayers(..) | ir::AttackDefenders::Objects(..) => None,
+        ir::AttackDefenders::PlayersAttackedAlone(..)
+        | ir::AttackDefenders::DefendingPlayers(..)
+        | ir::AttackDefenders::Objects(..) => None,
     }
 }
 

@@ -29,7 +29,9 @@ pub(super) fn charged_defenders(defenders: &ir::AttackDefenders) -> Option<(bool
             you(players).then_some((true, true))
         }
         ir::AttackDefenders::Objects(filter) => your_planeswalkers(filter).then_some((false, true)),
-        ir::AttackDefenders::Any | ir::AttackDefenders::DefendingPlayers(_) => None,
+        ir::AttackDefenders::Any
+        | ir::AttackDefenders::PlayersAttackedAlone(_)
+        | ir::AttackDefenders::DefendingPlayers(_) => None,
     }
 }
 

@@ -1543,7 +1543,9 @@ fn defender_controls_basic_land(
         ir::AttackDefenders::DefendingPlayers(..) => {
             "attack restriction by this fact of a defender"
         }
-        ir::AttackDefenders::Players(..) | ir::AttackDefenders::PlayersAndPlaneswalkers(..) => {
+        ir::AttackDefenders::Players(..)
+        | ir::AttackDefenders::PlayersAttackedAlone(..)
+        | ir::AttackDefenders::PlayersAndPlaneswalkers(..) => {
             "attack ban that protects these players"
         }
         ir::AttackDefenders::Any | ir::AttackDefenders::Objects(..) => {

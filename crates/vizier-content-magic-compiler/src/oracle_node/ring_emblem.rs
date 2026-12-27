@@ -167,6 +167,7 @@ fn body(
             modes: None,
         },
         body: program(operations),
+        resolution_exception: None,
     };
     let mut lowering = Lowering::default();
     lowering.ruleset = Some(ruleset);

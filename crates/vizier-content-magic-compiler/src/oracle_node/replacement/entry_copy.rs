@@ -299,6 +299,7 @@ fn retained_trigger(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
             total: None,
         },
         body,
+        resolution_exception: None,
     } = ability
     else {
         return Err(refuse(lowering));

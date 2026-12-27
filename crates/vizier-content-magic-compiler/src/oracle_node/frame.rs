@@ -1028,9 +1028,10 @@ fn lower_triggered(
         limits,
         announcement,
         body,
+        resolution_exception: None,
     } = ability
     else {
-        return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
+        return Err(trigger::not_a_plain_trigger(lowering, ability));
     };
 
     let (event, cause) = super::event_cause::split(event);

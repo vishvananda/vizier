@@ -569,6 +569,7 @@ pub(crate) fn role_name(definition: &ir::TokenDefinition) -> Option<&str> {
                     intervening_if: None,
                     body,
                     limits,
+                    resolution_exception: None,
                 },
             ],
         ) => {
@@ -607,6 +608,7 @@ fn role_attack(ability: &ir::Ability, young_hero: bool) -> bool {
             total: None,
             per_turn: None,
         },
+        resolution_exception: None,
     } = ability
     else {
         return false;
