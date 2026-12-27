@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules56.life_loss_without_floor";
+case = "Without an effect that stops it, a player at 0 life loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules56"];
+covers = ["104.3b", "704.5a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 2; }
+  player B { life = 20; }
+  mana A = { white: 1, black: 2 };
+  card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $sign { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $sign targeting A;
+}
