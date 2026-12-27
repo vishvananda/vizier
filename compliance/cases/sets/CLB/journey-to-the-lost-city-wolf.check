@@ -1,0 +1,12 @@
+legal;
+$land.zone = exile;
+$g1.zone = exile;
+$g2.zone = exile;
+$bolt.zone = exile;
+$created_token_1.subtypes = ["Wolf"];
+$created_token_1.colors = [green];
+$created_token_1.counter["+1/+1"] = 2;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+battlefield.objects = [$journey, $created_token_1];
+stack.objects = [];

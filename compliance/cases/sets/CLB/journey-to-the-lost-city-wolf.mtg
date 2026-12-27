@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.journey-to-the-lost-city-wolf";
+case = "On a result of 10 to 19 a Wolf gets one counter for each creature card among the four exiled cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Journey to the Lost City"];
+seed = 9;
+covers = ["603.2", "706.2", "122.1a"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5f5e662-b32c-44f1-848d-0228f0fe1eb6" as $journey { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}
