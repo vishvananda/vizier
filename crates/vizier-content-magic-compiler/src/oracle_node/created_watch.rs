@@ -176,10 +176,8 @@ fn create(
     } = creation;
     // The engine ends such a duration with the combat phase. Outside combat
     // the turn can have none left, and the watcher would not end. Only an
-    // attack trigger is known to resolve in combat.
-    if until == DurationKind::UntilEndOfCombat
-        && !(scope.attack_declaration || scope.controlled_attack_declaration)
-    {
+    // attack trigger is known to resolve in combat (rule 508.1m).
+    if until == DurationKind::UntilEndOfCombat && !lowering.attack_trigger {
         return Err(refuse(
             lowering,
             operation,
