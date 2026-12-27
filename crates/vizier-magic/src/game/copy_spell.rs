@@ -1,5 +1,6 @@
 use vizier_content_magic::{AbilityDefId, ColorSet};
 use vizier_core::{ObjectId, PlayerId};
+use vizier_engine::target_relation::TargetGroupRule;
 
 use super::command::{
     BoundaryPlan, ResolutionAnswers, ResolutionDecision, faulted, initial_mutations,
@@ -687,6 +688,9 @@ fn finish(
     context: &CopyContext,
     selected: Option<&StackChoices>,
 ) -> MagicOutcome {
+    if selected.is_some_and(|selected| !new_targets_agree(context, selected)) {
+        return super::command::rejected(super::CommandRejection::IllegalTargetDecision);
+    }
     let created = match created_copies(engine, context, selected) {
         Ok(created) => created,
         Err(error) => return faulted(error),
@@ -700,6 +704,44 @@ fn finish(
         Some(ObjectRole::StackAbility(_))
     );
     commit(engine, meta, stack_object, resolving_is_ability, created)
+}
+
+/// Whether a new target differs from what the other groups of its copy end
+/// with, the targets that stay among them (rule 115.7d): "each mode must
+/// target a different player" holds for the copy as a whole. A group with no
+/// new target keeps its own.
+pub(super) fn new_targets_agree(context: &CopyContext, selected: &StackChoices) -> bool {
+    let kept = context
+        .payload
+        .choices()
+        .target_groups
+        .iter()
+        .filter(|group| !group.targets.is_empty())
+        .collect::<Vec<_>>();
+    let ends_with = context
+        .groups
+        .iter()
+        .zip(&selected.target_groups)
+        .zip(kept.iter().cycle())
+        .map(|((group, selection), original)| {
+            let targets = if selection.targets.is_empty() {
+                &original.targets
+            } else {
+                &selection.targets
+            };
+            (group, targets)
+        })
+        .collect::<Vec<_>>();
+    ends_with.iter().all(|(group, targets)| {
+        group.relations.iter().all(|relation| {
+            let TargetGroupRule::OtherThanGroup(other) = relation.rule else {
+                return true;
+            };
+            !ends_with.iter().any(|(named, earlier)| {
+                named.id == other && earlier.iter().any(|target| targets.contains(target))
+            })
+        })
+    })
 }
 
 /// The copies of one copy instruction, with their targets.
@@ -863,7 +905,13 @@ pub(super) fn offered_targets(
                 controller,
                 &ability.source,
                 super::actions::TargetOfferBindings {
-                    observation: crate::game::query::TargetObservation::default(),
+                    // "That player" of a copied trigger is the one of its
+                    // event (rule 707.10c).
+                    observation: crate::game::query::TargetObservation::for_ability(
+                        definition,
+                        &ability.captured,
+                        query.active_flow().combat.as_ref(),
+                    ),
                     variables: Some(&ability.choices.variables),
                     modes: Some(&ability.choices.modes),
                     choices: Some(&ability.choices),
@@ -892,10 +940,12 @@ pub(super) fn context_for_source(
     let (payload, original_groups, base_choices) = offered_targets(engine, controller, source)?;
     let mut groups = Vec::new();
     for _ in 0..count {
+        let first = u32::try_from(groups.len()).ok()?;
         for original in &original_groups {
             let mut group = original.clone();
             group.id = u32::try_from(groups.len()).ok()?;
             group.minimum = 0; // Keeping the original targets is always permitted.
+            renumber_relations(&mut group, &original_groups, first)?;
             groups.push(group);
         }
     }
@@ -913,6 +963,37 @@ pub(super) fn context_for_source(
         is_ability: true,
         exceptions: None,
     })
+}
+
+/// A relation names another group by its id. The groups of a copy have new
+/// ids, so each relation follows its group into the same copy.
+fn renumber_relations(
+    group: &mut PendingTargetGroup,
+    originals: &[PendingTargetGroup],
+    first: u32,
+) -> Option<()> {
+    let renumbered = |id: u32| {
+        let position = originals.iter().position(|original| original.id == id)?;
+        first.checked_add(u32::try_from(position).ok()?)
+    };
+    for relation in &mut group.relations {
+        relation.rule = match relation.rule {
+            TargetGroupRule::OtherThanGroup(other) => {
+                TargetGroupRule::OtherThanGroup(renumbered(other)?)
+            }
+            TargetGroupRule::ControlledByChosenOf(other) => {
+                TargetGroupRule::ControlledByChosenOf(renumbered(other)?)
+            }
+            TargetGroupRule::AtMostChosenOf(other) => {
+                TargetGroupRule::AtMostChosenOf(renumbered(other)?)
+            }
+            rule @ (TargetGroupRule::Distinct
+            | TargetGroupRule::Shared
+            | TargetGroupRule::OnePerKey
+            | TargetGroupRule::TotalAtMost(_)) => rule,
+        };
+    }
+    Some(())
 }
 
 pub(super) fn copy_choices(
