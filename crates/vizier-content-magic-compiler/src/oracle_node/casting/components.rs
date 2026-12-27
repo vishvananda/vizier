@@ -431,6 +431,7 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             Extension::ExertSource => Some(CostListPart::Exert),
             Extension::ForecastReveal { .. } => Some(CostListPart::SourceReveal),
             Extension::Flash(_) | Extension::Waterbend(_) => Some(CostListPart::Mana),
+            Extension::MoveLibraryTop { .. } => Some(CostListPart::LibraryTop),
             Extension::SacrificeAnotherPermanent(_)
             | Extension::SacrificeTokenSubtype(_)
             | Extension::SacrificeAttachedCreature => objects(1, CostListAct::Depart),
@@ -483,7 +484,6 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::Alternatives { .. }
             | Extension::DiscardHand
             | Extension::EachOtherPlayerGainsLife(_)
-            | Extension::MoveLibraryTop { .. }
             | Extension::RemoveCountersExact { .. }
             | Extension::RemoveAnyCounters { .. }
             | Extension::TapAttachedPermanent
