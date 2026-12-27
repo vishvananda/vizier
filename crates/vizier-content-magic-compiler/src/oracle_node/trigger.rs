@@ -2136,11 +2136,14 @@ fn player_event_trigger(
         return super::event_becomes_target::players(lowering, event, players, objects);
     }
     // A trigger of another zone would compile but never be collected (113.6
-    // and 603.2). Day and night also reach graveyards; a sacrifice does not.
+    // and 603.2). Day and night also reach graveyards, and so does the
+    // sacrifice of a permanent, which is a departure (603.10a).
     if !lowering.battlefield_only()
-        && (matches!(player_event, ir::PlayerEvent::Sacrifices)
-            || matches!(player_event, ir::PlayerEvent::DayNightChanges)
-                && !lowering.graveyard_only())
+        && !lowering.graveyard_only()
+        && matches!(
+            player_event,
+            ir::PlayerEvent::Sacrifices | ir::PlayerEvent::DayNightChanges
+        )
     {
         return Err(lowering.refuse(
             TYPE,

@@ -62,3 +62,11 @@ fn an_emblem_step_trigger_sacrifices_a_permanent() {
         "−6: You get an emblem with \"At the beginning of each opponent's upkeep, that player sacrifices a creature of their choice.\""
     ));
 }
+
+#[test]
+fn a_card_in_a_graveyard_watches_your_sacrifice() {
+    assert!(admitted(
+        "Creature — Zombie",
+        "When you sacrifice a Clue, return this card from your graveyard to your hand."
+    ));
+}
