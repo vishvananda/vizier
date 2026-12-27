@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets59.energy-announced-as-x-is-paid-and-held";
+case = "Paying all four energy as X is kept while the ability waits and destroys the creature with mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets59-energy-x-held", "HELIOS One"];
+covers = ["601.2b", "107.14", "602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  player A { counters = {"energy": 4}; }
+  card oracle "cfb1a656-0bf1-484d-b099-33087914250b" as $helios { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+}
+
+actions {
+  A activate $helios ability printed 3 hold choosing { variable x = 4; target_group 1 = [$giant]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

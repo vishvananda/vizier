@@ -211,6 +211,8 @@ pub(super) fn part_amount(part: &ir::CostPart) -> Option<CostAmount> {
             }
         }
         ir::CostPart::Life(life) => half_life(life).then_some(CostAmount::HalfLife),
+        // "Pay X {E}" (rule 107.14).
+        ir::CostPart::Energy(ir::Expr::AnnouncedX) => Some(CostAmount::ChosenX),
         ir::CostPart::Reveal {
             count,
             random: false,
@@ -378,6 +380,10 @@ pub(super) fn lower(
             };
             Extension::RevealCardsFromHand { card, count: 1 }
         }
+        ir::CostPart::Energy(ir::Expr::AnnouncedX) => Extension::PayPlayerCounters {
+            counter: crate::CounterKind::Energy,
+            count: 1,
+        },
         ir::CostPart::Life(life) if half_life(life) => {
             return Ok(wrap(
                 AdditionalCostSpec::PayLife(NumberExpr::Constant(1)),

@@ -115,6 +115,10 @@ pub(in crate::game) fn range(
         super::counter_removal::maximum(engine, player, &one)?
     } else if matches!(one, AdditionalCostDefinition::PayLife(_)) {
         engine.player(player)?.life.get().max(0)
+    } else if let AdditionalCostDefinition::PayPlayerCounters { counter, .. } = one {
+        let kind = crate::game::source_counter::kind_id(counter);
+        let counters = &engine.player(player)?.counters;
+        counters.get(&kind).map_or(0, |count| count.get())
     } else {
         i64::try_from(objects(engine, player, subject, &one)?).ok()?
     };
