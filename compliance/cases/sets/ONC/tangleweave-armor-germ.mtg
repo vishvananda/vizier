@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONC.tangleweave-armor-germ";
+case = "The entering Armor makes a Germ that the commander mana value keeps alive as a three three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Tangleweave Armor"];
+covers = ["702.92a", "613.4c", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b9cec31a-9891-414f-b528-954612168832" as $armor { owner = A; zone = hand; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $leader { owner = A; zone = command; commander = A; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  A cast $armor;
+}
