@@ -515,6 +515,7 @@ mod tests {
             first: engine.state.next_timestamp,
             events: Vec::new(),
             turns: BTreeMap::new(),
+            standing: BTreeMap::new(),
         };
         assert_eq!(
             root_designations(

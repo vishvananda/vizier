@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.rules59.both_deathtouch_die_with_a_third_player";
+case = "A third player pays with a land after two creatures with deathtouch destroyed each other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Giant Scorpion", "Unsummon", "persistence:departed-striker-block"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "557485d9-7537-4297-a589-c29d0f1ecd98" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "557485d9-7537-4297-a589-c29d0f1ecd98" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = C; zone = hand; }
+}
+
+actions {
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$b -> $a];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C cast $u targeting $x hold;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

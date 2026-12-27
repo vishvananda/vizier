@@ -505,14 +505,24 @@ fn retire_cards<'a>(
             || super::standing_damage::has_damage_sources(card.snapshot)
             || super::standing_damage::has_attachment_information(card.snapshot)
         {
-            captures::apply_recorded(
+            // Two creatures that destroyed each other with deathtouch hold
+            // each other as the source of that damage, so neither can wait
+            // for the other to retire.
+            binder.standing = standing
+                .cards
+                .iter()
+                .map(|other| (other.snapshot.handle, other.object))
+                .collect();
+            let restored = captures::apply_recorded(
                 setup,
                 card.snapshot,
                 card.object,
                 locations,
                 binder,
                 Some((card.snapshot.handle, card.object)),
-            )
+            );
+            binder.standing.clear();
+            restored
         } else {
             // The temporary witness was moved into this incarnation from
             // another zone. Restore its copy state before the departure

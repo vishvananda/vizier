@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules59.both_deathtouch_fight_then_autopay";
+case = "A land pays a spell after a fight destroyed two creatures with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Giant Scorpion", "Prey Upon", "persistence:departed-striker-fight"];
+covers = ["702.2b", "701.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "557485d9-7537-4297-a589-c29d0f1ecd98" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "557485d9-7537-4297-a589-c29d0f1ecd98" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3c12848-528d-4005-878f-4f950a07240a" as $prey { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $prey choosing { target_group 1 = [$a]; target_group 2 = [$b]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $u targeting $x hold;
+  A pass priority;
+  B pass priority;
+}

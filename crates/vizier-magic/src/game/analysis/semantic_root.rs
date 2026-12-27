@@ -192,6 +192,30 @@ struct RootBinder<'a> {
     first: Timestamp,
     events: Vec<EventSeq>,
     turns: BTreeMap<SemanticTurn, TurnId>,
+    /// Objects that left and stand again while one of them retires. A record
+    /// of the one can name another that has no last known information yet.
+    /// That reference stays live, as it was when both left (rules 608.2h and
+    /// 704.3). It is empty at every other time.
+    standing: BTreeMap<SemanticSnapshotHandle, ObjectId>,
+}
+
+impl<'a> RootBinder<'a> {
+    fn new(
+        graph: &'a SemanticReferenceGraph,
+        first: Timestamp,
+        events: Vec<EventSeq>,
+    ) -> Result<Self, SimulationError> {
+        Ok(Self {
+            graph,
+            objects: BTreeMap::new(),
+            snapshots: BTreeMap::new(),
+            abilities: BTreeMap::new(),
+            first,
+            events,
+            turns: turn_identities(graph)?,
+            standing: BTreeMap::new(),
+        })
+    }
 }
 
 /// The object of the root that a reference of the graph names.
@@ -217,6 +241,12 @@ impl SemanticEffectBinder for RootBinder<'_> {
         &mut self,
         value: &SemanticObjectReference,
     ) -> Result<ObjectReference, SimulationError> {
+        if let SemanticObjectReference::Snapshot(handle) = value
+            && !self.snapshots.contains_key(handle)
+            && let Some(object) = self.standing.get(handle)
+        {
+            return Ok(ObjectReference::Live(*object));
+        }
         resolved_reference(&self.objects, &self.snapshots, *value)
     }
 
@@ -506,15 +536,7 @@ impl MagicEngine {
             .reserve_events(graph.event_order.len())
             .map_err(setup_error)?;
         let locations = graph.locations.bind_existing(setup.engine())?;
-        let mut binder = RootBinder {
-            graph,
-            objects: BTreeMap::new(),
-            snapshots: BTreeMap::new(),
-            abilities: BTreeMap::new(),
-            first: anchor,
-            events,
-            turns: turn_identities(graph)?,
-        };
+        let mut binder = RootBinder::new(graph, anchor, events)?;
         bind_opening_emblems(&mut setup, &emblems, &mut binder)?;
         let engine = setup.engine();
         // Establish the current scalar turn before staging objects. Grant
