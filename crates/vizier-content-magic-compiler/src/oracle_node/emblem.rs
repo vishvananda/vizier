@@ -572,10 +572,19 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
             granted: _,
             condition: grant_condition,
         } = &**grant;
-        if contribution.is_some() || grant_condition.is_some() || !preceding.is_empty() {
+        // A keyword before the quotation is a grant of its own, and it supplies
+        // its own text. An earlier quotation would have none here.
+        if grant_condition.is_some() || !preceding.iter().all(|earlier| earlier.keyword) {
             return Some("emblem granted ability beside another change");
         }
-        return (!emblem_selector(selector)).then_some("emblem static selector");
+        if !emblem_selector(selector) {
+            return Some("emblem static selector");
+        }
+        // A change of power, toughness or keywords beside the grant is read
+        // as one without it.
+        if contribution.is_none() {
+            return None;
+        }
     }
     // A maximum hand size or an untap limit changes no permanent, and the
     // readers of play permissions and static cost modifiers find an emblem's
@@ -617,12 +626,14 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
         keywords: _,
         keyword_only: _,
         material,
-        value,
+        value: _,
     }) = contribution
     else {
         return Some("emblem static rule");
     };
-    if condition.is_some() || material.is_some() || value.is_some() {
+    // A value is counted for the emblem's controller as it is for the
+    // controller of a permanent.
+    if condition.is_some() || material.is_some() {
         return Some("emblem static value or condition");
     }
     if !emblem_selector(selector) {
@@ -634,6 +645,7 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
                 matches!(
                     operation,
                     StaticOperation::ModifyPowerToughness { .. }
+                        | StaticOperation::ModifyPowerToughnessByValue { .. }
                         | StaticOperation::GrantSelectedKeyword(_)
                 )
             })
@@ -642,7 +654,8 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
 }
 
 /// The permanents that a command-zone source describes by their controller,
-/// types and token state.
+/// types and token state, the cards of a zone and the spells that its
+/// controller casts.
 fn emblem_selector(selector: &StaticPermanentSelector) -> bool {
     let StaticPermanentSelector {
         controller,
@@ -651,14 +664,18 @@ fn emblem_selector(selector: &StaticPermanentSelector) -> bool {
         object_relation,
         ..
     } = selector;
+    let relation = matches!(
+        object_relation,
+        StaticObjectRelation::Any | StaticObjectRelation::Token | StaticObjectRelation::Nontoken
+    ) || object_relation.zone_domain().is_some()
+        && !object_relation.describes_source_alone()
+        || matches!(
+            object_relation,
+            StaticObjectRelation::SpellsCastBySourceController(_)
+        );
     source_tapped.is_none()
         && object_filter.is_none()
-        && matches!(
-            object_relation,
-            StaticObjectRelation::Any
-                | StaticObjectRelation::Token
-                | StaticObjectRelation::Nontoken
-        )
+        && relation
         && matches!(
             controller,
             StaticControllerScope::Any
