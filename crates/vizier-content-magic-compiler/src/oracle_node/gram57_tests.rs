@@ -23,3 +23,11 @@ fn the_controller_of_a_target_may_sacrifice_it() {
                 to that player.";
     assert_eq!(compile("Creature", text), Ok(()));
 }
+
+#[test]
+fn a_sacrificed_creature_bounds_the_target_of_a_once_each_turn_return() {
+    let text = "Whenever you sacrifice a creature, you may return target creature card with \
+                lesser mana value from your graveyard to the battlefield tapped. Do this only \
+                once each turn.";
+    assert_eq!(compile("Enchantment", text), Ok(()));
+}
