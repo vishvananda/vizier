@@ -218,6 +218,7 @@ pub(in crate::oracle_node) fn caster(players: &ir::PlayerSet) -> Option<SpellCos
         | ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::Targets(..)
         | ir::PlayerSet::DamagedBy(..)

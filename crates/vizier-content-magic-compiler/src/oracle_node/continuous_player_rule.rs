@@ -246,6 +246,7 @@ fn creatures_of(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::OthersThan(..)
         | ir::PlayerSet::Targets(..)
@@ -387,6 +388,7 @@ fn relative(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::OthersThan(..)
         | ir::PlayerSet::Targets(..)

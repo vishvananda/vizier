@@ -123,6 +123,7 @@ pub(super) fn gap(filter: &ir::ObjectFilter) -> &'static str {
         | F::SharesColorWithAny(..)
         | F::History { .. }
         | F::SharesTypeFrom { .. }
+        | F::SameCard(..)
         | F::SharesMostCommonColor(..)
         | F::MatchesAnyCreatureType { .. }
         | F::HasBasicLandType

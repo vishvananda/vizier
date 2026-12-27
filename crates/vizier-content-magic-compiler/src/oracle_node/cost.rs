@@ -1157,6 +1157,7 @@ pub(super) fn resolution_return(part: &ir::CostPart) -> Option<crate::Resolution
             | Filter::AttackingSame(_)
             | Filter::CastFromAmong(_)
             | Filter::SharesTypeFrom { .. }
+            | Filter::SameCard(_)
             | Filter::SharesMostCommonColor(_)
             | Filter::TargetCount(..)
             | Filter::MostCommonCreatureTypeIn(_)
@@ -1510,6 +1511,7 @@ fn sacrifice_predicate(
         | Filter::AttackingSame(..)
         | Filter::CastFromAmong(..)
         | Filter::SharesTypeFrom { .. }
+        | Filter::SameCard(..)
         | Filter::SharesMostCommonColor(..)
         | Filter::TargetCount(..)
         | Filter::MostCommonCreatureTypeIn(..)

@@ -258,6 +258,7 @@ fn death_filter(event: &ir::EventSpec) -> Option<vizier_rules::CreatureDeathFilt
             | ir::ObjectFilter::AttackingSame(_)
             | ir::ObjectFilter::CastFromAmong(_)
             | ir::ObjectFilter::SharesTypeFrom { .. }
+            | ir::ObjectFilter::SameCard(_)
             | ir::ObjectFilter::SharesMostCommonColor(_)
             | ir::ObjectFilter::TargetCount(..)
             | ir::ObjectFilter::MostCommonCreatureTypeIn(_)
@@ -928,6 +929,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             }
         }
         ir::Expr::DistributedShare(..)
+        | ir::Expr::DistributionUpTo(..)
         | ir::Expr::EventHistory { .. }
         | ir::Expr::Primitive { .. }
         | ir::Expr::AsOf { .. }

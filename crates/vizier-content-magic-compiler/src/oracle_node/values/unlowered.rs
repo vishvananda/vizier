@@ -15,6 +15,7 @@ pub(super) fn gap(expr: &ir::Expr) -> NodeCapability {
             measure, window, ..
         } => history(measure, window),
         E::Game(value) => game(value),
+        E::DistributionUpTo(..) => Engine("division of less than the number"),
         E::DistributedShare(..) => Engine("share of a division outside its announcement"),
         E::DieResult(..) | E::DieResultAt { .. } => Engine("result of a die roll"),
         E::Dice(..) => Engine("dice roll as a number"),

@@ -83,6 +83,7 @@ fn member(players: &ir::PlayerSet) -> Option<ir::Condition> {
         | ir::PlayerSet::GainedLifeBy(_)
         | ir::PlayerSet::PlaneAffiliation { .. }
         | ir::PlayerSet::SuggestedIn(_)
+        | ir::PlayerSet::AtAnnouncement(_)
         | ir::PlayerSet::RelatedPlaneAffiliation { .. } => Some(ir::Condition::PlayerIn {
             player: that,
             players: players.clone(),

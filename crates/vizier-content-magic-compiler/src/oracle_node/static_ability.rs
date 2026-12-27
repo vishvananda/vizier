@@ -1781,6 +1781,7 @@ impl Atoms {
             | ir::ObjectFilter::AttackingSame(..)
             | ir::ObjectFilter::CastFromAmong(..)
             | ir::ObjectFilter::SharesTypeFrom { .. }
+            | ir::ObjectFilter::SameCard(..)
             | ir::ObjectFilter::SharesMostCommonColor(..)
             | ir::ObjectFilter::TargetCount(..)
             | ir::ObjectFilter::MostCommonCreatureTypeIn(..)
