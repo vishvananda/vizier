@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH2.sanctifier-en-vec-damnation";
+case = "A black creature destroyed together with Sanctifier is exiled, and the black spell is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sanctifier en-Vec"];
+seed = 2;
+covers = ["614.1a", "614.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "810d3afe-c644-444f-a4d9-88b323f0b581" as $sanct { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $dead { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d57a8f0b-7989-4db5-8756-6f2690097252" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $spell;
+}
