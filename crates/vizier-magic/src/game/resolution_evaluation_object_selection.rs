@@ -399,8 +399,8 @@ pub(super) fn step(
     }
     let mut choice = choice(view, object, request)?;
     // A player who left the game before their visit of a loop chooses nothing
-    // (rule 800.4a). A search has a shuffle of its own to end it.
-    if !request.search && super::departure::departed_visit(view, evaluation, request.player) {
+    // (rule 800.4a).
+    if super::departure::departed_visit(view, evaluation, request.player) {
         choice.minimum = 0;
         choice.maximum = 0;
     }
@@ -494,8 +494,10 @@ fn searched_event(
     engine: &MagicEngine,
     request: &ObjectSelectionInstruction,
 ) -> Option<MagicEventKind> {
-    (request.search && request.library_owner == Some(request.player))
-        .then(|| crate::game::library_search_act::performed(engine, request.player))
+    (request.search
+        && request.library_owner == Some(request.player)
+        && engine.rules_query().player_is_playing(request.player))
+    .then(|| crate::game::library_search_act::performed(engine, request.player))
 }
 
 /// Whether an answer meets the condition that the selection puts on the
