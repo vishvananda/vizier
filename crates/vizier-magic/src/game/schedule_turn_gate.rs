@@ -63,6 +63,9 @@ pub(in crate::game) fn open(
     active: PlayerId,
     granted: Option<&TurnGrant>,
 ) -> Vec<MagicEventKind> {
+    if query.magic_state().effects().is_empty() {
+        return Vec::new();
+    }
     let (game, flow) = (query.address().game, query.address().flow);
     query
         .effects()

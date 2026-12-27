@@ -343,6 +343,9 @@ pub(super) fn spend(
     player: PlayerId,
     object: ObjectId,
 ) -> Vec<MagicEventKind> {
+    if engine.magic_state().effects().is_empty() {
+        return Vec::new();
+    }
     let names = |effect: &EffectState| {
         matches!(&effect.kind, EffectKind::Query(rule)
             if rule.query == PLAY_GRANTED_CARD && rule.kind == RuleQueryKind::Permission)
@@ -425,7 +428,7 @@ fn spend_staged_cast(
     engine: RulesQuery<'_>,
     request: &crate::state::ZoneChangeRequest,
 ) -> Vec<MagicEventKind> {
-    if engine.effects().next().is_none() {
+    if engine.magic_state().effects().is_empty() {
         return Vec::new();
     }
     let crate::state::ZoneDestination::Move { role, .. } = &request.destination else {

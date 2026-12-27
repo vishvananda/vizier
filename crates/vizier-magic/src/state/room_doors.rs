@@ -191,15 +191,19 @@ pub(crate) fn representation_room_faces(
         card.card_definition()?
     };
     let definition = catalog.card(card)?;
+    if definition.layout != vizier_content_magic::Layout::Split {
+        return None;
+    }
     let faces: [vizier_content_magic::FaceDefId; 2] =
         definition.faces.as_slice().try_into().ok()?;
-    (definition.layout == vizier_content_magic::Layout::Split
-        && faces.iter().all(|face| {
+    faces
+        .iter()
+        .all(|face| {
             catalog
                 .face(*face)
                 .is_some_and(|face| face.abilities.iter().any(unlocks))
-        }))
-    .then_some(faces)
+        })
+        .then_some(faces)
 }
 
 /// The abilities that a source index selects candidates from. A Room
@@ -214,12 +218,14 @@ pub(crate) fn candidate_ability_ids<'a>(
 {
     let mut abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
     // A perpetually gained ability is on the card, in every zone.
-    for ability in super::perpetual::granted_abilities(&object.designations) {
-        if !abilities.contains(&ability) {
-            abilities.to_mut().push(ability);
+    if !object.designations.is_empty() {
+        for ability in super::perpetual::granted_abilities(&object.designations) {
+            if !abilities.contains(&ability) {
+                abilities.to_mut().push(ability);
+            }
         }
     }
-    if !matches!(object.role, super::ObjectRole::Permanent(_)) {
+    if rules.no_rooms || !matches!(object.role, super::ObjectRole::Permanent(_)) {
         return Ok(abilities);
     }
     let Some(faces) = room_faces(object, catalog) else {

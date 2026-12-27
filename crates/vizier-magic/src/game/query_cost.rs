@@ -19,7 +19,7 @@ pub(in crate::game) fn cost_object_matches(
         && target_is_present(engine, &target)
         && context_predicate_matches(
             engine,
-            crate::game::text_words::target_predicate(engine, source, predicate),
+            crate::game::text_words::target_predicate(engine, source, predicate).as_ref(),
             source_controller,
             source,
             None,

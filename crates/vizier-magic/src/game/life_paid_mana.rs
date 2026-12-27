@@ -201,6 +201,9 @@ pub(super) fn payment_sources<'a>(
     selected: &[EffectId],
 ) -> Vec<EffectId> {
     let engine = engine.into();
+    if engine.magic_state().effects().is_empty() {
+        return Vec::new();
+    }
     let Some(selected_cost) = selected.iter().try_fold(0_u64, |total, effect| {
         let permission = permission(engine, *effect)?;
         if permission.controller != player {

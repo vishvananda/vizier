@@ -545,12 +545,13 @@ impl RulesQuery<'_> {
             return described::split::offers(self, damage, (id, effect), consumed)?
                 .ok_or(EngineFault::InvalidInFlightCursor);
         }
-        for (id, effect) in self.effects() {
-            let interception = DamageInterception::Effect(id);
-            if consumed.contains(&interception) || !self.duration_active(&effect.duration) {
-                continue;
-            }
-            match &effect.kind {
+        if !self.magic_state().effects().is_empty() {
+            for (id, effect) in self.effects() {
+                let interception = DamageInterception::Effect(id);
+                if consumed.contains(&interception) || !self.duration_active(&effect.duration) {
+                    continue;
+                }
+                match &effect.kind {
                 EffectKind::Prevention(prevention)
                     if prevention.proposal_kind == ProposalKind::Damage
                         && prevention.shield > CheckedI64::ZERO =>
@@ -722,6 +723,7 @@ impl RulesQuery<'_> {
                 | EffectKind::Query(_)
                 | EffectKind::DelayedTrigger(_)
                 | EffectKind::Scheduled(_) => {}
+            }
             }
         }
         self.add_static_prevention_candidates(

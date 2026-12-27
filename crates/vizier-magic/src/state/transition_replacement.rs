@@ -108,6 +108,9 @@ pub(super) fn replace_leaving_battlefield<'a>(
     {
         return Ok(Cow::Borrowed(request));
     }
+    if state.effects().is_empty() {
+        return Ok(Cow::Borrowed(request));
+    }
     let marked = state.active_effects().any(|(_, effect)| {
         effect.game == object.game
             && duration_active(state, &effect.duration)

@@ -464,7 +464,7 @@ pub(super) fn target_matches_with_context<'a>(
         let predicate = super::text_words::target_predicate(engine, source, predicate);
         context_predicate_matches(
             engine,
-            predicate,
+            predicate.as_ref(),
             source_controller,
             source,
             variables,
@@ -1777,7 +1777,7 @@ fn face_down_creature_matches(engine: RulesQuery<'_>, object: vizier_core::Objec
 
 fn context_predicate_matches(
     engine: RulesQuery<'_>,
-    predicate: TargetPredicate,
+    predicate: &TargetPredicate,
     source_controller: PlayerId,
     source: &ObjectReference,
     variables: Option<&BTreeMap<VariableId, crate::state::GameInt>>,
@@ -1804,7 +1804,7 @@ fn context_predicate_matches(
                     if target_helpers::defending_player_creature(engine, *object, player)
             )
         }
-        TargetPredicate::DefendingPlayerPermanentTypes(ref card_types)
+        TargetPredicate::DefendingPlayerPermanentTypes(card_types)
             if let TargetObservation::DefendingPlayer(defender) = context.observation =>
         {
             matches!(
@@ -1815,16 +1815,16 @@ fn context_predicate_matches(
         }
         TargetPredicate::TargetPlayerZoneCards {
             zone, card_types, ..
-        } => player_zone::matches(engine, target, (zone, &card_types), context.target_player),
+        } => player_zone::matches(engine, target, (*zone, card_types), context.target_player),
         TargetPredicate::CreatureWithAttachedAura => {
             attached_aura_target::matches_target(engine, target, source)
         }
-        predicate @ (TargetPredicate::PermanentCharacteristics { .. }
-        | TargetPredicate::WhiteEnchantmentWithoutCumulativeUpkeep) => match target {
+        TargetPredicate::PermanentCharacteristics { .. }
+        | TargetPredicate::WhiteEnchantmentWithoutCumulativeUpkeep => match target {
             crate::state::TargetRef::Object(object) => permanent_characteristics_match(
                 engine,
                 *object,
-                &predicate,
+                predicate,
                 Some(source_controller),
                 Some(source),
             ),
@@ -1835,7 +1835,7 @@ fn context_predicate_matches(
             keyword,
         } => match target {
             crate::state::TargetRef::Object(object) => {
-                permanent_without_keyword_match(engine, *object, &required_types, keyword)
+                permanent_without_keyword_match(engine, *object, required_types, *keyword)
             }
             crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => false,
         },
@@ -1855,7 +1855,7 @@ fn context_predicate_matches(
         TargetPredicate::PermanentTypesOtherThanAttachedObject(card_types) => match target {
             crate::state::TargetRef::Object(object) => {
                 let attached = attached_object_for_reference(engine, source);
-                permanent_types_other_than_attached(engine, &card_types, attached, *object)
+                permanent_types_other_than_attached(engine, card_types, attached, *object)
             }
             crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => false,
         },
@@ -1867,11 +1867,11 @@ fn context_predicate_matches(
             crate::state::TargetRef::Object(object) => spell_characteristics_match(
                 engine,
                 *object,
-                &required_types,
-                controller,
+                required_types,
+                *controller,
                 source_controller,
                 source,
-                excluding_abilities_from_other_sources,
+                *excluding_abilities_from_other_sources,
             ),
             crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => false,
         },
@@ -1883,8 +1883,8 @@ fn context_predicate_matches(
                 spell_types_targeting_source_controller_permanent(
                     engine,
                     *object,
-                    &card_types,
-                    aura_subtype,
+                    card_types,
+                    *aura_subtype,
                     source_controller,
                 )
             }
@@ -1911,8 +1911,8 @@ fn context_predicate_matches(
                 spell_targeting_source_controller_permanent_matches(
                     engine,
                     *object,
-                    &card_types,
-                    &subtypes,
+                    card_types,
+                    subtypes,
                     source_controller,
                 )
             }
@@ -1920,13 +1920,13 @@ fn context_predicate_matches(
         },
         TargetPredicate::PermanentTypesMatchingTarget { matching_types, .. } => match target {
             crate::state::TargetRef::Object(object) => context.matching_target.map_or_else(
-                || permanent_type_matches(engine, *object, &matching_types),
+                || permanent_type_matches(engine, *object, matching_types),
                 |matching_target| {
                     permanent_types_matching_target_matches(
                         engine,
                         *object,
                         matching_target,
-                        &matching_types,
+                        matching_types,
                     )
                 },
             ),
@@ -1944,7 +1944,7 @@ fn context_predicate_matches(
         TargetPredicate::PermanentTypesOtherThanTarget { card_types, .. } => match target {
             crate::state::TargetRef::Object(object) => {
                 context.matching_target != Some(*object)
-                    && permanent_type_matches(engine, *object, &card_types)
+                    && permanent_type_matches(engine, *object, card_types)
             }
             crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => false,
         },
@@ -1963,12 +1963,12 @@ fn context_predicate_matches(
         },
         TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
         | TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
-            super::query_transmute::matches(engine, &predicate, source_controller, source, target)
+            super::query_transmute::matches(engine, predicate, source_controller, source, target)
         }
         TargetPredicate::CreatureBlockedBySource
         | TargetPredicate::CreatureBlockingOrBlockedBySource => {
-            creature_combat_relation(engine, &predicate, source, target)
+            creature_combat_relation(engine, predicate, source, target)
         }
-        _ => predicate_matches(engine, &predicate, source_controller, variables, target),
+        _ => predicate_matches(engine, predicate, source_controller, variables, target),
     }
 }

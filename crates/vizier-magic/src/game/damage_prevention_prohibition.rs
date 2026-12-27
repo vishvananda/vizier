@@ -74,6 +74,9 @@ fn static_rule_holds(query: &RulesQuery<'_>, source: &ObjectReference, combat: b
 }
 
 fn effect_holds(query: &RulesQuery<'_>, source: &ObjectReference) -> bool {
+    if query.magic_state().effects().is_empty() {
+        return false;
+    }
     let dealer = query.reference_object(source).map(|object| object.id);
     query.effects().any(|(_, effect)| {
         let EffectKind::Query(rule) = &effect.kind else {

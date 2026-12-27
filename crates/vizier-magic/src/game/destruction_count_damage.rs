@@ -79,7 +79,7 @@ fn resolve_checked(
         &reference,
         &target_group.predicate,
     );
-    let TargetPredicate::PermanentSubtypes(subtypes) = predicate else {
+    let TargetPredicate::PermanentSubtypes(subtypes) = predicate.as_ref() else {
         return Err(EngineFault::ProgramEvaluation);
     };
     let &[subtype] = subtypes.as_slice() else {

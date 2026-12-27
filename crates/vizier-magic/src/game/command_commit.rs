@@ -165,36 +165,48 @@ impl MagicEngine {
                 });
             }
         };
-        let plan = match draw_selection_replacement::plan(self, plan)? {
-            draw_selection_replacement::Plan::Complete(plan) => *plan,
-            draw_selection_replacement::Plan::Choice {
-                effect,
-                player,
-                spec,
-            } => {
-                return Ok(BoundaryPreparation::DrawSelection {
+        let plan = if !self.state.effects().is_empty() && !plan.draws.is_empty() {
+            match draw_selection_replacement::plan(self, plan)? {
+                draw_selection_replacement::Plan::Complete(plan) => *plan,
+                draw_selection_replacement::Plan::Choice {
                     effect,
                     player,
                     spec,
-                });
+                } => {
+                    return Ok(BoundaryPreparation::DrawSelection {
+                        effect,
+                        player,
+                        spec,
+                    });
+                }
             }
+        } else {
+            plan
         };
-        let plan = draw_body_replacement::plan(self, plan)?;
-        let plan = match outside_game_replacement::plan(self, plan)? {
-            outside_game_replacement::Plan::Complete(plan) => *plan,
-            outside_game_replacement::Plan::Choice {
-                effect,
-                player,
-                source,
-                candidates,
-            } => {
-                return Ok(BoundaryPreparation::OutsideCard {
+        let plan = if !self.state.effects().is_empty() && !plan.draws.is_empty() {
+            draw_body_replacement::plan(self, plan)?
+        } else {
+            plan
+        };
+        let plan = if !self.state.effects().is_empty() && !plan.draws.is_empty() {
+            match outside_game_replacement::plan(self, plan)? {
+                outside_game_replacement::Plan::Complete(plan) => *plan,
+                outside_game_replacement::Plan::Choice {
                     effect,
                     player,
                     source,
                     candidates,
-                });
+                } => {
+                    return Ok(BoundaryPreparation::OutsideCard {
+                        effect,
+                        player,
+                        source,
+                        candidates,
+                    });
+                }
             }
+        } else {
+            plan
         };
         Ok(
             match skip_replacement::plan_draw_replacements(self, plan, later)? {
@@ -268,19 +280,25 @@ impl MagicEngine {
             }
             Err(error) => return faulted(error),
         }
-        let suspended = crate::game::mana_damage::clear_completed_cursor(self)
-            .or_else(|| crate::game::commander_redirect::clear_completed_cursor(self))
-            .or_else(|| crate::game::resolution_evaluation::clear_completed_cursor(self))
-            .or_else(|| skip_replacement::clear_completed_draw_cursor(self))
-            .or_else(|| life_replacement::clear_completed_cursor(self))
-            .or_else(|| outside_game_replacement::clear_completed_cursor(self))
-            .or_else(|| draw_selection_replacement::clear_completed_cursor(self))
-            .or_else(|| discard_replacement::clear_completed_cursor(self))
-            .or_else(|| crate::game::draw_choose_cards_pay_life::clear_completed_cursor(self))
-            .or_else(|| crate::game::chosen_hand_discard::clear_completed_cursor(self))
-            .or_else(|| crate::game::resource_equalization::clear_completed_cursor(self))
-            .or_else(|| crate::game::each_player_discard_up_to_damage::clear_completed_cursor(self))
-            .or_else(|| crate::game::each_player_put_permanent::clear_completed_cursor(self));
+        let suspended = if self.in_flight.is_some() {
+            crate::game::mana_damage::clear_completed_cursor(self)
+                .or_else(|| crate::game::commander_redirect::clear_completed_cursor(self))
+                .or_else(|| crate::game::resolution_evaluation::clear_completed_cursor(self))
+                .or_else(|| skip_replacement::clear_completed_draw_cursor(self))
+                .or_else(|| life_replacement::clear_completed_cursor(self))
+                .or_else(|| outside_game_replacement::clear_completed_cursor(self))
+                .or_else(|| draw_selection_replacement::clear_completed_cursor(self))
+                .or_else(|| discard_replacement::clear_completed_cursor(self))
+                .or_else(|| crate::game::draw_choose_cards_pay_life::clear_completed_cursor(self))
+                .or_else(|| crate::game::chosen_hand_discard::clear_completed_cursor(self))
+                .or_else(|| crate::game::resource_equalization::clear_completed_cursor(self))
+                .or_else(|| {
+                    crate::game::each_player_discard_up_to_damage::clear_completed_cursor(self)
+                })
+                .or_else(|| crate::game::each_player_put_permanent::clear_completed_cursor(self))
+        } else {
+            None
+        };
         self.invalidate_changed_commit_hash();
         let base_revision = self.state.revision;
         let progress = match run_state_based_transaction(

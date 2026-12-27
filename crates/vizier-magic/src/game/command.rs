@@ -161,6 +161,7 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     rules.daybound = pack.bound_keywords[0];
     rules.land_type = pack.land_type();
     rules.hone = pack.puts_hone_counters();
+    rules.no_rooms = !pack.has_rooms();
     // A departing creature of a pack that can goad is asked who goaded it.
     rules.pack = (pack.guards_static_abilities() || pack.has_goaders()).then(|| pack.clone());
     register_counter_rules(&mut rules);
@@ -1877,7 +1878,12 @@ fn may_have_inherent_events(state: &MagicState, event: &CommittedEvent) -> bool 
         return true;
     }
     state.active_instance().players.values().any(|player| {
-        !player.designations.is_empty() || !player.counters.is_empty() || player.speed.value > 0
+        player
+            .designations
+            .iter()
+            .any(|d| d.kind != super::spectacle::ENTITLEMENT)
+            || !player.counters.is_empty()
+            || player.speed.value > 0
     })
 }
 

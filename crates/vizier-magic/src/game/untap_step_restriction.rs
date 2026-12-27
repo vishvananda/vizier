@@ -93,6 +93,9 @@ pub(super) fn finish_controller_untap(
     active: vizier_core::PlayerId,
     mutations: &mut Vec<MagicEventKind>,
 ) {
+    if query.magic_state().effects().is_empty() {
+        return;
+    }
     mutations.extend(query.effects().filter_map(|(effect, before)| {
         let (target, fixed_player) = before.next_untap_subject()?;
         let player = fixed_player.or_else(|| query.controller(target));

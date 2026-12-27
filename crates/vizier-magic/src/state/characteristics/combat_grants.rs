@@ -408,47 +408,49 @@ pub(crate) fn protection_grants(
             });
         }
     }
-    for (_, effect) in state.effects().iter() {
-        let crate::state::EffectKind::Query(query) = &effect.kind else {
-            continue;
-        };
-        if query.kind != crate::state::RuleQueryKind::Permission
-            || query.query != crate::state::CAPTURED_COLOR_PROTECTION
-            || effect.game
-                != state
-                    .objects()
-                    .get(object)
-                    .ok_or(CharacteristicError::UnknownObject)?
-                    .game
-            || !super::duration_active(state, &effect.duration)
-        {
-            continue;
-        }
-        let [
-            crate::state::TypedValue::Object(crate::state::ObjectReference::Live(target)),
-            crate::state::TypedValue::Integer(mask),
-        ] = effect.captured.as_slice()
-        else {
-            continue;
-        };
-        if *target != object
-            || !super::ability_grant::survives(
-                &mut super::CharacteristicQuery::reference(state, catalog, rules),
-                object,
-                &current,
-                effect.created_at,
-            )?
-        {
-            continue;
-        }
-        for color in ManaColor::ALL {
-            if mask.get() & (1 << (color as u8)) != 0 {
-                grants.push(ProtectionGrant {
-                    quality: ProtectionQuality::Color(color),
-                    source: None,
-                    source_attachment_exempt: false,
-                    keeps: None,
-                });
+    if !state.effects().is_empty() {
+        for (_, effect) in state.effects().iter() {
+            let crate::state::EffectKind::Query(query) = &effect.kind else {
+                continue;
+            };
+            if query.kind != crate::state::RuleQueryKind::Permission
+                || query.query != crate::state::CAPTURED_COLOR_PROTECTION
+                || effect.game
+                    != state
+                        .objects()
+                        .get(object)
+                        .ok_or(CharacteristicError::UnknownObject)?
+                        .game
+                || !super::duration_active(state, &effect.duration)
+            {
+                continue;
+            }
+            let [
+                crate::state::TypedValue::Object(crate::state::ObjectReference::Live(target)),
+                crate::state::TypedValue::Integer(mask),
+            ] = effect.captured.as_slice()
+            else {
+                continue;
+            };
+            if *target != object
+                || !super::ability_grant::survives(
+                    &mut super::CharacteristicQuery::reference(state, catalog, rules),
+                    object,
+                    &current,
+                    effect.created_at,
+                )?
+            {
+                continue;
+            }
+            for color in ManaColor::ALL {
+                if mask.get() & (1 << (color as u8)) != 0 {
+                    grants.push(ProtectionGrant {
+                        quality: ProtectionQuality::Color(color),
+                        source: None,
+                        source_attachment_exempt: false,
+                        keeps: None,
+                    });
+                }
             }
         }
     }

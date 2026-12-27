@@ -233,6 +233,9 @@ impl MagicEngine {
         state: &crate::state::MagicState,
         turn: &ProspectiveTurn,
     ) -> Vec<MagicEventKind> {
+        if state.effects().is_empty() {
+            return Vec::new();
+        }
         state
             .active_effects()
             .filter(|(_, effect)| match effect.duration {

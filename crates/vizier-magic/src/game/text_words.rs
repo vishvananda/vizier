@@ -13,10 +13,15 @@ pub(super) fn substitutions<'a>(
 ) -> Vec<TextWordSubstitution> {
     let engine = engine.into();
     match source {
-        ObjectReference::Live(object) => engine
-            .current_characteristics_shared(*object)
-            .map(|current| current.text_substitutions.clone())
-            .unwrap_or_default(),
+        ObjectReference::Live(object) => {
+            if engine.magic_state().effects().is_empty() {
+                return Vec::new();
+            }
+            engine
+                .current_characteristics_shared(*object)
+                .map(|current| current.text_substitutions.clone())
+                .unwrap_or_default()
+        }
         ObjectReference::LastKnown(last_known) => engine
             .last_known(*last_known)
             .map(|snapshot| snapshot.characteristics.text_substitutions.clone())
@@ -90,13 +95,22 @@ pub(super) fn permanent_selection<'a>(
     effective
 }
 
-pub(super) fn target_predicate<'a>(
+pub(super) fn target_predicate<'a, 'p>(
     engine: impl Into<RulesQuery<'a>>,
     source: &ObjectReference,
-    predicate: &TargetPredicate,
-) -> TargetPredicate {
+    predicate: &'p TargetPredicate,
+) -> std::borrow::Cow<'p, TargetPredicate> {
     let engine = engine.into();
-    predicate_with_substitutions(engine.pack, predicate, substitutions(engine, source))
+    let substitutions = substitutions(engine, source);
+    if substitutions.is_empty() {
+        std::borrow::Cow::Borrowed(predicate)
+    } else {
+        std::borrow::Cow::Owned(predicate_with_substitutions(
+            engine.pack,
+            predicate,
+            substitutions,
+        ))
+    }
 }
 
 fn predicate_with_substitutions(

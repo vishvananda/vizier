@@ -492,6 +492,11 @@ pub(super) fn restricts_object<'a>(
     object: ObjectId,
 ) -> bool {
     let engine = engine.into();
+    if engine.magic_state().effects().is_empty() {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_captured_rule_query(0);
+        return false;
+    }
     #[cfg(any(test, feature = "runtime-profiling"))]
     let mut scanned = 0;
     let result = engine.effects().any(|(_, effect)| {

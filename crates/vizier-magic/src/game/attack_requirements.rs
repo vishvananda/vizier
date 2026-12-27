@@ -456,41 +456,45 @@ fn requirements(
     player: PlayerId,
 ) -> Option<BTreeMap<ObjectId, Requirements>> {
     let mut required = BTreeMap::<ObjectId, Requirements>::new();
-    for (_, effect) in engine.state.active_effects() {
-        if !duration_active(&engine.state, &effect.duration) {
-            continue;
-        }
-        let EffectKind::Query(RuleQueryEffect {
-            kind: RuleQueryKind::Requirement,
-            query,
-            ..
-        }) = &effect.kind
-        else {
-            continue;
-        };
-        if *query == ATTACK_IF_ABLE {
-            match effect.captured.as_slice() {
-                [
-                    TypedValue::Object(ObjectReference::Live(object)),
-                    TypedValue::Player(target),
-                ] => {
-                    required.entry(*object).or_default().at.push(*target);
-                }
-                [TypedValue::Object(ObjectReference::Live(object))] => {
-                    required.entry(*object).or_default().attack += 1;
-                }
-                [TypedValue::Player(controller)] if *controller == player => {
-                    for object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
+    if !engine.state.effects().is_empty() {
+        for (_, effect) in engine.state.active_effects() {
+            if !duration_active(&engine.state, &effect.duration) {
+                continue;
+            }
+            let EffectKind::Query(RuleQueryEffect {
+                kind: RuleQueryKind::Requirement,
+                query,
+                ..
+            }) = &effect.kind
+            else {
+                continue;
+            };
+            if *query == ATTACK_IF_ABLE {
+                match effect.captured.as_slice() {
+                    [
+                        TypedValue::Object(ObjectReference::Live(object)),
+                        TypedValue::Player(target),
+                    ] => {
+                        required.entry(*object).or_default().at.push(*target);
+                    }
+                    [TypedValue::Object(ObjectReference::Live(object))] => {
                         required.entry(*object).or_default().attack += 1;
                     }
+                    [TypedValue::Player(controller)] if *controller == player => {
+                        for object in
+                            engine.objects_in(engine.location(ZoneKind::Battlefield, None))
+                        {
+                            required.entry(*object).or_default().attack += 1;
+                        }
+                    }
+                    _ => {}
                 }
-                _ => {}
+            } else if *query == crate::game::goad_requirement::GOAD
+                && let ([TypedValue::Object(ObjectReference::Live(object))], Some(goader)) =
+                    (effect.captured.as_slice(), effect.controller)
+            {
+                required.entry(*object).or_default().goaders.insert(goader);
             }
-        } else if *query == crate::game::goad_requirement::GOAD
-            && let ([TypedValue::Object(ObjectReference::Live(object))], Some(goader)) =
-                (effect.captured.as_slice(), effect.controller)
-        {
-            required.entry(*object).or_default().goaders.insert(goader);
         }
     }
     for object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {

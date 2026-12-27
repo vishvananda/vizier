@@ -734,7 +734,7 @@ impl<'a> RulesQuery<'a> {
     }
 
     pub(in crate::game) fn attachments(&self, permanent: ObjectId) -> Vec<ObjectId> {
-        if self.object(permanent).is_none() {
+        if self.magic_state().relations().is_empty() || self.object(permanent).is_none() {
             return Vec::new();
         }
         self.context
