@@ -206,6 +206,9 @@ pub enum AttackGroupDefenders {
     /// controller together: "attacks you and/or one or more planeswalkers
     /// you control" (rule 603.2c).
     ControllerTogether,
+    /// Each attacked player who has less life than the player who attacks,
+    /// read once as attackers are declared (rule 603.2).
+    PlayersWithLessLife,
 }
 
 impl AttackGroupDefenders {
@@ -220,6 +223,7 @@ impl AttackGroupDefenders {
             Self::OpponentsTogether => 24,
             Self::ControllersPlaneswalkersTogether => 25,
             Self::ControllerTogether => 26,
+            Self::PlayersWithLessLife => 27,
         }
     }
 
@@ -234,6 +238,7 @@ impl AttackGroupDefenders {
             24 => Some(Self::OpponentsTogether),
             25 => Some(Self::ControllersPlaneswalkersTogether),
             26 => Some(Self::ControllerTogether),
+            27 => Some(Self::PlayersWithLessLife),
             _ => None,
         }
     }

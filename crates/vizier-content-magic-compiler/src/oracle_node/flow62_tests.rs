@@ -55,3 +55,10 @@ fn a_party_count_after_a_life_loss_lowers() {
     let text = "Whenever Flow Probe attacks, defending player loses X life and you create X Treasure tokens, where X is the number of creatures in your party.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// An attack on a player with less life than the attacker (CR 603.2).
+#[test]
+fn an_attack_on_a_poorer_player_lowers() {
+    let text = "Whenever an opponent attacks a player with a lower life total than them, the attacking player loses 3 life and you proliferate.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
+}

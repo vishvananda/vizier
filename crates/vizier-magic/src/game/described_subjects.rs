@@ -14,6 +14,7 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 use vizier_rules::ObjectPredicate;
 
 use super::created_watchers::CreatedWatcher;
+use super::evaluator::RuntimeQueries as _;
 use super::query::RulesQuery;
 use super::triggers::ObservedTrigger;
 use super::{EngineFault, MagicEngine};
@@ -315,6 +316,12 @@ impl<'a> Watcher<'a> {
                 DefenderRef::Battle(_) => false,
             } && match defenders {
                 AttackGroupDefenders::Each => true,
+                AttackGroupDefenders::PlayersWithLessLife => self
+                    .query
+                    .controller(*attacker)
+                    .and_then(|attacking| self.query.player_life_total(attacking))
+                    .zip(self.query.player_life_total(player))
+                    .is_some_and(|(attacking, attacked)| attacked < attacking),
                 AttackGroupDefenders::Opponents | AttackGroupDefenders::OpponentsTogether => {
                     self.query.players_are_opponents(self.controller, player)
                 }

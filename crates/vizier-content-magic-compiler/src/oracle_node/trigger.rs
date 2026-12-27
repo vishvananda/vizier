@@ -997,8 +997,10 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         ir::EventSpec::Filtered {
             event: inner,
             condition,
-        } => match event_state::filtered_attack(inner, condition) {
-            Some(trigger) => Ok(trigger),
+        } => match super::event_attack::poorer_defender(lowering, inner, condition)
+            .or_else(|| event_state::filtered_attack(inner, condition).map(Ok))
+        {
+            Some(trigger) => trigger,
             None => match own_turn(inner, condition) {
                 // "At end of combat on your turn" is that step of the turns
                 // whose active player is the controller.

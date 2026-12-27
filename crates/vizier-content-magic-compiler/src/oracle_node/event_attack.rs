@@ -93,6 +93,58 @@ fn exact_declaration(
     }))
 }
 
+/// "Attacks a player with a lower life total than them": one group for each
+/// such player. The life totals are part of the event, not an intervening
+/// "if", so nothing reads them again (rules 603.2 and 603.4).
+pub(super) fn poorer_defender(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    condition: &ir::Condition,
+) -> Option<Lowered<NodeTrigger>> {
+    let ir::EventSpec::Batch {
+        event: inner,
+        per: ir::BatchPer::Defender,
+        count: None,
+        including: None,
+    } = event
+    else {
+        return None;
+    };
+    let ir::EventSpec::Attack {
+        attackers: attackers @ ir::ObjectFilter::Any,
+        by,
+        defenders: defenders @ ir::AttackDefenders::Players(ir::PlayerSet::All),
+    } = inner.as_ref()
+    else {
+        return None;
+    };
+    let poorer = matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::PlayerNumber {
+                player: ir::PlayerRef::DefendingPlayer,
+                number: ir::PlayerNumber::Life,
+            },
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Less,
+                value: ir::Expr::PlayerNumber {
+                    player: ir::PlayerRef::AttackingPlayer,
+                    number: ir::PlayerNumber::Life,
+                },
+            },
+        }
+    );
+    poorer.then(|| {
+        let mut trigger = defender_groups(lowering, attackers, by.as_ref(), defenders, 1, false)?;
+        if let Some(TriggerObservationCondition::AttackGroup { defenders, .. }) =
+            trigger.spec.observation_condition.as_mut()
+        {
+            *defenders = AttackGroupDefenders::PlayersWithLessLife;
+        }
+        Ok(trigger)
+    })
+}
+
 fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     if let Some(trigger) = exact_declaration(lowering, event) {
         return trigger;
