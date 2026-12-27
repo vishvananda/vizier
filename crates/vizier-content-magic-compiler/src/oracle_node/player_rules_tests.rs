@@ -462,8 +462,7 @@ fn an_ability_of_spells_is_a_standing_spell_rule() {
 
 #[test]
 fn an_ability_that_the_engine_cannot_give_remains_refused() {
-    // A recorded cast has the zone that the spell left, which this rule does
-    // not read yet.
-    let text = "The first spell you cast from exile each turn has cascade.";
+    // A recorded cast names no owner of the graveyard that it left.
+    let text = "The first spell you cast from your graveyard each turn has cascade.";
     assert!(refused("Enchantment", text), "{text}");
 }

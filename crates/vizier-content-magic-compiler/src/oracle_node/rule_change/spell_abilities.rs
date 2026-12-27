@@ -206,10 +206,11 @@ pub(super) fn lower(
     let (predicate, inputs) = described(lowering, &mut scope, &spells, |lowering| {
         refuse(lowering, rule, "no granted spell ability reads this filter")
     })?;
-    // A recorded cast keeps fewer facts than the spell that is cast, and not
-    // the zone that it was cast from.
+    // A recorded cast keeps fewer facts than the spell that is cast. It keeps
+    // the zone that the spell left, which names no owner of a graveyard.
     if frequency == SpellFrequency::FirstEachTurn
-        && (origin.is_some() || !predicate.as_ref().is_none_or(history_predicate))
+        && (!matches!(origin, None | Some(CastOrigin::Exile))
+            || !predicate.as_ref().is_none_or(history_predicate))
     {
         return Err(refuse(lowering, rule, ordinal));
     }

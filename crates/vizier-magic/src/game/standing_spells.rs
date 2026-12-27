@@ -11,7 +11,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    CastOrigin, ObjectPredicate, SpellAbility, SpellChange, SpellFrequency, StandingSpells,
+    CastOrigin, HistoryZone, ObjectPredicate, SpellAbility, SpellChange, SpellFrequency,
+    StandingSpells,
 };
 
 use super::cost_spell_filter::AsCast;
@@ -93,7 +94,7 @@ fn describes(
         && match rule.frequency {
             SpellFrequency::Every | SpellFrequency::EveryControlled => true,
             SpellFrequency::FirstEachTurn => {
-                first_this_turn(query, live, caster, predicate, words, own)
+                first_this_turn(query, live, caster, (predicate, rule.origin), words, own)
             }
         }
 }
@@ -145,10 +146,17 @@ pub(super) fn first_this_turn(
     query: RulesQuery<'_>,
     live: &LiveStaticRestriction,
     caster: PlayerId,
-    predicate: Option<&ObjectPredicate>,
+    (predicate, origin): (Option<&ObjectPredicate>, Option<CastOrigin>),
     words: &[String],
     own: Option<ObjectId>,
 ) -> bool {
+    // A record keeps the zone that a spell left and not the owner of a
+    // graveyard, so only the shared exile zone is read.
+    let from = match origin {
+        None => None,
+        Some(CastOrigin::Exile) => Some(HistoryZone::Exile),
+        Some(CastOrigin::Hand | CastOrigin::Graveyard) => return false,
+    };
     let source_object = ObjectReference::Live(live.source);
     let mut inputs = words
         .iter()
@@ -164,8 +172,15 @@ pub(super) fn first_this_turn(
         inputs.push(PredicateInput::Object(&source_object));
         values.text_substitutions.clone()
     };
-    super::filtered_history::cast_earlier(query, caster, predicate, &inputs, &substitutions, own)
-        == Some(false)
+    super::filtered_history::cast_earlier(
+        query,
+        caster,
+        predicate,
+        &inputs,
+        &substitutions,
+        own,
+        from,
+    ) == Some(false)
 }
 
 /// Whether each cast of a spell with this change has the trigger. A

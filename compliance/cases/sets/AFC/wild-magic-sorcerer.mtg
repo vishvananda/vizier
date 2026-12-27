@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFC.wild-magic-sorcerer";
+case = "The first spell from exile has cascade after a spell from the hand and the second one has none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Wild-Magic Sorcerer"];
+covers = ["702.85a", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5, colorless: 5 };
+  mana B = {};
+  card oracle "a450ef56-8511-43e0-bdca-0c25f54ba338" as $sorcerer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = hand; }
+  card oracle "a990e744-bfc4-435d-aef6-6256ac10f5a6" as $g1 { owner = A; zone = exile; }
+  card oracle "a990e744-bfc4-435d-aef6-6256ac10f5a6" as $g2 { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $stays; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $low; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn; }
+}
+
+actions {
+  A cast $twice;
+  A cast $g1 hold;
+  A pass priority; B pass priority;
+  A choose for $g1 choice 0 = $low;
+  A choose for $low choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $g2;
+}
