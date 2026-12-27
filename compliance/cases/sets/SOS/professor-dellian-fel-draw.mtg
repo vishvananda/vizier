@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.professor-dellian-fel-draw";
+case = "The second ability draws a card and loses its controller one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Professor Dellian Fel"];
+covers = ["121.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "8c5fe985-69e1-4a03-99fc-a6fd2314a9a7" as $fel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB2; }
+}
+
+actions {
+  A activate $fel ability printed 2 choosing {};
+}

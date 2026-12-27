@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BBD.rowan-kenrith-emblem";
+case = "The emblem copies an activated ability of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Rowan Kenrith"];
+covers = ["114.4", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "e191976c-6ab1-4a23-aeb8-8a88bd4bd203" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB2; }
+}
+
+actions {
+  A activate $r ability printed 3 choosing { target_group 1 = [A]; };
+  A activate $tim ability printed 1 choosing { target_group 1 = [B]; };
+  A choose for $created_emblem_1 choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

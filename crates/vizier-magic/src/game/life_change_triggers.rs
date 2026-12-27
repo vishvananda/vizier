@@ -103,6 +103,18 @@ fn collect_change(
             )?;
         }
     }
+    for emblem in super::emblem_watchers::watching(query, event)? {
+        observe(
+            query,
+            (
+                emblem.ability,
+                &ObjectReference::Live(emblem.object),
+                emblem.controller,
+            ),
+            (player, event, amount, caused_by),
+            output,
+        )?;
+    }
     for created in super::created_watchers::watching(query, event)? {
         observe(
             query,

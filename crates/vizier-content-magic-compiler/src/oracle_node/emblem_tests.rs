@@ -145,7 +145,7 @@ fn emblem_abilities_that_the_command_zone_cannot_run_refuse() {
         // A grant to spells that needs a second definition.
         "−8: You get an emblem with \"Instant and sorcery spells you cast have storm.\"",
         // No collector of this event reads the command zone.
-        "−8: You get an emblem with \"Whenever you gain life, target opponent loses that much life.\"",
+        "−8: You get an emblem with \"Whenever a creature you control becomes tapped, you gain 1 life.\"",
         // An emblem has no characteristics to read (114.3).
         "−8: You get an emblem with \"At the beginning of your upkeep, sacrifice this emblem.\"",
         // A player rule, and a cost that taps the emblem.

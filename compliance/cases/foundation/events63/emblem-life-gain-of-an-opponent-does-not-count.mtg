@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.events63.emblem-life-gain-of-an-opponent-does-not-count";
+case = "A life emblem counts the gains of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63", "persistence:events63-emblem-life-gain-of-an-opponent-does-not-count"];
+covers = ["114.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 2 };
+  mana B = { white: 2 };
+  card oracle "8c5fe985-69e1-4a03-99fc-a6fd2314a9a7" as $fel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $other { owner = B; zone = hand; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB2; }
+}
+
+actions {
+  A activate $fel ability printed 4 choosing {};
+  A pass priority;
+  B cast $other;
+  A cast $mine hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $created_emblem_1 choice 0 = [B];
+  A pass priority;
+  B pass priority;
+}

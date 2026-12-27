@@ -741,8 +741,12 @@ fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> Vec<vizier_core::Ob
         .battlefield_ability_sources(query.location(ZoneKind::Battlefield, None))
         .iter()
         .copied()
-        .chain(super::triggers::step_sources::face_up_cards(query))
+        // The face-up schemes and planes, and the emblems (rule 114.4).
+        .chain(super::triggers::step_sources::command_zone(query))
         .filter(|source| {
+            if super::emblem_watchers::is_emblem(query, *source) {
+                return emblem_observes_activation(query, *source);
+            }
             query.object(*source).is_some_and(|object| {
                 is_live_source(&object.role)
                     && query
@@ -764,6 +768,46 @@ fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> Vec<vizier_core::Ob
             })
         })
         .collect()
+}
+
+/// Whether an emblem has an ability that observes an activation. A fault of
+/// its definition is reported where the abilities are read.
+fn emblem_observes_activation(query: RulesQuery<'_>, emblem: vizier_core::ObjectId) -> bool {
+    super::emblem_watchers::watching(
+        query,
+        vizier_content_magic::TriggerEventKind::AbilityActivated,
+    )
+    .map_or(true, |watchers| {
+        watchers.iter().any(|watcher| watcher.object == emblem)
+    })
+}
+
+/// The controller of a source and the abilities that it has now. An emblem has
+/// those of its definition (rule 114.3).
+fn source_abilities(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+) -> Result<Option<(PlayerId, Vec<vizier_content_magic::AbilityDefId>)>, EngineFault> {
+    if super::emblem_watchers::is_emblem(query, source) {
+        let (controller, definition) = super::triggers::step_sources::command_source(query, source)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let face = query
+            .pack
+            .default_face(definition)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        return Ok(Some((controller, face.abilities.clone())));
+    }
+    let Some(object) = query.object(source) else {
+        return Ok(None);
+    };
+    if !is_live_source(&object.role) {
+        return Ok(None);
+    }
+    let current = query
+        .current_characteristics_shared(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
+    Ok(Some((controller, current.abilities.to_vec())))
 }
 
 /// A permanent that is phased in, or a face-up scheme or plane.
@@ -889,18 +933,11 @@ fn matching_sources(
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     let mut matches = Vec::new();
     for source in activation_trigger_sources(query).iter() {
-        let Some(object) = query.object(*source) else {
+        let Some((controller, abilities_now)) = source_abilities(query, *source)? else {
             continue;
         };
-        if !is_live_source(&object.role) {
-            continue;
-        }
-        let current = query
-            .current_characteristics_shared(*source)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-        let abilities = current
-            .abilities
+        let emblem = super::emblem_watchers::is_emblem(query, *source);
+        let abilities = abilities_now
             .iter()
             .filter_map(|id| query.pack.catalog().ability(*id))
             .filter(|ability| {
@@ -956,9 +993,14 @@ fn matching_sources(
                 ability: ability.clone(),
                 source: *source,
                 controller,
-                instances: query
-                    .ability_instance_count(*source, ability.id, &current.abilities)
-                    .map_err(|_| EngineFault::Characteristics)?,
+                // Nothing gives an emblem a second instance.
+                instances: if emblem {
+                    1
+                } else {
+                    query
+                        .ability_instance_count(*source, ability.id, &abilities_now)
+                        .map_err(|_| EngineFault::Characteristics)?
+                },
                 captured_player,
             });
         }
