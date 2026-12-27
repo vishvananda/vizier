@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules61.a_counter_removal_alternative_takes_its_own_kind";
+case = "The charge alternative pays with a charge counter and resolves after a stop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules61", "persistence:rules61-a-counter-removal-alternative"];
+covers = ["601.2b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c" as $ion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "66e37011-f3d2-41ed-8e09-7bba9464e8c3" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A activate $ion ability printed 2 hold choosing { sacrifice = $chalice; target_group 1 = [B]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.5DN.ion-storm";
+case = "Ion Storm spends a +1/+1 counter and a charge counter for two damage each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Ion Storm"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "448e0cf2-c97c-4dc0-96ef-91f1eb75d97c" as $ion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "66e37011-f3d2-41ed-8e09-7bba9464e8c3" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A activate $ion ability printed 1 choosing { sacrifice = $bear; target_group 1 = [B]; };
+  A activate $ion ability printed 2 choosing { sacrifice = $chalice; target_group 1 = [B]; };
+}

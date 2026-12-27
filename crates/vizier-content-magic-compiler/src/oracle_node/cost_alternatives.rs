@@ -336,6 +336,37 @@ fn mana_choice(lowering: &mut Lowering, cost: &ir::Cost) -> Option<Vec<ir::Cost>
     (options.iter().any(mana) && hybrid(lowering, options).is_none()).then(|| options.clone())
 }
 
+/// "{1}{R}, Remove a +1/+1 counter or a charge counter from a permanent you
+/// control": where each alternative removes counters, no alternative kind
+/// states the choice, so each is one activated ability with the whole cost.
+fn removal_choice(cost: &ir::Cost) -> Option<Vec<ir::Cost>> {
+    let removes = |option: &ir::Cost| {
+        matches!(
+            option.parts.as_slice(),
+            [ir::CostPart::RemoveCounters { .. }]
+        )
+    };
+    let (place, options) = cost.parts.iter().enumerate().find_map(|(place, part)| {
+        if let ir::CostPart::Choice(options) = part
+            && options.iter().all(removes)
+        {
+            Some((place, options))
+        } else {
+            None
+        }
+    })?;
+    Some(
+        options
+            .iter()
+            .map(|option| {
+                let mut whole = cost.clone();
+                whole.parts.splice(place..=place, option.parts.clone());
+                whole
+            })
+            .collect(),
+    )
+}
+
 /// "Pay {3} or discard a card": where an alternative is mana, the mana to pay
 /// differs between the alternatives, so each is one activated ability with its
 /// own total cost. The player chooses as the ability is announced either way
@@ -365,7 +396,7 @@ fn split(lowering: &mut Lowering, ability: &ir::Ability) -> Option<Lowered<NodeA
     // The two ways to forage choose different objects (rule 701.61a).
     let options = match super::forage::activation_costs(cost) {
         Some(ways) => ways,
-        None => mana_choice(lowering, cost)?,
+        None => removal_choice(cost).or_else(|| mana_choice(lowering, cost))?,
     };
     let mut parts = Vec::new();
     for option in &options {
