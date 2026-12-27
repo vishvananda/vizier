@@ -254,28 +254,28 @@ fn ascend(
     Ok(())
 }
 
-fn unattach(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    action: &ir::KeywordAction,
-    object: &ir::ObjectRef,
-) -> Lowered<()> {
-    if scope.resolution != super::bindings::Resolution::Triggered
-        || scope.extent != super::bindings::Extent::Whole
-        || !scope.source_entry
-        || !scope.final_step
-        || scope.bindings.announces()
-        || !scope.emitter.body_is_empty()
-        || !matches!(object, ir::ObjectRef::AttachedToCurrentOrLastKnown(source)
+fn unattach(lowering: &mut Lowering, scope: &mut Scope, object: &ir::ObjectRef) -> Lowered<()> {
+    // The entry trigger that unattaches the enchanted permanent and does
+    // nothing else keeps its own action.
+    if scope.resolution == super::bindings::Resolution::Triggered
+        && scope.extent == super::bindings::Extent::Whole
+        && scope.source_entry
+        && scope.final_step
+        && !scope.bindings.announces()
+        && scope.emitter.body_is_empty()
+        && matches!(object, ir::ObjectRef::AttachedToCurrentOrLastKnown(source)
                     if matches!(source.as_ref(), ir::ObjectRef::Source))
     {
-        return Err(lowering.refuse(
-            "KeywordAction",
-            action,
-            NodeCapability::Engine("unattach other than as the source enters"),
-        ));
+        apply(scope, ActionKind::DetachAttachedObject, vec![], 1);
+        return Ok(());
     }
-    apply(scope, ActionKind::DetachAttachedObject, vec![], 1);
+    let object = super::object_refs::known(lowering, scope, object)?;
+    let objects = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::AsObjectSet {
+        out: objects,
+        input: object,
+    });
+    apply(scope, ActionKind::UnattachObjects, vec![objects], 1);
     Ok(())
 }
 
@@ -337,7 +337,7 @@ pub fn lower_keyword(
         }
         ir::KeywordAction::Unattach { object } => {
             controller_acts(lowering, operation, actor)?;
-            unattach(lowering, scope, action, object)
+            unattach(lowering, scope, object)
         }
         ir::KeywordAction::Assimilate { object } => {
             controller_acts(lowering, operation, actor)?;

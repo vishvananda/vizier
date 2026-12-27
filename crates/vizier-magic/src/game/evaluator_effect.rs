@@ -631,6 +631,9 @@ pub(in crate::game) enum CoreActionEffect {
         attachments: Vec<ObjectReference>,
         target: TargetRef,
     },
+    UnattachObjects {
+        attachments: Vec<ObjectReference>,
+    },
     ObjectSelection {
         player: PlayerId,
         objects: Vec<ObjectReference>,
