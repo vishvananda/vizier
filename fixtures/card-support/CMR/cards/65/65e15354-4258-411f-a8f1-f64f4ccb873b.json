@@ -6,8 +6,16 @@
     "66",
     "556"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.partner.search"
+  ],
+  "set_cases": [
+    "set.CMR.eligeth-crossroads-augur",
+    "set.CMR.eligeth-crossroads-augur-no-ground-block",
+    "set.CMR.eligeth-crossroads-augur-scry-two",
+    "set.CMR.eligeth-crossroads-augur-unblocked"
+  ]
 }

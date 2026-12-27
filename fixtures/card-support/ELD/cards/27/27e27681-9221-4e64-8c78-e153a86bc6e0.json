@@ -6,8 +6,16 @@
     "125",
     "361"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.ELD.fires-of-invention",
+    "set.ELD.fires-of-invention-their-lands",
+    "set.ELD.fires-of-invention-their-turn",
+    "set.ELD.fires-of-invention-third"
+  ]
 }

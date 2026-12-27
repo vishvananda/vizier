@@ -7,8 +7,17 @@
     "330",
     "406"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.MH3.chthonian-nightmare",
+    "set.MH3.chthonian-nightmare-four",
+    "set.MH3.chthonian-nightmare-opponents-turn",
+    "set.MH3.chthonian-nightmare-own-turn",
+    "set.MH3.chthonian-nightmare-wrong-value"
+  ]
 }

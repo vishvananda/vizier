@@ -6,7 +6,20 @@
     "126"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.SCG.primitive-etchings",
+    "set.SCG.primitive-etchings-entered-later",
+    "set.SCG.primitive-etchings-gone",
+    "set.SCG.primitive-etchings-next-turn",
+    "set.SCG.primitive-etchings-noncreature",
+    "set.SCG.primitive-etchings-opponent-draws",
+    "set.SCG.primitive-etchings-second-draw",
+    "set.SCG.primitive-etchings-three-cards",
+    "set.SCG.primitive-etchings-two"
+  ]
 }

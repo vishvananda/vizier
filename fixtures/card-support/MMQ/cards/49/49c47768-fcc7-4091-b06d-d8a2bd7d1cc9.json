@@ -6,7 +6,26 @@
     "291"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.replacement_bodies.coin_outcome_untaps_source"
+  ],
+  "set_cases": [
+    "set.MMQ.crooked-scales",
+    "set.MMQ.crooked-scales-artifact",
+    "set.MMQ.crooked-scales-legal",
+    "set.MMQ.crooked-scales-lose",
+    "set.MMQ.crooked-scales-no-own",
+    "set.MMQ.crooked-scales-once",
+    "set.MMQ.crooked-scales-own-first",
+    "set.MMQ.crooked-scales-repeat",
+    "set.MMQ.crooked-scales-repeat-lost",
+    "set.MMQ.crooked-scales-response-lose",
+    "set.MMQ.crooked-scales-response-win",
+    "set.MMQ.crooked-scales-their-second",
+    "set.MMQ.crooked-scales-three",
+    "set.MMQ.crooked-scales-twice",
+    "set.MMQ.crooked-scales-with-own"
+  ]
 }

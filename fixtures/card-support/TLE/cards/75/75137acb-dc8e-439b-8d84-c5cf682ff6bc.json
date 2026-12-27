@@ -7,7 +7,19 @@
     "197"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.TLE.reckless-blaze",
+    "set.TLE.reckless-blaze-later-death",
+    "set.TLE.reckless-blaze-new-creature",
+    "set.TLE.reckless-blaze-next-turn",
+    "set.TLE.reckless-blaze-only-theirs",
+    "set.TLE.reckless-blaze-tokens",
+    "set.TLE.reckless-blaze-treason",
+    "set.TLE.reckless-blaze-twice"
+  ]
 }

@@ -8,8 +8,21 @@
     "623",
     "929"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.WHO.everybody-lives",
+    "set.WHO.everybody-lives-concede",
+    "set.WHO.everybody-lives-creature",
+    "set.WHO.everybody-lives-no-win",
+    "set.WHO.everybody-lives-own-creature",
+    "set.WHO.everybody-lives-own-target",
+    "set.WHO.everybody-lives-player",
+    "set.WHO.everybody-lives-third-own",
+    "set.WHO.everybody-lives-third-player"
+  ]
 }

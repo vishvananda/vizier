@@ -6,8 +6,18 @@
     "7",
     "329"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.VOW.circle-of-confinement",
+    "set.VOW.circle-of-confinement-four",
+    "set.VOW.circle-of-confinement-leaves",
+    "set.VOW.circle-of-confinement-leaves-first",
+    "set.VOW.circle-of-confinement-own",
+    "set.VOW.circle-of-confinement-three"
+  ]
 }

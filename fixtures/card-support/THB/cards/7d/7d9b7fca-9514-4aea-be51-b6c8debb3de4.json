@@ -5,8 +5,17 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.events.targeted_by_your_own_spell"
+  ],
+  "set_cases": [
+    "set.THB.skophos-maze-warden",
+    "set.THB.skophos-maze-warden-declined",
+    "set.THB.skophos-maze-warden-itself",
+    "set.THB.skophos-maze-warden-other-controller",
+    "set.THB.skophos-maze-warden-other-land"
+  ]
 }

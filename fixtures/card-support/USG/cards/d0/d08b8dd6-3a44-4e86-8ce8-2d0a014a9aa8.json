@@ -6,7 +6,22 @@
     "22"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_bounded_basic_land_type",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.USG.opal-acrolith-again",
+    "set.USG.opal-acrolith-already-creature",
+    "set.USG.opal-acrolith-attacks",
+    "set.USG.opal-acrolith-back",
+    "set.USG.opal-acrolith-becomes",
+    "set.USG.opal-acrolith-countered",
+    "set.USG.opal-acrolith-in-response",
+    "set.USG.opal-acrolith-no-target",
+    "set.USG.opal-acrolith-no-target-legal",
+    "set.USG.opal-acrolith-other-spells",
+    "set.USG.opal-acrolith-three"
+  ]
 }

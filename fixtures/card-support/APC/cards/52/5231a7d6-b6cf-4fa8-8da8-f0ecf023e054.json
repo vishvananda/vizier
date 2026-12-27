@@ -5,8 +5,17 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.awaken.repeated_animation",
+    "foundation.bounded_destruction.entry_targets"
+  ],
+  "set_cases": [
+    "set.APC.dwarven-landslide",
+    "set.APC.dwarven-landslide-copy",
+    "set.APC.dwarven-landslide-no-land",
+    "set.APC.dwarven-landslide-same-land",
+    "set.APC.dwarven-landslide-unkicked"
+  ]
 }

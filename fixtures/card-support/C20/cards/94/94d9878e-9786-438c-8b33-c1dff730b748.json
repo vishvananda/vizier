@@ -6,7 +6,27 @@
     "32"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.C20.decoy-gambit",
+    "set.C20.decoy-gambit-all-gone",
+    "set.C20.decoy-gambit-artifact",
+    "set.C20.decoy-gambit-both-draw",
+    "set.C20.decoy-gambit-copy",
+    "set.C20.decoy-gambit-creature",
+    "set.C20.decoy-gambit-gone",
+    "set.C20.decoy-gambit-no-target",
+    "set.C20.decoy-gambit-one-of-two",
+    "set.C20.decoy-gambit-own",
+    "set.C20.decoy-gambit-owner",
+    "set.C20.decoy-gambit-return",
+    "set.C20.decoy-gambit-saproling",
+    "set.C20.decoy-gambit-their-turn",
+    "set.C20.decoy-gambit-three",
+    "set.C20.decoy-gambit-two"
+  ]
 }

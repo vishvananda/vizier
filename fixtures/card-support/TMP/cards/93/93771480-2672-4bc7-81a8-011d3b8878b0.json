@@ -6,7 +6,27 @@
     "69"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.TMP.interdict",
+    "set.TMP.interdict-again",
+    "set.TMP.interdict-creature",
+    "set.TMP.interdict-enchantment",
+    "set.TMP.interdict-graveyard",
+    "set.TMP.interdict-graveyard-partner",
+    "set.TMP.interdict-mana-ability",
+    "set.TMP.interdict-next-turn",
+    "set.TMP.interdict-other-copy",
+    "set.TMP.interdict-planeswalker",
+    "set.TMP.interdict-spell",
+    "set.TMP.interdict-spell-partner",
+    "set.TMP.interdict-stolen",
+    "set.TMP.interdict-stolen-partner",
+    "set.TMP.interdict-untapped-land",
+    "set.TMP.interdict-walker-partner"
+  ]
 }

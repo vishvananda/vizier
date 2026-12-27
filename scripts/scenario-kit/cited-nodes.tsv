@@ -454,6 +454,7 @@ foundation.group_trigger.blocks_gained_keyword	changes:Defender	yes	Life gain re
 foundation.hand_restock.retrace	keyword:Retrace	yes	Casting $spell from the graveyard with $cost discarded needs retrace.
 foundation.haunt.spell	abilities:Scoped	yes	$second.zone = B.graveyard needs the haunt trigger from exile.
 foundation.history3.activation_of_a_permanent_observed	abilities:OnStack	yes	Draw and choice require observing the activated ability.
+foundation.history3.bestowed_bonus_reaches_the_enchanted_creature	keyword:Bestow	yes	The enchanted Giant would stay 3/3 without bestow.
 foundation.increment.source_reentered	changes:Pump	weak	Piety resolves with no blockers; no fact depends on it.
 foundation.jump.equipment_spell	changes:GrantKeyword	no	Conditional flying is never queried; test concerns mana and equipment.
 foundation.jump.equipment_spell	restriction:AbilityKeyword	weak	Only an Equipment spell is cast; equip clause unused.
@@ -686,6 +687,12 @@ foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped =
 foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
 foundation.rules53.willow_target_player	changes:TargetableDespite	yes	The target is legal only because the ability names B.
 foundation.rules53.willow_target_player	keyword:Shroud	no	The target is legal; without shroud the case passes too.
+foundation.rules54.cast_bey_attacks_with_each_creature	changes:ControlledBy	weak	All three creatures could attack voluntarily and deal eight damage.
+foundation.rules54.cast_bey_does_not_wake_a_tapped_creature	changes:AttackDrags	weak	The two able creatures could attack by choice.
+foundation.rules54.cast_bey_does_not_wake_a_tapped_creature	changes:ControlledBy	weak	Both attackers could attack without a requirement on creatures their player controls.
+foundation.rules54.cast_bey_leaves_no_creature_behind	changes:AttackDrags	yes	The attack would be legal with the second able Bear left behind.
+foundation.rules54.cast_bey_under_an_arbiter_attacks_alone	changes:ControlledBy	weak	Silent Arbiter permits this single attacker even without the Bey's requirement.
+foundation.rules56.colored_spells_three_players	changes:ControlledBy	yes	C's Unsummon fails while A's Unsummon returns the Giant. The spell controller matters.
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
 foundation.scavenge.zero_power	keyword:Scavenge	yes	Activating the granted ability and $source.zone = exile need scavenge.
 foundation.scavenge.zero_power	parts:ManaCostOf	weak	Mana cost is zero; free activation gives the same facts.
@@ -698,11 +705,15 @@ foundation.self_cost_condition.tapped_target	condition:Permanent	yes	Two mana pa
 foundation.self_cost_condition.tapped_target	condition:TargetsMatch	yes	Two mana pay for the spell only when a target matches.
 foundation.sequence_decisions.explore_twice_keeps_the_card	action:Explore	yes	$jade.counter["+1/+1"] = 2 needs both explores.
 foundation.sequences.hand_size_before_draw	operation:BindValue	yes	Two cards drawn into hand need the bound count.
+foundation.sets53.a_second_mutation_gives_a_larger_bonus	event:Mutates	yes	Without the mutation triggers the other Bear would stay 2/2.
+foundation.sets53.a_second_mutation_gives_a_larger_bonus	keyword:Mutate	yes	Both casts use mutate to merge the Ligers with the host.
 foundation.sets53.legion_angel_takes_a_legion_angel_from_outside_the_game	operation:Wish	yes	The choice of a card from outside the game exists only with it.
 foundation.sets53.offering_fox_pays_difference	ability:Offering	yes	$patron.zone = battlefield and $fodder.zone = A.graveyard in the end step
 foundation.sets53.offering_needs_colored_difference	ability:Offering	weak	The cast is illegal in the end step without offering too.
 foundation.sets53.offering_rejects_other_creature	ability:Offering	weak	The cast is illegal in the end step without offering too.
 foundation.sets53.pledge_of_loyalty_keeps_only_itself	changes:ProtectionExcept	yes	$strength.zone = A.graveyard and $pledge.zone = battlefield
+foundation.sets53.porcuparrot_that_mutated_twice_deals_two	keyword:Mutate	yes	Without the two mutations the host could not deal two damage.
+foundation.sets55.magnigoth_treefolk_has_no_walk_of_a_type_you_lack	changes:SharesWithAny	weak	The block stays legal if the Treefolk has no landwalk ability.
 foundation.shared_effect.trigger_pump	changes:BeBlocked	weak	No block is attempted, so B.life = 18 either way
 foundation.shared_filters.nontoken_sacrifice_skips_token_player	operation:Sacrifice	yes	$corpse.zone = A.graveyard needs the sacrifice
 foundation.shared_filters.returned_entrant_deals_damage	abilities:Lifelink	yes	A.life = 25 needs lifelink on the returned entrant's damage

@@ -5,8 +5,20 @@
   "collector_numbers": [
     "6"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.number_readers.reduction_locked_before_mana_sacrifice"
+  ],
+  "set_cases": [
+    "set.EMN.emrakul-the-promised-end",
+    "set.EMN.emrakul-the-promised-end-combat",
+    "set.EMN.emrakul-the-promised-end-cost",
+    "set.EMN.emrakul-the-promised-end-ground",
+    "set.EMN.emrakul-the-promised-end-instant",
+    "set.EMN.emrakul-the-promised-end-other",
+    "set.EMN.emrakul-the-promised-end-paid",
+    "set.EMN.emrakul-the-promised-end-reach"
+  ]
 }

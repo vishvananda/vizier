@@ -8,8 +8,19 @@
     "677",
     "969"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.cost_parts.energy_paid"
+  ],
+  "set_cases": [
+    "set.PIP.helios-one",
+    "set.PIP.helios-one-energy",
+    "set.PIP.helios-one-four",
+    "set.PIP.helios-one-land",
+    "set.PIP.helios-one-mana",
+    "set.PIP.helios-one-opponents-turn",
+    "set.PIP.helios-one-zero"
+  ]
 }
