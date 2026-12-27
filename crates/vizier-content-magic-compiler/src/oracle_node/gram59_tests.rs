@@ -25,7 +25,7 @@ fn a_record_permission_keeps_the_owner_of_the_cards_in_its_tags() {
         assert_ne!(owned.tags(), permission(RecordOwner::Any, mana).tags());
     }
     let mut unknown = permission(RecordOwner::Permitted, GrantMana::Normal).tags();
-    unknown[1] = 255;
+    unknown[1] = 15;
     assert_eq!(PlayPermission::from_tags(unknown), None);
 }
 

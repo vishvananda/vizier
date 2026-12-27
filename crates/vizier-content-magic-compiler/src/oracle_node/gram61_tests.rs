@@ -56,3 +56,11 @@ fn radiation_can_give_life_to_its_controller() {
         "You gain life rather than lose life from radiation.",
     );
 }
+
+#[test]
+fn a_timed_permission_reads_the_cards_that_have_a_counter() {
+    lowers(
+        "Creature",
+        "Whenever this creature attacks, you may play a card from exile with a discovery counter on it this turn.",
+    );
+}

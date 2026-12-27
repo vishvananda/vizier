@@ -18,10 +18,15 @@ pub(super) fn zone(cards: &ir::ObjectSet) -> Option<(ExileMark, Vec<ir::ObjectFi
     let ir::ObjectSet::Zone {
         scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
         kind: ir::ObjectKind::Card | ir::ObjectKind::Any,
-        filter: ir::ObjectFilter::AllOf(parts),
+        filter,
     } = cards
     else {
         return None;
+    };
+    let parts = if let ir::ObjectFilter::AllOf(members) = filter {
+        members.as_slice()
+    } else {
+        std::slice::from_ref(filter)
     };
     let mut counter = None;
     let mut owner = None;
@@ -38,7 +43,7 @@ pub(super) fn zone(cards: &ir::ObjectSet) -> Option<(ExileMark, Vec<ir::ObjectFi
         }
     }
     face.insert(0, counter?.clone());
-    Some((owner?, face))
+    Some((owner.unwrap_or(ExileMark::Any), face))
 }
 
 /// The kind of a test for at least one counter of one kind.

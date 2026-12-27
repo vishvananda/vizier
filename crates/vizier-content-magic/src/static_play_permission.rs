@@ -120,7 +120,10 @@ pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool 
                         ..permission.terms
                     } == PlayTerms::NORMAL
                 }
-                (PlayPermissionCards::ExiledWith(_), PlayZone::Exile) => {
+                (
+                    PlayPermissionCards::ExiledWith(_) | PlayPermissionCards::Marked(_),
+                    PlayZone::Exile,
+                ) => {
                     PlayTerms {
                         free: false,
                         mana: GrantMana::Normal,

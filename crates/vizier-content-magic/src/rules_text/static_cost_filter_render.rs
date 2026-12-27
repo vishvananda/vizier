@@ -166,11 +166,12 @@ pub(super) fn play_permissions(
                     && let Some((kind, _)) = marked
                 {
                     let owner = match mark {
-                        ExileMark::Owned => "you own",
-                        ExileMark::NotOwned => "you don't own",
+                        ExileMark::Owned => " you own",
+                        ExileMark::NotOwned => " you don't own",
+                        ExileMark::Any => "",
                     };
                     let counter = kind.source_phrase();
-                    format!("{named}, from among the cards {owner} with a {counter} on them,")
+                    format!("{named}, from among the cards{owner} with a {counter} on them,")
                 } else {
                     named
                 }
