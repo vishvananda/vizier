@@ -63,7 +63,8 @@ fn target_offset(query: RulesQuery<'_>, context: &Context<'_>, ordinal: u32) -> 
         })
 }
 
-/// Give `test` each selected mode with the targets that it validates.
+/// Give `test` each selected mode with the targets that it validates, or the
+/// one program of an invocation without modes and spliced text.
 pub(super) fn for_each_program(
     query: RulesQuery<'_>,
     context: &Context<'_>,
@@ -79,6 +80,10 @@ pub(super) fn for_each_program(
         return;
     };
     if definition.mode_choice.is_none() {
+        if choices.splices().is_empty() {
+            let observation = observation(query, context, definition);
+            test(definition.id, &definition.targets, choices, observation, 0);
+        }
         return;
     }
     for ordinal in (1..).take(choices.modes.len()) {

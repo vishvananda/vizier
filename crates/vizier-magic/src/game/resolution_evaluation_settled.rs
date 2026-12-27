@@ -68,6 +68,11 @@ pub(in crate::game) fn illegal_slots(query: RulesQuery<'_>, object: ObjectId) ->
     let Ok(source) = context.source(query, object) else {
         return illegal;
     };
+    // A target can be described by what the activation cost paid.
+    let query = match &context {
+        Context::Ability(ability) => query.of_activation_paid_by(&ability.payment),
+        Context::Spell { .. } | Context::Inherent { .. } => query,
+    };
     let mut test = |ability: AbilityDefId,
                     groups: &[TargetGroupDefinition],
                     local: &StackChoices,
