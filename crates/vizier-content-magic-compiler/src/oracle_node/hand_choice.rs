@@ -218,6 +218,19 @@ pub(super) fn in_order(
     operation: &Operation,
     operations: &[Operation],
 ) -> Lowered<()> {
+    // "Reveals X cards at random, then discards all cards with that name
+    // revealed this way": the reveal holds its cards, and the discard reads
+    // them as of two instructions.
+    if let [
+        first @ Operation::RevealFromHand {
+            at_random: true, ..
+        },
+        second @ Operation::DiscardObjects { .. },
+    ] = operations
+    {
+        super::operation::lower_operation(lowering, scope, first)?;
+        return super::operation::lower_operation(lowering, scope, second);
+    }
     let operands = || {
         let [
             Operation::Reveal { objects: revealed },
