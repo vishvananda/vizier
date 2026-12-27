@@ -577,6 +577,11 @@ pub(super) fn arrived(
     moved(scope, result, tag)
 }
 
+/// The cards that the instruction of `result` put into a hand.
+pub(super) fn hand_cards(scope: &mut Scope, result: u32) -> Option<Register> {
+    moved(scope, result, vizier_rules::PERFORMED_HAND_CARDS_CAPTURE)
+}
+
 /// The objects that the instruction of `result` took from their zones, or
 /// from one zone, as they last existed there (rule 608.2h).
 pub(super) fn departed(

@@ -115,6 +115,11 @@ pub const MOVE_ORIGINS: [RegionKind; 5] = [
     RegionKind::Library,
 ];
 
+/// The cards that a zone change of this resolution put into a hand, as they
+/// are there: "returned to your hand this way". A move that a replacement
+/// sent elsewhere put no card there (rule 614.6).
+pub const PERFORMED_HAND_CARDS_CAPTURE: u16 = 65_501;
+
 /// The arrivals that an offered exile keeps for a later instruction. The set
 /// is empty until the program's own capture writes it.
 pub const OFFERED_ARRIVALS_CAPTURE: u16 = 65_453;
@@ -127,6 +132,7 @@ pub const fn performed_move_capture(tag: u16) -> bool {
         tag,
         PERFORMED_ARRIVALS_CAPTURE
             | PERFORMED_DEPARTURES_CAPTURE
+            | PERFORMED_HAND_CARDS_CAPTURE
             | 65_420..=65_429
             | 65_465..=65_469
     )
@@ -197,6 +203,7 @@ const _: () = {
         PERFORMED_LIFE_GAIN_CAPTURE,
         PERFORMED_DRAWS_CAPTURE,
         PERFORMED_ENTRIES_CAPTURE,
+        PERFORMED_HAND_CARDS_CAPTURE,
         PERFORMED_DAMAGED_CAPTURE,
         PERFORMED_COUNTERED_CAPTURE,
         PERFORMED_COUNTERS_PUT_CAPTURE,

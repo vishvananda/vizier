@@ -85,7 +85,7 @@ fn returned(scope: &mut Scope, result: u32, own: bool) -> Option<Register> {
     if !super::performed::to_hand(scope, result) {
         return None;
     }
-    let mut arrived = super::performed::arrived(scope, result, None)?;
+    let mut arrived = super::performed::hand_cards(scope, result)?;
     if own {
         let player = scope.controller();
         let theirs = scope.emitter.register(ValueType::ObjectSet);

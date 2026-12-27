@@ -50,6 +50,7 @@ pub(super) fn observe(
     // Each zone change, with the zone that it was from.
     let mut arrived = Vec::new();
     let mut departed = Vec::new();
+    let mut cards = Vec::new();
     // Each departure, with a zone that it was to.
     let mut sent = Vec::new();
     for event in events {
@@ -128,7 +129,10 @@ pub(super) fn observe(
                     }
                     match kind(region) {
                         Some(ZoneKind::Library) => shelved = add(shelved, 1)?,
-                        Some(ZoneKind::Hand) => held = add(held, 1)?,
+                        Some(ZoneKind::Hand) => {
+                            held = add(held, 1)?;
+                            cards.push(ObjectReference::Live(successor.object.id));
+                        }
                         Some(
                             ZoneKind::Battlefield
                             | ZoneKind::Graveyard
@@ -176,6 +180,10 @@ pub(super) fn observe(
             if capture.tag >= vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE {
                 let zone = move_zone(capture.tag, vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE);
                 extend(captures, capture.tag, of_zone(&sent, zone))?;
+                continue;
+            }
+            if capture.tag == vizier_rules::PERFORMED_HAND_CARDS_CAPTURE {
+                extend(captures, capture.tag, cards.iter().cloned())?;
                 continue;
             }
             let (moved, base) = match capture.tag {
