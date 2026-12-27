@@ -1777,6 +1777,19 @@ impl Bindings {
         !self.targets.is_empty() || self.has_groups()
     }
 
+    /// Binds the player of a group of one at most while its visit is lowered.
+    pub(super) fn visit_player_target(&mut self, slot: u16, player: Option<Register>) {
+        if let Some(register) = player {
+            let binding = TargetBinding {
+                register,
+                permanent: false,
+            };
+            self.targets.insert((slot, 0), binding);
+        } else {
+            self.targets.remove(&(slot, 0));
+        }
+    }
+
     /// Whether an earlier slot announces a group.
     #[must_use]
     pub fn has_groups(&self) -> bool {

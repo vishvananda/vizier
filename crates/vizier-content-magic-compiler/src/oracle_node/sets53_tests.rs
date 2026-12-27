@@ -758,11 +758,6 @@ fn each_player_of_a_target_group_acts_with_one_number_or_gets_tokens() {
         "Sorcery",
         "Any number of target players each create a 2/2 black Zombie creature token.",
     );
-    // Setting the life total of each of them is not read for a group.
-    refuses(
-        "Sorcery",
-        "Up to one target player's life total becomes half their starting life total, rounded down.",
-    );
 }
 
 #[test]
