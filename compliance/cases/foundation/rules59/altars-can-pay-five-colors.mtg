@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.rules59.altars_can_pay_five_colors";
+case = "Eight creatures and two altars can pay five colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.2g", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b8376cca-ea96-478a-8e98-c4482031300a" as $card { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $phyrexian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A payment cancel;
+}
