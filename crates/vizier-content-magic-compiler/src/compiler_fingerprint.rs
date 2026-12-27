@@ -18,17 +18,17 @@ const ORACLE_COMPILER_CONTRACT_HASH: Hash256 = Hash256([
 ]);
 
 #[cfg(feature = "oracle-grammar")]
-// Upstream source commit for the checksum-pinned oracle-ir-grammar 0.34.0 crate.
-const ORACLE_GRAMMAR_REVISION: &str = "cf6aa20c219922ed71686bcb76edfb3dd4a2cf7d";
+// Upstream source commit for the checksum-pinned oracle-ir-grammar 0.34.1 crate.
+const ORACLE_GRAMMAR_REVISION: &str = "b19f7919584f6e1fa0634b76de7afd4f7c467d69";
 
-// faces-oracle-20261219100206-s246-g0.34.0-r4, produced by the pinned grammar.
+// faces-oracle-20261219100206-s246-g0.34.1-r4, produced by the pinned grammar.
 #[cfg(feature = "oracle-grammar")]
-pub(crate) const PUBLISHED_ORACLE_FACES_BYTES: u64 = 31_016_268;
+pub(crate) const PUBLISHED_ORACLE_FACES_BYTES: u64 = 31_016_414;
 
 #[cfg(feature = "oracle-grammar")]
 pub(crate) const PUBLISHED_ORACLE_FACES_SHA256: [u8; 32] = [
-    0x8c, 0x48, 0xcc, 0x63, 0x68, 0xbb, 0xc1, 0x55, 0x14, 0x19, 0x9f, 0xd8, 0x1e, 0x38, 0x63, 0x0a,
-    0x94, 0x8b, 0xf8, 0x8a, 0xdf, 0x54, 0x81, 0xdf, 0x42, 0x53, 0x6b, 0x6f, 0xc4, 0x3b, 0x4e, 0x96,
+    0x5a, 0xde, 0x8a, 0x65, 0x5a, 0xf3, 0x65, 0x45, 0x9e, 0xb2, 0x5e, 0xea, 0x8e, 0xad, 0x34, 0x4c,
+    0x53, 0x0c, 0x4b, 0xb4, 0xd1, 0xde, 0x26, 0xb5, 0xf1, 0xed, 0x54, 0x43, 0x06, 0xbb, 0x55, 0x2c,
 ];
 
 #[cfg(feature = "oracle-grammar")]
@@ -48,15 +48,15 @@ fn oracle_grammar_fingerprints_bind_the_pinned_frontends() {
     use std::fmt::Write as _;
 
     let manifest = include_str!("../Cargo.toml");
-    for (name, version) in [("oracle-ir", "0.23.0"), ("oracle-ir-grammar", "0.34.0")] {
+    for (name, version) in [("oracle-ir", "0.23.1"), ("oracle-ir-grammar", "0.34.1")] {
         let dependency = format!("{name} = {{ version = \"={version}\",");
         assert!(manifest.lines().any(|line| line.starts_with(&dependency)));
     }
     let lock = include_str!("../../../Cargo.lock");
     for (name, version) in [
-        ("oracle-ir", "0.23.0"),
-        ("oracle-ir-contract", "0.26.0"),
-        ("oracle-ir-grammar", "0.34.0"),
+        ("oracle-ir", "0.23.1"),
+        ("oracle-ir-contract", "0.26.1"),
+        ("oracle-ir-grammar", "0.34.1"),
     ] {
         let package = format!("name = \"{name}\"\nversion = \"{version}\"\n");
         let entry = lock
