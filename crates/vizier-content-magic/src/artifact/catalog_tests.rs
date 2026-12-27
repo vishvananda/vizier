@@ -540,9 +540,8 @@ fn entry_decision_action_program_round_trips() {
     encode_operation(&mut encoder, &program.operations[0], 0).expect("domain constant");
     let domain_bytes = encoder.finish();
     // The tags of the list, the first and last anchor word pairs, the first
-    // and last name restrictions, the list after them, the new controller, the
-    // parity, and the other creature.
-    for tag in (5..=16).chain([240, 241, 248, 249, 252, 253, 254]) {
+    // and last name restrictions, and the single values after them.
+    for tag in (5..=16).chain([240, 241]).chain(248..=254) {
         let mut bytes = domain_bytes.clone();
         *bytes.last_mut().expect("domain tag") = tag;
         assert_eq!(
@@ -554,7 +553,7 @@ fn entry_decision_action_program_round_trips() {
         );
     }
     // The tag before the first value and tags that no value has.
-    for tag in [0, 250, 251, 255] {
+    for tag in [0, 255] {
         let mut invalid = domain_bytes.clone();
         *invalid.last_mut().expect("domain tag") = tag;
         assert!(decode_operation(&mut Decoder::new(&invalid).unwrap(), 0).is_err());

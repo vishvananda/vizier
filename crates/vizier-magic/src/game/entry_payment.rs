@@ -282,6 +282,7 @@ pub(super) fn skips(
                 Some(
                     vizier_content_magic::EntryValueKind::Opponent
                         | vizier_content_magic::EntryValueKind::ControllingOpponent
+                        | vizier_content_magic::EntryValueKind::LookedAtOpponent
                 )
             ) && super::entry_values::opponents(engine, player).is_empty()
         }

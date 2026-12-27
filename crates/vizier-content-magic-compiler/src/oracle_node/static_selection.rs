@@ -652,6 +652,7 @@ fn readable(
             EntryValueKind::CardName(_) => TEXT,
             EntryValueKind::Opponent
             | EntryValueKind::Player
+            | EntryValueKind::LookedAtOpponent
             | EntryValueKind::Listed(_)
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::ControllingOpponent

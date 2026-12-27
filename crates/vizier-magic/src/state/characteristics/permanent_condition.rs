@@ -670,10 +670,11 @@ pub(crate) fn entry_choice<'a>(
         EntryValueKind::CardType
         | EntryValueKind::Listed(
             vizier_content_magic::ListedTypes::SpellCardTypes
-            | vizier_content_magic::ListedTypes::NoncreatureSpellCardTypes,
+            | vizier_content_magic::ListedTypes::NoncreatureSpellCardTypes
+            | vizier_content_magic::ListedTypes::NoncreatureCardTypes,
         ) => crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
         EntryValueKind::CardName(_) => crate::state::CHOSEN_CARD_NAME_DESIGNATION,
-        EntryValueKind::Opponent | EntryValueKind::Player => {
+        EntryValueKind::Opponent | EntryValueKind::Player | EntryValueKind::LookedAtOpponent => {
             crate::state::CHOSEN_PLAYER_DESIGNATION
         }
         EntryValueKind::AnchorWords { .. } | EntryValueKind::Parity => {

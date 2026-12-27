@@ -42,3 +42,22 @@ fn a_next_damage_shield_can_name_only_the_source() {
     let many = "{2}: Prevent the next 1 damage that would be dealt by creatures this turn.";
     assert!(compiles("Artifact", many).is_err());
 }
+
+/// A look at one opponent's hand comes before the choice (rule 614.12a). A
+/// look without a choice stays refused.
+#[test]
+fn a_hand_is_looked_at_before_an_entry_choice() {
+    compiles(
+        "Artifact",
+        "As this artifact enters, look at an opponent's hand, then choose any card name.",
+    )
+    .unwrap();
+    compiles(
+        "Creature — Spider",
+        "As this creature enters, look at an opponent's hand, then choose a card type other \
+         than creature.",
+    )
+    .unwrap();
+    let alone = "As this artifact enters, look at an opponent's hand.";
+    assert!(compiles("Artifact", alone).is_err());
+}

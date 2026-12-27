@@ -57,6 +57,7 @@ pub(super) use entry_condition::reads_cast_record;
 mod entry_action;
 mod entry_copy;
 mod entry_copy_changes;
+mod entry_hand_look;
 mod entry_program;
 mod entry_result;
 mod entry_selection;
@@ -562,7 +563,9 @@ fn entry_instructions(lowering: &mut Lowering, body: &ir::Program) -> Lowered<No
         "instructions",
         &body.instructions,
         |lowering, instruction| {
-            if let Some(operation) = choice_operation(instruction) {
+            if chooses && entry_hand_look::is_one(instruction) {
+                Ok((vec![EntryValueKind::LookedAtOpponent], None))
+            } else if let Some(operation) = choice_operation(instruction) {
                 let binding =
                     lowering.field("operation", |lowering| entry_choice(lowering, operation))?;
                 Ok((chosen_kinds(binding), None))
@@ -1767,6 +1770,9 @@ fn entry_choice(lowering: &mut Lowering, operation: &ir::Operation) -> Lowered<E
     else {
         return Err(lowering.refuse("Operation", operation, NodeCapability::Lowering));
     };
+    if let Some(kind) = entry_hand_look::noncreature_card_type(choosers, *kind, terms) {
+        return Ok(EntryChoice::Single(kind));
+    }
     let entering_controller = matches!(choosers,
         ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))
             if matches!(object.as_ref(), ir::ObjectRef::EventSubject));

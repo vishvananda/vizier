@@ -265,6 +265,7 @@ fn clause(
             | EntryValueKind::CardType => format!("{be} of the chosen type"),
             EntryValueKind::Opponent
             | EntryValueKind::Player
+            | EntryValueKind::LookedAtOpponent
             | EntryValueKind::Listed(_)
             | EntryValueKind::AnchorWords { .. }
             | EntryValueKind::ColorExceptWhite

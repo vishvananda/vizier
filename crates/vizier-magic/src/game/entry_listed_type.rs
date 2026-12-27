@@ -50,12 +50,12 @@ pub(in crate::game) fn options(engine: &MagicEngine, list: ListedTypes) -> Vec<(
                     .then(|| (ModeId(id.index() + 1), entry.external_id.clone()))
             })
             .collect(),
-        ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes => {
-            card_type::options(engine)
-                .into_iter()
-                .filter(|(_, name)| listed(name))
-                .collect()
-        }
+        ListedTypes::SpellCardTypes
+        | ListedTypes::NoncreatureSpellCardTypes
+        | ListedTypes::NoncreatureCardTypes => card_type::options(engine)
+            .into_iter()
+            .filter(|(_, name)| listed(name))
+            .collect(),
         ListedTypes::IslandOrSwamp => vocabulary(LAND_TYPES.iter().map(|(word, _)| *word), list),
         ListedTypes::BlackOrRed => vocabulary(COLORS.into_iter(), list),
     }
@@ -102,9 +102,9 @@ pub(super) fn answer(
     let index = mode.0.checked_sub(1)?;
     let value = match list {
         ListedTypes::Tribes => TypedValue::CreatureType(SubtypeId::from_index(index)),
-        ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes => {
-            card_type::answer(engine, modes)?
-        }
+        ListedTypes::SpellCardTypes
+        | ListedTypes::NoncreatureSpellCardTypes
+        | ListedTypes::NoncreatureCardTypes => card_type::answer(engine, modes)?,
         ListedTypes::IslandOrSwamp => {
             TypedValue::BasicLandType(LAND_TYPES.get(usize::try_from(index).ok()?)?.1)
         }

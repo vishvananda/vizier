@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.entries55.hand_look_then_another_name";
+case = "After the look at one hand a source of another name still works";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "multiplayer", "choice", "persistence:entries55-hand_look_then_another_name"];
+covers = ["614.12a", "701.20e"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  mana C = {colorless: 1};
+  card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $glass { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = C; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A cast $glass hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $glass choice 0 = C;
+  checkpoint;
+  A choose for $glass choice 0 = "Grizzly Bears";
+  A pass priority;
+  B pass priority;
+  C activate $stone ability printed 2;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

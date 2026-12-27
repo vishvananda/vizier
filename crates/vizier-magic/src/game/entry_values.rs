@@ -28,6 +28,9 @@ pub(super) mod listed_type;
 #[path = "entry_name_choice.rs"]
 pub(super) mod name_choice;
 
+#[path = "entry_hand_look.rs"]
+mod hand_look;
+
 #[path = "entry_values_validation.rs"]
 mod validation;
 pub(super) use validation::{validate, validate_answers};
@@ -326,7 +329,9 @@ fn value_answer(
                 decision_revision,
                 groups,
             },
-            EntryValueKind::Opponent | EntryValueKind::ControllingOpponent,
+            EntryValueKind::Opponent
+            | EntryValueKind::ControllingOpponent
+            | EntryValueKind::LookedAtOpponent,
         ) => super::player_choice::selected_player(groups)
             .filter(|player| opponents(engine, in_flight.decision_player).contains(player))
             .map(|player| (*decision_id, *decision_revision, TypedValue::Player(player))),
@@ -899,6 +904,16 @@ pub(super) fn advance(
     let InFlightStage::EntryValues(progress) = &in_flight.stage else {
         unreachable!("entry continuation");
     };
+    let answered = progress.chosen.len();
+    if let (Some(choice), Some(answer)) = (choices.get(answered), chosen.get(answered))
+        && let Err(outcome) =
+            hand_look::apply(engine, meta, &mut in_flight, choice, answer.as_ref())
+    {
+        return *outcome;
+    }
+    let InFlightStage::EntryValues(progress) = &in_flight.stage else {
+        unreachable!("entry continuation");
+    };
     if chosen != progress.chosen
         && let Err(error) = in_flight.advance_entry_values(chosen)
     {
@@ -977,19 +992,19 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             expected_revision: in_flight.decision_revision,
             groups: vec![creature_group(engine, in_flight)],
         }),
-        EntryValueKind::Opponent | EntryValueKind::ControllingOpponent => {
-            MagicOutcome::Suspended(PendingTargetDecision {
-                id: in_flight.decision,
-                player: in_flight.decision_player,
-                authority,
-                spell: in_flight.subject.object(),
-                expected_revision: in_flight.decision_revision,
-                groups: vec![super::player_choice::pending_group(&opponents(
-                    engine,
-                    in_flight.decision_player,
-                ))],
-            })
-        }
+        EntryValueKind::Opponent
+        | EntryValueKind::ControllingOpponent
+        | EntryValueKind::LookedAtOpponent => MagicOutcome::Suspended(PendingTargetDecision {
+            id: in_flight.decision,
+            player: in_flight.decision_player,
+            authority,
+            spell: in_flight.subject.object(),
+            expected_revision: in_flight.decision_revision,
+            groups: vec![super::player_choice::pending_group(&opponents(
+                engine,
+                in_flight.decision_player,
+            ))],
+        }),
         EntryValueKind::Color
         | EntryValueKind::ColorExceptWhite
         | EntryValueKind::ColorExceptBlue
@@ -1090,10 +1105,12 @@ impl MagicEngine {
             EntryValueKind::Listed(
                 list @ (ListedTypes::SpellCardTypes
                 | ListedTypes::NoncreatureSpellCardTypes
+                | ListedTypes::NoncreatureCardTypes
                 | ListedTypes::IslandOrSwamp
                 | ListedTypes::BlackOrRed),
             ) => Some(listed_type::options(self, list)),
             EntryValueKind::Opponent
+            | EntryValueKind::LookedAtOpponent
             | EntryValueKind::Player
             | EntryValueKind::Color
             | EntryValueKind::ColorExceptWhite
@@ -1204,8 +1221,12 @@ pub(super) fn stored_values(
             continue;
         }
         let domain = choice.kind().ok_or(EngineFault::ProgramEvaluation)?;
-        // The commit reads the new controller from the answer itself.
-        if domain == EntryValueKind::ControllingOpponent {
+        // The commit reads the new controller from the answer itself. A hand
+        // was looked at as the answer came, and nothing reads that player.
+        if matches!(
+            domain,
+            EntryValueKind::ControllingOpponent | EntryValueKind::LookedAtOpponent
+        ) {
             continue;
         }
         let rule = if domain == EntryValueKind::BasicLandType {
@@ -1216,9 +1237,8 @@ pub(super) fn stored_values(
         let (kind, slot) = match domain {
             EntryValueKind::Opponent
             | EntryValueKind::Player
-            | EntryValueKind::ControllingOpponent => {
-                (CHOSEN_PLAYER_DESIGNATION, &mut opponent_slot)
-            }
+            | EntryValueKind::ControllingOpponent
+            | EntryValueKind::LookedAtOpponent => (CHOSEN_PLAYER_DESIGNATION, &mut opponent_slot),
             EntryValueKind::AnchorWords { .. } | EntryValueKind::Parity => {
                 (crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION, &mut word_slot)
             }
@@ -1237,7 +1257,9 @@ pub(super) fn stored_values(
             ),
             EntryValueKind::CardType
             | EntryValueKind::Listed(
-                ListedTypes::SpellCardTypes | ListedTypes::NoncreatureSpellCardTypes,
+                ListedTypes::SpellCardTypes
+                | ListedTypes::NoncreatureSpellCardTypes
+                | ListedTypes::NoncreatureCardTypes,
             ) => (CHOSEN_CARD_TYPE_DESIGNATION, &mut card_type_slot),
             EntryValueKind::CardName(_) => (CHOSEN_CARD_NAME_DESIGNATION, &mut name_slot),
             EntryValueKind::OtherCreature => {
