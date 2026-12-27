@@ -1571,6 +1571,9 @@ pub(super) fn lower_condition(
     if let Some(out) = cast_in_own_main_phase(scope, condition) {
         return Ok(out);
     }
+    if let Some(out) = super::held_as_cast::read(lowering, scope, condition) {
+        return Ok(out);
+    }
     let optional = lowering.optional_cost();
     if let Some(out) = super::cast_facts::spell_condition(scope, condition, optional) {
         return Ok(out);

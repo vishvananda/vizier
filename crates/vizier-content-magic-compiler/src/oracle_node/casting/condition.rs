@@ -116,7 +116,7 @@ fn guarded(
 
 /// The read-only program that says whether the condition holds for the player
 /// who would cast the spell.
-fn caster_program(
+pub(in super::super) fn caster_program(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     condition: &ir::Condition,

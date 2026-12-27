@@ -608,6 +608,7 @@ mod tests {
             gift: vizier_magic::state::GiftPromise::Unannounced,
             mode_chooser: None,
             main_phase_caster: None,
+            held_as_cast: false,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
             times_kicked: 0,
             second_kicker: vizier_magic::state::SecondKickerPayment::Unpaid,

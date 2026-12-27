@@ -437,6 +437,9 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
     if value.cast_outside_sorcery_timing.is_outside() {
         hash.tag(0xF2);
     }
+    if value.held_as_cast {
+        hash.bytes(b"held-as-cast-v1");
+    }
     if let Some(caster) = value.main_phase_caster {
         hash.bytes(b"main-phase-caster-v1");
         hash.u32(caster.0);
@@ -1136,6 +1139,7 @@ mod tests {
             sneak_defender: None,
             gift: crate::state::GiftPromise::Unannounced,
             main_phase_caster: None,
+            held_as_cast: false,
             cast_outside_sorcery_timing: crate::state::CastTiming::Sorcery,
             times_kicked: 0,
             second_kicker: crate::state::SecondKickerPayment::Unpaid,

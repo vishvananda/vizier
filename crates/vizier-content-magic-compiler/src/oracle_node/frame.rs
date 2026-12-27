@@ -577,6 +577,9 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
             if let Some(grant) = super::rampage::temporary(lowering, announcement, body) {
                 return grant;
             }
+            if let Some(held) = super::held_as_cast::modes(lowering, ability, announcement, body) {
+                return held;
+            }
             let spell = lower_spell(lowering, Frame::Spell, announcement, body)?;
             if spell
                 .modes
@@ -1512,6 +1515,15 @@ pub(super) fn lower_activated(
         keyword,
         equip: matches!(origin, ir::ActivationOrigin::Equip),
     }))
+}
+
+/// The body of a spell, for an owner that writes its program itself.
+pub(super) fn lower_plain_spell(
+    lowering: &mut Lowering,
+    announcement: &ir::Announcement,
+    program: &ir::Program,
+) -> Lowered<NodeBody> {
+    lower_spell(lowering, Frame::Spell, announcement, program)
 }
 
 /// The frame supplies the controller and the announced targets, and an

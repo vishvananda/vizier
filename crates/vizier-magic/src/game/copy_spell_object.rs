@@ -52,6 +52,7 @@ pub(super) fn create(
         card.copy.as_mut()?.copiable.colors = colors;
     }
     choices.main_phase_caster = None;
+    choices.held_as_cast = false;
     choices.cast_outside_sorcery_timing = crate::state::CastTiming::Sorcery;
     let stack = engine.location(ZoneKind::Stack, None);
     let mut cost = spell_copy_cost(&choices);

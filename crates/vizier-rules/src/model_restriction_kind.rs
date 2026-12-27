@@ -201,6 +201,9 @@ tagged_kinds! {
         /// The spell can be cast only while the ability's condition program
         /// accepts the player who casts it (rules 601.3 and 601.3a).
         CastOnlyIf = 158,
+        /// The ability's condition program is read for the caster as the
+        /// casting is completed, and the spell keeps the answer (rule 601.2i).
+        HeldAsCast = 208,
         /// A spell's own reduction: the printed generic amount times the count
         /// that its ability's condition program leaves in the named register.
         SelfSpellCostReductionByCount = 159,
@@ -524,6 +527,7 @@ impl RestrictionKind {
             | Self::OpponentsMustChooseFlagbearer
             | Self::TriggerRule
             | Self::CastOnlyIf
+            | Self::HeldAsCast
             | Self::FlashIfCondition
             | Self::CantAttackSourceController
             | Self::CantAttackSourceControllerOrPlaneswalkers

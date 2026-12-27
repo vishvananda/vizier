@@ -613,3 +613,14 @@ fn one_of_the_chosen_cards_and_the_others_lower() {
                 the other chosen cards into your hand, and the rest into your graveyard.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "... instead if you controlled a Mount as you cast this spell" is one
+/// program with two branches: the condition of one mode is the negation of the
+/// other's, and the spell keeps its answer.
+#[test]
+fn a_spell_that_keeps_what_its_caster_controlled_lowers() {
+    let text = "Flow Probe deals 2 damage to target attacking or blocking creature. Flow \
+                Probe deals 4 damage to that creature instead if you controlled a Mount as \
+                you cast this spell.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+}

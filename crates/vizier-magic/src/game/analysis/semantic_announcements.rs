@@ -36,6 +36,7 @@ pub struct SemanticAnnouncementChoices {
     pub mode_chooser: Option<vizier_core::PlayerId>,
     /// Caster of this spell in their own main phase; copies were never cast.
     pub main_phase_caster: Option<vizier_core::PlayerId>,
+    pub held_as_cast: bool,
     pub cast_outside_sorcery_timing: crate::state::CastTiming,
     pub times_kicked: u32,
     pub second_kicker: crate::state::SecondKickerPayment,
@@ -112,6 +113,7 @@ pub(super) fn export(
         gift: choices.gift,
         mode_chooser: choices.mode_chooser,
         main_phase_caster: choices.main_phase_caster,
+        held_as_cast: choices.held_as_cast,
         cast_outside_sorcery_timing: choices.cast_outside_sorcery_timing,
         times_kicked: choices.times_kicked,
         second_kicker: choices.second_kicker,
@@ -293,6 +295,7 @@ impl SemanticAnnouncementChoices {
             gift: self.gift,
             mode_chooser: self.mode_chooser,
             main_phase_caster: self.main_phase_caster,
+            held_as_cast: self.held_as_cast,
             cast_outside_sorcery_timing: self.cast_outside_sorcery_timing,
             times_kicked: self.times_kicked,
             second_kicker: self.second_kicker,

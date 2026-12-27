@@ -605,6 +605,7 @@ pub(super) mod components;
 #[path = "casting/condition.rs"]
 mod condition;
 pub(crate) use condition::MECHANIC as CAST_CONDITION_MECHANIC;
+pub(super) use condition::caster_program;
 #[path = "casting/conditional_rule.rs"]
 mod conditional_rule;
 

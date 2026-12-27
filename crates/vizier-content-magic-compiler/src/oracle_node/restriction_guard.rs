@@ -437,6 +437,7 @@ fn restriction_place(
             )]
         )),
         R::CastOnlyIf => Err("guarded casting condition"),
+        R::HeldAsCast => Err("guarded condition kept as cast"),
         R::FlashIfCondition => Err("guarded conditional flash"),
         R::DoubleDamageFromControlledOddManaSources | R::DamageSourceColorOverride { .. } => {
             Err("guarded damage rule")

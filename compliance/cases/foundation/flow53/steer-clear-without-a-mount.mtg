@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow53.steer-clear-without-a-mount";
+case = "Without a Mount it deals two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["601.2i", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 2, white: 2, blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "2c22af49-c6ef-4de6-bb84-6b3e99879148" as $spell { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  B attack [$big -> A] at A hold;
+  B pass priority;
+  A cast $spell choosing { target_group 1 = [$big]; };
+}

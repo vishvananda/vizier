@@ -1515,6 +1515,9 @@ fn render_evasion_restriction(
         StaticRestriction::CastOnlyIf => Err(RulesTextErrorKind::InvalidProgramShape(
             "casting condition",
         )),
+        StaticRestriction::HeldAsCast => Err(RulesTextErrorKind::InvalidProgramShape(
+            "condition kept as cast",
+        )),
         StaticRestriction::FlashIfCondition => Err(RulesTextErrorKind::InvalidProgramShape(
             "conditional flash",
         )),
