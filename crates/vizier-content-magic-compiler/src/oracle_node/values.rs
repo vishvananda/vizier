@@ -704,20 +704,8 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             object_property::times_mutated(lowering, scope, expr, object)
         }
         ir::Expr::EventAmount => event_amount(lowering, scope, expr),
-        // The X of a cast trigger is the X of the cast spell (rule 107.3a).
-        ir::Expr::AnnouncedX
-            if scope.subject_role == super::event_subject::Role::OwnCast && !scope.variable_x =>
-        {
-            let spell = ir::ObjectRef::EventSubject;
-            object_property::lower(lowering, scope, expr, &spell, &ir::Property::SpellX)
-        }
-        ir::Expr::AnnouncedX => scope.announced_x().ok_or_else(|| {
-            lowering.refuse(
-                "Expr",
-                expr,
-                NodeCapability::Engine("an X that this program does not hold"),
-            )
-        }),
+        ir::Expr::AnnouncedX => super::paid_x::read(lowering, scope, expr),
+        ir::Expr::EventActivationX if lowering.paid_x => super::paid_x::read(lowering, scope, expr),
         ir::Expr::ObjectProperty { .. } | ir::Expr::Earlier { .. }
             if let Some(read) = super::cost_options::witness_read(lowering, scope, expr) =>
         {

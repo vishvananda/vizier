@@ -39,17 +39,19 @@ pub(super) fn plan(
         if *plus_one_counter {
             add_counter(engine, *object, sink.mutations)?;
         }
-        as_turned_face_up(engine, *object, sink.mutations)?;
+        as_turned_face_up(engine, *object, 0, sink.mutations)?;
     }
     Ok(())
 }
 
 /// The counters that the permanent's own "as turned face up" abilities put on
 /// it, in the transaction that turns it face up (rules 614.1e and 708.11).
-/// The abilities are those it has face up (rule 708.8).
+/// The abilities are those it has face up (rule 708.8). `x` is the X that was
+/// paid to turn it face up, zero without such a payment.
 pub(super) fn as_turned_face_up(
     engine: &MagicEngine,
     object: vizier_core::ObjectId,
+    x: i64,
     mutations: &mut Vec<crate::state::MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let Some(card) = engine
@@ -68,6 +70,17 @@ pub(super) fn as_turned_face_up(
             .map_or(&[][..], |face| &face.abilities[..]),
     };
     let catalog = engine.pack.catalog();
+    // The other abilities of the permanent read the X of its cost (rule
+    // 702.37f), so the number stays with the permanent.
+    let cost_has_x = abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .any(|ability| {
+            ability.activation.is_some() && engine.pack.activation_has_variable_mana_cost(ability)
+        });
+    if cost_has_x {
+        mutations.extend(super::kicker_record::turned_up_x(engine, object, x)?);
+    }
     let mut totals = std::collections::BTreeMap::<i64, i64>::new();
     for id in abilities
         .iter()

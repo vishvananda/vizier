@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LGN.warbreak-trumpeter-turned-by-effect";
+case = "An effect that turns Warbreak Trumpeter face up again gives an X of zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Warbreak Trumpeter"];
+covers = ["702.37f", "708.8", "107.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 8 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "40e5c7fe-4d7a-41c0-8b90-ea0b46a01c9d" as $card { owner = A; zone = hand; }
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $slide { owner = A; zone = hand; }
+  card oracle "1fcec3b2-47ba-4c56-9ce1-a4807e8ad262" as $break { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 choosing { variable x = 2; };
+  A cast $slide targeting $card;
+  A pass priority;
+  B cast $break targeting $card;
+}
