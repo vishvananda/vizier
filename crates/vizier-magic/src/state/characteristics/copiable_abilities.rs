@@ -42,7 +42,12 @@ impl<'a> PrintedValues<'a> {
             colors: printed_face_colors(catalog, face.id)?,
             power: evaluate_number(face.power.as_ref(), chosen_x, characteristic_defining)?,
             toughness: evaluate_number(face.toughness.as_ref(), chosen_x, characteristic_defining)?,
-            loyalty: evaluate_number(face.loyalty.as_ref(), chosen_x, false)?,
+            // X is zero wherever no cast announced it (rule 107.3).
+            loyalty: evaluate_number(
+                face.loyalty.as_ref(),
+                Some(chosen_x.unwrap_or(GameInt::ZERO)),
+                false,
+            )?,
             defense: evaluate_number(face.defense.as_ref(), chosen_x, false)?,
         })
     }

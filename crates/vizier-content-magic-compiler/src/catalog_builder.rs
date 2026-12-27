@@ -40,7 +40,7 @@ mod mode_continuous;
 mod named_tokens;
 #[path = "catalog_builder_numbers.rs"]
 mod numbers;
-use numbers::parse_number;
+use numbers::{parse_loyalty, parse_number};
 #[path = "catalog_builder_optional_resolution.rs"]
 mod optional_resolution;
 use optional_resolution::has_optional_resolution;
@@ -552,7 +552,7 @@ impl CatalogBuilder {
             type_line: registered_type_line(self.catalog.registries(), &face.type_line)?,
             power: parse_number(face.power.as_deref())?,
             toughness: parse_number(face.toughness.as_deref())?,
-            loyalty: parse_number(face.loyalty.as_deref())?,
+            loyalty: parse_loyalty(face.loyalty.as_deref())?,
             defense: parse_number(face.defense.as_deref())?,
             abilities: ability_ids,
             keywords: keywords

@@ -11,6 +11,7 @@ pub(super) fn initial_loyalty(
     definition: CardDefId,
     face: Option<FaceDefId>,
     copied: Option<&CopiableValues>,
+    announced: Option<GameInt>,
 ) -> Result<Option<GameInt>, EngineFault> {
     let printed = face
         .map_or_else(
@@ -21,12 +22,29 @@ pub(super) fn initial_loyalty(
     if let Some(copied) = copied {
         return Ok(copied.loyalty);
     }
-    starting_loyalty(printed)
+    // A spell of an X loyalty card enters with the announced number.
+    match starting_loyalty(printed)? {
+        Some(_) if is_x(printed) => Ok(Some(announced.unwrap_or(GameInt::ZERO))),
+        other => Ok(other),
+    }
+}
+
+fn is_x(printed: Option<&vizier_content_magic::NumberExpr>) -> bool {
+    matches!(
+        printed,
+        Some(vizier_content_magic::NumberExpr::Variable(
+            vizier_content_magic::NumberVariable::ChosenX
+        ))
+    )
 }
 
 pub(super) fn starting_loyalty(
     printed: Option<&vizier_content_magic::NumberExpr>,
 ) -> Result<Option<GameInt>, EngineFault> {
+    // A card that was not cast has X zero (rules 107.3 and 306.5b).
+    if is_x(printed) {
+        return Ok(Some(GameInt::ZERO));
+    }
     match printed {
         None => Ok(None),
         Some(vizier_content_magic::NumberExpr::Constant(value)) => Ok(Some(GameInt::new(*value))),

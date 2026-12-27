@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets66.nissa_returned_without_a_cast";
+case = "Nissa returned by Sun Titan was not cast, so X is zero and she goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "enters", "trigger"];
+covers = ["306.5b", "107.3", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2e950fb-cb7e-40a0-a311-5bbdd0477b29" as $titan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fdb96b5c-ecac-4db3-8b9a-24f824149f91" as $n { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$titan] at B hold;
+  A choose for $titan choice 0 = $n;
+  A pass priority; B pass priority;
+  A choose for $titan choice 0 = true;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -139,7 +139,9 @@ fn enter(
     let abilities = query.entering_abilities_of_creation(object, face.abilities.clone())?;
     let mut counters =
         query.entry_counters_for_abilities(&abilities, None, None, controller, Some(object.id))?;
-    if let Some(loyalty) = super::planeswalker_loyalty::starting_loyalty(face.loyalty.as_ref())? {
+    if let Some(loyalty) = super::planeswalker_loyalty::starting_loyalty(face.loyalty.as_ref())?
+        && loyalty > crate::state::GameInt::ZERO
+    {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
     let defense = super::battle::printed_defense(face.defense.as_ref())?;

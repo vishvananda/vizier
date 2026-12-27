@@ -95,6 +95,7 @@ pub(super) fn counters(
         definition,
         face,
         copy.map(|copy| &copy.copiable),
+        chosen_x,
     )?
     .map(|loyalty| super::compleated::loyalty(engine, object, abilities, loyalty))
         && loyalty > crate::state::GameInt::ZERO

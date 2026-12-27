@@ -543,7 +543,11 @@ fn to_controller_battlefield<'a>(
             definition,
             selected_face,
             None,
-        )? {
+            None,
+        )? && loyalty > crate::state::GameInt::ZERO
+        {
+            // A counter map holds no zero entry: a starting loyalty of X
+            // is zero for a card that was not cast.
             counters.insert(LOYALTY_COUNTER, loyalty);
         }
         let defense = super::battle::initial_defense(engine.pack, definition, selected_face, None)?;

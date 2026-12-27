@@ -1059,7 +1059,7 @@ pub(crate) fn lower_printed<'a>(
     // ability carries the refusal of the whole face.
     if ordinal == 0
         && let Some(loyalty) = &card.characteristics.loyalty
-        && !matches!(loyalty, ir::Expr::Constant(_))
+        && !matches!(loyalty, ir::Expr::Constant(_) | ir::Expr::AnnouncedX)
     {
         lowering.refuse(
             "Expr",

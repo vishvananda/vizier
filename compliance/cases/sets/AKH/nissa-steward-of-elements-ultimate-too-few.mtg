@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.nissa-steward-of-elements-ultimate-too-few";
+case = "Nissa, Steward of Elements with five loyalty counters cannot activate her last ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Nissa, Steward of Elements"];
+covers = ["606.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "fdb96b5c-ecac-4db3-8b9a-24f824149f91" as $n { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $n choosing { variable x = 5; };
+  A activate $n ability printed 3 choosing { target_group 1 = [$p1, $p2]; };
+}

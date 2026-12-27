@@ -2,6 +2,15 @@
 use super::{CatalogError, NumberExpr};
 use crate::NumberVariable;
 
+/// Printed loyalty. A starting loyalty of X is the value that the cast
+/// announced for {X} (rules 107.3 and 306.5b).
+pub(super) fn parse_loyalty(value: Option<&str>) -> Result<Option<NumberExpr>, CatalogError> {
+    match value {
+        Some("X") => Ok(Some(NumberExpr::Variable(NumberVariable::ChosenX))),
+        Some(_) | None => parse_number(value),
+    }
+}
+
 pub(super) fn parse_number(value: Option<&str>) -> Result<Option<NumberExpr>, CatalogError> {
     value.map(parse_number_expression).transpose()
 }
