@@ -246,14 +246,8 @@ pub(super) fn affinity_quality(
         return Ok(crate::AffinityQuality::Tokens);
     }
     if let ir::ObjectFilter::Subtype(kind) = filter {
-        let name = if matches!(
-            kind,
-            oracle_ir_grammar::model::mtg_types::SubType::Equipment
-        ) {
-            Some("Equipment")
-        } else {
-            vocabulary::land_subtype_name(kind).or_else(|| vocabulary::creature_type_name(kind))
-        };
+        // Rule 702.41a counts permanents with any printed subtype.
+        let name = vocabulary::permanent_subtype_name(kind);
         return name
             .map(|name| crate::AffinityQuality::Subtype(name.to_owned()))
             .ok_or_else(|| {

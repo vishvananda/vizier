@@ -1,0 +1,28 @@
+//! Printed readings of static abilities, each with a near miss.
+
+use super::CompilePath;
+
+fn compiles(type_line: &str, text: &str) -> bool {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"00000000-0000-4000-8000-000000005701", "name":"Printed Reading",
+        "layout":"normal", "mana_cost":"{4}", "type_line":type_line, "keywords":[],
+        "power":"1", "toughness":"1", "oracle_text":text
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    path == CompilePath::Node && result.is_ok()
+}
+
+/// Rule 702.41a counts permanents of any printed subtype.
+#[test]
+fn affinity_names_any_permanent_subtype() {
+    for text in [
+        "Affinity for Foods",
+        "Enchantment spells you cast have affinity for Auras.",
+    ] {
+        assert!(compiles("Creature — Ogre", text), "{text}");
+    }
+    assert!(!compiles("Creature — Ogre", "Affinity for Lessons"));
+}
