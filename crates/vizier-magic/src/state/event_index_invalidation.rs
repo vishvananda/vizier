@@ -8,7 +8,13 @@ pub(super) fn invalidate_for_event(state: &mut MagicState, event: &MagicEventKin
         | MagicEventKind::ObjectsMerged { spell: cards, .. } => {
             // A zone move can expire effects without an explicit EffectRemoved event.
             // Rebuild within the transfer's games, never in unrelated runtimes.
+            // This runs before the zone move applies, so an empty game has nothing to expire.
             for game in cards.entity_games() {
+                if state.instances.runtime(game).is_some_and(|runtime| {
+                    runtime.effects.is_empty() && runtime.relations.is_empty()
+                }) {
+                    continue;
+                }
                 invalidate_effects(state, game, CharacteristicIndexDirtyReason::Zone);
             }
         }

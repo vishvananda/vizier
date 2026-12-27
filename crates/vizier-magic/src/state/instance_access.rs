@@ -148,6 +148,11 @@ impl<'state> FlowContext<'state> {
     }
 
     #[must_use]
+    pub fn effects_is_empty(&self) -> bool {
+        self.runtime.effects.is_empty()
+    }
+
+    #[must_use]
     pub fn effect(&self, id: EffectId) -> Option<&'state EffectState> {
         self.runtime.effects.get(&self.state.effect_directory, id)
     }
@@ -156,6 +161,11 @@ impl<'state> FlowContext<'state> {
     #[cfg_attr(feature = "scan-profiling", track_caller)]
     pub fn relations(&self) -> impl Iterator<Item = (RelationId, &'state RelationState)> + 'state {
         self.runtime.relations.iter()
+    }
+
+    #[must_use]
+    pub fn relations_is_empty(&self) -> bool {
+        self.runtime.relations.is_empty()
     }
 
     #[must_use]

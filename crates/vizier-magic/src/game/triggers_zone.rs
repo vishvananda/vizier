@@ -84,14 +84,22 @@ fn leaves_graveyard_unseen(change: &observation::ObservedZoneChange) -> bool {
 
 fn watching_effects(
     query: RulesQuery<'_>,
-) -> Vec<(
-    crate::state::EffectId,
-    &crate::state::EffectState,
-    &crate::state::DelayedTriggerEffect,
-    bool,
-)> {
-    query
+) -> (
+    Vec<(
+        crate::state::EffectId,
+        &crate::state::EffectState,
+        &crate::state::DelayedTriggerEffect,
+        bool,
+    )>,
+    usize,
+) {
+    if !query.has_effects() {
+        return (Vec::new(), 0);
+    }
+    let mut scanned = 0usize;
+    let delayed = query
         .effects()
+        .inspect(|_| scanned += 1)
         .filter(|(_, effect)| effect.flow.is_none_or(|flow| flow == query.address().flow))
         .filter_map(|(id, effect)| {
             let EffectKind::DelayedTrigger(trigger) = &effect.kind else {
@@ -104,7 +112,8 @@ fn watching_effects(
                 && query.duration_active(&effect.duration))
             .then_some((id, effect, trigger, false))
         })
-        .collect::<Vec<_>>()
+        .collect::<Vec<_>>();
+    (delayed, scanned)
 }
 
 /// Whether the batch casts a spell that a card in a graveyard can observe.
@@ -212,9 +221,11 @@ pub(super) fn collect_in_flow(
     emblem_sources(query, &mut sources)?;
     graveyard_zone_sources(query, batch, &mut sources)?;
     sources.extend(exile_card_sources(query)?);
-    let mut delayed = watching_effects(query);
+    let (mut delayed, scanned) = watching_effects(query);
     #[cfg(any(test, feature = "runtime-profiling"))]
-    crate::state::profile::record_delayed_trigger_scan(query.effects().count(), delayed.len());
+    crate::state::profile::record_delayed_trigger_scan(scanned, delayed.len());
+    #[cfg(not(any(test, feature = "runtime-profiling")))]
+    let _ = scanned;
     if sources.is_empty()
         && delayed.is_empty()
         && departure_limits.is_empty()

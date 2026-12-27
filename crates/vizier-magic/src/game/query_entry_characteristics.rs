@@ -28,7 +28,7 @@ impl RulesQuery<'_> {
             .map(|card| card.face.face);
         // A plain entry can use its copiable abilities directly. Stage the
         // proposed entrant when an existing effect could change them.
-        if self.effects().next().is_some()
+        if self.has_effects()
             || !self
                 .state
                 .has_no_static_characteristic_sources(

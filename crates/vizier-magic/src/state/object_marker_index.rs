@@ -13,7 +13,7 @@ use super::{
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct ObjectMarkerIndexCache {
-    index: RefCell<Option<Arc<ObjectMarkerIndex>>>,
+    index: RefCell<Option<(u64, Arc<ObjectMarkerIndex>)>>,
 }
 
 impl PartialEq for ObjectMarkerIndexCache {
@@ -26,7 +26,6 @@ impl Eq for ObjectMarkerIndexCache {}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ObjectMarkerIndex {
-    mutation: u64,
     by_method: BTreeMap<RuleTag, Vec<ObjectId>>,
     tokens: Vec<ObjectId>,
     designations: Vec<ObjectId>,
@@ -44,37 +43,61 @@ impl MagicState {
         read: impl FnOnce(&ObjectMarkerIndex) -> T,
     ) -> Option<T> {
         let runtime = self.instances.runtime(game)?;
+        Some(self.with_runtime_object_markers(runtime, read))
+    }
+
+    fn with_runtime_object_markers<T>(
+        &self,
+        runtime: &super::game_instances::GameRuntime,
+        read: impl FnOnce(&ObjectMarkerIndex) -> T,
+    ) -> T {
         let mut cache = runtime.indexes.object_markers.index.borrow_mut();
+        let store = &runtime.objects;
+        let current_mutation = store.mutation();
         if cache
             .as_ref()
-            .is_none_or(|index| index.mutation != runtime.objects.mutation())
+            .is_none_or(|(mutation, _)| *mutation != current_mutation)
         {
-            let store = &runtime.objects;
-            if let Some(index) = cache.as_mut()
-                && let Some(changes) = store.changes_since(index.mutation)
+            if let Some((mutation, index)) = cache.as_mut()
+                && let Some(changes) = store.changes_since(*mutation)
             {
-                let index = Arc::make_mut(index);
+                let mut needs_update = false;
+                let was_empty = index.is_empty();
                 for id in changes {
-                    index.remove(id);
-                    if let Some(object) = store.get(&self.object_directory, id) {
-                        index.insert(id, object);
+                    if (!was_empty && index.contains(id))
+                        || store
+                            .get(&self.object_directory, id)
+                            .is_some_and(ObjectMarkerIndex::has_any_markers)
+                    {
+                        needs_update = true;
+                        break;
                     }
                 }
-                index.mutation = store.mutation();
+                if needs_update {
+                    let index_mut = Arc::make_mut(index);
+                    for id in store
+                        .changes_since(*mutation)
+                        .expect("bounded mutation interval")
+                    {
+                        index_mut.remove(id);
+                        if let Some(object) = store.get(&self.object_directory, id) {
+                            index_mut.insert(id, object);
+                        }
+                    }
+                }
+                *mutation = current_mutation;
             } else {
-                *cache = Some(Arc::new(ObjectMarkerIndex::build(store)));
+                *cache = Some((current_mutation, Arc::new(ObjectMarkerIndex::build(store))));
             }
         }
         if crate::state::verifying_memos() {
             assert_eq!(
-                cache.as_deref(),
+                cache.as_ref().map(|(_, index)| index.as_ref()),
                 Some(&ObjectMarkerIndex::build(&runtime.objects)),
                 "incremental object markers must match the complete scan",
             );
         }
-        Some(read(
-            cache.as_ref().expect("initialized object marker index"),
-        ))
+        read(&cache.as_ref().expect("initialized object marker index").1)
     }
 
     fn marked_objects(
@@ -82,8 +105,8 @@ impl MagicState {
         select: impl for<'a> Fn(&'a ObjectMarkerIndex) -> &'a [ObjectId],
     ) -> Vec<ObjectId> {
         let mut objects = Vec::new();
-        for (game, _) in self.instances.iter() {
-            self.with_object_markers(game, |index| {
+        for runtime in self.instances.live_runtimes() {
+            self.with_runtime_object_markers(runtime, |index| {
                 objects.extend_from_slice(select(index));
             });
         }
@@ -125,15 +148,28 @@ impl MagicState {
         }) == Some(true)
     }
 
-    pub(crate) fn has_object_designation_expiring_at(&self, deadline: EventSeq) -> bool {
-        self.instances.iter().any(|(game, _)| {
-            self.with_object_markers(game, |index| {
-                index
+    pub(super) fn runtime_has_object_designation_expiring_at(
+        &self,
+        runtime: &super::game_instances::GameRuntime,
+        deadline: EventSeq,
+    ) -> bool {
+        if runtime.objects.is_empty() {
+            return false;
+        }
+        self.with_runtime_object_markers(runtime, |index| {
+            !index.designation_deadlines.is_empty()
+                && index
                     .designation_deadlines
                     .binary_search_by_key(&deadline, |(event, _)| *event)
                     .is_ok()
-            }) == Some(true)
         })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn has_object_designation_expiring_at(&self, deadline: EventSeq) -> bool {
+        self.instances
+            .live_runtimes()
+            .any(|runtime| self.runtime_has_object_designation_expiring_at(runtime, deadline))
     }
 
     pub(crate) fn object_information_reference_candidates(&self) -> Vec<ObjectId> {
@@ -141,9 +177,8 @@ impl MagicState {
     }
 
     pub(crate) fn has_face_down_rule(&self, rule: RuleTag) -> bool {
-        self.instances.iter().any(|(game, _)| {
-            self.with_object_markers(game, |index| index.face_down.contains_key(&rule))
-                == Some(true)
+        self.instances.live_runtimes().any(|runtime| {
+            self.with_runtime_object_markers(runtime, |index| index.face_down.contains_key(&rule))
         })
     }
 
@@ -164,9 +199,49 @@ impl MagicState {
 }
 
 impl ObjectMarkerIndex {
+    fn is_empty(&self) -> bool {
+        self.tokens.is_empty()
+            && self.designations.is_empty()
+            && self.designation_deadlines.is_empty()
+            && self.information_references.is_empty()
+            && self.named_conjured.is_empty()
+            && self.face_down.is_empty()
+            && self.by_method.is_empty()
+    }
+
+    fn contains(&self, id: ObjectId) -> bool {
+        self.tokens.binary_search(&id).is_ok()
+            || self.designations.binary_search(&id).is_ok()
+            || self.information_references.binary_search(&id).is_ok()
+            || self.named_conjured.binary_search(&id).is_ok()
+            || self
+                .face_down
+                .values()
+                .any(|ids| ids.binary_search(&id).is_ok())
+            || self
+                .by_method
+                .values()
+                .any(|ids| ids.binary_search(&id).is_ok())
+    }
+
+    fn has_any_markers(object: &ObjectState) -> bool {
+        !object.designations.is_empty()
+            || may_rebind_information(object)
+            || object.is_token()
+            || object.representation.card_like().is_some_and(|card| {
+                matches!(
+                    card.substrate,
+                    CardSubstrate::Virtual {
+                        kind: super::VirtualObjectKind::Conjured,
+                        ..
+                    }
+                ) || card.face.face_down.is_some()
+                    || card.face.cast_method.is_some()
+            })
+    }
+
     fn build(store: &GameEntityStore<ObjectKey, ObjectState>) -> Self {
         let mut index = Self {
-            mutation: store.mutation(),
             by_method: BTreeMap::new(),
             tokens: Vec::new(),
             designations: Vec::new(),

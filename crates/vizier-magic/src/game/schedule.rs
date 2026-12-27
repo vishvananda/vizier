@@ -924,8 +924,22 @@ pub(super) fn plan_boundary(
     transition: &BoundaryTransition,
     caused_by: EventSeq,
 ) -> Result<BoundarySchedule, EngineFault> {
+    if !query.has_effects() {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_delayed_trigger_scan(0, 0);
+        return Ok(BoundarySchedule {
+            observed: Vec::new(),
+            removals: Vec::new(),
+        });
+    }
     let mut scheduled = Vec::new();
+    #[cfg(any(test, feature = "runtime-profiling"))]
+    let mut scanned = 0usize;
     for (id, effect) in query.effects() {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        {
+            scanned += 1;
+        }
         let EffectKind::DelayedTrigger(delayed) = &effect.kind else {
             continue;
         };
@@ -954,7 +968,7 @@ pub(super) fn plan_boundary(
     }
     scheduled.sort_by_key(|(order, id, _, _)| (*order, *id));
     #[cfg(any(test, feature = "runtime-profiling"))]
-    crate::state::profile::record_delayed_trigger_scan(query.effects().count(), scheduled.len());
+    crate::state::profile::record_delayed_trigger_scan(scanned, scheduled.len());
 
     let mut observed = Vec::with_capacity(scheduled.len());
     let mut removals = Vec::with_capacity(scheduled.len());
@@ -1013,6 +1027,9 @@ pub(super) fn collect_boundary_triggers(
     caused_by: EventSeq,
     output: &mut Vec<super::triggers::ObservedTrigger>,
 ) -> Result<(), EngineFault> {
+    if !query.has_effects() {
+        return Ok(());
+    }
     for (_, effect) in query.effects() {
         let EffectKind::DelayedTrigger(delayed) = &effect.kind else {
             continue;

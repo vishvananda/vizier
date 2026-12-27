@@ -194,7 +194,8 @@ pub(super) fn permission_card(query: RulesQuery<'_>, effect: &EffectState) -> Op
 
 pub(super) fn can_cast(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     let query = engine.rules_query();
-    if query.owner(object) != Some(player) || !engine.sorcery_timing(player) {
+    if !query.has_effects() || query.owner(object) != Some(player) || !engine.sorcery_timing(player)
+    {
         return false;
     }
     query.effects().any(|(_, effect)| {

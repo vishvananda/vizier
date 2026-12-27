@@ -1,7 +1,10 @@
 use std::cell::RefCell;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use super::{EffectId, EffectKind, EffectState, GameInstanceId, MagicState};
+
+static EMPTY_CONDITIONAL_DURATION_INDEX: LazyLock<Arc<Vec<EffectId>>> =
+    LazyLock::new(|| Arc::new(Vec::new()));
 
 /// The index behind a shared pointer, as the characteristic index is: a
 /// clone shares it, an incremental update copies it first.
@@ -35,16 +38,13 @@ impl Eq for ConditionalDurationEffectIndexCache {}
 
 impl MagicState {
     pub(crate) fn populate_conditional_duration_effect_index(&self) {
-        for (game, _) in self.instances.iter() {
-            let index = build_index(self, game);
-            *self
-                .instances
-                .runtime(game)
-                .expect("live game")
-                .indexes
-                .conditional_durations
-                .index
-                .borrow_mut() = Some(Arc::new(index));
+        for runtime in self.instances.live_runtimes() {
+            let index = if runtime.effects.is_empty() {
+                Arc::clone(&EMPTY_CONDITIONAL_DURATION_INDEX)
+            } else {
+                Arc::new(build_index(self, runtime.state.id))
+            };
+            *runtime.indexes.conditional_durations.index.borrow_mut() = Some(index);
         }
     }
 
@@ -58,7 +58,20 @@ impl MagicState {
             return Vec::new();
         };
         let cache = &runtime.indexes.conditional_durations;
-        if cache.index.borrow().is_none() {
+        if runtime.effects.is_empty() {
+            if cache.index.borrow().is_none() {
+                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_CONDITIONAL_DURATION_INDEX));
+            }
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            super::profile::record_conditional_duration_candidates(0);
+            return Vec::new();
+        }
+        if cache
+            .index
+            .borrow()
+            .as_ref()
+            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_CONDITIONAL_DURATION_INDEX))
+        {
             *cache.index.borrow_mut() = Some(Arc::new(build_index(self, game)));
         }
         let candidates = cache
@@ -133,7 +146,12 @@ impl MagicState {
                 .index
                 .borrow_mut();
             if let Some(actual) = cached.as_ref() {
-                **actual == expected
+                if Arc::ptr_eq(actual, &EMPTY_CONDITIONAL_DURATION_INDEX) && !expected.is_empty() {
+                    *cached = Some(Arc::new(expected));
+                    true
+                } else {
+                    **actual == expected
+                }
             } else {
                 *cached = Some(Arc::new(expected));
                 true
