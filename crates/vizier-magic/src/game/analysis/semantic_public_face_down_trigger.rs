@@ -55,23 +55,25 @@ fn valid(
     let Some(card) = object.representation.card_like() else {
         return false;
     };
-    let permanent = match &object.role {
-        ObjectRole::Permanent(_) => true,
+    // The zone of the face-down object, and whether it is a spell there.
+    let (zone, spell) = match &object.role {
+        ObjectRole::Permanent(_) => (ZoneKind::Battlefield, false),
+        ObjectRole::Spell(_) => (ZoneKind::Stack, true),
         ObjectRole::ZoneCard
-        | ObjectRole::Spell(_)
         | ObjectRole::StackAbility(_)
         | ObjectRole::InherentAbility(_)
-        | ObjectRole::Emblem { .. } => false,
+        | ObjectRole::Emblem { .. } => return false,
     };
-    permanent
-        && object.location == engine.location(ZoneKind::Battlefield, None)
+    object.location == engine.location(zone, None)
         && card.copy.is_none()
         && card.face.face_down.is_some_and(|rule| {
-            let fixed = [
-                crate::game::morph::DISGUISE_FACE_DOWN,
-                crate::game::cloak::CLOAK_FACE_DOWN,
-            ]
-            .contains(&rule)
+            // A face-down spell has no ability of its own rule.
+            let fixed = !spell
+                && [
+                    crate::game::morph::DISGUISE_FACE_DOWN,
+                    crate::game::cloak::CLOAK_FACE_DOWN,
+                ]
+                .contains(&rule)
                 && engine
                     .characteristic_rules
                     .face_down_values(rule)
