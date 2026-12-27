@@ -120,7 +120,10 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         {
             &[CaptureLayout::Fixed(&[Player])]
         }
-        (Permission, tag) if tag == super::rule_query_effect::CONTROL_BLOCKERS => {
+        (Permission, tag)
+            if tag == super::rule_query_effect::CONTROL_BLOCKERS
+                || tag == super::rule_query_effect::CONTROL_OPPOSING_BLOCKERS =>
+        {
             &[CaptureLayout::Fixed(&[Player])]
         }
         (Permission, tag) if tag == super::rule_query_effect::CAST_SPELLS_AS_THOUGH_FLASH => {

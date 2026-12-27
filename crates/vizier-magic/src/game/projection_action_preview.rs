@@ -269,25 +269,23 @@ impl MagicEngine {
         };
         let mut options = Vec::new();
         let oracle = self.block_oracle();
-        // A blocker-control effect moves every defending player's declaration
-        // to one player, so the preview follows that player instead.
-        let controls_blockers = match crate::game::rule_query_effect::blocker_controller(self) {
-            Some(player) => {
-                if player != viewer {
-                    return Vec::new();
-                }
-                true
-            }
-            None if self.blocker_due(combat) == Some(viewer) => false,
-            None => return Vec::new(),
-        };
+        // An effect can move a defending player's declaration to another
+        // player, so the preview follows the declarer. It waits for the turn
+        // of that player (rule 802.4).
+        let in_turn = self
+            .blocker_due(combat)
+            .is_none_or(|due| crate::game::rule_query_effect::block_declarer(self, due) == viewer);
+        let covered = self.blocks_declarable_by(combat, viewer);
+        if !in_turn || covered.is_empty() {
+            return Vec::new();
+        }
         let span_blockers = crate::state::profile::span("preview_block_blockers");
         let blockers = self
             .creatures()
             .into_iter()
             .filter(|object| {
                 combat.attackers.iter().any(|attack| {
-                    (attack.defending_player == viewer || controls_blockers)
+                    covered.contains(&attack.defending_player)
                         && self.can_block(*object, attack.defending_player)
                 })
             })
@@ -303,9 +301,7 @@ impl MagicEngine {
             // A requirement never obliges the player to pay a blocking cost.
             let mut free = false;
             for attack in &combat.attackers {
-                if (attack.defending_player != viewer && !controls_blockers)
-                    || !seen.insert(attack.attacker)
-                {
+                if !covered.contains(&attack.defending_player) || !seen.insert(attack.attacker) {
                     continue;
                 }
                 let members = crate::game::combat::band_members(combat, attack.attacker);

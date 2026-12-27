@@ -14,6 +14,8 @@ use vizier_rules::CapturedRuleKind;
 pub(super) const CANT_BLOCK: RuleTag = RuleTag(54);
 pub(super) const CANT_BLOCK_SOURCE: RuleTag = RuleTag(68);
 pub(super) const CONTROL_BLOCKERS: RuleTag = RuleTag(57);
+/// The same choice for the creatures of the player's opponents only.
+pub(super) const CONTROL_OPPOSING_BLOCKERS: RuleTag = RuleTag(509_001);
 pub(super) const CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT: RuleTag =
     crate::state::CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT;
 pub(super) const EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING: RuleTag =
@@ -260,6 +262,9 @@ pub(super) fn create<'a>(
             )
         }
         CapturedRuleKind::ControlBlockers => (RuleQueryKind::Permission, CONTROL_BLOCKERS),
+        CapturedRuleKind::ControlOpposingBlockers => {
+            (RuleQueryKind::Permission, CONTROL_OPPOSING_BLOCKERS)
+        }
         CapturedRuleKind::CastSpellsAsThoughFlash => {
             if !matches!(&request.subject, Subject::Player(_)) {
                 return Err(EngineFault::InvalidResolutionEffect);
@@ -404,24 +409,44 @@ pub(super) fn player_has_rule(query: RulesQuery<'_>, player: PlayerId, tag: Rule
     })
 }
 
-/// The one player who declares this combat's blocks, when an effect moved
-/// that choice away from the defending players. The most recent effect wins,
-/// so a second such spell replaces the first.
-pub(super) fn blocker_controller<'a>(engine: impl Into<RulesQuery<'a>>) -> Option<PlayerId> {
+/// The player other than `defender` who declares the blocks of `defender`,
+/// when an effect moved that choice. The most recent effect that covers the
+/// creatures of `defender` wins. An effect of a player who left the game
+/// covers nothing (rule 800.4a).
+pub(super) fn blocker_controller<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    defender: PlayerId,
+) -> Option<PlayerId> {
     let engine = engine.into();
     engine
         .effects()
-        .filter(|(_, effect)| {
-            matches!(&effect.kind, EffectKind::Query(value)
-                if value.kind == RuleQueryKind::Permission && value.query == CONTROL_BLOCKERS)
-                && engine.duration_active(&effect.duration)
-        })
-        .filter_map(|(_, effect)| match effect.captured.first() {
-            Some(TypedValue::Player(player)) => Some(*player),
-            _ => None,
+        .filter_map(|(_, effect)| {
+            let EffectKind::Query(value) = &effect.kind else {
+                return None;
+            };
+            if value.kind != RuleQueryKind::Permission
+                || (value.query != CONTROL_BLOCKERS && value.query != CONTROL_OPPOSING_BLOCKERS)
+                || !engine.duration_active(&effect.duration)
+            {
+                return None;
+            }
+            let Some(TypedValue::Player(player)) = effect.captured.first() else {
+                return None;
+            };
+            (engine.participating_players().contains(player)
+                && (value.query == CONTROL_BLOCKERS || *player != defender))
+                .then_some(*player)
         })
         .last()
         .or_else(|| attacking_player_chooses(engine))
+}
+
+/// The player who declares the blocks of `defender` (rule 509.1).
+pub(super) fn block_declarer<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    defender: PlayerId,
+) -> PlayerId {
+    blocker_controller(engine, defender).unwrap_or(defender)
 }
 
 /// The active player, when a static rule gives the choice of blocks to the

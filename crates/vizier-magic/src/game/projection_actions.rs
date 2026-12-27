@@ -655,25 +655,18 @@ impl MagicEngine {
                 })
                 .map(|object| projection.handle(object))
                 .collect();
-        } else if match crate::game::rule_query_effect::blocker_controller(self) {
-            Some(player) => player == viewer,
-            None => {
-                combat.defending_players.contains(&viewer)
-                    && !combat.declared_defenders.contains(&viewer)
-                    && self.blocker_due(combat).is_none_or(|due| due == viewer)
-            }
-        } && self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
+        } else if !self.blocks_declarable_by(combat, viewer).is_empty()
+            && self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
         {
-            // A player declares only its own blockers, unless one player
-            // declares for every defender.
-            let for_all = crate::game::rule_query_effect::blocker_controller(self).is_some();
+            // A player declares only the blocks that are theirs to declare.
+            let covered = self.blocks_declarable_by(combat, viewer);
             let candidates = self
                 .creatures()
                 .into_iter()
                 .filter(|object| {
                     combat.attackers.iter().any(|attack| {
-                        (for_all || attack.defending_player == viewer)
+                        covered.contains(&attack.defending_player)
                             && self.can_block(*object, attack.defending_player)
                     })
                 })
