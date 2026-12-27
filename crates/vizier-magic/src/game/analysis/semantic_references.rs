@@ -1459,7 +1459,17 @@ impl Closure<'_> {
             })
             .map(|entry| {
                 let mut entry = entry.clone();
-                if entry.kind == crate::game::casting_mana::MARKER
+                // So is the permanent that an attacker was declared to
+                // attack, and the source of a mark: a snapshot keeps the
+                // reference that the object held, also after that one left
+                // (rules 506.4c and 608.2h).
+                if let crate::state::RulesSource::Object(source) = &entry.source
+                    && let Some(source) = self.engine.rules_query().as_it_last_was(source)
+                {
+                    entry.source = crate::state::RulesSource::Object(source.into_owned());
+                }
+                if (entry.kind == crate::game::casting_mana::MARKER
+                    || entry.kind == crate::state::DECLARED_DEFENDER)
                     && let crate::state::TypedValue::Object(source) = &entry.value
                     && let Some(source) = self.engine.rules_query().as_it_last_was(source)
                 {

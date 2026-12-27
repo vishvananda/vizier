@@ -388,10 +388,28 @@ fn validate_designations_at(
     }
     let mut ids = BTreeSet::new();
     for value in values {
+        let source = if let super::RulesSource::Object(reference) = &value.source {
+            Some(reference)
+        } else {
+            None
+        };
+        let lasts_with = if let super::Duration::WhileSource(reference)
+        | super::Duration::WhileSourceControlled(reference)
+        | super::Duration::WhileSourceRemainsTapped {
+            source: reference,
+            ..
+        } = &value.duration
+        {
+            Some(reference)
+        } else {
+            None
+        };
         if !ids.insert(value.id)
             || value.created_at.0 > state.next_timestamp.0
-            || super::validate::validate_rules_source(state, game_id, &value.source).is_err()
-            || super::validate::validate_duration(state, game_id, &value.duration).is_err()
+            || (super::validate::validate_rules_source(state, game_id, &value.source).is_err()
+                && !source.is_some_and(|named| left_since(state, game_id, observed_at, named)))
+            || (super::validate::validate_duration(state, game_id, &value.duration).is_err()
+                && !lasts_with.is_some_and(|named| left_since(state, game_id, observed_at, named)))
             || (super::validate::validate_typed_values(
                 state,
                 game_id,
@@ -406,40 +424,58 @@ fn validate_designations_at(
     Ok(())
 }
 
-/// Whether an immutable snapshot names an object that left after it was taken.
-/// That later move ends the live link of a card that the host had in exile,
-/// of a source of the mana that paid for the host (rule 106.3), and of the
-/// object that the host chose as it entered.
+/// Whether an immutable snapshot, taken at `observed_at`, names an object
+/// that left after that or in the same event. A snapshot keeps the reference
+/// that the object held then.
+fn left_since(
+    state: &MagicState,
+    game: GameInstanceId,
+    observed_at: Option<EventSeq>,
+    named: &super::ObjectReference,
+) -> bool {
+    let (Some(observed_at), super::ObjectReference::Live(named)) = (observed_at, named) else {
+        return false;
+    };
+    state
+        .last_known
+        .latest_for(*named)
+        .and_then(|id| state.last_known.get(id))
+        .is_some_and(|known| known.game == game && known.observed_at >= observed_at)
+}
+
+/// Whether the value of a designation of a snapshot names an object that left
+/// since: the permanent that the host attacked, a source of the mana that
+/// paid for it (rule 106.3), the object that it chose. A card that the host
+/// had in exile must have left from there.
 fn was_live_when_observed(
     state: &MagicState,
     game: GameInstanceId,
     observed_at: Option<EventSeq>,
     designation: &super::DesignationState,
 ) -> bool {
-    let (Some(observed_at), super::TypedValue::Object(super::ObjectReference::Live(named))) =
-        (observed_at, &designation.value)
-    else {
+    let super::TypedValue::Object(reference) = &designation.value else {
         return false;
     };
-    let exiled = super::exile_record::entry_rule(designation.kind).is_some();
-    let paid = designation.kind == crate::game::casting_mana::MARKER;
-    let chosen = designation.kind == super::CHOSEN_OBJECT_DESIGNATION;
-    (exiled || paid || chosen)
-        && state
-            .last_known
-            .latest_for(*named)
-            .and_then(|id| state.last_known.get(id))
-            .is_some_and(|known| {
-                known.game == game
-                    && known.observed_at >= observed_at
-                    && (paid
-                        || chosen
-                        || (!known.object.is_token()
-                            && state
-                                .instances
-                                .region_kind(game, known.object.location.region)
-                                == Some(super::ZoneKind::Exile)))
-            })
+    if !left_since(state, game, observed_at, reference) {
+        return false;
+    }
+    if super::exile_record::entry_rule(designation.kind).is_none() {
+        return true;
+    }
+    let super::ObjectReference::Live(named) = reference else {
+        return false;
+    };
+    state
+        .last_known
+        .latest_for(*named)
+        .and_then(|id| state.last_known.get(id))
+        .is_some_and(|known| {
+            !known.object.is_token()
+                && state
+                    .instances
+                    .region_kind(game, known.object.location.region)
+                    == Some(super::ZoneKind::Exile)
+        })
 }
 
 /// Each fact of a game's rules history names a flow of the game and objects
