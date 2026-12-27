@@ -167,14 +167,13 @@ fn exile_request(engine: &MagicEngine, object: ObjectId) -> ZoneChangeRequest {
 }
 
 /// Resolve contingent picks against the actual cost prefix. The decision names
-/// the mana source, while the exile and payment record name its successor.
+/// the mana source, while the exile names its successor.
 pub(in crate::game) fn settle(
     engine: &MagicEngine,
     meta: crate::MagicCommandMeta,
     player: PlayerId,
     subject: InFlightSubject,
     plan: &mut super::ManaSourcePaymentPlan,
-    record: Option<&mut crate::state::PaymentRecord>,
 ) -> Result<(), crate::CommandRejection> {
     use crate::CommandRejection::CannotPay;
     let selected = std::mem::take(&mut plan.delve);
@@ -199,13 +198,12 @@ pub(in crate::game) fn settle(
     } else {
         Vec::new()
     };
-    let mut remapped = std::collections::BTreeMap::new();
     let mut requests = Vec::with_capacity(selected.len());
     for id in selected {
         let object = if engine.objects_in(location).contains(&id) {
             id
         } else {
-            let successor = events
+            events
                 .iter()
                 .find_map(|event| match &event.kind {
                     MagicEventKind::ZoneChanged(batch) => batch
@@ -215,21 +213,9 @@ pub(in crate::game) fn settle(
                         .and_then(|transition| graveyard_successor(engine, player, transition)),
                     _ => None,
                 })
-                .ok_or(CannotPay)?;
-            remapped.insert(id, successor);
-            successor
+                .ok_or(CannotPay)?
         };
         requests.push(exile_request(engine, object));
-    }
-    if let Some(record) = record {
-        for entry in &mut record.payments {
-            if entry.produced_by == DELVE_PAYMENT_EVENT
-                && let RulesSource::Object(ObjectReference::Live(id)) = &mut entry.source
-                && let Some(successor) = remapped.get(id)
-            {
-                *id = *successor;
-            }
-        }
     }
     if let Some(host) = crate::game::exile_record::reading_card(
         &engine.state,
@@ -244,18 +230,16 @@ pub(in crate::game) fn settle(
 
 /// Every chosen card must actually replace a generic mana payment (702.66b).
 /// Refusal precedes all zone changes, so overpayment cannot exile extra cards.
-pub(in crate::game) fn finalize_payment(
-    payment: &mut super::super::mana::ManaPayment,
-    event: EventSeq,
-) -> bool {
+/// An exiled card is no mana that was spent (702.66a), so its entry leaves the
+/// record of the payment.
+pub(in crate::game) fn finalize_payment(payment: &mut super::super::mana::ManaPayment) -> bool {
     if payment.remaining.iter().any(is_delve_unit) {
         return false;
     }
-    for entry in &mut payment.record.payments {
-        if entry.produced_by == DELVE_PAYMENT_EVENT {
-            entry.produced_by = event;
-        }
-    }
+    payment
+        .record
+        .payments
+        .retain(|entry| entry.produced_by != DELVE_PAYMENT_EVENT);
     true
 }
 

@@ -83,7 +83,7 @@ fn waterbend_assistance_cannot_be_used_as_delve_or_retained_mana() {
         UnlimitedMana::default(),
     )
     .unwrap();
-    super::finalize(&mut payment, vizier_core::EventSeq(1));
+    super::finalize(&mut payment);
     assert!(
         payment.remaining.is_empty(),
         "unused assistance must never remain as mana"

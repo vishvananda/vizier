@@ -352,7 +352,7 @@ pub(in crate::game) fn finish(
         ) else {
             return rejected(CommandRejection::CannotPay);
         };
-        crate::game::payment::waterbend::finalize(&mut payment, engine.state.next_event);
+        crate::game::payment::waterbend::finalize(&mut payment);
         let Some(payer) = engine.player(request.player) else {
             return rejected(CommandRejection::UnknownPlayer);
         };
