@@ -1,7 +1,6 @@
 //! Records which battlefield incarnations could have attacked at declaration.
 use std::collections::BTreeSet;
 
-use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
 
 use super::{EngineFault, MagicEngine, query::RulesQuery};
@@ -35,18 +34,11 @@ pub(super) fn record(
         {
             continue;
         }
-        let minimum = engine
-            .static_restrictions(object)
-            .ok_or(EngineFault::Characteristics)?
-            .into_iter()
-            .filter_map(|restriction| match restriction {
-                StaticRestriction::CantAttackUnlessOtherCreaturesAttack { minimum } => {
-                    Some(usize::from(minimum))
-                }
-                _ => None,
-            })
-            .max()
-            .unwrap_or(0);
+        let needs = super::combat_companion::needs(
+            engine,
+            object,
+            super::combat_companion::Declared::Attack,
+        );
         if crate::state::attacks_alone(
             &engine.state,
             engine.pack.catalog(),
@@ -55,19 +47,21 @@ pub(super) fn record(
         )
         .map_err(|_| EngineFault::Characteristics)?
         {
-            if minimum == 0 {
+            if super::combat_companion::met(&needs, [].iter()) {
                 solitary.push(object);
             }
         } else {
-            groups.push((object, minimum));
+            groups.push((object, needs));
         }
     }
     // A companion condition is monotone among the creatures that can attack
     // together. Recompute until all members can appear in the same declaration.
     loop {
-        let count = groups.len();
-        groups.retain(|(_, minimum)| *minimum < count);
-        if groups.len() == count {
+        let members = groups.iter().map(|(object, _)| *object).collect::<Vec<_>>();
+        groups.retain(|(object, needs)| {
+            super::combat_companion::met(needs, members.iter().filter(|other| *other != object))
+        });
+        if groups.len() == members.len() {
             break;
         }
     }

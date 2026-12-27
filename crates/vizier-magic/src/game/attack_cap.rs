@@ -110,6 +110,8 @@ impl Caps {
                     | ProhibitedAct::Crew
                     | ProhibitedAct::BlockByAffected
                     | ProhibitedAct::DragsAttackers
+                    | ProhibitedAct::AttackNeedsCompanion
+                    | ProhibitedAct::BlockNeedsCompanion
                     | ProhibitedAct::UntapStep
                     | ProhibitedAct::EntersUntapped
                     | ProhibitedAct::EntersUntappedUnderOpponent

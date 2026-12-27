@@ -6,7 +6,9 @@
 //! With `RequireBlockBy` it names the attackers, and the predicate the
 //! creatures that must block them (rule 509.1c). With `DragsAttackers` it
 //! names attackers, and the predicate the creatures that attack if one of
-//! them does (rule 508.1d).
+//! them does (rule 508.1d). With `AttackNeedsCompanion` and
+//! `BlockNeedsCompanion` it names the restricted permanent, and the predicate
+//! the creature that must also attack or block (rules 508.1c and 509.1b).
 //! The predicate reads its inputs as the rule is applied: a subtype word,
 //! the controller of the source of the rule, or a number of the source or of
 //! its host.
@@ -113,6 +115,8 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
             | ProhibitedAct::BlockByAffected
             | ProhibitedAct::RequireBlockBy { .. }
             | ProhibitedAct::DragsAttackers
+            | ProhibitedAct::AttackNeedsCompanion
+            | ProhibitedAct::BlockNeedsCompanion
     ) {
         return None;
     }
@@ -129,6 +133,15 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
         StaticOperation::RequiredBlockers {
             each,
             blockers: predicate.clone(),
+            operands,
+        }
+    } else if matches!(
+        act,
+        ProhibitedAct::AttackNeedsCompanion | ProhibitedAct::BlockNeedsCompanion
+    ) {
+        StaticOperation::RequiredCompanion {
+            act: *act,
+            companions: predicate.clone(),
             operands,
         }
     } else if *act == ProhibitedAct::DragsAttackers {

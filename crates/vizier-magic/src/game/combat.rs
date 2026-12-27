@@ -12,6 +12,7 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId, StateRevision};
 use vizier_rules::{CombatCharge, CombatCostUnit};
 
 use super::combat_blocker_count::AttackIndex;
+use super::combat_companion::Declared;
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::{
     AttackBand, BlockAssignment, CombatDamageChoice, CombatDamageTarget, CommandRejection,
@@ -502,21 +503,15 @@ impl MagicEngine {
             return rejected(CommandRejection::IllegalBlocker);
         }
         if after.blockers.iter().any(|blocker| {
-            let required = self
-                .static_restrictions(blocker.blocker)
-                .unwrap_or_default()
-                .into_iter()
-                .filter_map(|restriction| {
-                    match restriction {
-                    vizier_content_magic::StaticRestriction::CantBlockUnlessOtherCreaturesBlock {
-                        minimum,
-                    } => Some(usize::from(minimum)),
-                    _ => None,
-                }
-                })
-                .max()
-                .unwrap_or(0);
-            after.blockers.len().saturating_sub(1) < required
+            let needs = super::combat_companion::needs(self, blocker.blocker, Declared::Block);
+            !super::combat_companion::met(
+                &needs,
+                after
+                    .blockers
+                    .iter()
+                    .map(|other| &other.blocker)
+                    .filter(|other| **other != blocker.blocker),
+            )
         }) {
             return rejected(CommandRejection::IllegalBlocker);
         }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules59.companion_lure_one";
+case = "Leaving Okk out meets fewer block requirements than can be met";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f835a8d3-e117-4669-9952-6e9ce13b35fa" as $okk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aef07e62-ac7f-4a5b-9732-136052d88a06" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$elf] at A hold;
+  A block [$wurm -> $elf];
+}

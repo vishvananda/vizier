@@ -148,6 +148,7 @@ pub const fn asks_guard_where_read(operation: &StaticOperation) -> bool {
             | StaticOperation::AttachOnlyTo { .. }
             | StaticOperation::RequiredBlockers { .. }
             | StaticOperation::DraggedAttackers { .. }
+            | StaticOperation::RequiredCompanion { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
             | StaticOperation::BlockableOnlyByWalls

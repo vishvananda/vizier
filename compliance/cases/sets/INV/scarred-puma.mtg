@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.INV.scarred-puma";
+case = "Scarred Puma attacks beside a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Scarred Puma"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e28e1921-797b-4e6e-8058-3929af46eeb5" as $puma { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$puma, $helper] at B;
+}

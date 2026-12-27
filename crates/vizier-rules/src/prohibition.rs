@@ -62,6 +62,12 @@ pub enum ProhibitedAct {
     /// a requirement on the other creatures of the declaration, which holds
     /// while the object that receives the rule is declared (rule 508.1d).
     DragsAttackers,
+    /// The affected permanent can't attack unless a creature that the
+    /// predicate describes also attacks (rule 508.1c).
+    AttackNeedsCompanion,
+    /// The affected permanent can't block unless a creature that the
+    /// predicate describes also blocks (rule 509.1b).
+    BlockNeedsCompanion,
     /// The untapping, during its controller's untap step, of a permanent
     /// that satisfies the predicate; without one, of every permanent (rule
     /// 502.3).
@@ -1025,6 +1031,8 @@ impl ProhibitedAct {
             Self::Crew => (10, 0),
             Self::BlockByAffected => (11, 0),
             Self::DragsAttackers => (125, 0),
+            Self::AttackNeedsCompanion => (240, 0),
+            Self::BlockNeedsCompanion => (241, 0),
             Self::UntapStep => (12, 0),
             Self::EntersUntapped => (13, 0),
             Self::EntersUntappedUnderOpponent => (13, 1),
@@ -1121,6 +1129,15 @@ impl ProhibitedAct {
                 })
             } else {
                 None
+            };
+        }
+        if act == 240 || act == 241 {
+            return if players != 0 {
+                None
+            } else if act == 240 {
+                Some(Self::AttackNeedsCompanion)
+            } else {
+                Some(Self::BlockNeedsCompanion)
             };
         }
         if act == 125 {

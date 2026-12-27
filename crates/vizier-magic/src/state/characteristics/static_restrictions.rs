@@ -373,6 +373,17 @@ pub(crate) fn combat_participation_restrictions_for_player(
                 (contribution.source, contribution.source_controller),
                 (vizier_rules::ProhibitedAct::RequireBlockBy { each }, blockers, operands),
             )?),
+            StaticOperation::RequiredCompanion {
+                act,
+                ref companions,
+                ref operands,
+            } => Some(described_block(
+                state,
+                catalog,
+                rules,
+                (contribution.source, contribution.source_controller),
+                (act, companions, operands),
+            )?),
             StaticOperation::DraggedAttackers {
                 ref followers,
                 ref operands,
