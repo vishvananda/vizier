@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOC.the-black-gate-declined";
+case = "Without the payment it enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "The Black Gate"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 15; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "40eb9904-dea3-47cf-963a-04821f98ba64" as $g { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $r { owner = A; zone = hand; }
+}
+
+actions {
+  A play $g;
+  A choose for $g choice 0 = 1;
+}

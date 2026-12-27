@@ -132,6 +132,32 @@ pub(in crate::oracle_node) fn contribution(
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }
 
+/// Whether no contribution describes these blockers only because they name
+/// players. A number of an object stays out: the live rule keeps its value
+/// at the start, and rule 611.2c reads it at each block.
+fn names_fixed_players(lowering: &mut Lowering, blockers: &ir::ObjectFilter) -> bool {
+    if lowering
+        .trial(|lowering| contribution(lowering, blockers))
+        .is_some()
+    {
+        return false;
+    }
+    // The player that the resolution chose is not known to a new scope.
+    let chosen = serde_json::to_string(blockers)
+        .is_ok_and(|text| text.contains(r#"{"kind":"One","args":{"kind":"Chosen"}}"#));
+    chosen
+        || lowering
+            .trial(|lowering| {
+                let reads = filter::Reads::default();
+                filter::lower_reading(lowering, &mut Scope::default(), reads, blockers)
+            })
+            .is_some_and(|lowered| {
+                lowered.inputs.iter().all(|input| {
+                    matches!(input, filter::Input::Controller | filter::Input::Subtype(_))
+                })
+            })
+}
+
 pub(super) fn create_block(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -142,7 +168,11 @@ pub(super) fn create_block(
     // A contribution of this owner names one attacker. The live rule keeps
     // the predicate of a described set of attackers beside that of the
     // blockers.
-    if super::live::described(effect.affected, effect.evaluation).is_some() {
+    // Blockers of particular players are live too: the players stay the
+    // same, and no contribution of the card names them.
+    if super::live::described(effect.affected, effect.evaluation).is_some()
+        || names_fixed_players(lowering, blockers)
+    {
         return super::live::create_block_restriction(lowering, scope, operation, effect, blockers);
     }
     capture_attacker(lowering, scope, operation, effect, |lowering| {
