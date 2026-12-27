@@ -34,6 +34,18 @@ pub(super) fn can_cast(engine: &MagicEngine, object: ObjectId, player: PlayerId)
         .map_or_else(|| card.faces.iter().any(|face| has(*face)), has)
 }
 
+/// Whether the player holds a land card to discard for the retrace cost.
+pub(super) fn has_land(engine: &MagicEngine, player: PlayerId) -> bool {
+    engine
+        .objects_in(engine.location(ZoneKind::Hand, Some(player)))
+        .iter()
+        .any(|object| {
+            engine
+                .object_has_permanent_type(*object, PermanentType::Land)
+                .is_ok_and(|land| land)
+        })
+}
+
 pub(super) fn land_cost() -> AdditionalCostDefinition {
     AdditionalCostDefinition::DiscardPermanentsOfType {
         count: 1,
