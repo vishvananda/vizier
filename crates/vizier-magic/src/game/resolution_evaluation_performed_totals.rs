@@ -23,6 +23,7 @@ pub(super) fn observe(
     evaluation: &mut ProgramEvaluation,
     events: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
+    observe_waiting_draws(engine, evaluation, events)?;
     let program = engine
         .pack
         .catalog()
@@ -240,6 +241,61 @@ pub(super) fn observe(
         *total = add(*total, amount)?;
     }
     Ok(())
+}
+
+/// The draws of an event body count for each instruction that waits for it:
+/// a body in place of a draw makes the later draws of that instruction
+/// (rules 608.2c and 614.11). A program reads its total before and after one
+/// instruction, so a draw that a body makes during another instruction is in
+/// no difference. Work: one pass over the events for each waiting frame.
+fn observe_waiting_draws(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    events: &[CommittedEvent],
+) -> Result<(), EngineFault> {
+    if evaluation.caller.is_none() {
+        return Ok(());
+    }
+    let drawn = cards_drawn(events)?;
+    if drawn == 0 {
+        return Ok(());
+    }
+    let mut next = evaluation.caller.as_deref_mut();
+    while let Some(frame) = next {
+        let program = engine
+            .pack
+            .catalog()
+            .program(frame.evaluation.program)
+            .ok_or(EngineFault::AbilityProgram)?;
+        let tag = vizier_rules::PERFORMED_DRAWS_CAPTURE;
+        if program.captures.iter().any(|capture| capture.tag == tag) {
+            let entry = frame
+                .evaluation
+                .continuation
+                .state
+                .captures
+                .entry(tag)
+                .or_insert(EvaluationValue::Int(0));
+            let EvaluationValue::Int(total) = entry else {
+                return Err(EngineFault::ProgramEvaluation);
+            };
+            *total = add(*total, drawn)?;
+        }
+        next = frame.evaluation.caller.as_deref_mut();
+    }
+    Ok(())
+}
+
+fn cards_drawn(events: &[CommittedEvent]) -> Result<i64, EngineFault> {
+    events.iter().try_fold(0, |drawn, event| {
+        if let MagicEventKind::CardsDrawn { cards, .. } = &event.kind {
+            let count = i64::try_from(cards.transitions.len())
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+            add(drawn, count)
+        } else {
+            Ok(drawn)
+        }
+    })
 }
 
 fn extend(

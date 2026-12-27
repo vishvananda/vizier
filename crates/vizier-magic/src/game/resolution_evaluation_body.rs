@@ -147,8 +147,8 @@ fn returns_next(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
             .is_some_and(|rest| matches!(rest, [Operation::Return]))
 }
 
-/// The registers that an instruction after the cursor of `waiting` reads, and
-/// whether no instruction is left.
+/// The inputs of the program of `waiting` and the registers that an instruction
+/// after its cursor reads, and whether no instruction is left.
 fn read_later(
     engine: &MagicEngine,
     waiting: &ProgramEvaluation,
@@ -176,6 +176,8 @@ fn read_later(
             read.extend(register_flow::live_at_start(block).into_keys());
         }
     }
+    // The inputs of the program stay: its checks read them at each pause.
+    read.extend(program.parameters.iter().map(|parameter| parameter.index));
     let finished = cursor.frames.is_empty()
         && root
             .iter()
