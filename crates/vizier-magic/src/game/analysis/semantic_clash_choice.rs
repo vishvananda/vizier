@@ -22,6 +22,8 @@ pub struct SemanticPendingClash {
     pub opponent: Option<PlayerId>,
     pub cards: Vec<SemanticClashCard>,
     pub opponents: Vec<PlayerId>,
+    /// Present only when the opponent has left the game since the reveal.
+    pub controller_won: Option<bool>,
 }
 
 pub(super) fn export(
@@ -79,9 +81,11 @@ pub(super) fn export(
         } else {
             Vec::new()
         },
+        controller_won: crate::game::resolution_evaluation::clash::fixed_result(engine, evaluation),
         cards: request
             .cards
             .iter()
+            .filter(|card| engine.rules_query().player_is_playing(card.player))
             .map(|card| {
                 Ok(SemanticClashCard {
                     player: card.player,

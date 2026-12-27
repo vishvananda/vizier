@@ -13,6 +13,7 @@ fn check(value: &SemanticPendingClash) -> Wired<()> {
         SemanticPendingSubject::ResolutionSpell(_) | SemanticPendingSubject::ResolutionAbility(_)
     ) || value.cards.len() > 2
         || (value.opponent.is_none() && !value.cards.is_empty())
+        || (value.controller_won.is_some() && (value.opponent.is_none() || value.cards.len() > 1))
         || value.cards.windows(2).any(|pair| {
             pair[0].player == pair[1].player
                 || pair[0].handle == pair[1].handle
@@ -44,6 +45,7 @@ pub(super) fn encode(value: &SemanticPendingClash) -> Wired<proto::PendingClash>
                 bottom: card.bottom,
             })
             .collect(),
+        controller_won: value.controller_won,
     })
 }
 
@@ -71,6 +73,7 @@ pub(super) fn decode(value: proto::PendingClash) -> Wired<SemanticPendingClash> 
                 })
             })
             .collect::<Wired<_>>()?,
+        controller_won: value.controller_won,
     };
     check(&result)?;
     Ok(result)

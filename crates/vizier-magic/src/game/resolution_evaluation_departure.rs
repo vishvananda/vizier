@@ -91,27 +91,16 @@ pub(in crate::game) fn concede(
             engine, meta, departure, cursor,
         ));
     }
-    // A payment instruction can wait on a player who does not control the
-    // resolving object. Its controller's departure ends the resolution; its
-    // payer's departure answers "not paid" when the request refreshes (CR
-    // 800.4a and 800.4f). The question of an entry that the controller
-    // answers ends with them too.
-    let entry_question = matches!(
-        evaluation.requests.front(),
-        Some(EvaluationRequest::EntryInteger(_))
-    );
     let instruction_payment = matches!(
         evaluation.requests.front(),
         Some(EvaluationRequest::ManaPayment(request))
             if matches!(request.settlement, ManaPaymentSettlement::Answer(_))
     );
-    // The controller of the resolving object is also the only player who
-    // brings a card from outside the game for it or chooses counter numbers.
-    let own_choice = matches!(
-        evaluation.requests.front(),
-        Some(EvaluationRequest::OutsideCard(_) | EvaluationRequest::CounterChoice(_))
-    );
-    if (instruction_payment || entry_question || own_choice)
+    // A payment instruction can wait on a player who does not control the
+    // resolving object. Its controller's departure ends the resolution; its
+    // payer's departure answers "not paid" when the request refreshes (CR
+    // 800.4a and 800.4f).
+    if (instruction_payment || ends_with_controller(evaluation))
         && cursor.address == engine.state.active_flow_address()
         && engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {
@@ -129,6 +118,7 @@ pub(in crate::game) fn concede(
                 Some(EvaluationRequest::Vote(_) | EvaluationRequest::ResourcePayment(_))
             )
             && !instruction_payment
+            && !nothing_left_to_choose(engine, meta.player, cursor, evaluation)
             && departure.iter().any(|event| {
                 matches!(event, MagicEventKind::ParticipationChanged { player, .. }
                     if *player == cursor.decision_player)
@@ -262,6 +252,44 @@ pub(in crate::game) fn concede(
         evaluation,
         Some(Prefix::RefreshRequest(plan)),
     ))
+}
+
+/// A question that ends with the departure of the controller of the resolving
+/// object: the number of an entry that the controller answers, the card from
+/// outside the game, the counter numbers, and a clash, which has nothing left
+/// for anyone without the spell or ability that ran it.
+fn ends_with_controller(evaluation: &ProgramEvaluation) -> bool {
+    matches!(
+        evaluation.requests.front(),
+        Some(
+            EvaluationRequest::EntryInteger(_)
+                | EvaluationRequest::OutsideCard(_)
+                | EvaluationRequest::CounterChoice(_)
+                | EvaluationRequest::Clash(_)
+        )
+    )
+}
+
+/// Whether the question of the player who leaves is about their own things
+/// only, in the resolution of another player. Those things leave with them
+/// (rule 800.4a), so nothing is chosen and no other player is asked. Work: one
+/// pass of the candidates.
+fn nothing_left_to_choose(
+    engine: &MagicEngine,
+    leaving: vizier_core::PlayerId,
+    cursor: &crate::game::in_flight::InFlightAction,
+    evaluation: &ProgramEvaluation,
+) -> bool {
+    if cursor.decision_player != leaving
+        || engine.rules_query().controller(cursor.subject.object()) == Some(leaving)
+    {
+        return false;
+    }
+    // The revealed card of the asked player leaves with them.
+    matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::Clash(_))
+    )
 }
 
 /// A player who leaves while the reveal of their draw is asked draws no more
@@ -455,7 +483,8 @@ fn rebuild_waiting_selection(
 }
 
 /// The cards of a player who leaves are no longer offered by a waiting
-/// choice of objects (rule 800.4a). Work: one pass of the candidates.
+/// choice of objects, and their revealed card of a clash is not placed (rule
+/// 800.4a). Work: one pass of the candidates.
 fn drop_departed_candidates(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
@@ -465,6 +494,12 @@ fn drop_departed_candidates(
         request
             .candidates
             .retain(|object| engine.owner(*object) != Some(leaving));
+    } else if let Some(EvaluationRequest::Clash(request)) = evaluation.requests.front_mut() {
+        for card in &mut request.cards {
+            if card.player == leaving {
+                card.bottom = Some(false);
+            }
+        }
     }
 }
 

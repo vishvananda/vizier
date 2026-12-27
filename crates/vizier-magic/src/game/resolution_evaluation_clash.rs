@@ -44,6 +44,24 @@ fn instruction(evaluation: &ProgramEvaluation) -> Result<&ClashInstruction, Engi
     }
 }
 
+/// The result that the reveal fixed (rule 701.30d), when the opponent has left
+/// the game since and their card is no longer there to compare.
+pub(in crate::game) fn fixed_result(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> Option<bool> {
+    let request = instruction(evaluation).ok()?;
+    let left = request
+        .opponent
+        .is_some_and(|other| !engine.rules_query().player_is_playing(other));
+    let captured = evaluation
+        .continuation
+        .state
+        .captures
+        .get(&CLASH_WIN_CAPTURE);
+    (left && request.revealed).then(|| captured == Some(&EvaluationValue::Bool(true)))
+}
+
 pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
     engine
         .in_flight
@@ -93,10 +111,12 @@ pub(super) fn validate_instruction(
     request: &ClashInstruction,
 ) -> Result<(), EngineFault> {
     let query = engine.rules_query();
+    // An opponent can leave the game while the clash waits.
     if !query.participating_players().contains(&request.controller)
-        || request
-            .opponent
-            .is_some_and(|other| !opponents(engine, request.controller).contains(&other))
+        || request.opponent.is_some_and(|other| {
+            query.player_is_playing(other)
+                && !opponents(engine, request.controller).contains(&other)
+        })
         || (!request.revealed && !request.cards.is_empty())
         || (request.revealed && request.opponent.is_none())
     {
@@ -115,20 +135,20 @@ pub(super) fn validate_instruction(
                     .map(|object| (player, object))
             })
             .collect::<Vec<_>>();
-        if expected.len() != request.cards.len()
-            || request
-                .cards
-                .iter()
-                .zip(expected)
-                .any(|(card, (player, object))| {
-                    card.player != player
-                        || card.object != object
-                        || query
-                            .object_reference_mana_value(&ObjectReference::Live(object))
-                            .is_none_or(|value| value.get() != card.mana_value)
-                })
-            || request
-                .cards
+        let cards = request
+            .cards
+            .iter()
+            .filter(|card| query.player_is_playing(card.player))
+            .collect::<Vec<_>>();
+        if expected.len() != cards.len()
+            || cards.iter().zip(expected).any(|(card, (player, object))| {
+                card.player != player
+                    || card.object != object
+                    || query
+                        .object_reference_mana_value(&ObjectReference::Live(object))
+                        .is_none_or(|value| value.get() != card.mana_value)
+            })
+            || cards
                 .windows(2)
                 .any(|cards| cards[0].bottom.is_none() && cards[1].bottom.is_some())
         {
@@ -195,6 +215,10 @@ pub(super) fn validate_evaluation(
             mana(request.opponent),
         ))
     });
+    // The result stays as the reveal fixed it when the opponent has left.
+    let expected = fixed_result(engine, evaluation)
+        .map(EvaluationValue::Bool)
+        .or(expected);
     if evaluation
         .continuation
         .state
@@ -298,7 +322,7 @@ pub(super) fn step(
             ));
         } else {
             place(view, &request, &mut plan)?;
-            performed(view, &request, &mut plan)?;
+            performed(view, &request, fixed_result(view, evaluation), &mut plan)?;
             evaluation.requests.pop_front();
             if request.repeat_process
                 && evaluation
@@ -413,7 +437,11 @@ fn place(
     request: &ClashInstruction,
     plan: &mut BoundaryPlan,
 ) -> Result<(), EngineFault> {
-    for card in &request.cards {
+    for card in request
+        .cards
+        .iter()
+        .filter(|card| view.rules_query().player_is_playing(card.player))
+    {
         let region_id = view.location(ZoneKind::Library, Some(card.player)).region;
         let region = view
             .active_game()
@@ -455,6 +483,7 @@ fn place(
 fn performed(
     view: &MagicEngine,
     request: &ClashInstruction,
+    fixed: Option<bool>,
     plan: &mut BoundaryPlan,
 ) -> Result<(), EngineFault> {
     let opponent = request.opponent.ok_or(EngineFault::InvalidInFlightCursor)?;
@@ -468,8 +497,13 @@ fn performed(
     for (player, other) in [
         (request.controller, opponent),
         (opponent, request.controller),
-    ] {
-        let won = wins_clash(mana(player), mana(other)).then_some(PerformedKeywordAction::WinClash);
+    ]
+    .into_iter()
+    .filter(|(player, _)| view.rules_query().player_is_playing(*player))
+    {
+        let won = fixed
+            .unwrap_or_else(|| wins_clash(mana(player), mana(other)))
+            .then_some(PerformedKeywordAction::WinClash);
         for action in std::iter::once(PerformedKeywordAction::Clash).chain(won) {
             plan.after.push(MagicEventKind::KeywordActionPerformed {
                 game: view.state.active_game_id(),

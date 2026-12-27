@@ -3,13 +3,14 @@
 
 use super::{pending_meta, record_pending_command, restore_subject};
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject, PlayerChoicePurpose};
-use crate::state::EvaluationRequest;
+use crate::state::{EvaluationRequest, EvaluationValue};
 use crate::{
     AnalysisHandle, MagicCommand, MagicEngine, SemanticPendingClash, SemanticReferenceGraph,
     SimulationError,
 };
 use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::CLASH_WIN_CAPTURE;
 
 pub(super) fn restore(
     engine: &mut MagicEngine,
@@ -43,9 +44,15 @@ pub(super) fn restore(
     }
     let opponents =
         crate::game::resolution_evaluation::clash::opponents(engine, request.controller);
+    let left = choice
+        .opponent
+        .is_some_and(|opponent| !engine.rules_query().player_is_playing(opponent));
+    if choice.controller_won.is_some() != left {
+        return Err(Error);
+    }
     let stage = if let Some(opponent) = choice.opponent {
         if !choice.opponents.is_empty()
-            || !opponents.contains(&opponent)
+            || !(left || opponents.contains(&opponent))
             || request.opponent.is_some_and(|fixed| fixed != opponent)
         {
             return Err(Error);
@@ -57,6 +64,13 @@ pub(super) fn restore(
             &mut evaluation,
         )
         .map_err(|_| Error)?;
+        if let Some(won) = choice.controller_won {
+            evaluation
+                .continuation
+                .state
+                .captures
+                .insert(CLASH_WIN_CAPTURE, EvaluationValue::Bool(won));
+        }
         if request.cards.len() != choice.cards.len() {
             return Err(Error);
         }
