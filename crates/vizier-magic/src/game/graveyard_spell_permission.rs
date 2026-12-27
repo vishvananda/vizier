@@ -632,10 +632,13 @@ pub(super) fn bind_paid_request(
     }
     let library = spell.cast_from == query.location(ZoneKind::Library, Some(spell.controller));
     let exile = spell.cast_from == query.location(ZoneKind::Exile, None);
-    if spell.cast_via != CastMethod::Normal
-        || !(library
-            || exile
-            || spell.cast_from == query.location(ZoneKind::Graveyard, Some(spell.controller)))
+    // A mutate cost is paid under the permission that lets the card be cast.
+    if !matches!(
+        spell.cast_via,
+        CastMethod::Normal | CastMethod::Alternative(super::mutate::MUTATE_CAST)
+    ) || !(library
+        || exile
+        || spell.cast_from == query.location(ZoneKind::Graveyard, Some(spell.controller)))
     {
         return true;
     }
