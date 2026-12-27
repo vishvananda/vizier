@@ -232,6 +232,19 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
         condition,
     } = condition
     {
+        // "You or a player you're attacking has it": some player of a union
+        // passes when some player of one of its sets does.
+        if let ir::PlayerSet::Union(sets) = players {
+            return Some(ir::Condition::AnyOf(
+                sets.iter()
+                    .map(|set| ir::Condition::ExistsPlayer {
+                        players: set.clone(),
+                        binding: binding.clone(),
+                        condition: condition.clone(),
+                    })
+                    .gather(),
+            ));
+        }
         return some_player(players, binding.0, condition);
     }
     // Only a set that the player count reads is a count of one player.

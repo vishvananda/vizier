@@ -56,3 +56,10 @@ fn noncombat_damage_of_any_opponent_counts() {
     let text = "As long as an opponent was dealt noncombat damage this turn, this creature has flying and haste.";
     compile("Creature — Elf", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "You or a player you're attacking" is some player of either set (CR 603.4).
+#[test]
+fn a_condition_on_a_union_of_players_reads_each_set() {
+    let text = "Whenever you attack, if you or a player you're attacking has the initiative, you create two 1/1 white Soldier creature tokens that are tapped and attacking.";
+    compile("Enchantment", text).unwrap_or_else(|error| panic!("{error}"));
+}
