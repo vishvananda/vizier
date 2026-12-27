@@ -1,0 +1,19 @@
+compliance = 5;
+id = "fault.w49.gaddock_teeg_and_an_adventurer_card";
+case = "Gaddock Teeg stops Virtue of Courage, whose mana value is five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["101.2", "601.3"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 };
+  mana B = {};
+  card oracle "98dd6d43-cc56-4656-9e0c-240d0679b404" as $teeg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af6438b9-3fde-45c9-af69-dff686c1e0de" as $v { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $v choosing { mode_group 1 = [mode 1]; };
+}

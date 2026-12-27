@@ -1,0 +1,31 @@
+compliance = 5;
+id = "fault.w49.squee_token_when_a_defender_concedes";
+case = "B concedes while A is asked whom the Goblin of Squee, Dubious Monarch attacks, and the Goblin attacks C, the only defender left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["508.4", "800.4a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [ B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "124a5dd7-c4f8-479c-9eb0-669aca01d045" as $squee { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $v; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; }
+}
+
+actions {
+  A attack [$squee] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  B concede;
+  A pass priority; C pass priority;
+  C block [$blk -> $created_token_1];
+  A pass priority; C pass priority;
+}
