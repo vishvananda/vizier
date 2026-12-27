@@ -165,6 +165,56 @@ fn mode_count(choice: &EntryValueChoice) -> Option<u32> {
     }
 }
 
+/// What each mode of a number question of a copy gives. A profile has no
+/// label, as the spell of a permanent with a profile choice gives none.
+pub(super) fn current_mode_labels(
+    engine: &MagicEngine,
+    in_flight: &InFlightAction,
+) -> std::collections::BTreeMap<u32, String> {
+    let InFlightStage::EntryValues(progress) = &in_flight.stage else {
+        return std::collections::BTreeMap::new();
+    };
+    let (Some(EntryValueChoice::Stored(stored)), Some(copy)) =
+        (current_choice(engine, in_flight), progress.copy.as_ref())
+    else {
+        return std::collections::BTreeMap::new();
+    };
+    let abilities = copy.copiable.abilities.to_vec();
+    let riot = i64::from(engine.pack.riot_instances(&abilities));
+    let counters = super::entry_counter_choice::declaration(&engine.pack, &abilities);
+    (stored.minimum..=stored.maximum)
+        .zip(1_u32..)
+        .map(|(number, mode)| {
+            // The answer of each instance of riot is in the low part.
+            let by_riot = number % (riot + 1);
+            let mut words = Vec::new();
+            if let Some(choice) = counters {
+                let selection = u32::try_from(number / (riot + 1)).unwrap_or(u32::MAX);
+                words.extend(choice.chosen(selection).map(|kind| {
+                    let id = super::source_counter::kind_id(kind);
+                    format!("{} counter", super::value_choice::counter_name(id))
+                }));
+            }
+            if riot == 1 {
+                words.push(
+                    if by_riot == 1 {
+                        "+1/+1 counter"
+                    } else {
+                        "haste"
+                    }
+                    .to_owned(),
+                );
+            } else if riot > 1 {
+                words.push(format!(
+                    "{by_riot} +1/+1 counters and {} times haste",
+                    riot - by_riot
+                ));
+            }
+            (mode, words.join(" and "))
+        })
+        .collect()
+}
+
 /// What the continuation's player offered for earlier entrants.
 fn reserved(
     engine: &MagicEngine,
