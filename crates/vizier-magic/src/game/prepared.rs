@@ -184,12 +184,27 @@ pub(super) fn prepare_definition<'a>(
     let mut object = object;
     for _ in 0..64 {
         let card = object.representation.card_like()?;
-        if let Some(copy) = &card.copy {
-            object = query.reference_object(&copy.copied_from)?;
-        } else {
+        if let Some(copy) = &card.copy
+            && let Some(copied) = query.reference_object(&copy.copied_from)
+        {
+            object = copied;
+        } else if card.copy.is_none()
+            || matches!(
+                card.substrate,
+                CardSubstrate::Virtual {
+                    kind: VirtualObjectKind::SpellCopy,
+                    ..
+                }
+            )
+        {
+            // A copy of a permanent spell has the definition of that spell.
+            // A recipient root keeps no record of the spell that has resolved
+            // (rules 707.10f and 608.3f).
             return card
                 .card_definition()
                 .and_then(|id| query.pack.catalog().card(id));
+        } else {
+            return None;
         }
     }
     None
