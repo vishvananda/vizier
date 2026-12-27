@@ -315,9 +315,9 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::HasCardNameInput(_) => Some("last known chosen card name"),
         ObjectPredicate::AttackingPlayer { .. } => Some("last known attack"),
         ObjectPredicate::BlockRelation { .. } => Some("last known block"),
-        ObjectPredicate::AttachedTo(_) | ObjectPredicate::AttachedToPlayer { .. } => {
-            Some("last known attachment")
-        }
+        // A departed object keeps its host (rule 608.2h).
+        ObjectPredicate::AttachedTo(host) => unretained(host),
+        ObjectPredicate::AttachedToPlayer { .. } => Some("last known attachment"),
         ObjectPredicate::InBlockWith { .. } => Some("last known block partners"),
         ObjectPredicate::PairedWith(_) => Some("last known pairing"),
         ObjectPredicate::HasColorInput(_) => Some("last known chosen color"),

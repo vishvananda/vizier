@@ -44,3 +44,12 @@ fn a_step_and_departure_trigger_destroys_the_tokens_of_the_source() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_departed_source_is_read_as_it_was_attached() {
+    let audit = super::tests::audit(
+        "Enchantment Creature — Insect Monk",
+        "Landfall — Whenever a land you control enters, you may pay {1}{G} if this permanent is attached to a creature you control. If you do, create a token that's a copy of that creature. If you didn't create a token this way, create a 1/1 green Insect creature token.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
