@@ -415,6 +415,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject
         | QueryKind::AttachedObjects
+        | QueryKind::SacrificeableObjects
         | QueryKind::ChosenObject
         | QueryKind::ImmediateSuccessorInRegion
         | QueryKind::GrantingObject

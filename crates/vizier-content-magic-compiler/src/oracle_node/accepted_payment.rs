@@ -18,7 +18,8 @@ use super::{
 };
 use crate::gather::Gather as _;
 use crate::oracle_node::{
-    move_results, movement, operation, paid, player_facts, players, receipt, values, zone_groups,
+    move_results, movement, operation, operation::sacrifice, paid, player_facts, players, receipt,
+    values, zone_groups,
 };
 use vizier_rules::{
     CaptureKind, CaptureSpec, CounterKind, DISCARDED_CARDS_CAPTURE, GATHERED_DISCARDS_CAPTURE,
@@ -388,6 +389,7 @@ pub(in crate::oracle_node) fn can_sacrifice(
 ) -> Lowered<Register> {
     let objects = payment_cost::controlled(payer, filter);
     let candidates = candidates(lowering, scope, &objects)?;
+    let candidates = sacrifice::sacrificeable(scope, candidates);
     let one = scope.emitter.constant(1);
     Ok(at_least(scope, candidates, one))
 }
@@ -402,6 +404,7 @@ pub(in crate::oracle_node) fn counted_sacrifice(
 ) -> Lowered<()> {
     let objects = payment_cost::controlled(sacrificer, filter);
     let candidates = candidates(lowering, scope, &objects)?;
+    let candidates = sacrifice::sacrificeable(scope, candidates);
     counted(lowering, scope, player, (candidates, count), tag)
 }
 

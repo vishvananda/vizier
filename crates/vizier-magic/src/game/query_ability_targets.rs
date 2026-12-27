@@ -179,6 +179,13 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query
             .object_reference_counter_count(&self.source, counter)
     }
+    fn sacrificeable(
+        &self,
+        objects: &[ObjectReference],
+    ) -> crate::game::evaluator::RuntimeLookup<Vec<ObjectReference>> {
+        RuntimeQueries::sacrificeable(&self.query, objects)
+    }
+
     fn attached_object(
         &self,
         source: &ObjectReference,

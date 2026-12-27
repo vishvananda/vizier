@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules59.opponent_with_another_creature_keeps_their_life";
+case = "B sacrifices a Hill Giant beside Alexios for Skull Storm and loses no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Skull Storm", "Alexios, Deimos of Kosmos"];
+covers = ["101.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 7 };
+  mana B = {};
+  player B { life = 19; }
+  card oracle "6f34d70e-7a3a-43f7-b2c9-f89519804d3c" as $card { owner = A; zone = hand; }
+  card oracle "81c6c4f0-81ad-463c-a42b-60a73e6d70f3" as $alex { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $card;
+}

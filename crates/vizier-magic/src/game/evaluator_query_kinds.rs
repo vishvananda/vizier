@@ -142,6 +142,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ImmediateSuccessor
             | QueryKind::AttachedObject
             | QueryKind::AttachedObjects
+            | QueryKind::SacrificeableObjects
             | QueryKind::ChosenObject
             | QueryKind::ImmediateSuccessorInRegion
             | QueryKind::GrantingObject
