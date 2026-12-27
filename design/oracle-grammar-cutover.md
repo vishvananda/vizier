@@ -11,9 +11,28 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.34.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s246-g0.34.0-r4)
+uses AST schema 246, Oracle IR 0.23.0 and Oracle IR Contract 0.26.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.33.0, 8 of 34,896 faces have a changed
+reading; the other faces change only in the schema number. The release closes
+the issues [146](https://github.com/vishvananda/oracle-grammar/issues/146) to
+[151](https://github.com/vishvananda/oracle-grammar/issues/151).
+
+- `GraveyardDirectlyAbove` tests the card directly above another one (Death
+  Spark, Krovikan Horror). `GraveyardPosition` counts cards anywhere above it.
+- "A creature dealt damage this way" is each creature that the result damaged
+  (Jaya Ballard, Ballista Wielder).
+- Debt of Loyalty changes the control only when the creature regenerates.
+- Tectonic Giant chooses one of the exiled cards without a payment.
+- Selective Adaptation takes as many of its choices as it can.
+- Each player for whom a target was chosen sacrifices it (Vaevictis Asmadi).
+
 ## Oracle Grammar 0.33.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s245-g0.33.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s245-g0.33.0-r4)
 uses AST schema 245, Oracle IR 0.22.0 and Oracle IR Contract 0.25.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.32.1, 39 of 34,896 faces have a changed

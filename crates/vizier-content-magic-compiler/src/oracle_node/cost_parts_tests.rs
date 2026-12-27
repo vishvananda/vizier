@@ -65,7 +65,7 @@ fn an_instruction_without_a_possibility_test_is_named() {
     assert!(
         found
             .iter()
-            .any(|refusal| refusal.contains("payment possibility")),
+            .any(|refusal| refusal.contains("regeneration trigger")),
         "{text}: {found:?}"
     );
 }
