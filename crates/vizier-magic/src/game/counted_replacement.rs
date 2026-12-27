@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{
-    AbilityDefinition, ProgramId, RuleOperand, StaticRestriction, TokenDefId,
+    AbilityDefId, AbilityDefinition, ProgramId, RuleOperand, StaticRestriction, TokenDefId,
     works_only_in_graveyard,
 };
 use vizier_core::{ObjectId, PlayerId};
@@ -572,6 +572,74 @@ fn damage_counters(
     Ok(())
 }
 
+/// The counter rules of an entering permanent that affect only itself. A rule
+/// of its own for a set that includes it does not apply to its entry (rule
+/// 614.12). Work: a permanent whose abilities state a counter rule is previewed
+/// once; no other permanent is.
+fn own_entry_rules(
+    query: RulesQuery<'_>,
+    object: &ObjectState,
+) -> Result<Vec<Applicable>, EngineFault> {
+    if !states_count_rule(query, object) {
+        return Ok(Vec::new());
+    }
+    query.with_prospective_created_permanent(object, |preview, id| {
+        Ok(CountRules::gather(preview)?
+            .rules
+            .into_iter()
+            .filter(|rule| {
+                rule.source == id
+                    && rule
+                        .predicate
+                        .as_ref()
+                        .is_some_and(|predicate| names_itself(predicate, &rule.operands, id))
+            })
+            .collect())
+    })
+}
+
+/// Whether an ability that the card or the copy shows states a count rule.
+fn states_count_rule(query: RulesQuery<'_>, object: &ObjectState) -> bool {
+    let Some(card) = object.representation.card_like() else {
+        return false;
+    };
+    let card = card.top_component();
+    let printed = card
+        .card_definition()
+        .and_then(|definition| query.pack.default_face(definition));
+    let abilities: &[AbilityDefId] = match (&card.copy, printed) {
+        (Some(copy), _) => &copy.copiable.abilities,
+        (None, Some(face)) => &face.abilities,
+        (None, None) => &[],
+    };
+    abilities
+        .iter()
+        .filter_map(|ability| query.pack.catalog().ability(*ability))
+        .flat_map(|ability| ability.programs.continuous.iter())
+        .any(|program| {
+            matches!(
+                query.pack.static_restriction(*program),
+                Some(StaticRestriction::CountRule(_))
+            )
+        })
+}
+
+/// Whether the predicate holds for `source` alone.
+fn names_itself(predicate: &ObjectPredicate, operands: &[Operand], source: ObjectId) -> bool {
+    if let ObjectPredicate::SameObject(input) = predicate {
+        return matches!(
+            operands.get(usize::from(*input)),
+            Some(Operand::Object(ObjectReference::Live(object))) if *object == source
+        );
+    }
+    if let ObjectPredicate::All(members) = predicate {
+        return members
+            .iter()
+            .any(|member| names_itself(member, operands, source));
+    }
+    false
+}
+
 /// Whether the permanent that `object` names satisfies the predicate of a rule.
 fn satisfies(
     query: RulesQuery<'_>,
@@ -671,6 +739,14 @@ impl CountRules {
         }
         rules.sort_by_key(|rule| (rank(rule.change), rule.source));
         Ok(Self { rules })
+    }
+
+    /// These rules and `more`, in the order in which they apply.
+    fn and(&self, more: Vec<Applicable>) -> Self {
+        let mut rules = self.rules.clone();
+        rules.extend(more);
+        rules.sort_by_key(|rule| (rank(rule.change), rule.source));
+        Self { rules }
     }
 
     /// The rules that apply to these counters. Those of the permanents that
@@ -1037,6 +1113,15 @@ pub(in crate::game) fn entry_counters(
         return Ok(());
     };
     let controller = permanent.base_controller;
+    // The permanent's own rules about itself apply as it enters (rule 614.12).
+    let own = own_entry_rules(query, object)?;
+    let with_own;
+    let rules = if own.is_empty() {
+        rules
+    } else {
+        with_own = rules.and(own);
+        &with_own
+    };
     // What the permanent becomes decides which counter rules describe it
     // (rules 614.12 and 616.1f).
     entry_forms(rules, query, object, controller)?;
@@ -1144,7 +1229,13 @@ impl Staging {
         if self.rules.is_none() {
             self.rules = Some(CountRules::gather(query)?);
         }
-        let Some(rules) = self.rules.as_ref().filter(|rules| !rules.is_empty()) else {
+        // A permanent's own rule applies as it enters also when no rule is on
+        // the battlefield.
+        let Some(rules) = self
+            .rules
+            .as_ref()
+            .filter(|rules| enters(event) || !rules.is_empty())
+        else {
             return Ok(());
         };
         replace(
