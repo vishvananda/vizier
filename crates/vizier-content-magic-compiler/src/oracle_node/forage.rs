@@ -8,6 +8,7 @@ use oracle_ir_grammar::model::mtg_types::SubType;
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
+use crate::gather::Gather as _;
 
 /// The receipt of a rewritten "may forage". The grammar numbers the results
 /// that nothing reads from `u32::MAX` down, and no face has 61 of them.
@@ -18,6 +19,37 @@ fn controller() -> ir::PlayerSet {
 }
 
 fn choice() -> ir::Cost {
+    ir::Cost {
+        parts: vec![ir::CostPart::Choice(
+            ways()
+                .into_iter()
+                .map(|way| ir::Cost { parts: vec![way] })
+                .gather(),
+        )],
+    }
+}
+
+/// An activation cost with a forage, as one full cost for each way.
+pub(super) fn activation_costs(cost: &ir::Cost) -> Option<Vec<ir::Cost>> {
+    let at = cost.parts.iter().position(|part| {
+        matches!(
+            part,
+            ir::CostPart::Keyword {
+                action: ir::CostKeyword::Forage,
+                amount: None,
+            }
+        )
+    })?;
+    let with = |way| {
+        let mut cost = cost.clone();
+        cost.parts[at] = way;
+        cost
+    };
+    Some(ways().into_iter().map(with).gather())
+}
+
+/// The two ways to forage.
+fn ways() -> [ir::CostPart; 2] {
     let food = ir::CostPart::Sacrifice {
         objects: ir::ObjectSet::Zone {
             scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
@@ -43,12 +75,7 @@ fn choice() -> ir::Cost {
             arrival: ir::ExileArrival::default(),
         },
     };
-    ir::Cost {
-        parts: vec![ir::CostPart::Choice(vec![
-            ir::Cost { parts: vec![food] },
-            ir::Cost { parts: vec![cards] },
-        ])],
-    }
+    [food, cards]
 }
 
 /// The controller's own forage, as an instruction.
