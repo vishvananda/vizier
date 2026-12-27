@@ -108,6 +108,9 @@ fn instruction(
         }),
         ObjectReference::LastKnown(_) => false,
     };
+    // A player who has left is not asked, and no card returns under their
+    // control (rules 800.4a and 800.4b).
+    let source_is_present = source_is_present && engine.rules_query().player_is_playing(player);
     let mut candidates = candidates
         .into_iter()
         .filter_map(|candidate| match candidate {
