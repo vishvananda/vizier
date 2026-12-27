@@ -64,7 +64,7 @@ pub(in crate::game) fn rebuild_vote(
     let mut evaluation = rebuild(engine, object, None, Family::Vote)?;
     // The step that asks for the ballots has committed no event, and it
     // records each total that the program reads as zero.
-    super::performed_totals::observe(engine, &mut evaluation, &[])?;
+    super::performed_totals::observe(engine, &mut evaluation, None, &[])?;
     Ok(evaluation)
 }
 
