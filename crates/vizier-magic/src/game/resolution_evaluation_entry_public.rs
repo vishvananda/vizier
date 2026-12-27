@@ -44,6 +44,46 @@ pub(in crate::game) fn rebuild_values_from(
     entry_answers: &[Option<vizier_core::ObjectId>],
     initial: Option<ProgramEvaluation>,
 ) -> Result<ProgramEvaluation, EngineFault> {
+    let mut evaluation = answered_again(
+        view,
+        subject,
+        answers,
+        values,
+        defenders,
+        entry_answers,
+        initial,
+    )?;
+    let Some(EvaluationRequest::EntryInteger(request)) = evaluation.requests.front_mut() else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    // A tribute asks once, and its answer can be the last of the entry.
+    if !matches!(subject, InFlightSubject::ReturnEntry(_))
+        && crate::game::tribute::applicable(view, subject.object())
+    {
+        return Ok(evaluation);
+    }
+    if super::super::entry_copy::offer(view, request, entry_answers)?.is_none()
+        && next(view, request)?.is_none()
+        && super::values::choice(view, request).is_none()
+        && !super::host::open(view, request)?
+        && super::defender::next(view, request, Some(subject.object())).is_none()
+    {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    Ok(evaluation)
+}
+
+/// The entry with the answers that it has, also when none of its questions
+/// is left.
+pub(in crate::game::resolution_evaluation) fn answered_again(
+    view: &MagicEngine,
+    subject: InFlightSubject,
+    answers: &[GameInt],
+    values: &[Option<crate::state::TypedValue>],
+    defenders: &[crate::state::TargetRef],
+    entry_answers: &[Option<vizier_core::ObjectId>],
+    initial: Option<ProgramEvaluation>,
+) -> Result<ProgramEvaluation, EngineFault> {
     // A return from temporary exile has no program to replay.
     let returning = matches!(subject, InFlightSubject::ReturnEntry(_));
     let initial = match initial {
@@ -125,14 +165,6 @@ pub(in crate::game) fn rebuild_values_from(
             return Err(EngineFault::InvalidInFlightCursor);
         }
         super::answer_entry_target(view, request, subject.object(), defender.clone())?;
-    }
-    if super::super::entry_copy::offer(view, request, entry_answers)?.is_none()
-        && next(view, request)?.is_none()
-        && super::values::choice(view, request).is_none()
-        && !super::host::open(view, request)?
-        && super::defender::next(view, request, Some(subject.object())).is_none()
-    {
-        return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(evaluation)
 }
