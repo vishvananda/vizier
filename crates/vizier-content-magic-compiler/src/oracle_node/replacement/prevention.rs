@@ -1327,7 +1327,9 @@ impl Effect {
                     None
                 };
                 let players = match players {
-                    ProtectedPlayers::None => None,
+                    ProtectedPlayers::None
+                    | ProtectedPlayers::Chosen
+                    | ProtectedPlayers::Enchanted => None,
                     ProtectedPlayers::Controller => {
                         Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
                     }

@@ -348,9 +348,10 @@ pub(super) fn in_place_of_draw(
                 None => return Err(refusal),
             }
         }
-        ProtectedPlayers::Opponents | ProtectedPlayers::None => {
-            lower(lowering, &rest, EventAmount::Unavailable)?
-        }
+        ProtectedPlayers::Opponents
+        | ProtectedPlayers::None
+        | ProtectedPlayers::Chosen
+        | ProtectedPlayers::Enchanted => lower(lowering, &rest, EventAmount::Unavailable)?,
     };
     let rule = DrawRule {
         players,

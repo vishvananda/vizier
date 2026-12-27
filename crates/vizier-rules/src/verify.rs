@@ -1860,7 +1860,9 @@ fn verify_damage_rule<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
     for event in &rule.events {
         for party in std::iter::once(&event.source).chain(&event.objects) {
             match party {
-                crate::DamageParty::Any | crate::DamageParty::Host => {}
+                crate::DamageParty::Any
+                | crate::DamageParty::Host
+                | crate::DamageParty::OfThosePlayers => {}
                 crate::DamageParty::Described { predicate, inputs } => {
                     self::predicate::verify(predicate, inputs, registers)?;
                 }

@@ -626,6 +626,7 @@ fn hash_damage_party(hash: &mut CanonicalHasher, party: &crate::DamageParty<Regi
     match party {
         crate::DamageParty::Any => hash.tag(0),
         crate::DamageParty::Host => hash.tag(1),
+        crate::DamageParty::OfThosePlayers => hash.tag(22),
         crate::DamageParty::Described { predicate, inputs } => {
             hash.tag(2);
             hash_predicate(hash, predicate);
