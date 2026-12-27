@@ -200,6 +200,15 @@ impl MagicState {
         self.marked_objects(|index| &index.information_references)
     }
 
+    pub(crate) fn has_object_information_references(&self) -> bool {
+        self.instances.live_runtimes().any(|runtime| {
+            !runtime.objects.is_empty()
+                && self.with_runtime_object_markers(runtime, |index| {
+                    !index.information_references.is_empty()
+                })
+        })
+    }
+
     pub(crate) fn has_face_down_rule(&self, rule: RuleTag) -> bool {
         self.instances.live_runtimes().any(|runtime| {
             self.with_runtime_object_markers(runtime, |index| index.face_down.contains_key(&rule))

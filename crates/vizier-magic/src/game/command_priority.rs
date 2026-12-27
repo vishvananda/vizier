@@ -59,11 +59,12 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
-        if let Err(error) = journal.stage(&event) {
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
+        if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
             return faulted(event_apply(error));
         }
-        debug_assert!(journal.preserves_state_based_inputs());
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
         }
         let mut events = search_history::take_event_buffer(self.execution_mode);
@@ -222,6 +223,8 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
         let tap_event = boundary_event(
             journal.state(),
             source.clone(),
@@ -234,7 +237,7 @@ impl MagicEngine {
                 tapped_by: Some(meta.player),
             },
         );
-        if let Err(error) = journal.stage(&tap_event) {
+        if let Err(error) = journal.stage_settled(&tap_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let mana_event = boundary_event(
@@ -249,7 +252,7 @@ impl MagicEngine {
                 after: after_mana,
             },
         );
-        if let Err(error) = journal.stage(&mana_event) {
+        if let Err(error) = journal.stage_settled(&mana_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let priority_event = boundary_event(
@@ -259,13 +262,13 @@ impl MagicEngine {
             Some(mana_event.sequence),
             priority_kind,
         );
-        if let Err(error) = journal.stage(&priority_event) {
+        if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         // A tap-only PermanentChanged + ManaChanged + PriorityChanged on a
         // stable battlefield with no expiring rules inputs cannot change any
         // state-based action inputs (CR 704.5).
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let mut events = search_history::take_event_buffer(self.execution_mode);
@@ -385,6 +388,8 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
         let zone_event = boundary_event(
             journal.state(),
             source.clone(),
@@ -392,7 +397,7 @@ impl MagicEngine {
             None,
             MagicEventKind::ZoneChanged(batch),
         );
-        if let Err(error) = journal.stage(&zone_event) {
+        if let Err(error) = journal.stage_settled(&zone_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let usage_event = boundary_event(
@@ -407,7 +412,7 @@ impl MagicEngine {
                 after: after_usage,
             },
         );
-        if let Err(error) = journal.stage(&usage_event) {
+        if let Err(error) = journal.stage_settled(&usage_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let priority_event = boundary_event(
@@ -417,10 +422,10 @@ impl MagicEngine {
             Some(usage_event.sequence),
             priority_kind,
         );
-        if let Err(error) = journal.stage(&priority_event) {
+        if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let mut events = search_history::take_event_buffer(self.execution_mode);
@@ -445,7 +450,7 @@ impl MagicEngine {
     pub(in crate::game) fn commit_settled_isolated_events(
         &mut self,
         meta: MagicCommandMeta,
-        source: RulesSource,
+        source: &RulesSource,
         mutations: Vec<MagicEventKind>,
     ) -> MagicOutcome {
         self.invalidate_changed_commit_hash();
@@ -455,19 +460,21 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
         let mut events = search_history::take_event_buffer(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in mutations {
             let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
-            if let Err(error) = journal.stage(&event) {
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
                 return faulted(event_apply(error));
             }
             cause = CauseRef::Event(event.sequence);
             parent = Some(event.sequence);
             events.push(event);
         }
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return faulted(event_apply(error));
         }
         self.accept_events(meta, revision, events)
@@ -530,12 +537,14 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
         let mut events = search_history::take_event_buffer(self.execution_mode);
         let mut cause = CauseRef::Command(meta.command_id);
         let mut parent = None;
         for kind in prefix {
             let event = boundary_event(journal.state(), source.clone(), cause, parent, kind);
-            if let Err(error) = journal.stage(&event) {
+            if let Err(error) = journal.stage_settled(&event, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             cause = CauseRef::Event(event.sequence);
@@ -572,7 +581,7 @@ impl MagicEngine {
                 after: after_usage,
             },
         );
-        if let Err(error) = journal.stage(&usage_event) {
+        if let Err(error) = journal.stage_settled(&usage_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         cause = CauseRef::Event(usage_event.sequence);
@@ -580,7 +589,7 @@ impl MagicEngine {
         events.push(usage_event);
 
         let draw_event = boundary_event(journal.state(), source, cause, parent, draw_kind);
-        if let Err(error) = journal.stage(&draw_event) {
+        if let Err(error) = journal.stage_settled(&draw_event, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         cause = CauseRef::Event(draw_event.sequence);
@@ -595,10 +604,10 @@ impl MagicEngine {
                 cards: vec![Some(ObjectReference::Live(drawn_id))],
             },
         };
-        if let Some(history_kind) = plan_single_history_event(journal.state(), game, obs) {
+        if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
             let history_event =
                 boundary_event(journal.state(), history_source, cause, parent, history_kind);
-            if let Err(error) = journal.stage(&history_event) {
+            if let Err(error) = journal.stage_settled(&history_event, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             cause = CauseRef::Event(history_event.sequence);
@@ -632,12 +641,12 @@ impl MagicEngine {
                     after: after_priority,
                 },
             );
-            if let Err(error) = journal.stage(&priority_event) {
+            if let Err(error) = journal.stage_settled(&priority_event, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             events.push(priority_event);
         }
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
         Some(self.accept_events(meta, revision, events))
@@ -767,6 +776,8 @@ impl MagicEngine {
             MAXIMUM_EVENT_TRANSACTION_ENTRIES,
             self.execution_mode,
         );
+        let before_memo = journal.begin_settled();
+        let mut combined_change = crate::state::MemoChange::Cursor;
         let mut events = search_history::take_event_buffer(self.execution_mode);
 
         // 1. End -> Cleanup
@@ -782,7 +793,7 @@ impl MagicEngine {
                 after: cleanup_turn.clone(),
             },
         );
-        if let Err(error) = journal.stage(&e1) {
+        if let Err(error) = journal.stage_settled(&e1, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         let mut cause = CauseRef::Event(e1.sequence);
@@ -802,7 +813,7 @@ impl MagicEngine {
                 after: untap_turn.clone(),
             },
         );
-        if let Err(error) = journal.stage(&e2) {
+        if let Err(error) = journal.stage_settled(&e2, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         cause = CauseRef::Event(e2.sequence);
@@ -818,9 +829,9 @@ impl MagicEngine {
                 player: ending_player,
             },
         };
-        if let Some(history_kind) = plan_single_history_event(journal.state(), game, obs) {
+        if let Some(history_kind) = plan_single_history_event(journal.state(), game, &obs) {
             let h = boundary_event(journal.state(), history_source, cause, parent, history_kind);
-            if let Err(error) = journal.stage(&h) {
+            if let Err(error) = journal.stage_settled(&h, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             cause = CauseRef::Event(h.sequence);
@@ -831,7 +842,7 @@ impl MagicEngine {
         // 4. Untap permanents
         for untap in untaps {
             let e = boundary_event(journal.state(), source.clone(), cause, parent, untap);
-            if let Err(error) = journal.stage(&e) {
+            if let Err(error) = journal.stage_settled(&e, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             cause = CauseRef::Event(e.sequence);
@@ -842,7 +853,7 @@ impl MagicEngine {
         // 5. Reset per-player turn usage
         for reset in usage_resets {
             let e = boundary_event(journal.state(), source.clone(), cause, parent, reset);
-            if let Err(error) = journal.stage(&e) {
+            if let Err(error) = journal.stage_settled(&e, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             cause = CauseRef::Event(e.sequence);
@@ -863,7 +874,7 @@ impl MagicEngine {
                 after: upkeep_turn,
             },
         );
-        if let Err(error) = journal.stage(&e_upkeep) {
+        if let Err(error) = journal.stage_settled(&e_upkeep, &mut combined_change) {
             return Some(faulted(event_apply(error)));
         }
         cause = CauseRef::Event(e_upkeep.sequence);
@@ -897,13 +908,13 @@ impl MagicEngine {
                     after: after_priority,
                 },
             );
-            if let Err(error) = journal.stage(&e_prio) {
+            if let Err(error) = journal.stage_settled(&e_prio, &mut combined_change) {
                 return Some(faulted(event_apply(error)));
             }
             events.push(e_prio);
         }
 
-        if let Err(error) = journal.commit() {
+        if let Err(error) = journal.commit_settled(before_memo, combined_change) {
             return Some(faulted(event_apply(error)));
         }
         Some(self.accept_events(meta, revision, events))
@@ -913,17 +924,17 @@ impl MagicEngine {
 fn plan_single_history_event(
     state: &MagicState,
     game: crate::state::GameInstanceId,
-    obs: crate::state::HistoryObservation,
+    obs: &crate::state::HistoryObservation,
 ) -> Option<MagicEventKind> {
     let current = &state.instances.get(game)?.rules_history;
-    match current.plan_append(std::slice::from_ref(&obs)) {
+    match current.plan_append(std::slice::from_ref(obs)) {
         Ok(Some(added)) => {
             (!added.is_empty()).then_some(MagicEventKind::RulesHistoryAppended { game, added })
         }
         Ok(None) => {
             let before = current.clone();
             let mut after = before.clone();
-            after.observe(&obs).ok()?;
+            after.observe(obs).ok()?;
             (!std::sync::Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(
                 MagicEventKind::RulesHistoryChanged {
                     game,

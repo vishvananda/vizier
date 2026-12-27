@@ -555,7 +555,7 @@ impl MagicEngine {
         }
         mutations.push(self.priority_after_passes(holder));
         if settled_phase {
-            return self.commit_settled_isolated_events(meta, RulesSource::Rule(rule), mutations);
+            return self.commit_settled_isolated_events(meta, &RulesSource::Rule(rule), mutations);
         }
         self.commit(meta, RulesSource::Rule(rule), mutations)
     }

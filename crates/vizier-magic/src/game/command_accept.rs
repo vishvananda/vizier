@@ -104,11 +104,12 @@ impl MagicEngine {
         // Modes and targets are choices on stack abilities. Ordering applies
         // to the waiting queue even when no ability has reached the stack.
         let stack = self.objects_in(self.location(crate::state::ZoneKind::Stack, None));
-        let abilities = stack.iter().any(|id| {
-            self.state.objects().get(*id).is_some_and(|object| {
-                matches!(object.role, crate::state::ObjectRole::StackAbility(_))
-            })
-        });
+        let abilities = !stack.is_empty()
+            && stack.iter().any(|id| {
+                self.state.objects().get(*id).is_some_and(|object| {
+                    matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                })
+            });
         if abilities {
             match super::trigger_modes::draw_pending(self, meta) {
                 Ok(true) => return MagicOutcome::Committed(batch),
@@ -137,7 +138,8 @@ impl MagicEngine {
             self.begin_pending_trigger_target(meta);
         }
         // An event body resolves before any player gets priority.
-        if self.in_flight.is_none()
+        if self.pack.has_event_bodies()
+            && self.in_flight.is_none()
             && self.active_flow().stack.resolving.is_none()
             && let Some(body) = crate::game::event_body::on_stack(self.rules_query())
         {

@@ -916,9 +916,6 @@ fn apply_event_kind(
     event: EventSeq,
 ) -> Result<(), EventApplyError> {
     indexes::invalidate_for_event(state, kind);
-    if designation::apply(state, kind)? {
-        return Ok(());
-    }
     match kind {
         MagicEventKind::PriorityChanged {
             game,
@@ -1059,7 +1056,7 @@ fn apply_event_kind(
         }
         MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. } => {
-            unreachable!("designation events handled above")
+            designation::apply(state, kind).map(|_| ())
         }
         _ => apply_rare_event_kind(state, kind, event),
     }

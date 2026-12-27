@@ -95,7 +95,7 @@ impl MagicEngine {
         if settled {
             return self.commit_settled_isolated_events(
                 meta,
-                RulesSource::Rule(RuleTag(33)),
+                &RulesSource::Rule(RuleTag(33)),
                 mutations,
             );
         }

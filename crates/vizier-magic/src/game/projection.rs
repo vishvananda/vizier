@@ -732,38 +732,33 @@ impl MagicEngine {
     pub fn priority_grant_cause_from(
         events: &[crate::state::CommittedEvent],
     ) -> PriorityGrantCause {
-        if events.iter().any(|event| {
-            matches!(
-                &event.kind,
+        let mut cause = PriorityGrantCause::ActionCommitted;
+        for event in events {
+            match &event.kind {
                 MagicEventKind::StackResolvingChanged {
                     before: Some(_),
                     after: None,
                     ..
+                } => return PriorityGrantCause::ObjectResolved,
+                kind if stack_changed(kind) => {
+                    cause = PriorityGrantCause::StackChanged;
                 }
-            )
-        }) {
-            return PriorityGrantCause::ObjectResolved;
-        }
-        if events.iter().any(|event| stack_changed(&event.kind)) {
-            return PriorityGrantCause::StackChanged;
-        }
-        if events.iter().any(|event| {
-            matches!(
-                &event.kind,
                 MagicEventKind::ExecutionChanged { before, after, .. }
                     if matches!(before.as_ref(), ExecutionState::AwaitingDecision { .. })
                         && matches!(after.as_ref(), ExecutionState::Ready)
-            )
-        }) {
-            return PriorityGrantCause::DecisionCompleted;
+                        && !matches!(cause, PriorityGrantCause::StackChanged) =>
+                {
+                    cause = PriorityGrantCause::DecisionCompleted;
+                }
+                MagicEventKind::TurnChanged { .. }
+                    if matches!(cause, PriorityGrantCause::ActionCommitted) =>
+                {
+                    cause = PriorityGrantCause::TurnBoundary;
+                }
+                _ => {}
+            }
         }
-        if events
-            .iter()
-            .any(|event| matches!(&event.kind, MagicEventKind::TurnChanged { .. }))
-        {
-            return PriorityGrantCause::TurnBoundary;
-        }
-        PriorityGrantCause::ActionCommitted
+        cause
     }
 
     #[inline(never)]

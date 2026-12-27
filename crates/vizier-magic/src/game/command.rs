@@ -668,7 +668,9 @@ impl MagicEngine {
 
     fn submit_action(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
         let key = (meta.actor, meta.command_id);
-        if let Some(stored) = self.idempotency.get(&key) {
+        if !self.idempotency.is_empty()
+            && let Some(stored) = self.idempotency.get(&key)
+        {
             return stored
                 .replay(&meta, &command)
                 .cloned()

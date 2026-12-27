@@ -463,6 +463,60 @@ impl<'a> EventTransaction<'a> {
         self.commit_with(|_| Ok(()))
     }
 
+    /// Starts a pre-validated settled batch on a non-checked engine: captures
+    /// the prior memo epoch once and enters a scratch epoch so intermediate
+    /// events do not pay per-event memo renewal or expiration scans.
+    pub(crate) fn begin_settled(&mut self) -> (u64, u64, bool) {
+        let before = (
+            self.journal.state().memo_epoch.derived(),
+            self.journal.state().memo_epoch.characteristics(),
+            self.journal.state().memo_epoch.is_shared(),
+        );
+        crate::state::forget_derived(self.journal.state());
+        before
+    }
+
+    /// Stages one event inside a settled batch, folding its `MemoChange` into
+    /// `combined_change` for a single renewal at commit time.
+    pub(crate) fn stage_settled(
+        &mut self,
+        event: &CommittedEvent,
+        combined_change: &mut MemoChange,
+    ) -> Result<(), EventApplyError> {
+        let change = memo_change(self.journal.state(), &event.kind);
+        *combined_change = std::mem::replace(combined_change, MemoChange::Cursor).join(change);
+        let staged = stage_event(&mut self.journal, event, self.hash_events);
+        if matches!(staged, Err(EventApplyError::JournalCapacity)) {
+            self.admission = JournalAdmission::CapacityExceeded;
+        }
+        staged
+    }
+
+    /// Commits a settled batch with a single memo-epoch renewal across all
+    /// staged events and the transaction cursor update.
+    pub(crate) fn commit_settled(
+        mut self,
+        before: (u64, u64, bool),
+        combined_change: MemoChange,
+    ) -> Result<(), EventApplyError> {
+        debug_assert!(!self.validate_domain);
+        let transaction = self.transaction;
+        self.journal
+            .apply(
+                |state| Ok(cursor_undo(state)),
+                |state| commit_transaction_cursor(state, transaction),
+            )
+            .map_err(map_error)?;
+        self.journal.state().memo_epoch.renew_after_with_sharing(
+            before.0,
+            before.1,
+            before.2,
+            combined_change,
+        );
+        finish_journal(self.journal);
+        Ok(())
+    }
+
     /// Build a checked continuation against the committed cursors before
     /// releasing rollback ownership of the state.
     pub(crate) fn commit_with<T>(

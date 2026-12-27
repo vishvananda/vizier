@@ -217,12 +217,14 @@ fn update_designations(state: &mut MagicState, transition: &ZoneTransition) {
             update_designation_set(&mut component.designations, transition);
         }
     }
-    for id in state.objects_with_designations() {
-        let object = state
-            .objects_mut()
-            .get_mut(id)
-            .expect("indexed live object");
-        update_designation_set(&mut object.designations, transition);
+    if state.has_objects_with_designations() {
+        for id in state.objects_with_designations() {
+            let object = state
+                .objects_mut()
+                .get_mut(id)
+                .expect("indexed live object");
+            update_designation_set(&mut object.designations, transition);
+        }
     }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
@@ -334,26 +336,28 @@ fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransiti
 }
 
 fn update_object_references(state: &mut MagicState, transition: &ZoneTransition) {
-    let candidates = state.object_information_reference_candidates();
-    if crate::state::verifying_memos() {
-        for (id, object) in state.objects().iter() {
-            if candidates.binary_search(&id).is_ok() {
-                continue;
+    if crate::state::verifying_memos() || state.has_object_information_references() {
+        let candidates = state.object_information_reference_candidates();
+        if crate::state::verifying_memos() {
+            for (id, object) in state.objects().iter() {
+                if candidates.binary_search(&id).is_ok() {
+                    continue;
+                }
+                let mut reference = object.clone();
+                rebind_object_information(&mut reference, transition);
+                assert_eq!(
+                    &reference, object,
+                    "reference index omitted a changed object"
+                );
             }
-            let mut reference = object.clone();
-            rebind_object_information(&mut reference, transition);
-            assert_eq!(
-                &reference, object,
-                "reference index omitted a changed object"
-            );
         }
-    }
-    for id in candidates {
-        let object = state
-            .objects_mut()
-            .get_mut(id)
-            .expect("indexed live object");
-        rebind_object_information(object, transition);
+        for id in candidates {
+            let object = state
+                .objects_mut()
+                .get_mut(id)
+                .expect("indexed live object");
+            rebind_object_information(object, transition);
+        }
     }
     let Some(game) = state.instances.get_mut(transition.last_known.game) else {
         return;
@@ -805,6 +809,9 @@ pub(in crate::state) fn validate_relation_transitions(
     state: &MagicState,
     batch: &ZoneChangeBatch,
 ) -> Result<(), ZoneChangeError> {
+    if state.relations().is_empty() && batch.relations.is_empty() {
+        return Ok(());
+    }
     let expected = relation_transitions(state, &batch.transitions);
     if expected.len() != batch.relations.len() {
         return Err(ZoneChangeError::TransitionMismatch);
