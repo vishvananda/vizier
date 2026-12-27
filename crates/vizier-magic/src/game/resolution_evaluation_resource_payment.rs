@@ -1276,7 +1276,19 @@ pub(in crate::game) mod draw_cast {
         )?;
         let mut evaluation = context.new_evaluation(engine.rules_query())?;
         reach_offer(engine, &context, object, &mut evaluation)?;
-        let chunk = context.resume(engine.rules_query(), object, &mut evaluation, 16384)?;
+        // Reading large zones takes more than one slice of work, as it did
+        // when the resolution ran.
+        let mut chunk = context.resume(engine.rules_query(), object, &mut evaluation, 16_384)?;
+        for _ in 0..1024 {
+            let waits = matches!(
+                chunk.stop,
+                crate::game::evaluator::sequence::Stop::Work { .. }
+            );
+            if !waits || !chunk.effects.is_empty() {
+                break;
+            }
+            chunk = context.resume(engine.rules_query(), object, &mut evaluation, 16_384)?;
+        }
         if chunk.complete || chunk.fizzled {
             return Err(EngineFault::InvalidInFlightCursor);
         }
