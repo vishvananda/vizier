@@ -45,6 +45,16 @@ pub(super) fn read(
     let ir::Condition::Compare { left, test } = condition else {
         return Ok(None);
     };
+    // "You put a lore counter on this Saga" this turn.
+    if super::counters_put::read(condition, |object| matches!(object, ir::ObjectRef::Source))
+        .is_some_and(|puts| puts.own_lore())
+    {
+        return Ok(Some(GatedWindow {
+            window: PlayWindow::LoreOnSource,
+            predicate: None,
+            words: Vec::new(),
+        }));
+    }
     if cast_a_spell(left, test) {
         return Ok(Some(GatedWindow {
             window: PlayWindow::CastSpell,

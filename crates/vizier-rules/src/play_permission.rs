@@ -274,6 +274,10 @@ pub enum PlayWindow {
     /// "As long as you've cast another spell this turn": once the permitted
     /// player cast a spell this turn.
     CastSpell,
+    /// "During any turn you put a lore counter on this Saga": once the
+    /// permitted player put one on the source of the grant this turn, also
+    /// where the source has left the battlefield since.
+    LoreOnSource,
 }
 
 /// The largest count of attackers that a permission window can name.
@@ -285,7 +289,11 @@ impl PlayWindow {
     pub const fn is_gated(self) -> bool {
         match self {
             Self::AnyTurn | Self::OwnTurn => false,
-            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls | Self::CastSpell => true,
+            Self::Attacked(_)
+            | Self::AttackedWithSource
+            | Self::Controls
+            | Self::CastSpell
+            | Self::LoreOnSource => true,
         }
     }
 
@@ -298,6 +306,7 @@ impl PlayWindow {
             Self::AttackedWithSource => 5,
             Self::Controls => 7,
             Self::CastSpell => 28,
+            Self::LoreOnSource => 48,
             Self::Attacked(count) => {
                 if count == 0 || count > MAXIMUM_WINDOW_ATTACKERS {
                     return 0;
@@ -309,9 +318,11 @@ impl PlayWindow {
             // The first two windows have the tags 1 and 2, and 3 and 4 with
             // the life payment.
             Self::AnyTurn | Self::OwnTurn => code + if life { 2 } else { 0 },
-            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls | Self::CastSpell => {
-                code + if life { 1 } else { 0 }
-            }
+            Self::Attacked(_)
+            | Self::AttackedWithSource
+            | Self::Controls
+            | Self::CastSpell
+            | Self::LoreOnSource => code + if life { 1 } else { 0 },
         }
     }
 
@@ -325,7 +336,8 @@ impl PlayWindow {
             7 | 8 => (Self::Controls, tag == 8),
             10..=27 => (Self::Attacked((tag - 8) / 2), tag % 2 == 1),
             28 | 29 => (Self::CastSpell, tag == 29),
-            0 | 9 | 30.. => return None,
+            48 | 49 => (Self::LoreOnSource, tag == 49),
+            0 | 9 | 30..=47 | 50.. => return None,
         })
     }
 }
@@ -408,7 +420,8 @@ impl PlayPermission {
                             // window.
                             PlayWindow::AttackedWithSource
                             | PlayWindow::Controls
-                            | PlayWindow::CastSpell => {
+                            | PlayWindow::CastSpell
+                            | PlayWindow::LoreOnSource => {
                                 matches!(self.frequency, PlayFrequency::Unlimited)
                             }
                             PlayWindow::Attacked(count) => {
