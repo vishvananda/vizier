@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.nurturing-pixie-blocked-by-flyer";
+case = "A creature with flying can block the Pixie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Nurturing Pixie"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8ecd3743-7c32-41ce-9ac1-c8c855a47302" as $card { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2e65e8b-5f08-4cc2-ab1d-00f8903dbea2" as $bear { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B block [$bear -> $card];
+}
