@@ -1026,20 +1026,25 @@ impl<'a> RulesQuery<'a> {
     }
     /// The characteristics that answer a power or a toughness. A guard stops
     /// before the layers that set them, which run for a permanent. A card in
-    /// exile takes no change from them that depends on the guard, so a guard
-    /// reads it whole.
+    /// exile or a graveyard takes no change from them that depends on the
+    /// guard, so a guard reads it whole.
     pub(in crate::game) fn measured_characteristics(
         &self,
         object: ObjectId,
     ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
-        let exiled = self.object(object).is_some_and(|object| {
+        let card = self.object(object).is_some_and(|object| {
             self.state
                 .instances
                 .get(object.game)
                 .and_then(|game| game.regions.get(object.location.region))
-                .is_some_and(|region| region.kind == crate::state::ZoneKind::Exile)
+                .is_some_and(|region| {
+                    matches!(
+                        region.kind,
+                        crate::state::ZoneKind::Exile | crate::state::ZoneKind::Graveyard
+                    )
+                })
         });
-        if self.guard.is_some() && !self.declared && exiled {
+        if self.guard.is_some() && !self.declared && card {
             return crate::state::derive_characteristics_shared(
                 self.state,
                 self.pack.catalog(),
