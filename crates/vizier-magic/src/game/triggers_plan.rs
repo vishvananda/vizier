@@ -248,7 +248,7 @@ impl MagicEngine {
                 &effect,
                 &mut effect_ids,
                 &mut mutations,
-                &mut conditional_zone_moves,
+                (&mut conditional_zone_moves, &mut requests),
             )? {
                 continue;
             }
@@ -612,8 +612,12 @@ fn plan_linked_exile_effect(
     effect: &ProgramEffect,
     effect_ids: &mut std::vec::IntoIter<crate::state::EffectId>,
     mutations: &mut Vec<MagicEventKind>,
-    conditional_zone_moves: &mut Vec<super::super::command::ConditionalZoneMovePlan>,
+    sink: (
+        &mut Vec<super::super::command::ConditionalZoneMovePlan>,
+        &mut Vec<crate::state::ZoneChangeRequest>,
+    ),
 ) -> Result<bool, EngineFault> {
+    let (conditional_zone_moves, requests) = sink;
     match effect {
         ProgramEffect::ExileGroupUntilNextEndStep { target } => {
             mutations.extend(super::super::linked_exile::delayed::begin(
@@ -667,7 +671,9 @@ fn plan_linked_exile_effect(
             )?;
         }
         ProgramEffect::ReturnChampion { .. } => {
-            mutations.extend(super::super::champion::return_mutations(engine, ability)?);
+            let (ended, returning) = super::super::champion::returning(engine, ability)?;
+            mutations.extend(ended);
+            requests.extend(returning);
         }
         ProgramEffect::RetainExiledTargetForSource { target } => {
             mutations.extend(super::super::linked_exile::begin_retained(

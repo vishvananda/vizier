@@ -1,0 +1,43 @@
+compliance = 5;
+id = "foundation.entries61.the_owner_of_a_returned_aura_chooses_among_three_players";
+case = "Three players: B owns the Pacifism that A's Oblivion Ring exiled, and B chooses the creature of C";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "persistence:entries61-owner_chooses"];
+covers = ["303.4f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 3, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $y { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura { owner = B; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; }
+  card oracle "bd9b9772-f5f9-4c6b-913e-7193bea5d0a7" as $ring { owner = A; zone = hand;  }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $d { owner = A; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $aura targeting $x;
+  A cast $ring;
+  A choose for $ring choice 0 = $aura;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A cast $d targeting $ring hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  B choose for $ring choice 0 = $y;
+}

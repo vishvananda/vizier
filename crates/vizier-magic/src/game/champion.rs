@@ -46,10 +46,13 @@ pub(super) fn entry_plan(
     Ok(())
 }
 
-pub(super) fn return_mutations(
+/// The linked markers that the leave trigger ends, and the moves of their
+/// cards. The moves are those of a resolution, so each entry asks what it has to
+/// ask, the host of an Aura among it (CR 303.4f).
+pub(super) fn returning(
     engine: &MagicEngine,
     ability: &StackAbilityState,
-) -> Result<Vec<MagicEventKind>, EngineFault> {
+) -> Result<(Vec<MagicEventKind>, Vec<ZoneChangeRequest>), EngineFault> {
     let exiler = engine
         .pack
         .catalog()
@@ -105,7 +108,6 @@ pub(super) fn return_mutations(
                 RegionPlacement::Top,
                 super::actions::permanent(owner, engine.state.next_timestamp, false),
             );
-            super::entry_payment::refuse_unasked_request(&engine.pack, &engine.state, &request)?;
             requests.push(request);
         }
         mutations.push(MagicEventKind::EffectRemoved {
@@ -113,14 +115,7 @@ pub(super) fn return_mutations(
             before: Box::new(effect.clone()),
         });
     }
-    if !requests.is_empty() {
-        mutations.push(MagicEventKind::ZoneChanged(
-            engine
-                .zone_batch(&requests)
-                .map_err(|_| EngineFault::ZoneChange)?,
-        ));
-    }
-    Ok(mutations)
+    Ok((mutations, requests))
 }
 
 pub(super) fn is_ability(
