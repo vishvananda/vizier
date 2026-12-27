@@ -53,3 +53,12 @@ fn a_found_card_goes_third_from_the_top() {
     let drawn = "Draw a card. Search your library for a card, then shuffle and put that card third from the top.";
     assert!(!compiles("Sorcery", drawn));
 }
+
+/// Each counted modifier of one static is a contribution (rule 613.4c).
+#[test]
+fn two_counted_modifiers_each_contribute() {
+    assert!(compiles(
+        "Enchantment Creature — Spirit",
+        "This creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control.",
+    ));
+}
