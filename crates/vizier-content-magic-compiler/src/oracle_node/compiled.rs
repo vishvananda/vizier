@@ -1125,9 +1125,11 @@ fn group_abilities(
                         ability.class_level = Some(level);
                     }
                 }
+                // The band gates the grant, not the ability that another
+                // permanent gains, which has no level.
                 PartRole::LevelBand {
                     minimum, maximum, ..
-                } => ability.level_range = Some((minimum, maximum)),
+                } => ability.level_range = ability.intrinsic.then_some((minimum, maximum)),
                 PartRole::Linked(role) => {
                     ability.link = Some(crate::AbilityLink {
                         group: link_group,
