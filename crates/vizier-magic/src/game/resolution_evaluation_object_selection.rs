@@ -377,7 +377,13 @@ pub(super) fn step(
     if request.by_chance {
         return chance::step(view, object, evaluation, cause, request);
     }
-    let choice = choice(view, object, request)?;
+    let mut choice = choice(view, object, request)?;
+    // A player who left the game before their visit of a loop chooses nothing
+    // (rule 800.4a). A search has a shuffle of its own to end it.
+    if !request.search && super::departure::departed_visit(view, evaluation, request.player) {
+        choice.minimum = 0;
+        choice.maximum = 0;
+    }
     let all_required = choice.kind == ObjectGroupChoiceKind::SacrificePermanents
         && usize::try_from(choice.minimum) == Ok(choice.candidates.len());
     let sole_order = choice.maximum == 1

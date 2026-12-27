@@ -304,6 +304,23 @@ pub(super) fn step(
     request: ValueChoiceInstruction,
 ) -> Result<Step, EngineFault> {
     validate_instruction(view, evaluation, request)?;
+    if super::departure::departed_visit(view, evaluation, request.player)
+        && let Some(answer) = super::departure::departed_answer(request.domain, true)
+    {
+        evaluation.continuation.registers.values[usize::from(request.result)] = Some(answer);
+        evaluation.requests.pop_front();
+        let (state, initial, events) =
+            super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
+        return Ok(Step {
+            state,
+            initial,
+            events,
+            decision: None,
+            pending: None,
+            complete: false,
+            work_required: None,
+        });
+    }
     let candidates = candidates(view, request);
     if candidates.is_empty() {
         return Err(EngineFault::InvalidInFlightChoices);
