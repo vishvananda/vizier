@@ -17,6 +17,25 @@ use super::context::Lowered;
 use super::context::Lowering;
 use super::{filter, movement, objects, players};
 
+/// "A card from your graveyard" can stand in the tree as every zone of the
+/// game narrowed to the zone of one player. It names that zone alone.
+pub(super) fn named_zone(set: &ir::ObjectSet) -> Option<ir::ObjectSet> {
+    if let ir::ObjectSet::AnyZone(filter) = set
+        && let ir::ObjectFilter::InZone(scope) = filter
+        && let ir::ZoneScope::Players {
+            zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::One(_),
+        } = scope
+    {
+        return Some(ir::ObjectSet::Zone {
+            scope: scope.clone(),
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        });
+    }
+    None
+}
+
 /// Select every object in the game matching `objects` when it is
 /// `ObjectSet::AnyZone(filter)` and `filter` names a single owner.
 /// Returns `None` for any other set or when no single owner is named.

@@ -618,6 +618,8 @@ fn select_set(
     scope: &mut Scope,
     printed: &ir::ObjectSet,
 ) -> Lowered<Register> {
+    let zone = super::any_zone::named_zone(printed);
+    let printed = zone.as_ref().unwrap_or(printed);
     if let ir::ObjectSet::Union(parts) = printed {
         let mut all = None;
         for part in parts {
@@ -712,6 +714,8 @@ fn seen(
             NodeCapability::Engine("choice among cards that the chooser cannot see"),
         )
     };
+    let named = super::any_zone::named_zone(printed);
+    let printed = named.as_ref().unwrap_or(printed);
     match printed {
         ir::ObjectSet::Zone {
             scope: zone,

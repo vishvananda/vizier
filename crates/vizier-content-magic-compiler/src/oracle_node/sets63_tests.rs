@@ -53,3 +53,12 @@ fn a_departed_source_is_read_as_it_was_attached() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_graveyard_named_through_every_zone_is_a_pile_of_a_choice() {
+    let audit = super::tests::audit(
+        "Legendary Enchantment",
+        "Whenever you lose life, for each 1 life you lost, exile a permanent you control or a card from your hand or graveyard.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
