@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.chandra-hope-s-beacon-mana-short";
+case = "Two mana do not pay for a three-mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Chandra, Hope's Beacon"];
+covers = ["605.1a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "53231b31-fb3c-4b30-bfe9-0ee8e754247b" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "4a37f4a0-2869-4f81-b51b-4c3e7e0e0671" as $a { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $chandra ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $chandra choice 0 = 4;
+  A choose for $chandra choice 0 = 5;
+  A cast $a choosing { variable x = 2; };
+}
