@@ -500,7 +500,7 @@ pub(super) fn remaining_work(
     if evaluation.caller.is_some() {
         return Ok(remaining);
     }
-    if !query.resolution_object(object).is_some_and(|value| matches!(&value.role, crate::state::ObjectRole::Spell(spell) if !spell.choices.splices.is_empty())) {
+    if !query.resolution_object(object).is_some_and(|value| matches!(&value.role, crate::state::ObjectRole::Spell(spell) if !spell.choices.splices().is_empty())) {
         return Ok(remaining);
     }
     let context = Context::load(query, object)?;

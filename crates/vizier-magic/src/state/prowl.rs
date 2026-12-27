@@ -18,5 +18,5 @@ pub(super) fn valid_shape(choices: &super::StackChoices) -> bool {
             && choices.warped == super::WarpCost::Unpaid
             && choices.dashed == super::DashCost::Unpaid
             && choices.sneak.is_none()
-            && choices.collect_evidence.is_none())
+            && choices.collect_evidence().is_none())
 }

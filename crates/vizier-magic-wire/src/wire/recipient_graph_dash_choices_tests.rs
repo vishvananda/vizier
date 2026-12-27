@@ -6,13 +6,13 @@ fn dash_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() {
     crate::wire::prowl_cost::tests::election_roundtrips_and_refuses_unknown_tags();
     crate::wire::spectacle_cost::tests::election_roundtrips_and_refuses_unknown_tags();
     crate::wire::freerunning_cost::tests::election_roundtrips_and_refuses_unknown_tags();
-    let native = StackChoices {
+    let mut native = StackChoices {
         dashed: DashCost::Paid,
         bargained: true.into(),
         casualty_paid: false.into(),
-        collect_evidence: Some((3, Vec::new())),
         ..Default::default()
     };
+    native.set_collect_evidence(Some((3, Vec::new())));
     assert_eq!(
         crate::wire::object::decode_choices(crate::wire::object::encode_choices(&native)).unwrap(),
         native

@@ -126,15 +126,15 @@ fn marker_event(
     }))
 }
 
-pub(super) fn replace_death_requests(
+pub(super) fn replace_death_requests<'a>(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    requests: &[ZoneChangeRequest],
-) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
-    match plan(state, pack, rules, requests, None)? {
-        DeathPlan::Complete(requests) => Ok(requests),
-        DeathPlan::Choice(_) => Err(EngineFault::DecisionRouting),
+    requests: &'a [ZoneChangeRequest],
+) -> Result<std::borrow::Cow<'a, [ZoneChangeRequest]>, EngineFault> {
+    match plan_cow(state, pack, rules, requests, None)? {
+        DeathPlanCow::Complete(requests) => Ok(requests),
+        DeathPlanCow::Choice(_) => Err(EngineFault::DecisionRouting),
     }
 }
 
@@ -147,6 +147,11 @@ pub(super) struct DeathChoice {
 
 pub(super) enum DeathPlan {
     Complete(Vec<ZoneChangeRequest>),
+    Choice(DeathChoice),
+}
+
+enum DeathPlanCow<'a> {
+    Complete(std::borrow::Cow<'a, [ZoneChangeRequest]>),
     Choice(DeathChoice),
 }
 
@@ -182,31 +187,65 @@ pub(super) fn plan(
     requests: &[ZoneChangeRequest],
     answers: Option<&[DeathAnswer]>,
 ) -> Result<DeathPlan, EngineFault> {
+    match plan_cow(state, pack, rules, requests, answers)? {
+        DeathPlanCow::Complete(requests) => Ok(DeathPlan::Complete(requests.into_owned())),
+        DeathPlanCow::Choice(choice) => Ok(DeathPlan::Choice(choice)),
+    }
+}
+
+fn plan_cow<'a>(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    requests: &'a [ZoneChangeRequest],
+    answers: Option<&[DeathAnswer]>,
+) -> Result<DeathPlanCow<'a>, EngineFault> {
+    if answers.is_none_or(<[DeathAnswer]>::is_empty)
+        && !requests
+            .iter()
+            .any(|request| moves_from_battlefield_to_graveyard(state, request))
+    {
+        return Ok(DeathPlanCow::Complete(std::borrow::Cow::Borrowed(requests)));
+    }
+    plan_cow_slow(state, pack, rules, requests, answers)
+}
+
+#[cold]
+#[inline(never)]
+fn plan_cow_slow<'a>(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    requests: &'a [ZoneChangeRequest],
+    answers: Option<&[DeathAnswer]>,
+) -> Result<DeathPlanCow<'a>, EngineFault> {
     let query = super::query::RulesQuery::new(state, pack, rules);
-    let mut requests = requests.to_vec();
+    let mut out = std::borrow::Cow::Borrowed(requests);
     let mut choices = Vec::new();
     // A transition applies these itself where nothing else competes. One
     // derivation of the battlefield rules serves every permanent here.
     let mut exiles = crate::state::DyingExiles::default();
-    for (index, request) in requests.iter_mut().enumerate() {
-        if !moves_from_battlefield_to_graveyard(state, request) {
+    for index in 0..out.len() {
+        if !moves_from_battlefield_to_graveyard(state, &out[index]) {
             continue;
         }
-        let candidates =
-            replacements(query, state, request.object, answers.is_some(), &mut exiles)?;
+        let object = out[index].object;
+        let candidates = replacements(query, state, object, answers.is_some(), &mut exiles)?;
         match candidates.as_slice() {
             [] => {}
-            [option] => apply(query, state, request, *option)?,
-            [first, ..] if answers.is_none() => apply(query, state, request, *first)?,
+            [option] => apply(query, state, &mut out.to_mut()[index], *option)?,
+            [first, ..] if answers.is_none() => {
+                apply(query, state, &mut out.to_mut()[index], *first)?;
+            }
             [_, _, ..] => {
                 let controller = query
-                    .current_controller(request.object)
+                    .current_controller(object)
                     .map_err(|_| EngineFault::Characteristics)?
                     .ok_or(EngineFault::CreatureOwner)?;
                 choices.push((
                     index,
                     DeathChoice {
-                        target: request.object,
+                        target: object,
                         controller,
                         candidates,
                     },
@@ -214,12 +253,16 @@ pub(super) fn plan(
             }
         }
     }
-    let apnap = query.players_in_apnap_order();
-    choices.sort_by_key(|(_, choice)| apnap.iter().position(|player| *player == choice.controller));
+    if choices.len() > 1 {
+        let apnap = query.players_in_apnap_order();
+        choices.sort_by_key(|(_, choice)| {
+            apnap.iter().position(|player| *player == choice.controller)
+        });
+    }
     let mut answers = answers.unwrap_or_default().iter();
     for (index, choice) in choices {
         let Some(answer) = answers.next() else {
-            return Ok(DeathPlan::Choice(choice));
+            return Ok(DeathPlanCow::Choice(choice));
         };
         if answer.target != choice.target {
             return Err(EngineFault::InvalidInFlightChoices);
@@ -229,12 +272,12 @@ pub(super) fn plan(
             .and_then(|ordinal| ordinal.checked_sub(1))
             .and_then(|ordinal| choice.candidates.get(ordinal))
             .ok_or(EngineFault::InvalidInFlightChoices)?;
-        apply(query, state, &mut requests[index], *option)?;
+        apply(query, state, &mut out.to_mut()[index], *option)?;
     }
     if answers.next().is_some() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    Ok(DeathPlan::Complete(requests))
+    Ok(DeathPlanCow::Complete(out))
 }
 
 fn apply(

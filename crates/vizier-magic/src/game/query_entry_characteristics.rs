@@ -1,4 +1,5 @@
 //! Rule 614.12 applies existing continuous effects to the prospective permanent.
+use std::borrow::Cow;
 use vizier_content_magic::{AbilityDefId, FaceDefId, TypeLine};
 use vizier_core::{ObjectId, PlayerId};
 
@@ -18,7 +19,7 @@ impl RulesQuery<'_> {
         object: ObjectId,
         controller: PlayerId,
         face: Option<FaceDefId>,
-    ) -> Result<Vec<AbilityDefId>, EngineFault> {
+    ) -> Result<Cow<'_, [AbilityDefId]>, EngineFault> {
         // A card exiled face down is played face up (rule 406.3).
         let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
         let hidden = entrant
@@ -38,29 +39,18 @@ impl RulesQuery<'_> {
                 )
                 .map_err(|_| EngineFault::Characteristics)?
         {
-            let mut request = self.entry_request(object, controller, None, face);
-            if hidden.is_some() {
-                request = request.with_face_down(None);
-            }
-            return self.with_prospective_entry(&request, |preview, id| {
-                let held = preview
-                    .current_characteristics(id)
-                    .map_err(|_| EngineFault::Characteristics)?
-                    .abilities
-                    .into_vec();
-                if preview.pack.grants_entry_abilities() {
-                    preview.held_as_it_enters(id, held)
-                } else {
-                    Ok(held)
-                }
-            });
+            return self
+                .land_entry_abilities_prospective(object, controller, face, hidden)
+                .map(Cow::Owned);
         }
-        let mut abilities = if let Some(face) = face.or(hidden) {
-            self.pack
-                .catalog()
-                .face(face)
-                .map(|face| face.abilities.clone())
-                .ok_or(EngineFault::Characteristics)?
+        let base = if let Some(face) = face.or(hidden) {
+            Cow::Borrowed(
+                self.pack
+                    .catalog()
+                    .face(face)
+                    .map(|face| face.abilities.as_slice())
+                    .ok_or(EngineFault::Characteristics)?,
+            )
         } else {
             crate::state::copiable_ability_ids(
                 entrant,
@@ -68,13 +58,46 @@ impl RulesQuery<'_> {
                 self.characteristic_rules,
             )
             .map_err(|_| EngineFault::Characteristics)?
-            .into_owned()
+        };
+        if entrant.designations.is_empty() {
+            return Ok(base);
+        }
+        let mut granted = crate::state::perpetual::granted_abilities(&entrant.designations);
+        let Some(first) = granted.next() else {
+            return Ok(base);
         };
         // What the card has perpetually gained applies to its own entry.
-        abilities.extend(crate::state::perpetual::granted_abilities(
-            &entrant.designations,
-        ));
-        Ok(abilities)
+        let mut abilities = base.into_owned();
+        abilities.push(first);
+        abilities.extend(granted);
+        Ok(Cow::Owned(abilities))
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn land_entry_abilities_prospective(
+        &self,
+        object: ObjectId,
+        controller: PlayerId,
+        face: Option<FaceDefId>,
+        hidden: Option<FaceDefId>,
+    ) -> Result<Vec<AbilityDefId>, EngineFault> {
+        let mut request = self.entry_request(object, controller, None, face);
+        if hidden.is_some() {
+            request = request.with_face_down(None);
+        }
+        self.with_prospective_entry(&request, |preview, id| {
+            let held = preview
+                .current_characteristics(id)
+                .map_err(|_| EngineFault::Characteristics)?
+                .abilities
+                .into_vec();
+            if preview.pack.grants_entry_abilities() {
+                preview.held_as_it_enters(id, held)
+            } else {
+                Ok(held)
+            }
+        })
     }
 
     pub(in crate::game) fn prospective_permanent_types(

@@ -274,8 +274,10 @@ impl MagicEngine {
             auto::for_plan(self, in_flight, sources)?
         };
         let in_flight = self.in_flight.as_mut()?;
-        in_flight.spent_floating = choice;
-        in_flight.refresh_hash();
+        if in_flight.spent_floating != choice {
+            in_flight.spent_floating = choice;
+            in_flight.refresh_hash();
+        }
         Some(())
     }
 
@@ -295,8 +297,10 @@ impl MagicEngine {
         debug_assert!(cursor.activated_mana_abilities.is_empty());
         let (_, choice) = self.auto_floating_for(cursor, alternatives)?;
         let cursor = self.in_flight.as_mut()?;
-        cursor.spent_floating = choice;
-        cursor.refresh_hash();
+        if cursor.spent_floating != choice {
+            cursor.spent_floating = choice;
+            cursor.refresh_hash();
+        }
         Some(())
     }
 

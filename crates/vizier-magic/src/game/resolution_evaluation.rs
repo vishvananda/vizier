@@ -1998,7 +1998,7 @@ fn evaluate_step(
     if chunk.fizzled
         && (evaluation.mode_ordinal.is_some()
             || evaluation.splice_ordinal.is_some()
-            || matches!(context, context::Context::Spell { spell, .. } if !spell.choices.splices.is_empty()))
+            || matches!(context, context::Context::Spell { spell, .. } if !spell.choices.splices().is_empty()))
     {
         chunk.effects.clear();
         chunk.complete = true;

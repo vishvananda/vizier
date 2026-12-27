@@ -65,7 +65,10 @@ pub(crate) fn one_payment_per_instance_is_atomic_and_copies_are_not_cast() {
     assert_eq!(paid.sacrifices.len(), 2, "summoning-sick creatures can pay");
     for count in [0, 2, u32::MAX] {
         let mut forged = StackChoices::default();
-        forged.replicate_payments.insert(ability, count);
+        forged
+            .extras_mut()
+            .replicate_payments
+            .insert(ability, count);
         assert!(
             engine
                 .spell_payment_options_with_static_modifiers(

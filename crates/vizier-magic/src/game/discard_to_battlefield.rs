@@ -27,16 +27,17 @@ struct Entry {
     counter: i64,
 }
 
-pub(super) fn replace_requests(
+pub(super) fn replace_requests<'a>(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    mut requests: Vec<ZoneChangeRequest>,
-) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    mut requests: std::borrow::Cow<'a, [ZoneChangeRequest]>,
+) -> Result<std::borrow::Cow<'a, [ZoneChangeRequest]>, EngineFault> {
     // Most moves of a game discard nothing.
-    if !requests
-        .iter()
-        .any(|request| request.reason == ZoneMoveReason::Discard(DiscardCause::Effect))
+    if !pack.has_discard_to_battlefield()
+        || !requests
+            .iter()
+            .any(|request| request.reason == ZoneMoveReason::Discard(DiscardCause::Effect))
     {
         return Ok(requests);
     }
@@ -89,10 +90,11 @@ pub(super) fn replace_requests(
         })
         .collect();
     let planned = super::zone_move::plan_batch(query, moves)?;
+    let requests_mut = requests.to_mut();
     for mut arrival in planned {
         let Some(entry) = entries
             .iter()
-            .find(|entry| requests[entry.index].object == arrival.object)
+            .find(|entry| requests_mut[entry.index].object == arrival.object)
         else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
@@ -103,8 +105,8 @@ pub(super) fn replace_requests(
                 entry.amount,
             )?;
         }
-        let reason = requests[entry.index].reason;
-        requests[entry.index] = arrival.with_reason(reason);
+        let reason = requests_mut[entry.index].reason;
+        requests_mut[entry.index] = arrival.with_reason(reason);
     }
     Ok(requests)
 }

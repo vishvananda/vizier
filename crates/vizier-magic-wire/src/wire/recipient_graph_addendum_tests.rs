@@ -4,10 +4,8 @@ use vizier_magic::state::StackChoices;
 
 pub(crate) fn cast_timing_survives_authoritative_and_recipient_choice_codecs() {
     for main_phase_caster in [None, Some(PlayerId(1)), Some(PlayerId(2))] {
-        let choices = StackChoices {
-            main_phase_caster,
-            ..Default::default()
-        };
+        let mut choices = StackChoices::default();
+        choices.set_main_phase_caster(main_phase_caster);
         assert_eq!(
             decode_choices_for_execution(encode_choices_for_execution(&choices)).unwrap(),
             choices

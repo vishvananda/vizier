@@ -283,7 +283,7 @@ impl MagicEngine {
                         return Err(EngineFault::InvalidInFlightChoices);
                     }
                 } else if let PlayerChoicePurpose::ModeChooser(choices) = purpose {
-                    if choices.mode_chooser.is_some()
+                    if choices.mode_chooser().is_some()
                         || !crate::game::mode_chooser::by_opponent(self, in_flight.subject)
                         || in_flight.decision_player != in_flight.meta.player
                         || *candidates

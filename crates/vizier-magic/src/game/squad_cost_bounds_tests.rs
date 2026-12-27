@@ -20,13 +20,13 @@ pub(crate) fn overflowing_exile_totals_cannot_be_quoted_as_free_costs() {
     let mut choices = StackChoices::default();
     // Both election counts fit the ordinary repetition bound. Only the total
     // object count distinguishes the representable cost from the overflow.
-    choices.replicate_payments.insert(ability, 655);
+    choices.extras_mut().replicate_payments.insert(ability, 655);
     assert_eq!(
         subject_exile_count(&engine, subject, &choices),
         Some(65_500)
     );
     assert!(add_costs(&engine, subject, &choices, base.clone()).is_some());
-    choices.replicate_payments.insert(ability, 656);
+    choices.extras_mut().replicate_payments.insert(ability, 656);
     assert!(subject_exile_count(&engine, subject, &choices).is_none());
     assert!(add_costs(&engine, subject, &choices, base).is_none());
 }

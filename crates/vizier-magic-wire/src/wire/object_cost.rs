@@ -35,21 +35,16 @@ mod multikicker_tests;
 
 pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackChoices {
     let StackChoices {
-        collect_evidence,
-        mode_chooser,
-        splices,
         modes,
         empty_modes_selected,
         variables,
         target_groups,
         divisions,
         ordered_objects,
-        main_phase_caster,
         held_as_cast,
         cast_outside_sorcery_timing,
         times_kicked,
         second_kicker,
-        replicate_payments,
         bargained,
         casualty_paid,
         offspring,
@@ -68,10 +63,19 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         prowl,
         spectacle,
         sneak,
-        sneak_defender,
         gift,
-        counter_picks,
+        extras,
     } = value;
+    let empty_extras = crate::state::StackChoiceExtras::default();
+    let crate::state::StackChoiceExtras {
+        collect_evidence,
+        mode_chooser,
+        splices,
+        main_phase_caster,
+        replicate_payments,
+        sneak_defender,
+        counter_picks,
+    } = extras.as_deref().unwrap_or(&empty_extras);
     wire::StackChoices {
         counter_picks: counter_picks
             .iter()
@@ -214,9 +218,7 @@ pub(crate) fn decode_choices_for_execution(
         }
     };
     let second_kicker = crate::wire::second_kicker::decode(value.second_kicker, times_kicked)?;
-    Ok(StackChoices {
-        second_kicker,
-        empty_modes_selected,
+    let extras = crate::state::StackChoiceExtras {
         splices: value
             .splices
             .into_iter()
@@ -231,7 +233,6 @@ pub(crate) fn decode_choices_for_execution(
                 })
             })
             .collect::<Result<_, WireError>>()?,
-        gift: crate::wire::gift::decode(value.gift)?,
         mode_chooser: value.mode_chooser.map(vizier_core::PlayerId),
         collect_evidence: value
             .collect_evidence
@@ -255,15 +256,36 @@ pub(crate) fn decode_choices_for_execution(
                 ))
             })
             .transpose()?,
-        buyback_paid: value.buyback_paid,
         counter_picks: value
             .counter_picks
             .into_iter()
             .map(crate::wire::decode_counter_pick)
             .collect::<Result<_, _>>()?,
+        main_phase_caster: value.main_phase_caster.map(super::decode_player),
+        replicate_payments: crate::wire::replicate::decode_elections(value.replicate_payments)?,
+        sneak_defender: value
+            .sneak_defender
+            .map(|value| {
+                Ok((
+                    crate::wire::topology::decode_defender(super::required(
+                        value.defender,
+                        "choices.sneak.defender",
+                    )?)?,
+                    super::decode_player(super::required(
+                        value.defending_player,
+                        "choices.sneak.player",
+                    )?),
+                ))
+            })
+            .transpose()?,
+    };
+    Ok(StackChoices {
+        second_kicker,
+        empty_modes_selected,
+        gift: crate::wire::gift::decode(value.gift)?,
+        buyback_paid: value.buyback_paid,
         bargained: value.bargained.into(),
         casualty_paid: crate::wire::casualty_payment::decode(value.casualty_paid)?,
-        main_phase_caster: value.main_phase_caster.map(super::decode_player),
         held_as_cast: value.held_as_cast,
         cast_outside_sorcery_timing: crate::wire::cast_timing::decode(
             value.cast_outside_sorcery_timing,
@@ -271,7 +293,6 @@ pub(crate) fn decode_choices_for_execution(
         times_kicked,
 
         offspring: crate::wire::offspring_cost::decode(value.offspring)?,
-        replicate_payments: crate::wire::replicate::decode_elections(value.replicate_payments)?,
         teamwork_paid: match value.teamwork_paid {
             0 => false.into(),
             1 => true.into(),
@@ -298,21 +319,6 @@ pub(crate) fn decode_choices_for_execution(
         prowl: crate::wire::prowl_cost::decode(value.prowl)?,
         spectacle: crate::wire::spectacle_cost::decode(value.spectacle)?,
         sneak: value.sneak.map(|_| crate::state::SneakCostElection),
-        sneak_defender: value
-            .sneak_defender
-            .map(|value| {
-                Ok((
-                    crate::wire::topology::decode_defender(super::required(
-                        value.defender,
-                        "choices.sneak.defender",
-                    )?)?,
-                    super::decode_player(super::required(
-                        value.defending_player,
-                        "choices.sneak.player",
-                    )?),
-                ))
-            })
-            .transpose()?,
         modes: value
             .modes
             .into_iter()
@@ -364,6 +370,7 @@ pub(crate) fn decode_choices_for_execution(
             .into_iter()
             .map(decode_reference)
             .collect::<Result<_, _>>()?,
+        extras: (!extras.is_empty()).then(|| Box::new(extras)),
     })
 }
 
@@ -793,14 +800,14 @@ mod evoke_tests {
 mod sneak_tests {
     pub(super) fn choices_round_trip_sneak_defender() {
         use crate::state::{DefenderRef, SneakCostElection, StackChoices};
-        let choices = StackChoices {
+        let mut choices = StackChoices {
             sneak: Some(SneakCostElection),
-            sneak_defender: Some((
-                DefenderRef::Player(vizier_core::PlayerId(2)),
-                vizier_core::PlayerId(2),
-            )),
             ..Default::default()
         };
+        choices.set_sneak_defender(Some((
+            DefenderRef::Player(vizier_core::PlayerId(2)),
+            vizier_core::PlayerId(2),
+        )));
         assert_eq!(
             super::decode_choices(super::encode_choices(&choices)).unwrap(),
             choices

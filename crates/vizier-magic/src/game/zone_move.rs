@@ -483,7 +483,14 @@ fn to_controller_battlefield<'a>(
     };
     let abilities = land_abilities.clone().or_else(|| {
         let definition = engine.card_definition(object)?;
-        Some(
+        let gained = super::modal_dfc_entry::gained(engine.object(object));
+        if gained.is_empty() {
+            let face = selected_face.or_else(|| engine.pack.default_face(definition).map(|f| f.id));
+            if let Some(face) = face.and_then(|face| engine.pack.catalog().face(face)) {
+                return Some(std::borrow::Cow::Borrowed(face.abilities.as_slice()));
+            }
+        }
+        Some(std::borrow::Cow::Owned(
             selected_face
                 .map_or_else(
                     || engine.pack.abilities(definition),
@@ -491,9 +498,9 @@ fn to_controller_battlefield<'a>(
                 )
                 .into_iter()
                 .map(|ability| ability.id)
-                .chain(super::modal_dfc_entry::gained(engine.object(object)))
+                .chain(gained)
                 .collect(),
-        )
+        ))
     });
     // What the permanent keeps as it enters (rules 613.1f and 614.12).
     let abilities = abilities

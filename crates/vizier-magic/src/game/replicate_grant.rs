@@ -97,7 +97,7 @@ pub(super) fn stack_abilities(
     mut abilities: Vec<AbilityDefId>,
 ) -> Vec<AbilityDefId> {
     if let ObjectRole::Spell(spell) = &object.role {
-        for id in spell.choices.replicate_payments.keys() {
+        for id in spell.choices.replicate_payments().keys() {
             if is_replicate(catalog, *id) && !abilities.contains(id) {
                 abilities.push(*id);
             }

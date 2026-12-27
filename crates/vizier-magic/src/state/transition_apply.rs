@@ -298,7 +298,11 @@ fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransiti
                 super::super::DefenderRef::Planeswalker(reference)
                 | super::super::DefenderRef::Battle(reference),
                 _,
-            )) = &mut spell.choices.sneak_defender
+            )) = spell
+                .choices
+                .extras
+                .as_deref_mut()
+                .and_then(|extras| extras.sneak_defender.as_mut())
             {
                 update_object_reference(reference, transition);
             }

@@ -23,11 +23,11 @@ impl MagicEngine {
         let Some(in_flight) = self.in_flight.as_ref() else {
             return rejected(CommandRejection::IllegalPaymentDecision);
         };
-        let choices = match &in_flight.stage {
+        match &in_flight.stage {
             super::in_flight::InFlightStage::ValueChoice { .. } => {
                 return faulted(EngineFault::DecisionRouting);
             }
-            super::in_flight::InFlightStage::Payment(value) => value.clone(),
+            super::in_flight::InFlightStage::Payment(_) => {}
             super::in_flight::InFlightStage::CoinFlipDecision { .. }
             | super::in_flight::InFlightStage::Modes { .. }
             | super::in_flight::InFlightStage::EntryValues(_)
@@ -48,7 +48,7 @@ impl MagicEngine {
             | super::in_flight::InFlightStage::DiscardPlacementChoice { .. } => {
                 return rejected(CommandRejection::IllegalPaymentDecision);
             }
-        };
+        }
         if in_flight.assist.is_some()
             && matches!(
                 choice,
@@ -78,18 +78,49 @@ impl MagicEngine {
             ManaPaymentChoice::Splice {
                 source,
                 ability_ordinal,
-            } => super::splice::elect(self, subject, &choices, source, ability_ordinal),
-            ManaPaymentChoice::Bargain => super::bargain::elect(self, subject, &choices),
-            ManaPaymentChoice::Teamwork => super::teamwork::elect(self, subject, &choices),
-            ManaPaymentChoice::Buyback => self.elect_buyback(subject, &choices),
-            ManaPaymentChoice::Kick => self.apply_kicker_payment_choice(subject, &choices),
+            } => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
+                super::splice::elect(self, subject, &choices, source, ability_ordinal)
+            }
+            ManaPaymentChoice::Bargain => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
+                super::bargain::elect(self, subject, &choices)
+            }
+            ManaPaymentChoice::Teamwork => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
+                super::teamwork::elect(self, subject, &choices)
+            }
+            ManaPaymentChoice::Buyback => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
+                self.elect_buyback(subject, &choices)
+            }
+            ManaPaymentChoice::Kick => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
+                self.apply_kicker_payment_choice(subject, &choices)
+            }
             ManaPaymentChoice::KickSecond => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
                 self.apply_second_kicker_payment_choice(subject, &choices)
             }
             ManaPaymentChoice::Replicate { ability } => {
                 super::replicate::elect(self, subject, ability)
             }
             ManaPaymentChoice::PayLife => {
+                let Some(choices) = self.payment_stack_choices() else {
+                    return rejected(CommandRejection::IllegalPaymentDecision);
+                };
                 if matches!(subject, super::in_flight::InFlightSubject::Cast(_)) {
                     return phyrexian_cast::pay(self, meta, subject, &choices, true);
                 }
@@ -281,26 +312,31 @@ impl MagicEngine {
 
 impl MagicEngine {
     /// The additional-cost choices of the payment in flight.
-    fn payment_stack_choices(&self) -> Option<StackChoices> {
+    fn payment_stack_choices_ref(&self) -> Option<&StackChoices> {
         match &self.in_flight.as_ref()?.stage {
-            super::in_flight::InFlightStage::Payment(choices) => Some(choices.clone()),
+            super::in_flight::InFlightStage::Payment(choices) => Some(choices),
             _ => None,
         }
     }
 
-    /// Stages `sacrifices` on the payment in flight and returns its choices
-    /// with them.
+    fn payment_stack_choices(&self) -> Option<StackChoices> {
+        self.payment_stack_choices_ref().cloned()
+    }
+
+    /// Stages `sacrifices` on the payment in flight.
     fn stage_sacrifices(
         &mut self,
         sacrifices: &[ObjectId],
-    ) -> Result<StackChoices, super::mana_ability_activation::Refusal> {
+    ) -> Result<(), super::mana_ability_activation::Refusal> {
         for object in sacrifices {
             self.stage_payment(super::PaymentPart::Sacrifice(*object))?;
         }
-        self.payment_stack_choices()
-            .ok_or(super::mana_ability_activation::Refusal::Rejected(
+        if self.payment_stack_choices_ref().is_none() {
+            return Err(super::mana_ability_activation::Refusal::Rejected(
                 CommandRejection::IllegalPaymentDecision,
-            ))
+            ));
+        }
+        Ok(())
     }
 
     /// Stages the named counters and then the ones that leave no choice.
@@ -313,10 +349,16 @@ impl MagicEngine {
         for pick in named {
             self.stage_payment(super::PaymentPart::Counter(*pick))?;
         }
-        if let Some(choices) = self.payment_stack_choices() {
-            for pick in self.forced_counter_picks(payer, subject, &choices) {
-                self.stage_payment(super::PaymentPart::Counter(pick))?;
+        let forced = match self.payment_stack_choices_ref() {
+            Some(choices) => self.forced_counter_picks(payer, subject, choices),
+            None => {
+                return Err(super::mana_ability_activation::Refusal::Rejected(
+                    CommandRejection::IllegalPaymentDecision,
+                ));
             }
+        };
+        for pick in forced {
+            self.stage_payment(super::PaymentPart::Counter(pick))?;
         }
         self.payment_stack_choices()
             .ok_or(super::mana_ability_activation::Refusal::Rejected(
@@ -345,8 +387,8 @@ impl MagicEngine {
         }
         if selection.phyrexian_life > 0
             && !self
-                .payment_stack_choices()
-                .and_then(|choices| self.phyrexian_payment_options(subject, &choices))
+                .payment_stack_choices_ref()
+                .and_then(|choices| self.phyrexian_payment_options(subject, choices))
                 .is_some_and(|options| {
                     options
                         .iter()
@@ -494,7 +536,7 @@ impl MagicEngine {
         let Some(in_flight) = self.in_flight.as_ref() else {
             return rejected(CommandRejection::IllegalPaymentDecision);
         };
-        let selected = in_flight.activated_mana_abilities.clone();
+        let selected_empty = in_flight.activated_mana_abilities.is_empty();
         let sources =
             self.automatic_payment_sources(decision_player, subject, &choices, &alternatives);
         let Some(sources) = sources else {
@@ -505,7 +547,7 @@ impl MagicEngine {
         };
         // Floating mana can fuel a converter as well as pay the final cost.
         // Choose only what the selected plan needs, leaving the rest floating.
-        let floating = if sources.is_empty() && selected.is_empty() {
+        let floating = if sources.is_empty() && selected_empty {
             self.choose_quoted_floating(&alternatives)
         } else {
             self.choose_floating_for_auto_pay_with_sources(&sources)

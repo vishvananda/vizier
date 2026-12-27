@@ -50,7 +50,7 @@ pub(super) fn candidates(engine: &MagicEngine, caster: PlayerId) -> Vec<PlayerId
 pub(super) fn handed(cursor: &InFlightAction) -> bool {
     matches!(cursor.stage, InFlightStage::Modes { .. })
         && cursor.decision_player != cursor.meta.player
-        && cursor.cast_choices.mode_chooser == Some(cursor.decision_player)
+        && cursor.cast_choices.mode_chooser() == Some(cursor.decision_player)
 }
 
 /// The card that the other player decides for. A spell moves to the stack

@@ -103,7 +103,7 @@ pub(crate) fn repeated_alternatives_refuse_work_bound_before_allocation() {
     };
     let ability = pending.replicate_available[0];
     let mut choices = crate::state::StackChoices::default();
-    choices.replicate_payments.insert(ability, 11);
+    choices.extras_mut().replicate_payments.insert(ability, 11);
     let base = vec![crate::cardpack::CostPaymentOption {
         requirements: Vec::new(),
         life: 0,
@@ -203,7 +203,7 @@ fn multikicker_and_replicate_keep_separate_counts_and_reset_on_recast() {
             assert_eq!(
                 spell
                     .choices
-                    .replicate_payments
+                    .replicate_payments()
                     .get(&ability)
                     .copied()
                     .unwrap_or(0),

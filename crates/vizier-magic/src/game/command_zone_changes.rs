@@ -41,7 +41,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         transaction.state(),
         context.pack,
         context.rules,
-        &requests,
+        requests,
     );
     let requests = super::super::discard_to_battlefield::replace_requests(
         transaction.state(),
@@ -49,30 +49,38 @@ pub(super) fn stage_zone_changes_with_attachment(
         context.rules,
         requests,
     )?;
-    let requests = super::super::aftermath::replace_stack_departures(
+    let requests = super::super::aftermath::replace_stack_departures_cow(
         transaction.state(),
         context.pack,
-        &requests,
+        requests,
     );
-    let mut requests = super::super::uncast_entry::replace_requests(
+    let mut requests = match super::super::uncast_entry::replace_requests(
         transaction.state(),
         context.pack,
         context.rules,
         &requests,
-    )?
-    .into_owned();
+    )? {
+        std::borrow::Cow::Borrowed(_) => requests,
+        std::borrow::Cow::Owned(owned) => std::borrow::Cow::Owned(owned),
+    };
     // A permanent that can't be sacrificed stays where it is, and so does a
     // permanent or card that the source can't make its player lose (rule
     // 101.2). This holds also for a move that no player chose.
     let kept = context.queries.query(transaction.state());
-    requests.retain(|request| {
-        super::super::forbidden_change::admits_move(kept, &context.source, request)
-    });
-    let mut removals = super::super::speed::retirement_events(transaction.state(), &mut requests)?;
+    if !requests
+        .iter()
+        .all(|request| super::super::forbidden_change::admits_move(kept, &context.source, request))
+    {
+        requests.to_mut().retain(|request| {
+            super::super::forbidden_change::admits_move(kept, &context.source, request)
+        });
+    }
+    let mut removals =
+        super::super::speed::retirement_events_cow(transaction.state(), &mut requests)?;
     if requests.is_empty() {
         return stage_boundary_events(transaction, context, cause, parent, removals);
     }
-    super::super::exile_record::carry(transaction.state(), &mut requests);
+    super::super::exile_record::carry_cow(transaction.state(), &mut requests);
     // The replacement names the object whose record takes the card.
     let requests = crate::state::replace_graveyard_requests(
         transaction.state(),
@@ -131,19 +139,26 @@ pub(super) fn stage_zone_changes_with_attachment(
         query, &requests,
     ));
     super::super::event_body::exiles(query, &mut mutations, &requests)?;
-    mutations.push(MagicEventKind::ZoneChanged(batch.clone()));
-    mutations.extend(super::super::aura_entry::requested_attachments(
+    let attachments = super::super::aura_entry::requested_attachments(
         transaction.state(),
         context.queries,
         &batch,
         &requests,
-    )?);
-    mutations.append(&mut removals);
-    mutations.extend(super::super::lingering_static::events(
+    )?;
+    let lingering = super::super::lingering_static::events(
         transaction.state(),
         context.pack.catalog(),
         &batch,
-    )?);
+    )?;
+    let pre_events_len = events.len();
+    let nth_zone_change = mutations
+        .iter()
+        .filter(|mutation| matches!(mutation, MagicEventKind::ZoneChanged(_)))
+        .count();
+    mutations.push(MagicEventKind::ZoneChanged(batch));
+    mutations.extend(attachments);
+    mutations.append(&mut removals);
+    mutations.extend(lingering);
     // Capturing last-known attachment information is part of this same batch.
     // Continue its causal chain rather than starting another command root.
     let (cause, parent) = events.last().map_or((cause, parent), |event| {
@@ -167,30 +182,52 @@ pub(super) fn stage_zone_changes_with_attachment(
         let shuffle = super::super::shuffle::library_event(transaction.state(), owner)?;
         append_followup_events(transaction, context, &mut events, vec![shuffle])?;
     }
+    let Some(batch_index) = events
+        .iter()
+        .enumerate()
+        .skip(pre_events_len)
+        .filter(|(_, event)| matches!(event.kind, MagicEventKind::ZoneChanged(_)))
+        .nth(nth_zone_change)
+        .map(|(index, _)| index)
+    else {
+        return Ok(events);
+    };
     for request in requests.iter() {
-        if let Some(mutation) = super::super::graveyard_spell_permission::use_for_staged_cast(
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        let mutation = super::super::graveyard_spell_permission::use_for_staged_cast(
             context.queries.query(transaction.state()),
             request,
-            &batch,
-        )? {
+            batch,
+        )?;
+        if let Some(mutation) = mutation {
             append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
     for request in requests.iter() {
-        if let Some(mutation) = super::super::graveyard_spell_permission::entry_for_staged_cast(
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        let mutation = super::super::graveyard_spell_permission::entry_for_staged_cast(
             context.queries.query(transaction.state()),
             request,
-            &batch,
-        )? {
+            batch,
+        )?;
+        if let Some(mutation) = mutation {
             append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
     for request in requests.iter() {
-        if let Some(mutation) = super::super::play_rider::for_staged_cast(
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        let mutation = super::super::play_rider::for_staged_cast(
             context.queries.query(transaction.state()),
             request,
-            &batch,
-        )? {
+            batch,
+        )?;
+        if let Some(mutation) = mutation {
             append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
@@ -200,13 +237,18 @@ pub(super) fn stage_zone_changes_with_attachment(
     {
         append_followup_events(transaction, context, &mut events, vec![mutation])?;
     }
-    let records = super::super::exile_record::arrivals(
-        transaction.state(),
-        holder,
-        instructed,
-        &requests,
-        &batch,
-    );
+    let records = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::exile_record::arrivals(
+            transaction.state(),
+            holder,
+            instructed,
+            &requests,
+            batch,
+        )
+    };
     for (holder, cards) in records {
         let Some(mutation) =
             super::super::exile_record::entries(transaction.state(), holder, &cards)
@@ -215,40 +257,60 @@ pub(super) fn stage_zone_changes_with_attachment(
         };
         append_followup_events(transaction, context, &mut events, vec![mutation])?;
     }
-    let replaced = super::super::resolves_instead::exile_events(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &batch,
-    )?;
+    let replaced = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::resolves_instead::exile_events(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            batch,
+        )?
+    };
     if !replaced.is_empty() {
         append_followup_events(transaction, context, &mut events, replaced)?;
     }
-    let rebound = super::super::rebound::exile_events(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &batch,
-    )?;
+    let rebound = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::rebound::exile_events(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            batch,
+        )?
+    };
     if !rebound.is_empty() {
         append_followup_events(transaction, context, &mut events, rebound)?;
     }
-    let epic = super::super::epic::resolved_events(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &requests,
-        &batch,
-    )?;
+    let epic = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::epic::resolved_events(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            &requests,
+            batch,
+        )?
+    };
     if !epic.is_empty() {
         append_followup_events(transaction, context, &mut events, epic)?;
     }
-    let paradigm = super::super::paradigm::exile_events(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &batch,
-    )?;
+    let paradigm = {
+        let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
+            unreachable!("validated zone change batch index");
+        };
+        super::super::paradigm::exile_events(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            batch,
+        )?
+    };
     if !paradigm.is_empty() {
         append_followup_events(transaction, context, &mut events, paradigm)?;
     }

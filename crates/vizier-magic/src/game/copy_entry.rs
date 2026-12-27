@@ -60,13 +60,7 @@ pub(super) fn applies(engine: &MagicEngine, stack_object: ObjectId) -> bool {
     // failed preview leaves the question to the entry, which reports it.
     engine
         .rules_query()
-        .entering_abilities(
-            stack_object,
-            spell.controller,
-            None,
-            None,
-            printed.into_owned(),
-        )
+        .entering_abilities(stack_object, spell.controller, None, None, printed)
         .map_or(true, |kept| copies(&kept))
 }
 
