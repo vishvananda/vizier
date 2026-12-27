@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J22.trove-of-temptation-treasure";
+case = "Trove makes one Treasure at its controller's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Trove of Temptation"];
+covers = ["603.2", "603.4", "111.10"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "f624c0f1-1c09-4b7a-b140-11329f27e3c7" as $trove { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

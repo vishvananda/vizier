@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.J22.trove-of-temptation-attack-cost";
+case = "An opponent is not forced to pay to attack and can attack the third player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Trove of Temptation"];
+covers = ["603.2", "603.4", "111.10"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, C, B]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "e828b189-0e8f-43b8-b909-4c23e742e028" as $prison { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f624c0f1-1c09-4b7a-b140-11329f27e3c7" as $trove { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear -> C] at A;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}
