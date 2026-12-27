@@ -17,6 +17,8 @@ pub enum VariableMaximum {
     ControlledSnowLands,
     /// The greatest toughness among creatures that the caster controls.
     GreatestControlledToughness,
+    /// The number of players in the game.
+    PlayersInGame,
 }
 
 /// Mutate's alternative mana cost and an explicit permission to use it from a graveyard.

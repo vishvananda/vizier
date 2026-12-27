@@ -485,6 +485,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
             None => 0,
             Some(crate::VariableMaximum::ControlledSnowLands) => 1,
             Some(crate::VariableMaximum::GreatestControlledToughness) => 2,
+            Some(crate::VariableMaximum::PlayersInGame) => 3,
         });
         class::hash_traits(hash, &ability.traits);
         hash_len(hash, ability.captures.len());

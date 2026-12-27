@@ -1044,6 +1044,10 @@ impl MagicEngine {
                 vizier_content_magic::VariableMaximum::GreatestControlledToughness => {
                     super::keyword_action_blight::greatest_toughness(self, player)
                 }
+                vizier_content_magic::VariableMaximum::PlayersInGame => {
+                    let players = self.rules_query().participating_players();
+                    i64::try_from(players.len()).map_err(|_| EngineFault::AbilityDefinition)?
+                }
             });
         }
         if let Some(discards) = super::additional_cost::discard_x::maximum(self, player, subject) {
