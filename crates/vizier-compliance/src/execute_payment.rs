@@ -281,11 +281,19 @@ impl Driver {
                 "chosen object is not an available mana source".to_owned(),
             ));
         };
+        // A source can pay again with another permanent, never with the same.
+        if sacrifice.is_some() && selection.sources.contains(&activation) {
+            self.stage(payment, selection);
+            return Ok(ActionStatus::Rejected(
+                "the permanent already pays for this mana".to_owned(),
+            ));
+        }
         if matches.next().is_some()
-            || selection
-                .sources
-                .iter()
-                .any(|chosen| chosen.source == source)
+            || sacrifice.is_none()
+                && selection
+                    .sources
+                    .iter()
+                    .any(|chosen| chosen.source == source)
         {
             self.stage(payment, selection);
             return Err(ComplianceError::invalid(

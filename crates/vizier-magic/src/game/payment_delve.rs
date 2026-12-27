@@ -20,9 +20,17 @@ pub(in crate::game) const fn is_delve_ordinal(ordinal: u32) -> bool {
     ordinal == DELVE_ORDINAL
 }
 
-pub(in crate::game) fn source_key(activation: ManaAbilityActivation) -> (ObjectId, bool) {
-    (activation.source, is_delve(activation))
+/// What one payment can use once: a source, and for a sacrifice as its cost
+/// each sacrificed permanent (rule 605.3a).
+pub(in crate::game) fn source_key(activation: ManaAbilityActivation) -> SourceKey {
+    (
+        activation.source,
+        is_delve(activation),
+        activation.sacrifice,
+    )
 }
+
+pub(in crate::game) type SourceKey = (ObjectId, bool, Option<ObjectId>);
 
 pub(in crate::game) const fn is_delve_unit(unit: &ManaUnit) -> bool {
     unit.produced_by.0 == DELVE_PAYMENT_EVENT.0 && matches!(unit.expires, ManaExpiry::Never)

@@ -672,10 +672,11 @@ impl MagicEngine {
             .map(|activation| super::super::payment::delve::source_key(*activation))
             .collect::<BTreeSet<_>>();
         if unique_sources.len() != in_flight.activated_mana_abilities.len()
-            || !in_flight
-                .source_mana_rewards
-                .keys()
-                .all(|source| unique_sources.contains(&(*source, false)))
+            || !in_flight.source_mana_rewards.keys().all(|source| {
+                unique_sources
+                    .iter()
+                    .any(|(used, delve, _)| used == source && !delve)
+            })
             || !in_flight.activated_mana_abilities.iter().all(|activation| {
                 available.contains(activation)
                     || super::super::payment::delve::is_delve(*activation)
