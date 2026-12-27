@@ -13,6 +13,7 @@ from dataclasses import replace
 import datetime
 import difflib
 import fcntl
+import functools
 import hashlib
 import json
 import math
@@ -82,6 +83,15 @@ class Log:
             self.read([line])
 
 
+@functools.lru_cache(maxsize=1)
+def kit_data():
+    """The files of the kit, read once: `collect` opens all tasks, and a copy for each of them filled the memory."""
+    return ({r["oracle_id"]: r for r in map(json.loads, open(KIT / "cards.jsonl"))},
+            {"rules": (KIT / "rules.txt").read_text(errors="replace"), "taken": dict(line.split() for line in (KIT / "taken-ids.txt").read_text().splitlines()),
+             "names": {r["oracle_id"]: r["name"] for r in map(json.loads, open(KIT / "wave.jsonl"))}},
+            json.loads((KIT / "KIT.json").read_text())["kit_hash"][:16])
+
+
 class Task:
     def __init__(self, path):
         self.dir = Path(path).resolve()
@@ -89,12 +99,10 @@ class Task:
         task = json.loads((self.dir / "task.json").read_text())
         self.ids = task["cards"]
         self.attack = bool(task.get("attack"))      # the cards have landed: only the new cases are here, and they need not prove each word
-        self.cards = {r["oracle_id"]: r for r in map(json.loads, open(KIT / "cards.jsonl")) if r["oracle_id"] in self.ids}
-        self.kit = {"rules": (KIT / "rules.txt").read_text(errors="replace"), "taken": dict(line.split() for line in (KIT / "taken-ids.txt").read_text().splitlines())}
-        self.kit_hash = json.loads((KIT / "KIT.json").read_text())["kit_hash"][:16]
+        cards, self.kit, self.kit_hash = kit_data()
+        self.cards = {o: cards[o] for o in cards if o in self.ids}
         self.log = Log(self.dir / "runs.jsonl")
-        self.names = {r["oracle_id"]: r["name"] for r in map(json.loads, open(KIT / "wave.jsonl"))}
-        self.kit["names"] = self.names
+        self.names = self.kit["names"]
 
     def card(self, key):
         key = key.lower().strip()
@@ -1212,8 +1220,8 @@ def collect(names):
     folder = HOME / "parked"
     folder.mkdir(exist_ok=True)
     full = groups if not names else collections.defaultdict(list)          # the group files always hold the cases of all tasks
-    for task in all_tasks() if names else ():
-        for row in parked_rows(task):
+    for path in sorted((HOME / "task").glob("*/parked.jsonl")) if names else ():
+        for row in parked_rows(Task(path.parent)):
             full[row["key"]].append(row)
     files = {key.replace("/", "__") + ".json": (key, rows) for key, rows in full.items()}
     for name, (key, rows) in files.items():
