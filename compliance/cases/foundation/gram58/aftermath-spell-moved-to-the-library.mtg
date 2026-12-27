@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.gram58.aftermath_spell_moved_to_the_library";
+case = "A spell cast with aftermath is exiled when an ability would put it into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram58"];
+covers = ["702.127a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "88fb1dd1-60fb-4f51-ac4d-30b43156a474" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6dd7e861-7ae2-49e6-a9ab-8fd761939e22" as $s { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = library;  }
+}
+
+actions {
+  A cast $s hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+}
