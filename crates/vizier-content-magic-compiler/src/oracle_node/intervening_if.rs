@@ -6,7 +6,10 @@ use crate::{
     AbilityZone, EffectCondition, TriggerConditionSpec, TriggerEventKind, TriggerStep,
     TriggerSubject,
 };
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{
+    ir,
+    visit::{Visitor, Walk as _},
+};
 
 /// The bound player must have strictly more life than every other player.
 /// The engine's unique-maximum selector evaluates all players and rejects ties.
@@ -171,6 +174,36 @@ fn counter_condition(condition: &ir::Condition, trigger: &mut NodeTrigger) -> bo
         return true;
     }
     false
+}
+
+/// "Whenever a player attacks, if they ...": the condition names the player
+/// who declares the attack, so the observer stores that player before the
+/// condition is asked (rule 508.1). The body keeps the same capture.
+pub(super) fn name_declaring_player(condition: &ir::Condition, trigger: &mut NodeTrigger) {
+    let any_attack = trigger.spec.event == TriggerEventKind::AttackersDeclared
+        && trigger.spec.subject == TriggerSubject::Any
+        && trigger.spec.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.spec.additional_events.is_empty()
+        && trigger.alternatives.is_empty()
+        && trigger.captures.is_none();
+    if any_attack {
+        let mut named = NamesEventPlayer { found: false };
+        condition.walk(&mut named);
+        if named.found {
+            trigger.captures = Some(vec![crate::TriggerCapture::AttackingPlayer]);
+        }
+    }
+}
+
+struct NamesEventPlayer {
+    found: bool,
+}
+
+impl Visitor for NamesEventPlayer {
+    fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
+        self.found |= matches!(player, ir::PlayerRef::EventSubject);
+        !self.found
+    }
 }
 
 /// Bind the source for the query, or the entering source for cast provenance

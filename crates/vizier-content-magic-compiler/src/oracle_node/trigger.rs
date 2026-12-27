@@ -2841,6 +2841,9 @@ pub(super) fn intervening(
             NodeCapability::Engine("observer cannot test an intervening condition"),
         ));
     }
+    if let Some(trigger) = trigger.as_deref_mut() {
+        intervening_if::name_declaring_player(condition, trigger);
+    }
     if let Some(trigger) = trigger.as_deref_mut()
         && (super::meld::observe(lowering, condition, trigger)
             || intervening_if::lower(lowering, condition, trigger)
