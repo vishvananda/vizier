@@ -109,6 +109,11 @@ pub(super) fn choice(
                     && engine.controller(*object) == Some(ability.controller)
             })
             .collect()
+    } else if candidates.len() == 1
+        && super::program_action::contains(&program.operations, vizier_rules::ActionKind::Amass)
+    {
+        // The only Army takes the counters without a question (rule 701.47a).
+        Vec::new()
     } else {
         candidates
     };
