@@ -518,6 +518,7 @@ impl TriggerEventKind {
                 | Self::AttackersDeclared
                 | Self::StepOrPhase
                 | Self::BecomesTarget
+                | Self::TurnsFaceUp
         )
     }
 
