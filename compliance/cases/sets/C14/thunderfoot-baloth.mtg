@@ -24,4 +24,5 @@ actions {
   B block [$blocker2 -> $other];
   A assign combat_damage from $other = [$blocker2: 1, B: 2];
   A cast "Unsummon" as $bounce targeting $commander;
+  A choose for $bounce choice 0 = [];
 }
