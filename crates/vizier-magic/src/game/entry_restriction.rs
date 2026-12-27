@@ -6,7 +6,9 @@ use super::EngineFault;
 use super::evaluator::{PredicateInput, predicate_holds};
 use super::query::RulesQuery;
 use super::turn::LiveStaticRestriction;
-use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch, ZoneChangeRequest};
+use crate::state::{
+    CopyState, ObjectReference, ObjectRole, ObjectState, ZoneChangeBatch, ZoneChangeRequest,
+};
 
 /// What live entry rules say about whether a permanent enters tapped
 /// (rule 614.1d).
@@ -68,7 +70,9 @@ impl RulesQuery<'_> {
         entering_copy: Option<&CopyState>,
         face: Option<FaceDefId>,
     ) -> Result<bool, EngineFault> {
-        if self.entry_from_zone_prohibited(object)? {
+        if self.entry_from_zone_prohibited(object)?
+            || (entering_copy.is_none() && self.entrant_is_no_permanent_card(object, face))
+        {
             return Ok(true);
         }
         if self.lands_can_enter_battlefield()? {
@@ -87,6 +91,31 @@ impl RulesQuery<'_> {
             .prospective_permanent_types(object, controller, entering_copy, face)?
             .card_types
             .contains(&land))
+    }
+
+    /// An instant or sorcery card stays where it is (rules 304.4, 307.4 and
+    /// 400.4a). The face that would enter decides. A card that is turned face
+    /// down on the battlefield can be one, but its exiled or returned card is
+    /// read face up.
+    fn entrant_is_no_permanent_card(&self, object: ObjectId, face: Option<FaceDefId>) -> bool {
+        let Some(card) = self
+            .object(object)
+            .filter(|state| !matches!(state.role, ObjectRole::Spell(_)))
+            .and_then(|state| state.representation.card_like())
+        else {
+            return false;
+        };
+        let catalog = self.pack.catalog();
+        let Some(entering) = catalog.face(face.unwrap_or(card.face.face)) else {
+            return false;
+        };
+        ["Instant", "Sorcery"].iter().any(|name| {
+            catalog
+                .registries
+                .card_types
+                .id_for(name)
+                .is_some_and(|kind| entering.type_line.card_types.contains(&kind))
+        })
     }
 
     /// "Creature cards in graveyards can't enter the battlefield." The rule
