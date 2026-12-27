@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EOC.resourceful-defense";
+case = "The counters of your returned creature go to the target, and then as many as you choose move on";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Resourceful Defense"];
+covers = ["603.4", "603.10a", "122.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 4 };
+  mana B = {  };
+  card oracle "83e78565-e61f-4bbc-b834-f47941f7e3ec" as $defense { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "976db753-9887-448a-8e67-ec7937b6505c" as $cats { owner = A; controller = A; zone = battlefield; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $plain { owner = A; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $unsummon targeting $gone;
+  A choose for $defense choice 0 = [$cats];
+  A pass priority;
+  B pass priority;
+  A activate $defense ability printed 2 choosing { target_group 1 = [$cats]; target_group 2 = [$plain]; };
+  A choose for $defense choice 0 = 2;
+}
