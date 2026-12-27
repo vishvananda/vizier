@@ -236,8 +236,8 @@ fn place(lowering: &Lowering, node: &NodeStatic) -> Option<Result<Place, &'stati
         return Some(match permission {
             StaticLandPlayPermission::Additional(_)
             | StaticLandPlayPermission::EachPlayerAdditional(_)
-            | StaticLandPlayPermission::Unlimited => on_ability(node.effects.is_empty()),
-            StaticLandPlayPermission::FromGraveyard => Err("guarded graveyard land permission"),
+            | StaticLandPlayPermission::Unlimited
+            | StaticLandPlayPermission::FromGraveyard => on_ability(node.effects.is_empty()),
         });
     }
     decode_static_cost_modifier(&node.program)
