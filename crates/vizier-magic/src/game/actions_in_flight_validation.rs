@@ -670,9 +670,11 @@ impl MagicEngine {
             .iter()
             .map(|activation| super::super::payment::delve::source_key(*activation))
             .collect::<BTreeSet<_>>();
+        // Only a source that is named twice needs the look up.
         let repeats = in_flight
             .activated_mana_abilities
             .iter()
+            .filter(|_| unique_sources.len() < in_flight.activated_mana_abilities.len())
             .filter(|activation| payment_state.mana_source_repeats(**activation))
             .collect::<Vec<_>>();
         let repeated = repeats.len()

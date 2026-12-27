@@ -479,7 +479,9 @@ fn repeated_options(request: &PlanRequest<'_>, available: &mut Vec<PaymentOption
     let repeatable: Vec<PaymentOption> = available
         .iter()
         .filter(|option| {
-            option.requirements.is_empty() && request.engine.mana_source_repeats(option.activation)
+            option.life_cost > 0
+                && option.requirements.is_empty()
+                && request.engine.mana_source_repeats(option.activation)
         })
         .cloned()
         .collect();
