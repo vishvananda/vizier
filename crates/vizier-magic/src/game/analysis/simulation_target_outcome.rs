@@ -577,6 +577,7 @@ fn action(
         | ActionKind::LoseGame => Some(TargetOutcome::Harms),
         ActionKind::RegenerateObject
         | ActionKind::GrantExtraTurn
+        | ActionKind::GrantExtraTurns
         | ActionKind::MayDrawCards
         | ActionKind::CreatePreventionShield => Some(TargetOutcome::Helps),
         ActionKind::SetObjectTapped => tap_outcome(trace.flag(inputs.get(1))),

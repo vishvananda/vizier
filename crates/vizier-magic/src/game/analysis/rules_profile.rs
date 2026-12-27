@@ -930,6 +930,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::PlaceTargetInLibraryFromTop,
     vizier_rules::ActionKind::SkipTurnPart,
     vizier_rules::ActionKind::AddTurnPhases,
+    vizier_rules::ActionKind::GrantExtraTurns,
     vizier_rules::ActionKind::MillUntilAndReanimate,
     vizier_rules::ActionKind::ReturnCardTransformed,
     vizier_rules::ActionKind::PlotExiledCards,
