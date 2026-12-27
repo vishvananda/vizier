@@ -20,7 +20,7 @@ pub(in crate::game) fn concede(
 ) -> Option<MagicOutcome> {
     if let Some(outcome) = copy_departure(engine, meta, departure)
         .or_else(|| concede_reveal(engine, meta, departure))
-        .or_else(|| super::discover::offer_stays(engine, meta, departure))
+        .or_else(|| super::kept_question::reask(engine, meta, departure))
     {
         return Some(outcome);
     }
