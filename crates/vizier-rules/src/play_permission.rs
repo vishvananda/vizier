@@ -59,6 +59,8 @@ pub enum ExileMark {
     Owned,
     /// Cards that the permitted player does not own.
     NotOwned,
+    /// Cards of every owner.
+    Any,
 }
 
 /// How the permanent of a permitted spell enters (rule 614.1c).
@@ -444,11 +446,17 @@ impl PlayPermission {
                     }
             }
             // The mana term alone changes a cast of a marked card.
-            PlayPermissionCards::Marked(_) => {
+            PlayPermissionCards::Marked(mark) => {
                 matches!(self.zone, PlayZone::Exile)
                     && self.terms.mana_price_code() < 3
                     && !self.terms.life
-                    && matches!(self.frequency, PlayFrequency::Unlimited)
+                    // "You may play a card from exile with such a counter
+                    // this turn" is one use.
+                    && match self.frequency {
+                        PlayFrequency::Unlimited => true,
+                        PlayFrequency::Total(uses) => uses == 1 && matches!(mark, ExileMark::Any),
+                        PlayFrequency::OnceEachTurn => false,
+                    }
                     && !matches!(self.actions, PlayActions::SpellsAsFlash)
             }
         };
@@ -483,7 +491,9 @@ impl PlayPermission {
                     || uses == 1
                         && matches!(
                             self.cards,
-                            PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith(_)
+                            PlayPermissionCards::ZoneCards
+                                | PlayPermissionCards::ExiledWith(_)
+                                | PlayPermissionCards::Marked(ExileMark::Any)
                         )
             }
         }
@@ -553,6 +563,7 @@ impl PlayPermission {
             }
             PlayPermissionCards::Marked(ExileMark::Owned) if code < 3 => 244 + code,
             PlayPermissionCards::Marked(ExileMark::NotOwned) if code < 3 => 247 + code,
+            PlayPermissionCards::Marked(ExileMark::Any) if code == 0 => 255,
             // No reader takes an entry term here, so no tag names one.
             PlayPermissionCards::ExiledWith(_) | PlayPermissionCards::Marked(_) => 0,
             PlayPermissionCards::OwnCard => 16 + 3 * code,
@@ -594,6 +605,7 @@ impl PlayPermission {
                 PlayPermissionCards::Marked(ExileMark::NotOwned),
                 cards - 247,
             ),
+            255 => (PlayPermissionCards::Marked(ExileMark::Any), 0),
             16..=231 => (
                 match (cards - 16) % 3 {
                     0 => PlayPermissionCards::OwnCard,
@@ -602,7 +614,7 @@ impl PlayPermission {
                 },
                 (cards - 16) / 3,
             ),
-            0 | 15 | 244.. => return None,
+            0 | 15 => return None,
         };
         if code >= PlayTerms::MANA_CODES && tags[1] != Self::COLORLESS_GRANT {
             return None;

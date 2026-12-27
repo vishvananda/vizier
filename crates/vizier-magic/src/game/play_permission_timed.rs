@@ -88,9 +88,12 @@ pub(super) fn rows(
                         && applies(&row, PlayPermissionCards::ExiledWith(owner))
                         && recorded(engine, player, card, source)
                 }
-                PlayPermissionCards::OwnCard
-                | PlayPermissionCards::Granted
-                | PlayPermissionCards::Marked(_) => false,
+                PlayPermissionCards::Marked(mark) => {
+                    zone == PlayZone::Exile
+                        && applies(&row, PlayPermissionCards::Marked(mark))
+                        && super::marked::names_card(query, player, card, &row)
+                }
+                PlayPermissionCards::OwnCard | PlayPermissionCards::Granted => false,
             };
             // A zone permission of a player is for their own zone.
             let own = row.permission.cards != PlayPermissionCards::ZoneCards

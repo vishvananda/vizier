@@ -49,6 +49,7 @@ pub(super) fn names_card(
     let mark_applies = match mark {
         ExileMark::Owned => owned,
         ExileMark::NotOwned => !owned,
+        ExileMark::Any => true,
     };
     let kind = crate::game::source_counter::kind_id(kind);
     mark_applies
