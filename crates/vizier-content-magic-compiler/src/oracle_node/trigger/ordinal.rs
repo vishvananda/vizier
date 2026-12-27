@@ -4,6 +4,7 @@
 //! is one reading of the turn history, tested as the event happens. Both
 //! counts include the events before the source entered (rule 603.2).
 
+use vizier_content_magic::ObjectAct;
 use vizier_rules::{
     Capability, DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction,
     IntegerComparison, ObjectPredicate, Operation, PlayerFact, Program, ProgramKind, Register,
@@ -64,6 +65,13 @@ pub(super) fn first_for_object(
     counted: &ir::EventSpec,
 ) -> Lowered<NodeTrigger> {
     let mut trigger = super::lower_event(lowering, counted)?;
+    // A permanent stays saddled until the turn ends (rule 702.171b), so it
+    // becomes saddled one time in a turn.
+    if trigger.alternatives.is_empty()
+        && trigger.spec.event == TriggerEventKind::ObjectAct(ObjectAct::BecomesSaddled)
+    {
+        return Ok(trigger);
+    }
     let recorded = |spec: &crate::TriggerSpec| {
         matches!(
             spec.event,
