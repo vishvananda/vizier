@@ -142,7 +142,8 @@ pub(in crate::game) fn concede(
         return Some(faulted(error));
     }
     let object = cursor.subject.object();
-    let evaluation = evaluation.clone();
+    let mut evaluation = evaluation.clone();
+    drop_departed_candidates(engine, &mut evaluation, meta.player);
     let mut plan = super::resolution_prefix(engine, object);
     if let Some(EvaluationRequest::Vote(vote)) = evaluation.requests.front() {
         plan.before.extend_from_slice(departure);
@@ -252,6 +253,8 @@ pub(in crate::game) fn concede(
         return Some(outcome);
     }
     plan.before.extend_from_slice(departure);
+    let cause = CauseRef::Command(meta.command_id);
+    rebuild_waiting_selection(engine, &mut evaluation, cause, &plan);
     Some(run(
         engine,
         meta,
@@ -420,6 +423,46 @@ fn copy_departure(
         evaluation,
         Some(Prefix::RefreshRequest(plan)),
     ))
+}
+
+/// A recipient rebuilds a waiting selection from the program, on the state
+/// without the player. The cursor holds that evaluation, so that both agree.
+fn rebuild_waiting_selection(
+    engine: &mut MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    departure: &crate::game::command::BoundaryPlan,
+) {
+    let Some(EvaluationRequest::ObjectSelection(_)) = evaluation.requests.front() else {
+        return;
+    };
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return;
+    };
+    let object = cursor.subject.object();
+    let chooser = cursor.decision_player;
+    let rebuilt = preview_departure(engine, object, cause, departure).and_then(|state| {
+        engine.query_staged_state(state, |view| {
+            super::selection_prefix::rebuild(view, object, chooser)
+        })
+    });
+    if let Ok(rebuilt) = rebuilt {
+        *evaluation = rebuilt;
+    }
+}
+
+/// The cards of a player who leaves are no longer offered by a waiting
+/// choice of objects (rule 800.4a). Work: one pass of the candidates.
+fn drop_departed_candidates(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    leaving: vizier_core::PlayerId,
+) {
+    if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front_mut() {
+        request
+            .candidates
+            .retain(|object| engine.owner(*object) != Some(leaving));
+    }
 }
 
 /// Whether the loop visits this player now and they have left the game.
