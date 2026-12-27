@@ -1406,6 +1406,9 @@ pub(super) fn lower_condition(
     if let Some(equivalent) = condition_leaf::arrived_in(condition) {
         return lower_condition(lowering, scope, &equivalent);
     }
+    if let Some(counted) = super::receipt_value::tested_receipt(lowering, condition) {
+        return lower_condition(lowering, scope, &counted);
+    }
     if let ir::Condition::ObjectMatches { object, filter } = condition
         && let Some(about) = super::candidate_about::condition(filter, object)
     {

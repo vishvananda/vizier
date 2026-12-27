@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.minsc-boo-timeless-heroes";
+case = "Boo attacks the turn it is created, takes three counters and tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["702.10b", "702.19b", "606.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3a310554-3f69-4158-bb94-9d6965c7125a" as $mb { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mb hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $mb choice 0 = true;
+  A activate $mb ability printed 2 targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$bear: 2, B: 2];
+}

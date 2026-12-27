@@ -215,6 +215,40 @@ pub(super) fn read(
     Some(scope.emitter.parameter(ValueType::Int))
 }
 
+/// "If the sacrificed creature was a Giant", in a reflexive ability: the
+/// creator counts the objects of its receipt that passed the test as they
+/// were (rule 608.2h), and the ability reads that number.
+pub(super) fn tested_receipt(
+    lowering: &Lowering,
+    condition: &ir::Condition,
+) -> Option<ir::Condition> {
+    let result = lowering.lifting.as_ref()?.result?;
+    let ir::Condition::ObjectMatches { object, filter } = condition else {
+        return None;
+    };
+    let ir::ObjectRef::Result {
+        result: named,
+        index: 0,
+        phase: ir::ObjectPhase::Before,
+    } = object
+    else {
+        return None;
+    };
+    (named.0 == result).then(|| ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Matching {
+            objects: Box::new(ir::ObjectSet::Transition {
+                result: named.clone(),
+                phase: ir::ObjectPhase::Before,
+            }),
+            filter: filter.clone(),
+        })),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    })
+}
+
 /// "The first object of what that instruction moved."
 fn names_receipt(object: &ir::ObjectRef, result: u32) -> bool {
     if let ir::ObjectRef::Result {
