@@ -719,10 +719,7 @@ fn rebuild(
             // The state after a die roll does not hold its result.
             || matches!(
                 operation,
-                Operation::LoadCapture {
-                    capture_tag: DIE_RESULT_CAPTURE | crate::DIE_LOW_CAPTURE,
-                    ..
-                }
+                Operation::LoadCapture { capture_tag, .. } if die_capture(*capture_tag)
             )
             // A completed move wrote its arrivals to a capture that the
             // state after it does not hold.
@@ -797,11 +794,20 @@ fn dice_captures(program: &Program, before: &[(usize, usize, &Operation)], kept:
         .any(|(_, _, operation)| within(operation, &rolls_several_dice))
     {
         kept.extend(
-            [DIE_RESULT_CAPTURE, crate::DIE_LOW_CAPTURE]
-                .into_iter()
-                .filter(|tag| program.captures.iter().any(|capture| capture.tag == *tag)),
+            program
+                .captures
+                .iter()
+                .map(|capture| capture.tag)
+                .filter(|tag| die_capture(*tag)),
         );
     }
+}
+
+/// A number of a die roll that only its capture holds.
+fn die_capture(tag: u16) -> bool {
+    tag == DIE_RESULT_CAPTURE
+        || tag == crate::DIE_LOW_CAPTURE
+        || crate::DIE_FACE_CAPTURES.contains(&tag)
 }
 
 /// A test of each member of a set, which can read a hidden zone.
