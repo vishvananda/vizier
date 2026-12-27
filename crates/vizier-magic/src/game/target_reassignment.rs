@@ -643,7 +643,9 @@ fn spell_effects(
         observation: crate::game::query::TargetObservation::default(),
         query: engine.rules_query(),
         ability: ability.id,
-        groups: &ability.targets,
+        // The targets of a modal spell are those of its chosen mode.
+        groups: super::triggers::selected_mode_targets(ability, &spell.choices)
+            .unwrap_or(&ability.targets),
         choices: &spell.choices,
         source_controller: spell.controller,
         source: ObjectReference::Live(stack_object),
