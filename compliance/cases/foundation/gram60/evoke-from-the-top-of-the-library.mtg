@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gram60.evoke_from_the_top_of_the_library";
+case = "A card with evoke on top of the library with Future Sight is cast for its evoke cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["118.9", "702.74a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "24d0f5e7-0d9e-4b76-900e-a7274e80312d" as $card; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

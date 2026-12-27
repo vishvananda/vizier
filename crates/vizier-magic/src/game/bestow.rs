@@ -125,8 +125,7 @@ pub(super) fn can_offer(
     object: ObjectId,
     prohibited: &[vizier_content_magic::ExpansionCode],
 ) -> bool {
-    if cost_id(engine, object).is_none() || !engine.can_play_card_from_hand_or_exile(object, player)
-    {
+    if cost_id(engine, object).is_none() || !engine.may_cast_bestowed(player, object) {
         return false;
     }
     let meta = super::MagicCommandMeta {
