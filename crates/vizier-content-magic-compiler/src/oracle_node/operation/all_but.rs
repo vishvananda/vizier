@@ -161,7 +161,10 @@ fn permanents(
                 ObjectPredicate::ControlledByOpponentOf(0),
                 scope.controller(),
             ),
-            ChoosingPlayers::Others | ChoosingPlayers::Owners | ChoosingPlayers::Arranger => {
+            ChoosingPlayers::Others
+            | ChoosingPlayers::Owners
+            | ChoosingPlayers::Arranger
+            | ChoosingPlayers::Named => {
                 return Err(lowering.refuse(
                     "ObjectSet",
                     printed,

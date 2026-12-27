@@ -639,6 +639,15 @@ fn once_each(scope: &mut Scope, set: Register) -> Register {
     out
 }
 
+/// The choosers of a loop: a set of players, or "that player" of the event
+/// alone.
+fn loop_choosers(domain: &ir::PlayerSet) -> Option<ChoosingPlayers> {
+    if matches!(domain, ir::PlayerSet::One(ir::PlayerRef::EventSubject)) {
+        return Some(ChoosingPlayers::Named);
+    }
+    choosing_players(domain)
+}
+
 /// The players of a set that the joint choice can ask.
 pub(super) fn choosing_players(domain: &ir::PlayerSet) -> Option<ChoosingPlayers> {
     if matches!(domain, ir::PlayerSet::All) {
@@ -665,7 +674,7 @@ fn lower_choice(
     binding: u32,
     body: &Choice<'_>,
 ) -> Lowered<()> {
-    let Some(choosers) = choosing_players(domain) else {
+    let Some(choosers) = loop_choosers(domain) else {
         return Err(lowering.refuse(
             "PlayerSet",
             domain,
@@ -713,7 +722,13 @@ fn lower_choice(
     let candidates = lowering.field("objects", |lowering| {
         candidates(lowering, scope, domain, body.objects, binding)
     })?;
-    let player = scope.controller();
+    let player = if let ir::PlayerSet::One(named) = domain {
+        lowering.field("players", |lowering| {
+            players::lower_player(lowering, scope, named)
+        })?
+    } else {
+        scope.controller()
+    };
     let (relation, tested) = match &condition {
         Some(condition) if !candidates.hands => (
             choosers.operand() + TESTED_CHOICE,
@@ -850,7 +865,7 @@ fn lower_one_of_each(
     body: &Choice<'_>,
     kinds: &[ir::ObjectSet],
 ) -> Lowered<()> {
-    let choosers = choosing_players(domain).expect("the caller knows these players");
+    let choosers = loop_choosers(domain).expect("the caller knows these players");
     let sets = [GATHERED_OBJECTS_CAPTURE, GATHERED_OBJECTS_CAPTURE]
         .map(|first| receipt::gathered_set(scope, first, ValueType::ObjectSet));
     let [Some(chosen), Some(candidates)] = sets else {
@@ -1008,7 +1023,7 @@ fn lower_consumer(
         .joint_choices
         .get(&choice.0)
         .map(|joint| joint.choosers);
-    if scope.loop_player.is_some() || choosing_players(domain) != choosers {
+    if scope.loop_player.is_some() || loop_choosers(domain) != choosers {
         return Err(lowering.refuse(
             "PlayerSet",
             domain,
