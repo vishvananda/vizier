@@ -695,24 +695,40 @@ fn undefined_host(
 }
 
 /// A scry is a look whose other cards stay in the library (rule 701.22a). The
-/// rules that replace its number apply before the cards are seen.
+/// rules that replace its number, or draw its cards instead, apply before the
+/// cards are seen.
 fn count_scry(
     queries: &dyn RuntimeQueries,
     effects: &mut [ProgramEffect],
 ) -> Result<(), EvaluationError> {
-    if let Some(ProgramEffect::CoreAction(CoreActionEffect::ReorderRegionTop {
+    let Some(effect) = effects.last_mut() else {
+        return Ok(());
+    };
+    let ProgramEffect::CoreAction(CoreActionEffect::ReorderRegionTop {
         player,
         region,
         count,
         destination: Some(destination),
-    })) = effects.last_mut()
-        && destination == region
-    {
-        let number = queries
-            .scried_number(*player, i64::from(*count))
-            .unwrap_or(i64::from(*count));
-        *count = u16::try_from(number.min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)))
-            .map_err(|_| EvaluationError::InvalidActionCount(number))?;
+    }) = effect
+    else {
+        return Ok(());
+    };
+    if destination != region {
+        return Ok(());
+    }
+    let player = *player;
+    let number = queries
+        .scried_number(player, i64::from(*count))
+        .unwrap_or(i64::from(*count));
+    let number = u16::try_from(number.min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)))
+        .map_err(|_| EvaluationError::InvalidActionCount(number))?;
+    if number > 0 && queries.scry_is_drawn(player) == Some(true) {
+        *effect = ProgramEffect::Proposal(super::EvaluatedProposal::Draw {
+            player,
+            count: number.into(),
+        });
+    } else {
+        *count = number;
     }
     Ok(())
 }
