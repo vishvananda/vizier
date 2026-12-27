@@ -17,11 +17,18 @@ type AttachmentsByHost = BTreeMap<ObjectId, Vec<ObjectId>>;
 struct Attachments {
     by_host: AttachmentsByHost,
     host_of: BTreeMap<ObjectId, ObjectId>,
+    /// When each attached source became attached (rule 613.7e).
+    since: BTreeMap<ObjectId, super::Timestamp>,
 }
 
 impl Attachments {
     /// Keeps the first host of a source, in relation order.
     fn insert(&mut self, relation: &super::RelationState) {
+        if let (RelationKind::Attachment, RelationEndpoint::Object(source)) =
+            (relation.kind, relation.from)
+        {
+            self.since.insert(source, relation.created_at);
+        }
         if let (
             RelationKind::Attachment,
             RelationEndpoint::Object(source),
@@ -123,6 +130,26 @@ impl MagicState {
         source: ObjectId,
     ) -> Option<ObjectId> {
         self.attachments(game).ok()?.host_of.get(&source).copied()
+    }
+
+    /// When `source` became attached to what it is attached to now. A change
+    /// of an attachment renews the answers of both its ends, so a source that
+    /// is attached to nothing has read nothing beyond its own record.
+    pub(crate) fn attached_since(
+        &self,
+        game: GameInstanceId,
+        source: ObjectId,
+    ) -> Option<super::Timestamp> {
+        let since = self
+            .attachment_index(game)
+            .ok()?
+            .since
+            .get(&source)
+            .copied();
+        if since.is_some() {
+            super::note_board_read();
+        }
+        since
     }
 
     fn attachments(&self, game: GameInstanceId) -> Result<&Attachments, CharacteristicError> {
