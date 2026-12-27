@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow62.a_public_vote_of_a_player_who_left_still_counts";
+case = "A vote that was cast in the open stays when its voter leaves before the last vote";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["800.4a", "800.4i"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "8b886623-5c96-48dd-a3d2-fd5865c58ff5" as $subject { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "24e48968-bfeb-4965-9e06-8b04397fcb53" as $reserve; card oracle "24e48968-bfeb-4965-9e06-8b04397fcb53" as $third; card oracle "24e48968-bfeb-4965-9e06-8b04397fcb53" as $second; card oracle "24e48968-bfeb-4965-9e06-8b04397fcb53" as $first; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $subject choice 0 = 1;
+  B choose for $subject choice 0 = 1;
+  B concede;
+  C choose for $subject choice 0 = 2;
+}
