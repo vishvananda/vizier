@@ -196,7 +196,16 @@ impl HistoryMoveQuery {
                 ..
             }
         );
-        recorded(predicate, cast)
+        // A permanent can enter face down as much as a spell can be cast so
+        // (rules 708.3 and 708.4).
+        let entry = matches!(
+            self.event,
+            HistoryEvent::Move {
+                to: Some(HistoryZone::Battlefield),
+                ..
+            }
+        );
+        recorded(predicate, cast, entry)
     }
 
     /// The count of the moves from `from` to `to`.
@@ -397,15 +406,15 @@ impl HistoryMoveQuery {
 /// name.
 #[must_use]
 pub fn history_predicate(predicate: &ObjectPredicate) -> bool {
-    recorded(predicate, false)
+    recorded(predicate, false, false)
 }
 
-fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
+fn recorded(predicate: &ObjectPredicate, cast: bool, entry: bool) -> bool {
     match predicate {
         ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
-            members.iter().all(|member| recorded(member, cast))
+            members.iter().all(|member| recorded(member, cast, entry))
         }
-        ObjectPredicate::Not(member) => recorded(member, cast),
+        ObjectPredicate::Not(member) => recorded(member, cast, entry),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Subtype(_)
@@ -425,6 +434,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         ObjectPredicate::Keyword(_) => cast,
         ObjectPredicate::State(fact) => {
             cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
+                || entry && matches!(fact, ObjectStateFact::FaceDown)
         }
         ObjectPredicate::Modified
         | ObjectPredicate::HasCounter

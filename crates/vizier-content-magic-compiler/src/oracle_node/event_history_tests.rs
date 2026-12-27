@@ -163,12 +163,8 @@ fn a_hand_cast_names_the_origin() {
 
 #[test]
 fn a_characteristic_a_move_does_not_keep_is_refused() {
-    for text in [
-        "At the beginning of your end step, if a creature with flying entered the battlefield under your control this turn, draw a card.",
-        "At the beginning of your end step, if a face-down creature entered the battlefield under your control this turn, draw a card.",
-    ] {
-        assert!(counts("Creature", text).is_none(), "lowered: {text}");
-    }
+    let text = "At the beginning of your end step, if a creature with flying entered the battlefield under your control this turn, draw a card.";
+    assert!(counts("Creature", text).is_none(), "lowered: {text}");
 }
 
 /// The private choice of a targeted player resumes with a printed number or

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.tunnel-tipster-turned-down-later";
+case = "A creature that entered face up and turns face down later does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Tunnel Tipster"];
+covers = ["708.3", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "8d0bf685-e521-4d72-acc6-86794f685ce2" as $tip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73714a40-5e8d-4aea-87fe-5aa0db53d6ff" as $wall { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A cast $wall;
+  A activate $wall ability printed 2;
+  A cast $elf;
+  A pass priority;
+  B pass priority;
+}

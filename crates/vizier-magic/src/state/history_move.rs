@@ -47,7 +47,8 @@ pub struct HistoryMove {
     /// The cast spell was kicked (rule 702.33d). Only a cast records this and
     /// the two facts that follow it.
     pub kicked: bool,
-    /// The spell was cast face down (rule 708.4).
+    /// The spell was cast face down, or the permanent entered so (rules
+    /// 708.3 and 708.4).
     pub face_down: bool,
     /// The keywords the spell had as it was cast, in ascending order, each
     /// once.
@@ -85,8 +86,9 @@ impl HistoryMove {
     pub fn consistent(&self) -> bool {
         (!self.attacked || !self.departed && self.from.is_none() && self.to.is_none())
             && (!self.sacrificed || self.departed && self.from == Some(HistoryZone::Battlefield))
-            && (self.to == Some(HistoryZone::Stack)
-                || !self.kicked && !self.face_down && self.keywords.is_empty())
+            && (self.to == Some(HistoryZone::Stack) || !self.kicked && self.keywords.is_empty())
+            && (matches!(self.to, Some(HistoryZone::Stack | HistoryZone::Battlefield))
+                || !self.face_down)
             && self.keywords.windows(2).all(|pair| pair[0] < pair[1])
             && self.damage.is_none_or(|damage| {
                 !(self.departed || self.attacked || self.sacrificed)
