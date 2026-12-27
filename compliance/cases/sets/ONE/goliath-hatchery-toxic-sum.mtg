@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ONE.goliath-hatchery-toxic-sum";
+case = "Goliath Hatchery counts the sum of the printed toxic and the toxic that an Equipment gives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Goliath Hatchery"];
+covers = ["702.164b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 3}; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "c4d65bcd-f6c5-40c3-825d-06b5183e7dbe" as $hatch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6e42da0c-151e-468d-91cb-5a5b117a9298" as $rex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8026533d-c0e7-48b7-9e1a-9a370899aa57" as $inj { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a6; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A activate $inj ability printed 2 targeting $rex;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $hatch choice 0 = $rex;
+}
