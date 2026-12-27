@@ -16,3 +16,12 @@ fn a_nested_instruction_reads_the_attachments_of_a_target_that_stayed() {
          creature.",
     ));
 }
+
+#[test]
+fn an_attached_activation_offers_a_payment_to_copy_the_ability() {
+    assert!(lowers(
+        "Artifact — Equipment",
+        "Whenever an ability of equipped creature is activated, if it isn't a mana ability, you \
+         may pay {1}. If you do, copy that ability. You may choose new targets for the copy.",
+    ));
+}

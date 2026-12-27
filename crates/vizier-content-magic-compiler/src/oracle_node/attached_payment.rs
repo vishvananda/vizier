@@ -33,11 +33,11 @@ pub(super) fn lower(
         && scope.extent == Extent::Whole
         && index == 0
         && scope.emitter.body_is_empty()
-        && matches!(
-            scope.subject_role,
-            event_subject::Role::AttachedActivatedStackAbility
-                | event_subject::Role::AttachedCombat
-        )
+        && (scope.subject_role == event_subject::Role::AttachedCombat
+            // A payment without a consequence for declining, such as one
+            // that copies the ability, takes the general payment path.
+            || scope.subject_role == event_subject::Role::AttachedActivatedStackAbility
+                && declines_with_effect(instructions.get(1)))
         && let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice()
     {
         return Some(
@@ -102,6 +102,15 @@ pub(super) fn lower(
         }
     }
     None
+}
+
+/// Whether the instruction after the payment does something when it is
+/// declined.
+fn declines_with_effect(next: Option<&ir::Instruction>) -> bool {
+    matches!(
+        next,
+        Some(ir::Instruction::If { otherwise, .. }) if !otherwise.instructions.is_empty()
+    )
 }
 
 /// Consume only the receipt produced by the preceding attached payment.
