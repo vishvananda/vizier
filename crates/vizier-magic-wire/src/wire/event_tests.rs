@@ -264,6 +264,7 @@ fn copy_state_and_stack_target_events_round_trip() {
         copied_from: crate::state::ObjectReference::Live(target),
         established_at: crate::state::Timestamp(12),
         beneath: Vec::new(),
+        other_face: None,
     };
     let copy_event = CommittedEvent {
         sequence: EventSeq(12),

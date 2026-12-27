@@ -346,6 +346,10 @@ pub struct CopyState<O = ObjectReference, T = Timestamp> {
     /// Older copy layers that this one hides, oldest first (CR 613.7).
     /// Their own lists are empty. A copy without a duration keeps none.
     pub beneath: Vec<CopyState<O, T>>,
+    /// The values of the other face of a double-faced token; `copiable` holds
+    /// those of the face that is up (rule 707.8a). Absent for all other
+    /// copies.
+    pub other_face: Option<Box<CopiableValues>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

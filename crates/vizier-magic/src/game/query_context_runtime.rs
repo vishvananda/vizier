@@ -1764,13 +1764,9 @@ impl RuntimeQueries for RulesQuery<'_> {
         }
         match property {
             CardProperty::DoubleFaced => match substrate {
-                CardSubstrate::Token { definition, .. } => Some(
-                    self.pack
-                        .catalog()
-                        .token(*definition)?
-                        .transform_into
-                        .is_some(),
-                ),
+                CardSubstrate::Token { .. } => {
+                    Some(crate::state::token_has_two_faces(card, self.pack.catalog()))
+                }
                 CardSubstrate::Components { definition, .. }
                 | CardSubstrate::Virtual { definition, .. } => {
                     let catalog = self.pack.catalog();

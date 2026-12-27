@@ -1,5 +1,5 @@
 use super::{CardLikeRepresentation, DayNight, FaceOrientation};
-use vizier_content_magic::{DefinitionCatalog, KeywordAbilityId, Layout};
+use vizier_content_magic::{DefinitionCatalog, FaceDefId, KeywordAbilityId, Layout};
 
 pub(super) fn select_face(
     catalog: &DefinitionCatalog,
@@ -8,6 +8,18 @@ pub(super) fn select_face(
     card: &mut CardLikeRepresentation,
 ) {
     if designation != DayNight::Night || card.face.face_down.is_some() {
+        return;
+    }
+    if super::token_has_two_faces(card, catalog) {
+        // A token copy that is made at night enters on its night face.
+        if card.face.orientation == FaceOrientation::Normal
+            && let Some(copy) = &mut card.copy
+            && daybound.is_some_and(|id| copy.copiable.keywords.contains(&id))
+        {
+            card.face.face = FaceDefId::from_index(1);
+            card.face.orientation = FaceOrientation::Transformed;
+            super::turn_over(copy);
+        }
         return;
     }
     let Some(definition) = card.card_definition().and_then(|id| catalog.card(id)) else {

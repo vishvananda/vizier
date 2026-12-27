@@ -347,6 +347,7 @@ pub(super) fn land_copy(
         copiable,
         copied_from: ObjectReference::Live(source),
         beneath: Vec::new(),
+        other_face: None,
     })
 }
 
@@ -407,6 +408,7 @@ pub(super) fn prepare_entrant(
                 copiable,
                 copied_from: ObjectReference::Live(source),
                 beneath: Vec::new(),
+                other_face: None,
             });
         }
         used.push(ability);
@@ -472,6 +474,7 @@ fn prepare(
         copiable: prospective,
         copied_from: ObjectReference::Live(source),
         beneath: Vec::new(),
+        other_face: None,
     });
     let mut host_pending = false;
     if next.is_none()

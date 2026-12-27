@@ -1,6 +1,6 @@
 //! Fixed base stats are part of the token's copiable values, not a layer-seven bonus.
 use super::{
-    EngineFault, MagicEngine, MagicEventKind, ObjectReference, PlayerId, TokenDefId,
+    CopiedValues, EngineFault, MagicEngine, MagicEventKind, ObjectReference, PlayerId, TokenDefId,
     plan_with_copiable_values,
 };
 pub(super) fn plan(
@@ -17,19 +17,24 @@ pub(super) fn plan(
         .rules_query()
         .reference_object(copied)
         .ok_or(EngineFault::Characteristics)?;
-    let mut copiable =
-        crate::state::values_to_copy(object, engine.pack.catalog(), &engine.characteristic_rules)
-            .map_err(|_| EngineFault::Characteristics)?;
-    if token_characteristics {
-        let token = engine
-            .pack
-            .catalog()
-            .token(definition)
-            .ok_or(EngineFault::AbilityDefinition)?;
-        super::copy_characteristics::apply(&mut copiable, token);
-    }
-    copiable.power = Some(stats.0.into());
-    copiable.toughness = Some(stats.1.into());
+    let mut values = CopiedValues::of(engine, object)?;
+    let token = token_characteristics
+        .then(|| {
+            engine
+                .pack
+                .catalog()
+                .token(definition)
+                .ok_or(EngineFault::AbilityDefinition)
+        })
+        .transpose()?;
+    values.change_each_face(|copiable| {
+        if let Some(token) = token {
+            super::copy_characteristics::apply(copiable, token);
+        }
+        copiable.power = Some(stats.0.into());
+        copiable.toughness = Some(stats.1.into());
+        Ok(())
+    })?;
     plan_with_copiable_values(
         engine,
         source,
@@ -37,6 +42,6 @@ pub(super) fn plan(
         definition,
         1,
         (pending, None),
-        (copied, copiable),
+        (copied, values),
     )
 }

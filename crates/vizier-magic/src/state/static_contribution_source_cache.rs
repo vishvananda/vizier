@@ -223,6 +223,7 @@ mod tests {
             copied_from: ObjectReference::Live(id),
             established_at: timestamp,
             beneath: Vec::new(),
+            other_face: None,
         }));
         let object = engine.state.objects().get(id).unwrap();
         let copied = cache

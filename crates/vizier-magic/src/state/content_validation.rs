@@ -127,25 +127,24 @@ pub(crate) fn validate_card_like_content<O, C, T, E>(
         .copy
         .iter()
         .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
+        .flat_map(|layer| std::iter::once(&layer.copiable).chain(layer.other_face.as_deref()))
     {
         if copy
-            .copiable
             .mana_cost
             .is_some_and(|cost| catalog.cost(cost).is_none())
         {
             return Err(StateContentError::UnknownSemantic);
         }
-        validate_name(catalog, copy.copiable.name)?;
+        validate_name(catalog, copy.name)?;
         if copy
-            .copiable
             .mana_cost
             .is_some_and(|cost| catalog.cost(cost).is_none())
         {
             return Err(StateContentError::UnknownSemantic);
         }
-        validate_type_line(catalog, &copy.copiable.type_line)?;
-        validate_abilities(catalog, &copy.copiable.abilities)?;
-        validate_keywords(catalog, &copy.copiable.keywords)?;
+        validate_type_line(catalog, &copy.type_line)?;
+        validate_abilities(catalog, &copy.abilities)?;
+        validate_keywords(catalog, &copy.keywords)?;
     }
     if let Some(payment) = card_like.face.mask_payment.as_deref() {
         if payment.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {

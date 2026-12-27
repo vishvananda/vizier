@@ -59,6 +59,7 @@ impl vizier_engine::object_copy::CopyFactory for Factory<'_> {
             copied_from: source.clone(),
             established_at: timestamp,
             beneath: Vec::new(),
+            other_face: None,
         }));
         object.id = self.copy;
         object.role = ObjectRole::ZoneCard;

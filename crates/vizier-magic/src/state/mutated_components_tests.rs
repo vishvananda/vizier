@@ -165,6 +165,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
             copied_from: ObjectReference::Live(target),
             established_at: Timestamp(0),
             beneath: Vec::new(),
+            other_face: None,
         }));
         let copied = derive_copiable_values(
             &state,
@@ -220,6 +221,7 @@ fn copy_source(
         copied_from: ObjectReference::Live(target),
         established_at: Timestamp(0),
         beneath: Vec::new(),
+        other_face: None,
     }));
 
     (flying, ability)

@@ -5,7 +5,7 @@ use crate::state::{
     CharacteristicRules, DayNight, FaceOrientation, MagicEventKind, MagicState, ObjectRole,
     ZoneKind,
 };
-use vizier_content_magic::Layout;
+use vizier_content_magic::{FaceDefId, Layout};
 
 pub(super) fn synchronize(
     state: &MagicState,
@@ -68,25 +68,12 @@ pub(super) fn synchronize(
         if card.face.face_down.is_some() {
             continue;
         }
-        let Some(definition) = card
-            .card_definition()
-            .and_then(|id| pack.catalog().card(id))
-        else {
-            continue;
-        };
-        if definition.layout != Layout::Transform {
-            continue;
-        }
-        let [front, back] = definition.faces.as_slice() else {
+        let Some((on_front, [front, back])) = sides(query, card) else {
             continue;
         };
         let next = match designation {
-            DayNight::Night if day && card.face.face == *front => {
-                Some((*back, FaceOrientation::Transformed))
-            }
-            DayNight::Day if night && card.face.face == *back => {
-                Some((*front, FaceOrientation::Normal))
-            }
+            DayNight::Night if day && on_front => Some((back, FaceOrientation::Transformed)),
+            DayNight::Day if night && !on_front => Some((front, FaceOrientation::Normal)),
             _ => None,
         };
         if let Some((face, orientation)) = next {
@@ -102,6 +89,25 @@ pub(super) fn synchronize(
         }
     }
     Ok(mutations)
+}
+
+/// Whether the front face is up, and both faces, of a card or token that a
+/// day and night change can transform.
+fn sides(
+    query: RulesQuery<'_>,
+    card: &crate::state::CardLikeRepresentation,
+) -> Option<(bool, [FaceDefId; 2])> {
+    if crate::state::token_has_two_faces(card, query.pack.catalog()) {
+        let faces = [FaceDefId::from_index(0), FaceDefId::from_index(1)];
+        return Some((card.face.orientation == FaceOrientation::Normal, faces));
+    }
+    let definition = query.pack.catalog().card(card.card_definition()?)?;
+    let [front, back] = definition.faces.as_slice() else {
+        return None;
+    };
+    let on_front = card.face.face == *front;
+    (definition.layout == Layout::Transform && (on_front || card.face.face == *back))
+        .then_some((on_front, [*front, *back]))
 }
 
 /// Rule 731.1: an instruction that it becomes day or night. Nothing changes

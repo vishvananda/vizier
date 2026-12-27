@@ -433,6 +433,7 @@ pub(crate) mod meld_value {
                 copied_from: ObjectReference::Live(object),
                 established_at: state.next_timestamp,
                 beneath: Vec::new(),
+                other_face: None,
             }));
             let query = RulesQuery::new(&copied, pack, rules);
             assert_eq!(
