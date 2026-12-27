@@ -776,6 +776,16 @@ fn lower_contribution_change(
         && vocabulary::same_name_bands(lowering, granted)
     {
         Ok(vec![Change::Keyword(GrantedKeyword::BandsWithOther)])
+    } else if let ir::Change::GrantAbility(granted) = change
+        && vocabulary::umbra_armor(granted)
+        && matches!(
+            written,
+            ir::EffectSubjects::Objects(ir::ObjectSet::Zone { .. })
+        )
+    {
+        // The engine asks for this keyword by its name alone. It is an
+        // ability of an Aura (rule 702.89a), so a host is no recipient.
+        Ok(vec![Change::Keyword(GrantedKeyword::UmbraArmor)])
     } else if let Some(creature) = grant_source
         && matches!(change, ir::Change::GrantAbility(..))
     {

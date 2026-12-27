@@ -422,6 +422,13 @@ impl RuntimeQueries for LayerView<'_> {
     fn object_attachments(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
         self.raw.object_attachments(object)
     }
+    // What an object is attached to is a relation, which no layer changes.
+    fn attached_object(
+        &self,
+        source: &ObjectReference,
+    ) -> crate::game::evaluator::RuntimeLookup<ObjectReference> {
+        crate::game::evaluator::RuntimeQueries::attached_object(&self.raw, source)
+    }
     fn chosen_quality(
         &self,
         source: &ObjectReference,

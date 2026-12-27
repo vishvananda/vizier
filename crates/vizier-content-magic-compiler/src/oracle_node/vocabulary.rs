@@ -1153,6 +1153,23 @@ pub(super) fn type_or_subtype_union(
     }
 }
 
+/// Whether a granted ability is umbra armor with no operand (rule 702.89).
+pub(super) fn umbra_armor(granted: &ir::Ability) -> bool {
+    let mut ability = granted;
+    while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
+        ability = inner;
+    }
+    matches!(
+        ability,
+        ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::UmbraArmor,
+            cost: None,
+            amount: None,
+            filter: None,
+        }
+    )
+}
+
 #[cfg(test)]
 mod vocabulary_tests {
     use super::*;

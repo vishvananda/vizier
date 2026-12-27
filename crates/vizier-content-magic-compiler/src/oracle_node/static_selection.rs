@@ -721,7 +721,8 @@ fn readable(
         }
         // The engine reads an attachment through the layers before abilities,
         // so a change of a later layer can select by what is settled there.
-        ObjectPredicate::HasAttached(member) if before_abilities(member) => COLOR,
+        ObjectPredicate::HasAttached(member) | ObjectPredicate::AttachedTo(member)
+            if before_abilities(member) => COLOR,
         ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }

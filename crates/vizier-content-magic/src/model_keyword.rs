@@ -43,6 +43,8 @@ pub enum GrantedKeyword {
     /// Read by predicates and by the timing of a cast (rule 702.8), printed
     /// or granted.
     Flash,
+    /// Rule 702.89, which a static ability can give an Aura.
+    UmbraArmor,
 }
 
 impl GrantedKeyword {
@@ -80,6 +82,7 @@ impl GrantedKeyword {
             Self::DoubleStrike => "Double strike",
             Self::Fear => "Fear",
             Self::Flash => "Flash",
+            Self::UmbraArmor => "Umbra armor",
             Self::Flanking => "Flanking",
             Self::Flying => "Flying",
             Self::Forestwalk => "Forestwalk",
@@ -122,6 +125,7 @@ impl GrantedKeyword {
             Self::DoubleStrike => 21,
             Self::Fear => 7,
             Self::Flash => 38,
+            Self::UmbraArmor => 44,
             Self::Flanking => 27,
             Self::Flying => 1,
             Self::Forestwalk => 12,
@@ -202,6 +206,7 @@ impl GrantedKeyword {
             38 => Some(Self::Flash),
             42 => Some(Self::HexproofFromDescribed),
             43 => Some(Self::Landwalk),
+            44 => Some(Self::UmbraArmor),
             _ => None,
         }
     }
