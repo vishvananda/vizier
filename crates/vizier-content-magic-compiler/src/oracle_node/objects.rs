@@ -1131,6 +1131,10 @@ pub fn lower_objects(
     {
         return matching_permanents(lowering, scope, pool, predicate);
     }
+    // "One of them from your graveyard": the described members of the event.
+    if let Some(members) = super::event_members::described(lowering, scope, objects) {
+        return members;
+    }
     // Match only the committed successor incarnations that remain in their
     // explicitly named shared zone. A bare transition can instead need last
     // known characteristics after that incarnation leaves, so it is refused.

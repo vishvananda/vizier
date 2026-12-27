@@ -14,9 +14,9 @@ use vizier_rules::{Capability, Operation, Register, SelectorKind, ValueType};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::objects::Objects;
+use super::objects::{self, Objects};
 use super::trigger::NodeTrigger;
-use super::{event_attack, frame};
+use super::{event_attack, filter, frame};
 use crate::{
     AbilityZone, TriggerCapture, TriggerEventKind, TriggerObservationCondition, TriggerSpec,
     TriggerSubject,
@@ -81,6 +81,10 @@ impl Members {
             crossing,
             input: None,
         }
+    }
+    /// The program's input that holds them, once an instruction read it.
+    pub(super) fn input(self) -> Option<Register> {
+        self.input
     }
     /// How the event's move crossed a graveyard, if it did.
     pub(super) fn crossing(self) -> Option<Crossing> {
@@ -193,6 +197,45 @@ pub(super) fn acted(
         present,
         vizier_rules::MAXIMUM_BOUNDED_ITEMS,
     )))
+}
+
+/// The members in a graveyard that fit a description (rule 608.2d). `None`
+/// when the set is not a description of the event's members there.
+pub(super) fn described(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Objects>> {
+    let ir::ObjectSet::Matching {
+        objects: inner,
+        filter,
+    } = objects
+    else {
+        return None;
+    };
+    let ir::ObjectSet::InZone {
+        objects: members,
+        zone: ir::EventZone::Graveyard,
+    } = inner.as_ref()
+    else {
+        return None;
+    };
+    scope.event_members?.group.names(members).then(|| {
+        let filter = lowering.field("filter", |lowering| {
+            filter::lower_filter(lowering, scope, filter)
+        })?;
+        // A member that left the graveyard is a new object (rule 400.7), so
+        // the members that are present are there still.
+        let Some(Objects::Set(set, maximum)) = acted(lowering, scope, members).transpose()? else {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                inner,
+                NodeCapability::Slot("set of members"),
+            ));
+        };
+        let out = objects::select_matching(lowering, scope, set, maximum, filter)?;
+        Ok(Objects::Set(out, maximum))
+    })
 }
 
 /// The only condition of the trigger is that its controller is the monarch

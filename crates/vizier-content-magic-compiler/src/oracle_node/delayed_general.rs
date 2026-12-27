@@ -411,6 +411,10 @@ pub(super) fn lower(
         let own = [
             scope.bindings.bound_controller(),
             scope.bindings.bound_source_object(),
+            // The members of the event stay with this ability.
+            scope
+                .event_members
+                .and_then(super::super::event_members::Members::input),
         ];
         let reads_event = scope.resolution == Resolution::Triggered
             && scope.emitter.parameters().iter().any(|parameter| {

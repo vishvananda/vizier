@@ -188,13 +188,12 @@ fn a_payment_moves_the_discarded_card_and_names_it_in_exile() {
         "{U}: Each player reveals the top card of their library. You may put the revealed cards into their owners' graveyards. If you don't, each player draws a card.",
     )
     .unwrap();
-    // One trigger for a whole batch of discards keeps none of its cards.
-    let error = compile(
+    // The payment chooses among the discarded cards of the batch.
+    compile(
         "Creature",
         "Whenever you discard one or more nonland cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
     )
-    .expect_err("a batch of discarded cards");
-    assert!(error.contains("objects of a grouped event"), "{error}");
+    .unwrap();
 }
 
 #[test]

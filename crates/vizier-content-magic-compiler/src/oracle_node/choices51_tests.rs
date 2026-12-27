@@ -121,8 +121,8 @@ fn token_copy_creation_accepts_multi_player_sets() {
 }
 
 /// A mandatory fixed-count cost tests that all `count` candidates exist and
-/// selects them together (rules 118.3 and 118.12). A batch of discarded cards
-/// that is not recorded still refuses.
+/// selects them together (rules 118.3 and 118.12). A payment can choose among
+/// the discarded cards of a batch.
 #[test]
 fn mandatory_fixed_count_move_cost_lowers() {
     let egon = audit(
@@ -133,16 +133,13 @@ fn mandatory_fixed_count_move_cost_lowers() {
         egon.iter().all(|ability| ability.refusals.is_empty()),
         "{egon:?}"
     );
-    let refused = audit(
+    let paid = audit(
         "Creature",
         "Whenever you discard one or more nonland cards, you may exile one of them from your graveyard. If you do, you may cast it this turn.",
     );
     assert!(
-        refused
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| format!("{refusal:?}").contains("objects of a grouped event")),
-        "{refused:?}"
+        paid.iter().all(|ability| ability.refusals.is_empty()),
+        "{paid:?}"
     );
 }
 
