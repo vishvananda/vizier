@@ -278,7 +278,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
             CardProperty::WasKicked | CardProperty::Transformed => false,
         },
         ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::Modified
         | ObjectPredicate::Token
         | ObjectPredicate::Tapped

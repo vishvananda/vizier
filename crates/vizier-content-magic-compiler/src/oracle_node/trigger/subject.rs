@@ -281,7 +281,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::Colorless
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::Compare { .. }

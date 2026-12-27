@@ -92,6 +92,7 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(20);
             encoder.hash(**name);
         }
+        ObjectPredicate::ControlledByMonarch => encoder.u8(63),
         ObjectPredicate::CountsAsNamed(name) => {
             encoder.u8(62);
             encoder.hash(**name);
@@ -372,6 +373,7 @@ fn decode_node<E: From<CodecError>>(
         15 => ObjectPredicate::Blocking,
         20 => ObjectPredicate::CardName(Box::new(decoder.hash()?)),
         62 => ObjectPredicate::CountsAsNamed(Box::new(decoder.hash()?)),
+        63 => ObjectPredicate::ControlledByMonarch,
         16 => ObjectPredicate::Colorless,
         17 => {
             let tag = decoder.u8()?;

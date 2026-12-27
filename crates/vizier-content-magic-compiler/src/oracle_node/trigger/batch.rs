@@ -466,6 +466,7 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::State(fact) => *fact == vizier_rules::ObjectStateFact::Commander,
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasCounter

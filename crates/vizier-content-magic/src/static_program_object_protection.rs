@@ -51,6 +51,7 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -121,6 +122,7 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::Colorless
         | ObjectPredicate::Token
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
@@ -271,7 +273,8 @@ fn shares_input_matches_source(
             operands.get(usize::from(*source)),
             Some(crate::RuleOperand::Source)
         ),
-        ObjectPredicate::CardTypes(_)
+        ObjectPredicate::ControlledByMonarch
+        | ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless

@@ -29,7 +29,8 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
-        | ObjectPredicate::Token => true,
+        | ObjectPredicate::Token
+        | ObjectPredicate::ControlledByMonarch => true,
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Keyword(tag) => GrantedKeyword::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Compare { number, .. } => match number {
@@ -186,6 +187,7 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::Not(member) => matching_predicate_is_supported(member),
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

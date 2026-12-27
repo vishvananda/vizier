@@ -108,6 +108,7 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         ObjectPredicate::Keyword(tag) => crate::GrantedKeyword::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ControlledByMonarch
         | ObjectPredicate::DamagedThisTurnBy(_)
         | ObjectPredicate::ConvokedSource(_) => from_battlefield,
         ObjectPredicate::Compare { .. }

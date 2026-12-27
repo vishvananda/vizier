@@ -895,7 +895,7 @@ pub(super) fn last_known(
             | ObjectPredicate::Colors(_)
             | ObjectPredicate::Colorless
             | ObjectPredicate::Keyword(_)
-            | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::ControlledByOpponentOf(_) | ObjectPredicate::ControlledByMonarch
             | ObjectPredicate::OwnedBy(_)
             | ObjectPredicate::OwnedByOpponentOf(_)
             | ObjectPredicate::SameObject(_)
@@ -2537,6 +2537,9 @@ fn controlled_by(
 ) -> Lowered<Option<ObjectPredicate>> {
     Ok(Some(match players {
         ir::PlayerSet::All => return Ok(None),
+        ir::PlayerSet::One(ir::PlayerRef::Holder(ir::Designation::Monarch)) => {
+            ObjectPredicate::ControlledByMonarch
+        }
         ir::PlayerSet::One(player) => {
             ObjectPredicate::ControlledBy(inputs.player(lowering, scope, player)?)
         }
@@ -2666,6 +2669,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::Keyword(_)
             | ObjectPredicate::ControlledBy(_)
             | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::ControlledByMonarch
             | ObjectPredicate::SameObject(_)
             | ObjectPredicate::OwnedBy(_)
             | ObjectPredicate::OwnedByOpponentOf(_)
