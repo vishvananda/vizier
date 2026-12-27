@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.glacierwood-siege-sultai-no-cycling";
+case = "Sultai does not let a land card be cycled from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Glacierwood Siege"];
+covers = ["702.29a", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 3 };
+  mana B = {};
+  card oracle "295a831c-490e-42ba-afc1-dab3524a4f0c" as $card { owner = A; zone = hand; }
+  card oracle "9f8fe514-77ed-41b4-a6f3-c6f095bb97be" as $thicket { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A activate $thicket ability printed 3;
+}
