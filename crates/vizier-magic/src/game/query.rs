@@ -137,6 +137,23 @@ impl MagicEngine {
             .map(|object| object.id)
     }
 
+    /// Whether an offered choice is the departed incarnation that the card of
+    /// `object` was before (rule 609.7a). A record names the card by the
+    /// object that it is now. The runner uses it; a player is offered the
+    /// incarnation itself.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn departed_choice_matches(&self, candidate: ObjectId, object: ObjectId) -> bool {
+        let query = self.rules_query();
+        query.object(candidate).is_none()
+            && query.object(object).is_some_and(|now| {
+                self.state.last_known.iter().any(|(_, known)| {
+                    known.object.id == candidate
+                        && known.object.provenance.lineage == now.provenance.lineage
+                })
+            })
+    }
+
     /// Matches a choice's source lineage, including the current retired resolving ability.
     #[doc(hidden)]
     #[must_use]
