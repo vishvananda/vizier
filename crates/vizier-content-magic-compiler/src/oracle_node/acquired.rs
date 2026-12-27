@@ -249,7 +249,16 @@ pub(super) fn keywords_of(change: &ir::Change) -> Option<(i64, &ir::ObjectSet)> 
             ..
         }
     );
-    let held = cards || permanents || super::exile_record::names(objects);
+    // The cards of exile that a counter marks (rule 122.1).
+    let marked = matches!(
+        objects,
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
+            kind: ir::ObjectKind::Card,
+            ..
+        }
+    );
+    let held = cards || permanents || marked || super::exile_record::names(objects);
     (families != 0 && held).then_some((families, objects))
 }
 
