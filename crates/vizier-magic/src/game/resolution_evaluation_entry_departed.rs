@@ -12,8 +12,9 @@ use super::inspect;
 use crate::game::in_flight::InFlightSubject;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, DefenderRef, EntryIntegerInstruction,
-    EvaluationRequest, MagicEventKind, ProgramEvaluation, ResolutionMutation, TargetRef,
+    AttackingEntry, ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, DefenderRef,
+    EntryIntegerInstruction, EvaluationRequest, MagicEventKind, ProgramEvaluation,
+    ResolutionMutation, TargetRef,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -56,8 +57,19 @@ pub(in crate::game::resolution_evaluation) fn replayed(
     };
     let asks = super::question(view, request, &evaluation.entry_copy_answers)?.is_some()
         || super::defender::stage(view, request, subject.object()).is_some();
-    if request.recorded.is_some() || !asks {
+    if request.recorded.is_some() {
         return Ok(evaluation);
+    }
+    if !asks {
+        // No question is left, such as the one about the player whom a new
+        // attacker attacks when one defender stays (rule 508.4). A plan that
+        // creates objects names identities that the departure changes, so the
+        // instruction runs again.
+        return if creates(&request.mutations) {
+            super::public::restart(view, subject.object())
+        } else {
+            Ok(evaluation)
+        };
     }
     let answered = super::public::answered_in(view, request)?;
     super::public::rebuild_values(
@@ -68,6 +80,13 @@ pub(in crate::game::resolution_evaluation) fn replayed(
         &answered.defenders,
         &evaluation.entry_copy_answers,
     )
+}
+
+fn creates(mutations: &[ResolutionMutation]) -> bool {
+    mutations.iter().any(|mutation| {
+        matches!(mutation, ResolutionMutation::Events(events)
+            if events.iter().any(|event| matches!(event, MagicEventKind::ObjectCreated { .. })))
+    })
 }
 
 /// The objects of the plan that do not move any more.
@@ -101,6 +120,8 @@ fn remove(
 ) {
     retain(&mut request.mutations, gone);
     redirect_attacks(view, &mut request.mutations, leaving);
+    let chooses = super::defender::chooses_entry_defender(view, request, None);
+    redirect_entries(view, &mut request.mutations, leaving, chooses);
     request.values.retain(|(object, _)| !gone.contains(object));
     request.answered.retain(|object| !gone.contains(object));
     request.defenders.retain(|(object, defender)| {
@@ -160,6 +181,51 @@ fn redirect_attacks(view: &MagicEngine, mutations: &mut [ResolutionMutation], le
             for player in given {
                 crate::game::ninjutsu::add_defending_player(after, player);
             }
+        }
+    }
+}
+
+/// The same for a card that moves before it attacks: an entry whose
+/// controller chooses the defender holds the first one who stays.
+fn redirect_entries(
+    view: &MagicEngine,
+    mutations: &mut [ResolutionMutation],
+    leaving: PlayerId,
+    chooses: bool,
+) {
+    let redirect = |entry: &mut AttackingEntry| {
+        if entry.defending_player != leaving {
+            return;
+        }
+        if let Some(player) = view
+            .legal_defenders(entry.controller)
+            .into_iter()
+            .find(|player| *player != leaving)
+        {
+            entry.defender = TargetRef::Player(player);
+            entry.defending_player = player;
+        }
+    };
+    for mutation in mutations {
+        let ResolutionMutation::ConditionalZoneMove(plan) = mutation else {
+            continue;
+        };
+        if let ConditionalZoneMovePlan::Single { then, .. } = plan {
+            for followup in then {
+                if let ConditionalZoneMoveFollowup::EnterAttackingChosen(entry) = followup {
+                    redirect(entry);
+                } else if let ConditionalZoneMoveFollowup::EnterAttacking(entry) = followup
+                    && chooses
+                {
+                    redirect(entry);
+                }
+            }
+        } else if let ConditionalZoneMovePlan::Meld {
+            attacking: Some(entry),
+            ..
+        } = plan
+        {
+            redirect(entry);
         }
     }
 }

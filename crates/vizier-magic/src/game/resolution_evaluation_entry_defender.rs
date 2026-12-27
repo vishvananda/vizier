@@ -402,7 +402,7 @@ pub(in crate::game) fn resume_selection(
     resume(view, cursor, chosen.target_groups[0].targets[0].clone())
 }
 
-fn chooses_entry_defender(
+pub(super) fn chooses_entry_defender(
     view: &MagicEngine,
     request: &EntryIntegerInstruction,
     source: Option<ObjectId>,
