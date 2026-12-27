@@ -267,7 +267,7 @@ pub(super) fn declared(
                 return Err(lowering.refuse(
                     "Cost",
                     cost,
-                    NodeCapability::Engine("a kicker cost of several components"),
+                    NodeCapability::Engine("a kicker cost with X beside a component"),
                 ));
             }
             (
