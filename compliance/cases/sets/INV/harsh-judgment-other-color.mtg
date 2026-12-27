@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.harsh-judgment-other-color";
+case = "Harsh Judgment with blue chosen leaves a red spell's damage where it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Harsh Judgment"];
+covers = ["614.1a", "614.12"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {red: 1};
+  card oracle "1fa272bf-8759-4750-b40b-8e2f6972d570" as $harsh { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $harsh;
+  A choose for $harsh choice 0 = 2;
+  A pass priority;
+  B cast $shock targeting A;
+}
