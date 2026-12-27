@@ -1053,6 +1053,9 @@ pub struct Scope {
     pub(super) attached_payment: Option<AttachedPayment>,
     /// Controller of the tapped object retained by the payment executor.
     pub(super) attached_payment_player: Option<Register>,
+    /// The controller of the permanent that the source is attached to, once
+    /// an instruction outside every block read it.
+    pub(super) host_controller: Option<Register>,
     /// A host tap waiting for the combat-removal consumer in a paid branch.
     pub(super) attached_combat_payment: bool,
     pub(super) attached_combat_tap: bool,
