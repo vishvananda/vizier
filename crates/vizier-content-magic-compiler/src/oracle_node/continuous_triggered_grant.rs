@@ -477,6 +477,10 @@ pub(in crate::oracle_node) fn permanent_set(
             .target(slot.0, *index)
             .is_some_and(|target| target.permanent);
     }
+    // "Each of those creatures": a set that was chosen on the battlefield.
+    if let ir::ObjectSet::Selected(result) = set {
+        return scope.chosen_results.contains(&result.0) || scope.noted_targets.contains(&result.0);
+    }
     // Each object that a set restricts to the battlefield is a permanent
     // (rule 110.1).
     if matches!(
