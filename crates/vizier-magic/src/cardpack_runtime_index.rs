@@ -3,9 +3,29 @@
 
 use vizier_content_magic::{
     AbilityDefId, AbilityKind, AbilityTrait, AdditionalCostDefinition, CardDefId, CatalogTable,
-    DefinitionCatalog, FaceDefId, Layout, StaticCostModifier, StaticRestriction, TriggerEventKind,
-    decode_affinity, decode_static_cost_modifier,
+    DefinitionCatalog, FaceDefId, Layout, StaticCostModifier, StaticOperation, StaticRestriction,
+    TriggerEventKind, decode_affinity, decode_static_cost_modifier,
 };
+use vizier_rules::{CapturedRuleKind, Operation, Program};
+
+/// Whether the program makes a rule that goads.
+fn goads(program: &Program) -> bool {
+    let mut blocks = vec![program.operations.as_slice()];
+    while let Some(block) = blocks.pop() {
+        for operation in block {
+            if let Operation::ConstCapturedRule { value, .. } = operation
+                && matches!(
+                    value,
+                    CapturedRuleKind::Goad | CapturedRuleKind::LastingGoad
+                )
+            {
+                return true;
+            }
+            blocks.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    false
+}
 
 const HAS_EVENT_BODIES: u32 = 1 << 0;
 const HAS_ATTACHMENT_INFORMATION: u32 = 1 << 1;
@@ -17,6 +37,7 @@ const HAS_MADNESS: u32 = 1 << 6;
 const HAS_DISCARD_TO_BATTLEFIELD: u32 = 1 << 7;
 const HAS_SUSPEND: u32 = 1 << 8;
 const HAS_DAMAGE_TRIGGERS: u32 = 1 << 9;
+const HAS_GOADERS: u32 = 1 << 10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[expect(
@@ -103,6 +124,17 @@ impl PackRuntimeIndex {
                 }
                 _ => {}
             }
+        }
+        if catalog.programs.iter().any(goads)
+            || catalog.abilities.iter().any(|ability| {
+                ability.static_contributions.iter().any(|part| {
+                    catalog
+                        .static_operations(part.program)
+                        .is_ok_and(|found| found.contains(&StaticOperation::Goaded))
+                })
+            })
+        {
+            flags |= HAS_GOADERS;
         }
         let undaunted = catalog.registries.keywords.id_for("Undaunted");
         let face_spell_info = catalog.faces.map(|face| {
@@ -199,6 +231,12 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_standing_spell_rules(&self) -> bool {
         self.flags & HAS_STANDING_SPELL_RULES != 0
+    }
+
+    /// A card of the pack can goad a creature.
+    #[must_use]
+    pub(crate) const fn has_goaders(&self) -> bool {
+        self.flags & HAS_GOADERS != 0
     }
 
     #[must_use]

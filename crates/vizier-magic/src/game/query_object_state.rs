@@ -15,36 +15,19 @@ use crate::state::characteristics::{
     recorded_object_state, settled_object_state, turn_object_state,
 };
 use crate::state::{
-    EffectKind, GOAD_REQUIREMENT, LastKnownId, LastKnownState, ObjectReference, RelationEndpoint,
-    RelationKind, RuleQueryEffect, RuleQueryKind, TypedValue, duration_active,
-    static_combat_requirements,
+    LastKnownId, LastKnownState, ObjectReference, RelationEndpoint, RelationKind, goaders,
 };
 
-/// Whether an effect or a static ability goads the creature. The work is the
-/// active effects and one pass over the static abilities that match it.
+/// Whether an effect or a static ability goads the creature.
 fn goaded(query: &RulesQuery<'_>, object: ObjectId) -> Option<bool> {
-    let resolved = query.state.active_effects().any(|(_, effect)| {
-        matches!(
-            &effect.kind,
-            EffectKind::Query(RuleQueryEffect {
-                kind: RuleQueryKind::Requirement,
-                query,
-                ..
-            }) if *query == GOAD_REQUIREMENT
-        ) && duration_active(query.state, &effect.duration)
-            && effect.captured.as_slice() == [TypedValue::Object(ObjectReference::Live(object))]
-    });
-    if resolved {
-        return Some(true);
-    }
-    let stated = static_combat_requirements(
+    let goaders = goaders(
         query.state,
         query.pack.catalog(),
         query.characteristic_rules,
         object,
     )
     .ok()?;
-    Some(!stated.goaders.is_empty())
+    Some(!goaders.is_empty())
 }
 
 /// Whether last known information keeps a relation of this kind.
@@ -178,12 +161,11 @@ pub(super) fn holds(
         }
         ObjectStateFact::Suspended => query.object_is_suspended(reference),
         // Only a permanent on the battlefield is goaded.
-        ObjectStateFact::Goaded => {
-            let ObjectReference::Live(id) = reference else {
-                return None;
-            };
-            goaded(query, *id)
-        }
+        ObjectStateFact::Goaded => match reference {
+            ObjectReference::Live(id) => goaded(query, *id),
+            // Its last known information keeps a relation for each goader.
+            ObjectReference::LastKnown(id) => kept(query, *id, RelationKind::Goaded),
+        },
         // The spell and its permanent keep the record (rule 702.33d). A card
         // has none, so it is not kicked.
         ObjectStateFact::Kicked => Some(crate::game::kicker_record::times_kicked(object) >= 1),

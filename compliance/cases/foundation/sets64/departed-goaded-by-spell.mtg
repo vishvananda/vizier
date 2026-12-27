@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.sets64.departed_goaded_by_spell";
+case = "A creature goaded by a spell is still goaded after it died attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets64-departed-goaded-by-spell"];
+covers = ["701.15a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "33b401b1-cf94-4c7a-8a8a-426ac3d87bd0" as $baeloth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6" as $decorum { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib; }
+}
+
+actions {
+  A cast $decorum;
+  A attack [] at B;
+  B attack [$elf, $other] at A hold;
+  A block [$bear -> $other];
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

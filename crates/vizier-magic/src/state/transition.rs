@@ -667,7 +667,7 @@ pub(crate) fn capture_object_information(
         object: object.clone(),
         effective_owner,
         characteristics: observed_characteristics(state, catalog, rules, object)?,
-        relations: last_known_relations(state, object.id),
+        relations: departing_relations(state, catalog, rules, object)?,
         visibility: capture_visibility_scope(state, object, effective_owner)?,
     })
 }
@@ -854,6 +854,32 @@ pub(crate) fn relation_snapshots(state: &MagicState, object: ObjectId) -> Vec<Re
         to: RelationEndpoint::Object(bandmate),
     }));
     snapshots
+}
+
+/// What last known information keeps of a departing object: its relations now,
+/// and for a creature of a pack that can goad, the players who goad it.
+fn departing_relations(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: &ObjectState,
+) -> Result<Vec<RelationSnapshot>, ZoneChangeError> {
+    let mut snapshots = last_known_relations(state, object.id);
+    if matches!(object.role, super::ObjectRole::Permanent(_))
+        && rules
+            .pack
+            .as_ref()
+            .is_some_and(crate::CardPack::has_goaders)
+    {
+        let goaders = super::goaders(state, catalog, rules, object.id)
+            .map_err(ZoneChangeError::Characteristics)?;
+        snapshots.extend(goaders.into_iter().map(|player| RelationSnapshot {
+            kind: super::RelationKind::Goaded,
+            from: RelationEndpoint::Object(object.id),
+            to: RelationEndpoint::Player(player),
+        }));
+    }
+    Ok(snapshots)
 }
 
 /// The relations that last known information keeps: those of the object now,

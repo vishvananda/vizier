@@ -113,7 +113,7 @@ pub(crate) use static_selector::{is_modified, static_selector_matches};
 mod combat_grants;
 #[path = "characteristics/required_blocking.rs"]
 mod required_blocking;
-pub(crate) use required_blocking::{required_block_instances, static_combat_requirements};
+pub(crate) use required_blocking::{goaders, required_block_instances, static_combat_requirements};
 #[path = "characteristics/count_scaled.rs"]
 mod count_scaled;
 mod domain_count;
@@ -1221,6 +1221,9 @@ include!("characteristics/counter_designation.rs");
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct MatchingStaticContribution<'a> {
+    /// A bound of the selector that only the reader of the requirement can
+    /// test, because it measures another object after every layer.
+    bound: Option<Box<vizier_content_magic::SelectionPredicateDefinition>>,
     started_before_power_toughness: bool,
     excludes_creatures: bool,
     source: ObjectId,

@@ -57,3 +57,12 @@ fn a_departed_creature_knows_the_player_that_it_attacked() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_departed_creature_knows_that_it_was_goaded() {
+    let audit = super::tests::audit(
+        "Legendary Creature — Elf Shaman",
+        "Whenever a goaded attacking or blocking creature dies, you create a Treasure token.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
