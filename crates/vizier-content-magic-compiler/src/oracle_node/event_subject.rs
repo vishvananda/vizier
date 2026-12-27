@@ -187,8 +187,11 @@ impl Role {
             (E::SpellCast, S::Source) => Self::OwnCast,
             (E::AbilityActivated, S::Any)
                 if spec.controller_scope == crate::TriggerControllerScope::SourceController
-                    && spec.activation_kind_filter
-                        == crate::TriggerActivationKindFilter::NonMana =>
+                    && matches!(
+                        spec.activation_kind_filter,
+                        crate::TriggerActivationKindFilter::NonMana
+                            | crate::TriggerActivationKindFilter::Loyalty
+                    ) =>
             {
                 Self::ActivatedStackAbility
             }

@@ -26,3 +26,12 @@ fn an_otherwise_change_of_the_host_reads_the_negated_test_of_the_host() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_trigger_on_a_loyalty_activation_copies_that_ability() {
+    let audit = super::tests::audit(
+        "Artifact",
+        "Whenever you activate a loyalty ability of a Chandra planeswalker, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
