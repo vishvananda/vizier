@@ -4,6 +4,8 @@ use super::{
     RegularActivationCommit, RulesSource, rejected,
 };
 impl MagicEngine {
+    #[cold]
+    #[inline(never)]
     pub(super) fn finish_room_unlock_as_special_action(
         &mut self,
         commit: RegularActivationCommit,

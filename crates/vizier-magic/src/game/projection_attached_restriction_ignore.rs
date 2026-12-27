@@ -2,6 +2,8 @@
 //! Static special actions use the same issued object/ordinal handles as morph.
 use super::{MagicEngine, OfferBuilder, PlayerId, ViewerProjection, VisibleActionKind};
 
+#[cold]
+#[inline(never)]
 pub(super) fn object_choice(
     engine: &MagicEngine,
     viewer: PlayerId,
@@ -56,6 +58,8 @@ pub(super) fn object_choice(
     })
 }
 
+#[cold]
+#[inline(never)]
 pub(super) fn project(
     engine: &MagicEngine,
     viewer: PlayerId,

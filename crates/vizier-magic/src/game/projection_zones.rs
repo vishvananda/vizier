@@ -553,6 +553,8 @@ impl MagicEngine {
             .collect()
     }
 
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_permanent_details(
         &self,
         projection: &mut ViewerProjection,

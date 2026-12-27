@@ -900,6 +900,7 @@ impl MagicEngine {
         self.finish_prepared_paid_cast(transaction_meta, prepared, in_flight, retain_cast_face)
     }
 
+    #[inline(never)]
     fn plan_cast_object_costs(
         &self,
         meta: MagicCommandMeta,
@@ -1072,6 +1073,7 @@ impl MagicEngine {
         }
     }
 
+    #[inline(never)]
     fn locked_cast_cost(
         &self,
         subject: super::in_flight::InFlightSubject,

@@ -178,9 +178,75 @@ pub(super) fn stage_zone_changes_with_attachment(
         events,
         completed_cast,
     )?;
+    let has_request_followup = requests.iter().any(|request| {
+        request.graveyard_cast_grant.is_some()
+            || request.resolved_epic
+            || request.exiled_with.is_some()
+    });
+    let has_marked_spell_exile = events
+        .iter()
+        .skip(pre_events_len)
+        .filter_map(|event| match &event.kind {
+            MagicEventKind::ZoneChanged(batch) => Some(batch),
+            _ => None,
+        })
+        .nth(nth_zone_change)
+        .is_some_and(|batch| {
+            batch.transitions.iter().any(|transition| {
+                matches!(transition.last_known.object.role, ObjectRole::Spell(_))
+                    && transition.successors.iter().any(|successor| {
+                        successor
+                            .object
+                            .representation
+                            .card_like()
+                            .and_then(|card| card.face.cast_method)
+                            .is_some()
+                    })
+            })
+        });
+    if !shuffle_owners.is_empty()
+        || grant.is_some()
+        || holder.is_some()
+        || has_request_followup
+        || has_marked_spell_exile
+    {
+        stage_zone_change_followups(
+            transaction,
+            context,
+            &mut events,
+            pre_events_len,
+            nth_zone_change,
+            shuffle_owners,
+            grant,
+            holder,
+            instructed,
+            &requests,
+        )?;
+    }
+    Ok(events)
+}
+
+#[cold]
+#[inline(never)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "outlined rare zone-change followup passes"
+)]
+fn stage_zone_change_followups(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    events: &mut Vec<CommittedEvent>,
+    pre_events_len: usize,
+    nth_zone_change: usize,
+    shuffle_owners: Vec<vizier_core::PlayerId>,
+    grant: Option<super::super::top_exile_grant::ExileAttempt>,
+    holder: Option<vizier_core::ObjectId>,
+    instructed: &[ZoneChangeRequest],
+    requests: &[ZoneChangeRequest],
+) -> Result<(), EngineFault> {
     for owner in shuffle_owners {
         let shuffle = super::super::shuffle::library_event(transaction.state(), owner)?;
-        append_followup_events(transaction, context, &mut events, vec![shuffle])?;
+        append_followup_events(transaction, context, events, vec![shuffle])?;
     }
     let Some(batch_index) = events
         .iter()
@@ -190,9 +256,9 @@ pub(super) fn stage_zone_changes_with_attachment(
         .nth(nth_zone_change)
         .map(|(index, _)| index)
     else {
-        return Ok(events);
+        return Ok(());
     };
-    for request in requests.iter() {
+    for request in requests {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
             unreachable!("validated zone change batch index");
         };
@@ -202,10 +268,10 @@ pub(super) fn stage_zone_changes_with_attachment(
             batch,
         )?;
         if let Some(mutation) = mutation {
-            append_followup_events(transaction, context, &mut events, vec![mutation])?;
+            append_followup_events(transaction, context, events, vec![mutation])?;
         }
     }
-    for request in requests.iter() {
+    for request in requests {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
             unreachable!("validated zone change batch index");
         };
@@ -215,10 +281,10 @@ pub(super) fn stage_zone_changes_with_attachment(
             batch,
         )?;
         if let Some(mutation) = mutation {
-            append_followup_events(transaction, context, &mut events, vec![mutation])?;
+            append_followup_events(transaction, context, events, vec![mutation])?;
         }
     }
-    for request in requests.iter() {
+    for request in requests {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
             unreachable!("validated zone change batch index");
         };
@@ -228,14 +294,14 @@ pub(super) fn stage_zone_changes_with_attachment(
             batch,
         )?;
         if let Some(mutation) = mutation {
-            append_followup_events(transaction, context, &mut events, vec![mutation])?;
+            append_followup_events(transaction, context, events, vec![mutation])?;
         }
     }
     if let Some(grant) = grant
         && let Some(mutation) =
-            grant.after_arrival(context.queries.query(transaction.state()), &events)?
+            grant.after_arrival(context.queries.query(transaction.state()), events)?
     {
-        append_followup_events(transaction, context, &mut events, vec![mutation])?;
+        append_followup_events(transaction, context, events, vec![mutation])?;
     }
     let records = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
@@ -245,7 +311,7 @@ pub(super) fn stage_zone_changes_with_attachment(
             transaction.state(),
             holder,
             instructed,
-            &requests,
+            requests,
             batch,
         )
     };
@@ -255,7 +321,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         else {
             continue;
         };
-        append_followup_events(transaction, context, &mut events, vec![mutation])?;
+        append_followup_events(transaction, context, events, vec![mutation])?;
     }
     let replaced = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
@@ -269,7 +335,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         )?
     };
     if !replaced.is_empty() {
-        append_followup_events(transaction, context, &mut events, replaced)?;
+        append_followup_events(transaction, context, events, replaced)?;
     }
     let rebound = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
@@ -283,7 +349,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         )?
     };
     if !rebound.is_empty() {
-        append_followup_events(transaction, context, &mut events, rebound)?;
+        append_followup_events(transaction, context, events, rebound)?;
     }
     let epic = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
@@ -293,12 +359,12 @@ pub(super) fn stage_zone_changes_with_attachment(
             transaction.state(),
             context.pack,
             context.rules,
-            &requests,
+            requests,
             batch,
         )?
     };
     if !epic.is_empty() {
-        append_followup_events(transaction, context, &mut events, epic)?;
+        append_followup_events(transaction, context, events, epic)?;
     }
     let paradigm = {
         let MagicEventKind::ZoneChanged(batch) = &events[batch_index].kind else {
@@ -312,11 +378,13 @@ pub(super) fn stage_zone_changes_with_attachment(
         )?
     };
     if !paradigm.is_empty() {
-        append_followup_events(transaction, context, &mut events, paradigm)?;
+        append_followup_events(transaction, context, events, paradigm)?;
     }
-    Ok(events)
+    Ok(())
 }
 
+#[cold]
+#[inline(never)]
 fn append_followup_events(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,

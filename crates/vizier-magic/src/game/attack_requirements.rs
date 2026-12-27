@@ -130,7 +130,53 @@ impl AttackConditions {
                 }
             }
         }
-        let drags = Drags::read(engine, player, &dragging);
+        if required.is_empty()
+            && caps.attackers.is_empty()
+            && caps.demands.is_empty()
+            && dragging.is_empty()
+        {
+            return Some(Self {
+                player,
+                required: BTreeMap::new(),
+                alone,
+                accompanied,
+                each_combat,
+                caps,
+                drags: Drags::default(),
+                demands: Vec::new(),
+                minimum: 0,
+                places: BTreeMap::new(),
+            });
+        }
+        Some(Self::read_required_slow(
+            engine,
+            player,
+            required,
+            caps,
+            alone,
+            accompanied,
+            each_combat,
+            &dragging,
+        ))
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "outlined slow attack-requirement solver"
+    )]
+    fn read_required_slow(
+        engine: &MagicEngine,
+        player: PlayerId,
+        required: BTreeMap<ObjectId, Requirements>,
+        caps: Caps,
+        alone: Vec<ObjectId>,
+        accompanied: Vec<(ObjectId, usize)>,
+        each_combat: BTreeSet<ObjectId>,
+        dragging: &[(ObjectId, crate::game::attack_drag::DragRule)],
+    ) -> Self {
+        let drags = Drags::read(engine, player, dragging);
         let defenders = engine.legal_defenders(player);
         let choices = defenders
             .iter()
@@ -210,7 +256,7 @@ impl AttackConditions {
                 .map(|required| required.maximum)
                 .sum()
         };
-        Some(Self {
+        Self {
             player,
             required,
             alone,
@@ -221,7 +267,7 @@ impl AttackConditions {
             demands,
             minimum,
             places,
-        })
+        }
     }
 
     pub(in crate::game) fn caps(&self) -> &Caps {

@@ -3,6 +3,8 @@ use vizier_core::PlayerId;
 use super::super::in_flight::InFlightStage;
 use super::super::{MagicEngine, ViewerProjection, VisibleProliferateDecision};
 
+#[cold]
+#[inline(never)]
 pub(super) fn project(
     engine: &MagicEngine,
     viewer: PlayerId,

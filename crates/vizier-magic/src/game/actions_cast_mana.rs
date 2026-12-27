@@ -22,6 +22,7 @@ pub(super) struct CastManaPreparation {
 }
 
 impl MagicEngine {
+    #[inline(never)]
     pub(super) fn prepare_cast_mana(
         &self,
         meta: MagicCommandMeta,

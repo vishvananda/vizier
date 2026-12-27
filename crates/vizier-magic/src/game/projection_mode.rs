@@ -10,6 +10,8 @@ use crate::game::{
 use vizier_core::PlayerId;
 
 impl MagicEngine {
+    #[cold]
+    #[inline(never)]
     pub(super) fn project_mode(&self, viewer: PlayerId) -> Option<VisibleModeDecision> {
         let in_flight = self
             .in_flight
