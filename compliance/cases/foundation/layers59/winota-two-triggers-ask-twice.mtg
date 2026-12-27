@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.layers59.winota-two-triggers-ask-twice";
+case = "Two attack triggers each look again and each entering Human asks which player it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:winota", "persistence:layers59-winota_two_triggers"];
+seed = 2;
+covers = ["508.4", "603.2", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "02598a35-1b11-4abe-89cd-fc44c8c36c15" as $winota { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $lion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $v2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4; card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $cat; card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $v1; }
+  zone B.library bottom_to_top { card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $bhum; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A attack [$lion, $other] at B hold;
+  A choose for $winota choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $winota choice 0 = [$v1];
+  A choose for $winota choice 0 = [C];
+  A pass priority; B pass priority; C pass priority;
+  A choose for $winota choice 0 = [$v2];
+  checkpoint;
+  A choose for $winota choice 0 = [B];
+}
