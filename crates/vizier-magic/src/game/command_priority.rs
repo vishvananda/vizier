@@ -97,6 +97,8 @@ impl MagicEngine {
             || self.priority_holder() != Some(meta.player)
             || self.state.instances.len() != 1
             || self.state.expires_rules_input()
+            // This path records no tap in the history of the turn.
+            || self.pack.watches_tap_ordinals()
             || !self.rules_query().has_stable_battlefield()
             || !self
                 .state
@@ -1098,6 +1100,43 @@ mod tests {
 
     #[test]
     fn settled_land_phase_draw_and_turn_advance_match_checked() {
+        fn step(
+            engine: &mut MagicEngine,
+            checked: &mut MagicEngine,
+            next_id: &mut u64,
+            player: PlayerId,
+            cmd: MagicCommand,
+        ) {
+            let meta = MagicCommandMeta {
+                match_id: engine.match_id(),
+                command_id: ClientCommandId(*next_id),
+                player,
+                actor: ActorId(100 + u64::from(player.0)),
+                base_revision: engine.state.revision,
+                origin: crate::CommandOrigin::Player,
+            };
+            *next_id += 1;
+            let fast = engine.submit(meta, cmd.clone());
+            let slow = checked.submit(meta, cmd);
+            assert_eq!(fast, slow, "outcome mismatch at cmd {}", *next_id - 1);
+            assert_eq!(
+                engine.state,
+                checked.state,
+                "state mismatch at cmd {}",
+                *next_id - 1
+            );
+            assert_eq!(
+                engine.batches(),
+                checked.batches(),
+                "batches mismatch at cmd {}",
+                *next_id - 1
+            );
+            assert_eq!(
+                engine.state.canonical_hash(),
+                checked.state.canonical_hash()
+            );
+        }
+
         let pack = CardPack::from_json_lines(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../fixtures/cards/vertical-slice.jsonl"
@@ -1153,43 +1192,6 @@ mod tests {
         checked.set_execution_mode(ExecutionMode::Checked);
 
         let mut next_id = 1_u64;
-        fn step(
-            engine: &mut MagicEngine,
-            checked: &mut MagicEngine,
-            next_id: &mut u64,
-            player: PlayerId,
-            cmd: MagicCommand,
-        ) {
-            let meta = MagicCommandMeta {
-                match_id: engine.match_id(),
-                command_id: ClientCommandId(*next_id),
-                player,
-                actor: ActorId(100 + u64::from(player.0)),
-                base_revision: engine.state.revision,
-                origin: crate::CommandOrigin::Player,
-            };
-            *next_id += 1;
-            let fast = engine.submit(meta, cmd.clone());
-            let slow = checked.submit(meta, cmd);
-            assert_eq!(fast, slow, "outcome mismatch at cmd {}", *next_id - 1);
-            assert_eq!(
-                engine.state,
-                checked.state,
-                "state mismatch at cmd {}",
-                *next_id - 1
-            );
-            assert_eq!(
-                engine.batches(),
-                checked.batches(),
-                "batches mismatch at cmd {}",
-                *next_id - 1
-            );
-            assert_eq!(
-                engine.state.canonical_hash(),
-                checked.state.canonical_hash()
-            );
-        }
-
         // 1. Play a Mountain from hand (exercises try_commit_settled_land_play).
         let land_in_hand = *engine
             .objects_in(engine.location(crate::state::ZoneKind::Hand, Some(PlayerId(1))))

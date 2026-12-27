@@ -161,7 +161,8 @@ impl PackRuntimeIndex {
                         .any(|event| {
                             matches!(
                                 event,
-                                TriggerEventKind::BecomesMonstrous | TriggerEventKind::ClassLevel(_)
+                                TriggerEventKind::BecomesMonstrous
+                                    | TriggerEventKind::ClassLevel(_)
                             )
                         })
                 {
@@ -188,7 +189,7 @@ impl PackRuntimeIndex {
                     }
                     if non_battlefield
                         && flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS == 0
-                        && trigger.event == TriggerEventKind::StepOrPhase
+                        && trigger.observes(TriggerEventKind::StepOrPhase)
                     {
                         flags |= HAS_NON_BATTLEFIELD_STEP_TRIGGERS;
                     }

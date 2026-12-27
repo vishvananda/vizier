@@ -246,7 +246,13 @@ impl MagicEngine {
             return None;
         };
         let info = self.pack.face_spell_info(top.face.face)?;
-        (info.card == *definition && info.is_plain_hand_spell).then_some(info)
+        // The rules of a cast that an instruction demands differ: another
+        // player pays, and no one can take the cast back.
+        let subject = super::in_flight::InFlightSubject::Cast(object);
+        (info.card == *definition
+            && info.is_plain_hand_spell
+            && !super::controlled_play::is_instructed_cast(self, subject))
+        .then_some(info)
     }
 
     pub(super) fn begin_cast(&mut self, meta: MagicCommandMeta, object: ObjectId) -> MagicOutcome {
