@@ -1641,6 +1641,19 @@ impl AbilityTargetQueries<'_> {
                 TargetingContext::default(),
             );
         }
+        // The printed test was made as the target was chosen. A chosen
+        // player only has to be an opponent still (rule 608.2b).
+        let as_announced = relations::stated(&definition.predicate).any(|relation| {
+            matches!(
+                relation,
+                vizier_content_magic::TargetRelation::AtAnnouncement
+            )
+        });
+        let predicate = if as_announced {
+            &TargetPredicate::OpponentPlayer
+        } else {
+            &definition.predicate
+        };
         let target_player = match &definition.predicate {
             TargetPredicate::TargetPlayerZoneCards {
                 player_target_group,
@@ -1682,7 +1695,7 @@ impl AbilityTargetQueries<'_> {
         }
         target_matches_with_context(
             self.query,
-            &definition.predicate,
+            predicate,
             self.source_controller,
             &self.source,
             self.variables,
