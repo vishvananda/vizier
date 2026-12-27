@@ -69,7 +69,7 @@ pub(super) fn export(
     let mut voters = Vec::new();
     let mut answers = Vec::new();
     // Another player's secret answer goes out as cast and not shown.
-    let secret = matches!(request.domain, vizier_rules::VoteDomain::Secret { .. });
+    let secret = request.domain.is_secret();
     for (voter, answer) in ballots.ballots() {
         voters.push(*voter);
         answers.push(match answer {

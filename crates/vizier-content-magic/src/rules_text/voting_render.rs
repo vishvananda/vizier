@@ -188,7 +188,7 @@ pub(super) fn render(
                 branch(else_operations, *player)?
             );
         }
-        VoteDomain::Secret { .. } => return Err(invalid()),
+        VoteDomain::Secret { .. } | VoteDomain::Number { .. } => return Err(invalid()),
     }
     Ok(vec![RulesTextToken::Text(text)])
 }

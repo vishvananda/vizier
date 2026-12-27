@@ -29,6 +29,16 @@ pub fn encode_domain<E: From<CodecError>>(
                 encoder.string(name)?;
             }
         }
+        VoteDomain::Number {
+            lowest,
+            highest,
+            opponents_only,
+        } => {
+            encoder.u8(5);
+            encoder.u8(*lowest);
+            encoder.u8(*highest);
+            encoder.u8(u8::from(*opponents_only));
+        }
     }
     Ok(())
 }
@@ -37,6 +47,15 @@ pub fn decode_domain<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Resul
         1 => VoteDomain::Objects,
         2 => VoteDomain::Colors(decoder.u8()?),
         3 => VoteDomain::Named(decoder.vec(Decoder::string)?),
+        5 => VoteDomain::Number {
+            lowest: decoder.u8()?,
+            highest: decoder.u8()?,
+            opponents_only: match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown("vote_domain.opponents_only", tag)),
+            },
+        },
         4 => {
             let opponents_only = match decoder.u8()? {
                 0 => false,

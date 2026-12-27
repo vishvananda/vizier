@@ -51,6 +51,9 @@ pub(super) fn among(
     number: &ir::PlayerNumber,
     aggregation: &ir::Aggregation,
 ) -> Lowered<Register> {
+    if let Some(chosen) = super::secret_number::aggregate(scope, set, number, aggregation) {
+        return Ok(chosen);
+    }
     let reduction = match aggregation {
         ir::Aggregation::Sum => ObjectReduction::Sum,
         ir::Aggregation::Maximum => ObjectReduction::Maximum,

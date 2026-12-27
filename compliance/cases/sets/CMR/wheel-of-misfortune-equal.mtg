@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.wheel-of-misfortune-equal";
+case = "Equal numbers are the highest and the lowest, so both players take the damage and keep their hands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Wheel of Misfortune"];
+covers = ["101.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "10aff3f6-8347-4e1b-b8e7-c204c9e46657" as $wheel { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a7; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bhand { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b7; }
+}
+
+actions {
+  A cast $wheel;
+  A choose for $wheel choice 0 = 4;
+  B choose for $wheel choice 0 = 4;
+}

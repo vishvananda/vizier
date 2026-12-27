@@ -739,11 +739,7 @@ fn some_hands(
     instruction: &ir::Instruction,
     domain: &ir::PlayerSet,
 ) -> Lowered<()> {
-    if !matches!(
-        domain,
-        ir::PlayerSet::OpponentsOf(..) | ir::PlayerSet::OthersThan(..)
-    ) || scope.loop_player.is_some()
-    {
+    if scope.loop_player.is_some() {
         return Err(lowering.refuse(
             "Instruction",
             instruction,

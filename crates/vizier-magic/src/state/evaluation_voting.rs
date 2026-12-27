@@ -47,8 +47,14 @@ impl VotingInstruction {
             VoteDomain::Named(names) | VoteDomain::Secret { names, .. } => (0..names.len())
                 .map(|index| u16::try_from(index).ok().map(VoteChoice::Option))
                 .collect::<Option<_>>()?,
+            // A number is its own option.
+            VoteDomain::Number {
+                lowest, highest, ..
+            } => (*lowest..=*highest)
+                .map(|number| VoteChoice::Option(u16::from(number)))
+                .collect(),
         };
-        if matches!(self.domain, VoteDomain::Secret { .. }) {
+        if self.domain.is_secret() {
             alternatives.push(VoteChoice::Hidden);
         }
         if !self.optional_ballots.is_empty() {

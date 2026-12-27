@@ -77,10 +77,17 @@ fn schedule(
     engine: &MagicEngine,
     seats: Vec<PlayerId>,
     history: &[(PlayerId, VoteChoice)],
+    domain: &VoteDomain,
     choices_remain: bool,
 ) -> Result<(Vec<PlayerId>, Vec<u32>), EngineFault> {
+    let is_vote = !matches!(domain, VoteDomain::Number { .. });
     let query = engine.rules_query();
-    let extra = additional(engine)?;
+    // A chosen number is no vote, so no rule gives a player a second one.
+    let extra = if is_vote {
+        additional(engine)?
+    } else {
+        BTreeMap::new()
+    };
     let mut cast = BTreeMap::<PlayerId, Vec<&VoteChoice>>::new();
     for (voter, choice) in history {
         cast.entry(*voter).or_default().push(choice);
@@ -121,7 +128,7 @@ fn electorate(
 ) -> Result<Vec<PlayerId>, EngineFault> {
     let query = engine.rules_query();
     let (first, opponents_only) = match &request.domain {
-        VoteDomain::Secret { opponents_only, .. } => (
+        VoteDomain::Secret { opponents_only, .. } | VoteDomain::Number { opponents_only, .. } => (
             engine.active_player().unwrap_or(request.controller),
             *opponents_only,
         ),
@@ -159,7 +166,8 @@ pub(in crate::game) fn rebind_ballots(
     }
     let choices_remain = request.domain != VoteDomain::Objects || !request.objects.is_empty();
     let seats = electorate(engine, request)?;
-    let (voters, optional_ballots) = schedule(engine, seats, history, choices_remain)?;
+    let (voters, optional_ballots) =
+        schedule(engine, seats, history, &request.domain, choices_remain)?;
     let mut alternatives = VotingInstruction {
         optional_ballots: Vec::new(),
         ballots: None,

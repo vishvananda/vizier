@@ -51,3 +51,52 @@ pub(in crate::game::resolution_evaluation) fn per_option(
     }
     Ok(())
 }
+
+/// The highest and the lowest chosen number, and who chose each of them. The
+/// highest takes the captures of the first option and the lowest those of the
+/// second one. Linear in the ballots.
+pub(in crate::game::resolution_evaluation) fn extremes(
+    engine: &crate::game::MagicEngine,
+    ballots: &Voting<PlayerId, VoteChoice>,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    let program = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?
+        .0;
+    let mut numbers = Vec::new();
+    for (voter, answer) in ballots.ballots() {
+        let Some(VoteChoice::Option(number)) = answer else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        numbers.push((*voter, *number));
+    }
+    let highest = numbers.iter().map(|(_, number)| *number).max();
+    let lowest = numbers.iter().map(|(_, number)| *number).min();
+    for (extreme, voters_tag, count_tag) in [
+        (highest, VOTE_FIRST_VOTERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE),
+        (
+            lowest,
+            VOTE_SECOND_VOTERS_CAPTURE,
+            VOTE_SECOND_COUNT_CAPTURE,
+        ),
+    ] {
+        let captures = &mut evaluation.continuation.state.captures;
+        if program.captures.iter().any(|c| c.tag == count_tag) {
+            captures.insert(
+                count_tag,
+                EvaluationValue::Int(i64::from(extreme.unwrap_or_default())),
+            );
+        }
+        if program.captures.iter().any(|c| c.tag == voters_tag) {
+            let voters = numbers
+                .iter()
+                .filter(|(_, number)| Some(*number) == extreme)
+                .map(|(voter, _)| *voter)
+                .collect();
+            captures.insert(voters_tag, EvaluationValue::PlayerSet(voters));
+        }
+    }
+    Ok(())
+}

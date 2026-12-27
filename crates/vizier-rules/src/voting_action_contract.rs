@@ -5,6 +5,8 @@ use crate::{
 };
 use vizier_core::CanonicalHasher;
 
+/// The greatest number that a secret number choice offers.
+pub const MAXIMUM_CHOSEN_NUMBER: u8 = 62;
 pub const VOTE_OBJECTS_CAPTURE: u16 = 65_528;
 pub const VOTE_OPTIONS_CAPTURE: u16 = 65_529;
 pub const VOTE_FIRST_VOTERS_CAPTURE: u16 = 65_526;
@@ -24,12 +26,30 @@ pub enum VoteDomain {
         /// Only the opponents of the controller vote.
         opponents_only: bool,
     },
+    /// A number that each voter chooses without sight of the other answers.
+    /// All answers are shown with the last one.
+    Number {
+        lowest: u8,
+        highest: u8,
+        /// Only the opponents of the controller choose.
+        opponents_only: bool,
+    },
 }
 impl VoteDomain {
+    /// Whether each answer stays hidden until the last one.
+    #[must_use]
+    pub const fn is_secret(&self) -> bool {
+        matches!(self, Self::Secret { .. } | Self::Number { .. })
+    }
+
     #[must_use]
     pub fn is_valid(&self) -> bool {
         match self {
             Self::Objects => true,
+            // The options and the hidden answer are at most 64.
+            Self::Number {
+                lowest, highest, ..
+            } => lowest < highest && *highest <= MAXIMUM_CHOSEN_NUMBER,
             Self::Colors(mask) => *mask != 0 && *mask & !31 == 0,
             Self::Named(names) | Self::Secret { names, .. } => {
                 (2..=63).contains(&names.len())
@@ -69,6 +89,16 @@ impl vizier_core::CanonicalEncode for VoteDomain {
                 for name in names {
                     hash.bytes(name.as_bytes());
                 }
+            }
+            Self::Number {
+                lowest,
+                highest,
+                opponents_only,
+            } => {
+                hash.tag(5);
+                hash.tag(*lowest);
+                hash.tag(*highest);
+                hash.tag(u8::from(*opponents_only));
             }
         }
     }

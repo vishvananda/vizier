@@ -291,7 +291,11 @@ pub(super) fn step(
                 .captures
                 .insert(VOTE_OPTIONS_CAPTURE, EvaluationValue::Int(mask));
         }
-        captures::per_option(view, ballots, evaluation)?;
+        if matches!(retained.domain, VoteDomain::Number { .. }) {
+            captures::extremes(view, ballots, evaluation)?;
+        } else {
+            captures::per_option(view, ballots, evaluation)?;
+        }
         if view
             .pack
             .verified_program(evaluation.program)
@@ -401,8 +405,11 @@ pub(super) fn resume_value(
 pub(in crate::game) fn option_label(engine: &MagicEngine, index: u16) -> Option<String> {
     let cursor = engine.in_flight.as_ref()?;
     let request = request(cursor.evaluation.as_ref()?).ok()?;
-    let (VoteDomain::Named(names) | VoteDomain::Secret { names, .. }) = &request.domain else {
-        return None;
-    };
-    names.get(usize::from(index)).cloned()
+    match &request.domain {
+        VoteDomain::Named(names) | VoteDomain::Secret { names, .. } => {
+            names.get(usize::from(index)).cloned()
+        }
+        VoteDomain::Number { .. } => Some(index.to_string()),
+        VoteDomain::Objects | VoteDomain::Colors(_) => None,
+    }
 }

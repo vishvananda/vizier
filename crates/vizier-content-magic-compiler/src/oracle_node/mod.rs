@@ -631,6 +631,7 @@ mod search;
 mod search_quality;
 #[cfg(test)]
 mod second_effect_tests;
+mod secret_number;
 pub(crate) mod selected_move;
 #[cfg(test)]
 mod selections_tests;
