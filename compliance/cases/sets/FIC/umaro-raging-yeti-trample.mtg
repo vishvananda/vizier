@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIC.umaro-raging-yeti-trample";
+case = "Umaro tramples over a creature that blocks it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Umaro, Raging Yeti"];
+seed = 1;
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0f4350ad-dc44-4942-b097-e4033e29d659" as $umaro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l5 { owner = A; } }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$umaro] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $umaro];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $umaro = [$theirs: 2, B: 4];
+}
