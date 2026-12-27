@@ -1338,7 +1338,7 @@ fn alternatives(
             ));
         }
     }
-    let mut merged = join_source_and_others(lowering, event, specs)?;
+    let mut merged = super::event_pair::sides(join_source_and_others(lowering, event, specs)?);
     // The same creature can be identified as the recipient of damage
     // and as the object tapped. Both collectors bind the original host.
     if let [first, second] = merged.as_slice() {

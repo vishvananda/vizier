@@ -66,3 +66,13 @@ fn a_departed_creature_knows_that_it_was_goaded() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_block_trigger_keeps_the_described_creature_of_its_pair() {
+    let audit = super::tests::audit(
+        "Creature — Ooze",
+        "Whenever this creature blocks or becomes blocked by an equipped creature, destroy all \
+         Equipment attached to that creature at end of combat.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

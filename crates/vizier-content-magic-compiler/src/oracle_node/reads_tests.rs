@@ -226,13 +226,20 @@ fn a_delayed_trigger_captures_the_damaged_creature() {
         )),
         "{read:?}"
     );
-    // No later step keeps that creature.
-    let refused = operations(
+    // A later step keeps that creature too.
+    let later = operations(
         "Creature — Wall",
         "Whenever this creature blocks a creature, return that creature to its owner's hand at the beginning of the next end step.",
     )
-    .unwrap_err();
-    assert!(refused.contains("opposite creature"), "{refused}");
+    .unwrap();
+    assert!(
+        later.iter().any(|operation| matches!(
+            operation,
+            Operation::Capture { value, .. }
+                if value.value_type == vizier_rules::ValueType::Target
+        )),
+        "{later:?}"
+    );
 }
 
 #[test]
