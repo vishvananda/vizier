@@ -189,11 +189,11 @@ pub(super) fn finish(
                 .all(|change| matches!(change, Change::RemoveKeyword(..))));
     // "Gets +2/+0" and "has flying as long as a card has flying" apply in
     // their own layers (rule 613.1).
-    let split_gain = matches!(affected, Affected::Selector(_))
+    let split_gain = matches!(affected, Affected::Source | Affected::Selector(_))
         && changes.len() == 2
         && changes
             .iter()
-            .any(|change| matches!(change, Change::Pump(..)))
+            .any(|change| matches!(change, Change::Pump(..) | Change::CountPump(..)))
         && changes
             .iter()
             .any(|change| matches!(change, Change::Gain(_)));

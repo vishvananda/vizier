@@ -107,6 +107,9 @@ pub enum ContributionKind {
     /// contribution's set program selects, with their qualities (rules 613.1f
     /// and 702.16). The input is the mask of keyword families.
     GrantKeywordsFromSet,
+    /// The abilities of the families that the input names, of each object of
+    /// the contribution's set.
+    GrantKindedAbilitiesFromSet,
     /// The creature types of the cards that the set program selects.
     SetCreatureTypesFromSet,
     /// The activated abilities of the selected objects but mana abilities.
@@ -120,7 +123,7 @@ pub enum ContributionKind {
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 66] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -182,6 +185,7 @@ impl ContributionKind {
         Self::SetBasePowerToughnessToManaValue,
         Self::SetBasePowerToughnessToCounterCount,
         Self::GrantKeywordsFromSet,
+        Self::GrantKindedAbilitiesFromSet,
         Self::SetCreatureTypesFromSet,
         Self::GrantNonManaActivatedAbilitiesFromSet,
         Self::GrantOnceActivatedAbilitiesFromSet,
@@ -252,6 +256,7 @@ impl ContributionKind {
             Self::SetBasePowerToughnessToManaValue => 56,
             Self::SetBasePowerToughnessToCounterCount => 57,
             Self::GrantKeywordsFromSet => 58,
+            Self::GrantKindedAbilitiesFromSet => 202,
             Self::SetCreatureTypesFromSet => 59,
             Self::GrantNonManaActivatedAbilitiesFromSet => 60,
             Self::GrantOnceActivatedAbilitiesFromSet => 61,
@@ -323,6 +328,7 @@ impl ContributionKind {
             56 => Some(Self::SetBasePowerToughnessToManaValue),
             57 => Some(Self::SetBasePowerToughnessToCounterCount),
             58 => Some(Self::GrantKeywordsFromSet),
+            202 => Some(Self::GrantKindedAbilitiesFromSet),
             59 => Some(Self::SetCreatureTypesFromSet),
             60 => Some(Self::GrantNonManaActivatedAbilitiesFromSet),
             61 => Some(Self::GrantOnceActivatedAbilitiesFromSet),
@@ -368,6 +374,7 @@ impl ContributionKind {
             | Self::SetBaseToughness
             | Self::SetBasePowerToughnessToCounterCount
             | Self::GrantKeywordsFromSet
+            | Self::GrantKindedAbilitiesFromSet
             | Self::SetCreatureTypesFromSet
             | Self::ProtectionKeepsAttachments => &[ValueType::Int],
             Self::SetCreatureType

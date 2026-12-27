@@ -43,16 +43,16 @@ fn apply_active_contribution(
                 current,
             ));
         }
-        StaticOperation::GrantActivatedAbilitiesFromSet { except_mana, .. }
-            if phase == Phase::Ability && !query.lending =>
-        {
+        StaticOperation::GrantActivatedAbilitiesFromSet {
+            lent, except_mana, ..
+        } if phase == Phase::Ability && !query.lending => {
             return super::static_borrowed::apply(
                 query,
                 object,
                 current,
                 contribution.source,
                 contribution.value,
-                *except_mana,
+                (*except_mana, *lent),
             );
         }
         StaticOperation::SetCreatureTypesFromSet { add } if phase == Phase::LandType => {

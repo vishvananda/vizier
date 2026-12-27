@@ -4,7 +4,7 @@ use super::context::{Lowering, NodeCapability, Refused};
 use super::{FaceRefusal, NodeAbility, NodeStatic, static_ability};
 use crate::activated_ability_cards::{self, Source};
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
-use vizier_content_magic::{OWN_ABILITY_BORROWED, StaticContributionValue};
+use vizier_content_magic::{LentAbilities, OWN_ABILITY_BORROWED, StaticContributionValue};
 use vizier_rules::{ContributionKind, Operation, Program, ProgramKind};
 
 #[derive(Clone, PartialEq, Eq)]
@@ -13,6 +13,7 @@ pub(crate) enum Collection {
     Cards(Source),
     /// The objects that a set program selects while layers apply.
     Selected {
+        lent: LentAbilities,
         except_mana: bool,
         once_each_turn: bool,
         set: Box<StaticContributionValue<Program>>,
@@ -90,6 +91,7 @@ pub(super) fn listed(kinds: &ir::Operand) -> &[ir::Operand] {
 /// A gain of the activated abilities of a described set.
 pub(super) struct Described<'a> {
     pub objects: &'a ir::ObjectSet,
+    pub lent: LentAbilities,
     pub except_mana: bool,
     pub once_each_turn: bool,
 }
@@ -107,23 +109,27 @@ pub(super) fn described(change: &ir::Change) -> Option<Described<'_>> {
     else {
         return None;
     };
-    let kinds = listed(kinds);
-    let [kind] = kinds else {
-        return None;
-    };
-    let except_mana = if super::craft_vocabulary::activated_ability(kind) {
-        false
-    } else if activated_but_mana(kind) {
-        true
-    } else {
-        return None;
+    let (lent, except_mana) = match listed(kinds) {
+        [kind] if super::craft_vocabulary::activated_ability(kind) => {
+            (LentAbilities::Activated, false)
+        }
+        [kind] if activated_but_mana(kind) => (LentAbilities::Activated, true),
+        [kind] if plain_form(kind, "LoyaltyAbility") => (LentAbilities::Loyalty, false),
+        [first, second]
+            if super::craft_vocabulary::activated_ability(first)
+                && plain_form(second, "TriggeredAbility") =>
+        {
+            (LentAbilities::ActivatedAndTriggered, false)
+        }
+        _ => return None,
     };
     // Each limit has a contribution of its own, and none has both.
-    if except_mana && *once_each_turn {
+    if (except_mana || lent != LentAbilities::Activated) && *once_each_turn {
         return None;
     }
     let held = super::exile_record::names(objects)
         || top_card(objects)
+        || matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source))
         || matches!(
             objects,
             ir::ObjectSet::Zone {
@@ -141,9 +147,20 @@ pub(super) fn described(change: &ir::Change) -> Option<Described<'_>> {
         );
     held.then_some(Described {
         objects,
+        lent,
         except_mana,
         once_each_turn: *once_each_turn,
     })
+}
+
+/// "The loyalty abilities of Kasmina": the permanent itself, as the set that
+/// a selection reads.
+pub(super) fn source_permanent() -> ir::ObjectSet {
+    ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+    }
 }
 
 fn top_card(objects: &ir::ObjectSet) -> bool {
@@ -430,6 +447,9 @@ impl Collection {
                 contribution_of(ContributionKind::GrantActivatedAbilitiesFromLandCardsInGraveyards)
             }
             Self::Cards(source) => activated_ability_cards::program(*source),
+            Self::Selected { lent, .. } if lent.program_constant().is_some() => {
+                lent_contribution(*lent)
+            }
             Self::Selected {
                 except_mana,
                 once_each_turn,
@@ -458,6 +478,26 @@ impl Collection {
         }
         node
     }
+}
+
+/// "Has activated", with a term of another family of abilities.
+fn plain_form(kind: &ir::Operand, name: &str) -> bool {
+    matches!(kind, ir::Operand::Term { family, form, operands }
+        if family == "CheckHasable" && form == name && operands.is_empty())
+}
+
+fn lent_contribution(lent: LentAbilities) -> Program {
+    let mut emitter = super::emit::Emitter::default();
+    let inputs = lent
+        .program_constant()
+        .map(|value| emitter.constant(value))
+        .into_iter()
+        .collect();
+    emitter.push(Operation::EmitContribution {
+        kind: ContributionKind::GrantKindedAbilitiesFromSet,
+        inputs,
+    });
+    emitter.finish(ProgramKind::ContinuousContribution)
 }
 
 fn keyword_contribution(families: i64) -> Program {

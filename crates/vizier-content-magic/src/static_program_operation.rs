@@ -222,6 +222,41 @@ impl EntryReader {
     }
 }
 
+/// Which abilities of the lenders a collection gives.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LentAbilities {
+    Activated,
+    /// Only the loyalty abilities (rule 606.1).
+    Loyalty,
+    ActivatedAndTriggered,
+}
+
+impl LentAbilities {
+    /// The constant that the contribution program of the collection emits,
+    /// where it is not the activated abilities alone.
+    #[must_use]
+    pub const fn program_constant(self) -> Option<i64> {
+        match self {
+            Self::Activated => None,
+            Self::Loyalty => Some(1),
+            Self::ActivatedAndTriggered => Some(2),
+        }
+    }
+
+    /// What comes through two collections, one of which reads the other.
+    #[must_use]
+    pub const fn through(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Loyalty, _) | (_, Self::Loyalty) => Self::Loyalty,
+            (Self::ActivatedAndTriggered, Self::ActivatedAndTriggered) => {
+                Self::ActivatedAndTriggered
+            }
+            (Self::Activated, Self::Activated | Self::ActivatedAndTriggered)
+            | (Self::ActivatedAndTriggered, Self::Activated) => Self::Activated,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticOperation {
     Riot,
@@ -848,6 +883,7 @@ pub enum StaticOperation {
     /// The affected object has the activated abilities of each object that
     /// the contribution's set program selects.
     GrantActivatedAbilitiesFromSet {
+        lent: LentAbilities,
         except_mana: bool,
         /// Each of the abilities can be activated once each turn.
         once_each_turn: bool,

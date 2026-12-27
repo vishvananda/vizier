@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.idris-soul-of-the-tardis";
+case = "Idris exiles Ashnod\u0027s Altar, gets +3/+3 and uses its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Idris, Soul of the TARDIS"];
+covers = ["603.6a", "613.1f", "613.1g", "702.63a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card oracle "abb5210f-597c-450d-9239-6253a9136680" as $idris { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $idris;
+  A choose for $idris choice 0 = [$altar];
+  A activate $idris ability granted $idris slot 1 choosing { sacrifice = $bear; };
+}

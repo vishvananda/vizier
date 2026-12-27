@@ -2157,8 +2157,17 @@ fn lower_change(lowering: &mut Lowering, change: &ir::Change) -> Lowered<Change>
                 Err(refused)
             } else if let Some(described) = super::acquired::described(change) {
                 lowering.field("GainAbilitiesOf", |lowering| {
-                    counted_value::selected_set(lowering, described.objects).map(|set| {
+                    let own;
+                    let objects =
+                        if matches!(described.objects, ir::ObjectSet::One(ir::ObjectRef::Source)) {
+                            own = super::acquired::source_permanent();
+                            &own
+                        } else {
+                            described.objects
+                        };
+                    counted_value::selected_set(lowering, objects).map(|set| {
                         Change::Gain(super::acquired::Collection::Selected {
+                            lent: described.lent,
                             except_mana: described.except_mana,
                             once_each_turn: described.once_each_turn,
                             set: Box::new(set),

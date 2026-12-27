@@ -9,7 +9,8 @@
 use std::collections::BTreeSet;
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityKind, DefinitionCatalog, StaticContributionValue, StaticOperation,
+    AbilityDefId, AbilityKind, DefinitionCatalog, LentAbilities, StaticContributionValue,
+    StaticOperation,
 };
 use vizier_core::ObjectId;
 
@@ -27,16 +28,17 @@ pub(super) fn apply(
     current: &mut CurrentCharacteristics,
     source: ObjectId,
     value: Option<StaticContributionValue>,
-    except_mana: bool,
+    limit: (bool, LentAbilities),
 ) -> Result<bool, CharacteristicError> {
     let value = value.ok_or(CharacteristicError::UnknownEffectOperation)?;
     let mut gained = Vec::new();
     lenders(
         query,
         object,
-        (source, value, except_mana),
-        |except_mana, theirs| {
+        (source, value, limit),
+        |(except_mana, kinds), theirs| {
             let StaticOperation::GrantActivatedAbilitiesFromSet {
+                lent: their_kinds,
                 except_mana: theirs,
                 ..
             } = theirs
@@ -44,9 +46,9 @@ pub(super) fn apply(
                 return None;
             };
             // What one borrower leaves out does not come through it.
-            Some(except_mana || *theirs)
+            Some((except_mana || *theirs, kinds.through(*their_kinds)))
         },
-        |except_mana, _, lent| activated(query.catalog, &lent.abilities, except_mana, &mut gained),
+        |limit, _, lender| lendable(query.catalog, &lender.abilities, limit, &mut gained),
     )?;
     let changed = !gained.is_empty();
     current.abilities.extend(gained);
@@ -143,6 +145,7 @@ pub(crate) fn lent_once(
         let StaticOperation::GrantActivatedAbilitiesFromSet {
             once_each_turn: true,
             except_mana,
+            ..
         } = contribution.operation
         else {
             continue;
@@ -158,7 +161,8 @@ pub(crate) fn lent_once(
             |_, _| None,
             |except_mana, donor, theirs| {
                 gained.clear();
-                activated(catalog, &theirs.abilities, except_mana, &mut gained)?;
+                let limit = (except_mana, LentAbilities::Activated);
+                lendable(catalog, &theirs.abilities, limit, &mut gained)?;
                 lent.extend(gained.iter().map(|id| (*id, ObjectReference::Live(donor))));
                 Ok(())
             },
@@ -168,21 +172,28 @@ pub(crate) fn lent_once(
     Ok(lent)
 }
 
-fn activated(
+fn lendable(
     catalog: &DefinitionCatalog,
     abilities: &[AbilityDefId],
-    except_mana: bool,
+    (except_mana, kinds): (bool, LentAbilities),
     gained: &mut Vec<AbilityDefId>,
 ) -> Result<(), CharacteristicError> {
     for id in abilities {
         let ability = catalog
             .ability(*id)
             .ok_or(CharacteristicError::UnknownAbility)?;
-        let mana = ability
-            .activation
-            .as_ref()
-            .is_some_and(|activation| activation.is_mana_ability);
-        if ability.kind == AbilityKind::Activated && !(except_mana && mana) {
+        let activation = ability.activation.as_ref();
+        let lent = match ability.kind {
+            AbilityKind::Activated => {
+                let mana = activation.is_some_and(|activation| activation.is_mana_ability);
+                let loyalty =
+                    activation.is_some_and(|activation| activation.loyalty_cost.is_some());
+                (kinds != LentAbilities::Loyalty || loyalty) && !(except_mana && mana)
+            }
+            AbilityKind::Triggered => kinds == LentAbilities::ActivatedAndTriggered,
+            AbilityKind::Spell | AbilityKind::Static => false,
+        };
+        if lent {
             gained.push(*id);
         }
     }
