@@ -600,9 +600,15 @@ pub(super) fn count(
     for (fact, players) in facts {
         // A total over several players adds the total of each one (rule
         // 119.3). A condition on any one of them is another node.
-        // The excess record counts permanents, which add over players.
+        // The excess record counts permanents, which add over players, and
+        // each damage event has one recipient, so the events add too.
         let several = (matches!(measure, ir::HistoryMeasure::TotalAmount)
-            || fact == PlayerFact::ExcessDamagedPermanents)
+            || matches!(
+                fact,
+                PlayerFact::ExcessDamagedPermanents
+                    | PlayerFact::CombatDamageEvents
+                    | PlayerFact::NoncombatDamageEvents
+            ))
             && matches!(players, ir::PlayerSet::All | ir::PlayerSet::OpponentsOf(_));
         let part = lowering.field("event", |lowering| {
             if several {

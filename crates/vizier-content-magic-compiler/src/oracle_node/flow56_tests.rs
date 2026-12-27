@@ -48,3 +48,11 @@ fn a_damage_trigger_counts_the_damaged_players() {
     let found = compile("Creature — Siren Pirate", &text).expect_err(&text);
     assert!(found.contains("several damaged players"), "{found}");
 }
+
+/// "An opponent was dealt noncombat damage" adds the events of each opponent,
+/// as each event has one recipient (CR 120.2).
+#[test]
+fn noncombat_damage_of_any_opponent_counts() {
+    let text = "As long as an opponent was dealt noncombat damage this turn, this creature has flying and haste.";
+    compile("Creature — Elf", text).unwrap_or_else(|error| panic!("{error}"));
+}
