@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C13.naya-soulbeast";
+case = "It enters with the total mana value of the top cards of three libraries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Naya Soulbeast"];
+covers = ["603.3b", "701.20a", "202.3"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  mana A = { green: 2, colorless: 6 };
+  card oracle "5ea0c608-2c56-4889-a5d3-d435df515950" as $n { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b; }
+  zone C.library bottom_to_top { card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $cc; }
+}
+
+actions {
+  A cast $n;
+}
