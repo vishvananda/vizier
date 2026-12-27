@@ -7,8 +7,15 @@
     "145",
     "468"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.mechanics47.move_every_counter_kind"
+  ],
+  "set_cases": [
+    "set.FIC.rikku-resourceful-guardian",
+    "set.FIC.rikku-resourceful-guardian-blocked",
+    "set.FIC.rikku-resourceful-guardian-own-block"
+  ]
 }

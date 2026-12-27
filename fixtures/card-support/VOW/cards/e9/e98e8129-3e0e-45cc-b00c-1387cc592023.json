@@ -6,8 +6,20 @@
     "141",
     "300"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.VOW.alluring-suitor",
+    "set.VOW.alluring-suitor-mana-ends-with-the-turn",
+    "set.VOW.alluring-suitor-one-attacker",
+    "set.VOW.alluring-suitor-opponent-attacks",
+    "set.VOW.alluring-suitor-pump-itself",
+    "set.VOW.alluring-suitor-three-attackers",
+    "set.VOW.alluring-suitor-token-enters-attacking",
+    "set.VOW.alluring-suitor-two-and-a-token"
+  ]
 }

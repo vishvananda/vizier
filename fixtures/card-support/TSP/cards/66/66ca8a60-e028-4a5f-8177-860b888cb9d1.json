@@ -5,8 +5,15 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.static_controller_damage_life_floor",
+    "foundation.rules51.samut_split_second_blocks_counter"
+  ],
+  "set_cases": [
+    "set.TSP.angel-s-grace",
+    "set.TSP.angel-s-grace-loss",
+    "set.TSP.angel-s-grace-split"
+  ]
 }

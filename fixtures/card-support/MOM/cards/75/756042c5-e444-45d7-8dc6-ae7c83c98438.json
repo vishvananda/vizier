@@ -7,8 +7,15 @@
     "307",
     "386"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.MOM.ghalta-and-mavren",
+    "set.MOM.ghalta-and-mavren-entering",
+    "set.MOM.ghalta-and-mavren-vampires"
+  ]
 }

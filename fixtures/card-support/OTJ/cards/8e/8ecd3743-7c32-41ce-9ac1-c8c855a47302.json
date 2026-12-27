@@ -5,8 +5,18 @@
   "collector_numbers": [
     "20"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.OTJ.nurturing-pixie",
+    "set.OTJ.nurturing-pixie-blocked-by-flyer",
+    "set.OTJ.nurturing-pixie-blocked-by-ground",
+    "set.OTJ.nurturing-pixie-declined",
+    "set.OTJ.nurturing-pixie-faerie",
+    "set.OTJ.nurturing-pixie-nothing-to-return"
+  ]
 }

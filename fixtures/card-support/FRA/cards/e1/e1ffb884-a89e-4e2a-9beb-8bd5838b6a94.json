@@ -5,8 +5,15 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.FRA.whiplash-wordsmith",
+    "set.FRA.whiplash-wordsmith-ground-block",
+    "set.FRA.whiplash-wordsmith-own-damage"
+  ]
 }

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "210"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.timed_rules.silence_opponent"
+  ],
+  "set_cases": [
+    "set.FRA.yuriko-blade-of-the-mighty",
+    "set.FRA.yuriko-blade-of-the-mighty-combat-activate",
+    "set.FRA.yuriko-blade-of-the-mighty-combat-cast",
+    "set.FRA.yuriko-blade-of-the-mighty-main-activate",
+    "set.FRA.yuriko-blade-of-the-mighty-main-cast"
+  ]
 }

@@ -6,8 +6,16 @@
     "130",
     "336"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.moves53.fall_discards_the_nonland_card"
+  ],
+  "set_cases": [
+    "set.SOS.steal-the-show",
+    "set.SOS.steal-the-show-land",
+    "set.SOS.steal-the-show-nothing",
+    "set.SOS.steal-the-show-planeswalker"
+  ]
 }

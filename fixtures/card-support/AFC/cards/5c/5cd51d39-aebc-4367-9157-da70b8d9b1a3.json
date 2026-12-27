@@ -6,8 +6,17 @@
     "29",
     "298"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.AFC.berserker-s-frenzy",
+    "set.AFC.berserker-s-frenzy-after-blocks",
+    "set.AFC.berserker-s-frenzy-must-block",
+    "set.AFC.berserker-s-frenzy-you-choose",
+    "set.AFC.berserker-s-frenzy-you-choose-refuses-defender"
+  ]
 }

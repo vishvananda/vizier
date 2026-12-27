@@ -5,8 +5,16 @@
   "collector_numbers": [
     "236"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.timed_sets.next_sorcery_flash_casts_in_upkeep"
+  ],
+  "set_cases": [
+    "set.CLB.jade-orb-of-dragonkind",
+    "set.CLB.jade-orb-of-dragonkind-illegal",
+    "set.CLB.jade-orb-of-dragonkind-legal",
+    "set.CLB.jade-orb-of-dragonkind-other"
+  ]
 }
