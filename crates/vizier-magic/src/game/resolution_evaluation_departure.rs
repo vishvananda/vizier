@@ -26,9 +26,13 @@ pub(in crate::game) fn concede(
     }
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
-    // An offer of the leaving player ends with their spell or ability.
+    // The resolution owner removes the object and stops its flow.
+    let own_group = cursor.decision_player == meta.player
+        && matches!(cursor.stage, InFlightStage::ObjectGroupChoice { .. });
     let offer = offered_player(evaluation).is_some();
-    if offer && crate::game::concession::leaving_resolution(engine, meta.player).is_some() {
+    if (own_group || offer)
+        && crate::game::concession::leaving_resolution(engine, meta.player).is_some()
+    {
         return None;
     }
     if let Some(answered) = loop_answer(engine, meta, cursor, evaluation)
