@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.WOE.howling-galefang-face-up";
+case = "An Adventure card that is face up in exile gives Howling Galefang haste on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Howling Galefang"];
+covers = ["406.3", "302.6", "715.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f12c2b65-4a04-4fab-ae77-973fe5cc823d" as $gale { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1fd5e5e7-f23d-4891-86c4-268195ea09fc" as $cloister { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "043f869d-b11c-4c0d-9591-2bf0df7bde55" as $rite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $crush { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $f0 ability printed 1;
+  A activate $f1 ability printed 1;
+  A activate $f2 ability printed 1;
+  A activate $f3 ability printed 1;
+  A cast $gale;
+  B pass priority;
+  A activate $gale ability printed 1 producing green;
+}
