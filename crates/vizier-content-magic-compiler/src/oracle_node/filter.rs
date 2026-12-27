@@ -2013,6 +2013,13 @@ fn object_input(
     {
         return Ok(Input::Register(item));
     }
+    // The permanent that grants this ability (rule 113.7a).
+    if computed
+        && matches!(object, ir::ObjectRef::GrantingObject)
+        && let Some(origin) = super::object_refs::granting_object(scope)
+    {
+        return Ok(Input::Register(origin));
+    }
     // The other creature of a block pair, and the permanent that the source
     // is or was attached to (rule 608.2h).
     if computed

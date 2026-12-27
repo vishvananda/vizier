@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.AFR.spare-dagger";
+case = "The equipped creature attacks, Spare Dagger is sacrificed and 1 damage is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:AFR", "Spare Dagger"];
+covers = ["702.6a", "603.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d895df97-e7e7-4f15-a79b-0ce8f1a252d3" as $weapon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+
+}
+
+actions {
+  A activate $weapon ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  A choose for $bear choice 0 = true;
+  A choose for $bear choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+
+}

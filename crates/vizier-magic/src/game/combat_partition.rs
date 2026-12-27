@@ -332,6 +332,12 @@ pub(super) fn observe_declared_attackers(
             });
         }
     }
+    super::granted_grantor::bind(
+        &engine.state,
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+        &mut observed,
+    )?;
     super::ring::observe_attack(engine, attackers, caused_by, &mut observed)?;
     described_subjects::observe_created_attack(
         engine.rules_query(),

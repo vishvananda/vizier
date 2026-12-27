@@ -229,6 +229,19 @@ impl Frame {
         }
     }
 
+    /// Each mode of a modal trigger finishes as the body does.
+    fn finish_modes(
+        self,
+        lowering: &mut Lowering,
+        ability: &ir::Ability,
+        modes: Option<&mut NodeModes>,
+    ) -> Lowered<()> {
+        for mode in modes.into_iter().flat_map(|modes| &mut modes.modes) {
+            self.finish_trigger(lowering, ability, &mut mode.program)?;
+        }
+        Ok(())
+    }
+
     /// The engine validates the source successor capture against the
     /// complete program, including any effect after the Aura's return.
     fn finish_trigger(
@@ -1216,12 +1229,9 @@ fn lower_triggered(
     captures::check_damage_watch_condition(lowering, ability, &trigger, test)?;
     frame.finish_trigger(lowering, ability, &mut body.program)?;
     captures::entry_damage(lowering, ability, &mut trigger, &body, conditional)?;
-    if let Some(modes) = &mut body.modes {
-        for mode in &mut modes.modes {
-            frame.finish_trigger(lowering, ability, &mut mode.program)?;
-        }
-    }
+    frame.finish_modes(lowering, ability, body.modes.as_mut())?;
     captures::bind_sacrifice(lowering, ability, &mut trigger, &mut body, conditional)?;
+    captures::check_grantor(lowering, ability, &trigger, &body)?;
     staged::finish_trigger(lowering, ability, &mut trigger, &mut body)?;
     trigger_player::bind_you(lowering, &trigger, &mut body)?;
     if reads_members {
