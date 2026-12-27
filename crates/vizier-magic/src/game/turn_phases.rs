@@ -70,6 +70,12 @@ pub(in crate::game) fn control_phase(
     before: PhaseKind,
     after: PhaseKind,
 ) {
+    // A later main phase exists only while the schedule holds its grant.
+    if before == PhaseKind::PostcombatMain
+        && let Some(schedule) = turn.schedule.as_deref_mut()
+    {
+        schedule.past_second_main = true;
+    }
     let (Some(player), Some(schedule)) = (active, turn.schedule.as_deref_mut()) else {
         return;
     };
@@ -85,6 +91,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
     schedule.extra_phases.clear();
     schedule.resume_phase = None;
     schedule.phase_upkeep_only = false;
+    schedule.past_second_main = false;
     crate::state::PlayerControl::begin_turn(&mut schedule.controls, player);
     // The turn that begins is the next turn of its player.
     let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut schedule.turns_after_next)

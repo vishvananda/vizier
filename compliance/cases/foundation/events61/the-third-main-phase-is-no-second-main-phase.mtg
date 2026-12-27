@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.events61.the_third_main_phase_is_no_second_main_phase";
+case = "Cautious Survivor does not trigger again in the third main phase of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events61"];
+covers = ["505.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "28eb696f-a42c-4444-8139-dfd62029e020" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc" as $ra { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $ra;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+}

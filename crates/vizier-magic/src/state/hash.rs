@@ -574,6 +574,9 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
         if schedule.phase_upkeep_only {
             hash.tag(1);
         }
+        if schedule.past_second_main {
+            hash.tag(4);
+        }
         super::player_control::hash(hash, &schedule.controls);
         // Written only when present, so that other states keep their hash.
         if !schedule.turns_after_next.is_empty() {

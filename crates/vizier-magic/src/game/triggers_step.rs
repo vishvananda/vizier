@@ -132,9 +132,11 @@ pub(in crate::game) fn collect_boundary_triggers(
             {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
-            let step_matches = trigger
-                .step
-                .is_some_and(|step| super::step_boundary::matches(step, boundary.part));
+            let step_matches = trigger.step.is_some_and(|step| {
+                super::step_boundary::matches(step, boundary.part)
+                    && !(step == vizier_content_magic::TriggerStep::SecondMainPhase
+                        && query.active_flow().turn.past_second_main())
+            });
             let source_tap_holds = permanent.map_or(
                 trigger.source_tap_condition == SourceTapCondition::Any,
                 |permanent| {

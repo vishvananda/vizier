@@ -450,6 +450,9 @@ pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
     /// Extra turns that wait for the next turn that their player takes:
     /// each is taken after that turn (CR 500.7).
     pub turns_after_next: Vec<TurnGrant<R, T>>,
+    /// A postcombat main phase of this turn is over, so a later one is not
+    /// the second main phase (CR 505.1b).
+    pub past_second_main: bool,
 }
 
 impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
@@ -463,6 +466,7 @@ impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
             phase_upkeep_only: false,
             controls: Vec::new(),
             turns_after_next: Vec::new(),
+            past_second_main: false,
         }
     }
 }
@@ -486,6 +490,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
             && !self.phase_upkeep_only
             && self.controls.is_empty()
             && self.turns_after_next.is_empty()
+            && !self.past_second_main
     }
 }
 
@@ -596,6 +601,13 @@ impl<U, T, R> TurnMachineState<U, T, R> {
         self.schedule
             .as_deref()
             .is_some_and(|schedule| schedule.phase_upkeep_only)
+    }
+
+    #[must_use]
+    pub fn past_second_main(&self) -> bool {
+        self.schedule
+            .as_deref()
+            .is_some_and(|schedule| schedule.past_second_main)
     }
 
     pub fn upcoming_turns_iter(&self) -> impl Iterator<Item = &TurnGrant<R, T>> {
