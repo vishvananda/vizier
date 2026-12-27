@@ -72,6 +72,7 @@ mod static_matching;
 mod static_monarch_control;
 #[path = "characteristics/static_source_abilities.rs"]
 mod static_source_abilities;
+pub(crate) use land_types::drop_lost_land_mana;
 pub(crate) use land_types::{
     removes_abilities_in_type_layer, substitute_basic_land_type, substitute_landwalk_keyword,
 };

@@ -101,7 +101,13 @@ pub(super) fn apply_exceptions(
         return None;
     };
     let values = &mut card.copy.as_mut()?.copiable;
-    super::token_creation::copy_characteristics::apply_changes(values, token, catalog).ok()
+    super::token_creation::copy_characteristics::apply_changes(
+        values,
+        token,
+        catalog,
+        &engine.characteristic_rules,
+    )
+    .ok()
 }
 
 /// A copy retains the announced variables and has no casting costs.

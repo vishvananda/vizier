@@ -27,6 +27,7 @@ pub(in crate::game) fn apply_changes(
     values: &mut CopiableValues,
     token: &TokenDefinition,
     catalog: &DefinitionCatalog,
+    rules: &crate::state::CharacteristicRules,
 ) -> Result<(), EngineFault> {
     let line = &token.type_line;
     for change in &token.copy_changes {
@@ -39,10 +40,18 @@ pub(in crate::game) fn apply_changes(
                 union(&mut values.type_line.supertypes, &line.supertypes);
             }
             CopyChange::SetCardTypes => {
+                let before = values.type_line.subtypes.clone();
                 crate::state::characteristics::set_card_types(
                     catalog,
                     &mut values.type_line,
                     &line.card_types,
+                );
+                crate::state::characteristics::drop_lost_land_mana(
+                    catalog,
+                    rules,
+                    &before,
+                    &values.type_line.subtypes,
+                    &mut values.abilities,
                 );
                 let creature = ["Creature", "Kindred"].iter().any(|name| {
                     catalog

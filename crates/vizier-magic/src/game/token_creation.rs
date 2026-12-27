@@ -557,7 +557,12 @@ fn plan_copy_count_after(
         .catalog()
         .token(definition)
         .ok_or(EngineFault::AbilityDefinition)?;
-    copy_characteristics::apply_changes(&mut copiable, token, engine.pack.catalog())?;
+    copy_characteristics::apply_changes(
+        &mut copiable,
+        token,
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+    )?;
     plan_with_copiable_values(
         engine,
         source,
