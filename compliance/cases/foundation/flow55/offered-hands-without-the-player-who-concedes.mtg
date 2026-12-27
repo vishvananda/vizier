@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.flow55.offered_hands_without_the_player_who_concedes";
+case = "A player who is asked to discard their hand concedes and the others still act";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow55", "boundary:recipient-root-order", "offer", "persistence:flow55-offered_hands_without_the_player_who_concedes"];
+covers = ["800.4a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c9ef02d6-717d-4f2a-aa10-0af717d6360f" as $grandeur { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ahand { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bhand { owner = B; zone = hand; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $general { owner = A; zone = command; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $rival { owner = B; controller = B; zone = battlefield; commander = B; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chand { owner = C; zone = hand; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; }
+}
+
+actions {
+  A cast $grandeur;
+  A choose for $grandeur choice 0 = true;
+  checkpoint;
+  B concede;
+  C choose for $grandeur choice 0 = true;
+}
