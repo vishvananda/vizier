@@ -1412,3 +1412,11 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Spells in combat**: write `hold` after each cast and each activation, or the script runs on through the combat. `B block [];` is needed also when no attacker is left. After `A assign combat_damage ...` the script runs on to the second main phase, also from the first damage step.
 - **A keyword counter in the state** (`counters = {"deathtouch": 1}`) works only in a pack that has a card which names that counter.
 - **Two effects that prevent the same damage** (two *Fogs*): the affected player is asked which one applies, or the script stops with `damage replacement choice`.
+- **An Aura that returns from exile**: when the ability itself returns the card (*Flickerwisp*, *Felidar Guardian*, *Oath of Teferi*), that permanent asks, `A choose for $wisp choice 0 = $host;`. When "until this leaves" ends (*Cast Out*), the Aura asks, `A choose for $aura choice 0 = $host;`.
+- **"For each opponent, exile up to one target ..."** (*Grasp of Fate*): `choice 0` for the first opponent, `choice 1` for the second.
+- **Two *Protectors of the Crown*** (two redirections of the same damage): `A choose for $second choice 0 = 2;` gives the damage to the second one. One Protector beside *Furnace of Rath*: `= 1`.
+- **A token that enters attacking** (*Shaun, Father of Synths*): target, passes, `= true`, then the player or the planeswalker, `A choose for $card choice 0 = B;` or `= $walker;`. It asks also with one opponent when there is a planeswalker.
+- **A trigger that *Panharmonicon* doubles**: first the order, `A choose for $card choice 0 = ordered [1, 2];`, then the target of each one, `A choose for $created_ability_1 choice 0 = $x;`, `A choose for $created_ability_2 choice 0 = $y;`.
+- **"You may cast any number of the exiled cards"** (*Smirking Spelljacker*): one card at a time, `A choose for $card choice 0 = $s1;`, then the targets of that spell, then the next card.
+- **A commander that returns from exile** (*Alora, Merry Thief*): `A choose for $leader choice 0 = [$leader];` moves it to the command zone.
+- **A trampler whose attacked planeswalker has left**: it still asks for an assignment, `A assign combat_damage from $a = [$b: all];`.
