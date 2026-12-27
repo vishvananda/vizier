@@ -211,6 +211,9 @@ pub(super) fn public_spell_selection(
     {
         return true;
     }
+    if copied_public_selection(engine, object, choices) {
+        return true;
+    }
     if squad::public_selection(engine, object, choices)
         || crate::game::graveyard_cast_discard_recipient::public_selection(engine, object, choices)
         || escape::public_selection(engine, object, choices)
@@ -246,6 +249,27 @@ pub(super) fn public_spell_selection(
                 || matches!(&object.role, crate::state::ObjectRole::Spell(spell)
                     if crate::game::amass::public_spell_selection(engine, definition, choices, spell.controller))
         })
+}
+
+/// A copy of a spell has the objects that paid the costs of the original
+/// (rule 707.10) and paid nothing itself, so no cost of its own names them.
+/// Each object that every player can name stays named.
+fn copied_public_selection(
+    engine: &MagicEngine,
+    object: &crate::state::ObjectState,
+    choices: &StackChoices,
+) -> bool {
+    let crate::state::ObjectRole::Spell(spell) = &object.role else {
+        return false;
+    };
+    spell.cast_via == crate::state::CastMethod::Copy
+        && spell.choices == *choices
+        && !choices.ordered_objects.is_empty()
+        && choices.ordered_objects.len() <= crate::MAX_ENUMERATED_OBJECT_POSITIONS
+        && choices
+            .ordered_objects
+            .iter()
+            .all(|reference| public_cost_object(engine, reference))
 }
 
 fn public_evoke_selection(

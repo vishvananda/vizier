@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow58.copy_of_a_spell_with_a_discard_cost";
+case = "A copy of a spell that was cast by discarding a card keeps its choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = {};
+  card oracle "0de0bc10-9699-47f9-bb98-b5bac2063756" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = A; zone = hand; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; discard = $d1; target_group 1 = [B]; divisions 1 = [1]; };
+  A cast $fork hold targeting $card;
+  A pass priority;
+  B pass priority;
+  A choose for $fork choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
