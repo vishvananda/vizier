@@ -1000,8 +1000,14 @@ fn receipted(
 ) -> Option<Lowered<Performed>> {
     // A mill or an exile of a card set keeps its own noted move.
     if scope.batch_moves.contains_key(&result) {
-        return moved_test(lowering, scope, result, filter)
-            .map(|set| set.map(|set| Performed::test(not_empty(scope, set))));
+        return moved_test(lowering, scope, result, filter).map(|set| {
+            set.map(|set| Performed {
+                happened: Some(not_empty(scope, set)),
+                // "The exiled card": a move that printed one card has one
+                // object for the reflexive ability to read (rule 608.2h).
+                object: move_results::moved_one(scope, result).then_some(set),
+            })
+        });
     }
     let receipt = scope.receipts.get(&result)?.clone();
     if !scope.emitter.current_block().contains(&receipt.made) {
