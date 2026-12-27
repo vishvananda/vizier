@@ -10,7 +10,10 @@ use vizier_content_magic::{
     StaticRestriction,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActivationAllowance, ActivationClass, ProhibitedAct, ProhibitedPlayers};
+use vizier_rules::{
+    ActivationAllowance, ActivationClass, EntryValueKind, ObjectPredicate, ProhibitedAct,
+    ProhibitedPlayers,
+};
 
 use super::cost_spell_filter::AsCast;
 use super::evaluator::{PredicateInput, predicate_holds};
@@ -189,6 +192,19 @@ fn class_covers(class: ActivationClass, ability: Option<&ActivationDefinition>) 
     }
 }
 
+/// Whether a description of the source of an ability also means cards that
+/// are not permanents. A description by a card type means permanents (rule
+/// 109.2). "Sources with the chosen name" says no zone and no type.
+pub(super) fn names_any_zone(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::ChosenBySource {
+            kind: EntryValueKind::CardName(_),
+            ..
+        } | ObjectPredicate::CardName(_)
+    )
+}
+
 /// Whether a rule of `live` that names players and reads this predicate is
 /// about an ability of `source`. A described source is a permanent (rule
 /// 109.2). `unreadable` answers for a predicate that cannot be read: a
@@ -209,10 +225,12 @@ fn describes_source(
         return true;
     };
     let query = engine.rules_query();
-    if !matches!(
-        query.object(source).map(|object| &object.role),
-        Some(ObjectRole::Permanent(_))
-    ) {
+    if !names_any_zone(predicate)
+        && !matches!(
+            query.object(source).map(|object| &object.role),
+            Some(ObjectRole::Permanent(_))
+        )
+    {
         return false;
     }
     let rule_source = ObjectReference::Live(live.source);

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets62.a-named-card-in-the-graveyard-cannot-be-unearthed";
+case = "Pithing Needle names Dregscape Zombie, so it cannot be unearthed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Pithing Needle", "Dregscape Zombie"];
+covers = ["602.5"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf" as $needle { owner = B; zone = hand; }
+  card oracle "be9d1346-4416-4ade-ae84-7a4121e0bd12" as $zombie { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $needle;
+  B choose for $needle choice 0 = "Dregscape Zombie";
+  B activate $zombie ability printed 1;
+}
