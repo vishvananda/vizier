@@ -75,3 +75,13 @@ fn each_target_player_may_search_for_itself() {
     )
     .unwrap();
 }
+
+#[test]
+fn another_player_of_your_choice_may_take_control() {
+    compile(
+        "Land",
+        "{T}: Add {C}.\n{3}, {T}: Choose target permanent you control. Draw a card, then another \
+         player of your choice may gain control of that permanent. Activate only as a sorcery.",
+    )
+    .unwrap();
+}
