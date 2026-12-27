@@ -133,6 +133,26 @@ pub(super) fn grant_basic_land_mana(
     current.abilities.sort_unstable();
 }
 
+/// The mana ability of a basic land type comes from the subtype (CR 305.6),
+/// so a value that loses the subtype loses the ability, also where the card
+/// prints it as reminder text.
+pub(crate) fn drop_lost_land_mana(
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    before: &[SubtypeId],
+    after: &[SubtypeId],
+    abilities: &mut vizier_content_magic::TypeList<AbilityDefId>,
+) {
+    for (subtype, mana_ability) in rules.basic_land_types.values() {
+        if before.contains(subtype)
+            && !after.contains(subtype)
+            && let Some(basic) = catalog.ability(*mana_ability)
+        {
+            abilities.retain(|id| !is_same_mana_ability(catalog, *id, basic));
+        }
+    }
+}
+
 /// Whether this ability does what the intrinsic ability of a basic land type
 /// does. A basic land card prints that ability as reminder text, which
 /// compiles to a definition of its own.
