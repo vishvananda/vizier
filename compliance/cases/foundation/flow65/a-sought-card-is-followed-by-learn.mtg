@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow65.a_sought_card_is_followed_by_learn";
+case = "a multicolored card is sought from the library and then the controller learns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow65-a_sought_card_is_followed_by_learn"];
+covers = ["701.48a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 3 };
+  mana B = {};
+  player A { outside_game = [oracle "999a9310-d145-4c1a-8518-9d96602ca672"]; }
+  card oracle "1d84cdfc-7d7a-44e6-868e-2c3e73d2dc8f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "800c258a-cfc4-4a54-a667-065ea8dea69e" as $helix; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  checkpoint;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = component "Inkling Summoning";
+}
