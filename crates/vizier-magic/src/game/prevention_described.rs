@@ -271,11 +271,12 @@ pub(in crate::game) fn creation_event(
     else {
         return Ok(None);
     };
-    // Only the source of the damage is a chosen one, or keeps a value.
-    if matches!(
-        request.recipient,
+    // Only the source of the damage is a chosen one. One side keeps a value.
+    let two_values = matches!(
+        request.source,
         SideOperand::Chosen { .. } | SideOperand::DescribedKeeping { .. }
-    ) {
+    ) && matches!(request.recipient, SideOperand::DescribedKeeping { .. });
+    if two_values || matches!(request.recipient, SideOperand::Chosen { .. }) {
         return Err(EngineFault::ProgramEvaluation);
     }
     let substitutions = crate::game::text_words::substitutions(query, source);
@@ -297,9 +298,14 @@ pub(in crate::game) fn creation_event(
         let (kind, mask) = filter.operands();
         captured.extend([integer(kind), integer(mask)]);
     }
+    let keeping = if matches!(request.recipient, SideOperand::DescribedKeeping { .. }) {
+        &request.recipient
+    } else {
+        &request.source
+    };
     if let SideOperand::DescribedKeeping {
         register, value, ..
-    } = &request.source
+    } = keeping
     {
         captured.extend([integer(i64::from(*register)), value.clone()]);
     }
@@ -570,7 +576,19 @@ fn decode<'a, 'q: 'a>(
         // the value that it keeps.
         source: side(query, effect, controller, source, source_filter)?,
         source_filter,
-        recipient: side(query, effect, controller, recipient, &[])?,
+        // The kept value of a described recipient is where that of a source
+        // is. A chosen source's filter is two numbers.
+        recipient: side(
+            query,
+            effect,
+            controller,
+            recipient,
+            if matches!(source_filter, [_, TypedValue::Player(_)]) {
+                source_filter
+            } else {
+                &[]
+            },
+        )?,
         next_time: *next_time,
         rider: match PreventionRider::from_tag(tag(rider)?) {
             Some(rider) if (rider == PreventionRider::Body) == body.is_some() => rider,
