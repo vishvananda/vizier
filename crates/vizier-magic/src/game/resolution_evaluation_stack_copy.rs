@@ -241,9 +241,17 @@ pub(in crate::game) fn resume_pending(
     };
     let object = cursor.subject.object();
     let mut plan = super::resolution_prefix(engine, object);
-    let result = crate::game::copy_spell::instruction_context(engine, object, request)
-        .and_then(|context| append_copies(engine, &context, selected.as_ref(), &mut plan));
-    if let Err(error) = result {
+    let context = match crate::game::copy_spell::instruction_context(engine, object, request) {
+        Ok(context) => context,
+        Err(error) => return Some(faulted(error)),
+    };
+    if selected
+        .as_ref()
+        .is_some_and(|selected| !crate::game::copy_spell::new_targets_agree(&context, selected))
+    {
+        return Some(rejected(CommandRejection::IllegalTargetDecision));
+    }
+    if let Err(error) = append_copies(engine, &context, selected.as_ref(), &mut plan) {
         return Some(faulted(error));
     }
     let mut evaluation = cursor.evaluation.clone().expect("copy evaluation");
