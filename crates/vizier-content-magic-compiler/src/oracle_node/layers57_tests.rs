@@ -56,3 +56,11 @@ fn a_land_copy_adds_a_land_subtype() {
     let text = "You may have this land enter tapped as a copy of any land card in a graveyard, except it's a Cave in addition to its other types.";
     assert!(compiles("Land", text));
 }
+
+/// A copy exception that sets the card types says all that "it's a creature"
+/// of a named type says about them (rule 707.9d).
+#[test]
+fn a_copy_sets_card_types_once() {
+    let text = "{6}: Create a token that's a copy of target creature card in a graveyard, except it's a 6/6 green Dinosaur creature with trample.";
+    assert!(compiles("Artifact", text));
+}

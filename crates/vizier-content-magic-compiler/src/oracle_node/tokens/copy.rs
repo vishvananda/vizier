@@ -534,6 +534,16 @@ pub(in crate::oracle_node) fn apply_exceptions(
         let added = ir::CopyException::AddAbilities(added);
         apply_exception(lowering, spec, &mut links, &added)?;
     }
+    // "It's a Dinosaur creature" names a card type that a change that sets
+    // the card types names too. Setting them says all of it (rule 205.1a).
+    if spec.copy_changes.contains(&CopyChange::SetCardTypes)
+        && exceptions
+            .iter()
+            .all(|exception| !matches!(exception, ir::CopyException::AddCardTypes(_)))
+    {
+        spec.copy_changes
+            .retain(|change| *change != CopyChange::AddCardTypes);
+    }
     // One change for each field of the definition.
     spec.copy_changes.sort_unstable();
     let shared = spec
