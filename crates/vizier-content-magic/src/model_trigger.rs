@@ -1412,20 +1412,24 @@ impl TriggerDefinition {
     pub fn described_subject(
         &self,
     ) -> Option<(&vizier_rules::ObjectPredicate, &[TargetPredicateInput])> {
-        let collected = (self.subject == TriggerSubject::Any
-            && (self.watches_counters()
-                || [
-                    TriggerEventKind::AttackersDeclared,
-                    TriggerEventKind::BecomesBlocking,
-                    TriggerEventKind::BecomesBlocked,
-                    TriggerEventKind::PermanentTapped,
-                    TriggerEventKind::BecomesUntapped,
-                    TriggerEventKind::TurnsFaceUp,
-                    TriggerEventKind::Transforms,
-                    TriggerEventKind::Mutates,
-                    TriggerEventKind::BecomesTarget,
-                ]
-                .contains(&self.event)))
+        // The permanents that one change taps are one group (rule 603.2c).
+        let grouped = self.subject == TriggerSubject::SimultaneousMatching
+            && self.event == TriggerEventKind::PermanentTapped;
+        let collected = grouped
+            || (self.subject == TriggerSubject::Any
+                && (self.watches_counters()
+                    || [
+                        TriggerEventKind::AttackersDeclared,
+                        TriggerEventKind::BecomesBlocking,
+                        TriggerEventKind::BecomesBlocked,
+                        TriggerEventKind::PermanentTapped,
+                        TriggerEventKind::BecomesUntapped,
+                        TriggerEventKind::TurnsFaceUp,
+                        TriggerEventKind::Transforms,
+                        TriggerEventKind::Mutates,
+                        TriggerEventKind::BecomesTarget,
+                    ]
+                    .contains(&self.event)))
             || (self.subject == TriggerSubject::LoneAttacker
                 && self.event == TriggerEventKind::AttackersDeclared);
         let Some(TargetPredicate::ObjectMatching {

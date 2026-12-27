@@ -587,11 +587,24 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
                 ..
             })
         );
+    // One cost or one instruction can tap several permanents. The observer
+    // of the tap reads the described subject.
+    let tapped = trigger.event == crate::TriggerEventKind::PermanentTapped
+        && trigger.described_subject().is_some();
     trigger.additional_events.is_empty()
         && (trigger.captures.is_empty()
             || crate::event_members::keeps(trigger)
             || attack && attack_group_capture(trigger))
-        && (departure || cards || blocked || discard || milled || attack || entry || tokens || life)
+        && (departure
+            || cards
+            || blocked
+            || discard
+            || milled
+            || attack
+            || entry
+            || tokens
+            || life
+            || tapped)
 }
 
 /// A grouped declaration can keep the one player that it names: the attacking

@@ -5,6 +5,8 @@ use super::CompilePath;
 const RETURNS: &str = "At the beginning of your end step, you may exile this creature. If you do, return it to the battlefield under its owner's control at the beginning of your next upkeep. It gains haste.";
 const YOURS: &str = "Sacrifice this creature: When target creature is put into your graveyard this turn, return that card to the battlefield.";
 const EITHER: &str = "{2}{U}: Whenever a creature you control deals combat damage to a player or planeswalker this turn, draw a card.";
+const TAPPED_GROUP: &str =
+    "Whenever one or more creatures you control become tapped, you gain 1 life.";
 const WATCHES: &str = "Destroy all tapped creatures. Until your next turn, whenever a creature becomes tapped, destroy it.";
 const AFTER_A_TAP: &str = "Tap all creatures you control. Until your next turn, whenever a creature becomes tapped, destroy it.";
 
@@ -43,4 +45,10 @@ fn a_created_trigger_watches_your_graveyard() {
 #[test]
 fn a_created_damage_watcher_may_name_both_recipients() {
     assert!(lowers("Creature — Faerie", EITHER));
+}
+
+/// Permanents that one change taps are one group (rule 603.2c).
+#[test]
+fn permanents_that_become_tapped_are_one_group() {
+    assert!(lowers("Enchantment", TAPPED_GROUP));
 }

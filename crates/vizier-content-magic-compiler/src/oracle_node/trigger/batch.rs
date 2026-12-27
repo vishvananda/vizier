@@ -267,12 +267,13 @@ fn object_member(
         ir::ObjectEvent::Fights => {
             super::object_act::object_event(lowering, member, object_event, objects)
         }
-        // Each permanent becomes tapped in an event of its own.
-        ir::ObjectEvent::BecomesTapped => Err(lowering.refuse(
-            TYPE,
-            member,
-            NodeCapability::Engine("one commit point for becoming tapped"),
-        )),
+        // Permanents that one change taps are one group (rule 603.2c).
+        ir::ObjectEvent::BecomesTapped => group_trigger::lower(
+            lowering,
+            objects,
+            TriggerEventKind::PermanentTapped,
+            TriggerSubject::SimultaneousMatching,
+        ),
         ir::ObjectEvent::Attacks
         | ir::ObjectEvent::AttacksAlone
         | ir::ObjectEvent::AttacksAndIsNotBlocked

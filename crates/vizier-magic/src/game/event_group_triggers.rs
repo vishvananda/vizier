@@ -122,7 +122,9 @@ fn spans_events(observed: &ObservedTrigger) -> bool {
                         || trigger.event == TriggerEventKind::ZoneChange
                             && trigger.to_zone == Some(AbilityZone::Battlefield)
                         || trigger.event
-                            == TriggerEventKind::PlayerAction(PlayerAction::CreateToken))
+                            == TriggerEventKind::PlayerAction(PlayerAction::CreateToken)
+                        // One cost or one instruction can tap several.
+                        || trigger.event == TriggerEventKind::PermanentTapped)
         })
 }
 

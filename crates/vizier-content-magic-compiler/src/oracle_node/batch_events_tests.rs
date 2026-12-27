@@ -145,11 +145,12 @@ fn an_event_without_one_commit_point_is_refused() {
         "Whenever one or more other Rabbits, Bats, Birds, and/or Mice you control enter, scry 1.",
     );
     assert_eq!(entries.to_zone, Some(AbilityZone::Battlefield));
-    refuses(
+    // The engine collects the taps of one change and merges them.
+    let taps = grouped_trigger(
         "Enchantment",
         "Whenever one or more nontoken Merfolk you control become tapped, create a 1/1 blue Merfolk creature token with hexproof.",
-        NodeCapability::Engine("one commit point for becoming tapped"),
     );
+    assert_eq!(taps.event, TriggerEventKind::PermanentTapped);
     // A departure has one commit point, so the group is one trigger. Its
     // body does not read the members.
     let text = "Whenever one or more other creatures you control leave the battlefield without dying, draw a card.";
