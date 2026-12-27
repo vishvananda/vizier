@@ -99,6 +99,11 @@ pub enum ObjectQuality {
     CreatureType,
     Color,
     CounterKind,
+    /// All its card types as one value, so that two objects have it in common
+    /// only when they have exactly the same card types (rule 205.2).
+    CardTypeSet,
+    /// All its colors as one value, also no color (rule 105.2c).
+    ColorSet,
 }
 
 /// What a reduction reads from each selected object. The two kinds share one
@@ -136,6 +141,8 @@ impl ObjectMeasure {
             Self::Quality(ObjectQuality::Color) => 8,
             Self::Quality(ObjectQuality::CounterKind) => 9,
             Self::Counters(_) => COUNTERS_MEASURE_TAG,
+            Self::Quality(ObjectQuality::CardTypeSet) => 12,
+            Self::Quality(ObjectQuality::ColorSet) => 13,
         }
     }
 
@@ -147,6 +154,8 @@ impl ObjectMeasure {
             7 => Some(Self::Quality(ObjectQuality::CreatureType)),
             8 => Some(Self::Quality(ObjectQuality::Color)),
             9 => Some(Self::Quality(ObjectQuality::CounterKind)),
+            12 => Some(Self::Quality(ObjectQuality::CardTypeSet)),
+            13 => Some(Self::Quality(ObjectQuality::ColorSet)),
             _ => match ObjectNumber::from_tag(tag) {
                 Some(number) => Some(Self::Number(number)),
                 None => None,

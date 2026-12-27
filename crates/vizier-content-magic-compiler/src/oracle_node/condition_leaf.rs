@@ -376,28 +376,43 @@ fn counts_all(amount: &ir::Expr, objects: &ir::ObjectSet) -> bool {
     )
 }
 
+const COLORS: [ir::ManaColor; 5] = [
+    ir::ManaColor::White,
+    ir::ManaColor::Blue,
+    ir::ManaColor::Black,
+    ir::ManaColor::Red,
+    ir::ManaColor::Green,
+];
+
+fn count_of_color(
+    objects: &ir::ObjectSet,
+    color: ir::ManaColor,
+    comparison: ir::Comparison,
+    value: ir::Expr,
+) -> ir::Condition {
+    ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Matching {
+            objects: Box::new(objects.clone()),
+            filter: ir::ObjectFilter::Color(color),
+        })),
+        test: ir::NumberTest::Compare { comparison, value },
+    }
+}
+
 /// Some color is on at least this many objects of the set.
 fn shared_color(objects: &ir::ObjectSet, count: &ir::Expr) -> ir::Condition {
     ir::Condition::AnyOf(
-        [
-            ir::ManaColor::White,
-            ir::ManaColor::Blue,
-            ir::ManaColor::Black,
-            ir::ManaColor::Red,
-            ir::ManaColor::Green,
-        ]
-        .into_iter()
-        .map(|color| ir::Condition::Compare {
-            left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Matching {
-                objects: Box::new(objects.clone()),
-                filter: ir::ObjectFilter::Color(color),
-            })),
-            test: ir::NumberTest::Compare {
-                comparison: ir::Comparison::GreaterOrEqual,
-                value: count.clone(),
-            },
-        })
-        .gather(),
+        COLORS
+            .into_iter()
+            .map(|color| {
+                count_of_color(
+                    objects,
+                    color,
+                    ir::Comparison::GreaterOrEqual,
+                    count.clone(),
+                )
+            })
+            .gather(),
     )
 }
 
@@ -684,6 +699,31 @@ pub(super) fn read(
     {
         return Some(shared_pair(lowering, scope, objects, quality));
     }
+    // "Two cards that share all their card types", "unless either one is a
+    // color the other isn't": the largest group of the set with exactly the
+    // same card types or colors has that many (rules 105.2 and 205.2).
+    if let ir::Condition::SubsetMeets {
+        objects,
+        comparison: ir::Comparison::Equal | ir::Comparison::GreaterOrEqual,
+        amount,
+        constraints,
+    } = condition
+        && let [ir::SelectionConstraint::AllSameProperty(property)] = constraints.as_slice()
+        && let Some(quality) = whole_quality(property)
+    {
+        let ir::ObjectSet::Targets(slot) = objects else {
+            return Some(same_quality(lowering, scope, objects, amount, quality));
+        };
+        // Rule 608.2b: a target that is illegal now is still read, so the
+        // test is of the two targets themselves and not of a count.
+        if counts_all(amount, objects)
+            && let Some(both) = super::fixed_group::both_objects(scope, slot.0)
+        {
+            return Some(same_of_two(lowering, scope, both, quality));
+        }
+        let gap = NodeCapability::Engine("a test of the targets other than of two");
+        return Some(Err(lowering.refuse("Condition", condition, gap)));
+    }
     if let Some(holds) = protected_by_opponent(lowering, scope, condition) {
         return Some(holds);
     }
@@ -757,6 +797,79 @@ fn pair_quality(property: &ir::DistinctProperty) -> Option<ObjectQuality> {
         | ir::DistinctProperty::ColorPairs
         | ir::DistinctProperty::UnlockedDoorNames => None,
     }
+}
+
+/// The quality whose whole value two objects can have in common.
+fn whole_quality(property: &ir::DistinctProperty) -> Option<ObjectQuality> {
+    match property {
+        ir::DistinctProperty::CardTypes => Some(ObjectQuality::CardTypeSet),
+        ir::DistinctProperty::Colors => Some(ObjectQuality::ColorSet),
+        ir::DistinctProperty::Names
+        | ir::DistinctProperty::Powers
+        | ir::DistinctProperty::CreatureTypes
+        | ir::DistinctProperty::BasicLandTypes
+        | ir::DistinctProperty::LandTypes
+        | ir::DistinctProperty::Owners
+        | ir::DistinctProperty::Controllers
+        | ir::DistinctProperty::Toughness
+        | ir::DistinctProperty::ManaValues
+        | ir::DistinctProperty::PlaneswalkerTypes
+        | ir::DistinctProperty::CounterTypes
+        | ir::DistinctProperty::PermanentTypes
+        | ir::DistinctProperty::ManaCosts
+        | ir::DistinctProperty::ColorPairs
+        | ir::DistinctProperty::UnlockedDoorNames => None,
+    }
+}
+
+/// Whether the two targets have the same value of the quality, each as it is
+/// or as it last was (rule 608.2h).
+fn same_of_two(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (first, second): (Register, Register),
+    quality: ObjectQuality,
+) -> Lowered<Register> {
+    let predicate = ObjectPredicate::Shares {
+        quality: SharedQuality::Of(quality),
+        with: SharedWith::Object,
+        input: 0,
+    };
+    super::flow::object_matches(
+        lowering,
+        scope,
+        second,
+        predicate,
+        vec![super::filter::Input::Register(first)],
+    )
+}
+
+/// Whether this many objects of the set have the same value of the quality.
+fn same_quality(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    amount: &ir::Expr,
+    quality: ObjectQuality,
+) -> Lowered<Register> {
+    let largest = super::aggregate::quality_reduction(
+        lowering,
+        scope,
+        objects,
+        quality,
+        vizier_rules::ObjectReduction::LargestGroup,
+    )?;
+    let needed = lowering.field("amount", |lowering| {
+        super::values::lower_int(lowering, scope, amount)
+    })?;
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        comparison: IntegerComparison::GreaterThanOrEqual,
+        left: largest,
+        right: needed,
+    });
+    Ok(out)
 }
 
 /// Whether some object of the set shares the quality with another object of

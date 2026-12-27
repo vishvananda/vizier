@@ -119,6 +119,8 @@ impl RulesQuery<'_> {
                 .filter(|bit| characteristics.colors.bits() & bit != 0)
                 .map(QualityValue::Color)
                 .collect(),
+            ObjectQuality::ColorSet => vec![QualityValue::ColorSet(characteristics.colors.bits())],
+            ObjectQuality::CardTypeSet => vec![QualityValue::card_type_set(&type_line.card_types)?],
             ObjectQuality::Name | ObjectQuality::CounterKind => return None,
         })
     }

@@ -105,7 +105,10 @@ fn quality_words(
             SharedQuality::Of(ObjectQuality::CounterKind) => {
                 "each of the exiled card's counter types".to_owned()
             }
-            SharedQuality::CardTypeAmong(_) => return Err(INVALID),
+            SharedQuality::Of(ObjectQuality::CardTypeSet | ObjectQuality::ColorSet)
+            | SharedQuality::CardTypeAmong(_) => {
+                return Err(INVALID);
+            }
         },
         ObjectPredicate::Token => "tokens".to_owned(),
         ObjectPredicate::Compare {

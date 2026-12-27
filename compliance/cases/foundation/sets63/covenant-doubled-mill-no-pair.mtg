@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sets63.covenant-doubled-mill-no-pair";
+case = "Four milled cards of four different card type sets keep the Covenant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["701.17a", "205.2a", "614.1a"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "393b9d9e-9d71-43e7-aede-eac7f85d2365" as $covenant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "274b999f-f193-48fd-9a4a-0fdaf535e6c3" as $bruvac { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $liba1; card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $liba2; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $liba3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
