@@ -198,6 +198,10 @@ fn copied_set(
             scope.emitter.capture_source(source);
         }
         source
+    } else if let Some(paid) = super::super::payment_input::object(scope, object) {
+        // The object that a cost took is read as it last existed (rule
+        // 608.2h). It is no target, so nothing tests it again.
+        paid
     } else if let ir::ObjectRef::Target { slot, .. } = object {
         if let Some(group) = scope.bindings.group(slot.0) {
             if group.maximum != 1 {

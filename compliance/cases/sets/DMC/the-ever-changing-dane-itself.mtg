@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMC.the-ever-changing-dane-itself";
+case = "The source cannot be sacrificed for its own cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "The Ever-Changing 'Dane"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "bda0468f-1c72-4d3d-ad94-15d446c75313" as $dane { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $dane ability printed 1 choosing { sacrifice = $dane; };
+}
