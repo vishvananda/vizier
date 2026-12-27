@@ -847,6 +847,16 @@ fn continuous_effect_mutation<'a>(
             target,
             subtype_capture,
         ),
+        StaticOperation::AddCapturedSubtype {
+            subtype_capture, ..
+        } => chosen_creature_type::added(
+            engine,
+            effect_id,
+            context,
+            captures,
+            target,
+            subtype_capture,
+        ),
         StaticOperation::ChangeCapturedCardTypes {
             card_types,
             subtype,

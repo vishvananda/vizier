@@ -34,3 +34,12 @@ fn a_planeswalker_becomes_only_a_creature() {
     );
     assert!(!compiles("Legendary Planeswalker — Bahamut", &chosen));
 }
+
+/// A chosen type may stay beside the printed ones (rule 205.1b).
+#[test]
+fn a_chosen_type_is_added() {
+    let land = "{T}: Until end of turn, target land you control becomes the basic land type of your choice in addition to its other types.";
+    assert!(compiles("Artifact", land));
+    let creature = "All Slivers have \"{1}: This permanent becomes the creature type of your choice in addition to its other types until end of turn.\"";
+    assert!(compiles("Creature — Illusion Sliver", creature));
+}

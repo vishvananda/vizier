@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DOM.navigator-s-compass";
+case = "Navigator's Compass makes a Mountain an Island too, and the land taps for blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Navigator's Compass"];
+covers = ["205.1b", "305.6", "613.1d", "603.6a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  card oracle "c994e148-1bb5-4113-a9f2-73e6dab8f72d" as $compass { owner = A; controller = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; controller = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } }
+}
+
+actions {
+  A cast $compass;
+  A pass priority; B pass priority;
+  A activate $compass ability printed 2 targeting $mine;
+  A choose for $compass choice 0 = Island;
+  A cast $opt;
+  A choose for $opt choice 0 = ordered [];
+}
