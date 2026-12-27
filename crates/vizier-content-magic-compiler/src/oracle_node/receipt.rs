@@ -221,6 +221,14 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
     };
     move_results::remember(scope, result, operation);
     super::exiled_permission::note(scope, result, operation);
+    if let ir::Operation::Move {
+        objects: ir::ObjectSet::Selected(choice),
+        ..
+    } = operation
+        && let Some(owner) = scope.searched_owners.get(&choice.0).cloned()
+    {
+        scope.searched_owners.insert(result, owner);
+    }
     super::ability_source::note(scope, result, operation);
     if let Some(count) = scope.swept_now.take() {
         scope.swept.insert(result, count);

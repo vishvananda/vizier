@@ -123,6 +123,28 @@ pub(super) fn candidates(
             });
             objects::select_matching(lowering, scope, held, MAXIMUM_BOUNDED_ITEMS, test)
         }
+        // Every graveyard, less the cards of each player who is no opponent
+        // (rules 102.2 and 102.3).
+        Pile::Graveyard(ir::PlayerSet::OpponentsOf(player)) => {
+            let player = lowering.field("scope", |lowering| {
+                players::lower_player(lowering, scope, player)
+            })?;
+            let mut test = test;
+            let input = u16::try_from(test.inputs.len()).map_err(|_| {
+                lowering.refuse(
+                    "ObjectFilter",
+                    cards.filter,
+                    NodeCapability::Slot("filter inputs"),
+                )
+            })?;
+            test.inputs.push(filter::Input::Register(player));
+            let theirs = ObjectPredicate::OwnedByOpponentOf(input);
+            test.predicate = Some(match test.predicate.take() {
+                Some(printed) => ObjectPredicate::All(vec![printed, theirs]),
+                None => theirs,
+            });
+            objects::select_region(lowering, scope, objects::Region::AllGraveyards, test)
+        }
         Pile::Graveyard(owner) => {
             let owner = lowering.field("scope", |lowering| {
                 players::lower_single_player(lowering, scope, owner)
