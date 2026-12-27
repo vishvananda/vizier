@@ -119,7 +119,9 @@ fn outcome(
     if program.instructions.is_empty() {
         return Ok(Vec::new());
     }
-    super::flow::branch(lowering, scope, name, program)
+    super::event_successor::branches(lowering, scope, |lowering, scope| {
+        super::flow::branch(lowering, scope, name, program)
+    })
 }
 
 /// A spell's own object is a target parameter for the return to hand.
