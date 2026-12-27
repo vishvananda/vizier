@@ -286,6 +286,9 @@ pub struct Scope {
     pub(super) event_members: Option<super::event_members::Members>,
     /// A whole declaration by creatures controlled by this ability's controller.
     pub(super) controlled_attack_declaration: bool,
+    /// The program states the X of an activation, so a number of "the exiled
+    /// card" is the sum over each such card (rule 607.3).
+    pub(super) stated_x: bool,
     /// A cost is being determined, before the spell's cast is recorded.
     pub(super) spell_unrecorded: bool,
     /// A condition program that is read only while its source is in its

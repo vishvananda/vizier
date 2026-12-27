@@ -122,7 +122,7 @@ pub(super) fn validate_ability_programs(
         .as_ref()
         .and_then(|activation| activation.variable_mana_cost_value)
     {
-        require_id(value.program, program_count)?;
+        require_id(value.value.program, program_count)?;
     }
     if let Some(trigger) = &ability.trigger
         && let Some(program) = trigger.condition_program

@@ -5,7 +5,8 @@
 //! Work: one lowering of the expression, linear in its nodes.
 
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::StaticContributionValue;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
+use vizier_content_magic::StatedX;
 use vizier_rules::Program;
 
 use super::activation::NodeActivation;
@@ -17,7 +18,7 @@ use crate::{ActivationAuthority, ManaSymbol};
 pub(super) fn lower(
     lowering: &mut Lowering,
     limits: &ir::ActivationLimits,
-) -> Option<StaticContributionValue<Program>> {
+) -> Option<StatedX<Program>> {
     let [
         ir::Change::ActivationRule(ir::ActivationRule::XIs(ir::NumberTest::Compare {
             comparison: ir::Comparison::Equal,
@@ -27,7 +28,28 @@ pub(super) fn lower(
     else {
         return None;
     };
-    lowering.trial(|lowering| super::target_bound::counted(lowering, value))
+    let mut reads = ExiledCard(false);
+    value.walk(&mut reads);
+    let value = lowering.trial(|lowering| super::target_bound::stated(lowering, value))?;
+    Some(StatedX {
+        value,
+        of_exiled_card: reads.0,
+    })
+}
+
+/// Whether the number reads "the exiled card" (rule 607.2). A count of the
+/// cards exiled with the source names no card by this word.
+struct ExiledCard(bool);
+
+impl Visitor for ExiledCard {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        self.0 |= matches!(
+            object,
+            ir::ObjectRef::Query { objects, index: 0 }
+                if super::exile_record::names(objects)
+        );
+        true
+    }
 }
 
 /// Put the number on a cost whose mana has an X.
@@ -35,7 +57,7 @@ pub(super) fn attach(
     lowering: &mut Lowering,
     limits: &ir::ActivationLimits,
     cost: &mut NodeActivation,
-    value: StaticContributionValue<Program>,
+    value: StatedX<Program>,
     ordinary: bool,
 ) -> Lowered<()> {
     let printed_x = cost

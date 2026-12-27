@@ -63,10 +63,13 @@ pub(super) fn push_stated_x(
     };
     let activation = activation.as_mut().ok_or(CatalogError::InvalidReference)?;
     let program = catalog.next_program_id()?;
-    catalog.push_program(value.program.clone());
-    activation.variable_mana_cost_value = Some(vizier_content_magic::StaticContributionValue {
-        program,
-        register: value.register,
+    catalog.push_program(value.value.program.clone());
+    activation.variable_mana_cost_value = Some(vizier_content_magic::StatedX {
+        value: vizier_content_magic::StaticContributionValue {
+            program,
+            register: value.value.register,
+        },
+        of_exiled_card: value.of_exiled_card,
     });
     Ok(())
 }
@@ -74,7 +77,7 @@ pub(super) fn push_stated_x(
 /// The program that states the X of an activation.
 pub(super) fn stated_x(
     ability: &CompiledAbility,
-) -> Option<&vizier_content_magic::StaticContributionValue<Program>> {
+) -> Option<&vizier_content_magic::StatedX<Program>> {
     ability
         .spec
         .activation

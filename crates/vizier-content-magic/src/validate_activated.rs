@@ -35,7 +35,7 @@ fn valid_cost_adjustment(
 ) -> bool {
     let value = activation.variable_mana_cost_value.is_none_or(|value| {
         catalog
-            .program(value.program)
+            .program(value.value.program)
             .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
     });
     value
