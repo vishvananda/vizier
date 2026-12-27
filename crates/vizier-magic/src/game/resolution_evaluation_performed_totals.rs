@@ -15,7 +15,7 @@ use crate::state::{
     ObjectReference, ProgramEvaluation, ZoneKind,
 };
 use std::collections::BTreeMap;
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::RegionKind;
 
 pub(super) fn observe(
@@ -43,6 +43,7 @@ pub(super) fn observe(
     let mut entered = Vec::new();
     let mut damaged = Vec::new();
     let mut countered = Vec::new();
+    let (mut struck, mut gainers) = (Vec::new(), Vec::new());
     // Each zone change, with the zone that it was from.
     let mut arrived = Vec::new();
     let mut departed = Vec::new();
@@ -56,7 +57,10 @@ pub(super) fn observe(
                 .flat_map(|assignment| &assignment.recipients)
             {
                 let amount = match recipient {
-                    DamageRecipient::Player { amount, .. } => amount.get(),
+                    DamageRecipient::Player { player, amount, .. } => {
+                        struck.push(*player);
+                        amount.get()
+                    }
                     DamageRecipient::Object { object, amount } => {
                         damaged.push(ObjectReference::Live(*object));
                         amount.get()
@@ -78,11 +82,20 @@ pub(super) fn observe(
                 let taken = add(before.get(), after.get().saturating_neg())?;
                 uncountered = add(uncountered, taken)?;
             }
-        } else if let MagicEventKind::LifeChanged { before, after, .. } = &event.kind {
+        } else if let MagicEventKind::LifeChanged {
+            player,
+            before,
+            after,
+            ..
+        } = &event.kind
+        {
             let change = add(after.get(), before.get().saturating_neg())?;
             if change < 0 {
                 lost = add(lost, change.saturating_neg())?;
             } else {
+                if change > 0 {
+                    gainers.push(*player);
+                }
                 gained = add(gained, change)?;
             }
         } else if let MagicEventKind::CardsDrawn { cards, .. } = &event.kind {
@@ -203,6 +216,14 @@ pub(super) fn observe(
                 extend(captures, capture.tag, new.iter().cloned())?;
                 continue;
             }
+            vizier_rules::PERFORMED_DAMAGED_PLAYERS_CAPTURE => {
+                name(captures, capture.tag, &struck)?;
+                continue;
+            }
+            vizier_rules::PERFORMED_GAINERS_CAPTURE => {
+                name(captures, capture.tag, &gainers)?;
+                continue;
+            }
             _ => continue,
         };
         // A total that nothing has added to is not recorded: a missing one
@@ -239,6 +260,27 @@ fn extend(
     objects.extend(new);
     if objects.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
         return Err(EngineFault::ProgramEvaluation);
+    }
+    Ok(())
+}
+
+/// Add the players that are not yet in the set of `tag`. The work is the new
+/// players times the players of the game.
+fn name(
+    captures: &mut BTreeMap<u16, EvaluationValue>,
+    tag: u16,
+    new: &[PlayerId],
+) -> Result<(), EngineFault> {
+    let entry = captures
+        .entry(tag)
+        .or_insert(EvaluationValue::PlayerSet(Vec::new()));
+    let EvaluationValue::PlayerSet(players) = entry else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    for player in new {
+        if !players.contains(player) {
+            players.push(*player);
+        }
     }
     Ok(())
 }

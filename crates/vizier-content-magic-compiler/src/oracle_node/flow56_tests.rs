@@ -1,0 +1,36 @@
+//! Players that an earlier instruction of the same resolution affected.
+use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
+
+fn compile(type_line: &str, oracle_text: &str) -> Result<crate::CompiledCard, String> {
+    let creature = type_line.contains("Creature");
+    let source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000f056",
+        "name": "Flow Probe", "layout": "normal", "mana_cost": "{1}",
+        "type_line": type_line, "oracle_text": oracle_text, "keywords": [],
+        "power": creature.then_some("1"), "toughness": creature.then_some("1")
+    }))
+    .unwrap();
+    let rules = default_ruleset().unwrap();
+    OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile(&source, &rules)
+        .map_err(|coverage| format!("{coverage:?}"))
+}
+
+/// "If a player is dealt damage this way" and "a player other than you gains
+/// life this way" name the players of one instruction (CR 608.2c).
+#[test]
+fn an_instruction_names_the_players_that_it_affected() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Flow Probe deals 2 damage to any target. If a player is dealt damage this way, scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+        ),
+        (
+            "Creature — Elf",
+            "At the beginning of your end step, target player gains life equal to the total amount of life lost by your opponents this turn. If a player other than you gains life this way, draw a card.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

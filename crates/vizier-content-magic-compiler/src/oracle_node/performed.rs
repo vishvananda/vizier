@@ -735,6 +735,79 @@ pub(super) fn damaged(scope: &mut Scope, result: u32) -> Option<Register> {
         .then_some(damaged)
 }
 
+/// The players that were dealt damage by the instruction of `result`, or that
+/// gained life by it, each once. The instruction starts its own set.
+pub(super) fn affected_players(
+    scope: &mut Scope,
+    result: u32,
+    set: AffectedPlayers,
+) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    let (total, tag) = match set {
+        AffectedPlayers::Damaged => (
+            vizier_rules::PERFORMED_DAMAGE_CAPTURE,
+            vizier_rules::PERFORMED_DAMAGED_PLAYERS_CAPTURE,
+        ),
+        AffectedPlayers::GainedLife => (
+            vizier_rules::PERFORMED_LIFE_GAIN_CAPTURE,
+            vizier_rules::PERFORMED_GAINERS_CAPTURE,
+        ),
+    };
+    if instruction.total != total {
+        return None;
+    }
+    let (first, last) = span(scope, &instruction, instruction.total)?;
+    // The owners of no object are no player.
+    let objects = vizier_rules::PERFORMED_DAMAGED_CAPTURE;
+    for (tag, value_type) in [(objects, ValueType::ObjectSet), (tag, ValueType::PlayerSet)] {
+        scope.emitter.capture(CaptureSpec {
+            tag,
+            kind: CaptureKind::ChosenValue,
+            value_type,
+        });
+    }
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.require(Capability::CandidateSelection);
+    let [any, none] = std::array::from_fn(|_| scope.emitter.register(ValueType::ObjectSet));
+    let [nobody, players] = std::array::from_fn(|_| scope.emitter.register(ValueType::PlayerSet));
+    let start = vec![
+        Operation::LoadCapture {
+            out: any,
+            capture_tag: objects,
+        },
+        Operation::SelectMatching {
+            out: none,
+            objects: any,
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::InSet { input: 0 })),
+            inputs: vec![any],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Select {
+            out: nobody,
+            selector: SelectorKind::OwnersOfObjects,
+            inputs: vec![none],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Capture {
+            capture_tag: tag,
+            value: nobody,
+        },
+    ];
+    let read = vec![Operation::LoadCapture {
+        out: players,
+        capture_tag: tag,
+    }];
+    (scope.emitter.insert_before(&first, start) && scope.emitter.insert_after(&last, read))
+        .then_some(players)
+}
+
+/// What an instruction did to each player of a set that a later one names.
+#[derive(Clone, Copy)]
+pub(super) enum AffectedPlayers {
+    Damaged,
+    GainedLife,
+}
+
 /// Only the instruction cursor keeps the totals. An action that waits for an
 /// answer resolves outside it, unless the program is a staged sequence, which
 /// rebuilds every wait. So does a resolution object choice. Such a program

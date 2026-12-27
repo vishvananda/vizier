@@ -650,9 +650,10 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
         | vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE
         | vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => Some(RuntimeValue::Int(0)),
         // No visit of the loop named a player or an object.
-        vizier_rules::GATHERED_PLAYERS_CAPTURE | vizier_rules::TALLIED_PLAYERS_CAPTURE => {
-            Some(RuntimeValue::PlayerSet(Vec::new()))
-        }
+        vizier_rules::GATHERED_PLAYERS_CAPTURE
+        | vizier_rules::TALLIED_PLAYERS_CAPTURE
+        | vizier_rules::PERFORMED_DAMAGED_PLAYERS_CAPTURE
+        | vizier_rules::PERFORMED_GAINERS_CAPTURE => Some(RuntimeValue::PlayerSet(Vec::new())),
         _ => None,
     }
 }

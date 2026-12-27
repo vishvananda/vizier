@@ -26,14 +26,19 @@ pub(super) fn is_group(scope: &Scope, players: &ir::PlayerSet) -> bool {
 }
 
 /// Whether `players` are those who pass a printed test: "each player who
-/// can't". They are no fixed group of the game, so they are gathered too.
+/// can't", or the players that an earlier instruction affected. They are no
+/// fixed group of the game, so they are gathered too.
 pub(super) fn is_tested(players: &ir::PlayerSet) -> bool {
-    matches!(players, ir::PlayerSet::Matching { .. })
-        || matches!(
-            players,
-            ir::PlayerSet::Intersection(parts)
-                if parts.iter().any(|part| matches!(part, ir::PlayerSet::Matching { .. }))
-        )
+    matches!(
+        players,
+        ir::PlayerSet::Matching { .. }
+            | ir::PlayerSet::DamagedBy(..)
+            | ir::PlayerSet::GainedLifeBy(..)
+    ) || matches!(
+        players,
+        ir::PlayerSet::Intersection(parts)
+            if parts.iter().any(|part| matches!(part, ir::PlayerSet::Matching { .. }))
+    )
 }
 
 /// "Each player who ...": the players are found by a test of each one. "Your
