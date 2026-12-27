@@ -5,7 +5,7 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::TargetObjectDomain;
-use vizier_rules::{CardProperty, ObjectPredicate};
+use vizier_rules::{CardProperty, KeywordFamilyFact, ObjectPredicate};
 
 use super::{NodeTrigger, TYPE, moves, other_object_event, other_zone_change, spec};
 use crate::oracle_node::bindings::Scope;
@@ -464,6 +464,14 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::CardProperty(property) => *property != CardProperty::Transformed,
         // A card keeps the commander designation in each zone (rule 903.3).
         ObjectPredicate::State(fact) => *fact == vizier_rules::ObjectStateFact::Commander,
+        // The engine reads these families of the printed card.
+        ObjectPredicate::KeywordFamily(family) => matches!(
+            family,
+            KeywordFamilyFact::Disturb
+                | KeywordFamilyFact::Freerunning
+                | KeywordFamilyFact::Kicker
+                | KeywordFamilyFact::Mutate
+        ),
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::ControlledByMonarch
@@ -480,7 +488,6 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasCardNameInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
-        | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }
         | ObjectPredicate::InSet { .. }
         | ObjectPredicate::AttachedToPlayer { .. }

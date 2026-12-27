@@ -39,3 +39,13 @@ fn a_damaged_death_observer_tests_the_creature_as_it_was() {
          +1/+1 counter on this creature."
     ));
 }
+
+/// A discard observer reads a keyword family that the card prints (rule
+/// 701.9a).
+#[test]
+fn a_discard_observer_reads_a_printed_keyword_family() {
+    assert!(compiles(
+        "Whenever you discard a Spirit card or a card with disturb, put a +1/+1 counter \
+         on this creature."
+    ));
+}
