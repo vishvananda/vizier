@@ -55,6 +55,25 @@ pub(in crate::game) enum QualityValue {
     /// The runtime bit of one color.
     Color(u8),
     CounterKind(crate::state::CounterKindId),
+    /// The card types of one object as bits of their catalog identities.
+    CardTypeSet(u64),
+    /// The runtime bits of all colors of one object.
+    ColorSet(u8),
+}
+
+impl QualityValue {
+    /// The card types of one object as one value, or `None` for a catalog
+    /// with more identities than the value holds.
+    pub(in crate::game) fn card_type_set<'a>(
+        kinds: impl IntoIterator<Item = &'a vizier_content_magic::CardTypeId>,
+    ) -> Option<Self> {
+        kinds
+            .into_iter()
+            .try_fold(0_u64, |set, kind| {
+                Some(set | 1_u64.checked_shl(kind.index())?)
+            })
+            .map(Self::CardTypeSet)
+    }
 }
 
 /// Absence is a known rules fact, not a substitute for unavailable recipient

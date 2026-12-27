@@ -764,7 +764,9 @@ fn token_shares_with_exiled(
                 QualityValue::Name(_)
                 | QualityValue::CreatureType(_)
                 | QualityValue::Color(_)
-                | QualityValue::CounterKind(_) => false,
+                | QualityValue::CounterKind(_)
+                | QualityValue::CardTypeSet(_)
+                | QualityValue::ColorSet(_) => false,
             })
         }
         SharedQuality::Of(vizier_rules::ObjectQuality::CreatureType) => {
@@ -773,7 +775,9 @@ fn token_shares_with_exiled(
                 QualityValue::Name(_)
                 | QualityValue::CardType(_)
                 | QualityValue::Color(_)
-                | QualityValue::CounterKind(_) => false,
+                | QualityValue::CounterKind(_)
+                | QualityValue::CardTypeSet(_)
+                | QualityValue::ColorSet(_) => false,
             })
         }
         SharedQuality::Of(vizier_rules::ObjectQuality::Color) => {
@@ -782,7 +786,9 @@ fn token_shares_with_exiled(
                 QualityValue::Name(_)
                 | QualityValue::CardType(_)
                 | QualityValue::CreatureType(_)
-                | QualityValue::CounterKind(_) => false,
+                | QualityValue::CounterKind(_)
+                | QualityValue::CardTypeSet(_)
+                | QualityValue::ColorSet(_) => false,
             })
         }
         SharedQuality::Of(vizier_rules::ObjectQuality::Name) => {
@@ -791,10 +797,17 @@ fn token_shares_with_exiled(
                 QualityValue::CardType(_)
                 | QualityValue::CreatureType(_)
                 | QualityValue::Color(_)
-                | QualityValue::CounterKind(_) => false,
+                | QualityValue::CounterKind(_)
+                | QualityValue::CardTypeSet(_)
+                | QualityValue::ColorSet(_) => false,
             })
         }
-        SharedQuality::Of(vizier_rules::ObjectQuality::CounterKind) => false,
+        // No protection names a whole set of card types.
+        SharedQuality::Of(
+            vizier_rules::ObjectQuality::CounterKind
+            | vizier_rules::ObjectQuality::CardTypeSet
+            | vizier_rules::ObjectQuality::ColorSet,
+        ) => false,
         SharedQuality::CardTypeAmong(mask) => exiled.iter().any(|value| match value {
             QualityValue::CardType(id) => RegionCardType::ALL
                 .into_iter()
@@ -804,7 +817,9 @@ fn token_shares_with_exiled(
             QualityValue::Name(_)
             | QualityValue::CreatureType(_)
             | QualityValue::Color(_)
-            | QualityValue::CounterKind(_) => false,
+            | QualityValue::CounterKind(_)
+            | QualityValue::CardTypeSet(_)
+            | QualityValue::ColorSet(_) => false,
         }),
     };
     Ok(matched)

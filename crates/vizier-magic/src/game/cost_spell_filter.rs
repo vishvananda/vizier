@@ -792,6 +792,14 @@ impl AsCast<'_> {
                 .filter(|kind| self.type_line.subtypes.contains(kind))
                 .map(|kind| QualityValue::CreatureType(*kind))
                 .collect(),
+            SharedQuality::Of(ObjectQuality::ColorSet) => {
+                vec![QualityValue::ColorSet(self.colors.bits())]
+            }
+            SharedQuality::Of(ObjectQuality::CardTypeSet) => {
+                QualityValue::card_type_set(&self.type_line.card_types)
+                    .into_iter()
+                    .collect()
+            }
             SharedQuality::Of(ObjectQuality::Color) => [1, 2, 4, 8, 16]
                 .into_iter()
                 .filter(|bit| self.colors.bits() & bit != 0)

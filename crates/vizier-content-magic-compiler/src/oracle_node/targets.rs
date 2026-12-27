@@ -1603,7 +1603,10 @@ fn lower_target(
         if minimum == maximum
             && minimum > 1
             && target.chooser.is_none()
-            && matches!(target.kind, ir::TargetKind::DamageRecipient)
+            && matches!(
+                target.kind,
+                ir::TargetKind::DamageRecipient | ir::TargetKind::Object { .. }
+            )
         {
             scope
                 .bindings

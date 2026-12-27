@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.dead-ringers-colors";
+case = "A creature with one more color saves both and a second copy destroys a pair of equal colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Dead Ringers"];
+covers = ["105.2", "608.2b", "701.8a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  card oracle "fb34e487-f7a9-48ad-8f42-00295a80a160" as $ringers { owner = A; zone = hand; }
+  card oracle "fb34e487-f7a9-48ad-8f42-00295a80a160" as $second { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $cat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb2; }
+}
+
+actions {
+  A cast $ringers choosing { target_group 1 = [$lions, $wolf]; };
+  A cast $second choosing { target_group 1 = [$lions, $cat]; };
+}

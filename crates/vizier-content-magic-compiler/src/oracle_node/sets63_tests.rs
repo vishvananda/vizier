@@ -8,3 +8,21 @@ fn a_static_bonus_reads_a_color_that_each_creature_has() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_resolution_reads_two_targets_of_the_same_colors() {
+    let audit = super::tests::audit(
+        "Sorcery",
+        "Destroy two target nonblack creatures unless either one is a color the other isn't. They can't be regenerated.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
+
+#[test]
+fn a_resolution_reads_two_cards_of_the_same_card_types() {
+    let audit = super::tests::audit(
+        "Enchantment",
+        "At the beginning of your end step, create a 5/5 black Demon creature token with flying, then mill two cards. If two cards that share all their card types were milled this way, sacrifice this enchantment.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
