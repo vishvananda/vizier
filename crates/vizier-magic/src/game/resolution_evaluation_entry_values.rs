@@ -134,16 +134,10 @@ pub(in crate::game) fn settle_offers(
             operand.designations(),
             &moved,
         )?;
-        // An earlier entrant's sacrifice pays for that entrant only.
+        // A later entrant cannot name a permanent that this one sacrifices,
+        // as its question did not offer it (rule 614.13b).
         let mut settlement = settlement;
-        if settlement
-            .sacrifices
-            .iter()
-            .any(|id| sacrifices.contains(id))
-        {
-            settlement.to_graveyard = true;
-            settlement.sacrifices.retain(|id| !sacrifices.contains(id));
-        }
+        moved.extend(settlement.sacrifices.iter().copied());
         sacrifices.extend_from_slice(&settlement.sacrifices);
         // A card leaves a hand or exile for one entry only (rule 614.13b):
         // the question did not offer a card that was already named.
