@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C21.study-hall-commander";
+case = "Mana of Study Hall spent on the commander scries the number of its casts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Study Hall"];
+covers = ["106.6", "701.22a", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "eb735501-19e7-4910-aa6a-6667fff6f4e5" as $hall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; }
+  }
+}
+
+actions {
+  A cast $leader;
+  A cast $shock targeting $leader;
+  A choose for $leader choice 0 = [$leader];
+  A cast $leader hold;
+  A pass priority;
+  B pass priority;
+  A choose for $hall choice 0 = ordered [$top, $second];
+  A pass priority;
+  B pass priority;
+}
