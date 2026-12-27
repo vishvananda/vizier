@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MBC.ekthi-contaminator-priest";
+case = "An Equipment that enters under its controller brings a Germ";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Ekthi, Contaminator Priest"];
+covers = ["702.92a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "e298a2a4-0e04-4af9-8638-7c01668d97d0" as $ekthi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = hand; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $axe;
+  A pass priority;
+  B pass priority;
+}

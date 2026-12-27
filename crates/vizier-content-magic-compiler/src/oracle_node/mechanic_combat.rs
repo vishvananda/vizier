@@ -8,7 +8,7 @@ use crate::compiler_token::creature_token;
 use crate::oracle_node::{
     activation,
     bindings::Scope,
-    context::{Host, Lowered, Lowering, NodeCapability},
+    context::{Lowered, Lowering, NodeCapability},
     emit::Emitter,
     frame::NodeActivated,
     group::scheduled_part,
@@ -183,13 +183,6 @@ pub(super) fn equipment(
     bearer: Bearer,
 ) -> Lowered<NodeAbility> {
     bare(lowering, ability, parameters)?;
-    if lowering.host != Some(Host::EquippedCreature) {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Engine("Germ, Rebel or Hero keyword given to another Equipment"),
-        ));
-    }
     let (keyword, id, kind, token) = match bearer {
         Bearer::Germ => (
             "Living weapon",
