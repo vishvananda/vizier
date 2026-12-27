@@ -1602,6 +1602,15 @@
         "\"Was dealt excess damage this turn\" and \"that excess damage\" (`oracle_node/excess_history.rs`).",
         "`PlayerFact::ExcessDamagedPermanents` counts objects for a player and holds no amount for one object."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectTimesKicked",
+      "operation": "How many times a spell was kicked, read from that spell as it is or last was (rules 608.2h and 702.33e).",
+      "consumers": [
+        "\"The number of times that spell was kicked\" in a cast trigger (`oracle_node/values.rs`).",
+        "`SpellTimesKicked` takes no operand and reads only the spell of the resolving program."
+      ]
     }
   ]
 }

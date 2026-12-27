@@ -16,6 +16,9 @@ pub(super) fn evaluate(
         (QueryKind::SpellAnnouncedX, [object]) => {
             queries.spell_announced_x(object_value(registers, object.index)?)
         }
+        (QueryKind::ObjectTimesKicked, [object]) => {
+            queries.object_times_kicked(object_value(registers, object.index)?)
+        }
         (QueryKind::ObjectPower, [object]) => {
             queries.object_power(object_value(registers, object.index)?)
         }

@@ -905,6 +905,10 @@ pub(in crate::game) trait RuntimeQueries {
     fn spell_announced_x(&self, _: &ObjectReference) -> Option<i64> {
         None
     }
+    /// How many times the spell was kicked (rule 702.33e).
+    fn object_times_kicked(&self, _: &ObjectReference) -> Option<i64> {
+        None
+    }
     /// The mana that pays the object's mana cost, or `None` if it has none.
     fn object_payable_mana_cost(
         &self,

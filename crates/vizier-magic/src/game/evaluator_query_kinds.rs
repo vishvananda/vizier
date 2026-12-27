@@ -16,6 +16,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::Owner
             | QueryKind::ObjectManaValue
             | QueryKind::SpellAnnouncedX
+            | QueryKind::ObjectTimesKicked
             | QueryKind::ObjectToughness
             | QueryKind::ObjectPower
             | QueryKind::ObjectIsTapped

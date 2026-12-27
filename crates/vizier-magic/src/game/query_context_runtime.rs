@@ -1866,6 +1866,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         self.reference_object(object)
             .map(crate::game::kicker_record::cast_x)
     }
+    fn object_times_kicked(&self, object: &ObjectReference) -> Option<i64> {
+        self.reference_object(object)
+            .map(|object| i64::from(crate::game::kicker_record::times_kicked(object)))
+    }
     fn object_payable_mana_cost(
         &self,
         object: &ObjectReference,
