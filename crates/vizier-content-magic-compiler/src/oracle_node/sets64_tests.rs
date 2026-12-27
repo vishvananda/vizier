@@ -2,11 +2,19 @@
 
 #[test]
 fn a_departed_source_reads_what_was_attached_to_it() {
-    let audit = super::tests::audit(
-        "Creature — Fox Monk",
-        "At the beginning of the end step, if this creature is enchanted by two or more Auras, destroy it.",
-    );
-    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+    for (types, text) in [
+        (
+            "Legendary Creature — Human Samurai",
+            "Whenever this creature attacks, if it's equipped, choose one —\n• This creature deals damage equal to the greatest mana value among Equipment attached to it to any target.\n• You may cast an instant or sorcery spell from your hand with mana value less than or equal to the greatest mana value among Equipment attached to this creature without paying its mana cost.",
+        ),
+        (
+            "Creature — Fox Monk",
+            "At the beginning of the end step, if this creature is enchanted by two or more Auras, destroy it.",
+        ),
+    ] {
+        let audit = super::tests::audit(types, text);
+        assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+    }
 }
 
 /// The host of the source is another object than the source. No reader gives
