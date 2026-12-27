@@ -477,24 +477,7 @@ fn to_controller_battlefield<'a>(
     } else {
         None
     };
-    let intrinsic_tapped = if let Some(abilities) = &land_abilities {
-        engine.entry_abilities_enter_tapped(object, abilities, controller)?
-    } else {
-        match selected_face {
-            Some(face) => {
-                engine.intrinsic_enters_tapped_selected_face(object, Some(face), controller)?
-            }
-            None => engine.intrinsic_enters_tapped(object, controller)?,
-        }
-    };
-    // A land reads what it has gained with its other entry abilities.
-    let gained_tapped = engine.entry_abilities_enter_tapped(
-        object,
-        &super::modal_dfc_entry::gained(engine.object(object)),
-        controller,
-    )?;
-    let tapped = rule_entry_tap.apply(enters_tapped || intrinsic_tapped || gained_tapped);
-    let abilities = land_abilities.or_else(|| {
+    let abilities = land_abilities.clone().or_else(|| {
         let definition = engine.card_definition(object)?;
         Some(
             selected_face
@@ -508,10 +491,37 @@ fn to_controller_battlefield<'a>(
                 .collect(),
         )
     });
+    // What the permanent keeps as it enters (rules 613.1f and 614.12).
+    let abilities = abilities
+        .map(|own| engine.entering_abilities(object, controller, None, selected_face, own))
+        .transpose()?;
+    let kept = abilities
+        .as_deref()
+        .filter(|_| engine.entry_abilities_may_be_lost().unwrap_or(true));
+    let tapped_by_own = if let Some(kept) = kept {
+        engine.entry_abilities_enter_tapped(object, kept, controller)?
+    } else {
+        let intrinsic = if let Some(abilities) = &land_abilities {
+            engine.entry_abilities_enter_tapped(object, abilities, controller)?
+        } else {
+            match selected_face {
+                Some(face) => {
+                    engine.intrinsic_enters_tapped_selected_face(object, Some(face), controller)?
+                }
+                None => engine.intrinsic_enters_tapped(object, controller)?,
+            }
+        };
+        // A land reads what it has gained with its other entry abilities.
+        intrinsic
+            || engine.entry_abilities_enter_tapped(
+                object,
+                &super::modal_dfc_entry::gained(engine.object(object)),
+                controller,
+            )?
+    };
+    let tapped = rule_entry_tap.apply(enters_tapped || tapped_by_own);
     let mut counters = match abilities {
         Some(abilities) => {
-            let abilities =
-                engine.entering_abilities(object, controller, None, selected_face, abilities)?;
             engine.entry_counters_for_abilities(&abilities, None, None, controller, Some(object))?
         }
         None => BTreeMap::new(),

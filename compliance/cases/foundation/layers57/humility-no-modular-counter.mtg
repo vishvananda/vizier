@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers57.humility_no_modular_counter";
+case = "Under Humility a modular creature enters without its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["614.12", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $h { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "6d9af084-cd5d-4242-b0f0-24a36d0a75d4" as $x { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $x;
+}

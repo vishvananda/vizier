@@ -67,10 +67,12 @@ fn entrants(
         let Some((controller, abilities)) = operand.entry(view) else {
             return Ok(());
         };
-        if !abilities
-            .iter()
-            .any(|&ability| view.pack.copy_entry(ability).is_some())
-        {
+        let copies = |ids: &[vizier_content_magic::AbilityDefId]| {
+            ids.iter()
+                .any(|&ability| view.pack.copy_entry(ability).is_some())
+        };
+        // A permanent that would have no ability does not copy (rule 614.12).
+        if !copies(&abilities) || !copies(&operand.entering(view, abilities)?) {
             return Ok(());
         }
         let original = match operand {
