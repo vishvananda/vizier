@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BBD.virtus-s-maneuver-brkcopy";
+case = "An opponent who copies Virtus's Maneuver chooses friend or foe for the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Virtus's Maneuver"];
+covers = ["707.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "1c2d6b55-653a-41fd-8a5e-6463a992640b" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $tw hold targeting $card;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  B choose for $created_copy_1 choice 0 = false;
+  B choose for $created_copy_1 choice 0 = true;
+  B choose for $created_copy_1 choice 0 = $bg;
+  A choose for $created_copy_1 choice 0 = $a1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $a1;
+}

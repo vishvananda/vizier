@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w36.counter_for_each_friend";
+case = "A friend with two effects for the same counter chooses their order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b594f7f1-1db7-46e9-bbc7-42ccc16ce9a1" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $hs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  B choose for $ds choice 0 = true;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.XLN.siren-s-ruse-face-down";
+case = "A face-down Pirate card is no Pirate as it is exiled, so no card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Siren's Ruse"];
+covers = ["708.2a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, white: 1, colorless: 2};
+  mana B = {};
+  card oracle "58a55d14-b03b-4648-b168-ad35ff088b19" as $card { owner = A; zone = hand; }
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $ss { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $top; }
+}
+
+actions {
+  A cast $ss;
+  A cast $card targeting $top;
+}

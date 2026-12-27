@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.evra-halcyon-witness-donate";
+case = "The new controller of Evra exchanges the own life total with the power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 9; }
+  mana A = {blue: 1, colorless: 2};
+  mana B = {};
+  card oracle "cf4b538d-7115-406d-94bf-bfa25197b6ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $d { owner = A; zone = hand;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A cast $d choosing { target_group 1 = [B]; target_group 2 = [$card]; }; A pass priority; B activate $card ability printed 2;
+}

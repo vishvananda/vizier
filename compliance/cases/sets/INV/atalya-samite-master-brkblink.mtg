@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.atalya-samite-master-brkblink";
+case = "The shield does not protect the creature after it has left and returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Atalya, Samite Master"];
+covers = ["400.7", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = { red: 1 };
+  card oracle "84587724-af96-4396-a0b3-1133d492d915" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 1]; variable x = 2; target_group 1 = [$bear]; };
+  A cast $cs targeting $bear;
+  A pass priority;
+  B cast $s targeting $bear;
+}

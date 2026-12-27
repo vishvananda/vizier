@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SHM.steel-of-the-godhead-frog";
+case = "A white creature that becomes a blue Frog loses lifelink and gets the bonus for blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 2};
+  mana B = {blue: 1, colorless: 1};
+  card oracle "90d2e092-6eb8-4d13-bdad-19e7325a8b36" as $card { owner = A; zone = hand;  }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67" as $f { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A cast $card targeting $x; A pass priority; B cast $f targeting $x; A attack [$x] at B;
+}

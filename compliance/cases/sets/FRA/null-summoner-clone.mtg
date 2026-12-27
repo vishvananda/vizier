@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FRA.null-summoner-clone";
+case = "A cast Clone of Null Summoner exiles a card and may cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Null Summoner"];
+covers = ["603.4", "607.2a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "56c412be-daab-4461-931f-1e2ea8ecd75d" as $orig { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g0 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g3 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g4 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g5 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g6 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $orig;
+  A choose for $clone choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $clone choice 0 = $bear;
+  A cast $bear;
+}

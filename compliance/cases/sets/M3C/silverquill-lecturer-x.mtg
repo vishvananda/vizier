@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M3C.silverquill-lecturer-x";
+case = "Copies of a creature spell with X keep X and only the spells of the player of Doubling Season get twice the counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { };
+  card oracle "ac230b68-f945-4a1a-bd89-33e6d62e3c36" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $dev { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $dev hold choosing { variable x = 2; };
+  A pass priority; B pass priority;
+  A choose for $dev choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

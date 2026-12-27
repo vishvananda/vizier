@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.thundermane-dragon-adventure-creature";
+case = "The creature half of the same card is cast from the top and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Thundermane Dragon"];
+covers = ["715.3", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "a1602bd0-f346-43cf-86ec-1dd300a7f2ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = library;  }
+}
+
+actions {
+  A cast $g;
+  A attack [$g] at B;
+}

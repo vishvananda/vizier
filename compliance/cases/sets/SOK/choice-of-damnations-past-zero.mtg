@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOK.choice-of-damnations-past-zero";
+case = "The player may have the opponent lose more life than the opponent has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Choice of Damnations"];
+covers = ["119.3", "704.5a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 5};
+  mana B = {};
+  card oracle "506714a8-b9c2-443a-a9e8-ef9130e674ba" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = 26;
+  A choose for $card choice 0 = true;
+}

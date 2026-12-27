@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.ulamog-s-despoiler-brk-rip";
+case = "Under Rest in Peace the two cards stay in exile and the Despoiler still gets four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Ulamog's Despoiler"];
+covers = ["614.12", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "e0457123-7ba1-44fa-8e0d-6f1f17534b29" as $card { owner = A; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1 { owner = B; zone = exile; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $e2 { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [2, 3];
+}

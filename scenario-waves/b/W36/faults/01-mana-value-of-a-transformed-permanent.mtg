@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w36.mana_value_of_a_transformed_permanent";
+case = "A transformed permanent has the mana value of its front face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["202.3b", "712.8e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, red: 1, colorless: 3};
+  mana B = {};
+  card oracle "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06" as $card { owner = A; zone = hand; }
+  card oracle "87c43776-dd98-4e12-9b95-82d2b8f4f1ab" as $dw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; face = back; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 3;
+}

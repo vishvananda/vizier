@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.commence-the-endgame-brk-changeling";
+case = "A changeling creature is an Army so no token is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Commence the Endgame"];
+covers = ["701.47a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fedb1947-9fa5-4655-8d02-b370fa63dd16" as $card { owner = A; zone = hand; }
+  card oracle "7e4d1ce3-92f0-4acc-962b-8073d41d3673" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $m;
+}

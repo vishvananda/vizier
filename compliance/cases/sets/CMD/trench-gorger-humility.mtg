@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMD.trench-gorger-humility";
+case = "The set power and toughness come back when a later Humility is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Trench Gorger"];
+covers = ["613.4", "613.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 9, white: 3 };
+  mana B = {};
+  card oracle "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab" as $card { owner = A; zone = hand; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $hum { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$f1, $f2, $f3];
+  A cast $hum;
+  A cast $dis targeting $hum;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C19.ghastly-conscription-arbor";
+case = "A manifested Dryad Arbor has no mana cost and cannot be turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Ghastly Conscription"];
+covers = ["701.40b", "118.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 5};
+  mana B = {};
+  card oracle "3bf20e68-0e19-4242-bfba-a8a1bb244685" as $card { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arb { owner = B; zone = graveyard; }
+  card oracle "5fa7cf3a-2a4d-4dd7-890b-49c497570b16" as $m { owner = B; zone = graveyard; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  A activate $g1 ability printed 1;
+  A activate $g2 ability printed 1;
+  A activate $arb ability printed 1;
+}

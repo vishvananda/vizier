@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J22.vendilion-clique-lastcard";
+case = "With an empty library the chosen card goes to the bottom and is drawn again at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { };
+  card oracle "244d4807-0802-41bc-9460-55ac38a28a72" as $card { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $murder;
+}

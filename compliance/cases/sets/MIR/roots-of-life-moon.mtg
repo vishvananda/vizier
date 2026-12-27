@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MIR.roots-of-life-moon";
+case = "Under Blood Moon a nonbasic Island dual is no Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Roots of Life"];
+covers = ["305.7", "603.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "29ec9b49-fbe5-49ac-8ad6-7159cb88bc66" as $card { owner = A; zone = hand; }
+  card oracle "94fac5fe-97d5-4c12-a80c-8efff9d853ae" as $moon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $tun { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t1 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $t1 targeting $tun;
+  A choose for $t1 choice 0 = tap;
+  A cast $t2 targeting $isl;
+  A choose for $t2 choice 0 = tap;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VIS.heat-wave-season";
+case = "Doubling Season doubles the age counter of cumulative upkeep and two red mana are paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Heat Wave"];
+covers = ["702.24a", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment activate $m; A payment activate $n; A payment commit;
+}

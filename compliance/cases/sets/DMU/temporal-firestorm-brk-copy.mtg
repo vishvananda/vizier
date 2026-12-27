@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMU.temporal-firestorm-brk-copy";
+case = "A copy of a Firestorm kicked twice is also kicked twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Temporal Firestorm"];
+covers = ["707.10", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, blue: 3, colorless: 5 };
+  mana B = {};
+  card oracle "a0f25ffa-0e53-4e38-8001-d595fd2c2045" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { choice 0 = true; choice 1 = true; };
+  A cast $tw targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $created_copy_1 choice 0 = [$a, $b];
+}

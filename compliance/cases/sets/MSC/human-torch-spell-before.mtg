@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.human-torch-spell-before";
+case = "A noncreature spell that A cast before Human Torch came counts at combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Human Torch"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d55cb52d-b35c-4602-a518-cd51f155a2d1" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+}

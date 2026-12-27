@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.tesak-judith-s-hellhound-flicker";
+case = "A Dog that returns to the battlefield without being cast has unleash again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { };
+  card oracle "4117e428-0c78-4dea-9019-dd1836fbb03e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $shift targeting $dog;
+  A choose for $shift choice 0 = 1;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOC.rowan-s-talent-double";
+case = "Two Talents each copy the loyalty ability, so every player draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 4, colorless: 4};
+  mana B = {};
+  card oracle "0af6f3ce-59e8-4797-aa1b-dbdb5288fe3d" as $card { owner = A; zone = hand;  }
+  card oracle "0af6f3ce-59e8-4797-aa1b-dbdb5288fe3d" as $r2 { owner = A; zone = hand;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+A cast $card targeting $jace; A cast $r2 targeting $jace; A activate $jace ability printed 1; A choose for $card choice 0 = ordered [1, 2]; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority;
+}

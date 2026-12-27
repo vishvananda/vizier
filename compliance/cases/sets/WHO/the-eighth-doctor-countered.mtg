@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-countered";
+case = "A countered spell has used the permission of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["601.3", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { blue: 2 };
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $g { owner = A; zone = graveyard; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $g hold;
+  A pass priority;
+  B cast $cs targeting $g;
+  A cast $g;
+}

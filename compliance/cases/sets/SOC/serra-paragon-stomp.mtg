@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.serra-paragon-stomp";
+case = "Serra Paragon does not let the Adventure of a card in the graveyard be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Serra Paragon"];
+covers = ["715.3", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

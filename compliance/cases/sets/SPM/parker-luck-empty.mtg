@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.parker-luck-empty";
+case = "A target with an empty library reveals nothing and loses the mana value of the card of the other, who loses nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { };
+  mana B = { };
+  card oracle "03d1a4e9-3ebc-491f-8741-5d933b500abf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $adv; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [A, B];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EMN.spell-queller-x-five";
+case = "Mind Spring with X of three has mana value five and is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Spell Queller"];
+covers = ["202.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = { blue: 5 };
+  card oracle "135135f2-1643-40db-91f2-bb7b956d212c" as $card { owner = A; zone = hand; }
+  card oracle "3428287b-cfd5-45bc-b5f9-1e3f5a425a68" as $spring { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+  }
+}
+
+actions {
+  B cast $spring hold choosing { variable x = 3; };
+  B pass priority;
+  A cast $card;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

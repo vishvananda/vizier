@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONC.glimmer-lens-season";
+case = "With Doubling Season two Rebel tokens are created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "bb7cebb7-a979-4879-b834-deab13f2a22c" as $card { owner = A; zone = hand;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A cast $card;
+}

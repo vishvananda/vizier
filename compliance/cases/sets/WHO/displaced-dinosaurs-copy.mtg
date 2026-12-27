@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.displaced-dinosaurs-copy";
+case = "A Clone that enters as a copy of the opponent's legendary creature is a 7/7 Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Displaced Dinosaurs"];
+covers = ["614.12", "616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bc0daba2-c51c-44b0-a4a3-806f2acd9aa6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $iso { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $c { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $c;
+  A choose for $c choice 0 = $iso;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.the-tarrasque-spell-copy-legal";
+case = "The cast Tarrasque that is kept beside the copy attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "The Tarrasque"];
+covers = ["707.10", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 9, colorless: 4 };
+  mana B = {};
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $eng { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bfd66214-e576-4a7e-8559-4e4e51d56b98" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A activate $eng ability printed 3 targeting $card;
+  A choose for $card choice 0 = $card;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $wurm;
+}

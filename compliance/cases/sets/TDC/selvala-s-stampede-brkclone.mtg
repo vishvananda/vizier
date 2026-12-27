@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.selvala-s-stampede-brkclone";
+case = "A Clone from the hand, put by a free vote, copies the creature that the wild vote put onto the battlefield before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Selvala's Stampede"];
+covers = ["707.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9d2aea05-f55c-4355-950f-bfdc4e985e80" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$cl];
+  A choose for $card choice 0 = $g;
+}

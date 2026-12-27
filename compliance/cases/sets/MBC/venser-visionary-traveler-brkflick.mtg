@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.venser-visionary-traveler-brkflick";
+case = "A creature cast from hand and then flickered was not cast and gets two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Venser, Visionary Traveler"];
+covers = ["400.7", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, white: 1 };
+  mana B = {};
+  card oracle "f4a64308-5f24-47c0-83f9-ee16a3b4f143" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $cs targeting $bear;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-shifted";
+case = "Cloudshift returns the permanent, and the new object dies to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["400.7", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $g { owner = A; zone = graveyard; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g;
+  A cast $cs targeting $g;
+  A cast $m targeting $g;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M3C.twins-of-discord-flash-legal";
+case = "With odd chosen the flashed creature with mana value 2 blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { };
+  mana B = { };
+  card oracle "4a8f2104-57ec-4b23-9857-f26afa5cbcfe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B cast $viper hold;
+  B pass priority; A pass priority;
+  B block [$viper -> $card];
+}

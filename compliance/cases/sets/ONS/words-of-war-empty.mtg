@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.words-of-war-empty";
+case = "Two draws from an empty library are replaced by damage, and A does not lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 4};
+  mana B = {};
+  card oracle "76d6d4cc-607f-4a33-a964-a38b5dbfe710" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand;  }
+}
+
+actions {
+A activate $card ability printed 1 targeting B; A activate $card ability printed 1 targeting B; A cast $d;
+}

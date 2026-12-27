@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.collected-conjuring-brkomen";
+case = "Collected Conjuring casts the sorcery Omen of a creature card without paying, and the card is shuffled into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Collected Conjuring"];
+covers = ["601.3e", "720.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c" as $w; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $w;
+  A choose for $w choice 0 = $bear;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EMN.ride-down-brk-indestructible";
+case = "An indestructible blocker survives and the attacker it blocks still gets trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Ride Down"];
+covers = ["702.19b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9d136448-7331-4a61-b2ad-cfeb23dfa464" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $att];
+  A cast $card targeting $blk;
+  A assign combat_damage from $att = [$blk: 1, B: 2];
+}

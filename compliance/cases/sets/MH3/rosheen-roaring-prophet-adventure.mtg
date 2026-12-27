@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.rosheen-roaring-prophet-adventure";
+case = "The mana pays the X of Ysgard's Call, an Adventure whose cost contains X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { };
+  card oracle "3108a4fe-b18a-4d02-9545-b19812454362" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $dev { owner = A; zone = hand;  }
+  card oracle "d02179a0-a6b7-49ef-a73e-cf11cabb896f" as $horn { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 1; sacrifice = $dev; };
+  A cast $horn choosing { mode_group 1 = [mode 2]; variable x = 2; };
+}

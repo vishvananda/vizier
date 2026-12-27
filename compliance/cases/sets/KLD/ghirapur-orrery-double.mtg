@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KLD.ghirapur-orrery-double";
+case = "With two Orreries the second trigger draws nothing because the first one filled the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { };
+  mana B = { };
+  card oracle "c6bb3a58-131a-4d7b-8c07-173a7de23b06" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c6bb3a58-131a-4d7b-8c07-173a7de23b06" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af8; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf8; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

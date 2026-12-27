@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CLB.cone-of-cold-brkcontrol";
+case = "A frozen creature that the caster takes does not untap in the next untap step of its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Cone of Cold"];
+covers = ["502.3", "613.1b"];
+seed = 3;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 5 };
+  mana B = {};
+  card oracle "56fd0752-9fb0-4c05-90e5-c3b268b57c6f" as $card { owner = A; zone = hand; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z2; }
+}
+
+actions {
+  A cast $card;
+  A cast $cm targeting $b1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

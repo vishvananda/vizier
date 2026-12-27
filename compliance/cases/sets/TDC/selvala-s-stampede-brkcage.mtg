@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.selvala-s-stampede-brkcage";
+case = "Grafdigger's Cage keeps the revealed creature card in the library, while a free vote still puts a creature card from the hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Selvala's Stampede"];
+covers = ["614.17", "701.38d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9d2aea05-f55c-4355-950f-bfdc4e985e80" as $card { owner = A; zone = hand; }
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $cage { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$h];
+}

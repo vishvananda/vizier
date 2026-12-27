@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VIS.phyrexian-marauder-zero";
+case = "Of two attacking Marauders only the one with a counter costs mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Phyrexian Marauder"];
+covers = ["508.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "405674c5-607a-43d3-8b46-8741d2339f80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "405674c5-607a-43d3-8b46-8741d2339f80" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [$card, $two] at B;
+}

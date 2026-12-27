@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.HOB.bolg-of-the-north-gone";
+case = "Bolg is destroyed with the reflexive trigger on the stack and still deals the damage and the excess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "88522a0f-5377-4522-97f4-4148bef954af" as $card { owner = A; zone = hand;  }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B cast $murder targeting $card;
+  A pass priority; B pass priority;
+}

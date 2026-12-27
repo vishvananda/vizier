@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.captain-benjamin-sisko-stomp";
+case = "With two Officers Sisko casts the Adventure of a card whose creature mana value is three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Captain Benjamin Sisko"];
+covers = ["601.3e", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 2, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f997ad8a-6903-47b1-83af-837b3b55a3d4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "83b31215-ea9b-4ad9-a39e-3fe6cdb9b7de" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $g;
+  A choose for $g choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $g;
+}

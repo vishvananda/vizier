@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MIR.roots-of-life-copied";
+case = "A copy of Roots of Life chooses the other land type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Roots of Life"];
+covers = ["707.2", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 3, colorless: 3 };
+  mana B = {};
+  card oracle "29ec9b49-fbe5-49ac-8ad6-7159cb88bc66" as $card { owner = A; zone = hand; }
+  card oracle "87bc0b1f-49ef-4c06-9049-2c148b467882" as $ce { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t1 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $ce;
+  A choose for $ce choice 0 = $card;
+  A choose for $ce choice 0 = 3;
+  A cast $t1 targeting $isl;
+  A choose for $t1 choice 0 = tap;
+  A pass priority; B pass priority;
+  A cast $t2 targeting $sw;
+  A choose for $t2 choice 0 = tap;
+  A pass priority; B pass priority;
+}

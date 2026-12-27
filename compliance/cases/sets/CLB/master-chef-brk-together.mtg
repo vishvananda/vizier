@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.master-chef-brk-together";
+case = "A creature that returns together with the commander gets no counter from the ability the commander is gaining";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Master Chef"];
+covers = ["614.12", "611.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9eab87ff-82a0-4655-b6ea-00b27e882449" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $cmd { owner = A; zone = graveyard; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = graveyard; }
+  card oracle "e1b6cc44-41b6-43d0-9fe9-722cebb1c47b" as $lil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+}
+
+actions {
+  A activate $lil ability printed 3;
+}

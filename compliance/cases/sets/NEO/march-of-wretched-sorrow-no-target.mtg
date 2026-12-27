@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.march-of-wretched-sorrow-no-target";
+case = "With its only target gone March of Wretched Sorrow gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Wretched Sorrow"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 3};
+  mana B = {blue: 1};
+  card oracle "6e638332-fba1-4e91-9237-fdff23826640" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $us { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 3; variable y = 0; target_group 1 = [$g]; };
+  A pass priority;
+  B cast $us targeting $g;
+}

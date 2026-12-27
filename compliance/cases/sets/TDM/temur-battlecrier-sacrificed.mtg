@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.temur-battlecrier-sacrificed";
+case = "Both big creatures count for the reduction although one of them is then sacrificed for the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Temur Battlecrier"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "fadf984c-c224-432a-87b9-b34f929b8409" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34f9a03e-ca95-4d3e-9e63-7297b5513481" as $s { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s choosing { sacrifice = $w; target_group 1 = [$t]; };
+}

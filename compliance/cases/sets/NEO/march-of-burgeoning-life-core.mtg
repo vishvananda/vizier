@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.march-of-burgeoning-life-core";
+case = "A card with the same name that is no creature card is not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Burgeoning Life"];
+covers = ["712.8a", "712.8e", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 8};
+  mana B = {};
+  card oracle "a81fd70c-c2bc-4863-97a0-facde86f024c" as $card { owner = A; zone = hand; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $second; }
+}
+
+actions {
+  A activate $core ability printed 3;
+  A cast $card choosing { variable x = 4; variable y = 0; target_group 1 = [$core]; };
+}

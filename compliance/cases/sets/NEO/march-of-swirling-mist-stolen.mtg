@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NEO.march-of-swirling-mist-stolen";
+case = "A stolen creature that phased out does not phase in during the untap step of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Swirling Mist"];
+covers = ["702.26a", "502.1", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = {blue: 1, colorless: 1};
+  mana B = {red: 1, colorless: 2};
+  card oracle "debc69ea-372a-4720-838a-16856cd50b07" as $card { owner = A; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $th { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y2; }
+}
+
+actions {
+  B cast $th targeting $mine;
+  B pass priority;
+  A cast $card choosing { variable x = 1; variable y = 0; target_group 1 = [$mine]; };
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.arlinn-the-pack-s-hope-brkspark";
+case = "A Spark Double copy of Arlinn's back face enters with one loyalty counter more than printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury"];
+covers = ["707.2", "707.8a", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f227ce07-7e96-4a36-ab7c-9be6e777d649" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; counters = {"loyalty": 4}; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $card;
+  A activate $sd ability printed 2;
+}

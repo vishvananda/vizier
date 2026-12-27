@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MIR.mangara-s-equity-color-changed";
+case = "A red creature that becomes black with the trigger on the stack is still dealt the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Mangara's Equity"];
+covers = ["603.4", "603.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { black: 1 };
+  card oracle "c7986014-30e0-4999-ab95-b86620471419" as $card { owner = A; zone = hand; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fb80aaba-352a-4b58-8db2-1e02d542819c" as $lace { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  A pass priority;
+  B activate $pyro ability printed 1 targeting A hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $lace targeting $pyro;
+  A pass priority; B pass priority;
+}

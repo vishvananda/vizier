@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M3C.aether-refinery-season";
+case = "Doubling Season doubles the created token and not the energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e9cde32-0568-44bc-a00a-9709f15c1350" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+A activate $card ability printed 2; A choose for $card choice 0 = 3;
+}

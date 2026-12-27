@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RTR.palisade-giant-furnace";
+case = "Damage to the controller with Furnace of Rath is doubled once and redirected once, for 4 on the Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Palisade Giant"];
+covers = ["614.5", "616.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "f38fe1e9-8997-4b63-9109-7513034bac88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $f { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand;  }
+}
+
+actions {
+  B cast $s targeting A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $f choice 0 = 2;
+}

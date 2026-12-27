@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.gutter-skulker-brkmirror";
+case = "A Mirage Mirror that copies Gutter Shortcut is exiled instead of going to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Gutter Skulker // Gutter Shortcut"];
+covers = ["707.2", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $card { owner = A; zone = graveyard; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back targeting $b;
+  A activate $mm ability printed 1 targeting $card;
+}

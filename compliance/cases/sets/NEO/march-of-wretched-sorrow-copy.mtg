@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NEO.march-of-wretched-sorrow-copy";
+case = "A copy of March of Wretched Sorrow has the X of the original, whose cost exiled a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Wretched Sorrow"];
+covers = ["707.10", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, blue: 2};
+  mana B = {};
+  card oracle "6e638332-fba1-4e91-9237-fdff23826640" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 2; variable y = 1; exile = $k1; target_group 1 = [$g]; };
+  A cast $tw targeting $card;
+  A choose for $tw choice 0 = $g;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

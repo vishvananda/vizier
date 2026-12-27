@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MID.corpse-cobble-brkminus";
+case = "A sacrificed creature with negative power lowers the total power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Corpse Cobble"];
+covers = ["107.1b", "601.2h"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, blue: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "5b0b6c8f-472a-4ee2-8368-3b17a2df498d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $fd { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fd;
+  B choose for $fd choice 0 = $m;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $card choosing { sacrifice = $bear; sacrifice = $m; };
+}

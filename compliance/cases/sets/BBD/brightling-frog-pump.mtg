@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BBD.brightling-frog-pump";
+case = "Minus one and plus one apply to the base 1/1 that Turn to Frog has set";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 1};
+  mana B = {blue: 1, colorless: 1};
+  card oracle "909ff4a8-8bdd-4478-bd43-ce5175a02d68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67" as $f { owner = B; zone = hand;  }
+}
+
+actions {
+A activate $card ability printed 4 hold; A pass priority; B cast $f targeting $card hold; B pass priority; A pass priority; A pass priority; B pass priority; A choose for $card choice 0 = 2;
+}

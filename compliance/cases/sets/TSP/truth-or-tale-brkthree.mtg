@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TSP.truth-or-tale-brkthree";
+case = "With three players the caster chooses the second opponent, who chooses the pile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Truth or Tale"];
+covers = ["608.2", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "10674c2f-7920-4505-b8d5-e96f3da1cda3" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$c1];
+  A choose for $card choice 0 = C;
+  C choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $c1;
+  A choose for $card choice 0 = ordered [$c2, $deep];
+}

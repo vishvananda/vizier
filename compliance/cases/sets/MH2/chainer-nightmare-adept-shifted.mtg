@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH2.chainer-nightmare-adept-shifted";
+case = "A new Chainer is activated again and two creature cards are cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Chainer, Nightmare Adept"];
+covers = ["400.7", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "14f6fcb0-bed4-4a38-b7df-1e438d81bedb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2 { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $d1; } ;
+  A cast $cs targeting $card;
+  A activate $card ability printed 1 choosing { discard = $d2; } ;
+  A cast $g1;
+  A cast $g2;
+  A attack [$g1, $g2, $card] at B;
+}

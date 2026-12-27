@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONS.words-of-war-target-gone";
+case = "The first draw is replaced although the target has left, and the second draw is normal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "X"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {blue: 1};
+  card oracle "76d6d4cc-607f-4a33-a964-a38b5dbfe710" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+}
+
+actions {
+A activate $card ability printed 1 targeting $g; A pass priority; B cast $u targeting $g; A cast $d;
+}
