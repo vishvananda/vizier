@@ -12,12 +12,15 @@ pub(super) fn append(
     cost: &AdditionalCostDefinition,
     context: &mut sacrifice::PlanContext<'_>,
 ) -> Option<()> {
+    let start = context.requests.len();
     if matches!(cost, AdditionalCostDefinition::CollectEvidence(_)) {
         // Prefix quotes may be below the threshold; final admission owns completeness.
         if objects.is_empty() {
             return Some(());
         }
-        return super::super::evidence::append(engine, player, subject, objects, context);
+        super::super::evidence::append(engine, player, subject, objects, context)?;
+        super::super::lock::merge_from(context.requests, start);
+        return Some(());
     }
     if let AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } = cost {
         let cards = (*count, *source);
@@ -35,7 +38,7 @@ pub(super) fn append(
             cost,
             context.preceding_zone_changes,
         )?;
-        super::super::lock::append_pairs(context.requests, context.locked_choices, moves);
+        super::super::lock::append_batch(context.requests, context.locked_choices, moves);
     } else {
         for (index, request, last_known) in engine.plan_printed_graveyard_exile_cost(
             player,
@@ -47,6 +50,7 @@ pub(super) fn append(
             context.requests.push(vec![request]);
             context.locked_choices.ordered_objects[index] = ObjectReference::LastKnown(last_known);
         }
+        super::super::lock::merge_from(context.requests, start);
     }
     Some(())
 }
