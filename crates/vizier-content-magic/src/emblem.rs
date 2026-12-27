@@ -302,7 +302,8 @@ fn restricts_only(ability: &AbilityDefinition) -> bool {
 
 /// The static abilities of an emblem that the characteristic pass reads from
 /// the command zone: an unconditional change of the power, toughness and
-/// keywords of the permanents that its selector names without its source.
+/// keywords of the objects that its selector names without its source. A
+/// scaled change counts for the emblem's controller.
 fn valid_static(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
     ability.trigger.is_none()
         && ability.activation.is_none()
@@ -318,18 +319,19 @@ fn valid_static(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> boo
         && ability.static_contributions.iter().all(|contribution| {
             let selector = &contribution.selector;
             contribution.condition.is_none()
-                && contribution.value.is_none()
                 && selector.source_tapped.is_none()
                 && matches!(
                     selector.object_filter,
                     None | Some(StaticObjectFilter::State(ObjectStateFact::RingBearer))
                 )
-                && matches!(
+                && (matches!(
                     selector.object_relation,
                     StaticObjectRelation::Any
                         | StaticObjectRelation::Token
                         | StaticObjectRelation::Nontoken
-                )
+                ) || selector.object_relation.zone_domain().is_some()
+                    && !selector.object_relation.describes_source_alone()
+                    || selector.spell_grant_filter().is_some())
                 && matches!(
                     selector.controller,
                     StaticControllerScope::Any
@@ -343,6 +345,7 @@ fn valid_static(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> boo
                             matches!(
                                 operation,
                                 StaticOperation::ModifyPowerToughness { .. }
+                                    | StaticOperation::ModifyPowerToughnessByValue { .. }
                                     | StaticOperation::GrantSelectedKeyword(_)
                                     | StaticOperation::GrantSelectedSupertype(_)
                                     | StaticOperation::CantBeBlockedByGreaterPower

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFR.ellywick-tumblestrum";
+case = "Her minus two takes a legendary creature from six cards and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Ellywick Tumblestrum"];
+covers = ["606.4", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "d0375311-b0ea-4870-bc2c-4894da088dc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$legend];
+  A cast $draw;
+}

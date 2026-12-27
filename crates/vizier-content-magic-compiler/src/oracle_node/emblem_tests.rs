@@ -111,6 +111,17 @@ fn emblem_zone_change_trigger_can_target_and_deal_damage() {
 }
 
 #[test]
+fn emblem_grants_abilities_and_counts_for_its_controller() {
+    for text in [
+        "−6: You get an emblem with \"Creatures you control have haste and '{T}: This creature deals damage equal to its power to any target.'\"",
+        "−7: You get an emblem with \"Creatures you control have trample and haste and get +2/+2 for each differently named dungeon you've completed.\"",
+        "−7: You get an emblem with \"Instant and sorcery cards in your graveyard have retrace.\"",
+    ] {
+        load(accepted(text));
+    }
+}
+
+#[test]
 fn emblem_holds_each_quoted_ability_in_printed_order() {
     let card = accepted(
         "−6: You get an emblem with \"At the beginning of your draw step, draw two additional cards\" and \"At the beginning of your end step, discard your hand.\"",
@@ -131,6 +142,8 @@ fn emblem_abilities_that_the_command_zone_cannot_run_refuse() {
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     for text in [
+        // A grant to spells that needs a second definition.
+        "−8: You get an emblem with \"Instant and sorcery spells you cast have storm.\"",
         // No collector of this event reads the command zone.
         "−8: You get an emblem with \"Whenever you gain life, target opponent loses that much life.\"",
         // An emblem has no characteristics to read (114.3).
