@@ -60,26 +60,48 @@ pub(in crate::game::resolution_evaluation) fn replayed(
     if request.recorded.is_some() {
         return Ok(evaluation);
     }
-    if !asks {
-        // No question is left, such as the one about the player whom a new
-        // attacker attacks when one defender stays (rule 508.4). A plan that
-        // creates objects names identities that the departure changes, so the
-        // instruction runs again.
-        return if creates(&request.mutations) {
-            super::public::restart(view, subject.object())
-        } else {
-            Ok(evaluation)
-        };
+    let unanswered = !asks && creates(&request.mutations);
+    if !asks && !unanswered {
+        return Ok(evaluation);
     }
     let answered = super::public::answered_in(view, request)?;
-    super::public::rebuild_values(
-        view,
-        subject,
-        &answered.integers,
-        &answered.values,
-        &answered.defenders,
-        &evaluation.entry_copy_answers,
-    )
+    // No question is left, such as the one about the player whom a new
+    // attacker attacks when one defender stays (rule 508.4). A plan that
+    // creates objects names identities that the departure changes, so the
+    // instruction runs again. Where the entry asked nothing else, it has no
+    // waiting point to rebuild.
+    if unanswered
+        && answered.integers.is_empty()
+        && answered.values.iter().all(Option::is_none)
+        && evaluation.entry_copy_answers.is_empty()
+    {
+        return super::public::restart(view, subject.object());
+    }
+    let defenders = if asks {
+        answered.defenders.as_slice()
+    } else {
+        &[]
+    };
+    if asks {
+        super::public::rebuild_values(
+            view,
+            subject,
+            &answered.integers,
+            &answered.values,
+            defenders,
+            &evaluation.entry_copy_answers,
+        )
+    } else {
+        super::public::answered_again(
+            view,
+            subject,
+            &answered.integers,
+            &answered.values,
+            defenders,
+            &evaluation.entry_copy_answers,
+            None,
+        )
+    }
 }
 
 fn creates(mutations: &[ResolutionMutation]) -> bool {
