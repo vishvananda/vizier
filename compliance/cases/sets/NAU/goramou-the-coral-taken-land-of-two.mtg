@@ -1,11 +1,11 @@
 compliance = 5;
-id = "foundation.events64.goramou_declined";
-case = "A declined exile leaves both lands in the graveyard";
+id = "set.NAU.goramou-the-coral-taken-land-of-two";
+case = "The discarded land of a mixed discard can be exiled";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["boundary:recipient-root-order"];
-covers = ["603.7a", "608.2d"];
+tags = ["set:NAU", "Goramou the Coral-Taken"];
+covers = ["608.2d"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
@@ -14,7 +14,7 @@ state {
   card oracle "2b77b14d-7c85-4eb5-87b4-542a88957242" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "32e9aa23-fc0a-4b82-82f9-1659c304428c" as $s { owner = A; zone = hand; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
-  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = hand; }
   zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
   zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
 }
@@ -22,17 +22,9 @@ state {
 actions {
   A cast $s;
   A choose for $s choice 0 = $f;
-  A choose for $s choice 0 = $h;
+  A choose for $s choice 0 = $b;
   A pass priority;
   B pass priority;
-  A choose for $g choice 0 = false;
-  A pass priority;
-  B pass priority;
-  A pass priority;
-  B pass priority;
-  A attack [] at B;
-  A pass priority;
-  B pass priority;
-  A pass priority;
-  B pass priority;
+  A choose for $g choice 0 = true;
+  A choose for $g choice 0 = $f;
 }
