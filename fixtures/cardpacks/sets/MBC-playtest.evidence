@@ -151,6 +151,13 @@
       "ruleset_hash": "4e571ae3bd8bdfa1f13190635b547dd1d9e327be0cdea09d52f1d79ebbd0997d"
     },
     {
+      "oracle_id": "4a338863-d599-46e7-9c30-e11b898ae1b0",
+      "structured_import_hash": "4a50321c1e99ec72d31a81835133c4e59afe04a01f23db82fd06a0516531bfc8",
+      "catalog_hash": "ed297bb2d7585c1dcd3b06bb25f4cf8f5aef5ec3c3c7ea8e1cc3ba8d1a10f7fd",
+      "semantic_catalog_hash": "04462b891daffe95acdce3814bfcac110c44402004569ccda851ee0ab1bcbc52",
+      "ruleset_hash": "f043b8b61741ab3b549e7f4e696541b0678fc6151e9d29fa71f6478e0ce14c64"
+    },
+    {
       "oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
       "structured_import_hash": "b116789496155d32e4035dfe80e624b795b62739dabc7ec16cf5a9dd571bf047",
       "catalog_hash": "3dcbf5b79ecb71081e9686757bceab4b96981c64763127002b6974a865ce3ff0",
@@ -340,6 +347,13 @@
       "ruleset_hash": "acbbb21676c35d931740944e3ec03561fe36de72c7328a5c4d8735573ba170ca"
     },
     {
+      "oracle_id": "b01657ad-120f-4d00-a367-fd112d403700",
+      "structured_import_hash": "957ac627f4462c186eb209f63abb96564a74fe40789b8cd4e133fb3f618a98c0",
+      "catalog_hash": "438dc501588f8ffa87c658d7f1787184e54e2c96fa8bf6153f846d2327f9a919",
+      "semantic_catalog_hash": "fb5fd233021df62699bd7a3b97e89d1855fa789aa7ab6d8e534123cd39f7c239",
+      "ruleset_hash": "41ec36c152aa5c7fba7054c503b78f799654f16d7b570632f3db88659acbf1da"
+    },
+    {
       "oracle_id": "b17eb586-0272-4d02-be75-de06ea044b6f",
       "structured_import_hash": "ef9aa8111feaec4e6226ebc98797e46ed317650903800ead18cea11360089752",
       "catalog_hash": "1243d195f4f98f51c57346efff59707ca06c726a4fb28491bcb2d1fc8b5c80e0",
@@ -352,6 +366,13 @@
       "catalog_hash": "4e0867435caa52e117eb608b0ea61dea53ad89d0f615e0bd81a913fb9287dd2a",
       "semantic_catalog_hash": "6f9ae11c9acd406e741966856809b25b92b249a75ab25d2db155a6c686f15a3c",
       "ruleset_hash": "92c9e88e2658e98669384c2b4ca31b3e0e74c003b5d461b23e492bd6200fa0b4"
+    },
+    {
+      "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96",
+      "structured_import_hash": "02463b9707531b6a7a5d1a65b6dfe67efd35d730d66923ef47599e18604cddda",
+      "catalog_hash": "71883e6cadfade8934145bab5d32f0a71cb8ebd08a85df236f4076783aac011f",
+      "semantic_catalog_hash": "b95d251bb7ab824c9327f1274f204d66fbd8744aceb73e7b202b3f0acea12ebe",
+      "ruleset_hash": "54433f135c987f76bfac36e6689a99ce35e55228957556ed335ee86dc099010b"
     },
     {
       "oracle_id": "c1198033-47bc-4bee-a3a5-3917dae5cba3",
@@ -1007,6 +1028,48 @@
           "start": 259,
           "end": 305,
           "text": "Dyfed, the Guiding Hand can be your commander."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander-rule",
+        "carrier_hash": "71883e6cadfade8934145bab5d32f0a71cb8ebd08a85df236f4076783aac011f",
+        "location": "deck-restriction.commander-deck",
+        "span": {
+          "start": 0,
+          "end": 137,
+          "text": "Rulebreaker — A deck with this commander can have artifact creature and Equipment cards of any color identity and any basic land cards."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 1
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander-rule",
+        "carrier_hash": "71883e6cadfade8934145bab5d32f0a71cb8ebd08a85df236f4076783aac011f",
+        "location": "deck-restriction.commander-deck",
+        "span": {
+          "start": 0,
+          "end": 137,
+          "text": "Rulebreaker — A deck with this commander can have artifact creature and Equipment cards of any color identity and any basic land cards."
         }
       },
       {

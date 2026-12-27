@@ -5,8 +5,18 @@
   "collector_numbers": [
     "109"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.C17.shifting-shadow",
+    "set.C17.shifting-shadow-haste",
+    "set.C17.shifting-shadow-indestructible",
+    "set.C17.shifting-shadow-leaves",
+    "set.C17.shifting-shadow-no-creature",
+    "set.C17.shifting-shadow-pro-red"
+  ]
 }

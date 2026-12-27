@@ -8,8 +8,8 @@
   },
   "card_count": 373,
   "status_counts": {
-    "parsed": 347,
-    "unsupported": 26
+    "parsed": 348,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -2851,19 +2851,9 @@
     {
       "name": "Will of the Abzan",
       "oracle_id": "1ae29791-aa7c-4050-bf72-dd0f739b11b8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Will of the Jeskai",
@@ -3446,34 +3436,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Will of the Abzan",
-          "oracle_id": "1ae29791-aa7c-4050-bf72-dd0f739b11b8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Will of the Abzan",
-          "oracle_id": "1ae29791-aa7c-4050-bf72-dd0f739b11b8"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
       "semantic_fragments": [
         "ability:activated"
@@ -3500,7 +3462,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -3528,7 +3490,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -3561,7 +3523,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
       "semantic_fragments": [
@@ -3589,7 +3551,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -3615,7 +3577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3638,7 +3600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3661,7 +3623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3689,7 +3651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3712,7 +3674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3738,7 +3700,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -3761,7 +3723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3789,7 +3751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3812,7 +3774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -3838,7 +3800,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -3884,7 +3846,6 @@
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
-        "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
         "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
         "program at abilities[{number}].body [engine:spell copy within a sequence]",
         "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
@@ -3893,9 +3854,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 17,
-      "score": 19022,
+      "blocked_count": 19,
+      "complete_unlock_count": 16,
+      "score": 17921,
       "blocked_cards": [
         {
           "name": "Baral and Kari Zev",
@@ -3991,11 +3952,6 @@
           "name": "Weathered Sentinels",
           "oracle_id": "0903b941-82f1-4d3e-9717-29ab7d0c8cef",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Will of the Abzan",
-          "oracle_id": "1ae29791-aa7c-4050-bf72-dd0f739b11b8",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -4062,10 +4018,6 @@
         {
           "name": "Weathered Sentinels",
           "oracle_id": "0903b941-82f1-4d3e-9717-29ab7d0c8cef"
-        },
-        {
-          "name": "Will of the Abzan",
-          "oracle_id": "1ae29791-aa7c-4050-bf72-dd0f739b11b8"
         }
       ]
     },

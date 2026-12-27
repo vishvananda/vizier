@@ -8,8 +8,8 @@
   },
   "card_count": 117,
   "status_counts": {
-    "parsed": 109,
-    "unsupported": 8
+    "parsed": 110,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -353,24 +353,9 @@
     {
       "name": "Foot Chopper",
       "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Game Over",
@@ -938,39 +923,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Foot Chopper",
-          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Foot Chopper",
-          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]",
       "semantic_fragments": [
         "ability:activated",
@@ -1002,7 +954,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspentfrom at abilities[{number}].body [engine:this number of counters of an entry rule]",
       "semantic_fragments": [
@@ -1030,7 +982,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1058,7 +1010,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
       "semantic_fragments": [
@@ -1086,7 +1038,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1114,7 +1066,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
       "semantic_fragments": [
@@ -1142,7 +1094,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -1165,7 +1117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -1298,37 +1250,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Foot Chopper",
-          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Foot Chopper",
-          "oracle_id": "1eed017a-342a-47a8-9395-890ef0bd1eb2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"

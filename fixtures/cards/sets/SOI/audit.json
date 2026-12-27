@@ -27,15 +27,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
           "semantic_fragments": [
             "ability:activated"
@@ -2256,38 +2247,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1195,
-      "blocked_cards": [
-        {
-          "name": "Accursed Witch // Infectious Curse",
-          "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97"
-        },
-        {
-          "name": "Skin Invasion // Skin Shedder",
-          "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Skin Invasion // Skin Shedder",
-          "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability beside another change]",
       "semantic_fragments": [
         "ability:activated"
@@ -2314,7 +2273,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].cost [engine:one payment for a cost list with this component]",
       "semantic_fragments": [
@@ -2342,7 +2301,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
       "semantic_fragments": [
@@ -2370,7 +2329,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
       "semantic_fragments": [
@@ -2394,6 +2353,34 @@
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Skin Invasion // Skin Shedder",
+          "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Skin Invasion // Skin Shedder",
+          "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
         }
       ]
     },
@@ -2484,6 +2471,34 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Accursed Witch // Infectious Curse",
+          "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Accursed Witch // Infectious Curse",
+          "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2505,7 +2520,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2531,7 +2546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2557,7 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2583,7 +2598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2606,7 +2621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2629,7 +2644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2647,29 +2662,6 @@
         {
           "name": "Relentless Dead",
           "oracle_id": "7404c078-228b-4296-bf1f-62f57bf832d9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Accursed Witch // Infectious Curse",
-          "oracle_id": "80b07882-e144-4815-8b6f-04b3ab343d97"
         }
       ],
       "unlocked_cards": []

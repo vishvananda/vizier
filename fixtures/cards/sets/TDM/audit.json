@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 262,
-    "unsupported": 14
+    "parsed": 264,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -480,22 +480,9 @@
     {
       "name": "Dragonfire Blade",
       "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Dragonologist",
@@ -1618,24 +1605,9 @@
     {
       "name": "Sonic Shrieker",
       "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Spectral Denial",
@@ -2304,37 +2276,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dragonfire Blade",
-          "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dragonfire Blade",
-          "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
         "ability:activated",
@@ -2364,7 +2305,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2395,40 +2336,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sonic Shrieker",
-          "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sonic Shrieker",
-          "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
       "semantic_fragments": [
@@ -2454,7 +2362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -2477,7 +2385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
       "semantic_fragments": [
@@ -2500,7 +2408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -2523,7 +2431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2549,7 +2457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2572,7 +2480,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2600,7 +2508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2722,57 +2630,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
-        "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
-      "blocked_cards": [
-        {
-          "name": "Dragonfire Blade",
-          "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sidisi, Regent of the Mire",
-          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Surrak, Elusive Hunter",
-          "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dragonfire Blade",
-          "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91"
-        },
-        {
-          "name": "Sidisi, Regent of the Mire",
-          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42"
-        },
-        {
-          "name": "Surrak, Elusive Hunter",
-          "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -2817,33 +2674,43 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
+        "selection:target"
       ],
       "ability_clauses": [
-        "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]"
+        "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
+        "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
+        "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2203,
       "blocked_cards": [
         {
-          "name": "Sonic Shrieker",
-          "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad",
+          "name": "Sidisi, Regent of the Mire",
+          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Surrak, Elusive Hunter",
+          "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Sonic Shrieker",
-          "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad"
+          "name": "Sidisi, Regent of the Mire",
+          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42"
+        },
+        {
+          "name": "Surrak, Elusive Hunter",
+          "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06"
         }
       ]
     }

@@ -2622,6 +2622,13 @@
       "ruleset_hash": "40710feb2c7837b0141134a7709231ced51a42005e71565d764e17b70409d34c"
     },
     {
+      "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6",
+      "structured_import_hash": "71250b5ca3ba5082380bec8c3eb8f197016a0f139b30ceef5395eeb22678e67f",
+      "catalog_hash": "120e9fc184195471204d881cfc3bae21b9e32076c5754d9237eddb167bad2bda",
+      "semantic_catalog_hash": "579e627f65f680d83fe78112b5d1ee5225831f5d67ee64c0a59fb1dfecd9ca19",
+      "ruleset_hash": "210eaf6e98a63f217c34b17ce054f761284ae7ac082a806c55211cc2d4ab3b2f"
+    },
+    {
       "oracle_id": "9043d8d5-b38a-406f-a44c-49f579c644f0",
       "structured_import_hash": "56a627d39a7cfd501030d6019517ef618d3b0520847a7774a223d6b1934cfffa",
       "catalog_hash": "120bac0b7c2220c79a53a55d8ae209a178ac0631a2dd68ee01bbbae3f2639ff6",
@@ -3105,6 +3112,13 @@
       "ruleset_hash": "37cd047841dfab56ae8829a85fc1b9875b984369fb88b9c3a7ae6fd2fc2af8e3"
     },
     {
+      "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301",
+      "structured_import_hash": "5789d5f85ad073762554a97d236462784261191d984fe57712aadfd042b90061",
+      "catalog_hash": "91bf22254f6a1274ebf7f4a03047d3bbf0113a769ac94cbdc6bb70d03446f81e",
+      "semantic_catalog_hash": "5429f23ed8d51a55a4e6f89f885b49dba79d6bb47fba645725ba7c2fff797c21",
+      "ruleset_hash": "3623bb5e0bd6b7a13046e12741705b4b2e2efdd4b06c71f20be1a0ce8b26e40a"
+    },
+    {
       "oracle_id": "aaed2f39-6d5d-4880-a7c4-5a045399dab3",
       "structured_import_hash": "4b7ef56c64788f6850dfd35889a49618199cef2c017a681af0db0b10ae17fce0",
       "catalog_hash": "c25e0f22f03eb1efd307a921b658be47ff9eadf49b447b8f4bdcfa5a597e65d4",
@@ -3166,6 +3180,13 @@
       "catalog_hash": "eb97d41f1953326516feac7e05c9a950326c7e88057c39fcc82c97b492770e70",
       "semantic_catalog_hash": "5d21bb5bad663cf39573198cb5953a115f98485bdc375f342058c55a8a78567e",
       "ruleset_hash": "113b78a7d8860e0fb74a7abf72cffd301bccaafe56d08111d08107ed3d46b8d4"
+    },
+    {
+      "oracle_id": "ac8cf699-f67b-44da-bb79-eb95cfc0026d",
+      "structured_import_hash": "e934c4c57eb95837c2f0cfd3a174ba9f215b43552f3557a0f771307c1523a974",
+      "catalog_hash": "7904e6c4bec015608bfbe07eb6b8ddc252709ca1bc1fcb3a378e9970bb466ebb",
+      "semantic_catalog_hash": "021713f62f55589909797ceed056cebbba091f55fd7207cfb997a58d08c57919",
+      "ruleset_hash": "1dadb8661b4af5239485182420226c3bebba05d5352aaf77a86e683cd5f85343"
     },
     {
       "oracle_id": "acfe7ec0-0606-4d5e-b1fa-25f0c7aeec47",
@@ -4519,6 +4540,13 @@
       "ruleset_hash": "3bcba44cedce2d1809b70aa2a1ebbad761b85a1fb16e1c12c30ccce79e7ccbf6"
     },
     {
+      "oracle_id": "f54111c8-9c20-4a73-a7c4-24d216e7de07",
+      "structured_import_hash": "5a2508141403b55f92a023263777d46831681232636dfe254ea23de62c5a816b",
+      "catalog_hash": "39d10cd737eebdc923ef3c5e52b4e3cb87904971d96e7bf0d5782fb3a8265bc0",
+      "semantic_catalog_hash": "b7f6a53d6338ce761a0f215c963333c7935a7d96761ba4b19f15d8e8f7c60b84",
+      "ruleset_hash": "d5a5a26b6544a8aa821f93dbf7a87910edb56ef2fb2c00be4bd09ce4bb748e46"
+    },
+    {
       "oracle_id": "f56596be-e12f-4ab6-af61-3ef8dc87134c",
       "structured_import_hash": "3fff27ffa9c9e5bbbee87d60945d5865296a9037095efbdd8fd9670ee6d8a4f2",
       "catalog_hash": "eeb0fd962c99271f03d8a488d68228c3c2629c2082073baecf778c2e92566bbc",
@@ -5305,6 +5333,27 @@
           "start": 55,
           "end": 114,
           "text": "Flashback—Tap three untapped white creatures you control."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "f54111c8-9c20-4a73-a7c4-24d216e7de07",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "39d10cd737eebdc923ef3c5e52b4e3cb87904971d96e7bf0d5782fb3a8265bc0",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 10,
+          "text": "Kicker {3}"
         }
       },
       {

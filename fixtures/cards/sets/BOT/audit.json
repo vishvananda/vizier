@@ -93,10 +93,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions.then.instructions[{number}].operation [engine:added beginning, upkeep or end]",
+          "ability_clause": "instruction::if at abilities[{number}].ability.body.instructions [binding:conversion payment receipt]",
           "semantic_fragments": [
-            "ability:activated",
-            "timing:upkeep"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -298,10 +297,9 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions.then.instructions[{number}].operation [engine:added beginning, upkeep or end]",
+      "normalized_template": "instruction::if at abilities[{number}].ability.body.instructions [binding:conversion payment receipt]",
       "semantic_fragments": [
-        "ability:activated",
-        "timing:upkeep"
+        "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
@@ -603,15 +601,16 @@
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:amount of this event at its observer]",
         "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:number of counters that this payment removed]",
+        "instruction::if at abilities[{number}].ability.body.instructions [binding:conversion payment receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:new object of a move where this instruction reads it]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3408,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4509,
       "blocked_cards": [
         {
           "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",
@@ -622,6 +621,11 @@
           "name": "Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant",
           "oracle_id": "9a10668a-df42-40c2-88d1-ad3b2aba5b03",
           "remaining_blocker_count": 1
+        },
+        {
+          "name": "Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter",
+          "oracle_id": "7ead01b9-def3-4f9d-a860-af64e94cb45e",
+          "remaining_blocker_count": 0
         },
         {
           "name": "Optimus Prime, Hero // Optimus Prime, Autobot Leader",
@@ -638,6 +642,10 @@
         {
           "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",
           "oracle_id": "9fba3097-d53f-4ea4-b5d2-8adddaa09524"
+        },
+        {
+          "name": "Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter",
+          "oracle_id": "7ead01b9-def3-4f9d-a860-af64e94cb45e"
         },
         {
           "name": "Optimus Prime, Hero // Optimus Prime, Autobot Leader",
@@ -690,34 +698,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "timing:upkeep"
-      ],
-      "ability_clauses": [
-        "operation::keyword at abilities[{number}].ability.body.instructions.then.instructions[{number}].operation [engine:added beginning, upkeep or end]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter",
-          "oracle_id": "7ead01b9-def3-4f9d-a860-af64e94cb45e",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter",
-          "oracle_id": "7ead01b9-def3-4f9d-a860-af64e94cb45e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose",
         "random:outcome"
       ],
@@ -742,7 +722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "116"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_limits.rider_counter_condition",
+    "foundation.turn_history.commander_target"
+  ],
+  "set_cases": [
+    "set.C13.opal-palace",
+    "set.C13.opal-palace-colorless",
+    "set.C13.opal-palace-first-cast",
+    "set.C13.opal-palace-generic",
+    "set.C13.opal-palace-other-creature",
+    "set.C13.opal-palace-tapped-once"
+  ]
 }

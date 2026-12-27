@@ -8,8 +8,8 @@
   },
   "card_count": 87,
   "status_counts": {
-    "parsed": 75,
-    "unsupported": 12
+    "parsed": 76,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -305,19 +305,9 @@
     {
       "name": "Jhoira, Weatherlight Corsair",
       "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kher Keep",
@@ -897,34 +887,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Jhoira, Weatherlight Corsair",
-          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Jhoira, Weatherlight Corsair",
-          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -960,7 +922,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -988,7 +950,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1016,7 +978,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1044,7 +1006,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -1072,7 +1034,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -1095,7 +1057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -1118,7 +1080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1141,7 +1103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -1174,7 +1136,6 @@
         "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "ability::triggered at abilities[{number}] [engine:grouped members under a trigger condition]",
         "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
-        "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
@@ -1186,9 +1147,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11012,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9911,
       "blocked_cards": [
         {
           "name": "Dack Fayden, Helping Hand",
@@ -1198,11 +1159,6 @@
         {
           "name": "Jace, Multiverse Architect",
           "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jhoira, Weatherlight Corsair",
-          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee",
           "remaining_blocker_count": 0
         },
         {
@@ -1249,10 +1205,6 @@
         {
           "name": "Jace, Multiverse Architect",
           "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b"
-        },
-        {
-          "name": "Jhoira, Weatherlight Corsair",
-          "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
         },
         {
           "name": "Path of Ancestry",

@@ -8,8 +8,8 @@
   },
   "card_count": 233,
   "status_counts": {
-    "parsed": 224,
-    "unsupported": 9
+    "parsed": 225,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -766,19 +766,9 @@
     {
       "name": "Joraga Treespeaker",
       "oracle_id": "a011aefe-5853-4435-b686-179e931ba897",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].ability.stages[{number}].abilities[{number}] [engine:level band that grants an ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jwari Scuttler",
@@ -1750,34 +1740,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].ability.stages[{number}].abilities[{number}] [engine:level band that grants an ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Joraga Treespeaker",
-          "oracle_id": "a011aefe-5853-4435-b686-179e931ba897"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Joraga Treespeaker",
-          "oracle_id": "a011aefe-5853-4435-b686-179e931ba897"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::targetsmatch at abilities[{number}].condition [engine:a target condition reads only a permanent]",
       "semantic_fragments": [
         "ability:activated",
@@ -1807,7 +1769,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -1835,7 +1797,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::levelup at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -1863,7 +1825,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
       "semantic_fragments": [
@@ -1891,7 +1853,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -1919,7 +1881,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].body.instructions[{number}].operation [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -1947,7 +1909,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -1975,7 +1937,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -1998,7 +1960,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
       "semantic_fragments": [
@@ -2029,7 +1991,6 @@
       ],
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-        "ability::static at abilities[{number}].ability.stages[{number}].abilities[{number}] [engine:level band that grants an ability]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:object named by a query that no capture keeps]",
         "keywordfamily::levelup at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
         "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
@@ -2040,9 +2001,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8809,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7708,
       "blocked_cards": [
         {
           "name": "Baneful Omen",
@@ -2057,11 +2018,6 @@
         {
           "name": "Gideon Jura",
           "oracle_id": "7340dbcb-4b26-4038-be8c-a89e76294221",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Joraga Treespeaker",
-          "oracle_id": "a011aefe-5853-4435-b686-179e931ba897",
           "remaining_blocker_count": 0
         },
         {
@@ -2097,10 +2053,6 @@
         {
           "name": "Gideon Jura",
           "oracle_id": "7340dbcb-4b26-4038-be8c-a89e76294221"
-        },
-        {
-          "name": "Joraga Treespeaker",
-          "oracle_id": "a011aefe-5853-4435-b686-179e931ba897"
         },
         {
           "name": "Spawnsire of Ulamog",

@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 256,
-    "unsupported": 23
+    "parsed": 261,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -230,19 +230,9 @@
     {
       "name": "Bushy Bodyguard",
       "oracle_id": "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Byrke, Long Ear of the Law",
@@ -275,19 +265,9 @@
     {
       "name": "Camellia, the Seedmiser",
       "oracle_id": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::keyword at abilities[{number}].ability.cost.parts[{number}] [engine:a forage cost part]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Caretaker's Talent",
@@ -422,28 +402,9 @@
     {
       "name": "Curious Forager",
       "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Daggerfang Duo",
@@ -2019,19 +1980,9 @@
     {
       "name": "Thornvault Forager",
       "oracle_id": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::keyword at abilities[{number}].ability.cost.parts[{number}] [engine:a forage cost part]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thought Shucker",
@@ -2099,19 +2050,9 @@
     {
       "name": "Treetop Sentries",
       "oracle_id": "5bf5739a-6322-4e6e-b41e-e7bdbb11b1ce",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Uncharted Haven",
@@ -2293,78 +2234,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::keyword at abilities[{number}].ability.cost.parts[{number}] [engine:a forage cost part]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Camellia, the Seedmiser",
-          "oracle_id": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d"
-        },
-        {
-          "name": "Thornvault Forager",
-          "oracle_id": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Camellia, the Seedmiser",
-          "oracle_id": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d"
-        },
-        {
-          "name": "Thornvault Forager",
-          "oracle_id": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Bushy Bodyguard",
-          "oracle_id": "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381"
-        },
-        {
-          "name": "Treetop Sentries",
-          "oracle_id": "5bf5739a-6322-4e6e-b41e-e7bdbb11b1ce"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bushy Bodyguard",
-          "oracle_id": "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381"
-        },
-        {
-          "name": "Treetop Sentries",
-          "oracle_id": "5bf5739a-6322-4e6e-b41e-e7bdbb11b1ce"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::gift at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
       "semantic_fragments": [
         "ability:activated"
@@ -2391,7 +2260,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].ability.body.instructions[{number}].operation.abilities[{number}] [engine:emblem ability kind]",
       "semantic_fragments": [
@@ -2419,7 +2288,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a second mana production of an ability]",
       "semantic_fragments": [
@@ -2447,7 +2316,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::giftpromised at abilities[{number}].body.instructions[{number}].condition [engine:no read of the promised gift here]",
       "semantic_fragments": [
@@ -2475,7 +2344,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::keyword at abilities[{number}].ability [engine:a cost alternative that no alternative kind states]",
       "semantic_fragments": [
@@ -2503,7 +2372,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:this component in an added cost of a permission]",
       "semantic_fragments": [
@@ -2531,7 +2400,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].filter.allof[{number}].test.value [engine:casting payment outside a frame of one ability]",
       "semantic_fragments": [
@@ -2559,7 +2428,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -2593,7 +2462,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -2624,7 +2493,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -2652,7 +2521,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2680,7 +2549,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:target validated after a decision]",
       "semantic_fragments": [
@@ -2711,7 +2580,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2739,34 +2608,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Corpseberry Cultivator",
-          "oracle_id": "5ded56df-c7d5-4043-85df-410f47219faa"
-        },
-        {
-          "name": "Curious Forager",
-          "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -2789,7 +2631,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2812,7 +2654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2835,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2861,7 +2703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2884,7 +2726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2910,7 +2752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2933,7 +2775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2956,7 +2798,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2979,7 +2821,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
       "semantic_fragments": [
@@ -3002,7 +2844,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
       "semantic_fragments": [
@@ -3028,9 +2870,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
+      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3044,8 +2886,8 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Curious Forager",
-          "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc"
+          "name": "Corpseberry Cultivator",
+          "oracle_id": "5ded56df-c7d5-4043-85df-410f47219faa"
         }
       ],
       "unlocked_cards": []
@@ -3065,7 +2907,6 @@
         "condition::giftpromised at abilities[{number}].body.instructions[{number}].condition [engine:no read of the promised gift here]",
         "costpart::keyword at abilities[{number}].ability [engine:a cost alternative that no alternative kind states]",
         "costpart::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:this component in an added cost of a permission]",
-        "costpart::keyword at abilities[{number}].ability.cost.parts[{number}] [engine:a forage cost part]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].filter.allof[{number}].test.value [engine:casting payment outside a frame of one ability]",
         "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
@@ -3075,17 +2916,15 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-        "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "oracle face assembly refused: printedline",
         "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 19,
-      "complete_unlock_count": 18,
-      "score": 19922,
+      "blocked_count": 14,
+      "complete_unlock_count": 13,
+      "score": 14419,
       "blocked_cards": [
         {
           "name": "Alania, Divergent Storm",
@@ -3093,23 +2932,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Bushy Bodyguard",
-          "oracle_id": "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Camellia, the Seedmiser",
-          "oracle_id": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Corpseberry Cultivator",
           "oracle_id": "5ded56df-c7d5-4043-85df-410f47219faa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curious Forager",
-          "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc",
           "remaining_blocker_count": 0
         },
         {
@@ -3171,16 +2995,6 @@
           "name": "Season of Gathering",
           "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Thornvault Forager",
-          "oracle_id": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Treetop Sentries",
-          "oracle_id": "5bf5739a-6322-4e6e-b41e-e7bdbb11b1ce",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3189,20 +3003,8 @@
           "oracle_id": "63d50d5e-56de-44c4-b906-b2a21a56e3f3"
         },
         {
-          "name": "Bushy Bodyguard",
-          "oracle_id": "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381"
-        },
-        {
-          "name": "Camellia, the Seedmiser",
-          "oracle_id": "312c7a7b-2084-42b0-9b13-0a6d3e43a73d"
-        },
-        {
           "name": "Corpseberry Cultivator",
           "oracle_id": "5ded56df-c7d5-4043-85df-410f47219faa"
-        },
-        {
-          "name": "Curious Forager",
-          "oracle_id": "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc"
         },
         {
           "name": "Eluge, the Shoreless Sea",
@@ -3247,14 +3049,6 @@
         {
           "name": "Sazacap's Brew",
           "oracle_id": "ac7d1986-8388-4e4c-973e-d90382b12acf"
-        },
-        {
-          "name": "Thornvault Forager",
-          "oracle_id": "7b18cfad-a1cf-46c2-bcdd-7762c13d50e5"
-        },
-        {
-          "name": "Treetop Sentries",
-          "oracle_id": "5bf5739a-6322-4e6e-b41e-e7bdbb11b1ce"
         }
       ]
     },

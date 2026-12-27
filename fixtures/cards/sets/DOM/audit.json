@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 13
+    "parsed": 253,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -643,19 +643,9 @@
     {
       "name": "Gaea's Blessing",
       "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Gaea's Protector",
@@ -2169,34 +2159,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2223,7 +2185,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2251,7 +2213,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]",
       "semantic_fragments": [
@@ -2284,7 +2246,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -2312,7 +2274,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2340,7 +2302,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -2373,7 +2335,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
       "semantic_fragments": [
@@ -2396,7 +2358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2419,7 +2381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2442,7 +2404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2465,7 +2427,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::scaled at abilities[{number}].changes[{number}] [engine:no multiplied spell cost]",
       "semantic_fragments": [
@@ -2498,7 +2460,6 @@
         "ability::withpresentation at [engine:more than one ability grant beneath one printed ability]",
         "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen type in addition to the other types]",
         "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
-        "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectset::anyzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.left.countobjects [engine:cards that a scan matched without an arrival record]",
@@ -2511,9 +2472,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11013,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9912,
       "blocked_cards": [
         {
           "name": "Corrosive Ooze",
@@ -2533,11 +2494,6 @@
         {
           "name": "Demonlord Belzenlok",
           "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99",
           "remaining_blocker_count": 0
         },
         {
@@ -2582,10 +2538,6 @@
         {
           "name": "Demonlord Belzenlok",
           "oracle_id": "667ece0e-a474-4e11-8ac4-6c8fc354457c"
-        },
-        {
-          "name": "Gaea's Blessing",
-          "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99"
         },
         {
           "name": "Grand Warlord Radha",

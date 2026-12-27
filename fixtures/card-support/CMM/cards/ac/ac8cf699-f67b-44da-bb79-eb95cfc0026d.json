@@ -5,8 +5,18 @@
   "collector_numbers": [
     "18"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.search_subtype",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.C20.cartographer-s-hawk",
+    "set.C20.cartographer-s-hawk-blocked-by-flyer",
+    "set.C20.cartographer-s-hawk-blocked-by-ground",
+    "set.C20.cartographer-s-hawk-equal",
+    "set.C20.cartographer-s-hawk-gone",
+    "set.C20.cartographer-s-hawk-no-search"
+  ]
 }

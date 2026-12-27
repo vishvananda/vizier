@@ -5,8 +5,20 @@
   "collector_numbers": [
     "134"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M12.chandra-s-phoenix",
+    "set.M12.chandra-s-phoenix-attacks-past",
+    "set.M12.chandra-s-phoenix-blocked-by-ground",
+    "set.M12.chandra-s-phoenix-others",
+    "set.M12.chandra-s-phoenix-own-bolt-on-their-turn",
+    "set.M12.chandra-s-phoenix-planeswalker",
+    "set.M12.chandra-s-phoenix-sorcery",
+    "set.M12.chandra-s-phoenix-their-planeswalker"
+  ]
 }

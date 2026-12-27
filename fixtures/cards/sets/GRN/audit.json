@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 263,
-    "unsupported": 5
+    "parsed": 265,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -357,28 +357,9 @@
     {
       "name": "Creeping Chill",
       "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crush Contraband",
@@ -1222,28 +1203,9 @@
     {
       "name": "Narcomoeba",
       "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Necrotic Wound",
@@ -2041,33 +2003,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Creeping Chill",
-          "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47"
-        },
-        {
-          "name": "Narcomoeba",
-          "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
         "ability:activated",
@@ -2092,7 +2027,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
@@ -2118,30 +2053,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Narcomoeba",
-          "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2162,29 +2074,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Creeping Chill",
-          "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2194,28 +2083,20 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-        "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.one [engine:object of an instruction that records no receipt]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
-        "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "playerrule::surveilbonus at abilities[{number}].changes[{number}] [engine:no larger surveil]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4506,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2303,
       "blocked_cards": [
         {
           "name": "Beamsplitter Mage",
           "oracle_id": "fa09e18c-e7cf-4f08-9cc4-324e36594063",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Creeping Chill",
-          "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Discovery // Dispersal",
@@ -2226,18 +2107,9 @@
           "name": "Enhanced Surveillance",
           "oracle_id": "bfb5104b-01e3-4d37-ac93-1dc342121531",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Narcomoeba",
-          "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Creeping Chill",
-          "oracle_id": "dc0d4e58-db39-4a05-b27c-452180c86d47"
-        },
         {
           "name": "Discovery // Dispersal",
           "oracle_id": "8f1c1bd6-8420-4de2-81f4-5faa419da301"
@@ -2245,10 +2117,6 @@
         {
           "name": "Enhanced Surveillance",
           "oracle_id": "bfb5104b-01e3-4d37-ac93-1dc342121531"
-        },
-        {
-          "name": "Narcomoeba",
-          "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8"
         }
       ]
     },

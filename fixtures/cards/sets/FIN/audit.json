@@ -8,8 +8,8 @@
   },
   "card_count": 312,
   "status_counts": {
-    "parsed": 287,
-    "unsupported": 25
+    "parsed": 288,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -1679,28 +1679,9 @@
     {
       "name": "Sidequest: Play Blitzball // World Champion, Celestial Weapon",
       "oracle_id": "9c0255ff-6579-4ce4-810d-01df9922ab33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::existsplayer at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sidequest: Raise a Chocobo // Black Chocobo",
@@ -3149,52 +3130,6 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::existsplayer at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sidequest: Play Blitzball // World Champion, Celestial Weapon",
-          "oracle_id": "9c0255ff-6579-4ce4-810d-01df9922ab33"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sidequest: Play Blitzball // World Champion, Celestial Weapon",
-          "oracle_id": "9c0255ff-6579-4ce4-810d-01df9922ab33"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -3216,7 +3151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
       "semantic_fragments": [
@@ -3239,7 +3174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -3262,7 +3197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3285,7 +3220,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
       "semantic_fragments": [
@@ -3308,7 +3243,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3336,7 +3271,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3359,7 +3294,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3382,7 +3317,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].attachments [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3405,7 +3340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -3428,7 +3363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -3462,9 +3397,7 @@
         "ability::asevent at abilities[{number}].ability [engine:replacement of an event other than entry]",
         "activationcostchange::reduce at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions.abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "activationlimits at abilities[{number}].ability.limits [engine:this combination of activation changes]",
-        "condition::existsplayer at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
-        "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
         "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no receipt of how many counters this removal took]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
@@ -3489,9 +3422,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 19,
-      "score": 21128,
+      "blocked_count": 20,
+      "complete_unlock_count": 18,
+      "score": 20026,
       "blocked_cards": [
         {
           "name": "Edgar, King of Figaro",
@@ -3531,11 +3464,6 @@
         {
           "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
           "oracle_id": "70113003-be5e-406a-9aec-cb480468c36d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sidequest: Play Blitzball // World Champion, Celestial Weapon",
-          "oracle_id": "9c0255ff-6579-4ce4-810d-01df9922ab33",
           "remaining_blocker_count": 0
         },
         {
@@ -3627,10 +3555,6 @@
         {
           "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
           "oracle_id": "70113003-be5e-406a-9aec-cb480468c36d"
-        },
-        {
-          "name": "Sidequest: Play Blitzball // World Champion, Celestial Weapon",
-          "oracle_id": "9c0255ff-6579-4ce4-810d-01df9922ab33"
         },
         {
           "name": "Summon: Brynhildr",

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.FUT.narcomoeba",
+    "set.FUT.narcomoeba-blocked-by-flyer",
+    "set.FUT.narcomoeba-blocked-by-ground",
+    "set.FUT.narcomoeba-declined"
+  ]
 }

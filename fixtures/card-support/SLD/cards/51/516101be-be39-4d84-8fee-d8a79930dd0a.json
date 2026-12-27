@@ -5,8 +5,17 @@
   "collector_numbers": [
     "1720"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.additional_combat",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CMR.sphinx-of-the-second-sun",
+    "set.CMR.sphinx-of-the-second-sun-combat-first",
+    "set.CMR.sphinx-of-the-second-sun-each-main",
+    "set.CMR.sphinx-of-the-second-sun-flying",
+    "set.CMR.sphinx-of-the-second-sun-unblocked"
+  ]
 }

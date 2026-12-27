@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 270,
-    "unsupported": 16
+    "parsed": 271,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1424,19 +1424,9 @@
     {
       "name": "Nettlevine Blight",
       "oracle_id": "11132bbe-985d-44fa-a5b4-4b4e0dc3a7cf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nightshade Stinger",
@@ -2335,34 +2325,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Nettlevine Blight",
-          "oracle_id": "11132bbe-985d-44fa-a5b4-4b4e0dc3a7cf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Nettlevine Blight",
-          "oracle_id": "11132bbe-985d-44fa-a5b4-4b4e0dc3a7cf"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2389,7 +2351,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
       "semantic_fragments": [
@@ -2417,7 +2379,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::objects at abilities[{number}] [engine:no prohibition reads this spell filter]",
       "semantic_fragments": [
@@ -2445,7 +2407,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation [engine:conditional created trigger]",
       "semantic_fragments": [
@@ -2476,7 +2438,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.lost.instructions[{number}].operation.changes[{number}].setcontroller [engine:opponent of a clash]",
       "semantic_fragments": [
@@ -2504,7 +2466,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::clashopponent at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:opponent of a clash]",
       "semantic_fragments": [
@@ -2532,7 +2494,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2563,7 +2525,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -2596,7 +2558,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2619,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
       "semantic_fragments": [
@@ -2642,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2668,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2691,7 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2714,7 +2676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2753,7 +2715,6 @@
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
         "eventspec::pair at abilities[{number}].event [engine:champion]",
         "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
         "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
         "objectset::objects at abilities[{number}] [engine:no prohibition reads this spell filter]",
@@ -2764,9 +2725,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13214,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12113,
       "blocked_cards": [
         {
           "name": "Ashling's Prerogative",
@@ -2801,11 +2762,6 @@
         {
           "name": "Mistbind Clique",
           "oracle_id": "d1946f91-0653-4647-b3de-95d78b9597c4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nettlevine Blight",
-          "oracle_id": "11132bbe-985d-44fa-a5b4-4b4e0dc3a7cf",
           "remaining_blocker_count": 0
         },
         {
@@ -2857,10 +2813,6 @@
         {
           "name": "Mistbind Clique",
           "oracle_id": "d1946f91-0653-4647-b3de-95d78b9597c4"
-        },
-        {
-          "name": "Nettlevine Blight",
-          "oracle_id": "11132bbe-985d-44fa-a5b4-4b4e0dc3a7cf"
         },
         {
           "name": "Pollen Lullaby",

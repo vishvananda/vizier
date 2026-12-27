@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 268,
-    "unsupported": 23
+    "parsed": 273,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -543,19 +543,9 @@
     {
       "name": "Deep-Cavern Bat",
       "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Deepfathom Echo",
@@ -623,28 +613,9 @@
     {
       "name": "Dire Flail // Dire Blunderbuss",
       "oracle_id": "5a043512-fa56-4361-bb92-0a0f229f34d3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:granting object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Disruptor Wanderglyph",
@@ -705,19 +676,9 @@
     {
       "name": "Echoing Deeps",
       "oracle_id": "2ef88214-f46d-473e-a55b-795a647e2f03",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::cave at abilities[{number}].body.instructions[{number}].exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enterprising Scallywag",
@@ -1393,24 +1354,9 @@
     {
       "name": "Ojer Axonil, Deepest Might // Temple of Power",
       "oracle_id": "d3b7b541-6f05-46c1-8031-c848c4bd4635",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::measured at abilities[{number}] [engine:no static damage change of this event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ojer Kaslem, Deepest Growth // Temple of Cultivation",
@@ -1964,28 +1910,9 @@
     {
       "name": "Sunfire Torch",
       "oracle_id": "d2da26d6-b0f7-4af0-9ce8-fb8d82fe2d85",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sunken Citadel",
@@ -2673,34 +2600,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
         "ability:activated"
@@ -2727,7 +2626,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -2755,95 +2654,7 @@
       ]
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::measured at abilities[{number}] [engine:no static damage change of this event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ojer Axonil, Deepest Might // Temple of Power",
-          "oracle_id": "d3b7b541-6f05-46c1-8031-c848c4bd4635"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ojer Axonil, Deepest Might // Temple of Power",
-          "oracle_id": "d3b7b541-6f05-46c1-8031-c848c4bd4635"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtype::cave at abilities[{number}].body.instructions[{number}].exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Echoing Deeps",
-          "oracle_id": "2ef88214-f46d-473e-a55b-795a647e2f03"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Echoing Deeps",
-          "oracle_id": "2ef88214-f46d-473e-a55b-795a647e2f03"
-        }
-      ]
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Dire Flail // Dire Blunderbuss",
-          "oracle_id": "5a043512-fa56-4361-bb92-0a0f229f34d3"
-        },
-        {
-          "name": "Sunfire Torch",
-          "oracle_id": "d2da26d6-b0f7-4af0-9ce8-fb8d82fe2d85"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
       "semantic_fragments": [
@@ -2866,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2889,7 +2700,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:tap interval that outlives its source]",
       "semantic_fragments": [
@@ -2916,7 +2727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2939,7 +2750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2965,7 +2776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2988,7 +2799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -3011,7 +2822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -3034,7 +2845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
       "semantic_fragments": [
@@ -3057,7 +2868,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
       "semantic_fragments": [
@@ -3080,7 +2891,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -3103,7 +2914,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -3126,53 +2937,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sunfire Torch",
-          "oracle_id": "d2da26d6-b0f7-4af0-9ce8-fb8d82fe2d85"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:granting object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dire Flail // Dire Blunderbuss",
-          "oracle_id": "5a043512-fa56-4361-bb92-0a0f229f34d3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3198,7 +2963,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3221,7 +2986,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3244,7 +3009,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3267,7 +3032,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -3311,26 +3076,21 @@
         "objectfilter::cardtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
         "objectfilter::not at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.object [engine:no record of the event's object in this frame]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:granting object as an operand of this test]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:earlier objects that nothing keeps]",
         "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.subtract[{number}].objects [engine:selection that no choice of this program records]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:unchosen objects of this choice]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no play permission reads this filter]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
-        "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
-        "subtype::cave at abilities[{number}].body.instructions[{number}].exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]"
+        "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 18,
-      "score": 20028,
+      "blocked_count": 16,
+      "complete_unlock_count": 14,
+      "score": 15623,
       "blocked_cards": [
         {
           "name": "Bonehoard Dracosaur",
@@ -3345,21 +3105,6 @@
         {
           "name": "Bringer of the Last Gift",
           "oracle_id": "0fb9a8a2-4331-4259-9460-a37397554962",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dire Flail // Dire Blunderbuss",
-          "oracle_id": "5a043512-fa56-4361-bb92-0a0f229f34d3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Echoing Deeps",
-          "oracle_id": "2ef88214-f46d-473e-a55b-795a647e2f03",
           "remaining_blocker_count": 0
         },
         {
@@ -3403,11 +3148,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sunfire Torch",
-          "oracle_id": "d2da26d6-b0f7-4af0-9ce8-fb8d82fe2d85",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tarrian's Journal // The Tomb of Aclazotz",
           "oracle_id": "a75b02ba-b0c8-47e3-a05c-e9ba221a7578",
           "remaining_blocker_count": 0
@@ -3443,18 +3183,6 @@
           "oracle_id": "0fb9a8a2-4331-4259-9460-a37397554962"
         },
         {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
-        },
-        {
-          "name": "Dire Flail // Dire Blunderbuss",
-          "oracle_id": "5a043512-fa56-4361-bb92-0a0f229f34d3"
-        },
-        {
-          "name": "Echoing Deeps",
-          "oracle_id": "2ef88214-f46d-473e-a55b-795a647e2f03"
-        },
-        {
           "name": "Hit the Mother Lode",
           "oracle_id": "a49900b3-cc34-428f-806d-71861dc8059d"
         },
@@ -3481,10 +3209,6 @@
         {
           "name": "Starving Revenant",
           "oracle_id": "2ca969eb-3d79-4d1f-8d9d-7b8204ad166a"
-        },
-        {
-          "name": "Sunfire Torch",
-          "oracle_id": "d2da26d6-b0f7-4af0-9ce8-fb8d82fe2d85"
         },
         {
           "name": "Tarrian's Journal // The Tomb of Aclazotz",
@@ -3577,37 +3301,6 @@
     },
     {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "replacementevent::measured at abilities[{number}] [engine:no static damage change of this event]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Ojer Axonil, Deepest Might // Temple of Power",
-          "oracle_id": "d3b7b541-6f05-46c1-8031-c848c4bd4635",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ojer Axonil, Deepest Might // Temple of Power",
-          "oracle_id": "d3b7b541-6f05-46c1-8031-c848c4bd4635"
-        }
-      ]
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

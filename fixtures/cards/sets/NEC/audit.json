@@ -8,8 +8,8 @@
   },
   "card_count": 139,
   "status_counts": {
-    "parsed": 130,
-    "unsupported": 9
+    "parsed": 132,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -637,19 +637,9 @@
     {
       "name": "Opal Palace",
       "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Oran-Rief, the Vastwood",
@@ -829,19 +819,9 @@
     {
       "name": "Shifting Shadow",
       "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shimmer Myr",
@@ -1166,62 +1146,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Opal Palace",
-          "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Opal Palace",
-          "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
       "semantic_fragments": [
         "ability:activated"
@@ -1248,7 +1172,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1276,7 +1200,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1299,7 +1223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1322,7 +1246,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -1345,7 +1269,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1368,7 +1292,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -1394,7 +1318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1430,17 +1354,15 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
-        "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8911,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -1473,16 +1395,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Opal Palace",
-          "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Smoke Spirits' Aid",
           "oracle_id": "8fef58ff-4743-4065-9df0-c5edf9aa2502",
           "remaining_blocker_count": 0
@@ -1508,14 +1420,6 @@
         {
           "name": "One with the Kami",
           "oracle_id": "006f4a62-8590-4ca0-9f51-3aea26cd1a54"
-        },
-        {
-          "name": "Opal Palace",
-          "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301"
-        },
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
         },
         {
           "name": "Smoke Spirits' Aid",

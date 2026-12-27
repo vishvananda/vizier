@@ -5,8 +5,14 @@
   "collector_numbers": [
     "128"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.C21.sapling-of-colfenor",
+    "set.C21.sapling-of-colfenor-noncreature"
+  ]
 }
