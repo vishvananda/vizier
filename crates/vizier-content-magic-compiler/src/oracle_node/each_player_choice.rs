@@ -1288,7 +1288,7 @@ pub(super) fn names_own_permanents(printed: &ir::ObjectSet, binding: u32) -> boo
     every_players_permanents(printed, binding).is_some()
 }
 
-fn reads_player(set: &ir::ObjectSet, binding: u32) -> bool {
+pub(super) fn reads_player(set: &ir::ObjectSet, binding: u32) -> bool {
     let mut visitor = NamesPlayer {
         binding,
         found: false,
