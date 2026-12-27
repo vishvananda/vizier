@@ -757,7 +757,8 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                     trigger.spec.observation_condition =
                         Some(TriggerObservationCondition::ToSourceControllersZone);
                     Ok(trigger)
-                } else if is_source(objects) || source_milled(objects, from.as_ref(), to) {
+                } else if is_source(objects) || source_to_own_graveyard(objects, from.as_ref(), to)
+                {
                     zone_change(lowering, event, from.as_ref(), to)
                 } else {
                     other_zone_change(lowering, event, objects, from.as_ref(), to)
@@ -1535,15 +1536,15 @@ fn source_to_controller_graveyard(
         && own_source(objects)
 }
 
-/// "Is put into your graveyard from your library": a card in a library goes
-/// to the graveyard of its owner, who controls the ability (rules 400.3 and
-/// 113.8).
-fn source_milled(
+/// "Is put into your graveyard from your library" or from anywhere: a card
+/// goes to the graveyard of its owner, who controls the ability in that
+/// graveyard (rules 400.3 and 113.8).
+fn source_to_own_graveyard(
     objects: &ir::ObjectFilter,
     from: Option<&ir::EventZone>,
     to: &ir::EventZone,
 ) -> bool {
-    matches!(from, Some(ir::EventZone::Library))
+    matches!(from, None | Some(ir::EventZone::Library))
         && matches!(to, ir::EventZone::Graveyard)
         && own_source(objects)
 }

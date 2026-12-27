@@ -45,3 +45,10 @@ fn a_cast_trigger_can_compare_the_name_with_the_exiled_cards() {
         "Whenever an opponent casts a Vampire spell with the same name as a card exiled with this creature, you gain 2 life."
     ));
 }
+
+#[test]
+fn a_card_can_see_its_own_arrival_in_your_graveyard_from_anywhere() {
+    assert!(admitted(
+        "When this card is put into your graveyard from anywhere, draw a card."
+    ));
+}
