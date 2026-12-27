@@ -226,6 +226,8 @@ mod layers57_tests;
 #[cfg(test)]
 mod layers58_tests;
 #[cfg(test)]
+mod layers59_tests;
+#[cfg(test)]
 mod life_price_tests;
 mod linked_exile;
 mod milled_measure;

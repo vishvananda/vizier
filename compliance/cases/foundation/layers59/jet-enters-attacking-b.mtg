@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.layers59.jet-enters-attacking-b";
+case = "Jet puts a looked-at creature onto the battlefield attacking player B, which its controller chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set:jet", "persistence:layers59-jet_enters_attacking_b"];
+seed = 2;
+covers = ["508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "b9ca8ead-c267-4170-a6c8-04498330c82b" as $jet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A attack [$jet] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $jet choice 0 = [$bear];
+  checkpoint;
+  A choose for $jet choice 0 = [B];
+}
