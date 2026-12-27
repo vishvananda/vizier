@@ -256,6 +256,7 @@ pub(super) fn plan(
             target,
             controller,
             tapped,
+            host,
         } => {
             sink.conditional_zone_moves
                 .extend(super::exile_return_transformed::plan_from_graveyard(
@@ -263,6 +264,7 @@ pub(super) fn plan(
                     target,
                     *controller,
                     *tapped,
+                    host.as_ref(),
                 )?);
         }
         CoreActionEffect::PairObjects { source, partner, controller } => {

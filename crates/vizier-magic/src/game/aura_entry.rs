@@ -293,7 +293,8 @@ pub(super) fn attachable(
             owner,
         )?);
     }
-    Ok(entering_attached(query, requests, Some(host))?
+    let host = TargetRef::Object(host);
+    Ok(entering_attached(query, requests, Some(&host))?
         .into_iter()
         .filter(|request| request.entry_host.is_some())
         .map(|request| ObjectReference::Live(request.object))
@@ -309,7 +310,7 @@ pub(super) fn attachable(
 pub(super) fn entering_attached(
     query: RulesQuery<'_>,
     requests: Vec<ZoneChangeRequest>,
-    host: Option<ObjectId>,
+    host: Option<&TargetRef>,
 ) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
     if requests.is_empty() {
         return Ok(requests);
@@ -342,22 +343,21 @@ pub(super) fn entering_attached(
             let Some(host) = host else {
                 continue;
             };
+            let endpoint = match host {
+                TargetRef::Object(host) => RelationEndpoint::Object(*host),
+                TargetRef::Player(host) => RelationEndpoint::Player(*host),
+                TargetRef::Team(_) => continue,
+            };
             if after.object_has_permanent_type(object, PermanentType::Creature)?
-                || !legal(
-                    &preview,
-                    queries,
-                    object,
-                    &enchant.predicate,
-                    RelationEndpoint::Object(host),
-                )?
+                || !legal(&preview, queries, object, &enchant.predicate, endpoint)?
             {
                 continue;
             }
-            request.entry_host = Some(TargetRef::Object(host));
-        } else if let Some(host) = host
-            && after.can_attach_equipment(object, host)
+            request.entry_host = Some(host.clone());
+        } else if let Some(TargetRef::Object(host)) = host
+            && after.can_attach_equipment(object, *host)
         {
-            request.entry_host = Some(TargetRef::Object(host));
+            request.entry_host = Some(TargetRef::Object(*host));
         }
         entering.push(request);
     }

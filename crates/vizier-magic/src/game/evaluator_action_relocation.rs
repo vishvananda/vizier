@@ -186,16 +186,21 @@ pub(super) fn transformed(
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    let [target, controller, tapped] = inputs else {
+    let [target, controller, tapped, host @ ..] = inputs else {
         return Err(EvaluationError::UnsupportedAction(
             ActionKind::ReturnCardTransformed,
         ));
     };
+    let host = host
+        .first()
+        .map(|host| target_value(registers, host.index).cloned())
+        .transpose()?;
     effects.push(ProgramEffect::CoreAction(
         CoreActionEffect::ReturnCardTransformed {
             target: target_value(registers, target.index)?.clone(),
             controller: player_value(registers, controller.index)?,
             tapped: bool_value(registers, tapped.index)?,
+            host,
         },
     ));
     Ok(())

@@ -20,7 +20,8 @@ pub(crate) const fn contract(kind: ActionKind) -> ActionContract {
     }
 }
 
-/// Operands: the card, the entry controller and whether it enters tapped.
+/// Operands: the card, the entry controller and whether it enters tapped. An
+/// optional fourth operand names the object or player it enters attached to.
 pub(crate) const fn transformed_return() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Target, ValueType::Player, ValueType::Bool],
