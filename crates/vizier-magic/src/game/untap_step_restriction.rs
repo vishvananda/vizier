@@ -60,8 +60,10 @@ pub(super) fn effect_event<'a>(
             Duration::WhileSource(ObjectReference::Live(target)),
             UNTAP_NEXT_EFFECT_CONTROLLER_PREDICATE,
         ),
+        // "For as long as you control" ends when control of the source
+        // changes, also if it comes back (rule 611.2b).
         UntapDeadline::ProgramDuration(duration) => (
-            super::effect_creation::effect_duration(engine, duration, source, controller),
+            super::effect_creation::query_duration(engine, duration, source, controller),
             UNTAP_STEP_RESTRICTION_PREDICATE,
         ),
     };
