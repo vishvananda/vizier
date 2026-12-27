@@ -68,6 +68,7 @@ pub(super) fn decode(program: &Program) -> Option<StaticOperation> {
                     | CharacteristicCount::OtherCreaturesSharingCreatureType
                     | CharacteristicCount::OtherControlledCreaturesSharingName
                     | CharacteristicCount::AttachedEquipment
+                    | CharacteristicCount::OwnColors
                     | CharacteristicCount::OwnManaSymbols(_)
                     | CharacteristicCount::ControllerGraveyardManaSymbols(_)
                     | CharacteristicCount::ControllerPermanentManaSymbols(_)

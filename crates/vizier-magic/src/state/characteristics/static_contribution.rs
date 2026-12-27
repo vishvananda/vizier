@@ -109,6 +109,11 @@ pub(crate) fn object_characteristic_count(
         return attached_aura_equipment::count_equipment(state, catalog, rules, source);
     }
     match selector {
+        CharacteristicCount::OwnColors => {
+            // Layer 5 is complete before layer 7 reads it (rule 613.1).
+            let own = derive_before_power_toughness(state, catalog, rules, source)?;
+            return Ok(CheckedI64::new(i64::from(own.colors.bits().count_ones())));
+        }
         CharacteristicCount::OwnManaSymbols(_)
         | CharacteristicCount::ControllerGraveyardManaSymbols(_)
         | CharacteristicCount::ControllerPermanentManaSymbols(_) => {
@@ -493,6 +498,7 @@ fn battlefield_characteristic_count(
             | CharacteristicCount::SourceControllerGraveyardCards
             | CharacteristicCount::AttachedAurasAndEquipment
             | CharacteristicCount::AttachedEquipment
+            | CharacteristicCount::OwnColors
             | CharacteristicCount::SourceControllerGraveyardInstantOrSorceryCards => {
                 unreachable!("handled above")
             }

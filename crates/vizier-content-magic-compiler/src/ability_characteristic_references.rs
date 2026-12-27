@@ -47,7 +47,8 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
                 | CharacteristicCount::SourceControllerHandSize
                 | CharacteristicCount::AttachedAurasAndEquipment
-                | CharacteristicCount::AttachedEquipment => None,
+                | CharacteristicCount::AttachedEquipment
+                | CharacteristicCount::OwnColors => None,
             };
             if let Some(permanent_type) = permanent_type {
                 types.push(permanent_type);
@@ -103,7 +104,8 @@ fn characteristic_subtypes<'a>(
             | CharacteristicCount::AttachedAurasAndEquipment
             | CharacteristicCount::OtherCreaturesSharingCreatureType
             | CharacteristicCount::OtherControlledCreaturesSharingName
-            | CharacteristicCount::AttachedEquipment => {}
+            | CharacteristicCount::AttachedEquipment
+            | CharacteristicCount::OwnColors => {}
         };
         if let Some(power) = power {
             for_each_characteristic_count(power, &mut collect);

@@ -422,7 +422,7 @@ fn integrated_squad_and_vivid_tags_preserve_existing_meanings() {
         CharacteristicCount::from_runtime_tag(60),
         Some(CharacteristicCount::AttachedEquipment)
     );
-    assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
+    assert_eq!(CharacteristicCount::from_runtime_tag(62), None);
 }
 
 #[test]
@@ -497,11 +497,12 @@ fn merged_attachment_tags_preserve_count_subtype_and_capture_meanings() {
         (CharacteristicCount::OtherCreaturesSharingCreatureType, 58),
         (CharacteristicCount::OtherControlledCreaturesSharingName, 59),
         (CharacteristicCount::AttachedEquipment, 60),
+        (CharacteristicCount::OwnColors, 61),
     ] {
         assert_eq!(count.runtime_tag(), tag);
         assert_eq!(CharacteristicCount::from_runtime_tag(tag), Some(count));
     }
-    assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
+    assert_eq!(CharacteristicCount::from_runtime_tag(62), None);
     for (name, tag) in [
         ("Spirit", 16),
         ("Dragon", 17),
