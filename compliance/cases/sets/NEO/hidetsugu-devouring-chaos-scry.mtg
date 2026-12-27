@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.hidetsugu-devouring-chaos-scry";
+case = "Hidetsugu sacrifices a creature to scry 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Hidetsugu, Devouring Chaos"];
+covers = ["701.22a", "602.2b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "d56f24a1-04dc-4769-9941-05bd99508e40" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l3; }
+}
+
+actions {
+  A activate $h ability printed 1 choosing { sacrifice = $food; };
+  A choose for $h choice 0 = $l3;
+  A choose for $h choice 0 = [];
+}
