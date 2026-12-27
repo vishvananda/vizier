@@ -16,8 +16,8 @@ impl MagicEngine {
             .ok_or(EngineFault::Characteristics)?;
         // Face and X selection precede the definitive permission check. A
         // variable spell can have a legal value even when X=0 would be refused.
-        for face in &card.faces {
-            let face = catalog.face(*face).ok_or(EngineFault::Characteristics)?;
+        for face_id in &card.faces {
+            let face = catalog.face(*face_id).ok_or(EngineFault::Characteristics)?;
             let cost = catalog
                 .cost(face.mana_cost)
                 .ok_or(EngineFault::Characteristics)?;
@@ -25,7 +25,7 @@ impl MagicEngine {
                 || self.bounded_spell_value_allowed(
                     caster,
                     catalog
-                        .cost_mana_value(face.mana_cost, 0)
+                        .face_mana_value(*face_id, 0)
                         .ok_or(EngineFault::Characteristics)?,
                 )?
             {
