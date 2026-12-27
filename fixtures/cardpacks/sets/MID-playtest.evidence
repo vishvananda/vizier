@@ -858,6 +858,13 @@
       "ruleset_hash": "78d77f0115924d76d79c1b72e1da8df248c3aa8c11aed207c5cd6c3d7790085d"
     },
     {
+      "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
+      "structured_import_hash": "75f6328f11ac6b7bef0f63472925346cac45e662421dd096545944495bcbbcd3",
+      "catalog_hash": "c46e824ef95b99835ed12af2b7ae9e73e2e6b86b1383d5c3e86173038862e385",
+      "semantic_catalog_hash": "8949d82a6facea814d0bac5904d247f7f79eb51d530e0300bb5a59068bb8075e",
+      "ruleset_hash": "779ff1a0880eb0f660c5cca832741c97b6bd70bb3d6281b6db11b9636b65955d"
+    },
+    {
       "oracle_id": "7996222e-68c8-4a5c-9531-c60cdd88ae05",
       "structured_import_hash": "9604ee3cf7d8a9a7e9b761cfe18f6cca57ae509af0409bbf447451297a42620d",
       "catalog_hash": "754f0c4f7f3d541805fd3dab3c3371fab1f93420cd5bcfd52eb28f1b13a754da",
@@ -2519,6 +2526,27 @@
           "start": 0,
           "end": 17,
           "text": "Disturb {4}{W}{W}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "c46e824ef95b99835ed12af2b7ae9e73e2e6b86b1383d5c3e86173038862e385",
+        "location": "cost.flashback",
+        "span": {
+          "start": 242,
+          "end": 261,
+          "text": "Flashback {4}{B}{R}"
         }
       },
       {

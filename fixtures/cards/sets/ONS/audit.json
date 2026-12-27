@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 318,
-    "unsupported": 17
+    "parsed": 319,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -2226,19 +2226,9 @@
     {
       "name": "Strongarm Tactics",
       "oracle_id": "04ec6f72-8b7e-487b-b075-84276cd6ecfd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sunfire Balm",
@@ -2695,34 +2685,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Strongarm Tactics",
-          "oracle_id": "04ec6f72-8b7e-487b-b075-84276cd6ecfd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Strongarm Tactics",
-          "oracle_id": "04ec6f72-8b7e-487b-b075-84276cd6ecfd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -2749,7 +2711,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:chosen creature type for this effect]",
       "semantic_fragments": [
@@ -2780,7 +2742,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -2808,7 +2770,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].changes[{number}].grantability [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2839,7 +2801,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::assigndamageto at abilities[{number}].changes[{number}].rule [engine:combat damage assignment of this kind]",
       "semantic_fragments": [
@@ -2872,7 +2834,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::blockedbydefender at abilities[{number}].changes[{number}].rule [engine:block restriction by a fact of a player]",
       "semantic_fragments": [
@@ -2900,7 +2862,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -2935,7 +2897,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2965,7 +2927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosentype at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
@@ -2988,7 +2950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -3011,7 +2973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -3034,7 +2996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3060,7 +3022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3083,7 +3045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -3106,7 +3068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
       "semantic_fragments": [
@@ -3129,7 +3091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3155,7 +3117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3178,7 +3140,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3204,7 +3166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3230,7 +3192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -3256,7 +3218,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3282,7 +3244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
@@ -3305,7 +3267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3331,7 +3293,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -3367,7 +3329,6 @@
         "eventspec::controlchanges at abilities[{number}].event [engine:former controller at the control observer]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
-        "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
         "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
@@ -3378,9 +3339,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 7,
-      "score": 8114,
+      "blocked_count": 10,
+      "complete_unlock_count": 6,
+      "score": 7013,
       "blocked_cards": [
         {
           "name": "Artificial Evolution",
@@ -3428,11 +3389,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Strongarm Tactics",
-          "oracle_id": "04ec6f72-8b7e-487b-b075-84276cd6ecfd",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Trickery Charm",
           "oracle_id": "bb97f7c6-6a75-4f4e-b74e-c57ce98a08fc",
           "remaining_blocker_count": 1
@@ -3462,10 +3418,6 @@
         {
           "name": "Spy Network",
           "oracle_id": "81a5893a-764c-41ea-ba81-346b3c7558a4"
-        },
-        {
-          "name": "Strongarm Tactics",
-          "oracle_id": "04ec6f72-8b7e-487b-b075-84276cd6ecfd"
         }
       ]
     },

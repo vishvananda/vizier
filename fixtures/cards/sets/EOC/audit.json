@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 171,
   "status_counts": {
-    "parsed": 158,
-    "unsupported": 13
+    "parsed": 159,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -433,19 +433,9 @@
     {
       "name": "Exploration Broodship",
       "oracle_id": "8a83ecee-092b-456c-803f-a9aaa17c4da9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fabled Passage",
@@ -1401,34 +1391,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Exploration Broodship",
-          "oracle_id": "8a83ecee-092b-456c-803f-a9aaa17c4da9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Exploration Broodship",
-          "oracle_id": "8a83ecee-092b-456c-803f-a9aaa17c4da9"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].stages[{number}].abilities[{number}] [engine:counted change for this recipient or count]",
       "semantic_fragments": [
         "ability:activated"
@@ -1455,7 +1417,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
@@ -1483,7 +1445,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
       "semantic_fragments": [
@@ -1511,7 +1473,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.controllerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1539,7 +1501,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.from [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1567,7 +1529,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -1598,7 +1560,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1626,7 +1588,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -1649,7 +1611,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1672,7 +1634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1695,7 +1657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1718,7 +1680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1741,7 +1703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1764,7 +1726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1787,7 +1749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -1810,7 +1772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1833,7 +1795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].ability.body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -1856,7 +1818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1886,7 +1848,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}].stages[{number}].abilities[{number}] [engine:a station ability that no charge threshold can hold]",
         "ability::static at abilities[{number}].stages[{number}].abilities[{number}] [engine:counted change for this recipient or count]",
         "condition::compare at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
         "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
@@ -1907,9 +1868,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13218,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12117,
       "blocked_cards": [
         {
           "name": "Augur of Autumn",
@@ -1934,11 +1895,6 @@
         {
           "name": "Eumidian Wastewaker",
           "oracle_id": "72a570a2-0a22-4680-ac88-a1724faf17de",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Exploration Broodship",
-          "oracle_id": "8a83ecee-092b-456c-803f-a9aaa17c4da9",
           "remaining_blocker_count": 0
         },
         {
@@ -1992,10 +1948,6 @@
         {
           "name": "Eumidian Wastewaker",
           "oracle_id": "72a570a2-0a22-4680-ac88-a1724faf17de"
-        },
-        {
-          "name": "Exploration Broodship",
-          "oracle_id": "8a83ecee-092b-456c-803f-a9aaa17c4da9"
         },
         {
           "name": "Moraug, Fury of Akoum",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 323,
-    "unsupported": 12
+    "parsed": 324,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -580,24 +580,9 @@
     {
       "name": "Crumbling Sanctuary",
       "oracle_id": "f9269fda-e1e6-4e10-9a64-26e8c0f38b0c",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "damagerecipients::players at abilities[{number}] [engine:no static damage change for this recipient]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Customs Depot",
@@ -2601,39 +2586,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "damagerecipients::players at abilities[{number}] [engine:no static damage change for this recipient]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Crumbling Sanctuary",
-          "oracle_id": "f9269fda-e1e6-4e10-9a64-26e8c0f38b0c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crumbling Sanctuary",
-          "oracle_id": "f9269fda-e1e6-4e10-9a64-26e8c0f38b0c"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2660,7 +2612,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -2688,7 +2640,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2716,7 +2668,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
@@ -2744,7 +2696,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2772,7 +2724,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
       "semantic_fragments": [
@@ -2798,7 +2750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
       "semantic_fragments": [
@@ -2821,7 +2773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2844,7 +2796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes.characteristic.countobjects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2867,7 +2819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
       "semantic_fragments": [
@@ -2890,7 +2842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3041,37 +2993,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "damagerecipients::players at abilities[{number}] [engine:no static damage change for this recipient]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Crumbling Sanctuary",
-          "oracle_id": "f9269fda-e1e6-4e10-9a64-26e8c0f38b0c",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crumbling Sanctuary",
-          "oracle_id": "f9269fda-e1e6-4e10-9a64-26e8c0f38b0c"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

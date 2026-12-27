@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 158,
-    "unsupported": 7
+    "parsed": 159,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -603,19 +603,9 @@
     {
       "name": "Murderous Spoils",
       "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::wasattachedto at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mycosynth Lattice",
@@ -1316,34 +1306,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::wasattachedto at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Murderous Spoils",
-          "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Murderous Spoils",
-          "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients.objects.one [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
         "ability:activated",
@@ -1373,7 +1335,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].ability.announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
@@ -1401,7 +1363,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::minimum at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no least total cost of a spell]",
       "semantic_fragments": [
@@ -1429,7 +1391,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -1452,7 +1414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -1484,22 +1446,16 @@
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "instruction::if at abilities[{number}].ability.body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
-        "objectfilter::wasattachedto at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "operation::lookat at abilities[{number}].ability.announcement.modes.options[{number}].body [engine:private library look after the initial state]",
         "spellcostmodifier::minimum at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no least total cost of a spell]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5506,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4405,
       "blocked_cards": [
-        {
-          "name": "Murderous Spoils",
-          "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Screams from Within",
           "oracle_id": "a3b3b9ae-1e48-481d-80a5-7e2a26cf2f50",
@@ -1522,10 +1478,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Murderous Spoils",
-          "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce"
-        },
         {
           "name": "Screams from Within",
           "oracle_id": "a3b3b9ae-1e48-481d-80a5-7e2a26cf2f50"

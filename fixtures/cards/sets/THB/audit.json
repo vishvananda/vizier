@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 255,
-    "unsupported": 18
+    "parsed": 259,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -724,19 +724,9 @@
     {
       "name": "Hateful Eidolon",
       "oracle_id": "a3b39590-34b7-4fd0-877f-748e6df30e88",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.filter [engine:attachments that a departed object had]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heliod's Intervention",
@@ -768,19 +758,9 @@
     {
       "name": "Heliod's Punishment",
       "oracle_id": "ac5d5133-6f5c-43b7-82da-24802246e5a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition [engine:no read of this object test here]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heliod, Sun-Crowned",
@@ -973,19 +953,9 @@
     {
       "name": "Kroxa, Titan of Death's Hunger",
       "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kunoros, Hound of Athreos",
@@ -1791,19 +1761,9 @@
     {
       "name": "Tectonic Giant",
       "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temple Thief",
@@ -2215,34 +2175,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition [engine:no read of this object test here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Heliod's Punishment",
-          "oracle_id": "ac5d5133-6f5c-43b7-82da-24802246e5a4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heliod's Punishment",
-          "oracle_id": "ac5d5133-6f5c-43b7-82da-24802246e5a4"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
       "semantic_fragments": [
         "ability:activated",
@@ -2272,7 +2204,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}] [engine:a chosen x target count in one of several modes]",
       "semantic_fragments": [
@@ -2303,63 +2235,7 @@
       ]
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kroxa, Titan of Death's Hunger",
-          "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kroxa, Titan of Death's Hunger",
-          "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.filter [engine:attachments that a departed object had]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hateful Eidolon",
-          "oracle_id": "a3b39590-34b7-4fd0-877f-748e6df30e88"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hateful Eidolon",
-          "oracle_id": "a3b39590-34b7-4fd0-877f-748e6df30e88"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:last known host of a source that this body does not keep]",
       "semantic_fragments": [
@@ -2387,35 +2263,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tectonic Giant",
-          "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tectonic Giant",
-          "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -2450,7 +2298,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2478,7 +2326,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::devotionbonus at abilities[{number}].changes[{number}] [engine:no larger devotion]",
       "semantic_fragments": [
@@ -2506,7 +2354,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2534,7 +2382,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2562,7 +2410,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -2588,7 +2436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no random number as a permanent enters]",
       "semantic_fragments": [
@@ -2614,7 +2462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].grantkeyword.protection.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2637,7 +2485,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2660,7 +2508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.spells [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2683,7 +2531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2706,7 +2554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2729,7 +2577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2752,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2778,7 +2626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2804,7 +2652,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -2835,17 +2683,13 @@
       ],
       "ability_clauses": [
         "change::setcardtypes at abilities[{number}].body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
-        "condition::objectmatches at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].condition [engine:no read of this object test here]",
         "numbertest::compare at abilities[{number}].changes[{number}].grantkeyword.protection.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.spells [engine:card name chosen for a filter]",
-        "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
-        "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.filter [engine:attachments that a departed object had]",
         "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:last known host of a source that this body does not keep]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:the object of this event at its observer]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
         "playerrule::devotionbonus at abilities[{number}].changes[{number}] [engine:no larger devotion]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
@@ -2854,9 +2698,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 11,
-      "score": 12517,
+      "blocked_count": 11,
+      "complete_unlock_count": 7,
+      "score": 8113,
       "blocked_cards": [
         {
           "name": "Allure of the Unknown",
@@ -2884,21 +2728,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Hateful Eidolon",
-          "oracle_id": "a3b39590-34b7-4fd0-877f-748e6df30e88",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Heliod's Punishment",
-          "oracle_id": "ac5d5133-6f5c-43b7-82da-24802246e5a4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kroxa, Titan of Death's Hunger",
-          "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Medomai's Prophecy",
           "oracle_id": "e2ea1901-68ac-4afc-adc2-ac6bc7465311",
           "remaining_blocker_count": 1
@@ -2916,11 +2745,6 @@
         {
           "name": "Storm Herald",
           "oracle_id": "1692602a-0c44-485c-aadc-c9c70ed70ea8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tectonic Giant",
-          "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1",
           "remaining_blocker_count": 0
         },
         {
@@ -2948,28 +2772,12 @@
           "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706"
         },
         {
-          "name": "Hateful Eidolon",
-          "oracle_id": "a3b39590-34b7-4fd0-877f-748e6df30e88"
-        },
-        {
-          "name": "Heliod's Punishment",
-          "oracle_id": "ac5d5133-6f5c-43b7-82da-24802246e5a4"
-        },
-        {
-          "name": "Kroxa, Titan of Death's Hunger",
-          "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795"
-        },
-        {
           "name": "Nightmare Shepherd",
           "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d"
         },
         {
           "name": "Storm Herald",
           "oracle_id": "1692602a-0c44-485c-aadc-c9c70ed70ea8"
-        },
-        {
-          "name": "Tectonic Giant",
-          "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
         },
         {
           "name": "Whirlwind Denial",

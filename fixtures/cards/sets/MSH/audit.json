@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 281,
   "status_counts": {
-    "parsed": 255,
-    "unsupported": 26
+    "parsed": 256,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -859,24 +859,9 @@
     {
       "name": "Hawkeye, Young Avenger",
       "oracle_id": "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "damageevent at abilities[{number}] [engine:no static damage change limited to this damage kind]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Helicarrier Strike",
@@ -2503,39 +2488,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "damageevent at abilities[{number}] [engine:no static damage change limited to this damage kind]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hawkeye, Young Avenger",
-          "oracle_id": "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hawkeye, Young Avenger",
-          "oracle_id": "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::extraturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2562,7 +2514,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -2590,7 +2542,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::object at abilities[{number}].event.event [engine:one commit point for becoming tapped]",
       "semantic_fragments": [
@@ -2622,7 +2574,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
@@ -2655,7 +2607,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::tappedforteamwork at abilities[{number}].event.object [engine:teamwork event observer]",
       "semantic_fragments": [
@@ -2687,7 +2639,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of a creature that the event named]",
       "semantic_fragments": [
@@ -2715,7 +2667,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.cost.instructions[{number}].operation [engine:connive of a creature that the event named]",
       "semantic_fragments": [
@@ -2743,7 +2695,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2771,7 +2723,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2802,7 +2754,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2830,7 +2782,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].changes[{number}] [engine:activation limit lifted for another player]",
       "semantic_fragments": [
@@ -2858,7 +2810,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
       "semantic_fragments": [
@@ -2884,7 +2836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].ability.cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2907,7 +2859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -2933,7 +2885,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event.event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -2956,7 +2908,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -2979,7 +2931,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
       "semantic_fragments": [
@@ -3002,7 +2954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3028,7 +2980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3051,7 +3003,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -3074,7 +3026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3097,7 +3049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3123,7 +3075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3146,7 +3098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].ability.body.instructions[{number}].objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
@@ -3169,7 +3121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
       "semantic_fragments": [
@@ -3192,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3215,7 +3167,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -3243,7 +3195,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -3266,7 +3218,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3289,7 +3241,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -3319,7 +3271,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3342,7 +3294,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3631,47 +3583,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "damageevent at abilities[{number}] [engine:no static damage change limited to this damage kind]",
-        "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Hawkeye, Young Avenger",
-          "oracle_id": "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wolverine, Fierce Fighter",
-          "oracle_id": "8429ba6a-6c06-4a83-a6ee-023b64b825f8",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hawkeye, Young Avenger",
-          "oracle_id": "c8f8b4ed-8455-45cd-a24c-e2f42cd5e5b1"
-        },
-        {
-          "name": "Wolverine, Fierce Fighter",
-          "oracle_id": "8429ba6a-6c06-4a83-a6ee-023b64b825f8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -3706,6 +3617,37 @@
         {
           "name": "Rewrite History",
           "oracle_id": "f91c860e-3feb-4a5a-b7ef-4e7d38d61c75"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Wolverine, Fierce Fighter",
+          "oracle_id": "8429ba6a-6c06-4a83-a6ee-023b64b825f8",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Wolverine, Fierce Fighter",
+          "oracle_id": "8429ba6a-6c06-4a83-a6ee-023b64b825f8"
         }
       ]
     },

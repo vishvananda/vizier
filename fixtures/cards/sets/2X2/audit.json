@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 332,
   "status_counts": {
-    "parsed": 320,
-    "unsupported": 12
+    "parsed": 321,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -2493,19 +2493,9 @@
     {
       "name": "Wrenn and Six",
       "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Yahenni, Undying Partisan",
@@ -2561,34 +2551,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wrenn and Six",
-          "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wrenn and Six",
-          "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
@@ -2615,7 +2577,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2643,7 +2605,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -2671,7 +2633,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2702,7 +2664,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::beforegame at abilities[{number}] [engine:action before the game]",
       "semantic_fragments": [
@@ -2725,7 +2687,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
       "semantic_fragments": [
@@ -2748,7 +2710,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
       "semantic_fragments": [
@@ -2771,7 +2733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2794,7 +2756,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2817,7 +2779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2843,7 +2805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2866,7 +2828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2889,7 +2851,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:direction choice during a resolution]",
       "semantic_fragments": [
@@ -2915,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2938,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2961,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::inchosendirection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].controlledby [engine:seating order between players]",
       "semantic_fragments": [
@@ -2984,7 +2946,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
       "semantic_fragments": [
@@ -3016,7 +2978,6 @@
       "ability_clauses": [
         "ability::beforegame at abilities[{number}] [engine:action before the game]",
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
-        "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
         "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.mana.amount.add[{number}] [engine:no record of the activation cost object after its payment]",
         "manacolor::chosen at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana of a chosen color that nothing records]",
@@ -3033,9 +2994,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 9,
-      "score": 10116,
+      "blocked_count": 10,
+      "complete_unlock_count": 8,
+      "score": 9015,
       "blocked_cards": [
         {
           "name": "Aminatou, the Fateshifter",
@@ -3086,11 +3047,6 @@
           "name": "Skullbriar, the Walking Grave",
           "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wrenn and Six",
-          "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3125,10 +3081,6 @@
         {
           "name": "Skullbriar, the Walking Grave",
           "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
-        },
-        {
-          "name": "Wrenn and Six",
-          "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe"
         }
       ]
     },

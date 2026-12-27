@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 8
+    "parsed": 261,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -43,24 +43,9 @@
     {
       "name": "Angel of Grace",
       "oracle_id": "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::damagelifefloor at abilities[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Angelic Exaltation",
@@ -2108,39 +2093,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::damagelifefloor at abilities[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Angel of Grace",
-          "oracle_id": "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Angel of Grace",
-          "oracle_id": "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of adapting]",
       "semantic_fragments": [
         "ability:activated"
@@ -2167,7 +2119,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2190,7 +2142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:record of the life paid]",
       "semantic_fragments": [
@@ -2213,7 +2165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:a second or restricted choice of land mana]",
       "semantic_fragments": [
@@ -2236,7 +2188,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -2346,37 +2298,6 @@
         {
           "name": "Sentinel's Mark",
           "oracle_id": "ac34bc09-ba8a-4bfb-bc45-e9c3e4d7bdc0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "playerrule::damagelifefloor at abilities[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Angel of Grace",
-          "oracle_id": "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Angel of Grace",
-          "oracle_id": "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787"
         }
       ]
     }

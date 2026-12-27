@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 172,
-    "unsupported": 8
+    "parsed": 174,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -177,28 +177,9 @@
     {
       "name": "Archfiend of Depravity",
       "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Atarka, World Render",
@@ -1102,19 +1083,9 @@
     {
       "name": "Soulfire Grand Master",
       "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soulflayer",
@@ -1475,34 +1446,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Soulfire Grand Master",
-          "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Soulfire Grand Master",
-          "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:decision within a sequence]",
       "semantic_fragments": [
         "ability:activated"
@@ -1529,7 +1472,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:bolster within a sequence]",
       "semantic_fragments": [
@@ -1557,7 +1500,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1580,30 +1523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archfiend of Depravity",
-          "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -1626,7 +1546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1649,7 +1569,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1672,7 +1592,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -1695,7 +1615,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.body.instructions[{number}].operation [engine:a prepared library action with this count or chooser]",
       "semantic_fragments": [
@@ -1719,29 +1639,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archfiend of Depravity",
-          "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1753,21 +1650,18 @@
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:effect on the subtypes of this source]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-        "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
         "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-        "playerset::one at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
         "program at abilities[{number}].ability [engine:decision within a sequence]",
         "program at abilities[{number}].ability.body [engine:bolster within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6711,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4508,
       "blocked_cards": [
         {
           "name": "Abzan Advantage",
@@ -1780,18 +1674,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Archfiend of Depravity",
-          "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Map the Wastes",
           "oracle_id": "b845e69b-5d49-40ff-9cf7-d5cf2ccec7be",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soulfire Grand Master",
-          "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a",
           "remaining_blocker_count": 0
         },
         {
@@ -1815,16 +1699,8 @@
           "oracle_id": "e5f96482-4bae-4d1b-97b2-dcc09676eb6e"
         },
         {
-          "name": "Archfiend of Depravity",
-          "oracle_id": "af247e2f-b271-4f5b-ab98-4579d2c17c21"
-        },
-        {
           "name": "Map the Wastes",
           "oracle_id": "b845e69b-5d49-40ff-9cf7-d5cf2ccec7be"
-        },
-        {
-          "name": "Soulfire Grand Master",
-          "oracle_id": "e65769f4-50ae-482b-933b-ac5cf3843f2a"
         },
         {
           "name": "Warden of the First Tree",

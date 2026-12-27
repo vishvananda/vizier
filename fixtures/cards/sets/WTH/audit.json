@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -340,19 +340,16 @@
       "name": "Debt of Loyalty",
       "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createregenerationshields at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "ability_clause": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1530,37 +1527,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createregenerationshields at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Debt of Loyalty",
-          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Debt of Loyalty",
-          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
       "semantic_fragments": [
         "ability:activated"
@@ -1583,6 +1549,34 @@
         {
           "name": "Agonizing Memories",
           "oracle_id": "2ac9d397-10ca-43ce-bff9-45d631553486"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Debt of Loyalty",
+          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Debt of Loyalty",
+          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
         }
       ]
     },
@@ -1869,14 +1863,15 @@
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "operation::payanyamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no amount of mana chosen by this payer during a resolution]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:chosen library order for a moved set]",
+        "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8911,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10012,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -1891,6 +1886,11 @@
         {
           "name": "Circling Vultures",
           "oracle_id": "7fd6fe21-8fb8-499b-9dd4-806d0d660265",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Debt of Loyalty",
+          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd",
           "remaining_blocker_count": 0
         },
         {
@@ -1938,6 +1938,10 @@
           "oracle_id": "7fd6fe21-8fb8-499b-9dd4-806d0d660265"
         },
         {
+          "name": "Debt of Loyalty",
+          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
+        },
+        {
           "name": "Doomsday",
           "oracle_id": "721eb5a2-d7cf-4db0-8013-ef3f596c52a5"
         },
@@ -1961,36 +1965,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createregenerationshields at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Debt of Loyalty",
-          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Debt of Loyalty",
-          "oracle_id": "7a5cfc97-89cf-43bc-8e48-f8bf7a0c5fcd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -2021,7 +1995,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -2049,7 +2023,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -2076,7 +2050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -2104,7 +2078,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

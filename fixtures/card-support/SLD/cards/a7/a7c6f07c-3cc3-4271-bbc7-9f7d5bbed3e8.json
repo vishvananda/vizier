@@ -6,7 +6,15 @@
     "1262"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.ONS.wheel-and-deal",
+    "set.ONS.wheel-and-deal-both",
+    "set.ONS.wheel-and-deal-none",
+    "set.ONS.wheel-and-deal-self"
+  ]
 }

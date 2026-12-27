@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
+  "compiler_hash": "cacdf8db7d00f6592dd440ce6c13cac97a020374c25b28931013d1c11acbdf2c",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 13
+    "parsed": 260,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -2123,19 +2123,9 @@
     {
       "name": "Wake to Slaughter",
       "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Willow Geist",
@@ -2260,34 +2250,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wake to Slaughter",
-          "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wake to Slaughter",
-          "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
       "semantic_fragments": [
         "ability:activated"
@@ -2309,7 +2271,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2332,7 +2294,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -2355,7 +2317,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no noted value of an entering permanent]",
       "semantic_fragments": [
@@ -2378,7 +2340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::disturb at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:printed cost of a permanent or spell]",
       "semantic_fragments": [
@@ -2404,7 +2366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2427,7 +2389,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].body.instructions[{number}].operation.filter.anyof[{number}].allof[{number}] [engine:whether an object has a mana ability]",
       "semantic_fragments": [
@@ -2450,7 +2412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2473,7 +2435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2499,7 +2461,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2522,7 +2484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
       "semantic_fragments": [
@@ -2545,7 +2507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2568,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2591,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::drawsduringdrawstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:draws during another draw step]",
       "semantic_fragments": [
@@ -2619,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untapsduringuntapstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:untaps during another untap step]",
       "semantic_fragments": [
@@ -2648,7 +2610,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event.events[{number}].event [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -2671,7 +2633,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2694,7 +2656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -2733,7 +2695,6 @@
         "objectfilter::blockingobject at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:side of a block that a departed creature had]",
         "objectfilter::hasactivatedability at abilities[{number}].body.instructions[{number}].operation.filter.anyof[{number}].allof[{number}] [engine:whether an object has a mana ability]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
@@ -2744,9 +2705,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 10,
-      "score": 11017,
+      "blocked_count": 9,
+      "complete_unlock_count": 9,
+      "score": 9916,
       "blocked_cards": [
         {
           "name": "Augur of Autumn",
@@ -2792,11 +2753,6 @@
           "name": "Sigarda's Splendor",
           "oracle_id": "71a3d0ce-052b-41eb-a70f-0c716149a55f",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wake to Slaughter",
-          "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2835,10 +2791,6 @@
         {
           "name": "Sigarda's Splendor",
           "oracle_id": "71a3d0ce-052b-41eb-a70f-0c716149a55f"
-        },
-        {
-          "name": "Wake to Slaughter",
-          "oracle_id": "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc"
         }
       ]
     },
