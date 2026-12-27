@@ -708,27 +708,22 @@ impl MagicEngine {
         subject: InFlightSubject,
     ) -> Option<std::sync::Arc<crate::state::CurrentCharacteristics>> {
         Some(match subject {
-            InFlightSubject::Cast(object) => derive_characteristics_shared(
-                &self.state,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-                object,
-            )
-            .ok()?,
-            InFlightSubject::CastBack(object) => {
-                let mut current = (*derive_characteristics_shared(
+            InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) => {
+                let card = derive_characteristics_shared(
                     &self.state,
                     self.pack.catalog(),
                     &self.characteristic_rules,
                     object,
                 )
-                .ok()?)
-                .clone();
-                let definition = self.card_definition(object)?;
-                let face = self
-                    .pack
-                    .catalog()
-                    .face(self.pack.cast_back_face(definition)?)?;
+                .ok()?;
+                // A half, an Adventure and a back face have their own
+                // characteristics (rules 709.3b, 715.3b and 712.8c).
+                let Some(face_id) = super::cost_spell_filter::chosen_face(self, subject, object)
+                else {
+                    return (!matches!(subject, InFlightSubject::CastBack(_))).then_some(card);
+                };
+                let mut current = (*card).clone();
+                let face = self.pack.catalog().face(face_id)?;
                 current.name = face.name;
                 current.colors = face.colors;
                 current.type_line = face.type_line.clone();
