@@ -567,12 +567,17 @@ pub(super) fn event_object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<
     None
 }
 
-/// The permanent that grants an activated ability, as a reference that keeps
-/// last known information (rules 113.7a and 608.2h): its own cost can take it
+/// The permanent that grants an ability, as a reference that keeps last known
+/// information (rules 113.7a and 608.2h): its own cost can take it
 /// off the battlefield. Each use queries the one parameter, which tells the
 /// engine which parameter to bind.
 pub(super) fn granting_object(scope: &mut Scope) -> Option<Register> {
-    if !scope.granting_object_available || scope.resolution != Resolution::Activated {
+    if !scope.granting_object_available
+        || !matches!(
+            scope.resolution,
+            Resolution::Activated | Resolution::Triggered
+        )
+    {
         return None;
     }
     let parameter = *scope

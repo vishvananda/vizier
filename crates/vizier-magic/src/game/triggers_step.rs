@@ -21,6 +21,8 @@ pub(in crate::game) fn collect_boundary_triggers(
     observation: BoundaryTriggerObservation<'_>,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
+    // The caller keeps the triggers of earlier steps in the same list.
+    let earlier = output.len();
     let BoundaryTriggerObservation {
         transition,
         caused_by,
@@ -246,7 +248,12 @@ pub(in crate::game) fn collect_boundary_triggers(
     }
     collect_created(query, &boundary, caused_by, output)?;
     schedule::collect_boundary_triggers(query, transition, caused_by, output)?;
-    Ok(())
+    crate::game::granted_grantor::bind(
+        query.magic_state(),
+        query.pack.catalog(),
+        query.characteristic_rules,
+        &mut output[earlier..],
+    )
 }
 
 /// The recurring created abilities of this step or phase (rules 603.2b and

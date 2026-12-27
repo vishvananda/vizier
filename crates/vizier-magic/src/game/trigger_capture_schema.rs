@@ -98,6 +98,16 @@ pub(super) fn valid(
     {
         return super::schedule::reads_number(catalog, ability.id);
     }
+    // The grantor follows the values of the event.
+    if super::granted_grantor::names(catalog, ability) {
+        let Some((TypedValue::Object(_), _event)) = values.split_last() else {
+            return false;
+        };
+        return matches!(
+            ability.trigger.as_ref().map(|trigger| trigger.event),
+            Some(TriggerEventKind::AttackersDeclared | TriggerEventKind::StepOrPhase)
+        );
+    }
     if super::event_members::keeps(ability) {
         return super::event_members::schema(values);
     }

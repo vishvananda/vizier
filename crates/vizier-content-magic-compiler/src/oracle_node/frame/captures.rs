@@ -498,6 +498,36 @@ pub(super) fn check_coin_source(
     Ok(())
 }
 
+/// The engine captures the grantor of a triggered ability only as the object
+/// attacks or as a turn step begins (rule 113.7a).
+pub(super) fn check_grantor(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &trigger::NodeTrigger,
+    body: &super::NodeBody,
+) -> Lowered<()> {
+    use crate::{TriggerEventKind, TriggerSubject};
+    let names = vizier_content_magic::granting_object::parameter(&body.program).is_some()
+        || body.modes.as_ref().is_some_and(|modes| {
+            modes.modes.iter().any(|mode| {
+                vizier_content_magic::granting_object::parameter(&mode.program).is_some()
+            })
+        });
+    let captured = |spec: &crate::TriggerSpec| {
+        (spec.event == TriggerEventKind::AttackersDeclared
+            && spec.subject == TriggerSubject::Source)
+            || spec.event == TriggerEventKind::StepOrPhase
+    };
+    if names && !(captured(&trigger.spec) && trigger.alternatives.iter().all(captured)) {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Binding("granting object at this event"),
+        ));
+    }
+    Ok(())
+}
+
 pub(super) fn finish_bindings(
     lowering: &mut Lowering,
     program: &ir::Program,
@@ -564,8 +594,10 @@ pub(super) fn finish_bindings(
         resume::validate_branch_decisions(lowering, program, resolution)?;
     }
     if scope.granting_object.is_some()
-        && !((scope.resolution == Resolution::Activated
-            && vizier_content_magic::granting_object::parameter(resolution).is_some())
+        && !((matches!(
+            scope.resolution,
+            Resolution::Activated | Resolution::Triggered
+        ) && vizier_content_magic::granting_object::parameter(resolution).is_some())
             || (scope.resolution == Resolution::Triggered
                 && vizier_content_magic::attachment_counter_token::parameters(resolution)
                     .is_some()))

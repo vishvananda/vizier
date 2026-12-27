@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.layers56.two_spare_daggers_each_name_themselves";
+case = "Two Spare Daggers on one creature each offer their own sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation:layers56", "boundary:recipient-root-order", "persistence:layers56-two_daggers"];
+covers = ["113.7a", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d895df97-e7e7-4f15-a79b-0ce8f1a252d3" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d895df97-e7e7-4f15-a79b-0ce8f1a252d3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+
+}
+
+actions {
+  A activate $first ability printed 2 targeting $bear;
+  A activate $second ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A choose for $bear choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $bear choice 0 = true;
+  A choose for $bear choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $bear choice 0 = false;
+  B block [];
+
+}
