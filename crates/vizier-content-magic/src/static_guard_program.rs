@@ -328,6 +328,7 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
                 // A union of sets that the guard already reads.
                 | SelectorKind::ObjectSetUnion
                 | SelectorKind::PlayersInTurnOrder
+                | SelectorKind::PlayersOfTheGame
                 // The record of exiled cards is game state.
                 | SelectorKind::ObjectsExiledWithObject
         ),

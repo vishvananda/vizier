@@ -1584,6 +1584,15 @@
         "\"Reveal cards from the top of your planar deck until you reveal N plane cards\" (`oracle_node/planar_deck.rs`).",
         "The card type test of a selector holds only types that have a runtime bit, and plane has none."
       ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PlayersOfTheGame",
+      "operation": "Each player of the game in turn order, also one who has left (rule 800.4i).",
+      "consumers": [
+        "Counts of what opponents did this turn (`oracle_node/player_count.rs`, `oracle_node/condition_frame.rs`).",
+        "`PlayersInTurnOrder` leaves a departed player out, so such a count forgot them."
+      ]
     }
   ]
 }
