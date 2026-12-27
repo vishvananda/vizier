@@ -868,6 +868,16 @@ fn decode_source_counter_power_toughness_program(
     {
         return Err(StaticProgramError);
     }
+    // Three constants also state an animation, whose first one is a power and
+    // names no counter. Only the counter kinds below read it as one.
+    if !matches!(
+        kind,
+        ContributionKind::ModifyPowerToughnessBySourceCounters
+            | ContributionKind::ModifyPowerToughnessByOwnCounters
+            | ContributionKind::ModifyPowerToughnessByOpponentCounters
+    ) {
+        return Ok(None);
+    }
     let counter = CounterKind::from_runtime_tag(*counter).ok_or(StaticProgramError)?;
     Ok(Some(match kind {
         ContributionKind::ModifyPowerToughnessBySourceCounters => {
