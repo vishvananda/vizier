@@ -34,3 +34,17 @@ fn a_graveyard_permission_reads_the_arrival_of_the_card() {
          your graveyard that were milled this turn."
     ));
 }
+
+/// "The card exiled this way" is the card of the activation cost in a
+/// comparison of characteristics. A cost that names a color stays refused.
+#[test]
+fn a_comparison_reads_the_card_that_a_cost_exiled_from_the_hand() {
+    assert!(compiles(
+        "{2}, Exile a card from your hand: Return target card from your graveyard to your \
+         hand if it shares a card type with the card exiled this way."
+    ));
+    assert!(!compiles(
+        "{2}, Exile a blue card from your hand: Return target card from your graveyard to \
+         your hand if it shares a card type with the card exiled this way."
+    ));
+}
