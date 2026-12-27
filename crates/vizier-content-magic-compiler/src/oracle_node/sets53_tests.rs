@@ -309,12 +309,6 @@ fn an_attack_filter_names_the_opponents_of_one_player() {
         "Creature — Dragon",
         "Creatures attacking one of your opponents have double strike.",
     );
-    // An attack on any player is an attack on one of several players.
-    refuses(
-        "Creature — Dragon",
-        "Whenever this creature attacks, each creature you control attacking a player gets \
-         +1/+0 until end of turn for each creature that player controls.",
-    );
 }
 
 #[test]
