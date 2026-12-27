@@ -67,12 +67,22 @@ pub(super) fn lower(lowering: &mut Lowering, scope: &mut Scope, op: &Operation) 
         value: false,
     });
     let mut inputs = vec![controller, repeat];
-    if let Some(opponent) = opponent {
-        inputs.push(lowering.field("opponents", |lowering| {
-            super::players::lower_player(lowering, scope, opponent)
-        })?);
-    }
-    let count = if opponent.is_some() { 3 } else { 2 };
+    let named = opponent
+        .map(|opponent| {
+            lowering.field("opponents", |lowering| {
+                super::players::lower_player(lowering, scope, opponent)
+            })
+        })
+        .transpose()?;
+    let read = names_opponent(won) || names_opponent(lost);
+    scope.clash_opponent = match named {
+        None if read && super::chosen::can_ask(lowering, scope) => {
+            Some(super::chosen::clash_opponent(scope))
+        }
+        named => named,
+    };
+    inputs.extend(scope.clash_opponent);
+    let count = u16::try_from(inputs.len()).expect("a clash has at most three inputs");
     super::operation::apply(scope, ActionKind::Clash, inputs, count);
     scope.emitter.capture(CaptureSpec {
         tag: CLASH_WIN_CAPTURE,
@@ -93,6 +103,11 @@ pub(super) fn lower(lowering: &mut Lowering, scope: &mut Scope, op: &Operation) 
         .emitter
         .push(super::flow::conditional(result, false, then, otherwise));
     Ok(())
+}
+
+/// Whether an outcome says "that player" for the opponent of this clash.
+fn names_opponent(program: &ir::Program) -> bool {
+    serde_json::to_string(program).is_ok_and(|text| text.contains(r#""ClashOpponent""#))
 }
 
 fn outcome(
