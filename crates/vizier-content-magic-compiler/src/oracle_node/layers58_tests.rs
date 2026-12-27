@@ -43,3 +43,13 @@ fn a_chosen_type_is_added() {
     let creature = "All Slivers have \"{1}: This permanent becomes the creature type of your choice in addition to its other types until end of turn.\"";
     assert!(compiles("Creature — Illusion Sliver", creature));
 }
+
+/// A search and its shuffle keep the depth of the library (rule 701.24b).
+#[test]
+fn a_found_card_goes_third_from_the_top() {
+    let plans =
+        "Search your library for a card, then shuffle and put that card third from the top.";
+    assert!(compiles("Sorcery", plans));
+    let drawn = "Draw a card. Search your library for a card, then shuffle and put that card third from the top.";
+    assert!(!compiles("Sorcery", drawn));
+}
