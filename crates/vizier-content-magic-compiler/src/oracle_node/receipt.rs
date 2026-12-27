@@ -60,8 +60,13 @@ enum Did {
         found_to_hand: bool,
     },
     /// `one` is a discard of one card, where "you do" has one meaning. `chosen`
-    /// is a discard by the controller that is not at random.
-    Discard { one: bool, chosen: bool },
+    /// is a discard by the controller that is not at random. `all` is a fixed
+    /// number above one, which "you do" needs in full (rule 608.2d).
+    Discard {
+        one: bool,
+        chosen: bool,
+        all: Option<i64>,
+    },
     /// `removal` is the removal of one counter of one kind.
     Counters { removal: bool },
     /// `any_number` is a tap of as many as the player chose, which is done
@@ -429,9 +434,15 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         random,
     } = operation
     {
+        let all = if let ir::Expr::Constant(amount @ 2..) = amount {
+            Some(*amount)
+        } else {
+            None
+        };
         return Some(Did::Discard {
             one: one(amount),
             chosen: you(players) && !*random,
+            all,
         });
     }
     // The cards that an earlier instruction chose (rule 701.9a).
@@ -443,6 +454,7 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         return Some(Did::Discard {
             one: *maximum == 1,
             chosen: true,
+            all: None,
         });
     }
     // Described cards, discarded one proposal each. Only a count or a read of
@@ -451,6 +463,7 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         return Some(Did::Discard {
             one: false,
             chosen: false,
+            all: None,
         });
     }
     if let ir::Operation::DrawThenDiscard {
@@ -460,6 +473,7 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
         return Some(Did::Discard {
             one: one(discard),
             chosen: you(players),
+            all: None,
         });
     }
     if matches!(operation, ir::Operation::Destroy { .. }) {
@@ -1033,19 +1047,21 @@ fn receipted(
                 }),
             )
         }
-        Did::Discard { one, chosen } => {
+        Did::Discard { one, chosen, all } => {
             let reads_action = discards_each(&receipt.made)
                 || matches!(
                     &receipt.made,
                     Operation::ApplyAction {
-                        kind: ActionKind::DiscardChosen | ActionKind::DrawThenDiscardChosen,
+                        kind: ActionKind::DiscardChosen
+                            | ActionKind::DrawThenDiscardChosen
+                            | ActionKind::TargetHandDiscardByChooser,
                         ..
                     }
                 );
             if !chosen || !reads_action {
                 return None;
             }
-            discarded(lowering, scope, one, filter, reads)
+            discarded(lowering, scope, (one, all), filter, reads)
         }
         Did::Counters { removal } => {
             // The engine publishes a counter change only for an instruction of
@@ -1181,7 +1197,7 @@ fn moved(
 fn discarded(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    one: bool,
+    (one, all): (bool, Option<i64>),
     filter: Option<&ir::ObjectFilter>,
     reads: bool,
 ) -> Option<Lowered<Performed>> {
@@ -1190,7 +1206,7 @@ fn discarded(
         .effects()
         .filter(|operation| !counts::cannot_discard(operation))
         .count();
-    if discards != 1 || (!one && filter.is_none()) {
+    if discards != 1 || (!one && filter.is_none() && all.is_none()) {
         return None;
     }
     let cards = (filter.is_some() || reads).then(|| {
@@ -1209,8 +1225,21 @@ fn discarded(
         );
     }
     let count = load(scope, vizier_rules::DISCARDED_COUNT_CAPTURE, ValueType::Int);
+    let happened = if let Some(all) = all {
+        let all = scope.emitter.constant(all);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out,
+            left: count,
+            right: all,
+            comparison: vizier_rules::IntegerComparison::GreaterThanOrEqual,
+        });
+        out
+    } else {
+        at_least_one(scope, count)
+    };
     Some(Ok(Performed {
-        happened: Some(at_least_one(scope, count)),
+        happened: Some(happened),
         object: cards.filter(|_| one),
     }))
 }

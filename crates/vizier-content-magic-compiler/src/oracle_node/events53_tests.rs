@@ -211,18 +211,13 @@ fn when_you_do_reads_an_attach_a_transform_and_a_removal() {
     ] {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
-    // Nothing reports the values of the cards that a discard moved.
+    // "You may discard two cards" needs both, and the cards are read.
     let discarded = refusals(
         "Sorcery",
         "Draw two cards. Then you may discard two cards. When you do, this spell deals X damage \
          to each creature, where X is the greatest mana value among cards discarded this way.",
     );
-    assert!(
-        discarded
-            .iter()
-            .any(|refusal| refusal.contains("reflexive performed result")),
-        "{discarded:?}"
-    );
+    assert_eq!(discarded, Vec::<String>::new());
 }
 
 #[test]

@@ -230,8 +230,6 @@ fn a_reflexive_trigger_reads_a_condition_and_the_payment_of_its_creator() {
 #[test]
 fn unproved_results_of_the_creator_are_refused() {
     for text in [
-        // "Do" does not say whether one of two cards is enough.
-        "When this creature enters, discard two cards. When you do, tap target creature.",
         // A partly possible removal is not a removal of two counters.
         "Whenever this creature attacks, remove two +1/+1 counters from it. When you do, tap target creature.",
     ] {
