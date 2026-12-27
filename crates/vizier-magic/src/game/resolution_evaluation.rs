@@ -1991,15 +1991,15 @@ fn evaluate_step(
             work_required: Some(required),
         });
     }
-    // The resolution entry point checks selected targets before staging the
-    // first effect. A late fizzle cannot undo an exposed decision boundary.
-    if chunk.fizzled {
-        if evaluation.mode_ordinal.is_none()
-            && evaluation.splice_ordinal.is_none()
-            && !matches!(context, context::Context::Spell { spell, .. } if !spell.choices.splices.is_empty())
-        {
-            return Err(EngineFault::InvalidResolutionEffect);
-        }
+    // Targets are checked once, before the first effect (rule 608.2b), and the
+    // resolution entry point does that. A later chunk can find them all
+    // illegal because of what this resolution did, and the spell goes on. A
+    // mode or a spliced text checks its own targets as it starts.
+    if chunk.fizzled
+        && (evaluation.mode_ordinal.is_some()
+            || evaluation.splice_ordinal.is_some()
+            || matches!(context, context::Context::Spell { spell, .. } if !spell.choices.splices.is_empty()))
+    {
         chunk.effects.clear();
         chunk.complete = true;
     }
