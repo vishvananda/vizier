@@ -72,6 +72,10 @@ const CONJURED: u16 = u16::MAX;
 /// is no capture: its objects are read from the arrivals and departures.
 const MOVED: u16 = u16::MAX - 1;
 
+/// The mark of a destruction or a sacrifice. It is no capture: its number
+/// is that of the permanents that left the battlefield.
+const TAKEN: u16 = u16::MAX - 2;
+
 /// Oracle IR does not say in which zone the text looks for what a
 /// destruction or a sacrifice took. The record of a draw and a discard
 /// holds the drawn cards as well as the discarded ones.
@@ -191,6 +195,11 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         }
     ) {
         Some((entries, true))
+    } else if matches!(
+        operation,
+        ir::Operation::Destroy { .. } | ir::Operation::Sacrifice { .. }
+    ) {
+        Some((TAKEN, false))
     } else {
         None
     }
@@ -421,6 +430,18 @@ fn read(
 /// with no amount, or an instruction whose place the program no longer shows.
 pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
     let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total == TAKEN {
+        // "Destroyed this way": each one left the battlefield, wherever a
+        // replacement put it (rules 701.8a and 608.2c).
+        let taken = departed(scope, result, Some(RegionKind::Battlefield))?;
+        let number = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::Query {
+            out: number,
+            kind: QueryKind::ObjectSetSize,
+            inputs: vec![taken],
+        });
+        return Some(number);
+    }
     let sets = [
         vizier_rules::PERFORMED_ENTRIES_CAPTURE,
         vizier_rules::PERFORMED_COUNTERED_CAPTURE,
