@@ -18,12 +18,17 @@ The forms:
     borrowed    The permanent under test starts under B, and A takes it (Act of Treason, Confiscate).
     mirror      Mirage Mirror has become a copy of the permanent under test, and the original is gone.
     token       A token copy (Mythos of Illuna) stands in the place of the permanent under test, and the original is gone.
+    tokentwice  The same with a copy of the token copy.
     twin        Twincast copies the spell under test, and the original is countered.
     top         The spell under test is cast from the top of the library (Future Sight).
     kess        The instant or sorcery under test is cast from the graveyard (Kess, Dissident Mage).
     karador     The creature under test is cast from the graveyard (Karador, Ghost Chieftain).
     free        The spell under test is cast without its mana cost (Omniscience).
     flash       The spell under test is cast in the end step of B (Vedalken Orrery).
+    worship     The first card that A would draw is replaced (Words of Worship: A gains 5 life). Such a case has other results, so
+    wilding     these four look only at whether the script still runs to its end. The others replace the draw by a token,
+    war         by 2 damage to B,
+    waste       and by a discard of B, who is asked in the middle of the resolution.
 
 The card under test is the one that gives the case its name. A form leaves out each case that it does not fit, by the zones, by the
 facts and by words of the card's text; so a form that fits changes nothing that the text can see. This choice is made with regular
@@ -336,6 +341,16 @@ def token(case):
     return [case]
 
 
+def tokentwice(case):
+    [case] = token(case)
+    need(not any("Legendary" in (row["type_line"] if row else "") for row in [case.pack.get(m[1]) for m in re.finditer(r'card (?:oracle )?"([^"]*)" as \$xfirst\b', case.state)]))
+    case.add_card("Mythos of Illuna", "$xmyth2", "A", "hand")
+    case.add_card("Scour from Existence", "$xgone2", "A", "hand")
+    case.act("cast $xmyth2 targeting $created_token_1", blue=2, colorless=2)
+    case.act("cast $xgone2 targeting $created_token_1", colorless=7)
+    return [case]
+
+
 def twin(case):
     case.in_main_phase()
     match, row, it = case.under_test("hand")
@@ -452,7 +467,49 @@ def flash(case):
     return [case]
 
 
-FORMS = {form.__name__: form for form in (swap, owner, third, checkpoint, phased, borrowed, mirror, token, twin, top, kess, karador, free, flash)}
+def replaced_draw(case, helper, target=""):
+    """A replaces the first draw of the turn. The facts of the case are about the old result, so none of them stays."""
+    case.in_main_phase()
+    need(any(re.search(r"\b[Dd]raws?\b|[Cc]ycling|[Ii]nvestigate|[Cc]onnive|\b[Ll]earn\b|[Ee]xplore", text_of(row)) for row in case.cards()))
+    case.add_card(helper, "$xwords", "A", "battlefield")
+    case.act("activate $xwords ability printed 1" + target, colorless=1)
+    need(not re.match(r"\s*illegal;", case.check))
+    case.check = "legal;\n$xwords.zone = battlefield;\n"
+    return case
+
+
+def worship(case):
+    return [replaced_draw(case, "Words of Worship")]
+
+
+def wilding(case):
+    return [replaced_draw(case, "Words of Wilding")]
+
+
+def war(case):
+    return [replaced_draw(case, "Words of War", " targeting B")]
+
+
+def waste(case):
+    case = replaced_draw(case, "Words of Waste")
+    case.add_card("Mythos of Illuna", "$xlost", "B", "hand")
+    case.add_card("Scour from Existence", "$xkept", "B", "hand")
+    # B answers during the action in which A would draw. This is not known, so each place is tried.
+    ends, depth = [], 0
+    for match in re.finditer(r'"[^"]*"|//[^\n]*|[{};]', case.actions):
+        depth += {"{": 1, "}": -1}.get(match[0], 0)
+        if match[0] == ";" and depth == 0:
+            ends.append(match.end())
+    scripts = [case]
+    for end in ends[:16]:
+        other = case.copy()
+        other.actions = case.actions[:end] + "\n  B choose for $xwords choice 0 = [$xlost];" + case.actions[end:]
+        scripts.append(other)
+    return scripts
+
+
+FORMS = {form.__name__: form for form in (swap, owner, third, checkpoint, phased, borrowed, mirror, token, tokentwice, twin, top, kess, karador, free, flash,
+                                          worship, wilding, war, waste)}
 
 
 def scripts(form, pack, path):
