@@ -130,6 +130,11 @@ pub(super) fn held(
         };
         return set.map(|set| Ok(Held::Set(set)));
     }
+    // "That creature" after an instruction that took one object is that
+    // object as it last was (rule 608.2h).
+    if let ir::ObjectRef::Recorded { result, by: None } = object {
+        return super::receipt::before_one(scope, result.0).map(|set| Ok(Held::Set(set)));
+    }
     if let ir::ObjectRef::SoleTargetOf(spell) = object {
         return sole_target(scope, spell).map(|set| Ok(Held::Set(set)));
     }
