@@ -643,10 +643,11 @@ fn used_ability(
     choices: &StackChoices,
 ) -> Option<AbilityDefId> {
     let player = engine.owner(card)?;
-    // Only a card of a graveyard or the top card of a library can have one.
+    // Only a card of a graveyard, of exile or on top of a library can have
+    // one.
     if !matches!(
         zone_of(engine, player, card),
-        Some(PlayZone::Graveyard | PlayZone::LibraryTop)
+        Some(PlayZone::Graveyard | PlayZone::Exile | PlayZone::LibraryTop)
     ) || super::resolution_evaluation::draw_cast::instruction(engine).is_some()
         || super::play_grant::names(engine, player, card)
         || super::cast_method::select(engine, card, player, None)
