@@ -68,6 +68,7 @@ fn copy_without_abilities(engine: &mut MagicEngine, object: ObjectId) {
             copied_from: ObjectReference::Live(object),
             established_at: timestamp,
             beneath: Vec::new(),
+            other_face: None,
         },
     );
 }
@@ -179,6 +180,7 @@ fn removing_the_last_ability_removal_source_clears_the_candidate_flag() {
                 copied_from: ObjectReference::Live(silence),
                 established_at: timestamp,
                 beneath: Vec::new(),
+                other_face: None,
             },
         );
     }

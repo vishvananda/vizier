@@ -1216,6 +1216,7 @@ fn zone_change_rewrites_copy_source_to_last_known_information() {
         copied_from: ObjectReference::Live(source),
         established_at: Timestamp(0),
         beneath: Vec::new(),
+        other_face: None,
     }));
     state.validate().expect("valid copy setup");
 

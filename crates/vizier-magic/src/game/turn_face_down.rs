@@ -47,12 +47,8 @@ pub(super) fn plan(
 fn double_faced(query: RulesQuery<'_>, card: &CardLikeRepresentation) -> bool {
     let definition = match &card.substrate {
         CardSubstrate::Opaque { .. } => return false,
-        CardSubstrate::Token { definition, .. } => {
-            return query
-                .pack
-                .catalog()
-                .token(*definition)
-                .is_some_and(|token| token.transform_into.is_some());
+        CardSubstrate::Token { .. } => {
+            return crate::state::token_has_two_faces(card, query.pack.catalog());
         }
         CardSubstrate::Components {
             definition,

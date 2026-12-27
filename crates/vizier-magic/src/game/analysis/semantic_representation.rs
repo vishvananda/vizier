@@ -247,8 +247,8 @@ pub(super) fn export(
         .copy
         .iter()
         .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
-        .map(|layer| {
-            let values = &layer.copiable;
+        .flat_map(|layer| std::iter::once(&layer.copiable).chain(layer.other_face.as_deref()))
+        .map(|values| {
             [
                 values.type_line.supertypes.len(),
                 values.type_line.card_types.len(),
@@ -286,8 +286,10 @@ pub(super) fn export(
         .iter()
         .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
     {
-        crate::state::validate_copiable_shape(&layer.copiable)
-            .map_err(|_| SimulationError::InvalidObservation)?;
+        for values in std::iter::once(&layer.copiable).chain(layer.other_face.as_deref()) {
+            crate::state::validate_copiable_shape(values)
+                .map_err(|_| SimulationError::InvalidObservation)?;
+        }
     }
     let mut components = BTreeMap::new();
     value.try_map_references(

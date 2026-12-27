@@ -42,6 +42,7 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
             copied_from: ObjectReference::Live(template_source),
             established_at: Timestamp(0),
             beneath: Vec::new(),
+            other_face: None,
         }));
     }
     engine.initial_state = crate::game::share_state(engine.state.clone());

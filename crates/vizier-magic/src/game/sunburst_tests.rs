@@ -39,6 +39,7 @@ pub(crate) fn incoming_copy_types_choose_counter_kind_without_mutating_the_game(
             established_at: engine.state.next_timestamp,
             copiable,
             beneath: Vec::new(),
+            other_face: None,
         };
         assert_eq!(
             entry_counter(&engine, object, PlayerId(1), &abilities, Some(&copy)).unwrap(),

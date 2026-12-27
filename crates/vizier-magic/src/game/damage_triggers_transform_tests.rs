@@ -140,6 +140,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
         copied_from: ObjectReference::Live(other),
         established_at: timestamp,
         beneath: Vec::new(),
+        other_face: None,
     }));
     collect(
         engine.rules_query(),

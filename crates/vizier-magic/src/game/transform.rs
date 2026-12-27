@@ -24,11 +24,8 @@ pub(super) fn push_mutation(
         return Ok(());
     }
     if let crate::state::CardSubstrate::Token { definition, .. } = &card.substrate {
-        if query
-            .pack
-            .catalog()
-            .token(*definition)
-            .is_some_and(|token| token.transform_into.is_some())
+        if crate::state::token_has_two_faces(card, query.pack.catalog())
+            && turns_to_a_permanent(query, card, *definition)
         {
             let before = card.face.clone();
             let mut after = before.clone();
@@ -88,6 +85,27 @@ pub(super) fn push_mutation(
         after,
     });
     Ok(())
+}
+
+/// Nothing turns to an instant or sorcery face (rule 712.10). A face that the
+/// token's definition states is a permanent.
+fn turns_to_a_permanent(
+    query: RulesQuery<'_>,
+    card: &crate::state::CardLikeRepresentation,
+    definition: vizier_content_magic::TokenDefId,
+) -> bool {
+    let other = card
+        .copy
+        .as_ref()
+        .and_then(|copy| copy.other_face.as_deref());
+    match other {
+        Some(values) => query.pack.has_permanent_type(&values.type_line),
+        None => query
+            .pack
+            .catalog()
+            .token(definition)
+            .is_some_and(|token| token.transform_into.is_some()),
+    }
 }
 
 fn next_face(faces: &[FaceDefId], current: FaceDefId) -> Option<(FaceDefId, FaceOrientation)> {

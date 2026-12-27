@@ -152,6 +152,7 @@ pub(super) fn card_copy(
                 copied_from: source.clone(),
                 established_at: timestamp,
                 beneath: Vec::new(),
+                other_face: None,
             })),
         }),
         role: ObjectRole::ZoneCard,

@@ -500,6 +500,7 @@ fn semantic_root_restores_chosen_copiable_characteristics() {
                 copied_from: ObjectReference::Live(forest_object),
                 established_at: engine.state.next_timestamp,
                 beneath: Vec::new(),
+                other_face: None,
             })),
         }],
         PlayerId(1),
