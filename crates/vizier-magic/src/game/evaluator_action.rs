@@ -155,6 +155,9 @@ include!("evaluator_action_random.rs");
 mod players_selection;
 #[path = "evaluator_action_simultaneous_sacrifice.rs"]
 mod simultaneous_sacrifice;
+/// The most turns that one instruction puts on the turn stack.
+const MAXIMUM_EXTRA_TURNS: u16 = 1_024;
+
 fn bounded_player_draws(
     inputs: &[Register],
     registers: &RegisterFile,
@@ -655,6 +658,20 @@ fn evaluate_basic_action(
                     player: player_value(registers, player.index)?,
                 },
             ));
+            Ok(())
+        }
+        (ActionKind::GrantExtraTurns, [player, count]) => {
+            // Each turn is a separate entry on the turn stack (rule 500.7).
+            let count = int_value(registers, count.index)?.max(0);
+            if count > i64::from(MAXIMUM_EXTRA_TURNS) {
+                return Err(EvaluationError::InvalidActionCount(count));
+            }
+            let player = player_value(registers, player.index)?;
+            effects.extend(
+                (0..count).map(|_| {
+                    ProgramEffect::CoreAction(CoreActionEffect::GrantExtraTurn { player })
+                }),
+            );
             Ok(())
         }
         (ActionKind::LoseGame, [player]) => {

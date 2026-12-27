@@ -1381,11 +1381,9 @@ fn extra_turns(
             return Err(lowering.refuse("Expr", times, NodeCapability::Slot("extra turns")));
         }
         Some(times) => {
-            return Err(lowering.refuse(
-                "Expr",
-                times,
-                NodeCapability::Engine("computed number of extra turns"),
-            ));
+            let count = super::values::lower_int(lowering, scope, times)?;
+            apply(scope, ActionKind::GrantExtraTurns, vec![player, count], 1);
+            return Ok(());
         }
     };
     for _ in 0..count {
