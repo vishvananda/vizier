@@ -187,7 +187,17 @@ pub(super) fn finish(
             || changes
                 .iter()
                 .all(|change| matches!(change, Change::RemoveKeyword(..))));
-    if split_source || split_modifiers || split_counted || split_each || split_rules {
+    // "Gets +2/+0" and "has flying as long as a card has flying" apply in
+    // their own layers (rule 613.1).
+    let split_gain = matches!(affected, Affected::Selector(_))
+        && changes.len() == 2
+        && changes
+            .iter()
+            .any(|change| matches!(change, Change::Pump(..)))
+        && changes
+            .iter()
+            .any(|change| matches!(change, Change::Gain(_)));
+    if split_source || split_modifiers || split_counted || split_each || split_rules || split_gain {
         let mut parts = Vec::new();
         let mut remaining = changes.as_slice();
         while !remaining.is_empty() {
