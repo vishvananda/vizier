@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIN.quistis-trepe";
+case = "Quistis Trepe casts an instant from another graveyard with mana of any type and exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Quistis Trepe"];
+covers = ["609.4b", "608.2g", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "821e8648-222c-4b33-a8bd-e8bfff7dcd9e" as $q { owner = A; zone = hand; }
+  zone B.graveyard bottom_to_top { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gy0; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; }
+}
+
+actions {
+  A cast $q;
+  A choose for $q choice 0 = $gy0;
+  A pass priority;
+  B pass priority;
+  A choose for $q choice 0 = $gy0;
+  A choose for $gy0 choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

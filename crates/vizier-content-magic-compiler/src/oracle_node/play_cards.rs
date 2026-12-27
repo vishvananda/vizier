@@ -555,8 +555,11 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
             (read.added.is_some(), play_terms::ADDED_COST),
             (read.alternate.is_some(), play_terms::ALTERNATE),
             (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
-            (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
-            (read.terms.mana != GrantMana::Normal, play_terms::MANA),
+            // The offer states a rule for every mana, not for colorless.
+            (
+                read.terms.mana == GrantMana::ColorlessAsAnyColor,
+                play_terms::MANA,
+            ),
         ]
         .into_iter()
         .find_map(|(present, name)| present.then_some(name));

@@ -595,6 +595,15 @@ pub(super) fn free(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> 
     price(engine, player, object) != Price::Mana
 }
 
+/// The spending term of the offer under which `player` casts this card.
+fn offered_mana(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Option<GrantMana> {
+    use super::resolution_evaluation::draw_cast;
+    draw_cast::cast_context(engine, object, player)?;
+    draw_cast::instruction(engine)
+        .and_then(|request| request.offer.as_ref())
+        .map(|offer| offer.terms.terms.mana)
+}
+
 /// The terms of the offer under which this card is being cast.
 fn offered_terms(engine: &MagicEngine, object: ObjectId) -> vizier_rules::OfferedParts {
     use super::resolution_evaluation::draw_cast;
@@ -704,6 +713,9 @@ pub(super) fn life_price(
 
 /// How mana can be spent to cast this card.
 pub(super) fn mana(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> GrantMana {
+    if let Some(term) = offered_mana(engine, player, object) {
+        return term;
+    }
     if !awaits_cast(engine, object) {
         return GrantMana::Normal;
     }
