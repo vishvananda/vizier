@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MKM.melek-reforged-researcher";
+case = "Melek is twice as large as the instant and sorcery cards in your graveyard and only your first instant or sorcery spell of the turn costs three less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Melek, Reforged Researcher"];
+covers = ["601.2f", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { }
+  mana A = { blue: 5, green: 2 };
+  mana B = {  };
+  card oracle "23140c6f-c674-4d13-9b78-bce0ffcb981f" as $melek { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $insp { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $old { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A cast $bears;
+  A cast $div;
+  A cast $insp targeting A;
+}
