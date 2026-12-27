@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w43.dash_from_the_top_of_the_library";
+case = "Reckless Imp on top of the library is cast for its dash cost with Future Sight and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9", "702.109a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "e8e88e9a-0097-49ac-8b23-482a3190f21b" as $card; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B;
+}

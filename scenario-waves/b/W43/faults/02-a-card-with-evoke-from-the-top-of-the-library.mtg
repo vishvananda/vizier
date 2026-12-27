@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w43.a_card_with_evoke_from_the_top_of_the_library";
+case = "Mulldrifter on top of the library is cast for its mana cost with Future Sight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  card oracle "93a0e938-b916-47ec-9803-369e885e253c" as $sight { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "24d0f5e7-0d9e-4b76-900e-a7274e80312d" as $card; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+}

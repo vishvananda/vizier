@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w43.furnace_of_rath_is_applied_twice_to_eye_for_an_eye";
+case = "Shock, Eye for an Eye and Furnace of Rath: each player loses 4 life in each order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.5", "616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { red: 1 };
+  card oracle "22647b1a-5a7c-41b5-b820-b2e9f49c7aad" as $eye { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $fur { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $eye hold;
+  A pass priority; B pass priority;
+  A choose for $eye choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $fur choice 0 = 2;
+}
