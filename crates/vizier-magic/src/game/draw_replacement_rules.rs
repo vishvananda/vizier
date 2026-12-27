@@ -59,7 +59,10 @@ pub(super) fn live(query: RulesQuery<'_>, player: PlayerId) -> Result<Vec<DrawRu
                     ProtectedPlayers::Controller => you == player,
                     ProtectedPlayers::Opponents => query.players_are_opponents(you, player),
                     ProtectedPlayers::Each => true,
-                    ProtectedPlayers::None => false,
+                    // Only a damage rule names such a player.
+                    ProtectedPlayers::None
+                    | ProtectedPlayers::Chosen
+                    | ProtectedPlayers::Enchanted => false,
                 };
                 if !watched {
                     continue;

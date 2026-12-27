@@ -48,6 +48,10 @@ pub enum ProtectedPlayers {
     Controller,
     Each,
     Opponents,
+    /// The player chosen for the rule's source.
+    Chosen,
+    /// The player that the rule's source enchants.
+    Enchanted,
 }
 
 impl ProtectedPlayers {
@@ -58,6 +62,8 @@ impl ProtectedPlayers {
             Self::Controller => 1,
             Self::Each => 2,
             Self::Opponents => 3,
+            Self::Chosen => 23,
+            Self::Enchanted => 24,
         }
     }
 
@@ -68,6 +74,8 @@ impl ProtectedPlayers {
             1 => Some(Self::Controller),
             2 => Some(Self::Each),
             3 => Some(Self::Opponents),
+            23 => Some(Self::Chosen),
+            24 => Some(Self::Enchanted),
             _ => None,
         }
     }

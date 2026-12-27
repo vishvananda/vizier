@@ -428,15 +428,17 @@ fn recipients(
     recipients: &ir::DamageRecipients,
 ) -> Lowered<Recipients> {
     let named = |lowering: &mut Lowering, players: &ir::PlayerSet| {
-        protected_players(players).ok_or_else(|| {
-            lowering.refuse(
-                "DamageRecipients",
-                recipients,
-                NodeCapability::Engine(
-                    "no damage rule for players other than you, your opponents or all",
-                ),
-            )
-        })
+        protected_players(players)
+            .or_else(|| held_player(players))
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "DamageRecipients",
+                    recipients,
+                    NodeCapability::Engine(
+                        "no damage rule for players other than you, your opponents or all",
+                    ),
+                )
+            })
     };
     match recipients {
         ir::DamageRecipients::Any => Ok((ProtectedPlayers::Each, Some(DamageParty::Any))),
@@ -445,6 +447,13 @@ fn recipients(
             ProtectedPlayers::None,
             Some(party(lowering, scope, objects, false)?),
         )),
+        // "The chosen player or a permanent they control".
+        ir::DamageRecipients::ObjectsAndPlayers {
+            objects: ir::ObjectFilter::ControlledBy(controllers),
+            players,
+        } if held_player(players).is_some() && held_player(controllers) == held_player(players) => {
+            Ok((named(lowering, players)?, Some(DamageParty::OfThosePlayers)))
+        }
         ir::DamageRecipients::ObjectsAndPlayers { objects, players } => {
             let players = named(lowering, players);
             let objects = party(lowering, scope, objects, false);
@@ -458,6 +467,24 @@ fn recipients(
                     "no damage rule for players other than you, your opponents or all",
                 ),
             )),
+    }
+}
+
+/// A player that the rule's source holds: the one chosen for it, or the one
+/// that it enchants.
+fn held_player(players: &ir::PlayerSet) -> Option<ProtectedPlayers> {
+    let ir::PlayerSet::One(player) = players else {
+        return None;
+    };
+    if matches!(player, ir::PlayerRef::Chosen) {
+        Some(ProtectedPlayers::Chosen)
+    } else if matches!(
+        player,
+        ir::PlayerRef::EnchantedBy(source) if matches!(source.as_ref(), ir::ObjectRef::Source)
+    ) {
+        Some(ProtectedPlayers::Enchanted)
+    } else {
+        None
     }
 }
 

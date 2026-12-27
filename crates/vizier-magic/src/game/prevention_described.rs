@@ -633,7 +633,8 @@ pub(super) fn protects(
     player: PlayerId,
 ) -> bool {
     match players {
-        ProtectedPlayers::None => false,
+        // A player that only the reader of a static rule knows.
+        ProtectedPlayers::None | ProtectedPlayers::Chosen | ProtectedPlayers::Enchanted => false,
         ProtectedPlayers::Controller => player == controller,
         ProtectedPlayers::Each => true,
         ProtectedPlayers::Opponents => query.players_are_opponents(controller, player),

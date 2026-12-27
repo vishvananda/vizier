@@ -84,3 +84,19 @@ fn a_damage_rule_can_add_a_number_of_its_source() {
          to the number of creatures you control instead."
     ));
 }
+
+/// A damage rule can name the player that its source holds. A permanent of
+/// another player than that one is not beside them.
+#[test]
+fn a_damage_rule_can_name_the_chosen_player() {
+    assert!(lowers(
+        "As this creature enters, choose a player.\nIf a source would deal damage \
+         to the chosen player or a permanent they control, it deals double that \
+         damage instead."
+    ));
+    assert!(!lowers(
+        "As this creature enters, choose a player.\nIf a source would deal damage \
+         to the chosen player or a permanent you control, it deals double that \
+         damage instead."
+    ));
+}

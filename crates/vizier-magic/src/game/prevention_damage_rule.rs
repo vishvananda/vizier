@@ -18,7 +18,7 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId};
 use vizier_engine::prevention::Shield;
 use vizier_rules::{
     DamageAmountChange, DamageChange, DamageCounterCount, DamageCounters, DamageMatch, DamageParty,
-    DamageSourceKind,
+    DamageSourceKind, ProtectedPlayers,
 };
 
 use super::described::{Selection, protects};
@@ -41,6 +41,7 @@ use crate::state::{
 struct Bound<'r> {
     rule: &'r StaticDamageRule,
     reference: ObjectReference,
+    source: ObjectId,
     controller: PlayerId,
     host: Option<ObjectId>,
     /// The change of the rule, with what it reads from the source. `None`
@@ -58,6 +59,7 @@ impl<'r> Bound<'r> {
         let reference = ObjectReference::Live(source);
         Ok(Self {
             rule,
+            source,
             controller: query
                 .controller(source)
                 .ok_or(EngineFault::Characteristics)?,
@@ -76,6 +78,8 @@ impl<'r> Bound<'r> {
     ) -> Result<bool, EngineFault> {
         match party {
             DamageParty::Any => Ok(true),
+            // Only the recipients are named this way, beside their players.
+            DamageParty::OfThosePlayers => Ok(false),
             DamageParty::Host => Ok(self
                 .host
                 .is_some_and(|host| *object == ObjectReference::Live(host))),
@@ -91,6 +95,18 @@ impl<'r> Bound<'r> {
                     .collect(),
             }
             .describes(query, object, &self.substitutions),
+        }
+    }
+
+    /// Whether the rule names this player among its recipients.
+    fn names(&self, query: &RulesQuery<'_>, players: ProtectedPlayers, player: PlayerId) -> bool {
+        match players {
+            ProtectedPlayers::Chosen => query.chosen_player(self.source) == Some(player),
+            ProtectedPlayers::Enchanted => query.attached_player(self.source) == Some(player),
+            ProtectedPlayers::None
+            | ProtectedPlayers::Controller
+            | ProtectedPlayers::Each
+            | ProtectedPlayers::Opponents => protects(query, players, self.controller, player),
         }
     }
 
@@ -147,10 +163,11 @@ impl<'r> Bound<'r> {
         }
         for event in events {
             let named = match recipient {
-                DamageRecipient::Player { player, .. } => {
-                    protects(query, event.players, self.controller, *player)
-                }
+                DamageRecipient::Player { player, .. } => self.names(query, event.players, *player),
                 DamageRecipient::Object { object, .. } => match &event.objects {
+                    Some(DamageParty::OfThosePlayers) => query
+                        .controller(*object)
+                        .is_some_and(|player| self.names(query, event.players, player)),
                     Some(objects) => self.holds(query, objects, &ObjectReference::Live(*object))?,
                     None => false,
                 },
