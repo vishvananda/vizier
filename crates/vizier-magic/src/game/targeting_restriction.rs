@@ -56,8 +56,9 @@ pub(super) fn prevents_targeting(
 
 /// Whether a rule with a described source keeps this spell or ability from
 /// targeting `target` (rules 115.4 and 702.11b). `controller` controls the
-/// spell or ability. A predicate that cannot be read forbids. Work: one test
-/// for each such rule of the target.
+/// spell or ability, and `lifts_hexproof` says whether they can target through
+/// hexproof. A predicate that cannot be read forbids. Work: one test for each
+/// such rule of the target.
 pub(super) fn described_prevents(
     query: &RulesQuery<'_>,
     state: &MagicState,
@@ -65,6 +66,7 @@ pub(super) fn described_prevents(
     source: &ObjectReference,
     ability_kind: AbilityKind,
     controller: Option<PlayerId>,
+    lifts_hexproof: impl Fn() -> bool,
 ) -> Result<bool, EngineFault> {
     // An ability on the stack has no characteristics, and no rule of a source
     // protects it (rule 113.1c).
@@ -103,6 +105,7 @@ pub(super) fn described_prevents(
         if !of_kind
             || (rule.by.opponents
                 && !controller.is_some_and(|player| query.players_are_opponents(player, rule.you)))
+            || (rule.hexproof && lifts_hexproof())
         {
             continue;
         }
