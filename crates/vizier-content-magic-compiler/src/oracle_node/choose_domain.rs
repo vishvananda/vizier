@@ -24,8 +24,10 @@ use super::{
 
 /// The player who chooses: any one player that the ability names.
 #[derive(Clone, Copy)]
-pub(super) struct Chooser {
+pub(super) struct Chooser<'a> {
     pub(super) register: Register,
+    /// The player as the ability names them.
+    named: &'a ir::PlayerRef,
     /// The chooser is the ability's controller, who sees what the program
     /// looked at.
     pub(super) controller: bool,
@@ -508,12 +510,21 @@ pub(super) fn drawn_from(
     chance::candidates(lowering, scope, printed)
 }
 
+/// The controller of the ability, as a chooser.
+pub(super) fn controlling(scope: &mut Scope) -> Chooser<'static> {
+    Chooser {
+        register: scope.controller(),
+        named: &ir::PlayerRef::AbilityController,
+        controller: true,
+    }
+}
+
 /// The chooser of a printed player reference.
-pub(super) fn chooser(
+pub(super) fn chooser<'a>(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    player: &ir::PlayerRef,
-) -> Lowered<Chooser> {
+    player: &'a ir::PlayerRef,
+) -> Lowered<Chooser<'a>> {
     let an_opponent = matches!(player, ir::PlayerRef::OneOf(set)
         if matches!(set.as_ref(), ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)));
     let register = if an_opponent {
@@ -523,6 +534,7 @@ pub(super) fn chooser(
     };
     Ok(Chooser {
         register,
+        named: player,
         controller: matches!(player, ir::PlayerRef::AbilityController),
     })
 }
@@ -731,6 +743,14 @@ fn seen(
                 | ir::EventZone::Ante => Ok(()),
                 ir::EventZone::Hand
                     if card_sets::hand_seen(scope, players, filter, chooser.controller) =>
+                {
+                    Ok(())
+                }
+                // The hand of the player who chooses is that player's own,
+                // also when each mention reads them anew.
+                ir::EventZone::Hand
+                    if matches!(players, ir::PlayerSet::One(owner)
+                        if players::same_player(owner, chooser.named)) =>
                 {
                     Ok(())
                 }
