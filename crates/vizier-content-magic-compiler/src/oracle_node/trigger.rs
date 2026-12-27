@@ -1037,11 +1037,13 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             targets: Some(targets),
             count: None,
         } => spell_that_targets(lowering, players, spells, targets),
+        ir::EventSpec::AllAttack(attackers) => {
+            super::event_condition::all_attack(lowering, event, attackers)
+        }
         ir::EventSpec::Primitive { .. }
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }
         | ir::EventSpec::AttackUnblocked { .. }
-        | ir::EventSpec::AllAttack(..)
         | ir::EventSpec::OntoStack(..)
         | ir::EventSpec::Resolves(..)
         | ir::EventSpec::CausesTrigger { .. }
