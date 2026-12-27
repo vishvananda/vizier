@@ -387,6 +387,7 @@ pub fn lower_object(
             if matches!(
                 object,
                 ir::ObjectRef::Result { .. }
+                    | ir::ObjectRef::Recorded { .. }
                     | ir::ObjectRef::Query { .. }
                     | ir::ObjectRef::Earlier { .. }
             ) && let Some(earlier) = super::references::object(lowering, scope, object)

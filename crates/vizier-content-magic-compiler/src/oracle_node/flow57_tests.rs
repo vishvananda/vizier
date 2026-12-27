@@ -46,3 +46,24 @@ fn a_number_of_the_one_revealed_card() {
         compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// "That creature" after the instruction that took it answers with what it
+/// last was (CR 608.2h). After a sacrifice by each player it is no one
+/// permanent.
+#[test]
+fn the_creature_that_an_instruction_took() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Destroy target creature. If a white creature dies this way, Flow Probe deals damage to that creature's controller equal to the creature's power.",
+        ),
+        (
+            "Creature — Human",
+            "Haste\nWhen this creature enters, exile target creature an opponent controls with greater power. Legendary creatures you control gain protection from each of that creature's colors until end of turn.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Each player sacrifices a creature or planeswalker of their choice. If you sacrificed a permanent this way, you may return another permanent card from your graveyard to your hand.";
+    assert!(compile("Sorcery", text).is_err(), "{text}");
+}

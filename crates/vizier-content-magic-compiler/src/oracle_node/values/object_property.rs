@@ -529,6 +529,10 @@ fn bind(
                     )
                 })
         }),
+        O::Recorded { .. } => referenced(lowering, scope, object).unwrap_or_else(|| {
+            let gap = super::super::object_refs::gap_in(scope, object);
+            Err(lowering.refuse("Expr", expr, gap))
+        }),
         O::AttachedTo(attachment) => attached_host(lowering, scope, object, attachment, read),
         // The host that the source last had, if a cost moved the source.
         O::AttachedToCurrentOrLastKnown(attachment) if !scope.static_value => {
@@ -564,7 +568,6 @@ fn bind(
         | O::GrantingObject
         | O::PairedWith(_)
         | O::SoleTargetOf(_)
-        | O::Recorded { .. }
         | O::Earlier { .. }
         | O::SourceOf(_)
         | O::Scoped

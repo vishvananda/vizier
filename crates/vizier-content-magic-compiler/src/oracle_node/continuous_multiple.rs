@@ -658,8 +658,14 @@ pub(super) fn object_color_protection(
             NodeCapability::Slot("temporary color protection"),
         ));
     }
-    let operand = super::super::object_refs::lower_object(lowering, scope, object)?;
-    let object = super::super::object_refs::object_of(scope, operand);
+    // "That creature" that an earlier instruction took answers with what it
+    // last was (rule 608.2h).
+    let object = if matches!(object, ir::ObjectRef::Recorded { .. }) {
+        super::super::object_refs::known(lowering, scope, object)?
+    } else {
+        let operand = super::super::object_refs::lower_object(lowering, scope, object)?;
+        super::super::object_refs::object_of(scope, operand)
+    };
     scope.emitter.require(Capability::StateQuery);
     let mask = scope.emitter.register(ValueType::Int);
     scope.emitter.read_property(
