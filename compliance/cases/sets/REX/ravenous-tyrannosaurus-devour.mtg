@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.REX.ravenous-tyrannosaurus-devour";
+case = "Devouring one creature puts three +1/+1 counters on the Tyrannosaurus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX"];
+covers = ["702.82a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "9cfac390-4638-4654-8b50-65c0f0886b18" as $rex { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rex hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $rex choice 0 = [$bear];
+}

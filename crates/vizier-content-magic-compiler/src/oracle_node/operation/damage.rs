@@ -472,7 +472,9 @@ fn excess_damage(
     if matches!(recipients, objects::Objects::Set(_, maximum) if maximum > 1) {
         return refuse(lowering, "excess damage of several recipients");
     }
-    recipients.each(lowering, scope, |lowering, scope, recipient| {
+    // The two parts are one block of their own, so "up to one" recipient
+    // takes no block around them.
+    let hit = |lowering: &mut Lowering, scope: &mut Scope, recipient| {
         let recipient = objects::as_target(scope, recipient);
         let amount = lowering.field("amount", |lowering| {
             values::nonnegative(lowering, scope, damage.amount)
@@ -524,7 +526,11 @@ fn excess_damage(
             operations,
         });
         Ok(())
-    })
+    };
+    match recipients {
+        objects::Objects::One(recipient) => hit(lowering, scope, recipient),
+        objects::Objects::Set(set, _) => objects::each_optional(lowering, scope, set, hit),
+    }
 }
 
 /// Divide a nonnegative amount over the selected objects, with one
