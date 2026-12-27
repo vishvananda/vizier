@@ -565,6 +565,11 @@ pub fn lower_keyword(
         ir::KeywordAction::TakeExtraTurn { times } => {
             extra_turns(lowering, scope, actor, times.as_ref())
         }
+        ir::KeywordAction::TakeExtraTurnAfterNext => {
+            let player = single_actor(lowering, scope, actor)?;
+            apply(scope, ActionKind::GrantExtraTurnAfterNext, vec![player], 1);
+            Ok(())
+        }
         ir::KeywordAction::Prepare { object } | ir::KeywordAction::Unprepare { object } => {
             let prepare = matches!(action, ir::KeywordAction::Prepare { .. });
             prepare_object(lowering, scope, operation, actor, object, prepare)
@@ -657,7 +662,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::DrawGame
         | ir::KeywordAction::ShuffleGraveyard
         | ir::KeywordAction::VisitAttractions
-        | ir::KeywordAction::TakeExtraTurnAfterNext
         | ir::KeywordAction::TakeExtraTurnSkippingUntap
         | ir::KeywordAction::ChooseDamageNumber
         | ir::KeywordAction::ChooseSector

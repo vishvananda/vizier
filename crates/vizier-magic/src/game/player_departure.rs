@@ -244,6 +244,9 @@ fn turn_without(
         schedule.controls.retain(|control| {
             !departed.contains(&control.controller) && !departed.contains(&control.controlled)
         });
+        schedule
+            .turns_after_next
+            .retain(|grant| !departed.contains(&grant.player));
         after.normalize_schedule();
     }
     (after != *turn).then_some(after)

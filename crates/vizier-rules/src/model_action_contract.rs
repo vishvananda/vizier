@@ -192,7 +192,9 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
             ActionVisibility::ControllerPrivate,
             ActionSuspension::TypedContinuation,
         ),
-        ActionKind::GrantExtraTurn | ActionKind::IncreaseSpeed | ActionKind::LoseGame => (
+        ActionKind::GrantExtraTurn
+        | ActionKind::GrantExtraTurnAfterNext
+        | ActionKind::IncreaseSpeed | ActionKind::LoseGame => (
             &[ValueType::Player],
             &[],
             RESOLUTION,

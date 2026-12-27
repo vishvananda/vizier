@@ -89,6 +89,21 @@ pub(super) fn push_extra_turn(
     });
 }
 
+/// Adds an extra turn that the player takes after their next turn. Such a
+/// turn is not taken as the next one.
+pub(super) fn push_turn_after_next(
+    turn: &mut TurnMachineState,
+    source: ObjectReference,
+    player: PlayerId,
+    created_at: crate::state::Timestamp,
+) {
+    turn.schedule_mut().turns_after_next.push(TurnGrant {
+        player,
+        source: Some(source),
+        created_at,
+    });
+}
+
 /// Adds an effect of control of a player to the schedule. It overwrites an
 /// effect that waits for the same span of the same player (CR 723.1a).
 pub(super) fn push_player_control(

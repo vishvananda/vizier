@@ -447,6 +447,9 @@ pub struct TurnScheduleExtras<U = TurnId, T = Timestamp, R = ObjectReference> {
     /// Effects that give one player control of another player (CR 723), in
     /// the order of their creation.
     pub controls: Vec<super::PlayerControl<R>>,
+    /// Extra turns that wait for the next turn that their player takes:
+    /// each is taken after that turn (CR 500.7).
+    pub turns_after_next: Vec<TurnGrant<R, T>>,
 }
 
 impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
@@ -459,6 +462,7 @@ impl<U, T, R> Default for TurnScheduleExtras<U, T, R> {
             pending_skips: BTreeMap::new(),
             phase_upkeep_only: false,
             controls: Vec::new(),
+            turns_after_next: Vec::new(),
         }
     }
 }
@@ -469,6 +473,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
         self.upcoming_turns.clear();
         self.extra_phases.clear();
         self.controls.clear();
+        self.turns_after_next.clear();
     }
 
     #[must_use]
@@ -480,6 +485,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
             && self.pending_skips.is_empty()
             && !self.phase_upkeep_only
             && self.controls.is_empty()
+            && self.turns_after_next.is_empty()
     }
 }
 

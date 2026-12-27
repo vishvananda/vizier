@@ -92,6 +92,13 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         player_controls: schedule
             .as_deref()
             .map_or_else(Vec::new, |schedule| control::encode(&schedule.controls)),
+        turns_after_next: schedule.as_deref().map_or_else(Vec::new, |schedule| {
+            schedule
+                .turns_after_next
+                .iter()
+                .map(encode_turn_grant)
+                .collect()
+        }),
     }
 }
 
@@ -116,6 +123,11 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
         pending_skips: decode_pending_skips(value.pending_skips)?,
         phase_upkeep_only: value.phase_upkeep_only,
         controls: control::decode(value.player_controls)?,
+        turns_after_next: value
+            .turns_after_next
+            .into_iter()
+            .map(decode_turn_grant)
+            .collect::<Result<_, _>>()?,
     };
     Ok(TurnMachineState {
         turn: decode_turn_id(value.turn, "turn.turn")?,
