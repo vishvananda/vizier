@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C13.naya-soulbeast-countered";
+case = "Countering the spell in answer to its trigger leaves the trigger, and nothing enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Naya Soulbeast"];
+covers = ["603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = { blue: 2 };
+  card oracle "5ea0c608-2c56-4889-a5d3-d435df515950" as $n { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $x { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a; }
+}
+
+actions {
+  A cast $n hold;
+  A pass priority;
+  B cast $x targeting $n hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}
