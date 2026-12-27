@@ -96,3 +96,13 @@ fn each_creature_counts_its_own_colors() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn power_and_toughness_of_an_exiled_card_are_two_changes() {
+    let audit = super::tests::audit(
+        "Creature — Horror",
+        "Imprint — When this creature enters, you may exile target nontoken creature.\nThis \
+         creature gets +X/+Y, where X is the exiled creature card's power and Y is its toughness.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
