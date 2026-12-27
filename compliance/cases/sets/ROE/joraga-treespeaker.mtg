@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ROE.joraga-treespeaker";
+case = "The fifth level gives Joraga Treespeaker size 1/4 and gives its controller Elves a mana ability.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Joraga Treespeaker"];
+covers = ["702.87a", "711.2", "711.3"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a011aefe-5853-4435-b686-179e931ba897" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = { "level": 4 }; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $first { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $first;
+  A cast $second;
+}
