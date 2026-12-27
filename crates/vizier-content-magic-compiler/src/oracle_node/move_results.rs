@@ -718,12 +718,24 @@ fn matching_arrivals(
         receipt.0,
         producer,
         |lowering, scope| {
-            let selected = card_filter(lowering, scope, filter, zone)?;
+            let selected = arrival_filter(lowering, scope, filter, zone)?;
             let set = arrived_members(scope, source, receipt, producer);
             objects::select_matching(lowering, scope, set, MAXIMUM_BOUNDED_ITEMS, selected)
         },
     )?;
     Ok(Objects::Set(out, MAXIMUM_BOUNDED_ITEMS))
+}
+
+/// The filter of the arrivals of a move. The receipt of an exile holds the
+/// cards that reached exile and no others, so "a land card exiled this way"
+/// needs no zone of its own (rule 406.2).
+fn arrival_filter(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    zone: Option<CardZone>,
+) -> Lowered<filter::Filter> {
+    card_test(lowering, scope, filter, zone, zone == Some(CardZone::Exile))
 }
 
 /// A filter on the characteristics of a card outside the battlefield. The
@@ -734,6 +746,18 @@ pub(super) fn card_filter(
     filter: &ir::ObjectFilter,
     zone: Option<CardZone>,
 ) -> Lowered<filter::Filter> {
+    card_test(lowering, scope, filter, zone, false)
+}
+
+/// `implied` says that the objects are known to be in `zone`, so that a
+/// filter which names no zone describes them too.
+fn card_test(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    zone: Option<CardZone>,
+    implied: bool,
+) -> Lowered<filter::Filter> {
     lowering.field("filter", |lowering| {
         let reads = filter::Reads {
             names: true,
@@ -742,7 +766,7 @@ pub(super) fn card_filter(
             ..filter::Reads::default()
         };
         let selected = filter::lower_reading(lowering, scope, reads, filter)?;
-        let mut card = selected.zone == zone;
+        let mut card = selected.zone == zone || implied && selected.zone.is_none();
         if let Some(predicate) = &selected.predicate {
             card &=
                 super::card_choice::holds_on_cards(predicate, false, super::card_choice::on_a_card);

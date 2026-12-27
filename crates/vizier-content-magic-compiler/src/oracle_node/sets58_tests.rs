@@ -1,0 +1,37 @@
+//! Readings of filters, sets and values.
+
+/// The receipt of an exile holds the cards that reached exile, so a test of
+/// their card type needs no zone of its own (rule 406.2). A state that only a
+/// permanent has still refuses.
+#[test]
+fn a_card_type_of_the_cards_that_a_move_exiled() {
+    let compile = |test: &str| {
+        let text = format!(
+            "At the beginning of your upkeep, exile the top two cards of your library. You may \
+             play them this turn. If you exiled {test} card this way, create a Treasure token. \
+             If you exiled {test} card this way, create a 3/1 red Dinosaur creature token."
+        );
+        crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(
+                &serde_json::from_value(serde_json::json!({
+                    "oracle_id": "00000000-0000-4000-8000-000000000058",
+                    "name": "Node Probe",
+                    "layout": "normal",
+                    "mana_cost": "{R}",
+                    "type_line": "Creature — Dinosaur",
+                    "power": "1",
+                    "toughness": "1",
+                    "oracle_text": text,
+                }))
+                .unwrap(),
+                &crate::default_ruleset().unwrap(),
+            )
+    };
+    for test in ["a land", "a nonland"] {
+        let (path, result) = compile(test);
+        assert!(result.is_ok(), "{test}: {path:?} {result:?}");
+    }
+    let (_, result) = compile("a tapped");
+    assert!(result.is_err(), "{result:?}");
+}
