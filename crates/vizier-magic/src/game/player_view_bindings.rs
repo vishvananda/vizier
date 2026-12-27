@@ -762,6 +762,18 @@ fn offer_source_facts(
                     })
                     .map(|card| card.handle.0),
             );
+            // A permission to play a card of another player lets the viewer
+            // cast it face down too (rules 601.3 and 702.37c). The viewer
+            // may look at it, so its identity is bound.
+            ability_sources.extend(
+                zone.cards
+                    .iter()
+                    .filter(|card| {
+                        card.representation.card_definition().is_some()
+                            && granted(graph, view.viewer, card.handle)
+                    })
+                    .map(|card| card.handle.0),
+            );
         }
         if region.configuration.kind == ZoneKind::Graveyard
             && region.configuration.scope == RegionScope::Player(view.viewer)
