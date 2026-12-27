@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ELD.sundering-stroke-copied";
+case = "A copy of the Stroke had no mana spent on it, so it divides 7 damage while the Stroke deals 7 to each target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Sundering Stroke"];
+covers = ["707.10", "601.2d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 9 };
+  mana B = {};
+  card oracle "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72" as $stroke { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $reverb { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $stroke hold choosing { target_group 1 = [B, $giant, $bear]; divisions 1 = [3, 2, 2]; };
+  A cast $reverb targeting $stroke hold;
+  A pass priority; B pass priority;
+  A choose for $reverb choice 0 = [B, $giant, $bear];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
