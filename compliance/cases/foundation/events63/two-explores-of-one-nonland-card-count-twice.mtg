@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events63.two-explores-of-one-nonland-card-count-twice";
+case = "A creature that explores the same nonland card two times gives two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63"];
+covers = ["701.44a", "603.2"];
+
+state {
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "4cb86fb6-3e06-4c67-aee0-d5952178f664" as $nic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b5d174c-7d4d-4c31-a582-8169d3bc932a" as $jade { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { owner = A; } }
+}
+
+actions {
+  A cast $jade hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $jade choice 0 = [];
+  A choose for $jade choice 0 = [];
+  A choose for $nic choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

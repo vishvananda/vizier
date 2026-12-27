@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events63.crew-payer-that-leaves-changes-nothing";
+case = "A creature that left after it paid the crew cost does not stop the Vehicle from becoming crewed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63"];
+covers = ["702.122a", "702.122e"];
+
+state {
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $mech { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $mech ability printed 3 hold choosing { sacrifice = $bears; sacrifice = $goblin; };
+  A pass priority;
+  B cast $shock targeting $goblin hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $mech choice 0 = [$one];
+  A pass priority;
+  B pass priority;
+}
