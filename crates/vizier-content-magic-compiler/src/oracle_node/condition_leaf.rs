@@ -635,11 +635,55 @@ pub(super) fn read(
     {
         return Some(shared_pair(lowering, scope, objects, quality));
     }
+    if let Some(holds) = protected_by_opponent(lowering, scope, condition) {
+        return Some(holds);
+    }
     // "If you search your library this way" reads the answer of the search.
     if let ir::Condition::Searched(result) = condition {
         return super::card_sets::library_receipt(scope, result.0).map(Ok);
     }
     None
+}
+
+/// "If an opponent protects it": some opponent is the protector of the one
+/// battle (rule 310.9).
+fn protected_by_opponent(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    let ir::Condition::ExistsPlayer {
+        players: ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+        binding,
+        condition,
+    } = condition
+    else {
+        return None;
+    };
+    let ir::Condition::ObjectMatches {
+        object,
+        filter: ir::ObjectFilter::ProtectedBy(protector),
+    } = condition.as_ref()
+    else {
+        return None;
+    };
+    if !matches!(protector, ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding.0) {
+        return None;
+    }
+    Some(
+        super::object_refs::lower_object(lowering, scope, object).map(|battle| {
+            let battle = super::object_refs::object_of(scope, battle);
+            let player = scope.controller();
+            let out = scope.emitter.register(ValueType::Bool);
+            scope.emitter.require(Capability::StateQuery);
+            scope.emitter.push(Operation::Query {
+                out,
+                kind: QueryKind::ProtectedByOpponent,
+                inputs: vec![battle, player],
+            });
+            out
+        }),
+    )
 }
 
 /// The quality that a pair of a set can share. A shared color is a count of

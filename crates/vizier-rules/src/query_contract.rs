@@ -141,6 +141,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::VoidCondition => (&[], ValueType::Bool, Some(Capability::StateQuery)),
         QueryKind::LibraryTopSharesSourceCreatureType
         | QueryKind::ObjectDealtDamageToOpponentThisTurn
+        | QueryKind::ProtectedByOpponent
         | QueryKind::ObjectContinuouslyControlledBySinceTurnStart
         | QueryKind::ObjectAcquiredByThisTurn => {
             state_query(&[ValueType::Object, ValueType::Player], ValueType::Bool)

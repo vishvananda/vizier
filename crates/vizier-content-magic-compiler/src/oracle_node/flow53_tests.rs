@@ -32,13 +32,13 @@ fn a_test_of_some_player_reads_the_set() {
     }
 }
 
-/// A protector is a property of one player, which no set rewrite reads.
+/// The protector is read from the battle, not from the set of the opponents
+/// (CR 310.9).
 #[test]
-fn another_test_of_some_player_stays_refused() {
+fn a_test_of_the_protector_reads_the_battle() {
     let text =
         "Choose target battle. If an opponent protects it, remove three defense counters from it.";
-    let found = compile("Sorcery", text).expect_err(text);
-    assert!(found.contains("some player"), "{found}");
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
 
 /// "Those cards" of a grouped event are its members (CR 603.2c). A move of the

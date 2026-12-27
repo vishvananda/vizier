@@ -1433,6 +1433,15 @@
       ]
     },
     {
+      "vocabulary": "QueryKind",
+      "variant": "ProtectedByOpponent",
+      "operation": "Test whether an opponent of a player protects a battle now (rule 310.9e).",
+      "consumers": [
+        "\"If an opponent protects it\" asks about a battle that the instruction chose (`oracle_node/condition_leaf.rs`).",
+        "No query reads the protector of a permanent, which is a designation and no controller."
+      ]
+    },
+    {
       "vocabulary": "SelectorKind",
       "variant": "ObjectsInSetAbleToHost",
       "operation": "The members of a set that can take every attachment of another set, so that a chooser is offered only a legal host (rules 301.5c, 303.4c and 701.3a).",

@@ -75,3 +75,11 @@ fn a_roll_that_keeps_the_highest_die_has_one_result() {
     let text = "Cast this spell only before combat or during combat before blockers are declared.\nRoll two d20 and ignore the lower roll.\n1\u{2014}14 | Choose any number of creatures. They block this turn if able.\n15\u{2014}20 | You choose which creatures block this turn and how those creatures block.";
     compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// "If an opponent protects it" reads the protector of the one battle (CR
+/// 310.9).
+#[test]
+fn a_battle_that_an_opponent_protects() {
+    let text = "{T}: Choose target battle. If an opponent protects it, remove a defense counter from it. Otherwise, put a defense counter on it. Activate only as a sorcery.";
+    compile("Creature — Human", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

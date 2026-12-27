@@ -1391,6 +1391,20 @@ fn evaluate_state_query(
         registers.insert(out.index, RuntimeValue::Bool(dealt));
         return Ok(());
     }
+    if let (QueryKind::ProtectedByOpponent, [object, player]) = (kind, inputs) {
+        let battle = object_value(registers, object.index)?;
+        let opposed = match queries.object_player(kind, battle) {
+            RuntimeLookup::Present(protector) => queries
+                .players_are_opponents(player_value(registers, player.index)?, protector)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?,
+            RuntimeLookup::Absent => false,
+            RuntimeLookup::Unavailable => {
+                return Err(EvaluationError::UnavailableStateQuery(kind));
+            }
+        };
+        registers.insert(out.index, RuntimeValue::Bool(opposed));
+        return Ok(());
+    }
     if let (QueryKind::TargetHasKeyword, [target, keyword]) = (kind, inputs) {
         let keyword = granted_keyword(int_value(registers, keyword.index)?)?;
         let has_keyword = queries

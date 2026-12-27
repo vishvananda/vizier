@@ -546,6 +546,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerSeatedAfter, 160),
         (QueryKind::ObjectCastTest, 155),
         (QueryKind::GrantingObject, 230),
+        (QueryKind::ProtectedByOpponent, 208),
         (QueryKind::ObjectColorMask, 122),
         (QueryKind::ObjectTimesMutated, 167),
     ];
