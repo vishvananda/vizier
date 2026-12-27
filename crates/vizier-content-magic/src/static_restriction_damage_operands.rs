@@ -52,6 +52,7 @@ pub(super) fn decode_damage_condition(
         3 => Ok(StaticDamageCondition::SourceUntapped),
         4 => Ok(StaticDamageCondition::CombatOnly),
         5 => Ok(StaticDamageCondition::AttachedObjectNotEnchantment),
+        6 => Ok(StaticDamageCondition::SourceUntappedCombat),
         _ => Err(StaticRestrictionError),
     }
 }
