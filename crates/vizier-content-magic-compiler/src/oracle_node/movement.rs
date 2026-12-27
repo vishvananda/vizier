@@ -972,6 +972,11 @@ pub(super) fn lower_set_or_object(
             conditional::lower(lowering, scope, objects, clauses)
         });
     }
+    if let Some(counted) = conditional::counted(destination) {
+        return lowering.field("destination", |lowering| {
+            conditional::lower_counted(lowering, scope, objects, counted)
+        });
+    }
     if let Some(host) = attached::described_host(destination) {
         return lowering.field("destination", |lowering| {
             attached::to_described(lowering, scope, objects, host)

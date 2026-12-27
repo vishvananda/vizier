@@ -98,6 +98,63 @@ pub(super) fn lower(
     Ok(())
 }
 
+/// The counter kinds of an arrival with more than one kind and no other
+/// state, and whether the cards enter under their owner's control.
+pub(super) fn counted(
+    destination: &ir::MovementDestination,
+) -> Option<(&ir::BattlefieldArrival, bool)> {
+    let ir::MovementDestination::Battlefield {
+        controller,
+        arrival,
+    } = destination
+    else {
+        return None;
+    };
+    if arrival.controller.is_some()
+        || arrival.tapped
+        || arrival.counters.len() < 2
+        || !arrival.states.is_empty()
+    {
+        return None;
+    }
+    Some((arrival, super::arrival::under_owner(controller)?))
+}
+
+/// Every card of the set enters with each kind, in the one move (rule 122.6).
+pub(super) fn lower_counted(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: Objects,
+    (arrival, owners_control): (&ir::BattlefieldArrival, bool),
+) -> Lowered<()> {
+    let (set, bound) = objects.into_set(scope);
+    let mut groups = Vec::with_capacity(arrival.counters.len() * 3);
+    // A keyword counter gives the keyword that it names (rule 122.1b), which
+    // the catalog of this card has to hold.
+    for (kind, _) in &arrival.counters {
+        let kind = super::super::vocabulary::counter_kind(lowering, kind)?;
+        scope
+            .keywords
+            .extend(crate::GrantedKeyword::from_counter(kind));
+    }
+    for counter in arrival.counters.chunks(1) {
+        if let Some(counter) = super::arrival::counter_entry(lowering, scope, counter) {
+            let (kind, amount) = counter?;
+            let kind = scope.emitter.constant(kind);
+            groups.extend([set, kind, amount]);
+        }
+    }
+    let owners = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: owners,
+        value: owners_control,
+    });
+    let mut inputs = vec![set, owners];
+    inputs.extend(groups);
+    apply(scope, inputs, bound);
+    Ok(())
+}
+
 fn apply(scope: &mut Scope, inputs: Vec<Register>, bound: u16) {
     scope.emitter.require(Capability::ZoneMoveProposal);
     scope.emitter.require(Capability::CounterChangeProposal);

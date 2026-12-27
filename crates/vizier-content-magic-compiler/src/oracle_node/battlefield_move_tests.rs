@@ -145,12 +145,6 @@ fn entry_states_without_an_operand_are_refused() {
         "Artifact — Equipment",
         "{3}: Return this card from your graveyard to the battlefield attached to target creature.\nEquip {1}",
     );
-    // Two counter kinds on one entry.
-    refused(
-        "{2}{B}",
-        "Sorcery",
-        "Return target permanent card from your graveyard to the battlefield with a hexproof counter and an indestructible counter on it.",
-    );
 }
 
 /// Rule 614.12: the entry tests the card that enters.
