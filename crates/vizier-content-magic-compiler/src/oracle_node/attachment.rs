@@ -1447,10 +1447,12 @@ pub(super) fn reincarnation_trigger(
 }
 
 /// "Each Equipment attached to it" in a resolving instruction, where "it" is
-/// the source: the attachments of the source as it is, or as it last existed
-/// if it left (rule 608.2h). The engine gives the candidates, and the rest of
-/// the filter reads each one, also one that left with its host. `None` is
-/// another set, or a set that a static ability or a condition reads now.
+/// the source, or "all Equipment that were attached to it", where "it" is a
+/// target or the creature that died. The attachments are those of that object
+/// as it is, or as it last existed if it left (rule 608.2h). The engine gives
+/// the candidates, and the rest of the filter reads each one, also one that
+/// left with its host. `None` is another set, or a set that a static ability or
+/// a condition reads now.
 ///
 /// Work: one pass over the relations, then one over the attachments.
 pub(super) fn of_source(
@@ -1458,6 +1460,11 @@ pub(super) fn of_source(
     scope: &mut super::bindings::Scope,
     objects: &ir::ObjectSet,
 ) -> Option<Lowered<super::objects::Objects>> {
+    let (objects, matching) = if let ir::ObjectSet::Matching { objects, filter } = objects {
+        (objects.as_ref(), Some(filter))
+    } else {
+        (objects, None)
+    };
     let ir::ObjectSet::Zone {
         scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
         kind: ir::ObjectKind::Permanent | ir::ObjectKind::Any,
@@ -1472,28 +1479,34 @@ pub(super) fn of_source(
     {
         return None;
     }
-    let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
-        parts.as_slice()
-    } else {
-        std::slice::from_ref(filter)
+    let parts: Vec<&ir::ObjectFilter> = std::iter::once(filter)
+        .chain(matching)
+        .flat_map(|filter| {
+            if let ir::ObjectFilter::AllOf(parts) = filter {
+                parts.as_slice()
+            } else {
+                std::slice::from_ref(filter)
+            }
+        })
+        .collect();
+    let mut hosts = parts.iter().filter_map(|part| Host::named(part));
+    let (Some(host), None) = (hosts.next(), hosts.next()) else {
+        return None;
     };
-    let names_source = |part: &ir::ObjectFilter| {
-        matches!(part, ir::ObjectFilter::AttachedTo(host)
-            if matches!(host.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
-    };
-    if parts.iter().filter(|part| names_source(part)).count() != 1 {
+    // A described set of the source's attachments is read with its pool.
+    if matching.is_some() && matches!(host, Host::Source) {
         return None;
     }
     let rest: Vec<_> = parts
         .iter()
-        .filter(|part| !names_source(part))
-        .cloned()
+        .filter(|part| Host::named(part).is_none())
+        .map(|part| (*part).clone())
         .gather();
     // Only what a departed attachment keeps can be asked of it.
     if !rest.iter().all(printed) {
         return None;
     }
-    let source = scope.bindings.source_characteristics(&mut scope.emitter)?;
+    let host = host.register(scope)?;
     Some((|| {
         let filter = lowering.field("filter", |lowering| {
             super::filter::lower_performed(lowering, scope, &ir::ObjectFilter::AllOf(rest.clone()))
@@ -1506,7 +1519,7 @@ pub(super) fn of_source(
         scope.emitter.push(Operation::Select {
             out: candidates,
             selector: vizier_rules::SelectorKind::RelatedObjectsOfObject,
-            inputs: vec![source, tag],
+            inputs: vec![host, tag],
             maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
         });
         let selected = if rest.is_empty() {
@@ -1527,15 +1540,57 @@ pub(super) fn of_source(
     })())
 }
 
-/// Whether a test reads only types and subtypes, which last known information
-/// keeps.
+/// The object whose attachments a set names.
+enum Host<'a> {
+    Source,
+    Target(u16, u16),
+    Event(&'a ir::ObjectRef),
+}
+
+impl<'a> Host<'a> {
+    fn named(part: &'a ir::ObjectFilter) -> Option<Self> {
+        if matches!(part, ir::ObjectFilter::AttachedTo(host)
+            if matches!(host.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
+        {
+            return Some(Self::Source);
+        }
+        let ir::ObjectFilter::WasAttachedTo(object) = part else {
+            return None;
+        };
+        if let ir::ObjectRef::Target { slot, index } = object {
+            return Some(Self::Target(slot.0, *index));
+        }
+        matches!(object, ir::ObjectRef::EventSubject).then_some(Self::Event(object))
+    }
+
+    fn register(&self, scope: &mut super::bindings::Scope) -> Option<vizier_rules::Register> {
+        match self {
+            Self::Source => scope.bindings.source_characteristics(&mut scope.emitter),
+            Self::Target(slot, index) => {
+                let target = scope.bindings.target(*slot, *index)?;
+                Some(super::object_condition::target_information(
+                    scope,
+                    target.register,
+                ))
+            }
+            Self::Event(object) => super::object_refs::event_object(scope, object),
+        }
+    }
+}
+
+/// Whether a test reads only types, subtypes and the controller, which last
+/// known information keeps.
 fn printed(filter: &ir::ObjectFilter) -> bool {
     if let ir::ObjectFilter::AllOf(parts) | ir::ObjectFilter::AnyOf(parts) = filter {
         parts.iter().all(printed)
     } else {
         matches!(
             filter,
-            ir::ObjectFilter::CardType(_) | ir::ObjectFilter::Subtype(_)
+            ir::ObjectFilter::CardType(_)
+                | ir::ObjectFilter::Subtype(_)
+                | ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                    ir::PlayerRef::AbilityController
+                ))
         )
     }
 }

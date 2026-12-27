@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOC.hateful-eidolon";
+case = "The death of an enchanted creature draws one card for each Aura that the controller of the Eidolon had on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hateful Eidolon"];
+covers = ["603.10a", "608.2h", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 3, colorless: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "a3b39590-34b7-4fd0-877f-748e6df30e88" as $eidolon { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "090d88a9-7f2d-4bd1-a30a-7c48d05068be" as $unholy { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $elsewhere { owner = A; zone = hand; }
+  card oracle "2ef8ebc9-4f95-42f8-86e6-85eff0b8f021" as $claws { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $holy targeting $bear;
+  A cast $unholy targeting $bear;
+  A cast $elsewhere targeting $mine;
+  A pass priority;
+  B cast $claws targeting $bear;
+  A cast $murder targeting $bear;
+  A pass priority;
+  B pass priority;
+}

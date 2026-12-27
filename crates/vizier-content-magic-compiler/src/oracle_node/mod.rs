@@ -663,6 +663,8 @@ mod sequence_sacrifice_tests;
 #[cfg(test)]
 mod sequences_tests;
 #[cfg(test)]
+mod sets57_tests;
+#[cfg(test)]
 mod shared_filters_tests;
 pub(crate) mod shared_objects;
 pub(crate) mod siege;

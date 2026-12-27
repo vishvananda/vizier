@@ -1,0 +1,53 @@
+//! The sets, conditions and values that this family of owners lowers.
+
+use crate::CardSource;
+
+fn printed(type_line: &str, text: &str) -> CardSource {
+    let mut source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000005701",
+        "name": "Node Probe",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "type_line": type_line,
+        "oracle_text": text,
+    }))
+    .expect("card source");
+    if type_line.contains("Creature") {
+        source.power = Some("1".into());
+        source.toughness = Some("1".into());
+    }
+    source
+}
+
+fn refused(source: &CardSource) -> bool {
+    let audits = crate::OracleGrammarCompiler::shared()
+        .expect("grammar")
+        .audit_nodes(source)
+        .expect("audit");
+    audits.iter().any(|audit| !audit.refusals.is_empty())
+}
+
+#[test]
+fn attachments_of_a_target_or_of_the_creature_that_died_are_read() {
+    for source in [
+        printed(
+            "Instant",
+            "Destroy target nonblack creature. It can't be regenerated. \
+             You gain control of all Equipment that were attached to it.",
+        ),
+        printed(
+            "Creature — Spirit",
+            "Whenever an enchanted creature dies, draw a card for each Aura you \
+             controlled that was attached to it.",
+        ),
+    ] {
+        assert!(!refused(&source), "{:?}", source.oracle_text);
+    }
+    // A departed attachment keeps no tapped state to test.
+    let tapped = printed(
+        "Instant",
+        "Destroy target nonblack creature. It can't be regenerated. \
+         You gain control of all tapped Equipment that were attached to it.",
+    );
+    assert!(refused(&tapped), "{:?}", tapped.oracle_text);
+}
