@@ -558,7 +558,11 @@ fn linear_prefix(
     else {
         return None;
     };
-    (rebuilt == *evaluation).then_some((prior, true, historical_queries))
+    crate::game::resolution_evaluation::same_read(engine, &rebuilt, evaluation).then_some((
+        prior,
+        true,
+        historical_queries,
+    ))
 }
 
 /// The record of a pause that holds objects the viewer may not see, such as

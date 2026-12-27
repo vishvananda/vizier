@@ -3,16 +3,18 @@
 //! evaluation and goes on at its next instruction when the body has resolved.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use std::collections::BTreeSet;
+
 use vizier_core::ObjectId;
-use vizier_rules::register_flow;
+use vizier_rules::{Operation, register_flow};
 
 use super::{context, modal};
 use crate::game::command::InitialPlan;
 use crate::game::evaluator::sequence::block_at;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    CallerFrame, CauseRef, CommittedEvent, MAXIMUM_CALLER_FRAMES, MagicEventKind, MagicState,
-    ObjectReference, ProgramEvaluation, RulesSource,
+    CallerFrame, CauseRef, CommittedEvent, EvaluationValue, MAXIMUM_CALLER_FRAMES, MagicEventKind,
+    MagicState, ObjectReference, ProgramEvaluation, RulesSource, TargetRef,
 };
 
 /// The state after the resolution went into a body or came back from one.
@@ -108,7 +110,9 @@ pub(super) fn enter(
         .and_then(|work| work.checked_sub(waiting))
         .ok_or(EngineFault::ProgramEvaluation)?;
     std::mem::swap(evaluation, &mut started);
-    forget_unread(engine, &mut started)?;
+    engine.query_staged_state_with_cursor(next.clone(), None, |view| {
+        forget_departed(view, &mut started)
+    })?;
     evaluation.caller = Some(Box::new(CallerFrame {
         object,
         since,
@@ -126,10 +130,12 @@ pub(super) fn enter(
     ))
 }
 
-/// A waiting resolution keeps only the registers that an instruction after
-/// its cursor reads. So it names no object that its players may no longer
-/// see, such as a creature that left the battlefield.
-fn forget_unread(engine: &MagicEngine, waiting: &mut ProgramEvaluation) -> Result<(), EngineFault> {
+/// The registers that an instruction after the cursor of `waiting` reads, and
+/// whether no instruction is left.
+fn read_later(
+    engine: &MagicEngine,
+    waiting: &ProgramEvaluation,
+) -> Result<(BTreeSet<u16>, bool), EngineFault> {
     let (program, _) = engine
         .pack
         .verified_program(waiting.program)
@@ -139,7 +145,7 @@ fn forget_unread(engine: &MagicEngine, waiting: &mut ProgramEvaluation) -> Resul
         .ok()
         .and_then(|next| program.operations.get(next..))
         .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let mut read = register_flow::live_at_start(root);
+    let mut read: BTreeSet<u16> = register_flow::live_at_start(root).into_keys().collect();
     for frame in &cursor.frames {
         let block = block_at(&program.operations, &frame.path)
             .map_err(|_| EngineFault::InvalidInFlightCursor)?;
@@ -147,19 +153,109 @@ fn forget_unread(engine: &MagicEngine, waiting: &mut ProgramEvaluation) -> Resul
             .ok()
             .and_then(|next| block.get(next..))
             .ok_or(EngineFault::InvalidInFlightCursor)?;
-        read.extend(register_flow::live_at_start(rest));
+        read.extend(register_flow::live_at_start(rest).into_keys());
         // A loop and a group run their block again from its start.
         if frame.iteration.is_some() || frame.group.is_some() {
-            read.extend(register_flow::live_at_start(block));
+            read.extend(register_flow::live_at_start(block).into_keys());
         }
     }
+    let finished = cursor.frames.is_empty()
+        && root
+            .iter()
+            .all(|operation| matches!(operation, Operation::Return));
+    Ok((read, finished))
+}
+
+/// Whether the value names an object that is no longer where it was.
+fn names_departed(view: &MagicEngine, value: &EvaluationValue) -> bool {
+    let query = view.rules_query();
+    let departed = |reference: &ObjectReference| !matches!(reference, ObjectReference::Live(object) if query.object(*object).is_some());
+    let departed_target = |target: &TargetRef| matches!(target, TargetRef::Object(object) if query.object(*object).is_none());
+    match value {
+        EvaluationValue::Object(reference) => departed(reference),
+        EvaluationValue::ObjectSet(references) => references.iter().any(departed),
+        EvaluationValue::Target(target) => departed_target(target),
+        EvaluationValue::TargetSet(targets) => targets.iter().any(departed_target),
+        EvaluationValue::ResolvedDamage(outcome) => outcome
+            .recipients
+            .iter()
+            .any(|recipient| departed_target(&recipient.target)),
+        EvaluationValue::Bool(_)
+        | EvaluationValue::CardName(_)
+        | EvaluationValue::Color(_)
+        | EvaluationValue::BasicLandType(_)
+        | EvaluationValue::DecisionOptions(_)
+        | EvaluationValue::CounterKindOptions(_)
+        | EvaluationValue::CounterKind(_)
+        | EvaluationValue::PendingChoice(_)
+        | EvaluationValue::Int(_)
+        | EvaluationValue::Player(_)
+        | EvaluationValue::Ability(_)
+        | EvaluationValue::Region(_)
+        | EvaluationValue::TokenDefinition(_)
+        | EvaluationValue::Duration(_)
+        | EvaluationValue::ScheduleBoundary(_)
+        | EvaluationValue::EntryValueDomain(_)
+        | EvaluationValue::VoteDomain(_)
+        | EvaluationValue::CapturedRule(_)
+        | EvaluationValue::CombatMembership(_)
+        | EvaluationValue::PlayerSet(_)
+        | EvaluationValue::Subtype(_)
+        | EvaluationValue::CreatureType(_)
+        | EvaluationValue::DamageResult(_) => false,
+    }
+}
+
+/// A waiting resolution keeps no register that names a departed object and
+/// that no instruction after its cursor reads. So it names no object that its
+/// players may no longer see, such as a creature that left the battlefield. It
+/// keeps the other values, which show how it came to its next question.
+fn forget_departed(view: &MagicEngine, waiting: &mut ProgramEvaluation) -> Result<(), EngineFault> {
+    let (read, finished) = read_later(view, waiting)?;
     let values = &mut waiting.continuation.registers.values;
-    for (index, value) in values.iter_mut().enumerate() {
-        if !u16::try_from(index).is_ok_and(|index| read.contains_key(&index)) {
-            *value = None;
+    for (index, slot) in values.iter_mut().enumerate() {
+        if !u16::try_from(index).is_ok_and(|index| read.contains(&index))
+            && (finished
+                || slot
+                    .as_ref()
+                    .is_some_and(|value| names_departed(view, value)))
+        {
+            *slot = None;
         }
     }
     Ok(())
+}
+
+/// Whether a rebuilt evaluation is the one that waits, apart from registers
+/// that no instruction after the cursor reads. A resolution that waited for an
+/// event body can lack some of those.
+pub(in crate::game) fn same_read(
+    engine: &MagicEngine,
+    rebuilt: &ProgramEvaluation,
+    waiting: &ProgramEvaluation,
+) -> bool {
+    if rebuilt == waiting {
+        return true;
+    }
+    let kept = |evaluation: &ProgramEvaluation| {
+        let (read, _) = read_later(engine, evaluation).ok()?;
+        let mut kept = evaluation.clone();
+        let registers = &mut kept.continuation.registers.values;
+        for (index, slot) in registers.iter_mut().enumerate() {
+            if !u16::try_from(index).is_ok_and(|index| read.contains(&index)) {
+                *slot = None;
+            }
+        }
+        while registers.last() == Some(&None) {
+            registers.pop();
+        }
+        kept.continuation
+            .state
+            .invalid_registers
+            .retain(|index| read.contains(index));
+        Some(kept)
+    };
+    kept(rebuilt).is_some_and(|rebuilt| kept(waiting) == Some(rebuilt))
 }
 
 /// Go back to the resolution that waits for the body that just resolved.

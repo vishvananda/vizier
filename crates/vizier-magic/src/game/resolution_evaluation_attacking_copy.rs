@@ -108,7 +108,8 @@ pub(in crate::game) fn rebuild(
 pub(in crate::game) fn public(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
     instruction(cursor).is_some()
         && cursor.evaluation.as_ref().is_some_and(|retained| {
-            rebuild(engine, cursor.subject.object()).is_ok_and(|fresh| fresh == *retained)
+            rebuild(engine, cursor.subject.object())
+                .is_ok_and(|fresh| super::same_read(engine, &fresh, retained))
         })
         && instruction(cursor).is_some_and(|request| validate(engine, cursor, request).is_ok())
 }

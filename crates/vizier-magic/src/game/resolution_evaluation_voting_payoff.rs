@@ -145,7 +145,7 @@ pub(in crate::game) fn recover(
         }
         e.continuation.state.remaining_work = 0;
     }
-    if actual != expected {
+    if !super::same_read(engine, &expected, &actual) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(progress)

@@ -395,7 +395,7 @@ pub(super) fn committed(engine: &MagicEngine) -> Result<Option<CommittedMill>, E
     }
     .public_arrivals(query, events)?;
     let rebuilt = rebuild_from_public(engine, stack, request.player, &public_arrivals)?;
-    if &rebuilt != evaluation {
+    if !crate::game::resolution_evaluation::same_read(engine, &rebuilt, evaluation) {
         return Err(INVALID);
     }
     Ok(Some(CommittedMill {

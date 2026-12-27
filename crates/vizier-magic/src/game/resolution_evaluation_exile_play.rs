@@ -450,7 +450,7 @@ pub(in crate::game) fn land_entry_parent(
         request.count,
     )
     .ok()?;
-    (rebuilt == *evaluation).then_some(parent)
+    super::same_read(engine, &rebuilt, evaluation).then_some(parent)
 }
 
 fn play_land(

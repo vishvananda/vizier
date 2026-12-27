@@ -2142,6 +2142,7 @@ fn evaluate_step(
 
 #[path = "resolution_evaluation_body.rs"]
 mod body;
+pub(in crate::game) use body::same_read;
 
 #[path = "resolution_evaluation_counter_receipt.rs"]
 mod counter_receipt;

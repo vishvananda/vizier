@@ -10,6 +10,7 @@ use super::{
 };
 use crate::game::analysis::simulation_actions::Context;
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use crate::game::resolution_evaluation::same_read;
 use crate::state::{EvaluationRequest, ObjectRole, RegionScope, VisibilityPolicy, ZoneKind};
 use crate::{AnalysisHandle, CommandOrigin, MagicEngine, SimulationError};
 use vizier_content_magic::CardDefId;
@@ -472,7 +473,7 @@ fn evaluated_origin(
             chosen,
         )
         .ok()?;
-        return (rebuilt == *evaluation && engine.validate_in_flight().is_ok())
+        return (same_read(engine, &rebuilt, evaluation) && engine.validate_in_flight().is_ok())
             .then_some(SemanticObjectChoiceOrigin::Direct);
     }
     // A return from exile is an action of the rules. Its one question over
@@ -511,7 +512,7 @@ fn evaluated_origin(
                 cursor.decision_player,
             )
             .ok()?;
-            (chosen.is_empty() && rebuilt == *evaluation)
+            (chosen.is_empty() && same_read(engine, &rebuilt, evaluation))
                 .then_some(SemanticObjectChoiceOrigin::EvaluatedBlight)
         }
         EvaluationRequest::CloakSubset(player) => {
@@ -522,9 +523,11 @@ fn evaluated_origin(
                 evaluation.mode_ordinal,
             )
             .ok()?;
-            (rebuilt == *evaluation).then_some(SemanticObjectChoiceOrigin::EvaluatedCloakSubset {
-                mode_position: evaluation.mode_ordinal,
-            })
+            same_read(engine, &rebuilt, evaluation).then_some(
+                SemanticObjectChoiceOrigin::EvaluatedCloakSubset {
+                    mode_position: evaluation.mode_ordinal,
+                },
+            )
         }
         EvaluationRequest::DrawCast(_) => Some(SemanticObjectChoiceOrigin::EvaluatedDrawCast),
         EvaluationRequest::Populate(request) => {
@@ -576,7 +579,7 @@ fn evaluated_origin(
                 cursor.decision_player,
             )
             .ok()?;
-            (rebuilt == *evaluation
+            (same_read(engine, &rebuilt, evaluation)
                 || crate::game::resolution_evaluation::equivalent_region_card_pending(
                     engine, &rebuilt, evaluation,
                 ))
@@ -599,7 +602,7 @@ fn evaluated_origin(
                 cursor.decision_player,
             )
             .ok()?;
-            (rebuilt == *evaluation
+            (same_read(engine, &rebuilt, evaluation)
                 || crate::game::resolution_evaluation::equivalent_region_card_pending(
                     engine, &rebuilt, evaluation,
                 ))
@@ -614,7 +617,8 @@ fn evaluated_origin(
                 cursor.decision_player,
             )
             .ok()?;
-            (rebuilt == *evaluation).then_some(SemanticObjectChoiceOrigin::EvaluatedRandomHandLife)
+            same_read(engine, &rebuilt, evaluation)
+                .then_some(SemanticObjectChoiceOrigin::EvaluatedRandomHandLife)
         }
         EvaluationRequest::EntryInteger(_)
             if chosen.is_empty()
