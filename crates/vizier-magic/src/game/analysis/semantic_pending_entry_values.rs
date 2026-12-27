@@ -54,7 +54,10 @@ pub(in crate::game::analysis) fn pending_entry_values(
         || !cursor.object_group_selections.is_empty()
         || !cursor.discard_placement_selections.is_empty()
         || !cursor.rule_replacement_selections.is_empty()
-        || (progress.copy.is_some() && spell_copy.is_none())
+        // The root reads the values of a copied spell from the spell itself.
+        || (progress.copy.is_some()
+            && spell_copy.is_none()
+            && progress.copy.as_ref() != crate::game::entry_values::carried_copy(engine, object))
         || (!progress.designations.is_empty() && !effect_entry)
         || (!progress.chosen.is_empty()
             && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
