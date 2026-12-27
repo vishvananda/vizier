@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.ONE.kinzu-of-the-bleak-coven-card-gone";
+case = "A card that left the graveyard in response makes no token, and the next death does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Kinzu of the Bleak Coven"];
+covers = ["400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "e4f4c41b-2533-497f-96bb-7083ef597268" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9db5aa54-3deb-45ee-82a2-e88a4367c6d9" as $purge { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; }
+}
+
+actions {
+  A activate $m1 ability printed 1;
+  A cast $shock targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $s1 ability printed 1;
+  B cast $purge targeting $bear;
+  A activate $m2 ability printed 1;
+  A cast $shock2 targeting $bear2;
+  A choose for $card choice 0 = true;
+}

@@ -2668,6 +2668,7 @@ fn lower_frame_once(
             || scope.attached_destroy_damage_complete)
             && scope.emitter.is_sole_program());
     let mut resolution = finish_program(lowering, &mut scope, program, complete, complete_hand)?;
+    super::event_successor::bind_card_of_departed(&mut scope, &mut resolution);
     if super::staged_actions::stage(&mut resolution) {
         scope.object_choice = None;
     }
