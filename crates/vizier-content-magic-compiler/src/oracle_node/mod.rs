@@ -306,6 +306,7 @@ mod filtered_history;
 mod filters34_tests;
 mod fixed_group;
 mod flow;
+mod forage;
 #[cfg(test)]
 mod object_filters_tests;
 mod performed;

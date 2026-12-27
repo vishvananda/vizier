@@ -72,3 +72,16 @@ fn an_unread_offer_of_an_exile_until_the_source_leaves_is_a_may() {
          card from it until this creature leaves the battlefield.",
     );
 }
+
+#[test]
+fn a_forage_is_a_payment_of_one_of_two_costs() {
+    lowers(
+        "Creature — Frog",
+        "Reach\nWhen this creature enters, you may forage. If you do, draw a card.",
+    );
+    lowers(
+        "Creature — Raccoon",
+        "When this creature enters, you may forage. When you do, return target permanent card \
+         from your graveyard to your hand.",
+    );
+}
