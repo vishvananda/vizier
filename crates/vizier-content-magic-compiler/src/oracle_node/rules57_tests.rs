@@ -73,3 +73,11 @@ fn an_offered_cast_keeps_its_mana_spending_term() {
         Some(offer)
     );
 }
+
+#[test]
+fn a_time_and_a_count_of_casts_of_one_sentence_join() {
+    lowers(
+        "Enchantment",
+        "You can cast spells only during your turn and you can cast no more than two spells each turn.\nYou may cast spells with mana value less than or equal to the number of lands you control without paying their mana costs.",
+    );
+}

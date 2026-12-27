@@ -391,6 +391,7 @@ impl ReleaseFlags {
             }
             _ => {}
         }
+        self.set(GUARDED_STATICS, counts_inline(program));
         self.set(
             STATIC_MANA_PERMISSIONS,
             decode_static_mana_permission(program).is_ok(),
@@ -1206,6 +1207,22 @@ fn guards_static(ability: &AbilityDefinition) -> bool {
                     matches!(condition.quantifier, PermanentSetQuantifier::Program(_))
                 })
         })
+}
+
+/// Whether the engine runs a part of this program to count a number of a
+/// static rule: the bound of an offered cost or an operand of a block rule.
+fn counts_inline(program: &vizier_rules::Program) -> bool {
+    use crate::{RuleOperand, StaticOperation};
+    crate::offer_bound(program).is_some()
+        || matches!(
+            crate::static_block_rule::decode(program),
+            Some(
+                StaticOperation::CantBeBlockedByDescribed { operands, .. }
+                    | StaticOperation::CantBlockDescribed { operands, .. }
+                    | StaticOperation::RequiredBlockers { operands, .. }
+                    | StaticOperation::DraggedAttackers { operands, .. }
+            ) if operands.iter().any(|operand| matches!(operand, RuleOperand::Counted { .. }))
+        )
 }
 
 /// Whether a mana ability has a condition that counts objects.
