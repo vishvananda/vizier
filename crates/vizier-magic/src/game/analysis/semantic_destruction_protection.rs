@@ -24,6 +24,7 @@ pub enum SemanticDestructionProtectionOption {
     ShieldCounter(AnalysisHandle),
     /// The rule of the permanent that regenerates it.
     StaticRegeneration(AnalysisHandle),
+    CounterRemoval(AnalysisHandle),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,6 +67,10 @@ pub(in crate::game::analysis) fn bind_option(
         ReplacementChoiceKind::Regeneration => Protection::Regeneration(effect()?),
         ReplacementChoiceKind::UmbraArmor => Protection::UmbraArmor(permanent()?),
         ReplacementChoiceKind::AuraIndestructible => Protection::AuraIndestructible(permanent()?),
+        // Only a rule of another permanent has no effect.
+        ReplacementChoiceKind::DestructionRemoveDamage if option.effect.is_none() => {
+            Protection::CounterRemoval(permanent()?)
+        }
         ReplacementChoiceKind::DestructionRemoveDamage => Protection::DamageRemoval(effect()?),
         ReplacementChoiceKind::ShieldCounter => Protection::ShieldCounter(permanent()?),
         ReplacementChoiceKind::SkipDraw

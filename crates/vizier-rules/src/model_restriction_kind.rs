@@ -347,6 +347,9 @@ tagged_kinds! {
         /// The named players can't draw more than this many cards each turn
         /// (rules 101.2 and 121.1).
         DrawLimitPerTurn = 246,
+        /// Another creature of the controller loses its +1/+1 counters and its
+        /// damage instead of being destroyed.
+        CountersReplaceDestruction = 196,
         /// The source is regenerated when it would be destroyed.
         RegeneratesWhenDestroyed = 247,
         /// The named players skip each extra turn that they would begin
@@ -579,6 +582,7 @@ impl RestrictionKind {
             | Self::SourceToLibraryShuffled
             | Self::SourceLeavesBattlefieldExile
             | Self::RegeneratesWhenDestroyed
+            | Self::CountersReplaceDestruction
             | Self::BeginGameOnBattlefield
             | Self::PlayWithHandRevealed
             | Self::ReplaceDrawWithRevealTopCreature

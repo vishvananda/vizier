@@ -1,6 +1,7 @@
 //! Object-event restrictions supported by the battlefield catalog slot.
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
-use oracle_ir_grammar::model::ir;
+use oracle_ir::counter::CounterKind;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -36,6 +37,21 @@ pub(super) fn lower(
     if lowering.battlefield_only() && regenerates_source(event, body) {
         let program = super::super::mechanic_cast::restriction(
             vizier_rules::RestrictionKind::RegeneratesWhenDestroyed,
+            &[],
+        );
+        return Ok(NodeAbility::Static(super::super::NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            zones: None,
+            program,
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }));
+    }
+    if lowering.battlefield_only() && sheds_counters(event, body) {
+        let program = super::super::mechanic_cast::restriction(
+            vizier_rules::RestrictionKind::CountersReplaceDestruction,
             &[],
         );
         return Ok(NodeAbility::Static(super::super::NodeStatic {
@@ -90,6 +106,65 @@ fn replaced_action(event: ir::ReplacedObjectEvent) -> Option<vizier_content_magi
         | ir::ReplacedObjectEvent::BecomesTapped
         | ir::ReplacedObjectEvent::AssignsCombatDamage => None,
     }
+}
+
+/// "If another creature you control with a +1/+1 counter on it would be
+/// destroyed, instead remove all +1/+1 counters from it and all damage
+/// already dealt to it is healed" (rule 614.1a).
+fn sheds_counters(event: &ir::ReplacementEvent, body: &ir::Program) -> bool {
+    let ir::ReplacementEvent::Object {
+        event: ir::ReplacedObjectEvent::Destroyed,
+        objects: ir::ObjectFilter::AllOf(parts),
+    } = event
+    else {
+        return false;
+    };
+    if !matches!(
+        parts.as_slice(),
+        [
+            ir::ObjectFilter::CardType(CardType::Creature),
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+            ir::ObjectFilter::Not(other),
+            ir::ObjectFilter::Counters {
+                kind: Some(CounterKind::PowerToughness(1, 1)),
+                comparison: ir::Comparison::GreaterOrEqual,
+                value,
+            },
+        ] if matches!(other.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+            && matches!(value, ir::Expr::Constant(1))
+    ) {
+        return false;
+    }
+    let [cancel, remove, heal] = body.instructions.as_slice() else {
+        return false;
+    };
+    matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && matches!(
+            remove,
+            ir::Instruction::Effect {
+                operation: ir::Operation::RemoveCounters { removals },
+                ..
+            } if matches!(
+                removals.as_slice(),
+                [ir::CounterRemoval {
+                    amount: ir::CounterAmount::All,
+                    kind: Some(CounterKind::PowerToughness(1, 1)),
+                    recipients: ir::Recipients::Objects(ir::ObjectSet::One(
+                        ir::ObjectRef::EventSubject
+                    )),
+                    ..
+                }]
+            )
+        )
+        && matches!(
+            heal,
+            ir::Instruction::Effect {
+                operation: ir::Operation::RemoveMarkedDamage {
+                    objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
+                },
+                ..
+            }
+        )
 }
 
 /// "If this creature would be destroyed, regenerate it" (rules 614.1a and

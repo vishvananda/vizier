@@ -22,3 +22,19 @@ fn a_counter_rule_can_name_modular_as_its_cause() {
          creature you control, twice that many +1/+1 counters are put on it instead."
     ));
 }
+
+/// The counter rule that replaces a destruction names another creature of the
+/// controller, not the permanent itself.
+#[test]
+fn a_counter_rule_can_replace_the_destruction_of_another_creature() {
+    assert!(lowers(
+        "If another creature you control with a +1/+1 counter on it would be \
+         destroyed, instead remove all +1/+1 counters from it and all damage \
+         already dealt to it is healed."
+    ));
+    assert!(!lowers(
+        "If a creature you control with a +1/+1 counter on it would be destroyed, \
+         instead remove all +1/+1 counters from it and all damage already dealt \
+         to it is healed."
+    ));
+}

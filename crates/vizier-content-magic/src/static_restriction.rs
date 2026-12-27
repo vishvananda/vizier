@@ -603,6 +603,9 @@ pub enum StaticRestriction {
     SourceLeavesBattlefieldExile,
     /// "If this creature would be destroyed, regenerate it."
     RegeneratesWhenDestroyed,
+    /// "If another creature you control with a +1/+1 counter on it would be
+    /// destroyed, instead remove the counters and heal it."
+    CountersReplaceDestruction,
     /// The named players skip each extra turn that they would begin.
     SkipExtraTurns {
         subject: StaticPlayerReference,
@@ -1735,6 +1738,18 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         return inputs
             .is_empty()
             .then_some(StaticRestriction::SourceLeavesBattlefieldExile);
+    }
+    if let [
+        Operation::EmitRestriction {
+            kind: RestrictionKind::CountersReplaceDestruction,
+            inputs,
+        },
+        Operation::Return,
+    ] = operations
+    {
+        return inputs
+            .is_empty()
+            .then_some(StaticRestriction::CountersReplaceDestruction);
     }
     if let [
         Operation::EmitRestriction {
