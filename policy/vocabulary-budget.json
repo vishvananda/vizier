@@ -1512,6 +1512,15 @@
         "\"You control target player during that player's next turn\" (`oracle_node/players.rs`).",
         "ControlPlayerToPlayChosenHandCard controls one player only while that player plays one chosen card."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "GrantExtraTurnAfterNext",
+      "operation": "Give a player an extra turn that is taken after the next turn that the player takes (rule 500.7).",
+      "consumers": [
+        "\"After that turn, that player takes an extra turn\" (`oracle_node/keyword_action.rs`).",
+        "GrantExtraTurn gives a turn that is taken next, before the turn that the text names."
+      ]
     }
   ]
 }

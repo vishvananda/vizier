@@ -79,25 +79,31 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                     return Err(TurnMapError::CollapsedSkippedParts);
                 }
             }
+            let mut grant_mapped = |grant: &TurnGrant<R, T>| {
+                let TurnGrant {
+                    player,
+                    source,
+                    created_at,
+                } = grant;
+                Ok(TurnGrant {
+                    player: *player,
+                    source: source
+                        .as_ref()
+                        .map(|value| mapper.reference(value))
+                        .transpose()?,
+                    created_at: mapper.timestamp(created_at)?,
+                })
+            };
             let extras = TurnScheduleExtras {
                 upcoming_turns: schedule
                     .upcoming_turns
                     .iter()
-                    .map(|grant| {
-                        let TurnGrant {
-                            player,
-                            source,
-                            created_at,
-                        } = grant;
-                        Ok(TurnGrant {
-                            player: *player,
-                            source: source
-                                .as_ref()
-                                .map(|value| mapper.reference(value))
-                                .transpose()?,
-                            created_at: mapper.timestamp(created_at)?,
-                        })
-                    })
+                    .map(&mut grant_mapped)
+                    .collect::<Result<_, M::Error>>()?,
+                turns_after_next: schedule
+                    .turns_after_next
+                    .iter()
+                    .map(&mut grant_mapped)
                     .collect::<Result<_, M::Error>>()?,
                 skipped: mapped_skips,
                 extra_phases: schedule

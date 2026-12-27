@@ -456,6 +456,7 @@ pub(super) fn plan(
         CoreActionEffect::WinGame { .. }
         | CoreActionEffect::EndTheTurn
         | CoreActionEffect::GrantExtraTurn { .. }
+        | CoreActionEffect::GrantExtraTurnAfterNext { .. }
         | CoreActionEffect::ControlPlayer { .. }
         | CoreActionEffect::ExchangeControl { .. }
         | CoreActionEffect::SkipTurnPart { .. }

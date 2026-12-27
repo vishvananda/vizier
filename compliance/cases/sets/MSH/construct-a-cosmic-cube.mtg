@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MSH.construct-a-cosmic-cube";
+case = "The seventh plan counter gives control of the next turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Construct a Cosmic Cube"];
+covers = ["603.12", "723.1", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1 };
+  card oracle "369aa9a6-af8a-432c-adff-ced2bb203dc7" as $cube { owner = A; controller = A; zone = battlefield; counters = {"plan": 6}; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $draw { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A cast $draw;
+  A choose for $cube choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $land;
+}

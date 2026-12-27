@@ -575,6 +575,16 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
             hash.tag(1);
         }
         super::player_control::hash(hash, &schedule.controls);
+        // Written only when present, so that other states keep their hash.
+        if !schedule.turns_after_next.is_empty() {
+            hash.tag(3);
+            hash_len(hash, schedule.turns_after_next.len());
+            for turn in &schedule.turns_after_next {
+                hash.u32(turn.player.0);
+                hash_option_object_reference(hash, turn.source.as_ref());
+                hash.provenance_timestamp(turn.created_at);
+            }
+        }
     } else {
         hash_len(hash, 0);
         hash_len(hash, 0);

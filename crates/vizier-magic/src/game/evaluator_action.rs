@@ -674,6 +674,14 @@ fn evaluate_basic_action(
             );
             Ok(())
         }
+        (ActionKind::GrantExtraTurnAfterNext, [player]) => {
+            effects.push(ProgramEffect::CoreAction(
+                CoreActionEffect::GrantExtraTurnAfterNext {
+                    player: player_value(registers, player.index)?,
+                },
+            ));
+            Ok(())
+        }
         (ActionKind::ControlPlayerNextTurn, [controller, player]) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::ControlPlayer {
                 controller: player_value(registers, controller.index)?,

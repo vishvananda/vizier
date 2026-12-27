@@ -430,10 +430,17 @@ fn update_scheduled_sources(state: &mut MagicState, transition: &ZoneTransition)
     };
     for (_, flow) in game.flows.iter_mut() {
         if let Some(schedule) = flow.turn.schedule.as_deref_mut() {
-            for turn in &mut schedule.upcoming_turns {
+            for turn in schedule
+                .upcoming_turns
+                .iter_mut()
+                .chain(&mut schedule.turns_after_next)
+            {
                 if let Some(source) = &mut turn.source {
                     update_object_reference(source, transition);
                 }
+            }
+            for control in &mut schedule.controls {
+                update_object_reference(&mut control.source, transition);
             }
             for phase in &mut schedule.extra_phases {
                 update_object_reference(&mut phase.source, transition);
