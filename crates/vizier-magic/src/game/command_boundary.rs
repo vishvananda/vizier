@@ -785,7 +785,12 @@ impl MagicEngine {
                     player: work.meta.player,
                     ..stored.meta
                 } == work.meta
-                    || stored.resumes.iter().any(|answer| answer.meta == work.meta))
+                    || stored.resumes.iter().any(|answer| {
+                        MagicCommandMeta {
+                            base_revision: work.meta.base_revision,
+                            ..answer.meta
+                        } == work.meta
+                    }))
         });
         let owner = owners.next()?;
         owners.next().is_none().then_some(owner)
