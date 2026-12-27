@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.marvel-boy-noh-varr-opponent-and-other-ability";
+case = "A creature of the opponent and another kind of ability give no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Marvel Boy, Noh-Varr"];
+covers = ["603.2", "702.193a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1, red: 6 };
+  mana B = { white: 1 };
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "7a315db3-e66c-4648-b7a0-5aef2ce9b580" as $marvel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a257426d-70c9-4d58-bd8b-97ec38f6e133" as $villain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $lions;
+  B pass priority;
+  A activate $stone ability printed 2;
+  B pass priority;
+  A activate $villain ability printed 2;
+}

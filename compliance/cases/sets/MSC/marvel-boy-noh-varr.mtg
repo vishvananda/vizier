@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.marvel-boy-noh-varr";
+case = "Marvel Boy does not count its own entry, then grows for another creature and for a power-up ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Marvel Boy, Noh-Varr"];
+covers = ["603.2", "603.6a", "702.193a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 2, red: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "7a315db3-e66c-4648-b7a0-5aef2ce9b580" as $marvel { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lions { owner = A; zone = hand; }
+  card oracle "a257426d-70c9-4d58-bd8b-97ec38f6e133" as $villain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $marvel;
+  A cast $lions;
+  A activate $villain ability printed 2;
+}

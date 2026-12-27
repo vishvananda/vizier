@@ -1234,10 +1234,14 @@ fn alternatives(
     // Activation and other events can record different player roles. The
     // multi-event frame does not yet bind a separate controller for all
     // alternatives, so a body reading "you" could otherwise use an event player.
+    // "Whenever you activate" records the controller, who is that player.
     if lowered.iter().any(|trigger| {
         std::iter::once(&trigger.spec)
             .chain(&trigger.alternatives)
-            .any(|spec| spec.event == TriggerEventKind::AbilityActivated)
+            .any(|spec| {
+                spec.event == TriggerEventKind::AbilityActivated
+                    && spec.controller_scope != TriggerControllerScope::SourceController
+            })
     }) {
         return Err(lowering.refuse(
             TYPE,
