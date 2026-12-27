@@ -50,3 +50,10 @@ fn a_declaration_of_all_your_creatures_lowers() {
         "Whenever all creatures you control attack, draw a card."
     ));
 }
+
+#[test]
+fn a_hit_of_a_subtype_names_its_dealer_beside_a_token() {
+    assert!(admitted(
+        "Whenever a Knight you control deals combat damage to a player, put a +1/+1 counter on that creature and create a Blood token."
+    ));
+}
