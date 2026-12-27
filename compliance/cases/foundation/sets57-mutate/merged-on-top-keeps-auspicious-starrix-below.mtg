@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.sets57.merged_on_top_keeps_auspicious_starrix_below";
+case = "Auspicious Starrix below a later card still exiles until two permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mutate", "persistence:mutation_triggers_below"];
+covers = ["702.140a", "702.140e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 12, green: 12, blue: 12, colorless: 12 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2" as $first { owner = A; zone = hand; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $parcel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la4; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb4; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $first choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $parcel choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $parcel choice 0 = 1;
+  checkpoint;
+  A pass priority; B pass priority;
+}
