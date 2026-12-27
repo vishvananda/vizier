@@ -109,6 +109,15 @@ pub(super) fn collect(
     event: &CommittedEvent,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
+    if !pack.has_ward_or_target_triggers() {
+        return Ok(());
+    }
+    if !crate::state::verifying_memos()
+        && state.instances.len() == 1
+        && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules)
+    {
+        return Ok(());
+    }
     let observations = observations(state, &event.kind);
     for observed in observations {
         let Some(stack) = state.objects().get(observed.stack) else {

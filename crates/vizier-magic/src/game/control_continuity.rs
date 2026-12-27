@@ -143,6 +143,10 @@ impl Pending {
         Self::default()
     }
 
+    pub(super) fn is_empty(&self) -> bool {
+        self.transitions.is_empty() && self.retirements.is_empty()
+    }
+
     /// Keep the slot live until every effect with a reserved arena ID
     /// has been inserted. Stop observing immediately, including later
     /// events in the same prepared group.

@@ -107,29 +107,46 @@ pub(super) fn preparatory_mutations(
         return Ok(Vec::new());
     }
     let (pack, rules) = (queries.pack, queries.rules);
-    let limits = super::trigger_once_each_turn::expired(state, queries)?;
-    if !limits.is_empty() {
-        return Ok(limits);
+    if state.has_objects_with_designations() {
+        let limits = super::trigger_once_each_turn::expired(state, queries)?;
+        if !limits.is_empty() {
+            return Ok(limits);
+        }
     }
-    let bestow = super::bestow::end_mutations(state, queries)?;
-    if !bestow.is_empty() {
-        return Ok(bestow);
+    if state.has_objects_cast_with(crate::state::BESTOW_CAST) {
+        let bestow = super::bestow::end_mutations(state, queries)?;
+        if !bestow.is_empty() {
+            return Ok(bestow);
+        }
     }
-    let dungeons = super::dungeon::state_based_mutations(state, queries)?;
-    if !dungeons.is_empty() {
-        return Ok(dungeons);
+    if !state.active_instance().dungeons.is_empty() {
+        let dungeons = super::dungeon::state_based_mutations(state, queries)?;
+        if !dungeons.is_empty() {
+            return Ok(dungeons);
+        }
     }
-    let storied = super::storied::permanent_mutations(state, pack, rules, checked)?;
-    if !storied.is_empty() {
-        return Ok(storied);
+    if pack.storied_keyword.is_some() {
+        let storied = super::storied::permanent_mutations(state, pack, rules, checked)?;
+        if !storied.is_empty() {
+            return Ok(storied);
+        }
     }
-    let ascend = super::ascend::permanent_mutations(state, pack, rules, checked)?;
-    if !ascend.is_empty() {
-        return Ok(ascend);
+    if pack.ascend_keyword.is_some() {
+        let ascend = super::ascend::permanent_mutations(state, pack, rules, checked)?;
+        if !ascend.is_empty() {
+            return Ok(ascend);
+        }
     }
-    let mut changes = expired_conditional_effects(state, pack, rules)?;
-    changes.extend(super::linked_exile::release_mutations(state, pack, rules)?);
-    changes.extend(super::soulbond::invalid_relations(state, pack, rules)?);
+    let mut changes = if state.effects().is_empty() {
+        Vec::new()
+    } else {
+        let mut changes = expired_conditional_effects(state, pack, rules)?;
+        changes.extend(super::linked_exile::release_mutations(state, pack, rules)?);
+        changes
+    };
+    if !state.relations().is_empty() {
+        changes.extend(super::soulbond::invalid_relations(state, pack, rules)?);
+    }
     Ok(changes)
 }
 
@@ -237,8 +254,16 @@ pub(super) fn mutations_with_choices(
     if super::turn::in_opening_setup(state) {
         return Ok(terminal);
     }
-    let mutations = super::speed::starting_mutations(state, pack, rules, checked)?;
-    let invalid_equipment = super::equipment_attachment::invalid_relations(state, pack, rules)?;
+    let mutations = if pack.has_start_your_engines() {
+        super::speed::starting_mutations(state, pack, rules, checked)?
+    } else {
+        Vec::new()
+    };
+    let invalid_equipment = if state.relations().is_empty() {
+        Vec::new()
+    } else {
+        super::equipment_attachment::invalid_relations(state, pack, rules)?
+    };
     let creature_type = pack.creature_type();
     let planeswalker_type = pack.planeswalker_type();
     let battlefield = location(state, ZoneKind::Battlefield, None);
@@ -247,12 +272,28 @@ pub(super) fn mutations_with_choices(
     let saga_type = pack.saga_subtype();
     let mut cancellations = Vec::new();
     let mut worlds = Vec::new();
-    let mut requests = token_retirements(state, battlefield, checked);
-    requests.extend(super::prepared::unlinked_copies(state));
-    requests.extend(scheme_requests(state, queries, waiting)?);
-    requests.extend(super::token_role::state_based_requests(
-        state, queries, checked,
-    )?);
+    let has_tokens = checked || state.has_tokens_in(state.active_game_id());
+    let mut requests = if has_tokens {
+        token_retirements(state, battlefield, checked)
+    } else {
+        Vec::new()
+    };
+    if state.has_objects_cast_with(super::prepared::PREPARED_COPY) {
+        requests.extend(super::prepared::unlinked_copies(state));
+    }
+    if state
+        .active_flow_context()
+        .ok()
+        .and_then(|flow| flow.location(ZoneKind::Command, None))
+        .is_some_and(|command| !objects_in(state, command).is_empty())
+    {
+        requests.extend(scheme_requests(state, queries, waiting)?);
+    }
+    if has_tokens {
+        requests.extend(super::token_role::state_based_requests(
+            state, queries, checked,
+        )?);
+    }
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     // One record for the whole pass: every regeneration in it removes its
     // creature from the same combat, and each event must follow the last.
@@ -362,7 +403,9 @@ pub(super) fn mutations_with_choices(
     if !worlds.is_empty() {
         super::world_rule::append_requests(state, &worlds, &mut requests);
     }
-    super::commander_return::append_moves(state, &mut requests);
+    if state.has_objects_with_designations() {
+        super::commander_return::append_moves(state, &mut requests);
+    }
     if destroyed.is_empty()
         && requests.is_empty()
         && cancellations.is_empty()
@@ -566,7 +609,9 @@ pub(super) fn prepared_actions(
             .map(super::state_based_choice::Derived::Complete);
     }
     // A return that asks waits before every other action.
-    if let Some((controller, card)) = super::linked_exile::entry::waiting(state, queries)? {
+    if !state.effects().is_empty()
+        && let Some((controller, card)) = super::linked_exile::entry::waiting(state, queries)?
+    {
         return Ok(super::state_based_choice::Derived::Pending(
             super::state_based_choice::Choice {
                 controller,
@@ -576,7 +621,9 @@ pub(super) fn prepared_actions(
         ));
     }
     // A permanent that was just turned face up makes its choice first.
-    if let Some((controller, choice)) = super::face_up_choice::choice(state, queries) {
+    if state.has_objects_with_designations()
+        && let Some((controller, choice)) = super::face_up_choice::choice(state, queries)
+    {
         return Ok(super::state_based_choice::Derived::Pending(
             super::state_based_choice::Choice {
                 controller,
@@ -603,7 +650,9 @@ pub(super) fn prepared_actions(
         }
         return Ok(super::state_based_choice::Derived::Complete(terminal));
     }
-    if let Some((controller, choice)) = super::commander_return::choice(state, queries) {
+    if state.has_objects_with_designations()
+        && let Some((controller, choice)) = super::commander_return::choice(state, queries)
+    {
         return Ok(super::state_based_choice::Derived::Pending(
             super::state_based_choice::Choice {
                 controller,

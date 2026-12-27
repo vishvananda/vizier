@@ -363,6 +363,38 @@ impl CardPack {
         self.runtime_index.has_damage_triggers()
     }
 
+    pub(crate) fn has_step_triggers(&self) -> bool {
+        self.runtime_index.has_step_triggers()
+    }
+
+    pub(crate) fn has_day_night_init(&self) -> bool {
+        self.runtime_index.has_day_night_init()
+    }
+
+    pub(crate) fn has_prepared(&self) -> bool {
+        self.runtime_index.has_prepared()
+    }
+
+    pub(crate) fn has_rooms(&self) -> bool {
+        self.runtime_index.has_rooms()
+    }
+
+    pub(crate) fn has_start_your_engines(&self) -> bool {
+        self.runtime_index.has_start_your_engines()
+    }
+
+    pub(crate) fn has_ward_or_target_triggers(&self) -> bool {
+        self.runtime_index.has_ward_or_target_triggers()
+    }
+
+    pub(crate) fn has_class_or_monstrosity_triggers(&self) -> bool {
+        self.runtime_index.has_class_or_monstrosity_triggers()
+    }
+
+    pub(crate) fn has_legendary(&self) -> bool {
+        self.runtime_index.has_legendary()
+    }
+
     pub(crate) fn face_spell_info(
         &self,
         face: vizier_content_magic::FaceDefId,

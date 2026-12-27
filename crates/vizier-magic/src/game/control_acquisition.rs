@@ -187,13 +187,15 @@ pub(in crate::game) fn stage_observed(
         .stage(event)
         .map_err(|error| super::super::command::event_apply((error, &event.kind)))?;
     let mut door_observations = Vec::new();
-    crate::game::room::collect_door_event(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        event,
-        &mut door_observations,
-    )?;
+    if context.pack.has_rooms() {
+        crate::game::room::collect_door_event(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            event,
+            &mut door_observations,
+        )?;
+    }
     let Some(before) = before else {
         return Ok((Vec::new(), door_observations));
     };

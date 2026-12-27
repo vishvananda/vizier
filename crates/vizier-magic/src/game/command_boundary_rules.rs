@@ -129,7 +129,9 @@ pub(super) fn advance_boundary_slice(
         work_budget,
         |transaction, waiting| {
             // Nothing else happens while an event body waits.
-            if crate::game::event_body::pending(queries.query(transaction.state())) {
+            if queries.pack.has_event_bodies()
+                && crate::game::event_body::pending(queries.query(transaction.state()))
+            {
                 return Ok(BatchDerivation::Actions(Vec::new()));
             }
             // An initial transaction that preserves state-based inputs stays
@@ -180,7 +182,10 @@ pub(super) fn advance_boundary_slice(
                 }
                 events.extend(staged);
             }
-            if !resuming && super::has_pending_return(transaction.state(), queries.pack) {
+            if !resuming
+                && transaction.state().instances.len() > 1
+                && super::has_pending_return(transaction.state(), queries.pack)
+            {
                 return Ok(AfterStateBased::Awaiting(Suspension::SubgameReturn));
             }
             let mut tail = super::BoundaryTail {
@@ -197,7 +202,8 @@ pub(super) fn advance_boundary_slice(
             *context.observed_triggers = tail.observed_triggers;
             continuation.parent = tail.parent;
             continuation.observed_through = tail.observed_through;
-            if super::can_place_boundary_triggers(transaction.state())
+            if placed
+                && super::can_place_boundary_triggers(transaction.state())
                 && crate::game::trigger_placement::has_active_pass(
                     transaction.state(),
                     queries.pack,

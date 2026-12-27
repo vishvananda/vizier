@@ -150,8 +150,54 @@ impl MagicEngine {
         let object = subject.object();
         let query = self.rules_query();
         let card = query.object(object)?;
-        let definition = card.representation.card_like()?.card_definition()?;
+        let card_like = card.representation.card_like()?;
+        let definition = card_like.card_definition()?;
         let card_owner = query.owner(object)?;
+        if matches!(subject, super::in_flight::InFlightSubject::Cast(_))
+            && self.state.effects().is_empty()
+            && self.active_flow().stack.resolving.is_none()
+            && card.location == query.location(ZoneKind::Hand, Some(card_owner))
+            && card_like.copy.is_none()
+            && card_like.face.face_down.is_none()
+            && !self.state.has_objects_with_designations()
+            && choices.has_no_cost_elections()
+            && self.in_flight.as_ref().is_none_or(|cursor| {
+                cursor.evaluation.is_none()
+                    && match &cursor.stage {
+                        super::in_flight::InFlightStage::Payment(stored)
+                        | super::in_flight::InFlightStage::Targets {
+                            choices: stored, ..
+                        }
+                        | super::in_flight::InFlightStage::Variables {
+                            choices: stored, ..
+                        } => stored.has_no_cost_elections(),
+                        _ => true,
+                    }
+            })
+            && self
+                .pack
+                .face_spell_info(card_like.face.face)
+                .is_some_and(|info| info.has_simple_mana_cost)
+        {
+            return self
+                .pack
+                .locked_card_cost_payment_options(definition, &choices.variables);
+        }
+        self.spell_payment_options_slow(subject, choices, object, card, definition, card_owner)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn spell_payment_options_slow(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+        object: ObjectId,
+        card: &crate::state::ObjectState,
+        definition: vizier_content_magic::CardDefId,
+        card_owner: PlayerId,
+    ) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
+        let query = self.rules_query();
         // Gate permission lookups on the zone shared by all of their candidates.
         // A cast that an instruction offers uses no permission of the card.
         let offered =

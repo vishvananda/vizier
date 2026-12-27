@@ -13,6 +13,13 @@ pub(in crate::game) struct Decisions {
 }
 
 impl Decisions {
+    pub(in crate::game) fn empty() -> Self {
+        Self {
+            batch: DecisionBatch::new(Vec::new()),
+            order: Vec::new(),
+        }
+    }
+
     pub(in crate::game) fn derive(
         state: &MagicState,
         pack: &CardPack,

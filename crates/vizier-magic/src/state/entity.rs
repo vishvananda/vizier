@@ -692,6 +692,39 @@ impl PartialEq for StackChoices {
 impl Eq for StackChoices {}
 
 impl StackChoices {
+    /// True when no alternative/additional/modal/variable cost election was made.
+    #[must_use]
+    pub fn has_no_cost_elections(&self) -> bool {
+        !self.web_slinging
+            && self.gift == super::GiftPromise::default()
+            && self.times_kicked == 0
+            && self.second_kicker == crate::state::SecondKickerPayment::default()
+            && self.teamwork_paid == crate::state::TeamworkPayment::default()
+            && self.bargained == super::BargainPayment::default()
+            && self.casualty_paid == crate::state::CasualtyPayment::default()
+            && self.offspring == crate::state::OffspringCost::default()
+            && !self.buyback_paid
+            && !self.evoked
+            && self.surged == crate::state::SurgeCost::default()
+            && self.offered.is_none()
+            && !self.waiver_declined
+            && !self.emerged.is_paid()
+            && self.warped == super::WarpCost::default()
+            && self.blitzed == crate::state::BlitzCost::default()
+            && self.dashed == crate::state::DashCost::default()
+            && self.freerunning == crate::state::FreerunningCost::default()
+            && self.prowl == crate::state::ProwlCost::default()
+            && self.spectacle == crate::state::SpectacleCost::default()
+            && self.sneak.is_none()
+            && self.modes.is_empty()
+            && !self.empty_modes_selected
+            && self.variables.is_empty()
+            && self
+                .extras
+                .as_deref()
+                .is_none_or(StackChoiceExtras::is_empty)
+    }
+
     #[must_use]
     pub fn extras(&self) -> Option<&StackChoiceExtras> {
         self.extras.as_deref()

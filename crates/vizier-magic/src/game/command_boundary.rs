@@ -374,7 +374,9 @@ pub(super) fn stage_isolated_update(
             remaining.push_front(mutation);
         }
     }
-    observe_land_play(transaction.state(), context, event, earlier)?;
+    if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
+        observe_land_play(transaction.state(), context, event, earlier)?;
+    }
     Ok(true)
 }
 
@@ -432,24 +434,53 @@ pub(super) fn stage_with_controller_change_watch(
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
     use crate::game::control_continuity::{Observation, acquisition};
     let control_timestamp = transaction.state().next_timestamp;
-    let control_snapshot = crate::game::control_continuity::snapshot(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        event,
-        transaction.validates_indexes(),
-    )?;
-    let snapshot = triggers::snapshot_controller_changes(
-        transaction.state(),
-        context.queries,
-        crate::game::control_continuity::may_move_control(
-            control_snapshot.as_ref(),
-            context.rules,
+    let may_change_control = transaction.validates_indexes()
+        || !transaction.state().effects().is_empty()
+        || context.pack.has_static_control_sources()
+        || context.pack.tracks_control_acquisition()
+        || matches!(
             &event.kind,
-        ),
-    );
-    let suspend_snapshot =
-        crate::game::suspend_control::snapshot(transaction.state(), context.pack, context.rules)?;
+            MagicEventKind::EffectCreated(_)
+                | MagicEventKind::EffectChanged { .. }
+                | MagicEventKind::CopyStateChanged { .. }
+                | MagicEventKind::FaceStateChanged { .. }
+                | MagicEventKind::CardSpecialized(_)
+                | MagicEventKind::ObjectsMerged { .. }
+        )
+        || matches!(
+            &event.kind,
+            MagicEventKind::PermanentChanged { before, after, .. }
+                if before.base_controller != after.base_controller
+        );
+    let (control_snapshot, snapshot) = if may_change_control {
+        let control_snapshot = crate::game::control_continuity::snapshot(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            event,
+            transaction.validates_indexes(),
+        )?;
+        let snapshot = triggers::snapshot_controller_changes(
+            transaction.state(),
+            context.queries,
+            crate::game::control_continuity::may_move_control(
+                control_snapshot.as_ref(),
+                context.rules,
+                &event.kind,
+            ),
+        );
+        (control_snapshot, snapshot)
+    } else {
+        (None, None)
+    };
+    let suspend_snapshot = if transaction
+        .state()
+        .has_objects_cast_with(crate::state::SUSPEND_CAST)
+    {
+        crate::game::suspend_control::snapshot(transaction.state(), context.pack, context.rules)?
+    } else {
+        Vec::new()
+    };
     // Both histories read the damage source before applying the event.
     let (mut observations, prowl) = if let MagicEventKind::DamageDealt(damage) = &event.kind {
         let state = transaction.state();
@@ -474,19 +505,31 @@ pub(super) fn stage_with_controller_change_watch(
         (Vec::new(), None)
     };
     // An authored position establishes current life without inventing prior loss.
-    let life_totals =
-        if event.provenance.source == RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
-            Vec::new()
-        } else {
-            crate::game::spectacle::life_totals(transaction.state(), &event.kind)
-        };
-    let (mut staged, observed) = acquisition::stage_observed(
-        transaction,
-        context,
-        event,
-        control_snapshot.as_ref().and_then(Observation::history),
-    )?;
-    context.observed_triggers.extend(observed);
+    let life_totals = if event.provenance.source
+        != RulesSource::Rule(crate::game::puzzle::SETUP_RULE)
+        && matches!(
+            event.kind,
+            MagicEventKind::DamageDealt(_) | MagicEventKind::LifeChanged { .. }
+        ) {
+        crate::game::spectacle::life_totals(transaction.state(), &event.kind)
+    } else {
+        Vec::new()
+    };
+    let mut staged = if control_snapshot.is_none() && !context.pack.has_rooms() {
+        transaction
+            .stage(event)
+            .map_err(|error| event_apply((error, &event.kind)))?;
+        Vec::new()
+    } else {
+        let (staged, observed) = acquisition::stage_observed(
+            transaction,
+            context,
+            event,
+            control_snapshot.as_ref().and_then(Observation::history),
+        )?;
+        context.observed_triggers.extend(observed);
+        staged
+    };
     if let Some(control_snapshot) = control_snapshot.as_ref().and_then(Observation::continuity) {
         let control_changes = crate::game::control_continuity::changes(
             transaction.state(),
@@ -527,7 +570,11 @@ pub(super) fn stage_with_controller_change_watch(
         );
     if !transaction.state().effects().is_empty()
         || context.pack.looks_at_exile_record()
-        || crate::game::player_control::any_control(transaction.state())
+        || (transaction
+            .state()
+            .active_flow_context()
+            .is_ok_and(|flow| flow.flow().turn.schedule().is_some())
+            && crate::game::player_control::any_control(transaction.state()))
         || observe_permanents
         || observe_ascend_resolving
         || !observations.is_empty()
@@ -563,13 +610,23 @@ pub(super) fn stage_with_controller_change_watch(
             &suspend_snapshot,
         )?);
     }
-    let prepared_parent = staged.last().unwrap_or(event).sequence;
-    staged.extend(super::prepared::stage_entries(
-        transaction,
-        context,
-        event,
-        prepared_parent,
-    )?);
+    let prepared_applies = (context.pack.has_prepared()
+        || transaction.state().has_objects_with_designations())
+        && (matches!(event.kind, MagicEventKind::ZoneChanged(_))
+            || matches!(
+                &event.kind,
+                MagicEventKind::PermanentChanged { before, after, .. }
+                    if before.phased_out && !after.phased_out
+            ));
+    if prepared_applies {
+        let prepared_parent = staged.last().unwrap_or(event).sequence;
+        staged.extend(super::prepared::stage_entries(
+            transaction,
+            context,
+            event,
+            prepared_parent,
+        )?);
+    }
     let last = staged.last().unwrap_or(event).sequence;
     let mut parent = Some(last);
     let mut cause = CauseRef::Event(last);

@@ -30,38 +30,66 @@ fn materialize_boundary_triggers(
     queries: RulesEnvironment<'_>,
     tail: &mut BoundaryTail,
 ) -> Result<(), EngineFault> {
-    collect_turn_transition_triggers(transaction, queries, tail)?;
-    let observed = tail.observed_triggers.len();
     let unobserved = tail.events.partition_point(|event| {
         tail.observed_through
             .is_some_and(|sequence| event.sequence <= sequence)
     });
-    crate::game::suspend::collect_last_removed(
-        queries.query(transaction.state()),
-        &tail.events[unobserved..],
-        &mut tail.observed_triggers,
-    );
-    crate::game::counter_removal_trigger::collect_in_exile(
-        queries.query(transaction.state()),
-        &tail.events[unobserved..],
-        &mut tail.observed_triggers,
-    )?;
-    crate::game::plot::collect_plotted(
-        queries.query(transaction.state()),
-        &tail.events[unobserved..],
-        &mut tail.observed_triggers,
-    );
-    triggers::collect_state_triggers(
-        queries.query(transaction.state()),
-        tail.parent,
-        &mut tail.observed_triggers,
-        transaction.validates_indexes(),
-    )?;
-    trigger_rule::apply_uncaused(
-        queries.query(transaction.state()),
-        &mut tail.observed_triggers,
-        observed,
-    )?;
+    let mut has_turn_change = false;
+    let mut has_counter_change = false;
+    let mut has_effect_created = false;
+    for event in &tail.events[unobserved..] {
+        match &event.kind {
+            MagicEventKind::TurnChanged { .. } => has_turn_change = true,
+            MagicEventKind::ObjectCounterChanged { .. } => has_counter_change = true,
+            MagicEventKind::EffectCreated(_) => has_effect_created = true,
+            _ => {}
+        }
+    }
+    if has_turn_change {
+        collect_turn_transition_triggers(transaction, queries, tail)?;
+    }
+    let observed = tail.observed_triggers.len();
+    if has_counter_change {
+        crate::game::suspend::collect_last_removed(
+            queries.query(transaction.state()),
+            &tail.events[unobserved..],
+            &mut tail.observed_triggers,
+        );
+        crate::game::counter_removal_trigger::collect_in_exile(
+            queries.query(transaction.state()),
+            &tail.events[unobserved..],
+            &mut tail.observed_triggers,
+        )?;
+    }
+    if has_effect_created {
+        crate::game::plot::collect_plotted(
+            queries.query(transaction.state()),
+            &tail.events[unobserved..],
+            &mut tail.observed_triggers,
+        );
+    }
+    if transaction.validates_indexes()
+        || (queries.pack.has_state_triggers()
+            && !transaction.state().has_stable_battlefield(
+                transaction.state().active_game_id(),
+                queries.pack.catalog(),
+                queries.rules,
+            ))
+    {
+        triggers::collect_state_triggers(
+            queries.query(transaction.state()),
+            tail.parent,
+            &mut tail.observed_triggers,
+            transaction.validates_indexes(),
+        )?;
+    }
+    if queries.pack.has_trigger_rules() && tail.observed_triggers.len() > observed {
+        trigger_rule::apply_uncaused(
+            queries.query(transaction.state()),
+            &mut tail.observed_triggers,
+            observed,
+        )?;
+    }
     tail.observed_through = tail.events.last().map(|event| event.sequence);
     enqueue_observed_triggers(transaction, queries, tail)
 }
@@ -101,11 +129,14 @@ pub(super) fn collect_turn_transition_triggers(
             )?;
         }
     }
-    trigger_rule::apply_uncaused(
-        queries.query(transaction.state()),
-        &mut tail.observed_triggers,
-        observed,
-    )
+    if queries.pack.has_trigger_rules() && tail.observed_triggers.len() > observed {
+        trigger_rule::apply_uncaused(
+            queries.query(transaction.state()),
+            &mut tail.observed_triggers,
+            observed,
+        )?;
+    }
+    Ok(())
 }
 
 pub(super) fn enqueue_observed_triggers(
@@ -113,6 +144,9 @@ pub(super) fn enqueue_observed_triggers(
     queries: RulesEnvironment<'_>,
     tail: &mut BoundaryTail,
 ) -> Result<(), EngineFault> {
+    if tail.observed_triggers.is_empty() {
+        return Ok(());
+    }
     let (pack, rules) = (queries.pack, queries.rules);
     crate::game::trigger_condition::retain_intervening_triggers(
         transaction.state(),
@@ -165,6 +199,27 @@ fn place_boundary_triggers(
     tail: &mut BoundaryTail,
     resume_pass: bool,
 ) -> Result<bool, EngineFault> {
+    if !resume_pass {
+        let state = transaction.state();
+        if let Ok(flow) = state.active_flow_context()
+            && flow.flow().pending_triggers.is_empty()
+        {
+            let has_stack_ability = flow
+                .location(crate::state::ZoneKind::Stack, None)
+                .is_some_and(|stack| {
+                    crate::game::query::objects_in(state, stack)
+                        .iter()
+                        .any(|id| {
+                            state.objects().get(*id).is_some_and(|object| {
+                                matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+                            })
+                        })
+                });
+            if !has_stack_ability {
+                return Ok(false);
+            }
+        }
+    }
     let (pack, rules) = (queries.pack, queries.rules);
     let mut placed =
         resume_pass || crate::game::trigger_placement::has_active_pass(transaction.state(), pack);

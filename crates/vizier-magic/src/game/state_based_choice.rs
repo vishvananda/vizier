@@ -131,20 +131,26 @@ pub(super) fn derive_with_protections(
     find_earlier_protection: bool,
 ) -> Result<Derived, EngineFault> {
     // The protector is chosen before the rest of the batch, which reads it.
-    if let Some(choice) = super::battle::protector_choice(state, queries.query(state)) {
+    if queries.pack.damageable_types()[2].is_some()
+        && let Some(choice) = super::battle::protector_choice(state, queries.query(state))
+    {
         return Ok(Derived::Pending(Choice {
             controller: choice.controller,
             anchor: choice.battle,
             action: Action::Protector(choice.candidates),
         }));
     }
-    let mut legends = super::legend_rule::decisions::Decisions::derive(
-        state,
-        queries.pack,
-        queries.rules,
-        checked,
-        &[],
-    )?;
+    let mut legends = if queries.pack.has_legendary() {
+        super::legend_rule::decisions::Decisions::derive(
+            state,
+            queries.pack,
+            queries.rules,
+            checked,
+            &[],
+        )?
+    } else {
+        super::legend_rule::decisions::Decisions::empty()
+    };
     let query = queries.query(state);
     let order = query.players_in_apnap_order_iter();
     let rank = |player| order.clone().position(|value| value == player);

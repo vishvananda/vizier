@@ -18,27 +18,33 @@ pub(super) fn collect_boundary_zone_triggers(
     // The counters that the damage of this event removed.
     removals: &[Placement],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    super::super::day_night_abilities::collect(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        event,
-        context.observed_triggers,
-    )?;
-    super::super::room::collect(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        event,
-        context.observed_triggers,
-    )?;
-    super::super::collect_evidence_triggers::collect(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        event,
-        context.observed_triggers,
-    )?;
+    if matches!(event.kind, MagicEventKind::DayNightChanged { .. }) {
+        super::super::day_night_abilities::collect(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            event,
+            context.observed_triggers,
+        )?;
+    }
+    if context.pack.has_rooms() {
+        super::super::room::collect(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            event,
+            context.observed_triggers,
+        )?;
+    }
+    if matches!(event.kind, MagicEventKind::EvidenceCollected { .. }) {
+        super::super::collect_evidence_triggers::collect(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            event,
+            context.observed_triggers,
+        )?;
+    }
     if let MagicEventKind::FaceStateChanged {
         object,
         before,
@@ -104,7 +110,9 @@ pub(super) fn collect_boundary_zone_triggers(
             context.observed_triggers,
         )?;
     }
-    if let Some(removal) = LastRemoval::from_event(event) {
+    if matches!(event.kind, MagicEventKind::ObjectCounterChanged { .. })
+        && let Some(removal) = LastRemoval::from_event(event)
+    {
         if removal.is_state_based_cancellation(&event.provenance.source) {
             state_based_removals.push(removal);
         } else if let Ok(query) = context.queries.for_flow(
@@ -115,6 +123,7 @@ pub(super) fn collect_boundary_zone_triggers(
         }
     }
     if let MagicEventKind::DamageDealt(damage) = &event.kind
+        && context.pack.damageable_types()[2].is_some()
         && let Ok(query) = context.queries.for_flow(
             transaction.state(),
             transaction.state().active_flow_address(),
@@ -125,12 +134,27 @@ pub(super) fn collect_boundary_zone_triggers(
                 .collect(query, context.observed_triggers)?;
         }
     }
-    super::super::saga::collect_triggers(
-        transaction.state(),
-        context.queries,
-        event,
-        context.observed_triggers,
-    )?;
+    if matches!(
+        &event.kind,
+        MagicEventKind::ObjectCounterChanged { kind, .. }
+            if *kind == super::super::saga::LORE_COUNTER
+    ) || matches!(
+        &event.kind,
+        MagicEventKind::ObjectCreated { object, .. } if !object.counters.is_empty()
+    ) || matches!(
+        &event.kind,
+        MagicEventKind::ZoneChanged(batch)
+            if batch.transitions.iter().any(|t| {
+                t.successors.iter().any(|s| !s.object.counters.is_empty())
+            })
+    ) {
+        super::super::saga::collect_triggers(
+            transaction.state(),
+            context.queries,
+            event,
+            context.observed_triggers,
+        )?;
+    }
     if matches!(event.kind, MagicEventKind::DungeonProgressChanged { .. }) {
         let mut events = super::super::dungeon::room_trigger_events(
             transaction.state(),
@@ -141,8 +165,14 @@ pub(super) fn collect_boundary_zone_triggers(
         apply_trigger_rules(transaction, context, event, observed)?;
         return Ok(events);
     }
-    if super::super::class_level::observes_event(&event.kind)
-        || matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    if (context.pack.has_class_or_monstrosity_triggers()
+        && matches!(event.kind, MagicEventKind::ObjectDesignationsChanged { .. })
+        && super::super::class_level::observes_event(&event.kind))
+        || (context.pack.has_draw_card_triggers()
+            && matches!(
+                event.kind,
+                MagicEventKind::CardsDrawn { .. } | MagicEventKind::TurnUsageChanged { .. }
+            ))
     {
         super::super::class_level::collect_triggers(
             super::super::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
@@ -177,15 +207,17 @@ pub(super) fn collect_boundary_zone_triggers(
     };
     let collected = context.observed_triggers.len();
     collect_player_actions(transaction, context, event, &mut events)?;
-    crate::game::counter_placement_triggers::collect_damage_removals(
-        transaction.state(),
-        context.queries,
-        context.pack,
-        event.sequence,
-        removals,
-        context.observed_triggers,
-        &mut events,
-    )?;
+    if !removals.is_empty() {
+        crate::game::counter_placement_triggers::collect_damage_removals(
+            transaction.state(),
+            context.queries,
+            context.pack,
+            event.sequence,
+            removals,
+            context.observed_triggers,
+            &mut events,
+        )?;
+    }
     apply_trigger_rules(transaction, context, event, collected)?;
     Ok(events)
 }
@@ -241,36 +273,60 @@ fn collect_player_actions(
     event: &CommittedEvent,
     writes: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
-    super::super::play_grant_use::collect(
-        transaction.state(),
-        context.queries,
-        event,
-        context.observed_triggers,
-    )?;
-    super::super::player_action_triggers::collect(
-        transaction.state(),
-        context.queries,
-        context.pack,
-        event,
-        context.observed_triggers,
-        writes,
-    )?;
-    super::super::object_act_triggers::collect(
-        transaction.state(),
-        context.queries,
-        context.pack,
-        event,
-        context.observed_triggers,
-        writes,
-    )?;
-    crate::game::counter_placement_triggers::collect(
-        transaction.state(),
-        context.queries,
-        context.pack,
-        event,
-        context.observed_triggers,
-        writes,
-    )
+    if matches!(
+        event.kind,
+        MagicEventKind::KeywordActionPerformed {
+            action: PerformedKeywordAction::UsePlayPermission,
+            object: Some(_),
+            ..
+        }
+    ) {
+        super::super::play_grant_use::collect(
+            transaction.state(),
+            context.queries,
+            event,
+            context.observed_triggers,
+        )?;
+    }
+    if event.provenance.source != crate::state::RulesSource::Rule(super::super::puzzle::SETUP_RULE)
+    {
+        if context.pack.watches_any_player_action()
+            || matches!(
+                event.kind,
+                MagicEventKind::ZoneChanged(_) | MagicEventKind::KeywordActionPerformed { .. }
+            )
+        {
+            super::super::player_action_triggers::collect(
+                transaction.state(),
+                context.queries,
+                context.pack,
+                event,
+                context.observed_triggers,
+                writes,
+            )?;
+        }
+        if context.pack.watches_object_acts() {
+            super::super::object_act_triggers::collect(
+                transaction.state(),
+                context.queries,
+                context.pack,
+                event,
+                context.observed_triggers,
+                writes,
+            )?;
+        }
+        if context.pack.watches_counter_placement() {
+            crate::game::counter_placement_triggers::collect(
+                transaction.state(),
+                context.queries,
+                context.pack,
+                event,
+                context.observed_triggers,
+                writes,
+            )?;
+        }
+    }
+    Ok(())
 }
 
 /// CR 603.10 checks these abilities after the entire state-based batch. Both
@@ -301,7 +357,19 @@ pub(super) fn snapshot_departure_limits(
     event: &CommittedEvent,
 ) -> Result<DepartureLimits, EngineFault> {
     match zone_trigger_input(&event.kind) {
-        Some((batch, _)) => DepartureLimits::snapshot(transaction.state(), context.queries, batch),
+        Some((batch, _)) => {
+            if !transaction.validates_indexes()
+                && !context.pack.has_trigger_rules()
+                && transaction.state().has_stable_battlefield(
+                    batch.game,
+                    context.pack.catalog(),
+                    context.rules,
+                )
+            {
+                return Ok(DepartureLimits::default());
+            }
+            DepartureLimits::snapshot(transaction.state(), context.queries, batch)
+        }
         None => Ok(DepartureLimits::default()),
     }
 }

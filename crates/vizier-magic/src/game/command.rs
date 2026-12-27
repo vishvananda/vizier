@@ -1249,14 +1249,56 @@ fn ensure_boundary_proposal_resolved(
     kind: &MagicEventKind,
 ) -> Result<(), EngineFault> {
     let state = transaction.state();
-    let consumed =
-        super::damage_interception_policy::inapplicable_proposals(state, context.queries, kind)?;
-    if transaction.validates_indexes() {
-        crate::state::ensure_event_proposal_resolved_checked(transaction.state(), kind, &consumed)
+    if !transaction.validates_indexes() && state.effects().is_empty() {
+        return Ok(());
+    }
+    let consumed = if matches!(kind, MagicEventKind::DamageDealt(_)) {
+        super::damage_interception_policy::inapplicable_proposals(state, context.queries, kind)?
     } else {
-        ensure_event_proposal_resolved(transaction.state(), kind, &consumed)
+        std::collections::BTreeSet::new()
+    };
+    if transaction.validates_indexes() {
+        crate::state::ensure_event_proposal_resolved_checked(state, kind, &consumed)
+    } else {
+        ensure_event_proposal_resolved(state, kind, &consumed)
     }
     .map_err(|_| EngineFault::Proposal)
+}
+
+fn may_be_forbidden_change(kind: &MagicEventKind) -> bool {
+    match kind {
+        MagicEventKind::ObjectCounterChanged { .. }
+        | MagicEventKind::PlayerCounterChanged { .. }
+        | MagicEventKind::TeamCounterChanged { .. } => true,
+        MagicEventKind::PermanentChanged { before, after, .. } => before.tapped && !after.tapped,
+        MagicEventKind::DamageDealt(damage) => damage
+            .assignments
+            .iter()
+            .any(|assignment| assignment.infect.is_some()),
+        MagicEventKind::ZoneChanged(batch) => batch.transitions.iter().any(|transition| {
+            transition.successors.iter().any(|successor| {
+                matches!(successor.object.role, ObjectRole::Permanent(_))
+                    && !successor.object.counters.is_empty()
+            })
+        }),
+        MagicEventKind::ObjectCreated { object, .. } => {
+            matches!(object.role, ObjectRole::Permanent(_)) && !object.counters.is_empty()
+        }
+        _ => false,
+    }
+}
+
+fn has_player_departure(kinds: &[MagicEventKind]) -> bool {
+    kinds.iter().any(|event| {
+        matches!(
+            event,
+            MagicEventKind::ParticipationChanged {
+                before: crate::state::PlayerParticipation::Playing,
+                after,
+                ..
+            } if !matches!(after, crate::state::PlayerParticipation::Playing)
+        )
+    })
 }
 
 pub(in crate::game) fn stage_boundary_events(
@@ -1290,7 +1332,11 @@ fn stage_boundary_events_with_buffer(
         context.control_changes = Some(super::control_continuity::Pending::new());
     }
     let combat_games = super::combat_membership::affected_games(transaction.state(), &kinds);
-    let departures = super::player_departure::departures(&kinds);
+    let departures = if has_player_departure(&kinds) {
+        super::player_departure::departures(&kinds)
+    } else {
+        std::collections::BTreeMap::new()
+    };
     if events.capacity() == 0 {
         events.reserve_exact(kinds.len());
     } else {
@@ -1302,30 +1348,55 @@ fn stage_boundary_events_with_buffer(
     let mut state_based_removals = Vec::new();
     let observed_before = context.observed_triggers.len();
     let mut counting = super::counted_replacement::Staging::default();
-    while let Some(mut kind) = super::day_night_abilities::next_boundary_event(
-        transaction.state(),
-        context.pack,
-        &mut remaining,
-    ) {
-        if !life_gain_allowed(transaction.state(), context.queries, &kind)?
-            || !super::forbidden_change::admit(transaction.state(), context.queries, &mut kind)?
+    let has_day_night_init = context.pack.has_day_night_init();
+    let has_count_rules = context.pack.has_count_rules();
+    let has_ward_or_target = context.pack.has_ward_or_target_triggers();
+    while let Some(mut kind) = if has_day_night_init {
+        super::day_night_abilities::next_boundary_event(
+            transaction.state(),
+            context.pack,
+            &mut remaining,
+        )
+    } else {
+        remaining.pop_front()
+    } {
+        if (matches!(
+            kind,
+            MagicEventKind::LifeChanged { before, after, .. } if after != before
+        ) && !life_gain_allowed(transaction.state(), context.queries, &kind)?)
+            || (may_be_forbidden_change(&kind)
+                && !super::forbidden_change::admit(
+                    transaction.state(),
+                    context.queries,
+                    &mut kind,
+                )?)
         {
             continue;
         }
         let event_source = context.source.clone();
-        let phasing_markers = match &kind {
-            MagicEventKind::ZoneChanged(batch)
-            | MagicEventKind::CardsDrawn { cards: batch, .. } => {
-                super::phasing::source_departure_markers(transaction.state(), batch)
+        let phasing_markers = if transaction.state().effects().is_empty() {
+            Vec::new()
+        } else {
+            match &kind {
+                MagicEventKind::ZoneChanged(batch)
+                | MagicEventKind::CardsDrawn { cards: batch, .. } => {
+                    super::phasing::source_departure_markers(transaction.state(), batch)
+                }
+                _ => Vec::new(),
             }
-            _ => Vec::new(),
         };
-        super::ability_resolutions::keep_concurrent_records(transaction.state(), &mut kind);
+        if matches!(kind, MagicEventKind::PlayerDesignationsChanged { .. }) {
+            super::ability_resolutions::keep_concurrent_records(transaction.state(), &mut kind);
+        }
         let span_proposal = crate::state::profile::span("stage_proposal");
         ensure_boundary_proposal_resolved(transaction, context, &kind)?;
         drop(span_proposal);
-        super::counter_actor::record(transaction.state(), context, &mut kind)?;
-        counting.apply(transaction.state(), context.queries, &mut kind)?;
+        if matches!(kind, MagicEventKind::ObjectCounterChanged { by: None, .. }) {
+            super::counter_actor::record(transaction.state(), context, &mut kind)?;
+        }
+        if has_count_rules {
+            counting.apply(transaction.state(), context.queries, &mut kind)?;
+        }
         super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
@@ -1381,16 +1452,32 @@ fn stage_boundary_events_with_buffer(
         if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
             observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
         }
-        observe_life_change_event(transaction.state(), context, &event)?;
+        if matches!(event.kind, MagicEventKind::LifeChanged { .. }) {
+            observe_life_change_event(transaction.state(), context, &event)?;
+        }
         let inherent = inherent_events(transaction.state(), context, &event)?;
         for mutation in inherent.into_iter().rev() {
             remaining.push_front(mutation);
         }
-        let mut tap_removals =
-            boundary_work::observe_permanent_tap(transaction.state(), context, &event)?;
+        let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. }) {
+            boundary_work::observe_permanent_tap(transaction.state(), context, &event)?
+        } else {
+            Vec::new()
+        };
         remove_after_creations(&mut remaining, &mut tap_removals);
-        boundary_work::observe_land_play(transaction.state(), context, &event, &events)?;
-        boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
+        if matches!(event.kind, MagicEventKind::TurnUsageChanged { .. }) {
+            boundary_work::observe_land_play(transaction.state(), context, &event, &events)?;
+        }
+        if has_ward_or_target
+            && matches!(
+                event.kind,
+                MagicEventKind::ZoneChanged(_)
+                    | MagicEventKind::ObjectCreated { .. }
+                    | MagicEventKind::StackChoicesChanged { .. }
+            )
+        {
+            boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
+        }
         let mut release_parent = Some(
             controller_retirements
                 .last()
@@ -1434,8 +1521,9 @@ fn stage_boundary_events_with_buffer(
             zone_removals,
             &mut release_events,
         )?;
-        if let MagicEventKind::ZoneChanged(batch)
-        | MagicEventKind::CardsDrawn { cards: batch, .. } = &event.kind
+        if !context.observed_triggers.is_empty()
+            && let MagicEventKind::ZoneChanged(batch)
+            | MagicEventKind::CardsDrawn { cards: batch, .. } = &event.kind
         {
             super::trigger_reference::update_observed(context.observed_triggers, batch);
         }
@@ -1472,7 +1560,13 @@ fn stage_boundary_events_with_buffer(
             events.push(event);
             events.extend(retirements);
         }
-        super::trigger_condition::event::retain_boundary(transaction.state(), context, observed)?;
+        if context.observed_triggers.len() > observed {
+            super::trigger_condition::event::retain_boundary(
+                transaction.state(),
+                context,
+                observed,
+            )?;
+        }
         for gain in gains.into_iter().rev() {
             remaining.push_front(gain);
         }
@@ -1498,10 +1592,14 @@ fn stage_boundary_events_with_buffer(
         (&departures, &combat_games, owns_control_changes),
         &mut events,
     )?;
-    collect_state_based_counter_removals(transaction, context, state_based_removals)?;
-    super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
-        tap_payer(&context.tap_payers, &events, cause)
-    })?;
+    if !state_based_removals.is_empty() {
+        collect_state_based_counter_removals(transaction, context, state_based_removals)?;
+    }
+    if context.observed_triggers.len() > observed_before + 1 {
+        super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
+            tap_payer(&context.tap_payers, &events, cause)
+        })?;
+    }
     Ok(events)
 }
 
@@ -1581,7 +1679,15 @@ fn stage_group_consequences(
         }
         events.extend(departure_events);
     }
-    if !combat_games.is_empty() {
+    if !combat_games.is_empty()
+        && combat_games.iter().any(|game| {
+            transaction
+                .state()
+                .instances
+                .get(*game)
+                .is_some_and(|inst| inst.flows.iter().any(|(_, flow)| flow.combat.is_some()))
+        })
+    {
         events.extend(boundary_work::stage_combat_membership(
             transaction,
             context,
@@ -1591,13 +1697,21 @@ fn stage_group_consequences(
         )?);
     }
     if owns_control_changes {
-        boundary_work::flush_control_changes_after_events(
-            transaction,
-            context,
-            next_cause,
-            next_parent,
-            events,
-        )?;
+        if context
+            .control_changes
+            .as_ref()
+            .is_some_and(|pending| !pending.is_empty())
+        {
+            boundary_work::flush_control_changes_after_events(
+                transaction,
+                context,
+                next_cause,
+                next_parent,
+                events,
+            )?;
+        } else {
+            context.control_changes = None;
+        }
     }
     Ok(())
 }
@@ -1749,7 +1863,38 @@ fn stage_release_removals(
     Ok(())
 }
 
+fn may_have_inherent_events(state: &MagicState, event: &CommittedEvent) -> bool {
+    if matches!(
+        event.kind,
+        MagicEventKind::KeywordActionPerformed {
+            action: crate::state::PerformedKeywordAction::RollPlanarDie,
+            ..
+        }
+    ) {
+        return true;
+    }
+    if state.instances.len() != 1 {
+        return true;
+    }
+    state.active_instance().players.values().any(|player| {
+        !player.designations.is_empty() || !player.counters.is_empty() || player.speed.value > 0
+    })
+}
+
 fn inherent_events(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !may_have_inherent_events(state, event) {
+        return Ok(Vec::new());
+    }
+    inherent_events_slow(state, context, event)
+}
+
+#[cold]
+#[inline(never)]
+fn inherent_events_slow(
     state: &MagicState,
     context: &BoundaryContext<'_>,
     event: &CommittedEvent,
