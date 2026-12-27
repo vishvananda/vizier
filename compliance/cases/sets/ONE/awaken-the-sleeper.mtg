@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ONE.awaken-the-sleeper";
+case = "Awaken the Sleeper takes the equipped creature, untaps it, lets it attack at once and destroys all of its Equipment and no other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Awaken the Sleeper"];
+covers = ["301.5", "302.6", "608.2c", "701.8a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { colorless: 3 };
+  card oracle "d4df1710-7402-45a7-966f-b51ddc087fbe" as $awaken { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "857d94f7-113c-45a4-a88a-5d087347d57f" as $shikari { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib; }
+}
+
+actions {
+  A pass priority;
+  B activate $sword ability printed 2 targeting $host;
+  A pass priority;
+  B activate $split ability printed 2 targeting $host;
+  A pass priority;
+  B activate $other ability printed 2 targeting $stays;
+  A cast $awaken targeting $host;
+  A choose for $awaken choice 0 = true;
+  A attack [$host] at B;
+}

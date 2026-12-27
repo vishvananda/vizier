@@ -803,6 +803,12 @@ impl Emitter {
         self.blocks.is_empty().then_some(self.operations.as_slice())
     }
 
+    /// Every instruction before this point, also those of the parents of an
+    /// open block.
+    pub(super) fn earlier(&self) -> impl Iterator<Item = &Operation> {
+        self.operations.iter().chain(self.blocks.iter().flatten())
+    }
+
     /// The program tests a condition and changes nothing, so every read in
     /// it sees the same game state.
     pub(super) const fn reads_only(&self) -> bool {

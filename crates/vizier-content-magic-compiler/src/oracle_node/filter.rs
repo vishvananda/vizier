@@ -761,11 +761,14 @@ fn host_object_is_current(
         ));
     }
     let unmoved = scope.emitter.reading_initial_state()
-        || scope.emitter.top_level().is_some_and(|earlier| {
-            earlier
-                .iter()
-                .all(|one| super::filtered_history::moves_nothing(one, false))
-        });
+        || scope
+            .emitter
+            .earlier()
+            // The decision of a "may" moves nothing.
+            .all(|one| {
+                matches!(one, Operation::Choose { .. })
+                    || super::filtered_history::moves_nothing(one, false)
+            });
     if unmoved {
         Ok(())
     } else {
