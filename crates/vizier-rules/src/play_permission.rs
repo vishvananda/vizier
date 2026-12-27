@@ -421,10 +421,14 @@ impl PlayPermission {
                 PlayZone::LibraryTop => false,
             },
             PlayPermissionCards::ExiledWith(owner) => {
-                (matches!(owner, RecordOwner::Any) || self.terms.mana_price_code() < 3)
-                    && matches!(self.zone, PlayZone::Exile)
+                let code = self.terms.mana_price_code();
+                matches!(self.zone, PlayZone::Exile)
                     && !self.terms.life
-                    && matches!(self.terms.entry, EntryTerm::None)
+                    && match owner {
+                        RecordOwner::Any => matches!(self.terms.entry, EntryTerm::None),
+                        // A finality counter has one tag, without other terms.
+                        RecordOwner::Permitted => code < 3 || code == Self::FINALITY_CODE,
+                    }
             }
             // The mana term alone changes a cast of a marked card.
             PlayPermissionCards::Marked(_) => {
@@ -501,6 +505,9 @@ impl PlayPermission {
 
     const COLORLESS_GRANT: u8 = 250;
 
+    /// The terms code of a finality counter with no other term.
+    const FINALITY_CODE: u8 = 12;
+
     /// The cards and the terms in one tag. A permission without terms and a
     /// granted permission with cost terms have the tags 1 to 14; every other
     /// combination is from 16.
@@ -526,6 +533,11 @@ impl PlayPermission {
             PlayPermissionCards::Granted if code < 12 => 3 + code,
             PlayPermissionCards::ExiledWith(RecordOwner::Any) if code < 12 => 232 + code,
             PlayPermissionCards::ExiledWith(RecordOwner::Permitted) if code < 3 => 251 + code,
+            PlayPermissionCards::ExiledWith(RecordOwner::Permitted)
+                if code == Self::FINALITY_CODE =>
+            {
+                254
+            }
             PlayPermissionCards::Marked(ExileMark::Owned) if code < 3 => 244 + code,
             PlayPermissionCards::Marked(ExileMark::NotOwned) if code < 3 => 247 + code,
             // No reader takes an entry term here, so no tag names one.
@@ -559,6 +571,10 @@ impl PlayPermission {
             251..=253 => (
                 PlayPermissionCards::ExiledWith(RecordOwner::Permitted),
                 cards - 251,
+            ),
+            254 => (
+                PlayPermissionCards::ExiledWith(RecordOwner::Permitted),
+                Self::FINALITY_CODE,
             ),
             244..=246 => (PlayPermissionCards::Marked(ExileMark::Owned), cards - 244),
             247..=249 => (

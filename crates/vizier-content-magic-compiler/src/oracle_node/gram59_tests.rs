@@ -25,8 +25,30 @@ fn a_record_permission_keeps_the_owner_of_the_cards_in_its_tags() {
         assert_ne!(owned.tags(), permission(RecordOwner::Any, mana).tags());
     }
     let mut unknown = permission(RecordOwner::Permitted, GrantMana::Normal).tags();
-    unknown[1] = 254;
+    unknown[1] = 255;
     assert_eq!(PlayPermission::from_tags(unknown), None);
+}
+
+/// Rule 122.1h: a finality counter has a tag for the owner's cards only.
+#[test]
+fn a_record_permission_with_a_finality_counter_has_one_tag() {
+    let permission = |owner, mana| PlayPermission {
+        zone: PlayZone::Exile,
+        cards: PlayPermissionCards::ExiledWith(owner),
+        actions: PlayActions::Spells,
+        frequency: PlayFrequency::Unlimited,
+        window: PlayWindow::AnyTurn,
+        terms: PlayTerms {
+            mana,
+            entry: vizier_rules::EntryTerm::Finality,
+            ..PlayTerms::NORMAL
+        },
+    };
+    let owned = permission(RecordOwner::Permitted, GrantMana::Normal);
+    assert!(owned.is_supported());
+    assert_eq!(PlayPermission::from_tags(owned.tags()), Some(owned));
+    assert!(!permission(RecordOwner::Any, GrantMana::Normal).is_supported());
+    assert!(!permission(RecordOwner::Permitted, GrantMana::AnyColor).is_supported());
 }
 
 /// Rule 510.1c: the printed sentence of the rule that moves the damage

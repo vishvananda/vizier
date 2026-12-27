@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.intrepid-paleontologist-other-owner";
+case = "A Dinosaur card of another owner exiled with it cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Intrepid Paleontologist"];
+covers = ["108.3", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "d6026309-aae9-43e7-938b-69db7af7139c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $dino { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dino;
+  A cast $dino;
+}
