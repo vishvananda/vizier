@@ -163,6 +163,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
         card.copy = Some(Box::new(CopyState {
             copiable: copied,
             copied_from: ObjectReference::Live(target),
+            creator: None,
             established_at: Timestamp(0),
             beneath: Vec::new(),
             other_face: None,
@@ -220,6 +221,7 @@ fn copy_source(
     card.copy = Some(Box::new(CopyState {
         copiable: values,
         copied_from: ObjectReference::Live(target),
+        creator: None,
         established_at: Timestamp(0),
         beneath: Vec::new(),
         other_face: None,

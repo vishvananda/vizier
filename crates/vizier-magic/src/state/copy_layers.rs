@@ -10,6 +10,7 @@ impl CopyState {
             copiable: self.copiable.clone(),
             copied_from: self.copied_from.clone(),
             established_at: self.established_at,
+            creator: self.creator.clone(),
             beneath: Vec::new(),
             other_face: self.other_face.clone(),
             other_face_nonmodal: self.other_face_nonmodal,

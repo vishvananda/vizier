@@ -78,6 +78,7 @@ fn before_types(operations: &[Operation]) -> bool {
                 | QueryKind::ControllerDevotion
                 | QueryKind::ObjectCounterCount
                 | QueryKind::ObjectReferenceCounterCount
+                | QueryKind::CreatorCounterCount
                 | QueryKind::ObjectSetSize
                 | QueryKind::PlayerHandSize
                 | QueryKind::PlayerLifeTotal
@@ -469,6 +470,7 @@ const fn settled_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectInSet
             | QueryKind::ObjectOwner
             | QueryKind::ObjectReferenceCounterCount
+            | QueryKind::CreatorCounterCount
             | QueryKind::ObjectSetSize
             // Mutations are a record of the permanent (rule 702.140).
             | QueryKind::ObjectTimesMutated

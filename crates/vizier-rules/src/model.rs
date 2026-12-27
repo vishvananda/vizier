@@ -582,6 +582,10 @@ tagged_kinds! {
         /// it was activated (rules 113.7a and 602.2). The operand is the
         /// parameter that the engine binds to it; the query returns it.
         GrantingObject = 230,
+        /// The counters of one kind on the permanent whose effect created
+        /// the token of the input, and 0 once that permanent left the
+        /// battlefield (rules 111.3 and 608.2h).
+        CreatorCounterCount = 150,
         /// Whether the protector of the battle, as it is now, is an opponent
         /// of the player (rule 310.9). False for a battle with no protector.
         ProtectedByOpponent = 208,

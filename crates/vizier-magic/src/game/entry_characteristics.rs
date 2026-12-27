@@ -76,6 +76,10 @@ pub(super) fn take_entry_profile(
         *copy = Some(Box::new(CopyState {
             copiable,
             copied_from: ObjectReference::Live(entrant),
+            creator: super::object_provenance::creator_of_copy(
+                engine,
+                &ObjectReference::Live(entrant),
+            ),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
@@ -183,6 +187,10 @@ pub(super) fn prepared_copy(
         CopyState {
             copiable,
             copied_from: ObjectReference::Live(stack_object),
+            creator: super::object_provenance::creator_of_copy(
+                engine,
+                &ObjectReference::Live(stack_object),
+            ),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,

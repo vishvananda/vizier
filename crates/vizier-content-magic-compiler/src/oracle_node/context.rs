@@ -359,6 +359,9 @@ pub struct Lowering<'a> {
     /// others would remove (rule 305.7).
     pub(super) printed_land_type: bool,
     pub(super) printed_face: Option<PrintedFace>,
+    /// The abilities belong to a token that an instruction creates, where the
+    /// object that "granted" an ability is the one that created the token.
+    pub(super) token_source: bool,
     /// A source-exile reader requiring a craft producer on the opposite face.
     pub(super) crafted_materials: Option<CraftInput>,
     /// The activated ability being lowered uses the stack, so its choices are
@@ -529,6 +532,7 @@ impl Lowering<'_> {
                 )
             }),
             printed_face: Some(face),
+            token_source: true,
             path: std::mem::take(&mut self.path),
             refusals: std::mem::take(&mut self.refusals),
             card_names: std::mem::take(&mut self.card_names),

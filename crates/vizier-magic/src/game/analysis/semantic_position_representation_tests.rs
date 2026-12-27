@@ -417,6 +417,7 @@ fn semantic_representation_mapper_preserves_all_substrates_and_face_fields() {
                     Box::new(CopyState {
                         copiable: native.copy.as_ref().unwrap().copiable.clone(),
                         copied_from: 6,
+                        creator: None,
                         established_at: 9,
                         beneath: Vec::new(),
                         other_face: None,

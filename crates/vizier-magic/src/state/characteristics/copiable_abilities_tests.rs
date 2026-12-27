@@ -108,6 +108,7 @@ fn copied_face_down_and_mutated_abilities_keep_copiable_layer_order() {
     card.copy = Some(Box::new(CopyState {
         copiable: copied,
         copied_from: ObjectReference::Live(original.id),
+        creator: None,
         established_at: Timestamp(1),
         beneath: Vec::new(),
         other_face: None,

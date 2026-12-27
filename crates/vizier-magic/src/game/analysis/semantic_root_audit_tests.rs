@@ -498,6 +498,7 @@ fn semantic_root_restores_chosen_copiable_characteristics() {
             after: Some(Box::new(CopyState {
                 copiable,
                 copied_from: ObjectReference::Live(forest_object),
+                creator: None,
                 established_at: engine.state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,

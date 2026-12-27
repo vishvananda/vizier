@@ -616,6 +616,7 @@ fn token_representation_preserves_snow_provenance() {
         )
         .unwrap(),
         copied_from: ObjectReference::Live(original),
+        creator: None,
         established_at: w.engine.state.next_timestamp,
         beneath: Vec::new(),
         other_face: None,

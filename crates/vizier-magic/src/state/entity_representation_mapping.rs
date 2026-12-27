@@ -18,6 +18,7 @@ impl<O, T> CopyState<O, T> {
                 Ok(CopyState {
                     copiable: layer.copiable.clone(),
                     copied_from: object(&layer.copied_from)?,
+                    creator: layer.creator.as_ref().map(&mut object).transpose()?,
                     established_at: timestamp(&layer.established_at)?,
                     beneath: Vec::new(),
                     other_face: layer.other_face.clone(),
@@ -28,6 +29,7 @@ impl<O, T> CopyState<O, T> {
         Ok(CopyState {
             copiable: self.copiable.clone(),
             copied_from: object(&self.copied_from)?,
+            creator: self.creator.as_ref().map(&mut object).transpose()?,
             established_at: timestamp(&self.established_at)?,
             beneath,
             other_face: self.other_face.clone(),

@@ -1,0 +1,48 @@
+compliance = 5;
+id = "foundation.layers66.copy_reads_the_creator_of_the_original";
+case = "Copies of an Ooze read the Gutter Grime that made the original, also a copy of a copy after the original left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "layers66", "persistence:layers66-creator"];
+covers = ["201.5a", "707.2", "701.36a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, blue: 2, black: 2, colorless: 8 };
+  card oracle "0b8adb9e-97a5-43d9-87d6-993f22edaf3b" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 2}; }
+  card oracle "0b8adb9e-97a5-43d9-87d6-993f22edaf3b" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "fde7645a-5f02-4d5f-b38c-8390f325899e" as $druid { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $s1 targeting $first;
+  A choose for $one choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $druid hold;
+  A pass priority;
+  B pass priority;
+  A choose for $druid choice 0 = $created_token_1;
+  A cast $clone hold;
+  A pass priority;
+  B pass priority;
+  A choose for $clone choice 0 = $created_token_1;
+  A cast $murder targeting $created_token_1 hold;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $second choice 0 = $clone;
+}

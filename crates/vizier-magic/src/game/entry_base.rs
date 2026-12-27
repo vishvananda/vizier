@@ -20,6 +20,10 @@ pub(super) fn copy(
             copiable: super::copy_entry::values(view, object)
                 .ok_or(EngineFault::Characteristics)?,
             copied_from: ObjectReference::Live(object),
+            creator: super::object_provenance::creator_of_copy(
+                view,
+                &ObjectReference::Live(object),
+            ),
             beneath: Vec::new(),
             other_face: None,
             other_face_nonmodal: false,

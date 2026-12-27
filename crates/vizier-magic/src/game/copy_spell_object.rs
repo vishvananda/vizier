@@ -150,6 +150,7 @@ pub(super) fn card_copy(
             copy: Some(Box::new(CopyState {
                 copiable,
                 copied_from: source.clone(),
+                creator: super::object_provenance::creator_of_copy(engine, source),
                 established_at: timestamp,
                 beneath: Vec::new(),
                 other_face: None,

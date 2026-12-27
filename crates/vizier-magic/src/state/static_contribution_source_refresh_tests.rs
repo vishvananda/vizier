@@ -66,6 +66,7 @@ fn copy_without_abilities(engine: &mut MagicEngine, object: ObjectId) {
         CopyState {
             copiable: values,
             copied_from: ObjectReference::Live(object),
+            creator: None,
             established_at: timestamp,
             beneath: Vec::new(),
             other_face: None,
@@ -179,6 +180,7 @@ fn removing_the_last_ability_removal_source_clears_the_candidate_flag() {
             CopyState {
                 copiable: values.clone(),
                 copied_from: ObjectReference::Live(silence),
+                creator: None,
                 established_at: timestamp,
                 beneath: Vec::new(),
                 other_face: None,

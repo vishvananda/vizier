@@ -2420,6 +2420,27 @@ impl RuntimeQueries for RulesQuery<'_> {
                 .get(),
         )
     }
+    fn creator_counter_count(
+        &self,
+        token: &crate::state::ObjectReference,
+        counter_kind: i64,
+    ) -> Option<i64> {
+        // A creator that left has no counters for its tokens to read, and an
+        // object that no effect created has no creator.
+        match crate::game::object_provenance::creator(*self, token)? {
+            Some(creator @ crate::state::ObjectReference::Live(id)) => {
+                // A permanent that is gone, or phased out (rule 702.26b),
+                // does not exist.
+                if !matches!(self.object(id).map(|object| &object.role),
+                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out)
+                {
+                    return Some(0);
+                }
+                self.object_reference_counter_count(&creator, counter_kind)
+            }
+            Some(crate::state::ObjectReference::LastKnown(_)) | None => Some(0),
+        }
+    }
     fn departed_object_had_counters(&self, object: &crate::state::ObjectReference) -> Option<bool> {
         Some(
             !crate::game::counter_duplicate::departed_permanent(*self, object)?

@@ -371,6 +371,11 @@ pub(super) fn copy_state<H>(
                     Ok::<_, SimulationError>(CopyState {
                         copiable: layer.copiable.clone(),
                         copied_from: binder.object(&layer.copied_from)?,
+                        creator: layer
+                            .creator
+                            .as_ref()
+                            .map(|creator| binder.object(creator))
+                            .transpose()?,
                         established_at: SemanticEffectBinder::timestamp(
                             binder,
                             layer.established_at,
@@ -384,6 +389,11 @@ pub(super) fn copy_state<H>(
             Ok::<_, SimulationError>(CopyState {
                 copiable: copy.copiable.clone(),
                 copied_from: binder.object(&copy.copied_from)?,
+                creator: copy
+                    .creator
+                    .as_ref()
+                    .map(|creator| binder.object(creator))
+                    .transpose()?,
                 established_at: SemanticEffectBinder::timestamp(binder, copy.established_at)?,
                 beneath,
                 other_face: copy.other_face.clone(),

@@ -437,6 +437,7 @@ pub(crate) mod meld_value {
             card.copy = Some(Box::new(CopyState {
                 copiable,
                 copied_from: ObjectReference::Live(object),
+                creator: None,
                 established_at: state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,

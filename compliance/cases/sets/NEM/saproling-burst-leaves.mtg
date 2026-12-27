@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NEM.saproling-burst-leaves";
+case = "The Burst that returns to hand destroys its own Saproling despite a regeneration shield, and the Saproling of the other Burst stays 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Saproling Burst"];
+covers = ["603.2", "701.8a", "701.19c", "111.3", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, blue: 2, colorless: 1 };
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $cut { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $zap { owner = A; zone = hand; }
+  card oracle "7b31ecf8-5266-4376-ace0-8b873706c4ea" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 4}; }
+  card oracle "7b31ecf8-5266-4376-ace0-8b873706c4ea" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 3}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $gone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A activate $one ability printed 2;
+  A activate $two ability printed 2;
+  A cast $zap targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $ward targeting $created_token_1;
+  A cast $gone targeting $one;
+}

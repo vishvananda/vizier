@@ -203,6 +203,7 @@ fn card_like_face_and_copy_state_round_trip() {
             defense: Some(1_i64.into()),
         },
         copied_from: ObjectReference::Live(object),
+        creator: None,
         established_at: Timestamp(1),
         beneath: Vec::new(),
         other_face: None,

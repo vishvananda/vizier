@@ -360,8 +360,10 @@ pub(crate) fn encode_copy_state(value: &CopyState) -> wire::CopyState {
         beneath,
         other_face,
         other_face_nonmodal,
+        creator,
     } = value;
     wire::CopyState {
+        creator: creator.as_ref().map(encode_reference),
         copiable: Some(encode_copiable(copiable)),
         copied_from: Some(encode_reference(copied_from)),
         established_at: established_at.0,
@@ -396,6 +398,7 @@ pub(crate) fn decode_copy_state(value: wire::CopyState) -> Result<CopyState, Wir
             .transpose()?
             .map(Box::new),
         other_face_nonmodal: value.other_face_nonmodal,
+        creator: value.creator.map(decode_reference).transpose()?,
     })
 }
 

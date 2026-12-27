@@ -251,6 +251,7 @@ fn temporary_static_ability_grants_expand_warm_candidates_until_removed() {
             after: Some(Box::new(state::CopyState {
                 copiable: values,
                 copied_from: ObjectReference::Live(objects[0]),
+                creator: None,
                 established_at,
                 beneath: Vec::new(),
                 other_face: None,

@@ -138,6 +138,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     card.copy = Some(Box::new(CopyState {
         copiable,
         copied_from: ObjectReference::Live(other),
+        creator: None,
         established_at: timestamp,
         beneath: Vec::new(),
         other_face: None,

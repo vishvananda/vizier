@@ -110,6 +110,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
             .with_copy_state(CopyState {
                 copiable: copy,
                 copied_from: ObjectReference::Live(hand[1]),
+                creator: None,
                 established_at: engine.state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,

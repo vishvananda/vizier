@@ -222,6 +222,7 @@ pub(crate) mod tests {
             card.copy = Some(Box::new(CopyState {
                 copiable: values,
                 copied_from: ObjectReference::Live(from),
+                creator: None,
                 established_at: Timestamp(1),
                 beneath: Vec::new(),
                 other_face: None,

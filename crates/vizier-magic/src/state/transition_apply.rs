@@ -278,8 +278,14 @@ fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransiti
     if let Representation::CardLike(card_like) = &mut object.representation {
         if let Some(copy) = card_like.copy.as_mut() {
             update_object_reference(&mut copy.copied_from, transition);
+            if let Some(creator) = &mut copy.creator {
+                update_object_reference(creator, transition);
+            }
             for layer in &mut copy.beneath {
                 update_object_reference(&mut layer.copied_from, transition);
+                if let Some(creator) = &mut layer.creator {
+                    update_object_reference(creator, transition);
+                }
             }
         }
         if let CardSubstrate::Token { created_by, .. } = &mut card_like.substrate {

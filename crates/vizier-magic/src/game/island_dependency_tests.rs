@@ -226,6 +226,7 @@ fn copied_state_trigger(cards: &str, mode: crate::ExecutionMode, depart: bool) {
         after: Some(Box::new(crate::state::CopyState {
             copiable,
             copied_from: ObjectReference::Live(original),
+            creator: None,
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,

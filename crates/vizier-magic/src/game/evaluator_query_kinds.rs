@@ -74,6 +74,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::DamageUntilLethal
             | QueryKind::DamageUntilLethalFromResolving
             | QueryKind::ObjectReferenceCounterCount
+            | QueryKind::CreatorCounterCount
             | QueryKind::DepartedObjectHadCounters
             | QueryKind::AbilityActionUntaken
             | QueryKind::ResolvingSourceCounterCount

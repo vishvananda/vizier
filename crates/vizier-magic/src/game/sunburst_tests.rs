@@ -36,6 +36,7 @@ pub(crate) fn incoming_copy_types_choose_counter_kind_without_mutating_the_game(
         let abilities = copiable.abilities.clone();
         let copy = CopyState {
             copied_from: ObjectReference::Live(target),
+            creator: None,
             established_at: engine.state.next_timestamp,
             copiable,
             beneath: Vec::new(),

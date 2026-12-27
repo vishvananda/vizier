@@ -343,6 +343,10 @@ pub struct CopyState<O = ObjectReference, T = Timestamp> {
     pub copiable: CopiableValues,
     pub copied_from: O,
     pub established_at: T,
+    /// The permanent that created the token whose values these are, which
+    /// the abilities of those values still name on a copy (rule 201.5a).
+    /// Absent when no permanent did, or it had left when the copy was made.
+    pub creator: Option<O>,
     /// Older copy layers that this one hides, oldest first (CR 613.7).
     /// Their own lists are empty. A copy without a duration keeps none.
     pub beneath: Vec<CopyState<O, T>>,

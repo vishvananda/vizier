@@ -221,6 +221,7 @@ mod tests {
         card.copy = Some(Box::new(CopyState {
             copiable,
             copied_from: ObjectReference::Live(id),
+            creator: None,
             established_at: timestamp,
             beneath: Vec::new(),
             other_face: None,

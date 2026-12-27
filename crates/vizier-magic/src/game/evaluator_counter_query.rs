@@ -105,6 +105,10 @@ pub(super) fn evaluate(
                 super::object_value(registers, object.index)?,
                 int_value(registers, counter.index)?,
             ),
+        (QueryKind::CreatorCounterCount, [token, counter]) => queries.creator_counter_count(
+            super::object_value(registers, token.index)?,
+            int_value(registers, counter.index)?,
+        ),
         (QueryKind::DamageUntilLethalFromResolving, [target]) => {
             queries.resolving_damage_until_lethal(target_value(registers, target.index)?)
         }

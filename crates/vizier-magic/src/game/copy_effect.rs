@@ -74,6 +74,7 @@ pub(super) fn plan(
         let layer = CopyState {
             copiable: values.clone(),
             copied_from: copied.clone(),
+            creator: super::object_provenance::creator_of_copy(engine, &copied),
             established_at: timestamp,
             beneath: Vec::new(),
             other_face: None,

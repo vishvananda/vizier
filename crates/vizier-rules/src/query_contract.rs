@@ -113,7 +113,8 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::ObjectExcessDamageThisTurn => object_integer_signature(),
         QueryKind::EmergeSacrificeToughness
         | QueryKind::ObjectCharacteristicCount
-        | QueryKind::ObjectReferenceCounterCount => {
+        | QueryKind::ObjectReferenceCounterCount
+        | QueryKind::CreatorCounterCount => {
             state_query(&[ValueType::Object, ValueType::Int], ValueType::Int)
         }
         QueryKind::ObjectSetManaSymbols => mana_symbols::signature(),

@@ -1629,6 +1629,15 @@
         "All Hallow's Eve exiles itself with scream counters (`oracle_node/spell_self.rs`).",
         "`ExileResolvingSpell` takes only a number of time counters; another operand would change every program that has it."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "CreatorCounterCount",
+      "operation": "Count the counters of one kind on the permanent whose effect created a token, and 0 once it left (rules 111.3 and 608.2h).",
+      "consumers": [
+        "\"Equal to the number of slime counters on Gutter Grime\" in the ability of a created token (`oracle_node/static_value.rs`).",
+        "`ObjectReferenceCounterCount` needs a reference to the creator, and no register of a static value holds one."
+      ]
     }
   ]
 }

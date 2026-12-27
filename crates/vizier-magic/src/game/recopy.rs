@@ -60,6 +60,10 @@ pub(super) fn push_mutation(
         after: Some(Box::new(CopyState {
             copiable,
             copied_from: ObjectReference::Live(*target),
+            creator: super::object_provenance::creator_of_copy(
+                engine,
+                &ObjectReference::Live(*target),
+            ),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,

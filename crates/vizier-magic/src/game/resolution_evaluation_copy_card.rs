@@ -57,6 +57,7 @@ impl vizier_engine::object_copy::CopyFactory for Factory<'_> {
         card.copy = Some(Box::new(CopyState {
             copiable,
             copied_from: source.clone(),
+            creator: crate::game::object_provenance::creator_of_copy(self.engine, source),
             established_at: timestamp,
             beneath: Vec::new(),
             other_face: None,

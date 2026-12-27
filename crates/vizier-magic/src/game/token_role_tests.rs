@@ -350,6 +350,7 @@ fn role_candidates_include_attached_nontoken_copies() {
         after: Some(Box::new(crate::state::CopyState {
             copiable,
             copied_from: ObjectReference::Live(old_role),
+            creator: None,
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,

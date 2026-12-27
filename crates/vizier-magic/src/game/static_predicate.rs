@@ -406,6 +406,9 @@ impl RuntimeQueries for LayerView<'_> {
         self.raw
             .object_reference_counter_count(object, counter_kind)
     }
+    fn creator_counter_count(&self, token: &ObjectReference, counter_kind: i64) -> Option<i64> {
+        self.raw.creator_counter_count(token, counter_kind)
+    }
     fn object_block_partners(
         &self,
         object: &ObjectReference,

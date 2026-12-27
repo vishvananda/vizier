@@ -54,6 +54,7 @@ fn retain_counter_time(engine: &mut MagicEngine, template: ObjectId, copy: Objec
                 after: Some(Box::new(CopyState {
                     copiable,
                     copied_from: ObjectReference::LastKnown(id),
+                    creator: None,
                     established_at,
                     beneath: Vec::new(),
                     other_face: None,

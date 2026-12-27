@@ -181,6 +181,7 @@ pub(crate) fn copying_a_commander_does_not_copy_its_designation() {
     copy.copy = Some(Box::new(CopyState {
         copiable,
         copied_from: ObjectReference::Live(objects[0]),
+        creator: None,
         established_at: Timestamp(1),
         beneath: Vec::new(),
         other_face: None,

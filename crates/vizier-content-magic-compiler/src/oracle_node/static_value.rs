@@ -7,6 +7,7 @@
 //! keeps its program where it serves the recipient.
 
 use crate::gather::Gather as _;
+use oracle_ir::counter::CounterKind as OracleCounter;
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::StaticContributionValue;
 use vizier_rules::{
@@ -17,7 +18,7 @@ use vizier_rules::{
 use super::super::bindings::{Bindings, Scope};
 use super::super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::super::emit::Emitter;
-use super::super::values;
+use super::super::{values, vocabulary};
 use super::{
     Affected, Atoms, Change, GrantedKeyword, NodeStatic, PermanentType, StaticObjectRelation,
     StaticPermanentSelector, contributions, counts, selected_contribution, selector,
@@ -871,7 +872,54 @@ fn defining_value(
     };
     let mut reads_attached = false;
     lowering.field("characteristic", |lowering| {
+        if lowering.token_source
+            && let Some(kind) = creator_counter(value)
+        {
+            return creator_counters(lowering, value, kind).map(Some);
+        }
         counted(lowering, value, ValueReads::Keywords, &mut reads_attached).map(Some)
+    })
+}
+
+/// The kind of counter of "the number of counters on" the card that created
+/// this token.
+fn creator_counter(value: &ir::Expr) -> Option<&OracleCounter> {
+    let ir::Expr::CountCounters {
+        recipients,
+        kind: Some(kind),
+        information: ir::Information::CurrentOrLastKnown,
+    } = value
+    else {
+        return None;
+    };
+    matches!(
+        recipients.as_ref(),
+        ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::GrantingObject))
+    )
+    .then_some(kind)
+}
+
+/// The counters on the permanent that created the token (rule 111.3).
+fn creator_counters(
+    lowering: &mut Lowering,
+    value: &ir::Expr,
+    kind: &OracleCounter,
+) -> Lowered<StaticContributionValue<Program>> {
+    let kind = vocabulary::counter_kind(lowering, kind)?;
+    compiled(lowering, value, ValueReads::Keywords, |lowering, scope| {
+        scope.emitter.require(Capability::StateQuery);
+        let token = scope.source_object().ok_or_else(|| {
+            let capability = NodeCapability::Engine("creator of a token that departed");
+            lowering.refuse("Expr", value, capability)
+        })?;
+        let tag = scope.emitter.constant(kind.runtime_tag());
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::CreatorCounterCount,
+            inputs: vec![token, tag],
+        });
+        Ok(out)
     })
 }
 

@@ -262,6 +262,7 @@ fn copy_state_and_stack_target_events_round_trip() {
             defense: None,
         },
         copied_from: crate::state::ObjectReference::Live(target),
+        creator: None,
         established_at: crate::state::Timestamp(12),
         beneath: Vec::new(),
         other_face: None,

@@ -107,6 +107,10 @@ fn moved_values(view: &MagicEngine, request: &ZoneChangeRequest) -> Result<CopyS
         established_at: view.state.next_timestamp,
         copiable: copy_entry::values(view, request.object).ok_or(EngineFault::Characteristics)?,
         copied_from: ObjectReference::Live(request.object),
+        creator: crate::game::object_provenance::creator_of_copy(
+            view,
+            &ObjectReference::Live(request.object),
+        ),
         beneath: Vec::new(),
         other_face: None,
         other_face_nonmodal: false,

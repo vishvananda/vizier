@@ -76,6 +76,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
     card.copy = Some(Box::new(crate::state::CopyState {
         copiable: values,
         copied_from: ObjectReference::Live(subject),
+        creator: None,
         established_at: engine.state.next_timestamp,
         beneath: Vec::new(),
         other_face: None,

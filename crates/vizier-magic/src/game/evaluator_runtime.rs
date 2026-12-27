@@ -1230,6 +1230,11 @@ pub(in crate::game) trait RuntimeQueries {
     }
     fn object_counter_count(&self, target: &TargetRef, counter_kind: i64) -> Option<i64>;
 
+    /// The counters on the permanent that created the token.
+    fn creator_counter_count(&self, _: &ObjectReference, _: i64) -> Option<i64> {
+        None
+    }
+
     /// How much more damage from `source` is lethal to the creature that
     /// `target` names (rules 120.4a and 702.2c). A recipient with no
     /// toughness takes all damage, so no amount of it is excess.

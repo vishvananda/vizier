@@ -665,6 +665,7 @@ fn plan_with_copiable_values(
         copy: CopyState {
             copiable,
             copied_from: target.clone(),
+            creator: super::object_provenance::creator_of_copy(engine, target),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face,

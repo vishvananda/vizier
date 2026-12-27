@@ -363,6 +363,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::DamageUntilLethal
         | QueryKind::DamageUntilLethalFromResolving
         | QueryKind::ObjectReferenceCounterCount
+        | QueryKind::CreatorCounterCount
         | QueryKind::DepartedObjectHadCounters
         | QueryKind::ResolvingSourceCounterCount
         | QueryKind::VoidCondition

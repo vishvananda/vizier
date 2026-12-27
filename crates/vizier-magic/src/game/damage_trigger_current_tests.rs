@@ -40,6 +40,7 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
         card.copy = Some(Box::new(CopyState {
             copiable: copied,
             copied_from: ObjectReference::Live(template_source),
+            creator: None,
             established_at: Timestamp(0),
             beneath: Vec::new(),
             other_face: None,
