@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.VOW.savior-of-ollenbock";
+case = "Savior of Ollenbock trains and exiles another creature, which stays exiled while the Savior stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Savior of Ollenbock"];
+covers = ["702.149a", "702.149c", "603.2"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "1857dc32-8ff1-4519-b1ca-480a5c2d3b3c" as $savior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$savior, $giant] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $savior choice 0 = [$foe];
+  A pass priority;
+  B pass priority;
+}

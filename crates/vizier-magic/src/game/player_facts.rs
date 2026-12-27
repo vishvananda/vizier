@@ -563,6 +563,9 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Connive
             | PerformedKeywordAction::Fight
             | PerformedKeywordAction::Evolve
+            | PerformedKeywordAction::Teamwork
+            | PerformedKeywordAction::Train
+            | PerformedKeywordAction::PayEcho
             | PerformedKeywordAction::ChaosEnsues
             | PerformedKeywordAction::GiveGift
             | PerformedKeywordAction::Discover

@@ -343,6 +343,12 @@ pub enum PerformedKeywordAction {
     Fight,
     /// CR 702.100b: the object evolved.
     Evolve,
+    /// CR 702.194a: the object was tapped to pay a teamwork cost.
+    Teamwork,
+    /// CR 702.149c: the object trained.
+    Train,
+    /// CR 702.30a: the echo cost of the object was paid.
+    PayEcho,
 }
 
 impl PerformedKeywordAction {
@@ -379,6 +385,9 @@ impl PerformedKeywordAction {
             Self::Connive => 125,
             Self::Fight => 126,
             Self::Evolve => 127,
+            Self::Teamwork => 147,
+            Self::Train => 148,
+            Self::PayEcho => 149,
         }
     }
 
@@ -415,6 +424,9 @@ impl PerformedKeywordAction {
             125 => Some(Self::Connive),
             126 => Some(Self::Fight),
             127 => Some(Self::Evolve),
+            147 => Some(Self::Teamwork),
+            148 => Some(Self::Train),
+            149 => Some(Self::PayEcho),
             _ => None,
         }
     }

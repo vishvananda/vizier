@@ -3,7 +3,7 @@
 //! observer tests the first against the subject of the trigger and the second
 //! against [`TriggerObservationCondition::ActsOn`].
 
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_content_magic::ObjectAct;
 
 use super::super::bindings::Scope;
@@ -39,6 +39,10 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
         ir::ObjectEvent::Fights => Some(ObjectAct::Fights),
         ir::ObjectEvent::Evolves => Some(ObjectAct::Evolves),
         ir::ObjectEvent::BecomesSaddled => Some(ObjectAct::BecomesSaddled),
+        ir::ObjectEvent::Crewed => Some(ObjectAct::BecomesCrewed),
+        ir::ObjectEvent::Trains => Some(ObjectAct::Trains),
+        ir::ObjectEvent::EchoPaid => Some(ObjectAct::EchoPaid),
+        ir::ObjectEvent::TappedForTeamwork => Some(ObjectAct::TappedForTeamwork),
         ir::ObjectEvent::LeavesBattlefield
         | ir::ObjectEvent::Attacks
         | ir::ObjectEvent::AttacksAlone
@@ -54,17 +58,13 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
         | ir::ObjectEvent::Specializes
         | ir::ObjectEvent::TappedForMana
         | ir::ObjectEvent::LeavesGraveyard
-        | ir::ObjectEvent::Crewed
         | ir::ObjectEvent::LeavesWithoutDying
         | ir::ObjectEvent::PhasesIn
         | ir::ObjectEvent::PhasesOut
         | ir::ObjectEvent::Devoured
         | ir::ObjectEvent::Destroyed
         | ir::ObjectEvent::Sacrificed
-        | ir::ObjectEvent::Trains
         | ir::ObjectEvent::CumulativeUpkeepPaid
-        | ir::ObjectEvent::EchoPaid
-        | ir::ObjectEvent::TappedForTeamwork
         | ir::ObjectEvent::FinalChapterResolves
         | ir::ObjectEvent::FinalChapterTriggers
         | ir::ObjectEvent::Countered
@@ -95,6 +95,30 @@ fn lower_single(
     let mut trigger = spec(TriggerEventKind::ObjectAct(act), subject);
     trigger.object_filter = predicate;
     Ok(NodeTrigger::single(trigger, true))
+}
+
+/// "Whenever a creature you control explores a land card": the act names what
+/// the explorer revealed, a land card or a nonland card (rule 701.44a).
+pub(super) fn explored_card(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    objects: &ir::ObjectFilter,
+    cards: &ir::ObjectFilter,
+) -> Lowered<NodeTrigger> {
+    use ir::ObjectFilter as F;
+    let land = |filter: &F| matches!(filter, F::CardType(CardType::Land));
+    let act = if land(cards) {
+        ObjectAct::ExploresLand
+    } else if matches!(cards, F::Not(other) if land(other)) {
+        ObjectAct::ExploresNonland
+    } else {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("revealed card in the explore event"),
+        ));
+    };
+    lower_single(lowering, event, (ir::ObjectEvent::Explores, act), objects)
 }
 
 /// The act that the engine commits for this relation, if it commits one.

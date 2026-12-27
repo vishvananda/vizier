@@ -1042,6 +1042,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         ir::EventSpec::AllAttack(attackers) => {
             super::event_condition::all_attack(lowering, event, attackers)
         }
+        ir::EventSpec::ExploresCard { objects, cards } => {
+            object_act::explored_card(lowering, event, objects, cards)
+        }
         ir::EventSpec::Primitive { .. }
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }
@@ -1049,7 +1052,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         | ir::EventSpec::OntoStack(..)
         | ir::EventSpec::Resolves(..)
         | ir::EventSpec::CausesTrigger { .. }
-        | ir::EventSpec::ExploresCard { .. }
         | ir::EventSpec::TappedForManaOf { .. }
         | ir::EventSpec::ManaAdded { .. }
         | ir::EventSpec::TargetsChosen { .. }

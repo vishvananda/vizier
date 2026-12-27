@@ -311,9 +311,19 @@ pub(super) fn performed(
     })
 }
 
+/// The `amount` of an explore record: what the explorer revealed.
+pub(super) const EXPLORED_LAND: u64 = 1;
+pub(super) const EXPLORED_NONLAND: u64 = 2;
+
 /// The act of one permanent that a performed keyword action names.
 fn sole_act(action: PerformedKeywordAction) -> Option<ObjectAct> {
     match action {
+        // A crew record with no second object is the resolution of a crew
+        // ability.
+        PerformedKeywordAction::Crew => Some(ObjectAct::BecomesCrewed),
+        PerformedKeywordAction::Train => Some(ObjectAct::Trains),
+        PerformedKeywordAction::PayEcho => Some(ObjectAct::EchoPaid),
+        PerformedKeywordAction::Teamwork => Some(ObjectAct::TappedForTeamwork),
         PerformedKeywordAction::Explore => Some(ObjectAct::Explores),
         PerformedKeywordAction::Connive => Some(ObjectAct::Connives),
         PerformedKeywordAction::Fight => Some(ObjectAct::Fights),
@@ -330,7 +340,6 @@ fn sole_act(action: PerformedKeywordAction) -> Option<ObjectAct> {
         | PerformedKeywordAction::PayCumulativeUpkeep
         | PerformedKeywordAction::DeclineCumulativeUpkeep
         | PerformedKeywordAction::BottomWhileScry
-        | PerformedKeywordAction::Crew
         | PerformedKeywordAction::Saddle
         | PerformedKeywordAction::Enlist
         | PerformedKeywordAction::ChaosEnsues
@@ -365,10 +374,21 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
         MagicEventKind::ZoneChanged(batch) => moved(batch, &mut acts),
         MagicEventKind::KeywordActionPerformed {
             action,
+            amount,
             object: Some(actor),
             other: None,
             ..
-        } => acts.extend(sole_act(*action).map(|act| Act::new(act, *actor, *actor))),
+        } => {
+            acts.extend(sole_act(*action).map(|act| Act::new(act, *actor, *actor)));
+            if *action == PerformedKeywordAction::Explore {
+                let revealed = match *amount {
+                    EXPLORED_LAND => Some(ObjectAct::ExploresLand),
+                    EXPLORED_NONLAND => Some(ObjectAct::ExploresNonland),
+                    _ => None,
+                };
+                acts.extend(revealed.map(|act| Act::new(act, *actor, *actor)));
+            }
+        }
         MagicEventKind::ObjectDesignationsChanged {
             object,
             before,
@@ -404,6 +424,9 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 PerformedKeywordAction::Connive
                 | PerformedKeywordAction::Fight
                 | PerformedKeywordAction::Evolve
+                | PerformedKeywordAction::Teamwork
+                | PerformedKeywordAction::Train
+                | PerformedKeywordAction::PayEcho
                 | PerformedKeywordAction::Scry
                 | PerformedKeywordAction::Proliferate
                 | PerformedKeywordAction::RollDie

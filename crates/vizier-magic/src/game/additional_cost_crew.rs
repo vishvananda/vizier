@@ -269,7 +269,10 @@ pub(super) fn plan(
         engine,
         player,
         subject,
-        &choices.ordered_objects[..dynamic_count],
+        (
+            &choices.ordered_objects[..dynamic_count],
+            choices.teamwork_paid.is_paid(),
+        ),
         &mut mutations,
     )?;
     let mut zone_change_batches = Vec::new();
@@ -290,13 +293,13 @@ pub(super) fn plan(
 }
 
 /// One act for each creature that pays the cost: it crews or saddles the
-/// source of the ability (rules 702.122b and 702.171c). A pack that watches no
-/// act of one object on another records none.
+/// source of the ability (rules 702.122b and 702.171c), or is tapped to pay a
+/// teamwork cost. A pack that watches no act records none.
 fn append_acts(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
-    creatures: &[ObjectReference],
+    (creatures, teamwork): (&[ObjectReference], bool),
     mutations: &mut Vec<MagicEventKind>,
 ) -> Option<()> {
     use vizier_content_magic::TotalPowerCost;
@@ -304,6 +307,20 @@ fn append_acts(
         return Some(());
     }
     let InFlightSubject::ActivatedAbility(activation) = subject else {
+        // A spell states a total power for teamwork (rule 702.194a).
+        for creature in creatures.iter().filter(|_| teamwork) {
+            let ObjectReference::Live(creature) = creature else {
+                return None;
+            };
+            mutations.push(MagicEventKind::KeywordActionPerformed {
+                game: engine.state.active_game_id(),
+                player,
+                action: PerformedKeywordAction::Teamwork,
+                amount: 0,
+                object: Some(*creature),
+                other: None,
+            });
+        }
         return Some(());
     };
     let action = match engine

@@ -7,6 +7,7 @@ use vizier_rules::{ActionKind, Operation};
 use crate::game::command::BoundaryPlan;
 use crate::game::evaluator::RuntimeQueries;
 use crate::game::in_flight::{InFlightAction, InFlightStage, ObjectGroupChoiceSpec};
+use crate::game::object_act_triggers::{EXPLORED_LAND, EXPLORED_NONLAND};
 use crate::game::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::state::{
     CauseRef, EvaluationRequest, MagicEventKind, ObjectReference, PerformedKeywordAction,
@@ -212,15 +213,20 @@ pub(super) fn step(
     }
     // Abilities wait until the resolution ends, so the fact can go with the
     // first boundary of the process (rule 701.44b).
+    let card = top(view, player);
+    let amount = match card {
+        Some(card) if is_land(view, card)? => EXPLORED_LAND,
+        Some(_) => EXPLORED_NONLAND,
+        None => 0,
+    };
     plan.after.push(MagicEventKind::KeywordActionPerformed {
         game: view.state.active_game_id(),
         player,
         action: PerformedKeywordAction::Explore,
-        amount: 0,
+        amount,
         object: Some(*explorer),
         other: None,
     });
-    let card = top(view, player);
     if card.is_none() {
         add_counter(view, *explorer, &mut plan)?;
 

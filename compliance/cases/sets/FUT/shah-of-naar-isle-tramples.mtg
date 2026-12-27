@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FUT.shah-of-naar-isle-tramples";
+case = "Shah of Naar Isle tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Shah of Naar Isle"];
+covers = ["702.19b"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "31c978b4-06d7-4e9d-82da-bfa4ef16f470" as $shah { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$shah] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $shah];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $shah = [$blocker: 2, B: 4];
+}

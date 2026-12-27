@@ -353,7 +353,7 @@ fn an_omen_card_is_admitted_with_its_two_faces() {
 }
 
 /// Rules 701.44b and 702.112b: the act of one permanent has an observer on the
-/// battlefield. An act that the engine commits no fact for still refuses.
+/// battlefield. The act of a pair that has no observer still refuses.
 #[test]
 fn an_observer_of_one_permanent_act_lowers() {
     for text in [
@@ -364,7 +364,9 @@ fn an_observer_of_one_permanent_act_lowers() {
     ] {
         admitted("Enchantment", text);
     }
-    assert!(compile("Creature", "Whenever this creature trains, draw a card.").is_err());
+    admitted("Creature", "Whenever this creature mutates, draw a card.");
+    let pair = "Whenever this creature mentors a creature, draw a card.";
+    assert!(compile("Creature", pair).is_err());
 }
 
 /// Rule 615.12: a static ability that forbids prevention is one rule, about

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.events63.crewing-is-not-paying-a-teamwork-cost";
+case = "Agent Maria Hill tapped to crew is not tapped to pay a teamwork cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63"];
+covers = ["702.122b", "702.194a"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "a2d90efe-80f2-4069-b135-a8bd00ccd2b0" as $maria { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $copter ability printed 3 choosing { sacrifice = $maria; };
+}
