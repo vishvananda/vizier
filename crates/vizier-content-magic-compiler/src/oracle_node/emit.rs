@@ -906,6 +906,25 @@ impl Emitter {
             .all(quiet)
     }
 
+    /// Whether the body so far can have tapped no permanent, so that a later
+    /// created trigger on becoming tapped sees no earlier tap (rule 603.7a).
+    /// A destruction taps only a regenerated permanent. Actions not named
+    /// here are refused.
+    pub(super) fn only_destroys(&self) -> bool {
+        self.blocks.is_empty()
+            && self.operations[self.prelude_end..].iter().all(|operation| {
+                silent(operation)
+                    || matches!(
+                        operation,
+                        Operation::ApplyAction {
+                            kind: vizier_rules::ActionKind::DestroyObject
+                                | vizier_rules::ActionKind::DestroyObjects,
+                            ..
+                        }
+                    )
+            })
+    }
+
     /// Whether the body so far moved no permanent. A created trigger that
     /// watches one object can follow damage, counters and other changes in
     /// place, since state-based actions wait for the resolution to end (rules

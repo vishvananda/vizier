@@ -608,7 +608,10 @@ fn check_timing(
     }
     let gap = if !one_object && !scope.final_step {
         "created trigger before a later instruction"
-    } else if !unchanged {
+    } else if !unchanged
+        && !(watcher.trigger.spec.event == TriggerEventKind::PermanentTapped
+            && scope.emitter.only_destroys())
+    {
         "created trigger after a state change"
     } else {
         return Ok(());

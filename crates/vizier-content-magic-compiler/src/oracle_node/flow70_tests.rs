@@ -3,6 +3,8 @@
 use super::CompilePath;
 
 const RETURNS: &str = "At the beginning of your end step, you may exile this creature. If you do, return it to the battlefield under its owner's control at the beginning of your next upkeep. It gains haste.";
+const WATCHES: &str = "Destroy all tapped creatures. Until your next turn, whenever a creature becomes tapped, destroy it.";
+const AFTER_A_TAP: &str = "Tap all creatures you control. Until your next turn, whenever a creature becomes tapped, destroy it.";
 
 fn lowers(type_line: &str, text: &str) -> bool {
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
@@ -17,4 +19,12 @@ fn lowers(type_line: &str, text: &str) -> bool {
 #[test]
 fn a_paid_card_returns_with_a_keyword() {
     assert!(lowers("Creature — Spirit", RETURNS));
+}
+
+/// The destruction taps nothing that the later trigger could have seen (rule
+/// 603.7a). An earlier tap still refuses it.
+#[test]
+fn a_tap_watcher_may_follow_a_destruction_only() {
+    assert!(lowers("Sorcery", WATCHES));
+    assert!(!lowers("Sorcery", AFTER_A_TAP));
 }
