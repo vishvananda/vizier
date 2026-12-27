@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules59.a_life_gain_beside_a_trigger_condition";
+case = "A gains life while A controls Roiling Vortex, whose trigger has a condition of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Roiling Vortex", "Healing Salve"];
+covers = ["603.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "34f83b7a-45a7-40a8-abcb-31d7aae4cea1" as $vortex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}
