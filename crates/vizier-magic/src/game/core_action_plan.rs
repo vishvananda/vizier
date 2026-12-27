@@ -937,6 +937,18 @@ fn plan_resumable_action(
     {
         return Ok(());
     }
+    // A later visit of a loop over objects can still name a player who left,
+    // to choose an object that left with them.
+    if let CoreActionEffect::ObjectSelection {
+        player, objects, ..
+    } = action
+        && !query.player_is_playing(*player)
+        && objects
+            .iter()
+            .all(|object| matches!(object, ObjectReference::LastKnown(_)))
+    {
+        return Ok(());
+    }
     match source.site {
         ResolutionSite::Spell => Err(EngineFault::InvalidResolutionEffect),
         ResolutionSite::Trigger => Err(EngineFault::UnsupportedTriggerEffect),
