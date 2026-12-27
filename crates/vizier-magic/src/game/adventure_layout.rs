@@ -68,22 +68,38 @@ pub(super) fn is_land_with_spell_face(pack: &CardPack, card: CardDefId) -> bool 
     pack.is_land(card) && spell_face(pack, card).is_some()
 }
 
-/// Whether a grant lets `player` cast the Adventure face of a card in their
-/// graveyard and not its other face, so the cast is as an Adventure (rule
-/// 715.3).
+/// Whether a permission lets `player` cast the Adventure face of a card in a
+/// graveyard or in exile. The cast then asks which face it is for (rules
+/// 715.3 and 715.3a).
 pub(super) fn is_granted_adventure(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
 ) -> bool {
-    engine.object_in_player_region(object, ZoneKind::Graveyard, player)
-        && engine.card_definition(object).is_some_and(|definition| {
-            spell_face(&engine.pack, definition).is_some_and(|adventure| {
-                super::play_grant::permits_face(engine, player, object, adventure)
-                    && !engine.pack.default_face(definition).is_some_and(|main| {
-                        super::play_grant::permits_face(engine, player, object, main.id)
-                    })
-            })
+    let query = engine.rules_query();
+    let Some(card) = query.object(object) else {
+        return false;
+    };
+    let exiled = card.location == query.location(ZoneKind::Exile, None);
+    if !matches!(card.role, ObjectRole::ZoneCard)
+        || !exiled && !engine.object_in_player_region(object, ZoneKind::Graveyard, player)
+    {
+        return false;
+    }
+    engine
+        .card_definition(object)
+        .and_then(|definition| spell_face(&engine.pack, definition))
+        .is_some_and(|adventure| {
+            super::play_grant::permits_face(engine, player, object, adventure)
+                || exiled
+                    && super::play_permission::cast_grants(
+                        engine,
+                        player,
+                        object,
+                        adventure,
+                        &StackChoices::default(),
+                    )
+                    .allows_one()
         })
 }
 
