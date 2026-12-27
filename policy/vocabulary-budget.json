@@ -1443,6 +1443,15 @@
     },
     {
       "vocabulary": "ActionKind",
+      "variant": "RollKeepHighest",
+      "operation": "Roll a number of dice as one action, keep the highest result and record one roll (rule 706.6).",
+      "consumers": [
+        "\"Roll a d20 for each player being attacked and ignore all but the highest roll\" and \"roll two d20 and ignore the lower roll\" (`oracle_node/die_roll.rs`).",
+        "RollDice records each die, so an ignored roll would be a roll that happened."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
       "variant": "RemoveChosenCounters",
       "operation": "As an instruction resolves, the controller names how many counters of each kind leave each of its permanents, within a least and a most total (rules 107.1c and 608.2d).",
       "consumers": [

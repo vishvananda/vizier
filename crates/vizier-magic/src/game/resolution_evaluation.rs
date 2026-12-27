@@ -682,6 +682,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     if [
         ActionKind::PlanarAction,
         ActionKind::RollDie,
+        ActionKind::RollKeepHighest,
         ActionKind::RollDice,
         ActionKind::FlipCoins,
         ActionKind::FlipCalledCoins,
@@ -1719,8 +1720,16 @@ fn stage_public_action(
     cause: CauseRef,
     effects: &[super::evaluator::ProgramEffect],
 ) -> Result<Option<Step>, EngineFault> {
-    if let [super::evaluator::ProgramEffect::RollDie { player, sides }] = effects {
-        return die::step(view, object, evaluation, cause, (*player, *sides)).map(Some);
+    if let [
+        super::evaluator::ProgramEffect::RollDie {
+            player,
+            sides,
+            dice,
+        },
+    ] = effects
+    {
+        let roll = (*player, *sides, *dice);
+        return die::step(view, object, evaluation, cause, roll).map(Some);
     }
     if let [super::evaluator::ProgramEffect::RollPlanarDie { player }] = effects {
         return planar::step(view, object, cause, *player).map(Some);

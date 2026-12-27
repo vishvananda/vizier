@@ -1006,6 +1006,7 @@ const fn rolls_die(operation: &Operation) -> bool {
         operation,
         Operation::ApplyAction {
             kind: ActionKind::RollDie
+                | ActionKind::RollKeepHighest
                 | ActionKind::FlipCoins
                 | ActionKind::FlipCalledCoins
                 | ActionKind::FlipUntilLoss,

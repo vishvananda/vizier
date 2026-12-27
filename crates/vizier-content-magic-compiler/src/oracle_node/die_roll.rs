@@ -97,13 +97,46 @@ pub(super) fn roll(
         return Ok(());
     }
     super::operation::apply(scope, ActionKind::RollDie, vec![player, sides], 1);
+    one(scope);
+    Ok(())
+}
+
+/// Roll a number of dice and keep the highest result. The other rolls never
+/// happened (rule 706.6), so the later instructions read one result.
+pub(super) fn keep_highest(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    action: &ir::KeywordAction,
+    actor: &ir::PlayerSet,
+    sides: u32,
+    dice: &ir::Expr,
+) -> Lowered<()> {
+    if sides == 0 {
+        return Err(lowering.refuse("KeywordAction", action, NodeCapability::Slot("die sides")));
+    }
+    let player = super::keyword_action::single_actor(lowering, scope, actor)?;
+    let sides = scope.emitter.constant(i64::from(sides));
+    let dice = lowering.field("amount", |lowering| {
+        super::values::nonnegative(lowering, scope, dice)
+    })?;
+    super::operation::apply(
+        scope,
+        ActionKind::RollKeepHighest,
+        vec![player, sides, dice],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    one(scope);
+    Ok(())
+}
+
+/// Read the one result of the roll that was just made.
+fn one(scope: &mut Scope) {
     let value = captured(scope, DIE_RESULT_CAPTURE);
     scope.die_rolls.latest = Some(Latest::One(value));
     if let Some(result) = scope.result.filter(|id| *id != u32::MAX) {
         scope.die_rolls.values.insert(result, value);
         scope.die_rolls.totals.clear();
     }
-    Ok(())
 }
 
 /// Roll two dice as one roll; the roller states which result comes first and

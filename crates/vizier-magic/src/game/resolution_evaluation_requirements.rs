@@ -34,6 +34,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::WaterbendOrDiscard
             | ActionKind::PerformBlight
             | ActionKind::RollDie
+            | ActionKind::RollKeepHighest
             | ActionKind::RollDice
             | ActionKind::FlipCoins
             | ActionKind::FlipCalledCoins

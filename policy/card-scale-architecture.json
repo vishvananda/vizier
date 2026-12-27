@@ -1380,6 +1380,15 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Roll",
+        "members": [
+          "RollDice",
+          "RollDie",
+          "RollKeepHighest"
+        ],
+        "reason": "RollDie gives the result of one die, and RollDice gives the total of several dice, how many are odd and how many differ (rule 706). RollKeepHighest gives the highest result and records one roll, because an ignored roll never happens (rule 706.6). RollDie is RollDice with one die and is a candidate to merge into it."
+      },
+      {
         "id": "ActionKind::prefix:Token",
         "members": [
           "TokenCopyWithKeywordException",

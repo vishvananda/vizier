@@ -309,6 +309,7 @@ pub(super) fn leaves_region_reads(operation: &Operation) -> bool {
             }
             | Operation::ApplyAction {
                 kind: ActionKind::RollDie
+                    | ActionKind::RollKeepHighest
                     | ActionKind::ObjectSelection
                     | ActionKind::CreateDamageEffect
                     | ActionKind::CreatePreventionShield
