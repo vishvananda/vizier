@@ -105,6 +105,9 @@ pub fn ensure_event_proposal_resolved(
     event: &MagicEventKind,
     consumed: &BTreeSet<EffectId>,
 ) -> Result<(), ProposalError> {
+    if state.effects().is_empty() {
+        return Ok(());
+    }
     let proposals = event_proposal_kinds(event);
     if proposals.is_empty() {
         return Ok(());

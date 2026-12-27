@@ -164,7 +164,8 @@ fn expires_rules_input(state: &MagicState) -> bool {
     {
         return true;
     }
-    for (_, game) in state.instances.iter() {
+    for runtime in state.instances.live_runtimes() {
+        let game = &runtime.state;
         if !game.designations.is_empty() && game.designations.iter().any(|d| expires(&d.duration)) {
             return true;
         }
@@ -175,15 +176,20 @@ fn expires_rules_input(state: &MagicState) -> bool {
                 return true;
             }
         }
-        for team in game.teams.values() {
-            if !team.designations.is_empty()
-                && team.designations.iter().any(|d| expires(&d.duration))
-            {
-                return true;
+        if !game.teams.is_empty() {
+            for team in game.teams.values() {
+                if !team.designations.is_empty()
+                    && team.designations.iter().any(|d| expires(&d.duration))
+                {
+                    return true;
+                }
             }
         }
+        if state.runtime_has_object_designation_expiring_at(runtime, next) {
+            return true;
+        }
     }
-    state.has_object_designation_expiring_at(next)
+    false
 }
 
 /// An effect changes the characteristics of the objects it affects and

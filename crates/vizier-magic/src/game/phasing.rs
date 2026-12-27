@@ -432,6 +432,9 @@ pub(super) fn source_departure_markers(
     state: &crate::state::MagicState,
     batch: &ZoneChangeBatch,
 ) -> Vec<EffectId> {
+    if state.effects().is_empty() {
+        return Vec::new();
+    }
     let departing = batch
         .transitions
         .iter()

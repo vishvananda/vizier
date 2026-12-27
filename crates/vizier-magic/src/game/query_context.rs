@@ -120,6 +120,10 @@ impl<'a> RulesQuery<'a> {
         self.state.has_face_down_rule(rule)
     }
 
+    pub(in crate::game) fn has_effects(&self) -> bool {
+        !self.context.effects_is_empty()
+    }
+
     /// Read characteristics after the same face changes the transaction will commit.
     pub(in crate::game) fn with_face_reveals<T>(
         &self,

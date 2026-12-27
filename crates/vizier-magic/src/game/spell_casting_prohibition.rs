@@ -42,7 +42,8 @@ pub(super) fn event(
 }
 
 pub(super) fn allowed(query: RulesQuery<'_>) -> bool {
-    !query.effects().any(|(_, effect)| matches!(&effect.kind, EffectKind::Query(rule) if rule.kind == RuleQueryKind::Restriction && rule.query == CANT_CAST_SPELLS) && query.duration_active(&effect.duration))
+    !query.has_effects()
+        || !query.effects().any(|(_, effect)| matches!(&effect.kind, EffectKind::Query(rule) if rule.kind == RuleQueryKind::Restriction && rule.query == CANT_CAST_SPELLS) && query.duration_active(&effect.duration))
 }
 
 /// CR 601.2e, 601.2i and 611.3b. Count casts by the prospective caster

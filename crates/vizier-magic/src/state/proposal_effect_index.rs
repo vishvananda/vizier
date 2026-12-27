@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use vizier_rules::ProposalKind;
 
@@ -59,18 +59,18 @@ struct ProposalEffectIndex {
     by_kind: BTreeMap<Subscription, Vec<EffectId>>,
 }
 
+static EMPTY_PROPOSAL_INDEX: LazyLock<Arc<ProposalEffectIndex>> =
+    LazyLock::new(|| Arc::new(ProposalEffectIndex::default()));
+
 impl MagicState {
     pub(crate) fn populate_proposal_effect_index(&self) {
-        for (game, _) in self.instances.iter() {
-            let index = ProposalEffectIndex::build(self, game);
-            *self
-                .instances
-                .runtime(game)
-                .expect("live game")
-                .indexes
-                .proposals
-                .index
-                .borrow_mut() = Some(Arc::new(index));
+        for runtime in self.instances.live_runtimes() {
+            let index = if runtime.effects.is_empty() {
+                Arc::clone(&EMPTY_PROPOSAL_INDEX)
+            } else {
+                Arc::new(ProposalEffectIndex::build(self, runtime.state.id))
+            };
+            *runtime.indexes.proposals.index.borrow_mut() = Some(index);
         }
     }
 
@@ -113,7 +113,18 @@ impl MagicState {
             return Vec::new();
         };
         let cache = &runtime.indexes.proposals;
-        if cache.index.borrow().is_none() {
+        if runtime.effects.is_empty() {
+            if cache.index.borrow().is_none() {
+                *cache.index.borrow_mut() = Some(Arc::clone(&EMPTY_PROPOSAL_INDEX));
+            }
+            return Vec::new();
+        }
+        if cache
+            .index
+            .borrow()
+            .as_ref()
+            .is_none_or(|index| Arc::ptr_eq(index, &EMPTY_PROPOSAL_INDEX))
+        {
             *cache.index.borrow_mut() = Some(Arc::new(ProposalEffectIndex::build(self, game)));
         }
         cache

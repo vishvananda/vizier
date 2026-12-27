@@ -143,6 +143,9 @@ pub(super) fn invalid_relations(
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if state.relations().is_empty() {
+        return Ok(Vec::new());
+    }
     let mut changes = Vec::new();
     for (_, relation) in state.relations().iter() {
         if relation.game != state.active_game_id() {

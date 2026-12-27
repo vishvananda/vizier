@@ -1054,21 +1054,24 @@ impl MagicEngine {
         &self,
         transition: &BoundaryTransition,
     ) -> Vec<MagicEventKind> {
-        let mut mutations = self
-            .state
-            .active_effects()
-            .filter(|(_, value)| {
-                transition.expires_duration(
-                    &value.duration,
-                    self.state.active_game_id(),
-                    self.active_flow_id(),
-                )
-            })
-            .map(|(effect, value)| MagicEventKind::EffectRemoved {
-                effect,
-                before: Box::new(value.clone()),
-            })
-            .collect::<Vec<_>>();
+        let mut mutations = if self.state.effects().is_empty() {
+            Vec::new()
+        } else {
+            self.state
+                .active_effects()
+                .filter(|(_, value)| {
+                    transition.expires_duration(
+                        &value.duration,
+                        self.state.active_game_id(),
+                        self.active_flow_id(),
+                    )
+                })
+                .map(|(effect, value)| MagicEventKind::EffectRemoved {
+                    effect,
+                    before: Box::new(value.clone()),
+                })
+                .collect::<Vec<_>>()
+        };
         super::designation_expiration::append(self, transition, &mut mutations);
         mutations
     }

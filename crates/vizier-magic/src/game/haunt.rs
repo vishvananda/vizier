@@ -150,6 +150,9 @@ pub(super) fn plan(
 }
 
 pub(super) fn removals(query: RulesQuery<'_>) -> Vec<MagicEventKind> {
+    if !query.has_effects() {
+        return Vec::new();
+    }
     query.effects().filter_map(|(id, effect)| {
         let EffectKind::Scheduled(link) = &effect.kind else { return None; };
         if link.operation != OPERATION || link.event_kind != RULE { return None; }

@@ -49,6 +49,9 @@ pub(super) fn setup_maximum(
 }
 
 fn format_maximum(engine: &MagicEngine, player: PlayerId) -> u16 {
+    if engine.state.effects().is_empty() {
+        return DEFAULT_MAXIMUM_HAND_SIZE;
+    }
     engine.state.active_effects().find_map(|(_, effect)| {
         if effect.controller != Some(player)
             || effect.source != RulesSource::Format(FORMAT_HAND_SIZE_RULE)
