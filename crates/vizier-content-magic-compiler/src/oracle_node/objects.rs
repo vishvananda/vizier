@@ -1369,7 +1369,7 @@ fn lower_zone_set(
         && matches!(kind, ir::ObjectKind::Permanent)
         && super::filter::tokens_created_with_source(filter)
     {
-        return created_tokens::select(lowering, scope);
+        return Ok(created_tokens::select(scope));
     }
     if matches!(zone, ir::ZoneScope::Shared(ir::EventZone::Battlefield))
         && matches!(kind, ir::ObjectKind::Permanent)
