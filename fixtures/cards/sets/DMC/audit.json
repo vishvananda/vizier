@@ -8,8 +8,8 @@
   },
   "card_count": 192,
   "status_counts": {
-    "parsed": 179,
-    "unsupported": 13
+    "parsed": 180,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -1376,24 +1376,9 @@
     {
       "name": "The Reaver Cleaver",
       "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.tokens[{number}].amount [engine:amount of this damage at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Thrill of Possibility",
@@ -1600,39 +1585,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.tokens[{number}].amount [engine:amount of this damage at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Reaver Cleaver",
-          "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Reaver Cleaver",
-          "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -1659,7 +1611,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter trigger observer]",
       "semantic_fragments": [
@@ -1687,7 +1639,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger that waits for an event]",
       "semantic_fragments": [
@@ -1718,7 +1670,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
@@ -1746,7 +1698,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -1769,7 +1721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::paystoactivate at abilities[{number}].event [engine:activation payment at observation]",
       "semantic_fragments": [
@@ -1792,7 +1744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1815,7 +1767,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -1838,7 +1790,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
       "semantic_fragments": [
@@ -1861,7 +1813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
       "semantic_fragments": [
@@ -1884,7 +1836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -1907,7 +1859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -1930,7 +1882,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -1953,7 +1905,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1981,7 +1933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -2004,7 +1956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -2032,7 +1984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -2055,7 +2007,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]",
       "semantic_fragments": [
@@ -2241,37 +2193,6 @@
         {
           "name": "Xira, the Golden Sting",
           "oracle_id": "18d0e6e1-3824-465d-9245-21e0174f551f"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.tokens[{number}].amount [engine:amount of this damage at its observer]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "The Reaver Cleaver",
-          "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Reaver Cleaver",
-          "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42"
         }
       ]
     }

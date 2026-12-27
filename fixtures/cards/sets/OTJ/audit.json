@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 245,
-    "unsupported": 31
+    "parsed": 250,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -142,19 +142,9 @@
     {
       "name": "Aven Interrupter",
       "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_layout",
-          "ability_clause": "normal",
-          "semantic_fragments": [
-            "ability:unsupported_layout"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Badlands Revival",
@@ -1072,19 +1062,9 @@
     {
       "name": "Jace Reawakened",
       "oracle_id": "cbd483b5-5554-43ed-a729-535d01b0d5d3",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_layout",
-          "ability_clause": "normal",
-          "semantic_fragments": [
-            "ability:unsupported_layout"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jagged Barrens",
@@ -1131,19 +1111,9 @@
     {
       "name": "Kellan Joins Up",
       "oracle_id": "9b3ddd31-c058-4846-8784-25c7a9bbcb31",
-      "status": "unsupported",
-      "provisional_route": "E",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_layout",
-          "ability_clause": "normal",
-          "semantic_fragments": [
-            "ability:unsupported_layout"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "E"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kellan, the Kid",
@@ -1200,19 +1170,9 @@
     {
       "name": "Lilah, Undefeated Slickshot",
       "oracle_id": "0757c5a7-e51b-4c39-bb4d-b32657c10cb4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lively Dirge",
@@ -2025,19 +1985,9 @@
     {
       "name": "Steer Clear",
       "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}] [engine:a condition on one mode]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Step Between Worlds",
@@ -2401,50 +2351,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_layout",
-      "normalized_template": "normal",
-      "semantic_fragments": [
-        "ability:unsupported_layout"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 3280,
-      "blocked_cards": [
-        {
-          "name": "Aven Interrupter",
-          "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607"
-        },
-        {
-          "name": "Jace Reawakened",
-          "oracle_id": "cbd483b5-5554-43ed-a729-535d01b0d5d3"
-        },
-        {
-          "name": "Kellan Joins Up",
-          "oracle_id": "9b3ddd31-c058-4846-8784-25c7a9bbcb31"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aven Interrupter",
-          "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607"
-        },
-        {
-          "name": "Jace Reawakened",
-          "oracle_id": "cbd483b5-5554-43ed-a729-535d01b0d5d3"
-        },
-        {
-          "name": "Kellan Joins Up",
-          "oracle_id": "9b3ddd31-c058-4846-8784-25c7a9bbcb31"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration condition on an attachment or another state]",
       "semantic_fragments": [
@@ -2476,7 +2382,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}].ability [engine:single-card library choice]",
       "semantic_fragments": [
@@ -2504,7 +2410,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
       "semantic_fragments": [
@@ -2532,7 +2438,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::subtypes at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
       "semantic_fragments": [
@@ -2560,7 +2466,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:facts of a tested object that no register holds]",
       "semantic_fragments": [
@@ -2588,7 +2494,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerstate at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of who shuffled]",
       "semantic_fragments": [
@@ -2616,7 +2522,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -2649,35 +2555,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "mode at abilities[{number}] [engine:a condition on one mode]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Steer Clear",
-          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Steer Clear",
-          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148"
-        }
-      ]
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::becomessaddled at abilities[{number}].event.object [engine:saddled event observer]",
       "semantic_fragments": [
@@ -2705,7 +2583,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
       "semantic_fragments": [
@@ -2733,7 +2611,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.anyof[{number}].left.countobjects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2761,7 +2639,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:added beginning, upkeep or end]",
       "semantic_fragments": [
@@ -2790,35 +2668,7 @@
       ]
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Lilah, Undefeated Slickshot",
-          "oracle_id": "0757c5a7-e51b-4c39-bb4d-b32657c10cb4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Lilah, Undefeated Slickshot",
-          "oracle_id": "0757c5a7-e51b-4c39-bb4d-b32657c10cb4"
-        }
-      ]
-    },
-    {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no record that a library was searched]",
       "semantic_fragments": [
@@ -2846,7 +2696,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:mana spending rule of this permission]",
       "semantic_fragments": [
@@ -2874,7 +2724,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:object test after an effect beside another procedure]",
       "semantic_fragments": [
@@ -2902,7 +2752,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads several creator objects or values]",
       "semantic_fragments": [
@@ -2930,7 +2780,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -2953,7 +2803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.limits [engine:limit on crewing]",
       "semantic_fragments": [
@@ -2976,7 +2826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2999,7 +2849,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3022,7 +2872,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:damage history by source]",
       "semantic_fragments": [
@@ -3050,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
       "semantic_fragments": [
@@ -3073,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.count [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -3096,7 +2946,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -3119,7 +2969,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].intervening_if.test.value [engine:no operand for this object of the damage event]",
       "semantic_fragments": [
@@ -3147,7 +2997,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3170,7 +3020,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
@@ -3193,7 +3043,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:card faces]",
       "semantic_fragments": [
@@ -3216,7 +3066,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -3239,7 +3089,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3262,7 +3112,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3285,7 +3135,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects [engine:this action on a zone-filtered set]",
       "semantic_fragments": [
@@ -3308,7 +3158,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -3331,7 +3181,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3354,7 +3204,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -3377,7 +3227,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3400,7 +3250,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -3423,7 +3273,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3451,7 +3301,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}] [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -3499,7 +3349,6 @@
         "expr::modeschosen at abilities[{number}].maximum [engine:number of chosen modes]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.count [engine:no record of the event subject value in this frame]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
-        "mode at abilities[{number}] [engine:a condition on one mode]",
         "numbertest::compare at abilities[{number}].event.others.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectevent::becomessaddled at abilities[{number}].event.object [engine:saddled event observer]",
         "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
@@ -3513,7 +3362,6 @@
         "objectset::matching at abilities[{number}].intervening_if.anyof[{number}].left.countobjects [engine:objects of a grouped event]",
         "objectset::selected at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].affected.objects [engine:this action on the cards of a sequence]",
-        "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no record that a library was searched]",
         "operation::search at abilities[{number}].ability.modes[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
         "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
@@ -3523,9 +3371,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 26,
-      "complete_unlock_count": 22,
-      "score": 24634,
+      "blocked_count": 24,
+      "complete_unlock_count": 20,
+      "score": 22432,
       "blocked_cards": [
         {
           "name": "Archmage's Newt",
@@ -3593,11 +3441,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Lilah, Undefeated Slickshot",
-          "oracle_id": "0757c5a7-e51b-4c39-bb4d-b32657c10cb4",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Luxurious Locomotive",
           "oracle_id": "c68c2a98-9a6d-4199-af3a-78eb92beda48",
           "remaining_blocker_count": 1
@@ -3625,11 +3468,6 @@
         {
           "name": "Satoru, the Infiltrator",
           "oracle_id": "7555c429-5f2d-4171-b6b0-8e3c8da7f314",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Steer Clear",
-          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148",
           "remaining_blocker_count": 0
         },
         {
@@ -3708,10 +3546,6 @@
           "oracle_id": "ca60623a-1a98-4153-a0ee-2f34981de5cb"
         },
         {
-          "name": "Lilah, Undefeated Slickshot",
-          "oracle_id": "0757c5a7-e51b-4c39-bb4d-b32657c10cb4"
-        },
-        {
           "name": "Nurturing Pixie",
           "oracle_id": "8ecd3743-7c32-41ce-9ac1-c8c855a47302"
         },
@@ -3726,10 +3560,6 @@
         {
           "name": "Satoru, the Infiltrator",
           "oracle_id": "7555c429-5f2d-4171-b6b0-8e3c8da7f314"
-        },
-        {
-          "name": "Steer Clear",
-          "oracle_id": "2c22af49-c6ef-4de6-bb84-6b3e99879148"
         },
         {
           "name": "Step Between Worlds",
@@ -3751,51 +3581,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:unsupported_layout"
-      ],
-      "ability_clauses": [
-        "normal"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "E",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3301,
-      "blocked_cards": [
-        {
-          "name": "Aven Interrupter",
-          "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jace Reawakened",
-          "oracle_id": "cbd483b5-5554-43ed-a729-535d01b0d5d3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kellan Joins Up",
-          "oracle_id": "9b3ddd31-c058-4846-8784-25c7a9bbcb31",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aven Interrupter",
-          "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607"
-        },
-        {
-          "name": "Jace Reawakened",
-          "oracle_id": "cbd483b5-5554-43ed-a729-535d01b0d5d3"
-        },
-        {
-          "name": "Kellan Joins Up",
-          "oracle_id": "9b3ddd31-c058-4846-8784-25c7a9bbcb31"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3838,7 +3623,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "timing:upkeep"
@@ -3866,7 +3651,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3892,7 +3677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player",

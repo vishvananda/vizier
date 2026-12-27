@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 325,
-    "unsupported": 10
+    "parsed": 326,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -804,24 +804,9 @@
     {
       "name": "Flesh Reaver",
       "oracle_id": "a143fdfe-f1aa-4eab-8c81-8c72a4dc1695",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Fluctuator",
@@ -2546,39 +2531,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flesh Reaver",
-          "oracle_id": "a143fdfe-f1aa-4eab-8c81-8c72a4dc1695"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flesh Reaver",
-          "oracle_id": "a143fdfe-f1aa-4eab-8c81-8c72a4dc1695"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].intervening_if.left [engine:resolutions outside a frame of one ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -2605,7 +2557,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation[{number}].objects.objects.zone.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
@@ -2633,7 +2585,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
       "semantic_fragments": [
@@ -2661,7 +2613,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2689,7 +2641,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -2722,7 +2674,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
       "semantic_fragments": [
@@ -2750,7 +2702,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
       "semantic_fragments": [
@@ -2773,7 +2725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
       "semantic_fragments": [
@@ -2796,7 +2748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2926,7 +2878,6 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:amount of this damage at its observer]",
         "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]"
       ],
       "likely_primitives": [
@@ -2934,15 +2885,10 @@
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Flesh Reaver",
-          "oracle_id": "a143fdfe-f1aa-4eab-8c81-8c72a4dc1695",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Outmaneuver",
           "oracle_id": "42b44108-4a03-4333-bf5a-e42493f4d5e4",
@@ -2950,10 +2896,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Flesh Reaver",
-          "oracle_id": "a143fdfe-f1aa-4eab-8c81-8c72a4dc1695"
-        },
         {
           "name": "Outmaneuver",
           "oracle_id": "42b44108-4a03-4333-bf5a-e42493f4d5e4"
