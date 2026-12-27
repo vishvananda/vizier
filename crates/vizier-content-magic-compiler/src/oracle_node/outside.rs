@@ -262,10 +262,7 @@ pub(super) fn selection(
     let (predicate, inputs) = predicate(lowering, scope, printed)?;
     let mut also = None;
     for part in exiled {
-        let chooser = choose_domain::Chooser {
-            register: scope.controller(),
-            controller: true,
-        };
+        let chooser = choose_domain::controlling(scope);
         let next = choose_domain::candidates(lowering, scope, chooser, &part)?;
         also = Some(match also {
             None => next,
