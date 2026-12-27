@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers57.control_aura_leaves_again";
+case = "The bonus returns to the old controller when the control Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["613.1b", "109.5"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { blue: 2, colorless: 5, white: 1 };
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $take { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $remove { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  B cast $take targeting $anthem;
+  B cast $remove targeting $take;
+}

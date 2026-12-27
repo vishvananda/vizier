@@ -8,7 +8,8 @@ use super::{
     CharacteristicEffectOperation, CharacteristicError, CharacteristicQuery, CharacteristicRules,
     CurrentCharacteristics, MatchingStaticContribution, PermanentSetCharacteristics,
     PowerToughnessDelta, apply_scaled_delta, card_owner, derive_before_power_toughness,
-    matching_static_contributions_for_scope, static_matching::MatchingScope,
+    matching_static_contributions_for_scope,
+    static_matching::{LayersRead, MatchingScope},
 };
 use crate::state::{CHOSEN_BASIC_LAND_TYPE_DESIGNATION, Timestamp, TypedValue, duration_active};
 use crate::state::{MagicState, ObjectRole, RegionScope, StaticContributionSourceScope, ZoneKind};
@@ -721,6 +722,11 @@ fn apply_through_phase<'a>(
         // A granted ability exists from layer 6 (rule 613.1f).
         granted: last_phase >= Phase::Ability,
         defer_keywords: first_phase <= Phase::Ability && last_phase >= Phase::Ability,
+        layers: if last_phase == Phase::Control {
+            LayersRead::Control
+        } else {
+            LayersRead::Any
+        },
     };
     let mut contributions =
         matching_static_contributions_for_scope(state, catalog, rules, object, current, scope)?;

@@ -55,6 +55,8 @@ mod suspect;
 #[path = "characteristics/suspend_haste.rs"]
 mod suspend_haste;
 pub use suspend_haste::SUSPEND_CAST;
+#[path = "characteristics/source_control.rs"]
+mod source_control;
 #[path = "characteristics/static_borrowed.rs"]
 mod static_borrowed;
 pub(crate) use static_borrowed::lent_once;
