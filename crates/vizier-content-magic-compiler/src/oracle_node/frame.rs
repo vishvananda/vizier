@@ -23,6 +23,7 @@ use super::trigger::{self, NodeTrigger};
 use super::trigger_rule;
 use super::{body, targets};
 
+mod cost_bindings;
 mod counted_name;
 #[path = "counter_stages.rs"]
 mod counter_stages;
@@ -36,6 +37,8 @@ mod shared_limit;
 mod staged;
 mod targeted;
 mod two_kinds;
+
+use cost_bindings::check_cost_bindings;
 
 const TYPE: &str = "Ability";
 
@@ -2283,89 +2286,6 @@ fn lower_frame_body(
     super::aura_combat::finish(lowering, scope, program)?;
     super::event_successor::check_order(lowering, scope, program)?;
     Ok(false)
-}
-
-fn check_cost_bindings(
-    lowering: &mut Lowering,
-    frame: Frame,
-    scope: &Scope,
-    targets: &[crate::TargetSpec],
-    program: &ir::Program,
-) -> Lowered<()> {
-    if scope.bindings.empty_creature_group.is_some() {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Binding("unused empty target group"),
-        ));
-    }
-    if !scope.continuous_grants.is_empty()
-        && (scope.land_return.is_some()
-            || scope.keyword_actions.contains("Cloak")
-            || scope
-                .scheduled
-                .as_ref()
-                .is_some_and(|part| !matches!(part.role, super::group::PartRole::Scheduled)))
-    {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Slot("distinct grant and scheduled companion"),
-        ));
-    }
-    if !super::next_spell::granted_trigger_kept(scope) {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Slot("linked spell trigger"),
-        ));
-    }
-    if scope.scheduled.is_some()
-        && (scope.land_return.is_some() || scope.keyword_actions.contains("Cloak"))
-    {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Slot("multiple internal abilities"),
-        ));
-    }
-    let casting_mana = frame == Frame::Spell
-        && targets.is_empty()
-        && matches!(
-            scope.payment_input,
-            Some(
-                super::payment_input::PaidObject::Casting
-                    | super::payment_input::PaidObject::CastingSacrifice
-            )
-        )
-        && scope.mana_productions == 1
-        && scope.number_choice.as_ref().is_none_or(|choice| {
-            matches!(
-                choice.maximum,
-                crate::ResolutionNumberExpression::ObjectManaValue { object_index: 0 }
-            )
-        });
-    let activation_mana = matches!(
-        frame,
-        Frame::Activated {
-            payment_input: Some(super::payment_input::PaidObject::Activation(_)),
-            ..
-        }
-    ) && targets.is_empty()
-        && scope.mana_productions == 1
-        && scope.number_choice.is_none();
-    if scope.paid_object.is_some()
-        && scope.mana_productions != 0
-        && !casting_mana
-        && !activation_mana
-    {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Engine("cost object in mana production"),
-        ));
-    }
-    Ok(())
 }
 
 /// Complete programs with their own player or observation bindings.
