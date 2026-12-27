@@ -76,3 +76,14 @@ fn a_block_trigger_keeps_the_described_creature_of_its_pair() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_token_counts_the_graveyard_of_its_controller() {
+    let audit = super::tests::audit(
+        "Sorcery",
+        "Each player creates a green Elephant creature token. Those creatures have \"This token's \
+         power and toughness are each equal to the number of creature cards in its controller's \
+         graveyard.\"",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
