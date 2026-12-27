@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C15.anya-merciless-angel-unblocked";
+case = "Unblocked she deals four damage while no opponent is below half";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Anya, Merciless Angel"];
+covers = ["604.3", "702.12b"];
+
+state {
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0665daf5-e12a-4b59-81fc-63fec2807571" as $anya { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$anya] at B;
+}
