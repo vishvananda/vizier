@@ -1025,9 +1025,12 @@ fn sacrifice<'a>(
         } = objects
         {
             controlled(terms.player, filter)
-        } else if matches!(objects, ir::ObjectSet::Damage(_)) {
-            // "Sacrifice one of them": a choice among the objects of the
-            // event.
+        } else if matches!(
+            objects,
+            ir::ObjectSet::Damage(_) | ir::ObjectSet::Targets(_)
+        ) {
+            // "Sacrifice one of them", "sacrifice it": a choice among the
+            // objects of the event or the targets.
             let among = ir::ObjectFilter::InSet(Box::new(objects.clone()));
             controlled(terms.player, &among)
         } else {
