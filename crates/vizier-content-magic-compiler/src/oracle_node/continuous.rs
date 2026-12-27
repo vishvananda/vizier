@@ -1060,8 +1060,7 @@ fn check_static_grant(
     subject: Option<&ir::ObjectRef>,
 ) -> Lowered<bool> {
     let mut instance = false;
-    let upgrade = scope.resolution == Resolution::Activated
-        && matches!(subject, Some(ir::ObjectRef::Source))
+    let upgrade = matches!(subject, Some(ir::ObjectRef::Source))
         && matches!(effect.duration, ir::Duration::Indefinite);
     for change in effect.changes {
         let ir::Change::GrantAbility(ability) = change else {
@@ -1074,12 +1073,17 @@ fn check_static_grant(
             continue;
         }
         let snapshot = matches!(effect.evaluation, ir::EffectEvaluation::Snapshot);
-        if snapshot && upgrade {
+        if snapshot && upgrade && scope.resolution == Resolution::Activated {
             continue;
         }
         let rule = triggered_grant::is_rule(lowering, ability);
         let modifier = !rule && triggered_grant::is_modifier(lowering, ability);
         instance |= modifier;
+        // A triggered ability upgrades its source only with an ability that
+        // no instance grant reads: the Saga that "gains" a static ability.
+        if !rule && !modifier && snapshot && upgrade && scope.resolution == Resolution::Triggered {
+            continue;
+        }
         let gap = if !rule && !modifier {
             "grant of a static ability that is more than a rule about its holder"
         } else if snapshot && triggered_grant::permanents(lowering, scope, effect.affected) {

@@ -625,6 +625,10 @@ fn guard_program(ability: &CompiledAbility) -> Option<Program> {
         })
 }
 
+/// Added to the place of a printed ability for the companion of a static
+/// ability that an effect grants. No card prints this many abilities.
+const NESTED_GRANT_PLACE: usize = 64;
+
 /// A static ability that grants an ability (rule 113.3): the static
 /// ability whose contribution names the companion, then the companion
 /// itself, the granted ability. The companion is not an ability of the
@@ -1015,6 +1019,14 @@ fn group_abilities(
         {
             part_printed.link_group =
                 crate::compiler_ability_grant::grant_ordinal(printed.ordinal, granted_before);
+        }
+        // A granted static ability that grants in turn would name its
+        // companion with its own ordinal, so that companion takes a place
+        // behind the printed abilities.
+        if part.role == PartRole::ContinuousGrantCompanion
+            && matches!(&part.ability, NodeAbility::Static(node) if node.grant.is_some())
+        {
+            part_printed.ordinal += NESTED_GRANT_PLACE;
         }
         let abilities = compiled_node(
             part_printed,
