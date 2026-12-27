@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.flow71.initiative_passes_from_a_player_who_left_at_the_dungeon_question";
+case = "The player with the initiative leaves while asked for a dungeon, and the next player takes the initiative and enters it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["726.4", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  mana C = { red: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc3; }
+  card oracle "f319b671-0388-48e8-ba98-04161a3e7f1a" as $caretaker { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $caretaker hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A concede;
+  B pass priority;
+  C pass priority;
+  B choose for $caretaker choice 0 = dungeon "Undercity";
+  B pass priority;
+  C pass priority;
+  B choose for $entered_dungeon_1 choice 0 = [];
+  B pass priority;
+  C cast $shock targeting B;
+}
