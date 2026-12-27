@@ -410,7 +410,7 @@ impl MagicEngine {
         let mana_value = if variable {
             None
         } else {
-            catalog.cost_mana_value(face.mana_cost, 0)
+            catalog.face_mana_value(face_id, 0)
         };
         AsCast::face(&self.pack, face_id, mana_value)
             .is_some_and(|spell| matches(&spell.reading(&self.state)))
