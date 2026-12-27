@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.lich-s-mastery-shortfall";
+case = "With too few cards its controller exiles it too and loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Lich's Mastery"];
+covers = ["609.3", "104.3e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "785c306c-471c-4699-8ab2-43c253d569cf" as $lich { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A;
+  A choose for $lich choice 0 = [$bear, $lich];
+  A pass priority; B pass priority;
+}
