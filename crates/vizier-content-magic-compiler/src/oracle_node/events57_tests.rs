@@ -120,3 +120,20 @@ fn a_blocker_with_a_quality_is_read_from_the_source_side() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_sacrificed_permanent_is_measured_beside_a_target() {
+    for text in [
+        "Whenever you sacrifice another creature, target player gains life equal to its mana \
+         value.",
+        "Flying, trample\nWhenever you sacrifice another creature, exile cards equal to its mana \
+         value from the top of target player's library. Until your next end step, you may play \
+         those cards, and mana of any type can be spent to cast those spells.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Demon", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}
