@@ -11,6 +11,7 @@ mod object_selection;
 #[path = "core_action_object_set_zone_change.rs"]
 mod object_set_zone_change;
 
+use vizier_content_magic::simultaneous_sacrifice::SacrificeScope;
 use vizier_content_magic::{ManaSpendRestrictionDefinition, ProgramId};
 use vizier_core::PlayerId;
 
@@ -520,7 +521,7 @@ pub(super) fn plan(
         | CoreActionEffect::MoveTargetsToRegionInChosenOrder { .. }
         | CoreActionEffect::OrderRegionCardsIntoRegion { .. }
         | CoreActionEffect::RepeatedRegionCardChoiceWithOptionalManaPayment { .. } => {
-            plan_resumable_action(source)?;
+            plan_resumable_action(query, source, action)?;
         }
     }
     Ok(())
@@ -922,7 +923,20 @@ fn plan_regeneration(
     Ok(())
 }
 
-fn plan_resumable_action(source: &CoreActionSource<'_>) -> Result<(), EngineFault> {
+/// An action that asks a player cannot be planned in place, with one
+/// exception: each player who was to sacrifice left while the payment before
+/// it waited. Nobody is asked and nothing of theirs is left (rule 800.4a).
+fn plan_resumable_action(
+    query: RulesQuery<'_>,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+) -> Result<(), EngineFault> {
+    if let CoreActionEffect::SimultaneousSacrifice(instruction) = action
+        && instruction.pair.scope == SacrificeScope::Player
+        && !query.player_is_playing(instruction.player)
+    {
+        return Ok(());
+    }
     match source.site {
         ResolutionSite::Spell => Err(EngineFault::InvalidResolutionEffect),
         ResolutionSite::Trigger => Err(EngineFault::UnsupportedTriggerEffect),
