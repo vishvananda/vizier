@@ -108,8 +108,14 @@ pub(in crate::game) fn range(
         });
     }
     let one = each.with_count(1)?;
-    let mut available = if let AdditionalCostDefinition::RemoveSourceCounters { counter, .. } = one
-    {
+    let mut available = if matches!(one, AdditionalCostDefinition::Waterbend(_)) {
+        // An upper bound: the reader of X keeps the values that are payable.
+        let helpers = super::super::payment::waterbend::helper_count(engine, player);
+        engine
+            .mana_available_for_x(player, subject)
+            .ok()?
+            .saturating_add(i64::try_from(helpers).ok()?)
+    } else if let AdditionalCostDefinition::RemoveSourceCounters { counter, .. } = one {
         super::source_counters::maximum(engine, player, subject, counter)?
     } else if matches!(one, AdditionalCostDefinition::RemoveCountersExact { .. }) {
         super::counter_removal::maximum(engine, player, &one)?

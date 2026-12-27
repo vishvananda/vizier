@@ -492,7 +492,7 @@ pub(crate) fn exile_target(body: &ir::Program) -> bool {
     }] if arrival.counters.is_empty() && arrival.states.is_empty() && qualifiers.is_empty())
 }
 
-fn printed(mut ability: &ir::Ability) -> &ir::Ability {
+pub(super) fn printed(mut ability: &ir::Ability) -> &ir::Ability {
     while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
         ability = inner;
     }
