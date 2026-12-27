@@ -57,12 +57,12 @@ pub(super) fn hash(
             }
         }
         crate::TriggerObservationCondition::StackCause {
-            spells_only,
+            kind,
             controller,
             spell,
         } => {
             hash.tag(202);
-            hash.bool(*spells_only);
+            hash.tag(*kind as u8);
             hash.tag(match controller {
                 vizier_content_magic::TriggerControllerScope::Any => 1,
                 vizier_content_magic::TriggerControllerScope::SourceController => 2,

@@ -1253,7 +1253,7 @@ fn cast_or_target_observer(
     }
     // The targeting observers test the cause of the target.
     if let crate::TriggerObservationCondition::StackCause {
-        spells_only,
+        kind,
         controller,
         spell,
     } = condition
@@ -1280,14 +1280,18 @@ fn cast_or_target_observer(
                         | crate::TriggerControllerScope::OpponentOfSourceController
                 )
                 && spell.as_deref().is_none_or(|predicate| {
-                    *spells_only
-                        && matches!(
-                            predicate,
-                            crate::TargetPredicate::ObjectMatching {
-                                domain: crate::TargetObjectDomain::Spell,
-                                ..
-                            }
-                        )
+                    let described = match kind {
+                        crate::StackCauseKind::Any => None,
+                        crate::StackCauseKind::Spells => Some(crate::TargetObjectDomain::Spell),
+                        crate::StackCauseKind::Abilities => {
+                            Some(crate::TargetObjectDomain::Permanent)
+                        }
+                    };
+                    matches!(
+                        predicate,
+                        crate::TargetPredicate::ObjectMatching { domain, .. }
+                            if Some(*domain) == described
+                    )
                 })
                 && trigger.condition_program.is_none(),
         ));

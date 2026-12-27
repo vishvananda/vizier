@@ -79,12 +79,12 @@ pub(super) fn lower(
             ),
         ),
         crate::TriggerObservationCondition::StackCause {
-            spells_only,
+            kind,
             controller,
             spell,
         } => Ok(
             vizier_content_magic::TriggerObservationCondition::StackCause {
-                spells_only: *spells_only,
+                kind: *kind,
                 controller: *controller,
                 spell: spell
                     .as_deref()

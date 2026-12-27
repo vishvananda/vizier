@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.events58.a_triggered_ability_of_the_controller_that_targets_counts_as_an_ability";
+case = "A triggered ability of the controller that targets a creature draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events58"];
+covers = ["603.2", "113.3c", "603.3d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  card oracle "c112852f-61d5-4b94-b864-c7d0b5333b29" as $loki { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b215196a-3716-451f-bdbd-d16c05ace5b4" as $kavu { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kavu;
+  A choose for $kavu choice 0 = $spider;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
