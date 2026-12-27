@@ -14,6 +14,8 @@ use super::{
     life_payment_mutation, sacrifice,
 };
 
+use super::super::random_discard::RandomDiscardInstruction as Random;
+
 impl MagicEngine {
     pub(super) fn plan_printed_additional_cost(
         &self,
@@ -294,13 +296,7 @@ impl MagicEngine {
                 requests.push(self.last_drawn_discard_request(player)?);
             }
             [AdditionalCostDefinition::DiscardRandomCards(count)] => {
-                random_discards.push(super::super::random_discard::RandomDiscardInstruction {
-                    player,
-                    count: i64::from(*count),
-                    cause: DiscardCause::Cost,
-                    library_top: Vec::new(),
-                    selection: None,
-                });
+                random_discards.push(Random::cost(player, *count));
             }
             [AdditionalCostDefinition::Blight(amount)] => {
                 blight::plan(self, player, *amount, printed_objects, &mut mutations)?;
@@ -315,7 +311,14 @@ impl MagicEngine {
                 ));
             }
             [cost @ AdditionalCostDefinition::GainLife { .. }] => {
-                super::gain_life::append(self, player, cost, preceding_mutations, &mut mutations)?;
+                super::gain_life::append(
+                    self,
+                    player,
+                    cost,
+                    choices.cost_recipient(),
+                    preceding_mutations,
+                    &mut mutations,
+                )?;
             }
             [AdditionalCostDefinition::EachOtherPlayerGainsLife(amount)] => {
                 let gained = super::gain_life::others(

@@ -171,6 +171,11 @@ impl MagicEngine {
             }
             return self.record_resumed_outcome(key, meta, command, outcome);
         }
+        if let PlayerChoicePurpose::CostRecipient(mut choices) = purpose {
+            choices.set_cost_recipient(Some(selected));
+            let outcome = self.suspend_subject_for_payment(meta, subject, &choices);
+            return self.record_resumed_outcome(key, meta, command, outcome);
+        }
         if let PlayerChoicePurpose::ModeChooser(_) = purpose {
             let outcome = self.suspend_modes_chosen_by(meta, subject, Some(selected));
             return self.record_resumed_outcome(key, meta, command, outcome);

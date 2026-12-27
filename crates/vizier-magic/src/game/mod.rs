@@ -365,6 +365,7 @@ mod cost_party;
 mod cost_power_up;
 mod cost_query_regions;
 mod cost_raid;
+mod cost_recipient;
 mod cost_spell_filter;
 mod cost_stack_sources;
 mod cost_tapped_target;

@@ -517,6 +517,9 @@ pub struct StackChoiceExtras {
     /// The opponent who chose targets of this object (rule 601.2c). "Target
     /// creature they control" stays about that player.
     pub target_chooser: Option<vizier_core::PlayerId>,
+    /// The opponent whom the payer chose for a cost that gives life (rules
+    /// 118.9 and 601.2h).
+    pub cost_recipient: Option<vizier_core::PlayerId>,
     /// Ordered text copied onto this spell during casting (CR 702.47).
     pub splices: Vec<super::SplicedText>,
     /// Caster of this spell in their own main phase; copies were never cast.
@@ -537,6 +540,7 @@ impl StackChoiceExtras {
         self.collect_evidence.is_none()
             && self.mode_chooser.is_none()
             && self.target_chooser.is_none()
+            && self.cost_recipient.is_none()
             && self.splices.is_empty()
             && self.main_phase_caster.is_none()
             && self.replicate_payments.is_empty()
@@ -748,6 +752,22 @@ impl StackChoices {
             self.extras_mut().target_chooser = value;
         } else if let Some(extras) = self.extras.as_deref_mut() {
             extras.target_chooser = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn cost_recipient(&self) -> Option<vizier_core::PlayerId> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.cost_recipient)
+    }
+
+    pub fn set_cost_recipient(&mut self, value: Option<vizier_core::PlayerId>) {
+        if value.is_some() {
+            self.extras_mut().cost_recipient = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.cost_recipient = None;
             self.normalize_extras();
         }
     }

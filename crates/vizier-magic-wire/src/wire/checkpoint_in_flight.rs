@@ -203,6 +203,11 @@ fn encode_in_flight_stage(stage: &InFlightStage) -> private::in_flight_action::S
                         super::super::object::encode_choices_for_execution(choices),
                     ),
                 ),
+                PlayerChoicePurpose::CostRecipient(choices) => Some(
+                    private::in_flight_player_choice_stage::Continuation::CostRecipientChoices(
+                        super::super::object::encode_choices_for_execution(choices),
+                    ),
+                ),
                 PlayerChoicePurpose::TargetChooser(choices) => Some(
                     private::in_flight_player_choice_stage::Continuation::TargetChoices(
                         super::super::object::encode_choices_for_execution(choices),
@@ -587,6 +592,11 @@ fn decode_player_choice_stage(
             Some(Continuation::ModeChooserChoices(choices)) => PlayerChoicePurpose::ModeChooser(
                 super::super::object::decode_choices_for_execution(choices)?,
             ),
+            Some(Continuation::CostRecipientChoices(choices)) => {
+                PlayerChoicePurpose::CostRecipient(
+                    super::super::object::decode_choices_for_execution(choices)?,
+                )
+            }
             Some(Continuation::TargetChoices(choices)) => PlayerChoicePurpose::TargetChooser(
                 super::super::object::decode_choices_for_execution(choices)?,
             ),

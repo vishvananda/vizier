@@ -73,6 +73,7 @@ pub(super) fn pending_targets(
                 PlayerChoicePurpose::ResolutionOpponent => (&empty, Purpose::ResolutionOpponent),
                 PlayerChoicePurpose::TargetChooser(choices) => (choices, Purpose::TargetChooser),
                 PlayerChoicePurpose::ModeChooser(choices) => (choices, Purpose::ModeChooser),
+                PlayerChoicePurpose::CostRecipient(choices) => (choices, Purpose::CostRecipient),
                 PlayerChoicePurpose::ResolutionNumber(choices) => {
                     (choices, Purpose::ResolutionNumber)
                 }

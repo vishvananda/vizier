@@ -66,7 +66,7 @@ mod exile_tests;
 #[path = "additional_cost_face_down_tests.rs"]
 mod face_down_tests;
 #[path = "additional_cost_gain_life.rs"]
-mod gain_life;
+pub(super) mod gain_life;
 #[path = "additional_cost_graveyard_exile.rs"]
 mod graveyard_exile;
 #[path = "additional_cost_graveyard_top.rs"]
@@ -739,9 +739,15 @@ impl MagicEngine {
                         .count()
                         >= usize::from(*count)
             }
-            ([AdditionalCostDefinition::GainLife { recipient, amount }], []) => {
-                gain_life::plan(self, player, recipient, amount, std::iter::empty()).is_some()
-            }
+            ([AdditionalCostDefinition::GainLife { recipient, amount }], []) => gain_life::plan(
+                self,
+                player,
+                recipient,
+                amount,
+                choices.cost_recipient(),
+                std::iter::empty(),
+            )
+            .is_some(),
             ([AdditionalCostDefinition::EachOtherPlayerGainsLife(amount)], []) => {
                 gain_life::others(self, player, *amount, &std::iter::empty()).is_some()
             }

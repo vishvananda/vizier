@@ -291,6 +291,19 @@ impl MagicEngine {
                     {
                         return Err(EngineFault::InvalidInFlightChoices);
                     }
+                } else if let PlayerChoicePurpose::CostRecipient(choices) = purpose {
+                    if choices.cost_recipient().is_some()
+                        || in_flight.decision_player != in_flight.meta.player
+                        || *candidates
+                            != crate::game::cost_recipient::candidates(
+                                self,
+                                in_flight.meta.player,
+                                in_flight.subject,
+                                choices,
+                            )
+                    {
+                        return Err(EngineFault::InvalidInFlightChoices);
+                    }
                 } else if *purpose == PlayerChoicePurpose::Clash {
                     crate::game::resolution_evaluation::clash::validate(self, in_flight)?;
                 } else if crate::game::resolution_evaluation::public_library_piles::current(self)

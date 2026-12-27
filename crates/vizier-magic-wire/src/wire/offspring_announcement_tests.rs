@@ -24,6 +24,7 @@ pub(in crate::wire) fn paid_election_roundtrips_and_unknown_recipient_tag_refuse
                 splices: Vec::new(),
                 mode_chooser: None,
                 target_chooser: None,
+                cost_recipient: None,
                 gift: GiftPromise::Unannounced,
                 main_phase_caster: None,
                 held_as_cast: false,

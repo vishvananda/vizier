@@ -212,3 +212,17 @@ pub struct RandomDiscardInstruction {
     /// Selection fixed before a placement choice suspended this transaction.
     pub selection: Option<Box<crate::game::in_flight::RandomDiscardWitness>>,
 }
+
+impl RandomDiscardInstruction {
+    /// Cards that a cost discards at random: nothing is selected yet.
+    #[must_use]
+    pub fn cost(player: PlayerId, count: u16) -> Self {
+        Self {
+            player,
+            count: i64::from(count),
+            cause: DiscardCause::Cost,
+            library_top: Vec::new(),
+            selection: None,
+        }
+    }
+}
