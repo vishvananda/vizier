@@ -282,7 +282,6 @@ fn graveyard_exile(
     let cards_only = parts
         .iter()
         .any(|part| matches!(part, ir::ObjectFilter::IsCard));
-    let every_object = parts.iter().any(card_or_token);
     let rest = parts
         .iter()
         .filter(|part| !matches!(part, ir::ObjectFilter::IsCard) && !card_or_token(part))
@@ -315,13 +314,11 @@ fn graveyard_exile(
         | filter::Input::EventPlayer => false,
     });
     // A rule that names this object from anywhere is a rule of every zone,
-    // which a battlefield rule does not claim. Only a card or a permanent has
-    // a graveyard to go to, so a subject from anywhere says "card".
+    // which a battlefield rule does not claim. A subject from anywhere that
+    // says no "card" is every object of its description: a permanent, a
+    // spell or a card (rule 109.2).
     let names_source = lowered.inputs.contains(&filter::Input::Source);
-    if !bound
-        || lowered.zone.is_some()
-        || (!from_battlefield && (names_source || !(cards_only || every_object)))
-    {
+    if !bound || lowered.zone.is_some() || (!from_battlefield && names_source) {
         return Err(lowering.refuse(
             "ObjectFilter",
             objects,
@@ -402,7 +399,8 @@ mod tests {
             "body":{"instructions":[{"kind":"Effect","args":{"operation":{"kind":"ModifyEvent","args":{"change":{"SetDestination":"Exile"}}},"result":u32::MAX}}]}}});
         for edit in 0..5 {
             let mut value = base.clone();
-            // A permanent that is not a card cannot be named "from anywhere".
+            // A subject that says no "card" is every object of its
+            // description (rule 109.2).
             if edit == 1 {
                 value["args"]["event"]["ZoneChange"]["objects"]["args"]
                     .as_array_mut()
@@ -424,7 +422,7 @@ mod tests {
             }
             let ability: ir::Ability = serde_json::from_value(value).unwrap();
             let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
-            assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
+            assert_eq!(result.is_ok(), edit <= 1, "edit {edit}");
         }
     }
 
