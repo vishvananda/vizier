@@ -1739,6 +1739,14 @@ impl AbilityTargetQueries<'_> {
             self.variables,
             target,
             TargetingContext {
+                // Rule 608.2b. A rule that keeps spells or abilities from
+                // targeting is asked again as this one resolves.
+                ability_kind: self
+                    .query
+                    .pack
+                    .catalog()
+                    .ability(self.ability)
+                    .map(|ability| ability.kind),
                 observation: self.observation,
                 gift_promised: self.choices.gift.recipient().is_some(),
                 teamwork_paid: self.choices.teamwork_paid.is_paid(),
