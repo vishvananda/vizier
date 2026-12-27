@@ -541,6 +541,9 @@ impl MagicEngine {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
+        // A half of a split card stays the announced face while its targets
+        // are chosen, also in a cast during a resolution (rule 709.3a).
+        crate::game::collect_evidence_cast::retain_choices(self, &mut in_flight);
         crate::game::resolution_evaluation::retain_discover_cast(self, &mut in_flight);
         let decision = in_flight.decision;
         let decision_revision = in_flight.decision_revision;
