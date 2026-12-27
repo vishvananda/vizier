@@ -1364,3 +1364,12 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Two effects that replace the death of a creature** (*Head of the Hunt* and *Rest in Peace*): the controller of the creature names the permanent whose effect applies, `B choose for $rip choice 0 = true;`.
 - **A free cast with a tax** (*Thalia, Guardian of Thraben*), when the player view stops at the automatic payment: `A payment spend colorless;` and then `A payment commit;`.
 - **A token that enters attacking with three players** (*Sandstorm Crasher*): `A choose for $card choice 0 = C;` names the player whom it attacks.
+- **A spell cast while an ability resolves, with a sacrifice as a cost** (*Treasure Keeper* into *Altar's Reap*): `A choose for $card choice 0 = $reap;`, `A choose for $reap choice 0 = [$mem];` and then `A payment commit;`.
+- **Winter's Chill, nothing paid for one creature**: two questions, `A payment cancel;` twice.
+- **Two *Lich* and a gain of life**: a boolean on one of them, `A choose for $l1 choice 0 = true;`.
+- **Madness while another card makes the player discard** (*Necrogoyf*): the discard belongs to the card that asks, `B choose for $goyf choice 0 = $second;`, and the cast to the discarded card, `B choose for $second choice 0 = $second;`.
+- **Two *Chancellor of the Annex* in the opening hand**: `A choose for $c1 choice 0 = ordered [1, 2];` once at the reveal and once more when the first spell is cast.
+- **"For each opponent, up to one target"** (*Kang Dynasty*): `choice 0 = [$t];` for the first opponent and `choice 1 = [];` for the next.
+- **A player who has to use each mana ability of the lands** (*Drain Power* and *Gaea's Cradle*): `B choose for $cradle choice 1 = activate;`.
+- **Piles of blockers** (*Camouflage*, one attacker): one `B choose for $camouflage choice 0 = $b1;` for each creature, then `B cancel decision;`.
+- **A *Clone* that a Saga or another card returns** (*Ascent of the Worthy*): its question belongs to that card, `A choose for $card choice 0 = $wurm;`.
