@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -2192,7 +2192,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:alternative cost of a cast that a permission allows]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3154,7 +3154,7 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:alternative cost of a cast that a permission allows]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3308,7 +3308,7 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that unlocks a door]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerrule::handsize at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
-        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:alternative cost of a cast that a permission allows]",
+        "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:limited or unsupported play permission]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
         "replacementevent::zonechange at abilities[{number}] [engine:no stored zone change replacement for this move]"
       ],

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 177,
-    "unsupported": 16
+    "parsed": 179,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -50,40 +50,9 @@
     {
       "name": "Arachne, Psionic Weaver",
       "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Araña, Heart of the Spider",
@@ -343,19 +312,9 @@
     {
       "name": "Gwenom, Remorseless",
       "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heroes' Hangout",
@@ -1929,34 +1888,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Gwenom, Remorseless",
-          "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Gwenom, Remorseless",
-          "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
         "ability:activated"
@@ -1978,7 +1909,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2001,30 +1932,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arachne, Psionic Weaver",
-          "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -2047,33 +1955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arachne, Psionic Weaver",
-          "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -2094,29 +1976,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Arachne, Psionic Weaver",
-          "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2131,37 +1990,24 @@
         "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no reflexive trigger of an entry copy]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
         "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:counters that another player puts as a payment]",
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13316,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12113,
       "blocked_cards": [
-        {
-          "name": "Arachne, Psionic Weaver",
-          "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Cheering Crowd",
           "oracle_id": "e11839d5-99fe-4cc8-802e-be669ad274ee",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gwenom, Remorseless",
-          "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741",
           "remaining_blocker_count": 0
         },
         {
@@ -2219,10 +2065,6 @@
         {
           "name": "Cheering Crowd",
           "oracle_id": "e11839d5-99fe-4cc8-802e-be669ad274ee"
-        },
-        {
-          "name": "Gwenom, Remorseless",
-          "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741"
         },
         {
           "name": "Mister Negative",
@@ -2357,31 +2199,6 @@
           "oracle_id": "3e2bfa3a-ae83-453a-8e3f-ca6205a9af12"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Arachne, Psionic Weaver",
-          "oracle_id": "28d500ea-720f-4332-891e-404fb03acb5c",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

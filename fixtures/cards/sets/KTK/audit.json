@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 5
+    "parsed": 250,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1174,37 +1174,9 @@
     {
       "name": "Retribution of the Ancients",
       "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ride Down",
@@ -1989,119 +1961,11 @@
           "oracle_id": "093b1d8d-c836-4e9b-855b-4020361aa6ac"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Retribution of the Ancients",
-          "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Retribution of the Ancients",
-          "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Retribution of the Ancients",
-          "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "ability_clauses": [
-        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger payment]",
-        "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
-        "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
-        "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2204,
-      "blocked_cards": [
-        {
-          "name": "Retribution of the Ancients",
-          "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Retribution of the Ancients",
-          "oracle_id": "550b8bee-1773-427b-b300-aaceff243e11"
-        },
-        {
-          "name": "Sorin, Solemn Visitor",
-          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -2137,6 +2001,33 @@
         {
           "name": "Meandering Towershell",
           "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "ability_clauses": [
+        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger payment]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Sorin, Solemn Visitor",
+          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sorin, Solemn Visitor",
+          "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
         }
       ]
     },

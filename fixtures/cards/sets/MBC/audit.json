@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 80,
   "status_counts": {
-    "parsed": 52,
-    "unsupported": 28
+    "parsed": 53,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -402,15 +402,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
           "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -860,19 +857,9 @@
     {
       "name": "The Everforger",
       "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "The Madcap Jester",
@@ -1555,34 +1542,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Everforger",
-          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Everforger",
-          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96"
-        }
-      ]
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.objects.scope [engine:several players for this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -1609,7 +1568,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].ability.event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -1637,7 +1596,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
       "semantic_fragments": [
@@ -1660,7 +1619,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -1683,7 +1642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1706,7 +1665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -1734,7 +1693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
       "semantic_fragments": [
@@ -1757,7 +1716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
       "semantic_fragments": [
@@ -1780,9 +1739,32 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Itazura, Lingering Wick",
+          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1943,32 +1925,6 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Itazura, Lingering Wick",
-          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
         "ability:activated",
@@ -1993,7 +1949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -2016,7 +1972,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -2039,7 +1995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -2062,7 +2018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -2085,7 +2041,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -2108,7 +2064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2131,7 +2087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2154,7 +2110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].then[{number}].changes[{number}] [engine:no granted spell ability for one spell by its ordinal]",
       "semantic_fragments": [
@@ -2177,7 +2133,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2200,7 +2156,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
       "semantic_fragments": [
@@ -2246,6 +2202,7 @@
         "expr::eventamount at abilities[{number}].intervening_if.left [engine:no record of the event amount at this observer]",
         "expr::playernumber at abilities[{number}].limits.modifiers.condition.left [engine:starting deck size]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:effect of one visit on a shared object]",
+        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].body [engine:no vote after another instruction of the program]",
         "objectfilter::nthcast at abilities[{number}].ability.event.event.spells [engine:record of the qualities of each spell cast this turn]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
@@ -2258,7 +2215,6 @@
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
@@ -2271,9 +2227,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 26,
+      "blocked_count": 25,
       "complete_unlock_count": 23,
-      "score": 25638,
+      "score": 25538,
       "blocked_cards": [
         {
           "name": "Case of the Lost Witness",
@@ -2323,7 +2279,7 @@
         {
           "name": "Itazura, Lingering Wick",
           "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Kuroki, Thief of Talents",
@@ -2363,11 +2319,6 @@
         {
           "name": "Sahir, Visitor in Darkness",
           "oracle_id": "e1a8f5cf-9b59-46c6-8e41-6e44225ec0f4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Everforger",
-          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96",
           "remaining_blocker_count": 0
         },
         {
@@ -2444,6 +2395,10 @@
           "oracle_id": "2d29c40a-4e13-4d99-bb5a-e991e385b8c2"
         },
         {
+          "name": "Itazura, Lingering Wick",
+          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950"
+        },
+        {
           "name": "Kuroki, Thief of Talents",
           "oracle_id": "ce70f16c-ea45-4f1d-aafb-34a5d05d31e7"
         },
@@ -2466,10 +2421,6 @@
         {
           "name": "Sahir, Visitor in Darkness",
           "oracle_id": "e1a8f5cf-9b59-46c6-8e41-6e44225ec0f4"
-        },
-        {
-          "name": "The Everforger",
-          "oracle_id": "b8354ac6-5285-43dd-9ba5-93064def2e96"
         },
         {
           "name": "The Madcap Jester",
@@ -2570,31 +2521,6 @@
           "name": "Miss Highwater",
           "oracle_id": "75d7f864-1240-43f5-8dd5-a5f7577bfa5b",
           "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Itazura, Lingering Wick",
-          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950",
-          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

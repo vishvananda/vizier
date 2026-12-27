@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 768,
   "status_counts": {
-    "parsed": 752,
-    "unsupported": 16
+    "parsed": 754,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -325,28 +325,9 @@
     {
       "name": "Armored Kincaller",
       "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Army of the Damned",
@@ -2558,28 +2539,9 @@
     {
       "name": "Hurska Sweet-Tooth",
       "oracle_id": "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:amount of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:amount of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Impeccable Timing",
@@ -5995,29 +5957,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost::choice at abilities[{number}] [engine:behold with a payment that is not generic mana alone]",
       "semantic_fragments": [
         "ability:activated"
@@ -6039,7 +5978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -6062,7 +6001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -6085,53 +6024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:amount of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hurska Sweet-Tooth",
-          "oracle_id": "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:amount of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hurska Sweet-Tooth",
-          "oracle_id": "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -6154,7 +6047,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -6177,7 +6070,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -6200,7 +6093,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -6223,7 +6116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -6246,7 +6139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -6269,30 +6162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -6315,7 +6185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -6338,7 +6208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -6361,7 +6231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -6384,7 +6254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -6422,12 +6292,9 @@
         "condition::ascast at abilities[{number}].body.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",
         "condition::ascast at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",
         "condition::objectmatches at abilities[{number}].condition [engine:negated test that can have no object]",
-        "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
         "cost::choice at abilities[{number}] [engine:behold with a payment that is not generic mana alone]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
-        "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:amount of this event at its observer]",
-        "expr::eventamount at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:amount of this event at its observer]",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
         "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
@@ -6437,7 +6304,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:zone order after an earlier instruction of the program]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
         "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
@@ -6447,18 +6313,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13325,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11121,
       "blocked_cards": [
         {
           "name": "Ainok Guide",
           "oracle_id": "e5f96482-4bae-4d1b-97b2-dcc09676eb6e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c",
           "remaining_blocker_count": 0
         },
         {
@@ -6492,11 +6353,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Hurska Sweet-Tooth",
-          "oracle_id": "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Neerdiv, Devious Diver",
           "oracle_id": "b015ec84-95b9-4010-afef-d9d0cacb98dd",
           "remaining_blocker_count": 0
@@ -6523,10 +6379,6 @@
           "oracle_id": "e5f96482-4bae-4d1b-97b2-dcc09676eb6e"
         },
         {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        },
-        {
           "name": "Averna, the Chaos Bloom",
           "oracle_id": "23695bc2-86d3-4d78-b374-9e83c4cc9cc4"
         },
@@ -6549,10 +6401,6 @@
         {
           "name": "Gorex, the Tombshell",
           "oracle_id": "04238d49-941e-4298-8ef6-8e8e723f4034"
-        },
-        {
-          "name": "Hurska Sweet-Tooth",
-          "oracle_id": "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4"
         },
         {
           "name": "Neerdiv, Devious Diver",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 341,
   "status_counts": {
-    "parsed": 310,
-    "unsupported": 31
+    "parsed": 311,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -481,36 +481,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::playerstate at abilities[{number}].ability.body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerset::matching at abilities[{number}].ability.body.instructions[{number}] [engine:choice by these players of a loop]",
           "semantic_fragments": [
             "ability:activated"
@@ -654,34 +624,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerset::matching at abilities[{number}].ability.body.instructions[{number}] [engine:choice by these players of a loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no vote in this program]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1507,15 +1450,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2301,24 +2235,9 @@
     {
       "name": "Shelob, Dread Weaver",
       "oracle_id": "7eade76f-92e4-4d26-9eb8-d3d954845c04",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::exiledtograveyard at abilities[{number}].cost.parts[{number}] [engine:a cost that moves an exiled card of another pool]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Shineshadow Snarl",
@@ -2698,6 +2617,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "ballot::objects at abilities[{number}].ability.body.instructions[{number}].body [engine:no ballot over these objects]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectfilter::state at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
           "semantic_fragments": [
             "ability:activated"
@@ -2708,15 +2636,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2954,6 +2873,38 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::matching at abilities[{number}].ability.body.instructions[{number}] [engine:choice by these players of a loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1195,
+      "blocked_cards": [
+        {
+          "name": "Círdan the Shipwright",
+          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
+        },
+        {
+          "name": "Elrond of the White Council",
+          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Círdan the Shipwright",
+          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability [engine:library choice in trigger]",
       "semantic_fragments": [
         "ability:activated"
@@ -2980,7 +2931,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:last known state]",
       "semantic_fragments": [
@@ -3004,39 +2955,6 @@
         {
           "name": "Frodo, Adventurous Hobbit",
           "oracle_id": "58ee8c10-7be8-4889-944d-13cae0a4166d"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::exiledtograveyard at abilities[{number}].cost.parts[{number}] [engine:a cost that moves an exiled card of another pool]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Shelob, Dread Weaver",
-          "oracle_id": "7eade76f-92e4-4d26-9eb8-d3d954845c04"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shelob, Dread Weaver",
-          "oracle_id": "7eade76f-92e4-4d26-9eb8-d3d954845c04"
         }
       ]
     },
@@ -3211,6 +3129,34 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::librarytops at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Lobelia, Defender of Bag End",
+          "oracle_id": "0f2e3e2e-9857-4be5-9bf0-62da1cc147fc"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Lobelia, Defender of Bag End",
+          "oracle_id": "0f2e3e2e-9857-4be5-9bf0-62da1cc147fc"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -3237,7 +3183,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
       "semantic_fragments": [
@@ -3268,7 +3214,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
       "semantic_fragments": [
@@ -3296,7 +3242,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].intervening_if.condition.attacker [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3324,7 +3270,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation [engine:no attack prohibition of a defender]",
       "semantic_fragments": [
@@ -3352,7 +3298,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -3380,7 +3326,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:a second read of the cast spell beside its copy]",
       "semantic_fragments": [
@@ -3408,7 +3354,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:delayed trigger of arrivals in a branch]",
       "semantic_fragments": [
@@ -3436,7 +3382,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::food at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -3464,69 +3410,7 @@
       ]
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Círdan the Shipwright",
-          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
-        },
-        {
-          "name": "Elrond of the White Council",
-          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe"
-        },
-        {
-          "name": "Trap the Trespassers",
-          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Círdan the Shipwright",
-          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
-        },
-        {
-          "name": "Elrond of the White Council",
-          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe"
-        },
-        {
-          "name": "Trap the Trespassers",
-          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3553,44 +3437,14 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::matching at abilities[{number}].ability.body.instructions[{number}] [engine:choice by these players of a loop]",
+      "normalized_template": "ballot::objects at abilities[{number}].ability.body.instructions[{number}].body [engine:no ballot over these objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Círdan the Shipwright",
-          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
-        },
-        {
-          "name": "Elrond of the White Council",
-          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playerstate at abilities[{number}].ability.body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -3599,14 +3453,14 @@
       "score": 95,
       "blocked_cards": [
         {
-          "name": "Círdan the Shipwright",
-          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
+          "name": "Trap the Trespassers",
+          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -3629,7 +3483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3655,7 +3509,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3681,7 +3535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3707,7 +3561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:prevented damage in the damage event]",
       "semantic_fragments": [
@@ -3737,7 +3591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3760,7 +3614,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -3783,7 +3637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3806,7 +3660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
       "semantic_fragments": [
@@ -3829,7 +3683,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.destination [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3852,30 +3706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::librarytops at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lobelia, Defender of Bag End",
-          "oracle_id": "0f2e3e2e-9857-4be5-9bf0-62da1cc147fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3898,7 +3729,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3921,7 +3752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3944,7 +3775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3970,7 +3801,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3993,7 +3824,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:static ability grant to a recipient that is not a fixed permanent]",
       "semantic_fragments": [
@@ -4019,7 +3850,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Trap the Trespassers",
+          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4042,30 +3896,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Lobelia, Defender of Bag End",
-          "oracle_id": "0f2e3e2e-9857-4be5-9bf0-62da1cc147fc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -4088,7 +3919,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4111,7 +3942,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -4134,7 +3965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -4157,7 +3988,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4178,29 +4009,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 48,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no vote in this program]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elrond of the White Council",
-          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -4211,6 +4019,7 @@
       ],
       "ability_clauses": [
         "ability::triggered at abilities[{number}].ability [engine:library choice in trigger]",
+        "ballot::objects at abilities[{number}].ability.body.instructions[{number}].body [engine:no ballot over these objects]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:last known state]",
         "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
@@ -4232,11 +4041,9 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-        "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
         "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].intervening_if.condition.attacker [engine:the player of this event at its observer]",
-        "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
         "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation [engine:no attack prohibition of a defender]",
         "playerset::matching at abilities[{number}].ability.body.instructions[{number}] [engine:choice by these players of a loop]",
         "playerset::matching at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
@@ -4247,14 +4054,13 @@
         "program at abilities[{number}].ability [engine:a second read of the cast spell beside its copy]",
         "program at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:delayed trigger of arrivals in a branch]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "subtype::food at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
-        "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no vote in this program]"
+        "subtype::food at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 29,
-      "complete_unlock_count": 24,
-      "score": 26939,
+      "complete_unlock_count": 25,
+      "score": 27937,
       "blocked_cards": [
         {
           "name": "Archivist of Gondor",
@@ -4279,7 +4085,7 @@
         {
           "name": "Círdan the Shipwright",
           "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Elrond of the White Council",
@@ -4420,6 +4226,10 @@
           "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d"
         },
         {
+          "name": "Círdan the Shipwright",
+          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6"
+        },
+        {
           "name": "Frodo, Adventurous Hobbit",
           "oracle_id": "58ee8c10-7be8-4889-944d-13cae0a4166d"
         },
@@ -4527,7 +4337,7 @@
         {
           "name": "Elrond of the White Council",
           "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe",
-          "remaining_blocker_count": 5
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": [
@@ -4541,41 +4351,9 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "costpart::exiledtograveyard at abilities[{number}].cost.parts[{number}] [engine:a cost that moves an exiled card of another pool]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Shelob, Dread Weaver",
-          "oracle_id": "7eade76f-92e4-4d26-9eb8-d3d954845c04",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Shelob, Dread Weaver",
-          "oracle_id": "7eade76f-92e4-4d26-9eb8-d3d954845c04"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "scope:each-player"
       ],
       "ability_clauses": [
-        "condition::playerstate at abilities[{number}].ability.body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
         "condition::votedas at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching [engine:no receipt of each player's vote]",
         "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]"
       ],
@@ -4583,15 +4361,10 @@
         "SelectorKind::PlayersInTurnOrder"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 203,
+      "score": 102,
       "blocked_cards": [
-        {
-          "name": "Círdan the Shipwright",
-          "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6",
-          "remaining_blocker_count": 3
-        },
         {
           "name": "Erestor of the Council",
           "oracle_id": "b65e1dff-9423-4840-a6af-78cb3e6f4f31",
@@ -4601,7 +4374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -4627,7 +4400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",

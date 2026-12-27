@@ -5,8 +5,20 @@
   "collector_numbers": [
     "148"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.KLD.noxious-gearhulk",
+    "set.KLD.noxious-gearhulk-declined",
+    "set.KLD.noxious-gearhulk-indestructible",
+    "set.KLD.noxious-gearhulk-itself",
+    "set.KLD.noxious-gearhulk-menace",
+    "set.KLD.noxious-gearhulk-other",
+    "set.KLD.noxious-gearhulk-token",
+    "set.KLD.noxious-gearhulk-two-blockers"
+  ]
 }

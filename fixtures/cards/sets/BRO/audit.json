@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 280,
   "status_counts": {
-    "parsed": 269,
-    "unsupported": 11
+    "parsed": 270,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1344,19 +1344,9 @@
     {
       "name": "Phyrexian Fleshgorger",
       "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Plains",
@@ -2238,34 +2228,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Phyrexian Fleshgorger",
-          "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Phyrexian Fleshgorger",
-          "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2292,7 +2254,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2325,7 +2287,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2358,7 +2320,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2386,7 +2348,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2409,7 +2371,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
       "semantic_fragments": [
@@ -2432,7 +2394,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -2460,7 +2422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2483,7 +2445,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2506,7 +2468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2529,7 +2491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2552,7 +2514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2575,7 +2537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
       "semantic_fragments": [
@@ -2601,7 +2563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
       "semantic_fragments": [
@@ -2624,7 +2586,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2647,7 +2609,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2684,7 +2646,6 @@
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
         "copyexception::keeppowertoughness at abilities[{number}].body.instructions[{number}].exceptions [engine:copy that keeps a value of the object that becomes the copy]",
-        "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
@@ -2699,9 +2660,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7914,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6813,
       "blocked_cards": [
         {
           "name": "Gix, Yawgmoth Praetor",
@@ -2739,11 +2700,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Phyrexian Fleshgorger",
-          "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Queen Kayla bin-Kroog",
           "oracle_id": "10c2428f-6e4a-4b92-9087-720242a5c25c",
           "remaining_blocker_count": 0
@@ -2769,10 +2725,6 @@
         {
           "name": "Over the Top",
           "oracle_id": "b82d8bdf-e292-490a-aee7-d830cc2c29df"
-        },
-        {
-          "name": "Phyrexian Fleshgorger",
-          "oracle_id": "d3a5a830-cd14-49da-9412-c50049c74c92"
         },
         {
           "name": "Queen Kayla bin-Kroog",

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 158,
-    "unsupported": 7
+    "parsed": 159,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -672,22 +672,9 @@
     {
       "name": "Molten Firebird",
       "oracle_id": "e91ed165-b86f-45e8-95b4-bce79da4ab5a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Muck Drubb",
@@ -1349,37 +1336,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Molten Firebird",
-          "oracle_id": "e91ed165-b86f-45e8-95b4-bce79da4ab5a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Molten Firebird",
-          "oracle_id": "e91ed165-b86f-45e8-95b4-bce79da4ab5a"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
         "ability:activated"
@@ -1406,7 +1362,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
@@ -1429,7 +1385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manawithx at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana x that the game defines]",
       "semantic_fragments": [
@@ -1452,7 +1408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keyword::protection at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:keyword with no runtime marker]",
       "semantic_fragments": [
@@ -1475,7 +1431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1498,7 +1454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:damage that no effect can prevent, from a lasting source]",
       "semantic_fragments": [
@@ -1528,7 +1484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a damage number on resolution]",
       "semantic_fragments": [
@@ -1556,7 +1512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1659,36 +1615,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card after other effects]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Molten Firebird",
-          "oracle_id": "e91ed165-b86f-45e8-95b4-bce79da4ab5a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Molten Firebird",
-          "oracle_id": "e91ed165-b86f-45e8-95b4-bce79da4ab5a"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -1712,7 +1638,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",

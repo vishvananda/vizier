@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 135,
-    "unsupported": 8
+    "parsed": 136,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -991,22 +991,9 @@
     {
       "name": "Viashino Bey",
       "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Viashino Cutthroat",
@@ -1299,37 +1286,6 @@
           "oracle_id": "151388a4-a24b-4089-a323-e7c1d5e6490a"
         }
       ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Viashino Bey",
-          "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Viashino Bey",
-          "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -1417,25 +1373,19 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
-        "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]"
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Memory Jar",
           "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Viashino Bey",
-          "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda",
           "remaining_blocker_count": 0
         }
       ],
@@ -1443,10 +1393,6 @@
         {
           "name": "Memory Jar",
           "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f"
-        },
-        {
-          "name": "Viashino Bey",
-          "oracle_id": "d9c9b933-74f4-4898-bbb8-2da76b86ccda"
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1469,16 +1469,16 @@
       "name": "Psychic Rebuttal",
       "oracle_id": "08dd393f-12d8-4801-882c-6d76009b4f12",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "D",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:decision within a sequence]",
+          "ability_clause": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
-          "provisional_route": "B"
+          "provisional_route": "D"
         }
       ]
     },
@@ -2278,12 +2278,12 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:decision within a sequence]",
+      "normalized_template": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
         "ability:activated"
       ],
       "likely_primitives": [],
-      "provisional_route": "B",
+      "provisional_route": "D",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -2750,15 +2750,15 @@
         "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:look back for one card that leaves a graveyard]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].castspell [engine:card name chosen for a filter]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
+        "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::union at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:shuffle of cards outside a graveyard or a hand]",
         "operation::reveal at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:decision within a sequence]",
-        "program at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:decision within a sequence]",
         "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]"
       ],
       "likely_primitives": [],
-      "provisional_route": "B",
+      "provisional_route": "D",
       "blocked_count": 8,
       "complete_unlock_count": 5,
       "score": 5812,

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "261"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.library_top.land_taken"
+  ],
+  "set_cases": [
+    "set.XLN.sorcerous-spyglass",
+    "set.XLN.sorcerous-spyglass-mana-ability",
+    "set.XLN.sorcerous-spyglass-other-name"
+  ]
 }

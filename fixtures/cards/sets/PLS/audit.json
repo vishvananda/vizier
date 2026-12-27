@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 138,
-    "unsupported": 5
+    "parsed": 140,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -345,49 +345,9 @@
     {
       "name": "Goblin Game",
       "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Guard Dogs",
@@ -511,19 +471,9 @@
     {
       "name": "Magnigoth Treefolk",
       "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Malicious Advice",
@@ -1130,34 +1080,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Magnigoth Treefolk",
-          "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Magnigoth Treefolk",
-          "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
         "ability:activated"
@@ -1184,30 +1106,7 @@
       ]
     },
     {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a kicker cost that takes a card from a hidden zone]",
       "semantic_fragments": [
@@ -1230,30 +1129,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -1276,7 +1152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -1299,7 +1175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -1327,56 +1203,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -1406,21 +1233,17 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::choseextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
         "cost at abilities[{number}].ability [engine:a kicker cost that takes a card from a hidden zone]",
-        "expr::playernumber at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
-        "objectfilter::shareswithany at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
-        "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 3,
-      "score": 3509,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2305,
       "blocked_cards": [
         {
           "name": "Draco",
@@ -1430,16 +1253,6 @@
         {
           "name": "Dralnu's Pet",
           "oracle_id": "ee626bd3-c18b-4d26-a9bd-8c23bdc02090",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Magnigoth Treefolk",
-          "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945",
           "remaining_blocker_count": 0
         },
         {
@@ -1456,40 +1269,11 @@
         {
           "name": "Dralnu's Pet",
           "oracle_id": "ee626bd3-c18b-4d26-a9bd-8c23bdc02090"
-        },
-        {
-          "name": "Magnigoth Treefolk",
-          "oracle_id": "b153e4c4-6557-43a6-8404-e4450f879945"
         }
       ]
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Goblin Game",
-          "oracle_id": "4a10c945-ad8b-47b6-8cbd-7b4e2612a9b0",
-          "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose",

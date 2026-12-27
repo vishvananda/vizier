@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -30,21 +30,16 @@
       "name": "Aether Rift",
       "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects.one [engine:card that a discard moved, where this instruction reads it]",
+          "ability_clause": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:this action on a zone-filtered set]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:discard",
-            "proposal:discard"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-            "ProposalKind::Discard"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2903,17 +2898,12 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects.one [engine:card that a discard moved, where this instruction reads it]",
+      "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:this action on a zone-filtered set]",
       "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "proposal:discard"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -3699,6 +3689,7 @@
         "objectfilter::shares at abilities[{number}].recipients.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
+        "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:this action on a zone-filtered set]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:earlier objects that nothing keeps]",
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
@@ -3715,10 +3706,15 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 10,
-      "score": 11625,
+      "blocked_count": 17,
+      "complete_unlock_count": 11,
+      "score": 12726,
       "blocked_cards": [
+        {
+          "name": "Aether Rift",
+          "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751",
+          "remaining_blocker_count": 0
+        },
         {
           "name": "Bend or Break",
           "oracle_id": "4362efe4-339d-40e1-bd72-3cc9e41bf93f",
@@ -3801,6 +3797,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "Aether Rift",
+          "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751"
+        },
         {
           "name": "Breaking Wave",
           "oracle_id": "f455b731-6ff9-4acb-9447-f524faa49b27"
@@ -3939,37 +3939,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:discard"
-      ],
-      "ability_clauses": [
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects.one [engine:card that a discard moved, where this instruction reads it]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Aether Rift",
-          "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aether Rift",
-          "oracle_id": "2577ef8e-d85e-47af-ac34-629f31992751"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage",
         "replacement:prevention"
       ],
@@ -3995,7 +3964,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"
@@ -4020,7 +3989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

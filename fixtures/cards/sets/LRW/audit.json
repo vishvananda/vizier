@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -85,24 +85,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "comparison::sameparity at abilities[{number}].affected.objects.zone.filter.test [engine:object predicate for odd or even]",
+          "ability_clause": "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -2633,7 +2621,7 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "comparison::sameparity at abilities[{number}].affected.objects.zone.filter.test [engine:object predicate for odd or even]",
+      "normalized_template": "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2655,32 +2643,6 @@
     },
     {
       "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2706,7 +2668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2729,7 +2691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::countered at abilities[{number}].event [engine:no replacement of countering]",
       "semantic_fragments": [
@@ -2752,7 +2714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2787,10 +2749,10 @@
       "ability_clauses": [
         "batchper::subject at abilities[{number}].event [engine:this grouping of one declaration of attackers]",
         "comparison::differentparity at abilities[{number}].event.objects.allof[{number}].test [engine:object predicate for odd or even]",
-        "comparison::sameparity at abilities[{number}].affected.objects.zone.filter.test [engine:object predicate for odd or even]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].condition [engine:no result of an observed clash]",
         "condition::outcome at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].condition [engine:no result of an observed clash]",
         "eventspec::pair at abilities[{number}].event [engine:champion]",
+        "objectfilter::property at abilities[{number}].affected.objects.zone.filter [engine:predicate in a static selector]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.won.instructions[{number}].operation.objects.one [engine:event card outside an instruction that tests its moment]",
         "objectset::fromhistory at abilities[{number}].body.instructions[{number}].body.cards.set [engine:objects of past events]",
@@ -2803,13 +2765,13 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 12,
-      "complete_unlock_count": 11,
-      "score": 12214,
+      "complete_unlock_count": 12,
+      "score": 13214,
       "blocked_cards": [
         {
           "name": "Ashling's Prerogative",
           "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Captivating Glance",
@@ -2868,6 +2830,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "Ashling's Prerogative",
+          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c"
+        },
         {
           "name": "Captivating Glance",
           "oracle_id": "11a372c7-3c7c-431c-9532-f2bae93f1c33"
@@ -3015,31 +2981,6 @@
           "oracle_id": "920c4df3-9517-44cd-8304-28b1ef69d60e"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Ashling's Prerogative",
-          "oracle_id": "b68bc097-482a-4fe5-9fca-df5941f3dc5c",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

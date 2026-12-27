@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 3
+    "parsed": 252,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -1370,24 +1370,9 @@
     {
       "name": "Serpentine Spike",
       "oracle_id": "c983644d-6741-4aa1-aa68-a6e680c26bb6",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:damaged recipients of one of several damage instructions]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Shadow Glider",
@@ -1854,39 +1839,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:damaged recipients of one of several damage instructions]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Serpentine Spike",
-          "oracle_id": "c983644d-6741-4aa1-aa68-a6e680c26bb6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Serpentine Spike",
-          "oracle_id": "c983644d-6741-4aa1-aa68-a6e680c26bb6"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].ability.changes[{number}].castspell.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
         "ability:activated"
@@ -1908,7 +1860,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::awaken at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
       "semantic_fragments": [
@@ -1934,7 +1886,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1960,7 +1912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no block prohibition of a player]",
       "semantic_fragments": [
@@ -2040,37 +1992,6 @@
         {
           "name": "Halimar Tidecaller",
           "oracle_id": "3aa709b5-0465-4103-aea1-8cfb15086f76"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:damaged recipients of one of several damage instructions]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Serpentine Spike",
-          "oracle_id": "c983644d-6741-4aa1-aa68-a6e680c26bb6",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Serpentine Spike",
-          "oracle_id": "c983644d-6741-4aa1-aa68-a6e680c26bb6"
         }
       ]
     }

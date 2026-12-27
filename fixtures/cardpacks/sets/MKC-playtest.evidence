@@ -748,8 +748,8 @@
     {
       "oracle_id": "5d39cce9-afa1-422a-8e6c-8f50c710a681",
       "structured_import_hash": "75c56bda6985cba44faccf44edb149d3d2001917b22924ef068b4e5ebf1d09ad",
-      "catalog_hash": "ff4716b894f73f0030100961bed4b4a46de76125154452a1a9c4899d57249c4b",
-      "semantic_catalog_hash": "fdf4f9bb6ba6f6a15ae6fc9471e448ea77c1e39e0f1b843d382d7ad014043fd7",
+      "catalog_hash": "fa1dc865611b105259d9eec9a53921fec693594dcf800f2d4c9e3233c1255297",
+      "semantic_catalog_hash": "94f4ad55e045cc761b72236a61acc0b817f9d1bfd0384f9a2f36486ba655fe34",
       "ruleset_hash": "b52bf7ce689ffbd222b347e0acf75ba422773547165bf13de9d776fa65a247f2"
     },
     {
@@ -1579,6 +1579,13 @@
       "ruleset_hash": "7842d096ad6c190fdb81def7b31137bb1c2718f495e2aaf16ee20cb81e3ac9a5"
     },
     {
+      "oracle_id": "cb91e09e-f7fb-44bc-b78f-de29705bd2d6",
+      "structured_import_hash": "c9df24a919be9234f1f8efeb8ab56d5ede89de98fae8169eadc3e0b44e13ba90",
+      "catalog_hash": "ca2ee1d37d0541853bca9d54ddc785fb08f3ae025e188a18235a29a94730d1dc",
+      "semantic_catalog_hash": "49b170e5051a1c2b18f8efe42c47f10eb7d1aa24c4402a4280a848cdfa39107f",
+      "ruleset_hash": "99c40209fea56e6fd1ac768fbcf403b893aa6c91fe1c4827307af8304f6d9a30"
+    },
+    {
       "oracle_id": "cd2c90ac-2b04-461c-92f3-939871b6b6a3",
       "structured_import_hash": "02937d661eb7bbbf8f83cfc52eca0b978be1186486c0bb775ded52bf15f2bfcb",
       "catalog_hash": "175c7c8ffd1f863008d629aecd6e212db1c93057e56b1871ee88fb38e43cde3d",
@@ -1857,6 +1864,13 @@
       "catalog_hash": "c67f813d25695999b5554bbc81208e20b81d449d06a40d037be201ec00f2f368",
       "semantic_catalog_hash": "c1151b8c35c1a480d950bffea912a35659a1c555a163e9c0e6bc55bc083b4f86",
       "ruleset_hash": "717a6f9f3060af948d32e26d86a631e3e5cc966e2098f9be718c84b719385abc"
+    },
+    {
+      "oracle_id": "fecbbc79-2f74-46b3-a049-45736f904f58",
+      "structured_import_hash": "452fa0915f490ddb73e781f85c33d98aec711cbb88ff335d115f1ef2577b65c0",
+      "catalog_hash": "9307f1d3b1949dea36bba9c0137d4f08e3e90f29b88232b883458a05fff82a64",
+      "semantic_catalog_hash": "3f3f76f3dca617f5ca7bc081e042d05975412f860e2b780f101eca1d53bc0e1e",
+      "ruleset_hash": "6e6d0df4a78154cf746d9fcc02d5f8d2a782f55749684a03a5a4673b63d411bf"
     }
   ],
   "syntax": {
@@ -2309,6 +2323,27 @@
           "start": 156,
           "end": 168,
           "text": "Evoke {G}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "fecbbc79-2f74-46b3-a049-45736f904f58",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "9307f1d3b1949dea36bba9c0137d4f08e3e90f29b88232b883458a05fff82a64",
+        "location": "cost.flashback",
+        "span": {
+          "start": 328,
+          "end": 347,
+          "text": "Flashback {5}{R}{R}"
         }
       }
     ]

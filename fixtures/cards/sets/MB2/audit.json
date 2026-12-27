@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 24
+    "parsed": 243,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -144,19 +144,9 @@
     {
       "name": "Bolas's Citadel",
       "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::lifeequaltoownmanavalue at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brain Freeze",
@@ -313,19 +303,9 @@
     {
       "name": "Contagion",
       "oracle_id": "433e86ce-df04-4182-bb63-ad2607d67dbd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "counterkind::powertoughness at abilities[{number}].body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Containment Priest",
@@ -695,19 +675,9 @@
     {
       "name": "Forsaken Crossroads",
       "oracle_id": "c70598e1-30c6-4f92-a265-34a7a73bc2b8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Future Sight",
@@ -2363,62 +2333,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::lifeequaltoownmanavalue at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Bolas's Citadel",
-          "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bolas's Citadel",
-          "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "counterkind::powertoughness at abilities[{number}].body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Contagion",
-          "oracle_id": "433e86ce-df04-4182-bb63-ad2607d67dbd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Contagion",
-          "oracle_id": "433e86ce-df04-4182-bb63-ad2607d67dbd"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
       "semantic_fragments": [
         "ability:activated"
@@ -2445,7 +2359,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:receipt of a return]",
       "semantic_fragments": [
@@ -2478,7 +2392,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].ability.body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -2506,7 +2420,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].castspell.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2534,7 +2448,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2562,7 +2476,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2590,7 +2504,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -2623,7 +2537,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -2651,35 +2565,7 @@
       ]
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Forsaken Crossroads",
-          "oracle_id": "c70598e1-30c6-4f92-a265-34a7a73bc2b8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Forsaken Crossroads",
-          "oracle_id": "c70598e1-30c6-4f92-a265-34a7a73bc2b8"
-        }
-      ]
-    },
-    {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2707,7 +2593,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::blockerlimit at abilities[{number}].body.instructions[{number}].operation [engine:no limit on the number of blockers]",
       "semantic_fragments": [
@@ -2735,7 +2621,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2763,7 +2649,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a card in a hand, which a view hides]",
       "semantic_fragments": [
@@ -2791,7 +2677,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -2819,7 +2705,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2842,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2865,7 +2751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",
       "semantic_fragments": [
@@ -2888,7 +2774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2911,7 +2797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2934,7 +2820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -2960,7 +2846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -2983,7 +2869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -3006,7 +2892,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -3029,7 +2915,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -3052,7 +2938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -3075,7 +2961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
       "semantic_fragments": [
@@ -3098,7 +2984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3126,7 +3012,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -3149,7 +3035,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -3181,8 +3067,6 @@
       "ability_clauses": [
         "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
         "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
-        "costpart::lifeequaltoownmanavalue at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
-        "counterkind::powertoughness at abilities[{number}].body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
         "eventchange::addmana at abilities[{number}] [engine:no mana replacement of this change]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
@@ -3195,7 +3079,6 @@
         "objectset::selected at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this cost part paid as an ability resolves]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
@@ -3211,9 +3094,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 19,
-      "score": 21129,
+      "blocked_count": 18,
+      "complete_unlock_count": 16,
+      "score": 17826,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -3221,19 +3104,9 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Bolas's Citadel",
-          "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Comet, Stellar Pup",
           "oracle_id": "e7c67480-1816-4071-9eab-a1d1b535a344",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Contagion",
-          "oracle_id": "433e86ce-df04-4182-bb63-ad2607d67dbd",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Contamination",
@@ -3258,11 +3131,6 @@
         {
           "name": "Dragon's Approach",
           "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Forsaken Crossroads",
-          "oracle_id": "c70598e1-30c6-4f92-a265-34a7a73bc2b8",
           "remaining_blocker_count": 0
         },
         {
@@ -3327,14 +3195,6 @@
           "oracle_id": "30ac68e6-160a-41f9-9f0f-0e0eef383150"
         },
         {
-          "name": "Bolas's Citadel",
-          "oracle_id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b"
-        },
-        {
-          "name": "Contagion",
-          "oracle_id": "433e86ce-df04-4182-bb63-ad2607d67dbd"
-        },
-        {
           "name": "Contamination",
           "oracle_id": "4013b4c2-c9ed-4d14-90f0-97214ec1fded"
         },
@@ -3353,10 +3213,6 @@
         {
           "name": "Dragon's Approach",
           "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
-        },
-        {
-          "name": "Forsaken Crossroads",
-          "oracle_id": "c70598e1-30c6-4f92-a265-34a7a73bc2b8"
         },
         {
           "name": "Lavinia, Azorius Renegade",

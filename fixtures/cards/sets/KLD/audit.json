@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 6
+    "parsed": 259,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -1248,19 +1248,9 @@
     {
       "name": "Noxious Gearhulk",
       "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ornamental Courage",
@@ -1987,34 +1977,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
         "ability:activated"
@@ -2041,7 +2003,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
       "semantic_fragments": [
@@ -2069,7 +2031,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -2092,7 +2054,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2115,7 +2077,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2141,7 +2103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2174,7 +2136,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
@@ -2182,9 +2143,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 3,
-      "score": 3505,
+      "blocked_count": 4,
+      "complete_unlock_count": 2,
+      "score": 2404,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -2205,11 +2166,6 @@
           "name": "Midnight Oil",
           "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2220,10 +2176,6 @@
         {
           "name": "Midnight Oil",
           "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2"
-        },
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
         }
       ]
     },

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 195,
   "status_counts": {
-    "parsed": 187,
-    "unsupported": 8
+    "parsed": 188,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -907,19 +907,9 @@
     {
       "name": "Party Dude",
       "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "attackdefenders::players at abilities[{number}].ability.levels[{number}].abilities[{number}].event [engine:counted group of attackers toward described defenders]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pizza Face, Gastromancer",
@@ -1522,34 +1512,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "attackdefenders::players at abilities[{number}].ability.levels[{number}].abilities[{number}].event [engine:counted group of attackers toward described defenders]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Party Dude",
-          "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Party Dude",
-          "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::colors at abilities[{number}].options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -1576,7 +1538,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].body.instructions[{number}][{number}].operation [engine:a counter removal of a kind the payer chooses]",
       "semantic_fragments": [
@@ -1607,7 +1569,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
@@ -1635,7 +1597,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1663,7 +1625,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -1686,7 +1648,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
       "semantic_fragments": [
@@ -1709,7 +1671,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -1732,7 +1694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1758,7 +1720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1781,7 +1743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1804,7 +1766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
       "semantic_fragments": [
@@ -1827,7 +1789,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -1850,7 +1812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -1881,7 +1843,6 @@
       ],
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-        "attackdefenders::players at abilities[{number}].ability.levels[{number}].abilities[{number}].event [engine:counted group of attackers toward described defenders]",
         "change::colors at abilities[{number}].options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
@@ -1895,9 +1856,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6712,
+      "blocked_count": 6,
+      "complete_unlock_count": 5,
+      "score": 5611,
       "blocked_cards": [
         {
           "name": "Koya, Death from Above",
@@ -1912,11 +1873,6 @@
         {
           "name": "Ninja Teen",
           "oracle_id": "2c5044ff-a303-4276-8e23-7caac30a275b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Party Dude",
-          "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10",
           "remaining_blocker_count": 0
         },
         {
@@ -1947,10 +1903,6 @@
         {
           "name": "Ninja Teen",
           "oracle_id": "2c5044ff-a303-4276-8e23-7caac30a275b"
-        },
-        {
-          "name": "Party Dude",
-          "oracle_id": "8df7a58c-053f-4ead-a778-2747718e5f10"
         },
         {
           "name": "The Neutrinos",

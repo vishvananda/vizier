@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 24
+    "parsed": 249,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -1358,7 +1358,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventamount at abilities[{number}].then[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:amount of this event at its observer]",
+          "ability_clause": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2107,19 +2107,9 @@
     {
       "name": "Volatile Arsonist // Dire-Strain Anarchist",
       "oracle_id": "215dfa88-b130-44df-9cfc-f1f0e4a36f4d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Voldaren Bloodcaster // Bloodbat Summoner",
@@ -2430,34 +2420,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventamount at abilities[{number}].then[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:amount of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Magma Pummeler",
-          "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Magma Pummeler",
-          "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
       "semantic_fragments": [
         "ability:activated"
@@ -2484,7 +2446,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::trains at abilities[{number}].event.object [engine:training event observer]",
       "semantic_fragments": [
@@ -2512,7 +2474,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2540,7 +2502,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].changes[{number}].filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2568,7 +2530,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -2601,7 +2563,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].affected.objects.zone.filter.enchantedby [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2629,7 +2591,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -2664,6 +2626,34 @@
       ]
     },
     {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Magma Pummeler",
+          "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Magma Pummeler",
+          "oracle_id": "1a7c5807-afdc-4855-afd5-39839d96fc77"
+        }
+      ]
+    },
+    {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]",
@@ -2693,34 +2683,6 @@
     },
     {
       "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Volatile Arsonist // Dire-Strain Anarchist",
-          "oracle_id": "215dfa88-b130-44df-9cfc-f1f0e4a36f4d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Volatile Arsonist // Dire-Strain Anarchist",
-          "oracle_id": "215dfa88-b130-44df-9cfc-f1f0e4a36f4d"
-        }
-      ]
-    },
-    {
-      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability [engine:damage trigger inputs beyond controller and total]",
       "semantic_fragments": [
@@ -2753,7 +2715,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].body.instructions[{number}].operation.abilities[{number}] [engine:emblem trigger capture]",
       "semantic_fragments": [
@@ -2776,7 +2738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "distinctproperty::landtypes at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}].not [engine:shared land type]",
       "semantic_fragments": [
@@ -2799,7 +2761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
       "semantic_fragments": [
@@ -2822,7 +2784,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
       "semantic_fragments": [
@@ -2845,7 +2807,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -2868,7 +2830,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2891,7 +2853,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2914,7 +2876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2937,7 +2899,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].unpaid.body.instructions[{number}].operation.objects.one [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -2960,7 +2922,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2988,7 +2950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3011,7 +2973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3034,7 +2996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
       "semantic_fragments": [
@@ -3064,7 +3026,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -3087,7 +3049,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3110,7 +3072,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3136,7 +3098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3177,7 +3139,6 @@
         "eventspec::batch at abilities[{number}].event [engine:this count of attackers at the declaration observer]",
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
         "eventspec::player at abilities[{number}].event [engine:object of this player act at its observer]",
-        "expr::eventamount at abilities[{number}].then[{number}].body.body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:amount of this event at its observer]",
         "expr::sharedvalues at abilities[{number}].amount [engine:values that objects share]",
         "objectevent::trains at abilities[{number}].event.object [engine:training event observer]",
         "objectfilter::allof at abilities[{number}].event.objects [engine:entry restriction by this fact of the entering permanent]",
@@ -3192,15 +3153,15 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
+        "operation::reflexivetrigger at abilities[{number}].then[{number}].body.body.instructions[{number}].operation [engine:reflexive performed result]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]",
-        "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]"
+        "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 21,
-      "complete_unlock_count": 18,
-      "score": 20126,
+      "blocked_count": 20,
+      "complete_unlock_count": 17,
+      "score": 19025,
       "blocked_cards": [
         {
           "name": "Alchemist's Gambit",
@@ -3293,11 +3254,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Volatile Arsonist // Dire-Strain Anarchist",
-          "oracle_id": "215dfa88-b130-44df-9cfc-f1f0e4a36f4d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Voldaren Bloodcaster // Bloodbat Summoner",
           "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c",
           "remaining_blocker_count": 0
@@ -3368,10 +3324,6 @@
         {
           "name": "Savior of Ollenbock",
           "oracle_id": "1857dc32-8ff1-4519-b1ca-480a5c2d3b3c"
-        },
-        {
-          "name": "Volatile Arsonist // Dire-Strain Anarchist",
-          "oracle_id": "215dfa88-b130-44df-9cfc-f1f0e4a36f4d"
         },
         {
           "name": "Voldaren Bloodcaster // Bloodbat Summoner",

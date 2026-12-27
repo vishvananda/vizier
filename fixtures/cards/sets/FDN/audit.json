@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 509,
-    "unsupported": 8
+    "parsed": 511,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -2578,19 +2578,9 @@
     {
       "name": "Quilled Greatwurm",
       "oracle_id": "01635d21-aeda-4754-9d94-68fcd0cd6556",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Raging Redcap",
@@ -2973,19 +2963,9 @@
     {
       "name": "Sorcerous Spyglass",
       "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul-Guide Lantern",
@@ -3752,34 +3732,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Quilled Greatwurm",
-          "oracle_id": "01635d21-aeda-4754-9d94-68fcd0cd6556"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Quilled Greatwurm",
-          "oracle_id": "01635d21-aeda-4754-9d94-68fcd0cd6556"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
       "semantic_fragments": [
         "ability:activated"
@@ -3806,7 +3758,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
       "semantic_fragments": [
@@ -3834,7 +3786,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3862,7 +3814,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3890,7 +3842,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -3916,34 +3868,6 @@
           "oracle_id": "e4625704-1d52-44e4-804f-2f45644d76ac"
         }
       ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ]
     }
   ],
   "semantic_clusters": [
@@ -3953,19 +3877,17 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
         "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7707,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5505,
       "blocked_cards": [
         {
           "name": "Cat Collector",
@@ -3991,16 +3913,6 @@
           "name": "Nine-Lives Familiar",
           "oracle_id": "5049da27-f38b-4fe6-a387-51510bd1f44e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quilled Greatwurm",
-          "oracle_id": "01635d21-aeda-4754-9d94-68fcd0cd6556",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -4023,14 +3935,6 @@
         {
           "name": "Nine-Lives Familiar",
           "oracle_id": "5049da27-f38b-4fe6-a387-51510bd1f44e"
-        },
-        {
-          "name": "Quilled Greatwurm",
-          "oracle_id": "01635d21-aeda-4754-9d94-68fcd0cd6556"
-        },
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
         }
       ]
     },

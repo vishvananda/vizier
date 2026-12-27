@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 278,
-    "unsupported": 7
+    "parsed": 279,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -1646,19 +1646,9 @@
     {
       "name": "Sorcerous Spyglass",
       "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Specter's Shriek",
@@ -2255,34 +2245,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
         "ability:activated",
@@ -2307,7 +2269,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2333,7 +2295,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2366,7 +2328,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
         "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
@@ -2374,9 +2335,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5505,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4404,
       "blocked_cards": [
         {
           "name": "Banish into Fable",
@@ -2397,11 +2358,6 @@
           "name": "Mysterious Pathlighter",
           "oracle_id": "fe87e290-8e9d-4269-ad1f-bb31e6eeb7da",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2420,10 +2376,6 @@
         {
           "name": "Mysterious Pathlighter",
           "oracle_id": "fe87e290-8e9d-4269-ad1f-bb31e6eeb7da"
-        },
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
         }
       ]
     },

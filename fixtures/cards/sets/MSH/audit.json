@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 281,
   "status_counts": {
-    "parsed": 253,
-    "unsupported": 28
+    "parsed": 255,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -303,19 +303,9 @@
     {
       "name": "Beast, Erudite Aerialist",
       "oracle_id": "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::compare at abilities[{number}].condition [engine:no live count of counters put this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Birnin Zana Plaza",
@@ -1104,19 +1094,9 @@
     {
       "name": "Kid Loki",
       "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].affected.objects.zone.filter [engine:counters put on an object this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Killmonger, Scourge of Wakanda",
@@ -2439,34 +2419,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::compare at abilities[{number}].condition [engine:no live count of counters put this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Beast, Erudite Aerialist",
-          "oracle_id": "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Beast, Erudite Aerialist",
-          "oracle_id": "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].limits.modifiers.condition [engine:object that a condition of an event does not supply]",
       "semantic_fragments": [
         "ability:activated"
@@ -2493,7 +2445,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].keyword.keyword.ward [engine:a choice between cost parts in one payment]",
       "semantic_fragments": [
@@ -2521,7 +2473,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].keyword.keyword.ward [engine:a cost part that gives the payer counters]",
       "semantic_fragments": [
@@ -2549,7 +2501,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "damageevent at abilities[{number}] [engine:no static damage change limited to this damage kind]",
       "semantic_fragments": [
@@ -2582,7 +2534,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::extraturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -2610,7 +2562,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilevent at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -2638,7 +2590,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::object at abilities[{number}].event.event [engine:one commit point for becoming tapped]",
       "semantic_fragments": [
@@ -2670,7 +2622,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
@@ -2703,7 +2655,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::tappedforteamwork at abilities[{number}].event.object [engine:teamwork event observer]",
       "semantic_fragments": [
@@ -2735,35 +2687,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].affected.objects.zone.filter [engine:counters put on an object this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kid Loki",
-          "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kid Loki",
-          "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of a creature that the event named]",
       "semantic_fragments": [
@@ -2791,7 +2715,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.cost.instructions[{number}].operation [engine:connive of a creature that the event named]",
       "semantic_fragments": [
@@ -2819,7 +2743,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2847,7 +2771,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2878,7 +2802,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2906,7 +2830,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].changes[{number}] [engine:activation limit lifted for another player]",
       "semantic_fragments": [
@@ -2934,7 +2858,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
       "semantic_fragments": [
@@ -2960,7 +2884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].ability.cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2983,7 +2907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3009,7 +2933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event.event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -3032,7 +2956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3055,7 +2979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
       "semantic_fragments": [
@@ -3078,7 +3002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3104,7 +3028,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3127,7 +3051,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -3150,7 +3074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3173,7 +3097,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3199,7 +3123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3222,7 +3146,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].ability.body.instructions[{number}].objects [engine:cost objects that the frame does not keep]",
       "semantic_fragments": [
@@ -3245,7 +3169,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
       "semantic_fragments": [
@@ -3268,7 +3192,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3291,7 +3215,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -3319,7 +3243,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -3342,7 +3266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3365,7 +3289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -3395,7 +3319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3418,7 +3342,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3452,7 +3376,6 @@
       ],
       "ability_clauses": [
         "change::spellcost at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.changes[{number}] [engine:alternative cost of the next spell]",
-        "condition::compare at abilities[{number}].condition [engine:no live count of counters put this turn]",
         "condition::objectmatches at abilities[{number}].limits.modifiers.condition [engine:object that a condition of an event does not supply]",
         "cost at abilities[{number}].keyword.keyword.ward [engine:a choice between cost parts in one payment]",
         "cost at abilities[{number}].keyword.keyword.ward [engine:a cost part that gives the payer counters]",
@@ -3462,7 +3385,6 @@
         "eventspec::firstforobjecteachturn at abilities[{number}].event.event [engine:turn history of the events of one object]",
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
         "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
-        "objectfilter::condition at abilities[{number}].affected.objects.zone.filter [engine:counters put on an object this turn]",
         "objectfilter::condition at abilities[{number}].event.spells.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of a creature that the event named]",
@@ -3481,9 +3403,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 19,
-      "score": 21027,
+      "blocked_count": 18,
+      "complete_unlock_count": 17,
+      "score": 18825,
       "blocked_cards": [
         {
           "name": "Avengers Disassembled",
@@ -3498,11 +3420,6 @@
         {
           "name": "Baron Strucker, HYDRA Overlord",
           "oracle_id": "c91e64d4-e687-4ccd-a56e-796cff6e052c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Beast, Erudite Aerialist",
-          "oracle_id": "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33",
           "remaining_blocker_count": 0
         },
         {
@@ -3528,11 +3445,6 @@
         {
           "name": "Kang the Conqueror",
           "oracle_id": "da6e24a4-8adc-41a1-b5eb-3e31dc1250c9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kid Loki",
-          "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6",
           "remaining_blocker_count": 0
         },
         {
@@ -3600,10 +3512,6 @@
           "oracle_id": "c91e64d4-e687-4ccd-a56e-796cff6e052c"
         },
         {
-          "name": "Beast, Erudite Aerialist",
-          "oracle_id": "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33"
-        },
-        {
           "name": "Captain America, Living Legend",
           "oracle_id": "67aa946d-e694-494e-ba0c-44880d5bc03e"
         },
@@ -3618,10 +3526,6 @@
         {
           "name": "Kang the Conqueror",
           "oracle_id": "da6e24a4-8adc-41a1-b5eb-3e31dc1250c9"
-        },
-        {
-          "name": "Kid Loki",
-          "oracle_id": "19ef0329-08de-4835-8079-2e791e19f3a6"
         },
         {
           "name": "Namor the Sub-Mariner",

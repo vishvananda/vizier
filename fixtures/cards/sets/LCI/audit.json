@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 291,
   "status_counts": {
-    "parsed": 266,
-    "unsupported": 25
+    "parsed": 268,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -120,28 +120,9 @@
     {
       "name": "Armored Kincaller",
       "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Attentive Sunscribe",
@@ -1859,19 +1840,9 @@
     {
       "name": "Sorcerous Spyglass",
       "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soulcoil Viper",
@@ -2443,38 +2414,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1195,
-      "blocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        },
-        {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Deep-Cavern Bat",
-          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::explorescard at abilities[{number}].event [engine:revealed card in the explore event]",
       "semantic_fragments": [
         "ability:activated"
@@ -2501,7 +2440,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::object at abilities[{number}].event.event [engine:one commit point for becoming tapped]",
       "semantic_fragments": [
@@ -2533,7 +2472,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::whileactivating at abilities[{number}].event.events[{number}] [engine:event during an activation]",
       "semantic_fragments": [
@@ -2561,7 +2500,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].ability [engine:an object choice in one of several modes]",
       "semantic_fragments": [
@@ -2589,7 +2528,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.object [engine:no record of the event's object in this frame]",
       "semantic_fragments": [
@@ -2617,7 +2556,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -2645,7 +2584,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.subtract[{number}].objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2673,7 +2612,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:grant of a static ability that is more than a rule about its holder]",
       "semantic_fragments": [
@@ -2704,7 +2643,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
       "semantic_fragments": [
@@ -2728,6 +2667,34 @@
         {
           "name": "Jadelight Spelunker",
           "oracle_id": "0a72d6cd-b4a7-4c42-90ba-a14f1733d00e"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Deep-Cavern Bat",
+          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Deep-Cavern Bat",
+          "oracle_id": "e46f6644-6bf1-47b1-817c-906bd3eca99f"
         }
       ]
     },
@@ -2851,34 +2818,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
       "semantic_fragments": [
         "ability:activated"
@@ -2904,7 +2843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
       "semantic_fragments": [
@@ -2927,30 +2866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2973,7 +2889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whilematches at abilities[{number}].body.instructions[{number}].operation.duration [engine:tap interval that outlives its source]",
       "semantic_fragments": [
@@ -3000,7 +2916,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3023,7 +2939,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -3049,7 +2965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3072,7 +2988,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -3095,7 +3011,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:cards that a surveil kept on top]",
       "semantic_fragments": [
@@ -3118,7 +3034,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
       "semantic_fragments": [
@@ -3141,7 +3057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
       "semantic_fragments": [
@@ -3164,7 +3080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -3187,7 +3103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter [engine:this test of a card outside the battlefield]",
       "semantic_fragments": [
@@ -3210,7 +3126,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
       "semantic_fragments": [
@@ -3233,7 +3149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:granting object as an operand of this test]",
       "semantic_fragments": [
@@ -3256,7 +3172,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3282,7 +3198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3305,7 +3221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3328,7 +3244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3351,7 +3267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -3382,7 +3298,6 @@
       ],
       "ability_clauses": [
         "change::grantability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:grant of a keyword that has several abilities]",
-        "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition.anyof[{number}] [engine:record of this payment]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "eventspec::explorescard at abilities[{number}].event [engine:revealed card in the explore event]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
@@ -3390,7 +3305,6 @@
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
         "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount [engine:cards that a surveil kept on top]",
         "expr::surveilkeptontop at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:cards that a surveil kept on top]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "modeselection at abilities[{number}].ability [engine:an object choice in one of several modes]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:library position after another effect]",
@@ -3414,15 +3328,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 22,
-      "complete_unlock_count": 20,
-      "score": 22230,
+      "blocked_count": 20,
+      "complete_unlock_count": 18,
+      "score": 20028,
       "blocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Bonehoard Dracosaur",
           "oracle_id": "7ba550a5-81fc-42c2-8df8-ad455d938605",
@@ -3489,11 +3398,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Starving Revenant",
           "oracle_id": "2ca969eb-3d79-4d1f-8d9d-7b8204ad166a",
           "remaining_blocker_count": 0
@@ -3530,10 +3434,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Armored Kincaller",
-          "oracle_id": "6aad6906-96ec-4994-bfc3-9a76f893bc8c"
-        },
         {
           "name": "Bonehoard Dracosaur",
           "oracle_id": "7ba550a5-81fc-42c2-8df8-ad455d938605"
@@ -3577,10 +3477,6 @@
         {
           "name": "Ojer Pakpatiq, Deepest Epoch // Temple of Cyclical Time",
           "oracle_id": "34ef174e-1b3d-43d5-9f72-3d35befbdd7f"
-        },
-        {
-          "name": "Sorcerous Spyglass",
-          "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
         },
         {
           "name": "Starving Revenant",

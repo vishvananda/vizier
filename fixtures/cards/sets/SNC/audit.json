@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 18
+    "parsed": 250,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -641,19 +641,9 @@
     {
       "name": "Falco Spara, Pactweaver",
       "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::removecounters at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fatal Grudge",
@@ -1490,19 +1480,9 @@
     {
       "name": "Rigo, Streetwise Mentor",
       "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "attackdefenders::objects at abilities[{number}].event.events[{number}] [engine:attack group of these defenders]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Riveteers Ascendancy",
@@ -2145,34 +2125,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "attackdefenders::objects at abilities[{number}].event.events[{number}] [engine:attack group of these defenders]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rigo, Streetwise Mentor",
-          "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rigo, Streetwise Mentor",
-          "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}] [engine:a cost part that restricts its mana source]",
       "semantic_fragments": [
         "ability:activated"
@@ -2199,35 +2151,7 @@
       ]
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::removecounters at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Falco Spara, Pactweaver",
-          "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Falco Spara, Pactweaver",
-          "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5"
-        }
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
       "semantic_fragments": [
@@ -2255,7 +2179,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2283,7 +2207,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
       "semantic_fragments": [
@@ -2311,7 +2235,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:exile until a duration]",
       "semantic_fragments": [
@@ -2344,7 +2268,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]",
       "semantic_fragments": [
@@ -2377,7 +2301,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
       "semantic_fragments": [
@@ -2405,7 +2329,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
       "semantic_fragments": [
@@ -2433,7 +2357,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
       "semantic_fragments": [
@@ -2461,7 +2385,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
       "semantic_fragments": [
@@ -2489,7 +2413,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
       "semantic_fragments": [
@@ -2517,7 +2441,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -2545,7 +2469,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
@@ -2568,7 +2492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -2594,7 +2518,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
       "semantic_fragments": [
@@ -2617,7 +2541,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -2649,7 +2573,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -2672,7 +2596,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -2695,7 +2619,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2726,10 +2650,8 @@
       ],
       "ability_clauses": [
         "ability::mechanic at abilities[{number}] [engine:equip of a permanent that is not a creature]",
-        "attackdefenders::objects at abilities[{number}].event.events[{number}] [engine:attack group of these defenders]",
         "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
         "cost at abilities[{number}] [engine:a cost part that restricts its mana source]",
-        "costpart::removecounters at abilities[{number}].changes[{number}] [engine:this component in an added cost of a permission]",
         "expr::countobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed connive count]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.left [engine:record of this event]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:mana spent to activate an ability]",
@@ -2746,9 +2668,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 14,
-      "score": 15618,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13416,
       "blocked_cards": [
         {
           "name": "Evelyn, the Covetous",
@@ -2758,11 +2680,6 @@
         {
           "name": "Exotic Pets",
           "oracle_id": "497cb281-e057-42fc-937d-512855b74159",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Falco Spara, Pactweaver",
-          "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5",
           "remaining_blocker_count": 0
         },
         {
@@ -2793,11 +2710,6 @@
         {
           "name": "Raffine, Scheming Seer",
           "oracle_id": "9307f7e9-bcd9-41f9-88f8-0fb9700a6b12",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rigo, Streetwise Mentor",
-          "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a",
           "remaining_blocker_count": 0
         },
         {
@@ -2837,10 +2749,6 @@
           "oracle_id": "497cb281-e057-42fc-937d-512855b74159"
         },
         {
-          "name": "Falco Spara, Pactweaver",
-          "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5"
-        },
-        {
           "name": "Grisly Sigil",
           "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895"
         },
@@ -2863,10 +2771,6 @@
         {
           "name": "Raffine, Scheming Seer",
           "oracle_id": "9307f7e9-bcd9-41f9-88f8-0fb9700a6b12"
-        },
-        {
-          "name": "Rigo, Streetwise Mentor",
-          "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a"
         },
         {
           "name": "Scheming Fence",

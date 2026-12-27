@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 318,
   "status_counts": {
-    "parsed": 249,
-    "unsupported": 69
+    "parsed": 250,
+    "unsupported": 68
   },
   "cards": [
     {
@@ -3012,46 +3012,9 @@
     {
       "name": "Truth or Consequences",
       "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no vote in this program]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}] [engine:no vote in this program]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Twice Upon a Time // Unlikely Meeting",
@@ -5403,29 +5366,6 @@
     {
       "rank": 81,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 82,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
         "ability:activated"
@@ -5447,30 +5387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 83,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 84,
+      "rank": 82,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::chosen at abilities[{number}].ability.body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
       "semantic_fragments": [
@@ -5496,7 +5413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 85,
+      "rank": 83,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -5519,7 +5436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 86,
+      "rank": 84,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -5542,7 +5459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 87,
+      "rank": 85,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -5569,7 +5486,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 88,
+      "rank": 86,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
       "semantic_fragments": [
@@ -5592,7 +5509,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 89,
+      "rank": 87,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -5615,53 +5532,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 90,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no vote in this program]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 91,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}] [engine:no vote in this program]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 92,
+      "rank": 88,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -5684,7 +5555,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 93,
+      "rank": 89,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelloractivation at abilities[{number}].event [engine:one observer of casts and activations]",
       "semantic_fragments": [
@@ -5707,7 +5578,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 94,
+      "rank": 90,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -5796,10 +5667,8 @@
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:phase out until a stated event]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-        "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "operation::turnfacedownas at abilities[{number}].body.instructions[{number}].operation [engine:no face-down turn with characteristics that the effect states]",
-        "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
         "playerref::named at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
         "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
         "playerrule::grantkeyword at abilities[{number}].body.instructions[{number}].operation [engine:hexproof of this player set]",
@@ -5812,17 +5681,15 @@
         "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
         "selectionchoice at abilities[{number}].body.instructions[{number}].operation.selection [engine:a chosen counter recipient outside the battlefield]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no vote in this program]",
-        "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}] [engine:no vote in this program]",
         "zonescope::shared at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 59,
-      "complete_unlock_count": 56,
-      "score": 61980,
+      "blocked_count": 58,
+      "complete_unlock_count": 55,
+      "score": 60876,
       "blocked_cards": [
         {
           "name": "Amy Pond",
@@ -6095,11 +5962,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Vislor Turlough",
           "oracle_id": "cdf5c31c-c324-471f-b6d7-06a06e91daa3",
           "remaining_blocker_count": 0
@@ -6324,10 +6186,6 @@
         {
           "name": "Trial of a Time Lord",
           "oracle_id": "a5425d4f-cd6c-4240-89a4-dd13e0e1a95f"
-        },
-        {
-          "name": "Truth or Consequences",
-          "oracle_id": "58d944fb-d1ba-4141-baaf-37dd10978656"
         },
         {
           "name": "Vislor Turlough",

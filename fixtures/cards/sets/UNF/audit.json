@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "574acf381cb721a437a2fe4f49d05fb689be7b1a414ed61a3b0fc1d246db46b9",
+  "compiler_hash": "48763da1db346054cac48d365cd14f38aebc9db7ac4a48f292c43074aabb1bf8",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1537,7 +1537,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
+          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3574,7 +3574,7 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
+      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -5806,8 +5806,8 @@
         "operation::keywordeach at abilities[{number}].body.body.instructions[{number}].operation [engine:phase out until a stated event]",
         "operation::note at abilities[{number}].ability.body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "operation::paycost at abilities[{number}].body.body.instructions[{number}].operation [engine:a payment that moves these objects]",
+        "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::putsticker at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no sticker sheets]",
         "operation::putsticker at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no sticker sheets]",
         "operation::putsticker at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no sticker sheets]",
