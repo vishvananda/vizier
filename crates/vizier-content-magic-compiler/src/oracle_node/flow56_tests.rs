@@ -71,3 +71,11 @@ fn that_player_alone_chooses_in_a_loop_over_them() {
     let text = "Flying\nAt the beginning of each opponent's end step, that player chooses up to two creatures they control, then sacrifices the rest.";
     compile("Creature — Demon", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// A loop over "target player" alone is a choice by that player, and a later
+/// number reads the cards of that choice (CR 608.2c).
+#[test]
+fn a_loop_over_the_target_player_alone_lowers() {
+    let text = "Target player discards any number of cards, then draws that many cards.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+}
