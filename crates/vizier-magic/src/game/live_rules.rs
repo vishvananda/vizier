@@ -14,7 +14,7 @@ use super::evaluator::{PredicateInput, ProgramCapture, ProgramCaptureValue, pred
 use super::query::RulesQuery;
 use crate::state::{
     DefenderRef, Duration, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference,
-    RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
+    ObjectRole, RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
 };
 use vizier_content_magic::{MatchingOperand, ProgramId, StaticOperation, decode_static_operation};
 use vizier_core::{ObjectId, PlayerId};
@@ -146,43 +146,46 @@ fn binding_acts<'a>(
     untapping: Option<PlayerId>,
     wants: impl Fn(ProhibitedAct) -> bool + 'a,
 ) -> impl Iterator<Item = (ProhibitedAct, &'a EffectState)> + 'a {
-    engine
-        .has_effects()
-        .then(|| engine.effects())
-        .into_iter()
-        .flatten()
-        .filter_map(move |(_, effect)| {
-            if !matches!(&effect.kind, EffectKind::Query(value)
+    // Each live rule describes permanents, so it binds no spell or card
+    // with the described qualities (rule 110.1).
+    (engine.has_effects()
+        && engine
+            .object(object)
+            .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))))
+    .then(|| engine.effects())
+    .into_iter()
+    .flatten()
+    .filter_map(move |(_, effect)| {
+        if !matches!(&effect.kind, EffectKind::Query(value)
             if value.kind == RuleQueryKind::Restriction && value.query == LIVE_RULE)
-                || !engine.duration_active(&effect.duration)
-            {
-                return None;
-            }
-            let operation = engine
-                .pack
-                .catalog()
-                .program(effect.program)
-                .and_then(|program| decode_static_operation(program).ok());
-            let Some(StaticOperation::RuleMatching {
-                act,
-                members,
-                operands,
-                ..
-            }) = operation
-            else {
-                return wants(ProhibitedAct::Block).then_some((ProhibitedAct::Block, effect));
-            };
-            if !wants(act) {
-                return None;
-            }
-            if let ProhibitedAct::Live(_, window) = act
-                && !in_window(engine, window, effect, untapping)
-            {
-                return None;
-            }
-            describes(engine, &members, &operands, &effect.captured, object)
-                .then_some((act, effect))
-        })
+            || !engine.duration_active(&effect.duration)
+        {
+            return None;
+        }
+        let operation = engine
+            .pack
+            .catalog()
+            .program(effect.program)
+            .and_then(|program| decode_static_operation(program).ok());
+        let Some(StaticOperation::RuleMatching {
+            act,
+            members,
+            operands,
+            ..
+        }) = operation
+        else {
+            return wants(ProhibitedAct::Block).then_some((ProhibitedAct::Block, effect));
+        };
+        if !wants(act) {
+            return None;
+        }
+        if let ProhibitedAct::Live(_, window) = act
+            && !in_window(engine, window, effect, untapping)
+        {
+            return None;
+        }
+        describes(engine, &members, &operands, &effect.captured, object).then_some((act, effect))
+    })
 }
 
 /// A predicate that cannot be read describes the object, so a restriction
