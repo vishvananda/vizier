@@ -408,7 +408,7 @@ fn live(
     let own_zone = match zone {
         PlayZone::Graveyard => AbilityZone::Graveyard,
         PlayZone::Exile => AbilityZone::Exile,
-        PlayZone::LibraryTop => return found,
+        PlayZone::LibraryTop | PlayZone::GraveyardOrExile => return found,
     };
     let Ok(current) = engine.current_characteristics_shared(card) else {
         return found;
@@ -760,7 +760,7 @@ pub(super) fn land_grant(
         PlayZone::LibraryTop => {
             super::library_top_permission::type_permission_plays_land(engine, player)
         }
-        PlayZone::Exile => false,
+        PlayZone::Exile | PlayZone::GraveyardOrExile => false,
     };
     if plain {
         return None;
@@ -966,7 +966,7 @@ pub(crate) fn recipient_allows(
     let own_zone = match zone {
         PlayZone::Graveyard => AbilityZone::Graveyard,
         PlayZone::Exile => AbilityZone::Exile,
-        PlayZone::LibraryTop => return false,
+        PlayZone::LibraryTop | PlayZone::GraveyardOrExile => return false,
     };
     definition
         .and_then(|definition| pack.default_face(definition))

@@ -639,26 +639,8 @@ fn emit(
     if stated_zone.is_some_and(|stated| stated != zone) {
         return Err(gap(lowering, rule, "permission for this set of cards"));
     }
-    let origin = match zone {
-        PlayZone::Exile => ir::EventZone::Exile,
-        PlayZone::Graveyard => ir::EventZone::Graveyard,
-        PlayZone::LibraryTop => {
-            return Err(refuse(
-                lowering,
-                rule,
-                "no permission for cards in these zones",
-            ));
-        }
-    };
-    if let Some(origins) = origins
-        && !matches!(origins, [named] if std::mem::discriminant(named) == std::mem::discriminant(&origin))
-    {
-        return Err(refuse(
-            lowering,
-            rule,
-            "no permission for cards in these zones",
-        ));
-    }
+    let zone = named_zone(zone, origins)
+        .ok_or_else(|| refuse(lowering, rule, "no permission for cards in these zones"))?;
     // Only the player who looked at a face-down card may play it (rule
     // 406.3b), and only the controller of this effect is known to have.
     if matches!(source, Source::Looked { .. })
@@ -667,7 +649,9 @@ fn emit(
         return Err(gap(lowering, rule, FACE_DOWN_UNSEEN));
     }
     // The offers of a graveyard are those of its owner.
-    if matches!(zone, PlayZone::Graveyard) && !matches!(player, ir::PlayerRef::AbilityController) {
+    if matches!(zone, PlayZone::Graveyard | PlayZone::GraveyardOrExile)
+        && !matches!(player, ir::PlayerRef::AbilityController)
+    {
         return Err(gap(
             lowering,
             rule,
@@ -775,32 +759,40 @@ fn emit(
     if let Some(body) = used {
         inputs.push(super::play_grant_use::lower(lowering, scope, rule, body)?);
     }
-    // A milled card is found in the public zone that it went to (rule
-    // 701.17c), and a replacement can exile it, so the grant covers it there
-    // too. A card is in one zone, so it is offered once. The graveyard that
-    // the grammar names as the origin of "that card" is where the mill states
-    // it goes; no printed permission for a milled card names that zone.
-    let replaced = matches!(source, Source::Milled(_))
-        && stated_zone.is_none()
-        && frequency == PlayFrequency::Unlimited;
-    for zone in [Some(zone), replaced.then_some(PlayZone::Exile)]
-        .into_iter()
-        .flatten()
-    {
-        scope.emitter.push(Operation::EmitPlayPermission {
-            permission: PlayPermission {
-                zone,
-                cards: PlayPermissionCards::Granted,
-                actions,
-                frequency,
-                window,
-                terms,
-            },
-            predicate: predicate.clone(),
-            inputs: inputs.clone(),
-        });
-    }
+    scope.emitter.push(Operation::EmitPlayPermission {
+        permission: PlayPermission {
+            zone,
+            cards: PlayPermissionCards::Granted,
+            actions,
+            frequency,
+            window,
+            terms,
+        },
+        predicate,
+        inputs,
+    });
     Ok(())
+}
+
+/// The zone of a grant whose cards are in `zone`, when it is the zone that
+/// the permission names. A milled card can be where a replacement sent it,
+/// so the permission for it names exile beside the graveyard (rule 701.17c).
+/// One grant covers both, and its count of uses is one count.
+fn named_zone(zone: PlayZone, origins: Option<&[ir::EventZone]>) -> Option<PlayZone> {
+    let exile = |named: &ir::EventZone| matches!(named, ir::EventZone::Exile);
+    let graveyard = |named: &ir::EventZone| matches!(named, ir::EventZone::Graveyard);
+    let fits = match zone {
+        PlayZone::Exile => origins.is_none_or(|named| matches!(named, [one] if exile(one))),
+        PlayZone::Graveyard => {
+            if let Some([first, second]) = origins {
+                return (exile(first) && graveyard(second) || graveyard(first) && exile(second))
+                    .then_some(PlayZone::GraveyardOrExile);
+            }
+            origins.is_none_or(|named| matches!(named, [one] if graveyard(one)))
+        }
+        PlayZone::LibraryTop | PlayZone::GraveyardOrExile => false,
+    };
+    fits.then_some(zone)
 }
 
 /// The terms of a grant, its count of uses and its condition.

@@ -158,7 +158,7 @@ fn a_milled_card_can_be_played_from_the_graveyard() {
             }
         })
         .gather();
-    assert_eq!(zones, [PlayZone::Graveyard]);
+    assert_eq!(zones, [PlayZone::GraveyardOrExile]);
 }
 
 #[test]

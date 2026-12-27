@@ -12,6 +12,10 @@ pub enum PlayZone {
     Graveyard,
     Exile,
     LibraryTop,
+    /// A card that a move put into a graveyard, or into exile where a
+    /// replacement sent it there instead (rule 701.17c). Only a granted
+    /// permission names it.
+    GraveyardOrExile,
 }
 
 /// Which cards of the zone the permission is for.
@@ -369,7 +373,7 @@ impl PlayPermission {
                         && matches!(self.actions, PlayActions::Spells)
                         && matches!(self.frequency, PlayFrequency::Unlimited)
                 }
-                PlayZone::LibraryTop => false,
+                PlayZone::LibraryTop | PlayZone::GraveyardOrExile => false,
             },
             PlayPermissionCards::ZoneCards => match self.zone {
                 PlayZone::Graveyard => keeps_mana,
@@ -377,10 +381,10 @@ impl PlayPermission {
                 PlayZone::LibraryTop => {
                     !self.terms.free && matches!(self.terms.mana, GrantMana::Normal)
                 }
-                PlayZone::Exile => false,
+                PlayZone::Exile | PlayZone::GraveyardOrExile => false,
             },
             PlayPermissionCards::Granted => match self.zone {
-                PlayZone::Exile | PlayZone::Graveyard => {
+                PlayZone::Exile | PlayZone::Graveyard | PlayZone::GraveyardOrExile => {
                     matches!(self.terms.entry, EntryTerm::None)
                         && !(self.terms.free && self.terms.life)
                         && match self.frequency {
@@ -465,6 +469,7 @@ impl PlayPermission {
                 PlayZone::Graveyard => 1,
                 PlayZone::Exile => 2,
                 PlayZone::LibraryTop => 3,
+                PlayZone::GraveyardOrExile => 4,
             },
             self.cards_tag(),
             match self.actions {
@@ -527,6 +532,7 @@ impl PlayPermission {
             1 => PlayZone::Graveyard,
             2 => PlayZone::Exile,
             3 => PlayZone::LibraryTop,
+            4 => PlayZone::GraveyardOrExile,
             _ => return None,
         };
         let (cards, code) = match cards {

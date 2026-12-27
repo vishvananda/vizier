@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.gram56.locke_casts_one_card_from_both_zones_together";
+case = "After the cast from exile Locke permits no second spell from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:gram56", "boundary:recipient-root-order"];
+covers = ["701.17c", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a800bec4-bacc-43f9-a773-dd795959935b" as $locke { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $leyline { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 0 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $amill; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bmill; }
+}
+
+actions {
+  A attack [$locke] at B hold;
+  A pass priority;
+  B pass priority;
+  A cast $bmill targeting B;
+  A cast $amill targeting B;
+}

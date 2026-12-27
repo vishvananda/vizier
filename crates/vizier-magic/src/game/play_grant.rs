@@ -248,12 +248,15 @@ fn card_in_zone(
     if !matches!(row.role, ObjectRole::ZoneCard) {
         return None;
     }
-    let location = match requested.zone {
-        PlayZone::Exile => engine.location(ZoneKind::Exile, None),
-        PlayZone::Graveyard => engine.location(ZoneKind::Graveyard, engine.owner(object)),
-        PlayZone::LibraryTop => return None,
+    let exiled = || row.location == engine.location(ZoneKind::Exile, None);
+    let buried = || row.location == engine.location(ZoneKind::Graveyard, engine.owner(object));
+    let there = match requested.zone {
+        PlayZone::Exile => exiled(),
+        PlayZone::Graveyard => buried(),
+        PlayZone::GraveyardOrExile => buried() || exiled(),
+        PlayZone::LibraryTop => false,
     };
-    if row.location != location {
+    if !there {
         return None;
     }
     Some((object, engine.card_definition(object)?))

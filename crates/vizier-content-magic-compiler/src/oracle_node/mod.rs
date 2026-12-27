@@ -303,6 +303,8 @@ mod filters34_tests;
 mod fixed_group;
 mod flow;
 #[cfg(test)]
+mod gram56_tests;
+#[cfg(test)]
 mod object_filters_tests;
 mod performed;
 mod resolves_instead;

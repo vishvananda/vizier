@@ -262,7 +262,8 @@ fn permitted(
     let (zone, permitted, selected) =
         cards_of(lowering, cards).map_err(|name| gap(lowering, rule, name))?;
     let origin = match zone {
-        PlayZone::Graveyard => ir::EventZone::Graveyard,
+        // No card selection names both zones.
+        PlayZone::Graveyard | PlayZone::GraveyardOrExile => ir::EventZone::Graveyard,
         PlayZone::Exile => ir::EventZone::Exile,
         PlayZone::LibraryTop => ir::EventZone::Library,
     };
