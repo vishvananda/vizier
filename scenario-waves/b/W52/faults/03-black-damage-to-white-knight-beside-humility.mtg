@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w52.black_damage_to_white_knight_beside_humility";
+case = "White Knight has lost all abilities beside Humility, so the damage of a black creature destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.1f", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $humility { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$guard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$knight -> $guard];
+  A pass priority;
+  B pass priority;
+}
