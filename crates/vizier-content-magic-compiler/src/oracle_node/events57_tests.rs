@@ -88,7 +88,10 @@ fn an_attached_permanent_sacrifices_itself_or_its_host_controller_chooses() {
                  sacrifice this Equipment. If you do, this Equipment deals 2 damage to any \
                  target.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a \
                  sorcery.)";
-    assert_eq!(refusals("Artifact — Equipment", knife), Vec::<String>::new());
+    assert_eq!(
+        refusals("Artifact — Equipment", knife),
+        Vec::<String>::new()
+    );
     let march = "Enchant creature\nWhen enchanted creature leaves the battlefield, its \
                  controller sacrifices a creature of their choice.";
     assert_eq!(refusals("Enchantment — Aura", march), Vec::<String>::new());
@@ -103,5 +106,17 @@ fn an_attached_permanent_sacrifices_itself_or_its_host_controller_chooses() {
             .iter()
             .any(|refusal| refusal.contains("resolution sacrifice in this trigger")),
         "{attacks:?}"
+    );
+}
+
+#[test]
+fn a_blocker_with_a_quality_is_read_from_the_source_side() {
+    let shield = "Equipped creature gets +0/+2 and has hexproof and \"Whenever a creature with \
+                  deathtouch blocks or becomes blocked by this creature, destroy that \
+                  creature.\"\nEquip {2} ({2}: Attach to target creature you control. Equip only \
+                  as a sorcery.)";
+    assert_eq!(
+        refusals("Artifact — Equipment", shield),
+        Vec::<String>::new()
     );
 }

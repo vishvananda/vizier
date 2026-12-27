@@ -28,8 +28,18 @@ pub(crate) fn observation(
         };
         // Both directions of another test are two events of one source,
         // which the merge of those events states.
-        let (left_subject, left_filter, left_blocks) = block_pair(left, &mut counterpart)?;
-        let (right_subject, right_filter, right_blocks) = block_pair(right, &mut counterpart)?;
+        // "A creature with deathtouch blocks or becomes blocked by this
+        // creature" has no second reading as two events of one source, so
+        // any counterpart that the collector can ask is taken there.
+        let mut side = |event: &ir::EventSpec| {
+            if reversed(left) && reversed(right) {
+                block_pair(event, other)
+            } else {
+                block_pair(event, &mut counterpart)
+            }
+        };
+        let (left_subject, left_filter, left_blocks) = side(left)?;
+        let (right_subject, right_filter, right_blocks) = side(right)?;
         if left_subject != right_subject
             || left_filter != right_filter
             || left_blocks == right_blocks
@@ -80,6 +90,13 @@ pub(super) fn created_source_creature_pair(event: &ir::EventSpec) -> bool {
                 TriggerSubject::Any,
                 TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
             ))
+}
+
+/// Whether the pair names the source as the other creature of its filter.
+fn reversed(event: &ir::EventSpec) -> bool {
+    matches!(event, ir::EventSpec::Pair { objects, others, .. }
+        if !matches!(objects, ir::ObjectFilter::SameObject(_))
+            && matches!(others, ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
 }
 
 fn block_pair(
