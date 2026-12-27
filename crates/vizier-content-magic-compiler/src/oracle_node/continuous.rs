@@ -1716,6 +1716,7 @@ fn lower_changes(
             let edit = lowering.field("Subtypes", |lowering| {
                 super::subtype_change::lower(lowering, edit)
             })?;
+            let edit = super::subtype_change::beside(edit, changes);
             if let super::subtype_change::Edit::Land(lands) = &edit {
                 if !types.is_empty() || lands.len() != 1 {
                     return Err(lowering.refuse(

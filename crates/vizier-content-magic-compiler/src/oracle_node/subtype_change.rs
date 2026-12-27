@@ -128,6 +128,25 @@ fn literal(edit: &ir::SubtypeEdit) -> Option<Edit> {
     }
 }
 
+/// "It's a Treasure artifact" sets the card type with no "in addition", so
+/// the named artifact types replace the ones the object had (rule 205.1a).
+pub(super) fn beside(edit: Edit, changes: &[ir::Change]) -> Edit {
+    let sets_artifact = changes.iter().any(|change| {
+        matches!(change, ir::Change::SetCardTypes(kinds) if kinds.iter().any(|kind| {
+            vocabulary::permanent_type(kind) == Some(PermanentType::Artifact)
+        }))
+    });
+    if sets_artifact
+        && let Edit::Added(names) = &edit
+        && names
+            .iter()
+            .all(|name| card_type_of(name) == PermanentType::Artifact)
+    {
+        return Edit::ReplaceOf(PermanentType::Artifact, names.clone());
+    }
+    edit
+}
+
 pub(super) fn lower(lowering: &mut Lowering, edit: &ir::SubtypeEdit) -> Lowered<Edit> {
     literal(edit).ok_or_else(|| lowering.refuse("SubtypeEdit", edit, gap(edit)))
 }
