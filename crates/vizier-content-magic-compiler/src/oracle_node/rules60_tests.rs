@@ -51,3 +51,11 @@ fn an_offered_cost_asks_energy_or_a_price_by_the_mana_value() {
         NodeCapability::Engine("component of an offered cost other than mana"),
     );
 }
+
+#[test]
+fn a_cumulative_upkeep_draws_a_card_for_each_counter() {
+    lowers(
+        "Enchantment",
+        "Cumulative upkeep\u{2014}Draw a card. (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)",
+    );
+}

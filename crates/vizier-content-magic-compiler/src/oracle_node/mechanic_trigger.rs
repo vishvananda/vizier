@@ -1587,7 +1587,15 @@ fn cumulative_upkeep(
         },
     ] = cost.parts.as_slice()
     {
-        return upkeep_action::discard(lowering, *count, filter);
+        return upkeep_action::cards(lowering, *count, upkeep_action::Cards::Discard(filter));
+    }
+    if let [
+        ir::CostPart::Draw {
+            count: ir::Expr::Constant(count),
+        },
+    ] = cost.parts.as_slice()
+    {
+        return upkeep_action::cards(lowering, *count, upkeep_action::Cards::Draw);
     }
     // This payment contract selects exactly one controlled permanent per age
     // counter. It cannot represent a multiplier or a non-battlefield pool.
