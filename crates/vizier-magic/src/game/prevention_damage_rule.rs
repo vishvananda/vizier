@@ -43,6 +43,9 @@ struct Bound<'r> {
     reference: ObjectReference,
     controller: PlayerId,
     host: Option<ObjectId>,
+    /// The change of the rule, with what it reads from the source. `None`
+    /// changes nothing.
+    change: Option<DamageChange>,
     substitutions: Vec<TextWordSubstitution>,
 }
 
@@ -59,6 +62,30 @@ impl<'r> Bound<'r> {
                 .controller(source)
                 .ok_or(EngineFault::Characteristics)?,
             host: query.attached_object(source),
+            change: match rule.change {
+                DamageChange::RaiseToSourcePower => query
+                    .characteristic_query(false)
+                    .derive_shared(source)
+                    .map_err(|_| EngineFault::Characteristics)?
+                    .power
+                    .and_then(|power| u32::try_from(power.get()).ok())
+                    .filter(|power| *power > 0)
+                    .map(DamageChange::Set),
+                change @ (DamageChange::PreventAll
+                | DamageChange::Prevent(_)
+                | DamageChange::PreventAllBut(_)
+                | DamageChange::PreventHalfRoundedUp
+                | DamageChange::PreventHalfRoundedDown
+                | DamageChange::Multiply(_)
+                | DamageChange::Add(_)
+                | DamageChange::Subtract(_)
+                | DamageChange::HalveRoundedUp
+                | DamageChange::HalveRoundedDown
+                | DamageChange::Cancel
+                | DamageChange::Set(_)
+                | DamageChange::PreventAllForBody
+                | DamageChange::PreventAllForBodyOfDamage) => Some(change),
+            },
             substitutions: crate::game::text_words::substitutions(query, &reference),
             reference,
         })
@@ -125,6 +152,14 @@ impl<'r> Bound<'r> {
         recipient: &DamageRecipient,
     ) -> Result<bool, EngineFault> {
         let amount = recipient_amount(recipient);
+        let Some(change) = self.change else {
+            return Ok(false);
+        };
+        if self.rule.change == DamageChange::RaiseToSourcePower
+            && !matches!(change, DamageChange::Set(power) if amount.get() < i64::from(power))
+        {
+            return Ok(false);
+        }
         if amount <= CheckedI64::ZERO
             || !self
                 .rule
@@ -455,9 +490,9 @@ pub(super) fn apply(
                 .checked_add(amount)
                 .ok_or(EngineFault::ProgramEvaluation)?;
             applied = true;
-            let change = rule
+            let change = bound
                 .change
-                .of(amount)
+                .and_then(|change| change.of(amount))
                 .ok_or(EngineFault::ProgramEvaluation)?;
             match change {
                 DamageAmountChange::Prevent(count) => {

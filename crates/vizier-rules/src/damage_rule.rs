@@ -37,6 +37,9 @@ pub enum DamageChange {
     /// The same, with a body for "that many": the damage that the rule saw,
     /// also where it can't be prevented (rule 615.12).
     PreventAllForBodyOfDamage,
+    /// An amount below the power of the rule's source becomes that power
+    /// (rule 614.1a). The reader of the rule binds it to a `Set`.
+    RaiseToSourcePower,
 }
 
 /// What a change does to one positive amount.
@@ -66,7 +69,8 @@ impl DamageChange {
             | Self::HalveRoundedUp
             | Self::HalveRoundedDown
             | Self::Cancel
-            | Self::Set(_) => false,
+            | Self::Set(_)
+            | Self::RaiseToSourcePower => false,
         }
     }
 
@@ -91,6 +95,7 @@ impl DamageChange {
             Self::HalveRoundedDown => Replace(amount / 2),
             Self::Cancel => Replace(0),
             Self::Set(dealt) => Replace(i64::from(dealt)),
+            Self::RaiseToSourcePower => return None,
         })
     }
 
@@ -105,7 +110,8 @@ impl DamageChange {
             | Self::HalveRoundedDown
             | Self::Cancel
             | Self::PreventAllForBody
-            | Self::PreventAllForBodyOfDamage => true,
+            | Self::PreventAllForBodyOfDamage
+            | Self::RaiseToSourcePower => true,
             Self::Prevent(count)
             | Self::PreventAllBut(count)
             | Self::Add(count)
@@ -132,6 +138,7 @@ impl DamageChange {
             Self::PreventAllForBody => (13, 0),
             Self::PreventAllForBodyOfDamage => (14, 0),
             Self::Set(dealt) => (15, dealt),
+            Self::RaiseToSourcePower => (16, 0),
         }
     }
 
@@ -152,6 +159,7 @@ impl DamageChange {
             (13, 0) => Some(Self::PreventAllForBody),
             (14, 0) => Some(Self::PreventAllForBodyOfDamage),
             (15, dealt) => Some(Self::Set(dealt)),
+            (16, 0) => Some(Self::RaiseToSourcePower),
             _ => None,
         }
     }
