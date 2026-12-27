@@ -145,7 +145,7 @@ impl MagicEngine {
                 &mut available,
             )
             .map_err(|_| SimulationError::InvalidAction)?;
-        super::payment::delve::settle(self, cursor.meta, player, cursor.subject, &mut costs, None)
+        super::payment::delve::settle(self, cursor.meta, player, cursor.subject, &mut costs)
             .map_err(|_| SimulationError::InvalidAction)?;
         let cost_waits_for_mana = super::web_slinging::waiting_for_tap(self, choices)
             || super::additional_cost::untap::pending_waits_for_mana(self);
