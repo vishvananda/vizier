@@ -586,6 +586,12 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     object,
                     happening: Happening::AttackedPlayer(_),
                 } => follow(object),
+                // A permission of a Saga can ask who put a lore counter on it
+                // after the Saga was sacrificed (rules 608.2h and 714.4).
+                HistoryFactKind::Happened {
+                    object,
+                    happening: Happening::CountersPutBy { kind, .. },
+                } if *kind == crate::game::LORE_COUNTER => follow(object),
                 HistoryFactKind::FriendlyTargeted { object }
                 | HistoryFactKind::Happened { object, .. } => {
                     if object == old {
