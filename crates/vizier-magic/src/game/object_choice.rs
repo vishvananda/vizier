@@ -1323,4 +1323,25 @@ pub(super) fn offers_a_set(
             .is_some()
         || super::target_hand_search::current_hand_choice(engine, stack_object, chosen).is_some()
         || payment_object_choice_pending(engine, stack_object)
+        || engine.in_flight.as_ref().is_some_and(|cursor| {
+            pays_from_a_set(engine, stack_object, chosen, cursor.decision_player)
+        })
+}
+
+/// Whether the pending choice takes cards or permanents for a payment of the
+/// resolving ability. Their owner lists them in the order of the objects,
+/// which a rebuilt game does not share.
+pub(super) fn pays_from_a_set(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    chosen: &[ObjectId],
+    player: PlayerId,
+) -> bool {
+    let query = engine.rules_query();
+    super::resolution_discard::current_candidates(query, stack_object, chosen).is_some()
+        || super::resolution_permanent_selection::current_candidates(query, stack_object, chosen)
+            .is_some()
+        || query
+            .current_resolution_sacrifice_candidates(stack_object, player)
+            .is_some()
 }

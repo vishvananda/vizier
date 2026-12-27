@@ -350,6 +350,12 @@ fn bind_choice_objects(
         || crate::game::linked_exile_mana::current_choice(engine.rules_query(), object).is_some()
         || crate::game::resolution_opponent_control::upkeep::creature_choice(engine, object)
             .is_some()
+        || crate::game::object_choice::pays_from_a_set(
+            engine,
+            object,
+            &chosen,
+            choice.decision_player,
+        )
     {
         candidates.sort_unstable();
     }
