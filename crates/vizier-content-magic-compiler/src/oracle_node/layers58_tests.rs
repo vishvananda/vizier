@@ -62,3 +62,12 @@ fn two_counted_modifiers_each_contribute() {
         "This creature and enchanted creature each get +1/+1 for each creature you control and +1/+1 for each Aura you control.",
     ));
 }
+
+/// Each removed keyword is its own contribution (rule 613.1f).
+#[test]
+fn two_removed_keywords_compile() {
+    assert!(compiles(
+        "Enchantment",
+        "All creatures lose flying and islandwalk."
+    ));
+}
