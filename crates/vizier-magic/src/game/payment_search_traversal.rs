@@ -125,7 +125,7 @@ impl SearchRules for PaymentPlanSearch<'_, '_> {
             return;
         }
         let mut plan: Vec<ManaAbilityActivation> = self.selected.to_vec();
-        plan.extend(chosen.iter().map(|option| option.activation));
+        plan.extend(chosen.iter().flat_map(super::PaymentOption::activations));
         let plan = super::completed_sources(plan, &record);
         if self
             .counted

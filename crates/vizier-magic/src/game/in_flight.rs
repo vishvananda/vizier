@@ -1374,12 +1374,14 @@ impl InFlightAction {
     pub(crate) fn record_source(
         &mut self,
         activation: ManaAbilityActivation,
+        repeats: bool,
     ) -> Result<(), EngineFault> {
         if !matches!(self.stage, InFlightStage::Payment(_))
-            || self.activated_mana_abilities.iter().any(|selected| {
-                super::payment::delve::source_key(*selected)
-                    == super::payment::delve::source_key(activation)
-            })
+            || !repeats
+                && self.activated_mana_abilities.iter().any(|selected| {
+                    super::payment::delve::source_key(*selected)
+                        == super::payment::delve::source_key(activation)
+                })
         {
             return Err(EngineFault::InvalidInFlightSource);
         }

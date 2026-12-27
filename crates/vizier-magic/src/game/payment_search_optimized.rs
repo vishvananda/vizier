@@ -59,7 +59,7 @@ impl OptimizedRules for Rules<'_, '_> {
     }
     fn candidate(&mut self, chosen: &[PaymentOption], record: Self::Payment) {
         let mut plan = self.request.selected.to_vec();
-        plan.extend(chosen.iter().map(|option| option.activation));
+        plan.extend(chosen.iter().flat_map(super::PaymentOption::activations));
         self.candidates
             .push((super::completed_sources(plan, &record), record));
         #[cfg(any(test, feature = "runtime-profiling"))]

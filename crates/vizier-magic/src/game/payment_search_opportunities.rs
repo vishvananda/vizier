@@ -148,6 +148,7 @@ fn source_classes(request: &PlanRequest<'_>) -> Option<Vec<(ObjectId, usize)>> {
                         spend_kind,
                         requirements,
                         produced: request.engine.mana_units(*activation)?,
+                        times: 1,
                     })
                 })
                 .collect::<Option<Vec<_>>>()?;
@@ -365,6 +366,7 @@ fn push_opportunity(
                 spend_kind,
                 requirements,
                 produced: engine.mana_units(activation)?,
+                times: 1,
             })
         })
         .collect();

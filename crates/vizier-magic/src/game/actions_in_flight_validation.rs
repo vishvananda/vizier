@@ -670,7 +670,18 @@ impl MagicEngine {
             .iter()
             .map(|activation| super::super::payment::delve::source_key(*activation))
             .collect::<BTreeSet<_>>();
-        if unique_sources.len() != in_flight.activated_mana_abilities.len()
+        let repeats = in_flight
+            .activated_mana_abilities
+            .iter()
+            .filter(|activation| payment_state.mana_source_repeats(**activation))
+            .collect::<Vec<_>>();
+        let repeated = repeats.len()
+            - repeats
+                .iter()
+                .map(|activation| super::super::payment::delve::source_key(**activation))
+                .collect::<BTreeSet<_>>()
+                .len();
+        if unique_sources.len() + repeated != in_flight.activated_mana_abilities.len()
             || !in_flight.source_mana_rewards.keys().all(|source| {
                 unique_sources
                     .iter()

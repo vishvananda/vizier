@@ -398,9 +398,11 @@ fn payment_options(
                 spend_kind,
                 requirements,
                 produced,
+                times: 1,
             })
         })
         .collect::<Vec<_>>();
+    repeated_options(request, &mut available);
     // Every search takes the sources in the order of their ties.
     let mut sources = available
         .iter()
@@ -421,6 +423,7 @@ fn payment_options(
     for option in &mut available {
         option.life_loss = damage
             .activation_loss(request.engine, request.player, option.activation)?
+            .saturating_mul(u64::from(option.times))
             .saturating_add(u64::from(option.life_cost));
     }
     Some((available, sources))
@@ -455,6 +458,44 @@ struct PaymentOption {
     spend_kind: super::mana::ManaSpendKind,
     requirements: Vec<ManaRequirement>,
     produced: Vec<ManaUnit>,
+    /// How often the plan makes the activation; `life_cost` and `produced`
+    /// are those of all uses.
+    times: u32,
+}
+
+impl PaymentOption {
+    fn activations(&self) -> impl Iterator<Item = ManaAbilityActivation> + '_ {
+        (0..self.times).map(|_| self.activation)
+    }
+}
+
+/// No plan uses one ability more often than this.
+const MAX_REPEATS: u32 = 24;
+
+/// The options that use an ability more than once, up to what the payment
+/// could spend. One source takes one option, so each number of uses is an
+/// option of its own.
+fn repeated_options(request: &PlanRequest<'_>, available: &mut Vec<PaymentOption>) {
+    let repeatable: Vec<PaymentOption> = available
+        .iter()
+        .filter(|option| {
+            option.requirements.is_empty() && request.engine.mana_source_repeats(option.activation)
+        })
+        .cloned()
+        .collect();
+    if repeatable.is_empty() {
+        return;
+    }
+    let demand = maximum_counter_mana_demand(request).min(MAX_REPEATS);
+    for one in repeatable {
+        let mut uses = one.clone();
+        for times in 2..=demand {
+            uses.times = times;
+            uses.life_cost = uses.life_cost.saturating_add(one.life_cost);
+            uses.produced.extend_from_slice(&one.produced);
+            available.push(uses.clone());
+        }
+    }
 }
 
 fn preferred_plan(
@@ -814,6 +855,7 @@ mod tests {
             },
             spend_kind: crate::game::mana::ManaSpendKind::ActivatedAbility(Vec::new().into()),
             requirements: Vec::new(),
+            times: 1,
             produced: vec![ManaUnit {
                 kind: ManaKind::Colorless,
                 amount: 1_i64.into(),

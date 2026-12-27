@@ -290,6 +290,24 @@ impl MagicEngine {
             .unwrap_or(0)
     }
 
+    /// Whether one payment can use the ability again: it costs life alone,
+    /// so no cost of it is spent by one use (rules 602.2 and 605.3a).
+    pub(super) fn mana_source_repeats(&self, activation: ManaAbilityActivation) -> bool {
+        use vizier_content_magic::{ActivationSourceDisposition, ActivationTracking};
+        self.effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .filter(|ability| flat_source_life_cost(ability).is_some())
+            .and_then(|ability| ability.activation.as_ref())
+            .is_some_and(|cost| {
+                cost.loyalty_cost.is_none()
+                    && cost.mana_cost.is_none()
+                    && cost.dynamic_mana_cost.is_none()
+                    && cost.source_symbol_tap_state().is_none()
+                    && cost.source_disposition == ActivationSourceDisposition::None
+                    && cost.source_counter_cost.is_none()
+                    && cost.tracking == ActivationTracking::None
+            })
+    }
+
     pub(super) fn life_after_mana_sources(
         &self,
         player: PlayerId,
