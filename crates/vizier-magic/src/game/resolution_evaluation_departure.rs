@@ -285,11 +285,21 @@ fn nothing_left_to_choose(
     {
         return false;
     }
-    // The revealed card of the asked player leaves with them.
-    matches!(
-        evaluation.requests.front(),
-        Some(EvaluationRequest::Clash(_))
-    )
+    if let Some(EvaluationRequest::Discard(request)) = evaluation.requests.front() {
+        request.player == leaving && request.chooser == leaving
+    } else if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() {
+        request.player == leaving
+            && !request.by_chance
+            && request
+                .candidates
+                .iter()
+                .all(|object| engine.owner(*object) == Some(leaving))
+    } else if let Some(EvaluationRequest::Clash(_)) = evaluation.requests.front() {
+        // The revealed card of the asked player leaves with them.
+        true
+    } else {
+        false
+    }
 }
 
 /// A player who leaves while the reveal of their draw is asked draws no more
