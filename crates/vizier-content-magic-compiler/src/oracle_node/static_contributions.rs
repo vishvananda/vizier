@@ -177,13 +177,17 @@ pub(super) fn finish(
         && changes
             .iter()
             .any(|change| matches!(change, Change::Subtypes(..)));
-    // "+1/+1 for each creature and +1/+1 for each Aura": two counted
-    // modifiers, each with its own count and its own contribution.
-    let split_counts = changes.len() > 1
-        && changes
+    // "+1/+1 for each creature and +1/+1 for each Aura" counts twice, and
+    // "lose flying and islandwalk" removes twice. Each is its own
+    // contribution.
+    let split_each = changes.len() > 1
+        && (changes
             .iter()
-            .all(|change| matches!(change, Change::CountPump(..)));
-    if split_source || split_modifiers || split_counted || split_counts || split_rules {
+            .all(|change| matches!(change, Change::CountPump(..)))
+            || changes
+                .iter()
+                .all(|change| matches!(change, Change::RemoveKeyword(..))));
+    if split_source || split_modifiers || split_counted || split_each || split_rules {
         let mut parts = Vec::new();
         let mut remaining = changes.as_slice();
         while !remaining.is_empty() {
