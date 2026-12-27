@@ -84,6 +84,9 @@ fn valid_copy(
     let ObjectReference::Live(source) = copy.copied_from else {
         return false;
     };
+    if super::carried_copy(engine, object) == Some(copy) {
+        return copy_sources.is_empty();
+    }
     // The last answer is a copied object, or the host of an Aura copy. The
     // replay derives the copy from them.
     if !copy_sources.is_empty() {

@@ -95,6 +95,13 @@ pub(super) fn opponents(engine: &MagicEngine, player: PlayerId) -> Vec<PlayerId>
         .collect()
 }
 
+/// The values that a copy of a permanent spell was created with. It resolves
+/// with them and asks for what they grant (rules 707.10f and 614.12a).
+pub(in crate::game) fn carried_copy(engine: &MagicEngine, object: ObjectId) -> Option<&CopyState> {
+    let spell = engine.state.objects().get(object)?;
+    spell.representation.card_like()?.copy.as_deref()
+}
+
 pub(super) fn pending_declarations(
     engine: &MagicEngine,
     cursor: &InFlightAction,

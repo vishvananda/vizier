@@ -78,8 +78,10 @@ pub(super) fn restore_entry_values(
             )
             .ok_or(Error::InvalidObservation)?,
         )
-    } else {
+    } else if values.land_play {
         None
+    } else {
+        crate::game::entry_values::carried_copy(engine, object).cloned()
     };
     let mut cursor = if values.land_play {
         InFlightAction::for_land_entry_values(
