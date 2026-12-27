@@ -348,7 +348,9 @@ impl SemanticAnnouncementChoices {
                 .iter()
                 .map(|entry| match entry {
                     SemanticReferenceTarget::Object(reference) => object(reference),
-                    SemanticReferenceTarget::Player(_) | SemanticReferenceTarget::Team(_) => {
+                    SemanticReferenceTarget::Player(_)
+                    | SemanticReferenceTarget::Team(_)
+                    | SemanticReferenceTarget::DepartedAbility => {
                         Err(SimulationError::InvalidObservation)
                     }
                 })

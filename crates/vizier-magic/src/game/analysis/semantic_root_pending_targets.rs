@@ -70,6 +70,7 @@ pub(super) fn restore(
         }
         SemanticReferenceTarget::Player(_)
         | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility
         | SemanticReferenceTarget::Object(
             SemanticObjectReference::Present(_) | SemanticObjectReference::Snapshot(_),
         ) => Err(Error::InvalidObservation),
@@ -298,6 +299,7 @@ fn restore_cursor(
                             .ok_or(Error::InvalidObservation)
                     }
                     SemanticReferenceTarget::Team(_)
+                    | SemanticReferenceTarget::DepartedAbility
                     | SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_)) => {
                         Err(Error::InvalidObservation)
                     }

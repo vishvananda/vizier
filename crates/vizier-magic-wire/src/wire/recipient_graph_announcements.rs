@@ -274,7 +274,8 @@ pub(super) fn semantic_references(value: proto::References) -> Wired<SemanticObj
                         if player.0 == value.defending_player => {}
                     vizier_magic::SemanticReferenceTarget::Object(_) => {}
                     vizier_magic::SemanticReferenceTarget::Player(_)
-                    | vizier_magic::SemanticReferenceTarget::Team(_) => {
+                    | vizier_magic::SemanticReferenceTarget::Team(_)
+                    | vizier_magic::SemanticReferenceTarget::DepartedAbility => {
                         return Err(invalid("graph.sneak.defender"));
                     }
                 }
@@ -318,7 +319,8 @@ pub(super) fn semantic_references(value: proto::References) -> Wired<SemanticObj
                                     if player.0 == value.defending_player => {}
                                 vizier_magic::SemanticReferenceTarget::Object(_) => {}
                                 vizier_magic::SemanticReferenceTarget::Player(_)
-                                | vizier_magic::SemanticReferenceTarget::Team(_) => {
+                                | vizier_magic::SemanticReferenceTarget::Team(_)
+                                | vizier_magic::SemanticReferenceTarget::DepartedAbility => {
                                     return Err(invalid("graph.activated.defender"));
                                 }
                             }

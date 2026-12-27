@@ -1247,6 +1247,8 @@ message Target {
     vizier.mtg.v2.ObjectReference object = 1;
     uint32 player = 2;
     uint32 team = 3;
+    // An ability that left the stack and stays only as an illegal target.
+    vizier.mtg.v2.Empty departed_ability = 205;
   }
 }
 

@@ -79,7 +79,8 @@ pub(super) fn restore(
         }
         SemanticReferenceTarget::Object(_)
         | SemanticReferenceTarget::Player(_)
-        | SemanticReferenceTarget::Team(_) => return Err(Error::InvalidObservation),
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility => return Err(Error::InvalidObservation),
     };
     let history_matches = match &choice.subject {
         SemanticDamageOrderSubject::AbilityPayment { prior, .. } => {
@@ -372,7 +373,8 @@ fn rebuild(
                         }
                         SemanticReferenceTarget::Object(_)
                         | SemanticReferenceTarget::Player(_)
-                        | SemanticReferenceTarget::Team(_) => {
+                        | SemanticReferenceTarget::Team(_)
+                        | SemanticReferenceTarget::DepartedAbility => {
                             return Err(Error::InvalidObservation);
                         }
                     };

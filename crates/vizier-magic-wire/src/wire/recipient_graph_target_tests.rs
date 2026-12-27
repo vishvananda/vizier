@@ -126,3 +126,15 @@ fn pending_ability_targets_require_schema_38_and_a_typed_subject() {
         .subject_kind = 0;
     assert_eq!(rejection(&pack, &message), WireErrorKind::InvalidDomain);
 }
+
+/// A target that was an ability crosses the wire by its own name.
+#[test]
+fn a_departed_ability_target_round_trips() {
+    let target = vizier_magic::SemanticReferenceTarget::DepartedAbility;
+    let encoded = super::super::encode_semantic_target(&target).unwrap();
+    let reference = |_| unreachable!("no object reference");
+    assert_eq!(
+        super::super::decode_semantic_target(encoded, &reference).unwrap(),
+        target
+    );
+}

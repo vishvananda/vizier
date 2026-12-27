@@ -107,7 +107,8 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
             SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle)) => *handle,
             SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
             | SemanticReferenceTarget::Player(_)
-            | SemanticReferenceTarget::Team(_) => return false,
+            | SemanticReferenceTarget::Team(_)
+            | SemanticReferenceTarget::DepartedAbility => return false,
         };
         last = Some(handle);
         if !selected.insert(handle)

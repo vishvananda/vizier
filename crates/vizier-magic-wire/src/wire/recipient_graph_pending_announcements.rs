@@ -480,7 +480,9 @@ pub(super) fn semantic_pending_targets(
                 .iter()
                 .filter_map(|target| match target {
                     SemanticReferenceTarget::Player(player) => Some(*player),
-                    SemanticReferenceTarget::Object(_) | SemanticReferenceTarget::Team(_) => None,
+                    SemanticReferenceTarget::Object(_)
+                    | SemanticReferenceTarget::Team(_)
+                    | SemanticReferenceTarget::DepartedAbility => None,
                 })
                 .collect::<BTreeSet<_>>()
                 .len()

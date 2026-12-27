@@ -68,7 +68,8 @@ pub fn reconstruct_ability_occurrence(
                 .map(|(defender, player)| {
                     let target = match defender {
                         SemanticReferenceTarget::Player(player) => TargetRef::Player(*player),
-                        SemanticReferenceTarget::Team(_) => {
+                        SemanticReferenceTarget::Team(_)
+                        | SemanticReferenceTarget::DepartedAbility => {
                             return Err(SimulationError::InvalidObservation);
                         }
                         SemanticReferenceTarget::Object(reference) => TargetRef::Object(
@@ -483,6 +484,9 @@ fn announcement_parts(
                 Ok(match *target {
                     SemanticReferenceTarget::Player(player) => TargetRef::Player(player),
                     SemanticReferenceTarget::Team(team) => TargetRef::Team(team),
+                    SemanticReferenceTarget::DepartedAbility => {
+                        TargetRef::Object(crate::state::DEPARTED_ABILITY_TARGET)
+                    }
                     SemanticReferenceTarget::Object(reference) => {
                         let local = binder.borrow_mut().object(&reference)?;
                         TargetRef::Object(incarnation(engine, &local)?)
