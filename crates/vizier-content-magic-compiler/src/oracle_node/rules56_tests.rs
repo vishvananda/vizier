@@ -151,3 +151,11 @@ fn a_cost_puts_graveyard_cards_on_the_bottom_of_the_library() {
         "{2}, Put this card from your graveyard on the bottom of your library: You gain 2 life.",
     );
 }
+
+#[test]
+fn a_resolution_states_a_damage_life_floor_until_end_of_turn() {
+    lowers(
+        "Instant",
+        "Until end of turn, damage that would reduce your life total to less than 1 reduces it to 1 instead.",
+    );
+}
