@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets57.equipment_of_a_target_that_survives_is_taken";
+case = "A creature that is not destroyed keeps its Equipment, which changes controller all the same";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["702.12b", "608.2h", "613.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = { colorless: 1 };
+  card oracle "e911f9d9-da04-4997-a8d7-449b566cd1ce" as $card { owner = A; zone = hand; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = B; zone = battlefield; }
+}
+
+actions {
+  B activate $axe ability printed 2 targeting $myr;
+  B pass priority;
+  A cast $card targeting $myr;
+}
