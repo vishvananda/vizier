@@ -67,6 +67,14 @@ impl Terms {
     }
 }
 
+/// "Can't be the target of spells or abilities your opponents control", with
+/// no other quality of the spell, the ability or its source.
+pub(in crate::oracle_node) fn keeps_out_opponents(written: &ir::ObjectFilter) -> bool {
+    let mut terms = Terms::default();
+    terms.read(written);
+    terms.opponents && !terms.spell && !terms.not_spell && !terms.ability && terms.source.is_empty()
+}
+
 /// The program of a targeting rule, or `None` for every other rule and for a
 /// filter that this rule cannot state exactly.
 pub(in crate::oracle_node) fn lower(

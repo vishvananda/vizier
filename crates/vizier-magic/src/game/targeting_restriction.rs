@@ -1,8 +1,10 @@
 use vizier_content_magic::{AbilityKind, ManaColor, PermanentType, StaticTargetingOrigin};
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::LiveRule;
 
 use super::EngineFault;
 use super::evaluator::{PredicateInput, predicate_holds};
+use super::live_rules;
 use super::query::RulesQuery;
 use crate::CardPack;
 use crate::state::{
@@ -132,6 +134,17 @@ pub(super) fn described_prevents(
         }
     }
     Ok(false)
+}
+
+/// Whether a rule that lasts keeps this opponent's spells and abilities from
+/// targeting `target`. It names no kind of them, so it also holds as targets
+/// are checked again on resolution (rule 608.2b). One test for each such rule
+/// of the target.
+pub(super) fn kept_out(query: &RulesQuery<'_>, target: ObjectId, player: PlayerId) -> bool {
+    live_rules::requirements(*query, target, |rule| {
+        rule == LiveRule::CantBeTargetedByOpponents
+    })
+    .any(|(_, you)| you.is_some_and(|you| query.players_are_opponents(player, you)))
 }
 
 fn target_attacked_or_blocked_this_turn(
