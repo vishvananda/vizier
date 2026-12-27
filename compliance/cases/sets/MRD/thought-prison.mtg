@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MRD.thought-prison";
+case = "A spell that shares the color or the mana value or both with the exiled card takes two damage once and another takes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Thought Prison"];
+covers = ["603.2", "202.3", "105.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 1, red: 1, colorless: 10 };
+  mana B = { black: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da1ea03f-747f-46c9-8ff5-7e85996df804" as $prison { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $seed { owner = B; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $color { owner = A; zone = hand; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $value { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $neither { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $both { owner = A; zone = hand; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $prison;
+  A choose for $prison choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $prison choice 0 = true;
+  A choose for $prison choice 0 = $seed;
+  A cast $color;
+  A cast $value;
+  A cast $neither;
+  A cast $both;
+  A pass priority;
+  B cast $theirs;
+}
