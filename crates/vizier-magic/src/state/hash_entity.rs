@@ -440,14 +440,14 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
     if value.held_as_cast {
         hash.bytes(b"held-as-cast-v1");
     }
-    if let Some(caster) = value.main_phase_caster {
+    if let Some(caster) = value.main_phase_caster() {
         hash.bytes(b"main-phase-caster-v1");
         hash.u32(caster.0);
     }
-    if !value.splices.is_empty() {
+    if !value.splices().is_empty() {
         hash.tag(0xBC);
-        hash.u64(value.splices.len().try_into().expect("splice count"));
-        for splice in &value.splices {
+        hash.u64(value.splices().len().try_into().expect("splice count"));
+        for splice in value.splices() {
             hash.u32(splice.face.index());
             hash.u32(splice.ability_ordinal);
             hash.bool(splice.announcement_source.is_some());
@@ -472,7 +472,7 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         if value.sneak.is_some() {
             hash.u32(0x5190);
         }
-        if let Some((defender, player)) = &value.sneak_defender {
+        if let Some((defender, player)) = value.sneak_defender() {
             hash.u32(0x5191);
             super::hash::hash_defender(hash, defender);
             hash.u32(player.0);
@@ -481,7 +481,7 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
             hash.u32(0x6749);
             hash.value(&value.gift);
         }
-        if let Some((minimum, cards)) = &value.collect_evidence {
+        if let Some((minimum, cards)) = value.collect_evidence() {
             hash.u32(0x70159);
             hash.u32(u32::from(*minimum));
             hash_object_references(hash, cards);
@@ -529,7 +529,7 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         if value.bargained.is_paid() {
             hash.u32(0xBA166);
         }
-        if let Some(player) = value.mode_chooser {
+        if let Some(player) = value.mode_chooser() {
             hash.u32(0x7002E);
             hash.u32(player.0);
         }
@@ -543,16 +543,16 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
                 hash.u32(value.times_kicked);
             }
         }
-        if !value.replicate_payments.is_empty() {
+        if !value.replicate_payments().is_empty() {
             hash.u32(0x70256);
             hash.u64(
                 value
-                    .replicate_payments
+                    .replicate_payments()
                     .len()
                     .try_into()
                     .expect("replicate instances"),
             );
-            for (ability, count) in &value.replicate_payments {
+            for (ability, count) in value.replicate_payments() {
                 hash.u32(ability.index());
                 hash.u32(*count);
             }
@@ -598,16 +598,16 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
             hash_object_reference(hash, object);
         }
         // Appended, so that choices without picks keep their hash.
-        if !value.counter_picks.is_empty() {
+        if !value.counter_picks().is_empty() {
             hash.bytes(b"counter-picks");
             hash.u64(
                 value
-                    .counter_picks
+                    .counter_picks()
                     .len()
                     .try_into()
                     .expect("counter pick count"),
             );
-            for pick in &value.counter_picks {
+            for pick in value.counter_picks() {
                 hash_object_reference(hash, &ObjectReference::Live(pick.object));
                 hash.u32(pick.kind.0);
             }
@@ -1134,19 +1134,12 @@ mod tests {
         );
 
         let choices = StackChoices {
-            counter_picks: Vec::new(),
-            collect_evidence: None,
-            mode_chooser: None,
-            splices: Vec::new(),
             sneak: None,
-            sneak_defender: None,
             gift: crate::state::GiftPromise::Unannounced,
-            main_phase_caster: None,
             held_as_cast: false,
             cast_outside_sorcery_timing: crate::state::CastTiming::Sorcery,
             times_kicked: 0,
             second_kicker: crate::state::SecondKickerPayment::Unpaid,
-            replicate_payments: std::collections::BTreeMap::new(),
             bargained: false.into(),
             teamwork_paid: false.into(),
             casualty_paid: false.into(),
@@ -1181,6 +1174,7 @@ mod tests {
                 amount: 3_i64.into(),
             }],
             ordered_objects: vec![ObjectReference::Live(ObjectId::from_parts(4, 2))],
+            extras: None,
         };
         let mut direct = CanonicalHasher::new(b"vizier-mtg-stack-choices-v1");
         choices.encode_canonical(&mut direct);

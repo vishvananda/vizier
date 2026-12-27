@@ -28,13 +28,13 @@ pub(in crate::game) fn begin_spell(
     // A selected inspection is one complete invocation of the library choice
     // continuation. The general modal cursor cannot apply its action directly.
     if spell.choices.modes.len() == 1
-        && spell.choices.splices.is_empty()
+        && spell.choices.splices().is_empty()
         && vizier_content_magic::inspected_library_hand::decode(program).is_some()
     {
         return None;
     }
     if spell.choices.modes.len() == 1
-        && spell.choices.splices.is_empty()
+        && spell.choices.splices().is_empty()
         && crate::game::sole_question::is_all_of(program)
     {
         return None;
@@ -42,7 +42,7 @@ pub(in crate::game) fn begin_spell(
     let body_follows = super::supports_actions(program)
         && super::requirements::knows_actions(program)
         && crate::game::event_body::needs_cursor(engine.rules_query(), program);
-    if spell.choices.splices.is_empty()
+    if spell.choices.splices().is_empty()
         && definition.mode_choice.is_none()
         && !body_follows
         && !super::handles(program)
@@ -76,7 +76,7 @@ pub(in crate::game) fn begin_spell(
     };
     if !reads_blessing
         && spell.choices.modes.len() <= 1
-        && spell.choices.splices.is_empty()
+        && spell.choices.splices().is_empty()
         && let Some(outcome) = single_life_boundary(engine, meta, object, &context, &evaluation)
     {
         return Some(outcome);

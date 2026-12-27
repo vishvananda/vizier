@@ -480,8 +480,8 @@ fn copy_candidates(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<V
     let InFlightSubject::PlayLand(object) = in_flight.subject else {
         return None;
     };
-    let abilities = engine
-        .rules_query()
+    let query = engine.rules_query();
+    let abilities = query
         .land_entry_abilities(object, in_flight.decision_player, in_flight.cast_face)
         .ok()?;
     super::copy_entry::land_candidates(engine, object, in_flight.decision_player, &abilities)

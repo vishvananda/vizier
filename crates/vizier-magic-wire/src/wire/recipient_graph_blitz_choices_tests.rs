@@ -2,12 +2,12 @@ use vizier_magic::state::{BlitzCost, StackChoices};
 
 pub(crate) fn blitz_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() {
     use vizier_magic::{AnalysisHandle, SemanticObjectReference, SemanticObjectReferences};
-    let native = StackChoices {
+    let mut native = StackChoices {
         blitzed: BlitzCost::Paid,
         bargained: true.into(),
-        collect_evidence: Some((3, Vec::new())),
         ..Default::default()
     };
+    native.set_collect_evidence(Some((3, Vec::new())));
     assert_eq!(
         crate::wire::object::decode_choices(crate::wire::object::encode_choices(&native)).unwrap(),
         native

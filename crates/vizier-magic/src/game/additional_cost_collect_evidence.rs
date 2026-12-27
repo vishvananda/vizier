@@ -108,8 +108,7 @@ pub(super) fn has_completion(
         .into_iter()
         .filter(|object| {
             !choices
-                .collect_evidence
-                .as_ref()
+                .collect_evidence()
                 .is_some_and(|(_, cards)| cards.contains(&ObjectReference::Live(*object)))
         })
         .collect::<Vec<_>>();
@@ -142,8 +141,7 @@ pub(super) fn pending(
             .filter(|object| {
                 !selected.contains(object)
                     && !choices
-                        .collect_evidence
-                        .as_ref()
+                        .collect_evidence()
                         .is_some_and(|(_, cards)| cards.contains(&ObjectReference::Live(*object)))
             })
             .collect();

@@ -113,7 +113,7 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> Vec<A
                 .as_ref()
                 .and_then(|cursor| {
                     if let super::in_flight::InFlightStage::Payment(choices) = &cursor.stage {
-                        choices.replicate_payments.get(id).copied()
+                        choices.replicate_payments().get(id).copied()
                     } else {
                         None
                     }
@@ -147,7 +147,11 @@ pub(super) fn elect(
         return super::command::rejected(CommandRejection::IllegalPaymentDecision);
     };
     let mut prospective = choices.clone();
-    let count = prospective.replicate_payments.entry(ability).or_default();
+    let count = prospective
+        .extras_mut()
+        .replicate_payments
+        .entry(ability)
+        .or_default();
     *count += 1;
     if energy::plan(engine, cursor.decision_player, subject, &prospective, &[]).is_none() {
         return super::command::rejected(CommandRejection::IllegalPaymentDecision);
@@ -178,7 +182,7 @@ pub(super) fn append_parts(
     choices: &StackChoices,
     costs: &mut Vec<AdditionalCostDefinition>,
 ) -> Option<()> {
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         // Only the trigger of a replicate or squad cost has parts.
         let times = u16::try_from(*count)
             .ok()
@@ -261,7 +265,7 @@ pub(super) fn add_costs(
     let choices = timing_choices.as_ref();
     super::conspire::tap_count(engine, subject, choices)?;
     subject_exile_count(engine, subject, choices)?;
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         if *count == 0 || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
             return None;
         }
@@ -306,7 +310,7 @@ pub(super) fn captured_count(
     };
     Ok(spell
         .choices
-        .replicate_payments
+        .replicate_payments()
         .get(&ability)
         .copied()
         .unwrap_or(0))
@@ -327,7 +331,7 @@ pub(in crate::game) fn exile_count(
     choices: &StackChoices,
 ) -> Option<u16> {
     let mut total = 0_u16;
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         if *count == 0
             || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
             || (!engine.pack.catalog().face(face)?.abilities.contains(id)

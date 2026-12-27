@@ -330,7 +330,7 @@ pub(crate) fn alternative_cost_survives_a_later_modal_announcement() {
     else {
         panic!("cast spell");
     };
-    assert!(spell.choices.collect_evidence.is_some());
+    assert!(spell.choices.collect_evidence().is_some());
     assert_eq!(spell.choices.modes, [mode]);
     let replay = MagicEngine::production_replay(
         engine.serialization_record().initial_state,

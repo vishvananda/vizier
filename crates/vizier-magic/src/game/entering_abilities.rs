@@ -6,6 +6,7 @@
 //! change of one object for an entrant, and only when the pack can grant an
 //! entry ability and something on the battlefield can change abilities.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use vizier_content_magic::{AbilityDefId, FaceDefId};
 use vizier_core::{ObjectId, PlayerId};
@@ -20,19 +21,22 @@ use crate::state::{
 impl RulesQuery<'_> {
     /// The entry abilities of a card that moves as `controller`'s permanent,
     /// whose own abilities are `own`.
-    pub(in crate::game) fn entering_abilities(
+    pub(in crate::game) fn entering_abilities<'a>(
         &self,
         object: ObjectId,
         controller: PlayerId,
         copy: Option<&CopyState>,
         face: Option<FaceDefId>,
-        own: Vec<AbilityDefId>,
-    ) -> Result<Vec<AbilityDefId>, EngineFault> {
+        own: Cow<'a, [AbilityDefId]>,
+    ) -> Result<Cow<'a, [AbilityDefId]>, EngineFault> {
         if !self.may_change_entry_abilities(&own)? {
             return Ok(own);
         }
         let request = self.entry_request(object, controller, copy, face);
-        self.with_prospective_entry(&request, |preview, id| preview.held_as_it_enters(id, own))
+        self.with_prospective_entry(&request, |preview, id| {
+            preview.held_as_it_enters(id, own.into_owned())
+        })
+        .map(Cow::Owned)
     }
 
     /// As `entering_abilities`, for a move that is planned already.

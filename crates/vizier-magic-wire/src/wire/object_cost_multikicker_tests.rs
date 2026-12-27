@@ -18,7 +18,6 @@ pub(super) fn payment_counts_round_trip_and_refuse_malformed_counts() {
         assert!(decode_choices_for_execution(encoded).is_err());
     }
     let mut encoded = encode_choices_for_execution(&StackChoices {
-        main_phase_caster: None,
         held_as_cast: false,
         cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
         times_kicked: 3,

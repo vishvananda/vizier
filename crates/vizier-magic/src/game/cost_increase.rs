@@ -403,6 +403,69 @@ impl MagicEngine {
         caster: Option<PlayerId>,
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
+        if sources.is_empty()
+            && let InFlightSubject::Cast(object) = subject
+            && caster.is_some()
+            && choices.emerged == crate::state::EmergeCost::Unpaid
+            && choices.ordered_objects.is_empty()
+            && self
+                .in_flight
+                .as_ref()
+                .is_none_or(|action| action.cast_face.is_none())
+            && let Some(row) = self.state.objects().get(object)
+            && row.game == self.state.active_game_id()
+            && row.designations.is_empty()
+            && let Some(card) = row.representation.card_like()
+            && card.copy.is_none()
+            && card.face.face_down.is_none()
+            && let Some(face_info) = self.pack.face_spell_info(card.face.face)
+            && !face_info.is_split
+            && !face_info.has_adventure
+            && !face_info.has_self_cost_modifier
+            && !face_info.has_affinity_or_undaunted
+            && !face_info.has_counted_additional_cost
+            && !self.rules_query().has_effects()
+            && (!self.pack.has_standing_spell_rules()
+                || (!crate::state::verifying_memos()
+                    && self.rules_query().has_stable_battlefield()))
+            && self
+                .state
+                .active_instance()
+                .regions
+                .get(row.location.region)
+                .is_some_and(|region| region.kind != crate::state::ZoneKind::Command)
+            && self
+                .state
+                .has_no_static_characteristic_sources(
+                    self.state.active_game_id(),
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                )
+                .is_ok_and(|none| none)
+        {
+            return Some(AppliedStaticCostModifiers::default());
+        }
+        self.apply_static_cost_modifiers_slow(
+            subject,
+            choices,
+            requirements,
+            sources,
+            caster,
+            target_choices,
+        )
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn apply_static_cost_modifiers_slow(
+        &self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+        requirements: &mut Vec<ManaRequirement>,
+        sources: &[ObjectId],
+        caster: Option<PlayerId>,
+        target_choices: Option<&StackChoices>,
+    ) -> Option<AppliedStaticCostModifiers> {
         let Some(subject_characteristics) = self.cost_modifier_subject_characteristics(subject)
         else {
             return match subject {

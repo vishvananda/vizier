@@ -11,7 +11,7 @@ pub(super) fn tap_count(
     let Some(face) = super::replicate::face(engine, subject) else {
         return Some(0);
     };
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         if super::conspire_grant::is_conspire(engine.pack.catalog(), *id)
             && (*count == 0 || *count > super::conspire_grant::limit(engine, subject, *id))
         {
@@ -28,7 +28,7 @@ pub(in crate::game) fn face_tap_count(
 ) -> Option<u16> {
     engine.pack.catalog().face(face)?;
     let mut total = 0_u16;
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         let ability = engine.pack.catalog().ability(*id)?;
         if ability
             .trigger

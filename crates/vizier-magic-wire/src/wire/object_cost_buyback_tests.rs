@@ -3,14 +3,15 @@ use crate::state::{StackChoices, VariableId};
 
 pub(crate) fn buyback_election_round_trips_independently_of_kicker() {
     for announcement_source in [None, Some(vizier_core::ObjectId::from_parts(17, 4))] {
-        let choices = StackChoices {
-            splices: vec![crate::state::SplicedText {
+        let mut choices = StackChoices::default();
+        choices
+            .extras_mut()
+            .splices
+            .push(crate::state::SplicedText {
                 announcement_source,
                 face: vizier_content_magic::FaceDefId::from_index(3),
                 ability_ordinal: 1,
-            }],
-            ..StackChoices::default()
-        };
+            });
         assert_eq!(
             decode_choices(encode_choices(&choices)).expect("splice decode"),
             choices

@@ -135,7 +135,7 @@ pub(super) fn stack_abilities(
 ) -> Vec<AbilityDefId> {
     printed.retain(|id| !is_conspire(catalog, *id));
     if let ObjectRole::Spell(spell) = &object.role {
-        for (id, count) in &spell.choices.replicate_payments {
+        for (id, count) in spell.choices.replicate_payments() {
             if is_conspire(catalog, *id) {
                 printed.extend(std::iter::repeat_n(
                     *id,

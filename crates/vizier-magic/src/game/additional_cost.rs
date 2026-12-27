@@ -317,7 +317,7 @@ impl MagicEngine {
                     player,
                     subject,
                     cost,
-                    &choices.counter_picks,
+                    choices.counter_picks(),
                 );
             }
             [AdditionalCostDefinition::Behold { quality, .. }] => {
@@ -697,7 +697,7 @@ impl MagicEngine {
             }
             ([AdditionalCostDefinition::ExertSource], []) => super::exert::can_pay(self, subject),
             ([cost @ AdditionalCostDefinition::RemoveAnyCounters { .. }], []) => {
-                any_counters::satisfied(self, player, subject, cost, &choices.counter_picks)
+                any_counters::satisfied(self, player, subject, cost, choices.counter_picks())
             }
             ([cost @ AdditionalCostDefinition::PutSourceCounters { .. }], []) => {
                 source_counters::plan(self, player, subject, cost, choices, &[]).is_some()
@@ -1476,7 +1476,7 @@ impl MagicEngine {
         preceding_zone_changes: usize,
         preceding_mutations: &[MagicEventKind],
     ) -> Option<AdditionalCostPlan> {
-        if choices.collect_evidence.as_ref().is_some_and(|(_, cards)| {
+        if choices.collect_evidence().is_some_and(|(_, cards)| {
             cards
                 .iter()
                 .any(|card| choices.ordered_objects.contains(card))
@@ -1759,7 +1759,7 @@ impl MagicEngine {
             .as_deref()
         {
             Some([cost]) => {
-                any_counters::offers(self, player, subject, cost, &choices.counter_picks)
+                any_counters::offers(self, player, subject, cost, choices.counter_picks())
             }
             Some(_) | None => Vec::new(),
         }
@@ -1777,7 +1777,7 @@ impl MagicEngine {
             .as_deref()
         {
             Some([cost]) => {
-                any_counters::forced(self, player, subject, cost, &choices.counter_picks)
+                any_counters::forced(self, player, subject, cost, choices.counter_picks())
             }
             Some(_) | None => Vec::new(),
         }

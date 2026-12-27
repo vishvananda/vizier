@@ -2,16 +2,19 @@
 //! Derived purely from the admitted catalog on load; never serialized or hashed.
 
 use vizier_content_magic::{
-    AbilityDefId, AbilityKind, AbilityTrait, CardDefId, CatalogTable, DefinitionCatalog, FaceDefId,
-    Layout, StaticCostModifier, StaticRestriction, TriggerEventKind, decode_static_cost_modifier,
+    AbilityDefId, AbilityKind, AbilityTrait, AdditionalCostDefinition, CardDefId, CatalogTable,
+    DefinitionCatalog, FaceDefId, Layout, StaticCostModifier, StaticRestriction, TriggerEventKind,
+    decode_affinity, decode_static_cost_modifier,
 };
 
-const HAS_EVENT_BODIES: u8 = 1 << 0;
-const HAS_ATTACHMENT_INFORMATION: u8 = 1 << 1;
-const HAS_DRAW_CARD_TRIGGERS: u8 = 1 << 2;
-const HAS_SELF_COST_REDUCTIONS: u8 = 1 << 3;
-const HAS_STANDING_SPELL_RULES: u8 = 1 << 4;
-const HAS_EXILE_RECORD_READERS: u8 = 1 << 5;
+const HAS_EVENT_BODIES: u32 = 1 << 0;
+const HAS_ATTACHMENT_INFORMATION: u32 = 1 << 1;
+const HAS_DRAW_CARD_TRIGGERS: u32 = 1 << 2;
+const HAS_SELF_COST_REDUCTIONS: u32 = 1 << 3;
+const HAS_STANDING_SPELL_RULES: u32 = 1 << 4;
+const HAS_EXILE_RECORD_READERS: u32 = 1 << 5;
+const HAS_MADNESS: u32 = 1 << 6;
+const HAS_DISCARD_TO_BATTLEFIELD: u32 = 1 << 7;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct FaceSpellInfo {
@@ -20,11 +23,14 @@ pub(crate) struct FaceSpellInfo {
     pub(crate) is_split: bool,
     pub(crate) has_adventure: bool,
     pub(crate) has_bestow: bool,
+    pub(crate) has_self_cost_modifier: bool,
+    pub(crate) has_affinity_or_undaunted: bool,
+    pub(crate) has_counted_additional_cost: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PackRuntimeIndex {
-    flags: u8,
+    flags: u32,
     face_spell_info: CatalogTable<FaceSpellInfo>,
 }
 
@@ -33,7 +39,7 @@ impl PackRuntimeIndex {
         catalog: &DefinitionCatalog,
         static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     ) -> Self {
-        let mut flags = 0_u8;
+        let mut flags = 0_u32;
         for ability in &catalog.abilities {
             if flags & HAS_EXILE_RECORD_READERS == 0
                 && crate::game::exile_record::ability_reads(catalog, ability)
@@ -72,33 +78,71 @@ impl PackRuntimeIndex {
                 flags |= HAS_SELF_COST_REDUCTIONS;
             }
         }
-        if static_restrictions
-            .iter()
-            .any(|entry| matches!(entry, Some(StaticRestriction::SpellRule { .. })))
-        {
-            flags |= HAS_STANDING_SPELL_RULES;
+        for entry in static_restrictions.iter() {
+            match entry {
+                Some(StaticRestriction::SpellRule { .. }) => flags |= HAS_STANDING_SPELL_RULES,
+                Some(StaticRestriction::OpponentDiscardToBattlefield { .. }) => {
+                    flags |= HAS_DISCARD_TO_BATTLEFIELD;
+                }
+                _ => {}
+            }
         }
+        let undaunted = catalog.registries.keywords.id_for("Undaunted");
         let face_spell_info = catalog.faces.map(|face| {
+            if face.madness_cost.is_some() {
+                flags |= HAS_MADNESS;
+            }
             let card_def = catalog.card(face.card);
             let is_split = card_def.is_some_and(|card| card.layout == Layout::Split);
             let has_adventure = card_def
                 .is_some_and(|card| card.layout == Layout::Adventure && card.faces.len() >= 2);
-            let spell_ability = face
-                .abilities
-                .iter()
-                .filter_map(|id| catalog.ability(*id))
-                .find(|ability| {
-                    ability.kind == AbilityKind::Spell
-                        && ability.traits.contains(&AbilityTrait::SpellAbility)
-                        && ability.programs.resolution.is_some()
-                })
-                .map(|ability| ability.id);
+            let mut spell_ability = None;
+            let mut has_self_cost_modifier = false;
+            let mut has_affinity_or_undaunted =
+                undaunted.is_some_and(|keyword| face.keywords.contains(&keyword));
+            let mut has_counted_additional_cost = false;
+            for &id in &face.abilities {
+                let Some(ability) = catalog.ability(id) else {
+                    continue;
+                };
+                if spell_ability.is_none()
+                    && ability.kind == AbilityKind::Spell
+                    && ability.traits.contains(&AbilityTrait::SpellAbility)
+                    && ability.programs.resolution.is_some()
+                {
+                    spell_ability = Some(ability.id);
+                }
+                if !has_counted_additional_cost
+                    && ability
+                        .additional_costs
+                        .iter()
+                        .any(|cost| matches!(cost, AdditionalCostDefinition::Counted { .. }))
+                {
+                    has_counted_additional_cost = true;
+                }
+                if !has_self_cost_modifier || !has_affinity_or_undaunted {
+                    for &program_id in &ability.programs.continuous {
+                        let Some(program) = catalog.program(program_id) else {
+                            continue;
+                        };
+                        if !has_self_cost_modifier && is_self_spell_cost_reduction(program) {
+                            has_self_cost_modifier = true;
+                        }
+                        if !has_affinity_or_undaunted && decode_affinity(program).is_some() {
+                            has_affinity_or_undaunted = true;
+                        }
+                    }
+                }
+            }
             FaceSpellInfo {
                 card: face.card,
                 spell_ability,
                 is_split,
                 has_adventure,
                 has_bestow: face.bestow_cost.is_some(),
+                has_self_cost_modifier,
+                has_affinity_or_undaunted,
+                has_counted_additional_cost,
             }
         });
         Self {
@@ -135,6 +179,16 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_standing_spell_rules(&self) -> bool {
         self.flags & HAS_STANDING_SPELL_RULES != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_madness(&self) -> bool {
+        self.flags & HAS_MADNESS != 0
+    }
+
+    #[must_use]
+    pub(crate) const fn has_discard_to_battlefield(&self) -> bool {
+        self.flags & HAS_DISCARD_TO_BATTLEFIELD != 0
     }
 
     #[must_use]

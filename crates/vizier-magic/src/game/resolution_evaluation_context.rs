@@ -173,7 +173,7 @@ impl<'a> Context<'a> {
             .verified_program(spell.program)
             .ok_or(EngineFault::AbilityProgram)?;
         let local_choices;
-        let choices = if spell.choices.splices.is_empty() {
+        let choices = if spell.choices.splices().is_empty() {
             &spell.choices
         } else {
             local_choices = super::modal::mode_choices(&spell.choices, 0, definition.targets.len())
@@ -307,7 +307,7 @@ impl<'a> Context<'a> {
                     .ok_or(EngineFault::AbilityProgram)?;
                 let source = self.source(query, object)?;
                 let mut bound = (*spell).clone();
-                if !spell.choices.splices.is_empty() {
+                if !spell.choices.splices().is_empty() {
                     bound.choices =
                         super::modal::mode_choices(&spell.choices, 0, definition.targets.len())
                             .ok_or(EngineFault::ProgramEvaluation)?;

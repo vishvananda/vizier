@@ -1588,7 +1588,9 @@ fn restore_modes(
         *gift = modes.gift;
     }
     if handed {
-        cursor.cast_choices.mode_chooser = Some(modes.decision_player);
+        cursor
+            .cast_choices
+            .set_mode_chooser(Some(modes.decision_player));
     }
     restore_cast_form(engine, &mut cursor, modes.subject)?;
     cursor.mana_ability = restore_suspended_mana_ability(
@@ -1608,28 +1610,30 @@ fn restore_modes(
     }
     cursor.cast_choices.offered = modes.offered;
     cursor.cast_choices.waiver_declined = modes.waiver_declined;
-    cursor.cast_choices.collect_evidence = modes
-        .collect_evidence
-        .as_ref()
-        .map(|(minimum, selected)| {
-            Ok::<_, Error>((
-                *minimum,
-                selected
-                    .iter()
-                    .map(|handle| {
-                        if !graph_has_visible_row(graph, *handle) {
-                            return Err(Error::InvalidObservation);
-                        }
-                        bindings
-                            .get(handle)
-                            .copied()
-                            .map(ObjectReference::Live)
-                            .ok_or(Error::InvalidObservation)
-                    })
-                    .collect::<Result<_, _>>()?,
-            ))
-        })
-        .transpose()?;
+    cursor.cast_choices.set_collect_evidence(
+        modes
+            .collect_evidence
+            .as_ref()
+            .map(|(minimum, selected)| {
+                Ok::<_, Error>((
+                    *minimum,
+                    selected
+                        .iter()
+                        .map(|handle| {
+                            if !graph_has_visible_row(graph, *handle) {
+                                return Err(Error::InvalidObservation);
+                            }
+                            bindings
+                                .get(handle)
+                                .copied()
+                                .map(ObjectReference::Live)
+                                .ok_or(Error::InvalidObservation)
+                        })
+                        .collect::<Result<_, _>>()?,
+                ))
+            })
+            .transpose()?,
+    );
     cursor.refresh_hash();
     let pending = PendingModeDecision {
         allow_repetition: engine.mode_subject_allows_repetition(cursor.subject),

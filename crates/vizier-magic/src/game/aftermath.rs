@@ -69,13 +69,22 @@ pub(super) fn selected_allowed(engine: &MagicEngine, object: ObjectId, player: P
         .is_none_or(|face| face_allowed(engine, object, face, player))
 }
 
+#[cfg(test)]
 pub(super) fn replace_stack_departures(
     state: &MagicState,
     pack: &CardPack,
     requests: &[ZoneChangeRequest],
 ) -> Vec<ZoneChangeRequest> {
-    let mut requests = requests.to_vec();
-    for request in &mut requests {
+    replace_stack_departures_cow(state, pack, std::borrow::Cow::Borrowed(requests)).into_owned()
+}
+
+pub(super) fn replace_stack_departures_cow<'a>(
+    state: &MagicState,
+    pack: &CardPack,
+    mut requests: std::borrow::Cow<'a, [ZoneChangeRequest]>,
+) -> std::borrow::Cow<'a, [ZoneChangeRequest]> {
+    for index in 0..requests.len() {
+        let request = &requests[index];
         let Some(object) = state.active_object(request.object) else {
             continue;
         };
@@ -99,24 +108,27 @@ pub(super) fn replace_stack_departures(
         {
             continue;
         }
-        let ZoneDestination::Move {
-            game,
-            location,
-            placement,
-            role,
-            ..
-        } = &mut request.destination
-        else {
+        let ZoneDestination::Move { game, location, .. } = &request.destination else {
             continue;
         };
         if *game == state.active_game_id() && *location == object.location {
             continue;
         }
         let exile = super::query::location(state, ZoneKind::Exile, None);
-        *game = state.active_game_id();
-        *location = exile;
-        *placement = RegionPlacement::Top;
-        **role = ObjectRole::ZoneCard;
+        let request = &mut requests.to_mut()[index];
+        if let ZoneDestination::Move {
+            game,
+            location,
+            placement,
+            role,
+            ..
+        } = &mut request.destination
+        {
+            *game = state.active_game_id();
+            *location = exile;
+            *placement = RegionPlacement::Top;
+            **role = ObjectRole::ZoneCard;
+        }
         // A place in a library says nothing about the exile.
         request.library_placement = None;
     }

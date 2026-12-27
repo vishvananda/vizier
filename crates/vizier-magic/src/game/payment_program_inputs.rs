@@ -49,7 +49,7 @@ pub(super) fn payment_protected_sources(choices: &StackChoices) -> Vec<ObjectId>
         })
         .chain(
             choices
-                .splices
+                .splices()
                 .iter()
                 .filter_map(|text| text.announcement_source),
         )

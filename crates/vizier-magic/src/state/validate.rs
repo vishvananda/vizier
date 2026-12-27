@@ -434,9 +434,9 @@ pub(crate) fn validate_stack_choices(
     if !super::sneak_choices::valid_shape(choices) {
         return Err(StateValidationError::InvalidTargets);
     }
-    if choices.replicate_payments.len() > 32
+    if choices.replicate_payments().len() > 32
         || choices
-            .replicate_payments
+            .replicate_payments()
             .values()
             .any(|count| *count == 0 || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
     {

@@ -11,7 +11,7 @@ pub(in crate::game) fn plan(
     prior: &[MagicEventKind],
 ) -> Option<Vec<MagicEventKind>> {
     let mut quantities = Vec::new();
-    for (id, count) in &choices.replicate_payments {
+    for (id, count) in choices.replicate_payments() {
         if *count == 0 || *count > u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
             return None;
         }

@@ -20,7 +20,7 @@ fn offered_alone(choices: &StackChoices) -> bool {
             && choices.warped == super::WarpCost::Unpaid
             && choices.dashed == super::DashCost::Unpaid
             && choices.sneak.is_none()
-            && choices.collect_evidence.is_none())
+            && choices.collect_evidence().is_none())
 }
 
 pub(super) fn valid_shape(choices: &StackChoices) -> bool {
@@ -37,7 +37,7 @@ pub(super) fn valid_shape(choices: &StackChoices) -> bool {
                 && choices.freerunning == super::FreerunningCost::Unpaid
                 && choices.spectacle == super::SpectacleCost::Unpaid
                 && choices.sneak.is_none()
-                && choices.collect_evidence.is_none()))
+                && choices.collect_evidence().is_none()))
         && (!choices.surged.is_paid()
             || (choices.spectacle == super::SpectacleCost::Unpaid
                 && choices.freerunning == super::FreerunningCost::Unpaid
@@ -47,7 +47,7 @@ pub(super) fn valid_shape(choices: &StackChoices) -> bool {
                 && choices.warped == super::WarpCost::Unpaid
                 && choices.dashed == super::DashCost::Unpaid
                 && choices.sneak.is_none()
-                && choices.collect_evidence.is_none()))
+                && choices.collect_evidence().is_none()))
         && (choices.spectacle == super::SpectacleCost::Unpaid
             || (choices.freerunning == super::FreerunningCost::Unpaid
                 && !choices.evoked
@@ -56,7 +56,7 @@ pub(super) fn valid_shape(choices: &StackChoices) -> bool {
                 && choices.warped == super::WarpCost::Unpaid
                 && choices.dashed == super::DashCost::Unpaid
                 && choices.sneak.is_none()
-                && choices.collect_evidence.is_none()))
+                && choices.collect_evidence().is_none()))
         && (!choices.emerged.is_paid()
             || (!choices.evoked
                 && choices.blitzed == super::BlitzCost::Unpaid
@@ -64,14 +64,14 @@ pub(super) fn valid_shape(choices: &StackChoices) -> bool {
                 && choices.dashed == super::DashCost::Unpaid
                 && choices.freerunning == super::FreerunningCost::Unpaid
                 && choices.sneak.is_none()
-                && choices.collect_evidence.is_none()))
+                && choices.collect_evidence().is_none()))
         && (choices.freerunning == super::FreerunningCost::Unpaid
             || (!choices.evoked
                 && choices.warped == super::WarpCost::Unpaid
                 && choices.blitzed == super::BlitzCost::Unpaid
                 && choices.dashed == super::DashCost::Unpaid
                 && choices.sneak.is_none()
-                && choices.collect_evidence.is_none()))
+                && choices.collect_evidence().is_none()))
         && (choices.blitzed == super::BlitzCost::Unpaid
             || (!choices.evoked
                 && choices.warped == super::WarpCost::Unpaid
@@ -83,7 +83,7 @@ pub(super) fn valid_shape(choices: &StackChoices) -> bool {
             || (!choices.evoked
                 && choices.warped == super::WarpCost::Unpaid
                 && choices.sneak.is_none()))
-        && (choices.sneak_defender.is_none() || choices.sneak.is_some())
+        && (choices.sneak_defender().is_none() || choices.sneak.is_some())
         && (choices.sneak.is_none()
             || (!choices.evoked && choices.warped == super::WarpCost::Unpaid))
 }
@@ -94,7 +94,7 @@ pub(super) fn validate_defender(
     game: &GameInstanceState,
     choices: &StackChoices,
 ) -> Result<(), StateValidationError> {
-    let Some((defender, player)) = &choices.sneak_defender else {
+    let Some((defender, player)) = choices.sneak_defender() else {
         return Ok(());
     };
     if !game.players.contains_key(player) {
@@ -125,10 +125,8 @@ mod tests {
     use vizier_core::PlayerId;
 
     pub(super) fn retained_defender_requires_a_single_alternative_election() {
-        let mut choices = StackChoices {
-            sneak_defender: Some((DefenderRef::Player(PlayerId(2)), PlayerId(2))),
-            ..Default::default()
-        };
+        let mut choices = StackChoices::default();
+        choices.set_sneak_defender(Some((DefenderRef::Player(PlayerId(2)), PlayerId(2))));
         assert!(validate_stack_choices(&choices).is_err());
         choices.sneak = Some(SneakCostElection);
         assert!(validate_stack_choices(&choices).is_ok());

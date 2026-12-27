@@ -93,8 +93,7 @@ pub(super) fn export(
         waiver_declined: cursor.cast_choices.waiver_declined,
         collect_evidence: cursor
             .cast_choices
-            .collect_evidence
-            .as_ref()
+            .collect_evidence()
             .map(|(minimum, selected)| {
                 Ok::<_, SimulationError>((
                     *minimum,

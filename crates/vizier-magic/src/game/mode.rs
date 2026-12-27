@@ -188,7 +188,7 @@ impl MagicEngine {
         super::collect_evidence_cast::retain_choices(self, &mut in_flight);
         super::resolution_evaluation::retain_discover_cast(self, &mut in_flight);
         if chooser.is_some() {
-            in_flight.cast_choices.mode_chooser = chooser;
+            in_flight.cast_choices.set_mode_chooser(chooser);
             in_flight.refresh_hash();
         }
         if let Some(previous) = self
@@ -449,7 +449,7 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalModeDecision);
         }
-        if choices.collect_evidence.is_none()
+        if choices.collect_evidence().is_none()
             && super::casting_form::selected_variable_cost(self, subject, &choices)
                 .unwrap_or_else(|| self.mode_subject_has_variable_cost(subject))
         {

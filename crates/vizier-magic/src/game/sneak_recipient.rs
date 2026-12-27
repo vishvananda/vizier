@@ -58,7 +58,7 @@ pub(super) fn public_selection(
     if choices.sneak.is_none()
         || spell.choices != *choices
         || spell.cast_via != crate::state::CastMethod::Alternative(super::sneak::SNEAK_CAST)
-        || choices.sneak_defender.is_none()
+        || choices.sneak_defender().is_none()
         || !spell.cost.has_single_additional_object_cost()
     {
         return false;

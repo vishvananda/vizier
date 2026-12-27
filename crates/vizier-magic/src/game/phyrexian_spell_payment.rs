@@ -190,7 +190,7 @@ impl MagicEngine {
             || super::cascade::is_free_cast(self, object)
             || (in_exile && super::plot::can_cast(self, card_owner, object))
             || super::play_grant::free_subject(self, subject)
-            || choices.collect_evidence.is_some()
+            || choices.collect_evidence().is_some()
         {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: Vec::new(),
@@ -454,13 +454,30 @@ fn add_life_for_color(
         u32,
     )>,
 ) {
-    let offers = options
+    if options
         .first()
-        .map(|(_, modifiers, _)| modifiers.life_for_color.clone())
-        .unwrap_or_default();
-    if offers.is_empty() {
+        .is_none_or(|(_, modifiers, _)| modifiers.life_for_color.is_empty())
+    {
         return;
     }
+    add_life_for_color_slow(options);
+}
+
+#[cold]
+#[inline(never)]
+fn add_life_for_color_slow(
+    options: &mut Vec<(
+        Vec<ManaRequirement>,
+        super::cost_increase::AppliedStaticCostModifiers,
+        u32,
+    )>,
+) {
+    let Some(offers) = options
+        .first()
+        .map(|(_, modifiers, _)| modifiers.life_for_color.clone())
+    else {
+        return;
+    };
     for (color, life) in offers {
         let mut taken = Vec::new();
         for (requirements, modifiers, paid) in options.iter() {

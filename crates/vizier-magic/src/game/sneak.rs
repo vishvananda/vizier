@@ -196,7 +196,7 @@ pub(super) fn entry(
         return None;
     };
     spell.choices.sneak?;
-    let (defender, defending_player) = spell.choices.sneak_defender.as_ref()?;
+    let (defender, defending_player) = spell.choices.sneak_defender()?;
     let defender = match defender {
         DefenderRef::Player(player) => crate::state::TargetRef::Player(*player),
         DefenderRef::Planeswalker(ObjectReference::Live(object))
