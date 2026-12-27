@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entries60.an_indestructible_counter_under_solemnity_does_not_arrive";
+case = "Myojin of Blooming Dawn cast from the hand enters without its counter under Solemnity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Myojin of Blooming Dawn", "Solemnity", "boundary:recipient-root-order"];
+covers = ["614.6", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 3, colorless: 5};
+  mana B = {green: 2, blue: 2, colorless: 5};
+  card oracle "bfb75b28-0e51-4829-b104-f1679e63c126" as $card { owner = A; zone = hand; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

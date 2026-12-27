@@ -324,6 +324,13 @@ fn strip_entry_counters(
         object
             .counters
             .retain(|kind, _| !refused.contains(&(id, *kind)));
+        // A keyword counter that does not arrive has no time (rule 613.7c).
+        if let Some(stamps) = &mut object.keyword_counter_stamps {
+            stamps.retain(|kind, _| object.counters.contains_key(kind));
+            if stamps.is_empty() {
+                object.keyword_counter_stamps = None;
+            }
+        }
     };
     if let MagicEventKind::ZoneChanged(batch) = event {
         for transition in &mut batch.transitions {
