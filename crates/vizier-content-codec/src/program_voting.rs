@@ -18,6 +18,17 @@ pub fn encode_domain<E: From<CodecError>>(
                 encoder.string(name)?;
             }
         }
+        VoteDomain::Secret {
+            names,
+            opponents_only,
+        } => {
+            encoder.u8(4);
+            encoder.u8(u8::from(*opponents_only));
+            encoder.len(names.len())?;
+            for name in names {
+                encoder.string(name)?;
+            }
+        }
     }
     Ok(())
 }
@@ -26,6 +37,17 @@ pub fn decode_domain<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Resul
         1 => VoteDomain::Objects,
         2 => VoteDomain::Colors(decoder.u8()?),
         3 => VoteDomain::Named(decoder.vec(Decoder::string)?),
+        4 => {
+            let opponents_only = match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown("vote_domain.opponents_only", tag)),
+            };
+            VoteDomain::Secret {
+                names: decoder.vec(Decoder::string)?,
+                opponents_only,
+            }
+        }
         tag => return Err(unknown("vote_domain", tag)),
     };
     if !domain.is_valid() {

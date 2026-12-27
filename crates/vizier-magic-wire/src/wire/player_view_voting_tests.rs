@@ -75,7 +75,7 @@ fn checked_view(engine: &MagicEngine, viewer: PlayerId) -> PlayerView {
 #[derive(Debug, PartialEq, Eq)]
 struct VoteFacts {
     voters: Vec<PlayerId>,
-    answers: Vec<Option<u16>>,
+    answers: Vec<Option<vizier_magic::SemanticVoteAnswer>>,
     values: Vec<vizier_magic::state::DecisionValue>,
     objects: usize,
 }
@@ -164,7 +164,8 @@ fn verify_boundary(
             }
         }
         let mut malformed = recipient.graph().clone();
-        malformed.pending_voting.as_mut().unwrap().answers[0] = Some(u16::MAX);
+        malformed.pending_voting.as_mut().unwrap().answers[0] =
+            Some(vizier_magic::SemanticVoteAnswer::Alternative(u16::MAX));
         assert!(
             MagicEngine::from_semantic_graph(
                 MatchId([232; 16]),
@@ -278,4 +279,99 @@ pub(super) fn voting_survives_views_roots_and_issued_answers() {
             checked_view(&engine, viewer);
         }
     }
+}
+
+/// The second voter of a secret vote learns that the first one has answered,
+/// and no more. A state rebuilt from that view refuses the ballot that would
+/// need a tally, and an answer of another player that names a word.
+#[test]
+fn a_secret_ballot_shows_no_other_answer() {
+    let (mut engine, decks) = fixture(
+        "Secret council — Each player secretly votes for truth or consequences, then those votes are revealed. You draw cards equal to the number of truth votes.",
+        false,
+    );
+    let source = engine
+        .state()
+        .active_objects()
+        .find_map(|(id, object)| {
+            let region = engine
+                .state()
+                .root_instance()
+                .regions
+                .get(object.location.region)?;
+            (region.kind == ZoneKind::Hand).then_some(id)
+        })
+        .unwrap();
+    let mut command = 1;
+    crate::legend_wire_support::commit(
+        &mut engine,
+        PlayerId(1),
+        &mut command,
+        MagicCommand::CastSpell { object: source },
+    );
+    for _ in 0..8 {
+        if engine.pending_value_decision().is_some() {
+            break;
+        }
+        let holder = engine.project(PlayerId(1)).priority.holder.unwrap();
+        engine.submit(
+            crate::legend_wire_support::meta(&engine, holder, command),
+            MagicCommand::PassPriority,
+        );
+        command += 1;
+    }
+    let mut projection = ViewerProjection::for_player_view(PlayerId(1), 9);
+    let issued = super::mixed_clause::issue_view(&engine, &mut projection);
+    let candidates = &issued.view().value_choice.as_ref().unwrap().candidates;
+    assert_eq!(candidates.len(), 2, "the hidden answer is never offered");
+    let action = vizier_magic::SimulationAction {
+        player: PlayerId(1),
+        kind: SimulationActionKind::ChooseScalar(candidates[1]),
+    };
+    let (meta, answer) = engine
+        .player_view_dispatch(&mut projection, &action, ActorId(9), ClientCommandId(999))
+        .unwrap();
+    engine.submit(meta, answer);
+
+    let view = checked_view(&engine, PlayerId(2));
+    let recipient = view.recipient();
+    assert_eq!(
+        vote_facts(recipient.graph()).unwrap().answers,
+        vec![Some(vizier_magic::SemanticVoteAnswer::Hidden), None]
+    );
+    assert!(
+        checked_view(&engine, PlayerId(1))
+            .recipient()
+            .graph()
+            .pending_voting
+            .is_none()
+    );
+    let hypothesis = vizier_magic::sample_root_hypothesis(
+        engine.card_pack(),
+        recipient.graph(),
+        recipient.knowledge(),
+        recipient.rights(),
+        &decks,
+        [231; 32],
+    )
+    .unwrap();
+    let rebuild = |graph| {
+        MagicEngine::from_semantic_graph(
+            MatchId([232; 16]),
+            [231; 32],
+            engine.card_pack().clone(),
+            graph,
+            &hypothesis,
+        )
+    };
+    let root = HypotheticalPosition::from_engine(rebuild(recipient.graph()).unwrap());
+    let answers = root.pending_answers(64).unwrap();
+    assert!(matches!(
+        root.fork_after_answer(&answers.choices[0], 100_000),
+        Err(vizier_magic::SimulationError::IncompleteKnowledge)
+    ));
+    let mut named = recipient.graph().clone();
+    named.pending_voting.as_mut().unwrap().answers[0] =
+        Some(vizier_magic::SemanticVoteAnswer::Alternative(1));
+    assert!(rebuild(&named).is_err());
 }

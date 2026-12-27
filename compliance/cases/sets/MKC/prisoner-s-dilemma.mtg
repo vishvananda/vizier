@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.prisoner-s-dilemma";
+case = "Each opponent who chose silence takes twelve damage when the choices differ";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Prisoner's Dilemma"];
+covers = ["101.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fecbbc79-2f74-46b3-a049-45736f904f58" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  B choose for $spell choice 0 = 1;
+  C choose for $spell choice 0 = 2;
+}

@@ -20,6 +20,13 @@ pub(super) fn encode_domain(domain: &VoteDomain) -> proto::VoteDomain {
             VoteDomain::Named(names) => Kind::Named(proto::VoteNames {
                 names: names.clone(),
             }),
+            VoteDomain::Secret {
+                names,
+                opponents_only,
+            } => Kind::Secret(proto::SecretVoteNames {
+                names: names.clone(),
+                opponents_only: *opponents_only,
+            }),
         }),
     }
 }
@@ -30,6 +37,10 @@ pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, Wir
         Kind::Objects(false) => return Err(invalid()),
         Kind::Colors(mask) => VoteDomain::Colors(u8::try_from(mask).map_err(|_| invalid())?),
         Kind::Named(names) => VoteDomain::Named(names.names),
+        Kind::Secret(secret) => VoteDomain::Secret {
+            names: secret.names,
+            opponents_only: secret.opponents_only,
+        },
     };
     if !domain.is_valid() {
         return Err(invalid());
@@ -51,6 +62,7 @@ fn encode_choice(choice: &VoteChoice) -> proto::VoteChoice {
             VoteChoice::Color(color) => Kind::Color(encode_color(*color)),
             VoteChoice::Option(index) => Kind::Option(u32::from(*index)),
             VoteChoice::Abstain => Kind::Abstain(true),
+            VoteChoice::Hidden => Kind::Hidden(true),
         }),
     }
 }
@@ -65,7 +77,8 @@ fn decode_choice(choice: proto::VoteChoice) -> Result<VoteChoice, WireError> {
         )),
         Kind::Color(color) => VoteChoice::Color(decode_color(color)?),
         Kind::Abstain(true) => VoteChoice::Abstain,
-        Kind::Abstain(false) => return Err(invalid()),
+        Kind::Abstain(false) | Kind::Hidden(false) => return Err(invalid()),
+        Kind::Hidden(true) => VoteChoice::Hidden,
         Kind::Option(index) => VoteChoice::Option(
             u16::try_from(index)
                 .ok()

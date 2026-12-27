@@ -1372,7 +1372,12 @@ message CommanderCastCount { uint32 caster = 1; uint32 count = 2; }
 message CommanderCombatDamage { uint32 damaged = 1; sint64 amount = 2; }
 
 // Object answers index the rebuilt live alternatives followed by historical choices.
-message VotingAnswer { optional uint32 alternative = 1; }
+message VotingAnswer {
+  optional uint32 alternative = 1;
+  // Another player's answer to a secret ballot: cast, and not shown. It has
+  // no alternative.
+  bool hidden = 190;
+}
 message PendingVoting {
   uint64 subject = 1;
   // 2: live spell, 3: live ability, 9: retained ability, 11: retained spell.

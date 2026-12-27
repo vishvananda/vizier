@@ -31,7 +31,7 @@ mod voting_payoff;
 pub use voting_payoff::{SemanticVotingPayoff, VotingPayoffStage};
 #[path = "semantic_voting_choice.rs"]
 mod voting_choice;
-pub use voting_choice::{SemanticPendingVoting, SemanticVotingSubject};
+pub use voting_choice::{SemanticPendingVoting, SemanticVoteAnswer, SemanticVotingSubject};
 #[path = "semantic_clash_choice.rs"]
 mod clash_choice;
 #[path = "semantic_public_library_piles.rs"]

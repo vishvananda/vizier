@@ -241,7 +241,7 @@ pub use semantic_references::{
     SemanticSnapshotHandle, SemanticSnapshotIdentity, SemanticStackReferences,
     SemanticSuspendedManaAbility, SemanticTargetChoicePurpose, SemanticTimeTravelProgress,
     SemanticTopology, SemanticTriggeredManaSelection, SemanticTurnState,
-    SemanticValueChoiceSubject, SemanticVisibleHandCard, SemanticVotingPayoff,
+    SemanticValueChoiceSubject, SemanticVisibleHandCard, SemanticVoteAnswer, SemanticVotingPayoff,
     SemanticVotingSubject, VotingPayoffStage, perpetual_row_admitted,
 };
 pub use semantic_references::{

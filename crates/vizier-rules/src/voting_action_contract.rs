@@ -17,6 +17,13 @@ pub enum VoteDomain {
     Objects,
     Colors(u8),
     Named(Vec<String>),
+    /// Words that each voter names without sight of the other answers. All
+    /// answers are shown with the last one.
+    Secret {
+        names: Vec<String>,
+        /// Only the opponents of the controller vote.
+        opponents_only: bool,
+    },
 }
 impl VoteDomain {
     #[must_use]
@@ -24,7 +31,7 @@ impl VoteDomain {
         match self {
             Self::Objects => true,
             Self::Colors(mask) => *mask != 0 && *mask & !31 == 0,
-            Self::Named(names) => {
+            Self::Named(names) | Self::Secret { names, .. } => {
                 (2..=63).contains(&names.len())
                     && names.iter().enumerate().all(|(index, name)| {
                         !name.is_empty()
@@ -47,6 +54,17 @@ impl vizier_core::CanonicalEncode for VoteDomain {
             }
             Self::Named(names) => {
                 hash.tag(3);
+                hash.u32(u32::try_from(names.len()).expect("bounded vote domain"));
+                for name in names {
+                    hash.bytes(name.as_bytes());
+                }
+            }
+            Self::Secret {
+                names,
+                opponents_only,
+            } => {
+                hash.tag(4);
+                hash.tag(u8::from(*opponents_only));
                 hash.u32(u32::try_from(names.len()).expect("bounded vote domain"));
                 for name in names {
                     hash.bytes(name.as_bytes());

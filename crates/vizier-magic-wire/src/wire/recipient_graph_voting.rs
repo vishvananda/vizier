@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use vizier_core::PlayerId;
 use vizier_magic::{
     AnalysisHandle, SemanticAbilityHandle, SemanticPendingVoting, SemanticSnapshotHandle,
-    SemanticVotingSubject,
+    SemanticVoteAnswer, SemanticVotingSubject,
 };
 
 /// Whether the ballots of each voter stand together: a voter with an
@@ -69,7 +69,11 @@ pub(super) fn encode(value: &SemanticPendingVoting) -> Wired<proto::PendingVotin
             .answers
             .iter()
             .map(|answer| proto::VotingAnswer {
-                alternative: answer.map(u32::from),
+                alternative: match answer {
+                    Some(SemanticVoteAnswer::Alternative(index)) => Some(u32::from(*index)),
+                    Some(SemanticVoteAnswer::Hidden) | None => None,
+                },
+                hidden: *answer == Some(SemanticVoteAnswer::Hidden),
             })
             .collect(),
     })
@@ -108,12 +112,12 @@ pub(super) fn decode(value: proto::PendingVoting) -> Wired<SemanticPendingVoting
         answers: value
             .answers
             .into_iter()
-            .map(|answer| {
-                answer
-                    .alternative
-                    .map(u16::try_from)
-                    .transpose()
-                    .map_err(|_| invalid("graph.pending_voting.answer"))
+            .map(|answer| match (answer.alternative, answer.hidden) {
+                (Some(index), false) => u16::try_from(index)
+                    .map(|index| Some(SemanticVoteAnswer::Alternative(index)))
+                    .map_err(|_| invalid("graph.pending_voting.answer")),
+                (None, hidden) => Ok(hidden.then_some(SemanticVoteAnswer::Hidden)),
+                (Some(_), true) => Err(invalid("graph.pending_voting.answer")),
             })
             .collect::<Wired<_>>()?,
     };

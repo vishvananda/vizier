@@ -710,6 +710,7 @@ fn dispatch_operation(
         ir::Operation::AddPhases { .. } => {
             super::game_action::add_phases(lowering, scope, operation)
         }
+        ir::Operation::RevealChoices { .. } if super::voting::reveals(scope, operation) => Ok(()),
         // Each needs a part of the game, or of this owner, that is absent.
         ir::Operation::DraftFromSpellbook { .. }
         | ir::Operation::RetargetEach { .. }
