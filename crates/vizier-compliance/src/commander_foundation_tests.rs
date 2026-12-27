@@ -310,9 +310,16 @@ fn hidden_commander_history_fences_reconstruction_and_preserves_player_view() {
     };
     let source = include_str!("../../../compliance/cases/foundation/commander/damage-threshold.mtg")
         .replace("\"+1/+1\": 12", "\"+1/+1\": 11")
-        .replace("state {", "state {\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a_island_1 { owner = A; controller = A; zone = battlefield; }")
-        .replace("B block [];", "B block [];\n  A pass priority;\n  B pass priority;\n  A cast oracle \"837182db-1bf3-4a2c-bd01-1af9d9873561\" targeting $leader;");
-    for added in ["\"+1/+1\": 11", "$a_island_1", "targeting $leader"] {
+        .replace("state {", "state {\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a_island_1 { owner = A; controller = A; zone = battlefield; }\n  card oracle \"837182db-1bf3-4a2c-bd01-1af9d9873561\" as $unsummon { owner = A; zone = hand; }")
+        .replace("B block [];", "B block [];\n  A pass priority;\n  B pass priority;\n  A cast $unsummon targeting $leader;\n  A choose for $unsummon choice 0 = [];");
+    // The owner declines the command zone (rule 903.9b), so the commander is
+    // hidden in a hand.
+    for added in [
+        "\"+1/+1\": 11",
+        "$a_island_1",
+        "targeting $leader",
+        "for $unsummon choice 0 = []",
+    ] {
         assert!(source.contains(added), "missing {added}\n{source}");
     }
     let parsed = parse_input(&source, "concealed-commander.mtg").unwrap();
