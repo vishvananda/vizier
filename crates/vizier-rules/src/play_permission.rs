@@ -478,11 +478,10 @@ impl PlayPermission {
             // One use of a permission of a permanent can be a land play.
             PlayFrequency::OnceEachTurn => match self.actions {
                 PlayActions::Spells | PlayActions::SpellsAsFlash => true,
-                PlayActions::LandsAndSpells => matches!(
+                PlayActions::Lands | PlayActions::LandsAndSpells => matches!(
                     self.cards,
                     PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith(_)
                 ),
-                PlayActions::Lands => false,
             },
             // A grant counts its land plays too. A permission of a player
             // for a time has one use, which ends it.

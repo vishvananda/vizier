@@ -48,3 +48,14 @@ fn another_echo_cost_stays_refused() {
         NodeCapability::Engine("no static offers an alternative to a keyword cost"),
     );
 }
+
+/// A share for each permanent type, and one for the land play.
+#[test]
+fn a_share_for_each_permanent_type_lowers() {
+    lowers(
+        "Creature — Elemental",
+        "During each of your turns, you may play a land and cast a permanent spell of each \
+         permanent type from your graveyard. (If a card has multiple permanent types, choose \
+         one as you play it.)",
+    );
+}

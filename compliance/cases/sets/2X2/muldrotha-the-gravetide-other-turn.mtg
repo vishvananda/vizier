@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.2X2.muldrotha-the-gravetide-other-turn";
+case = "No card of the graveyard can be cast during the turn of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Muldrotha, the Gravetide"];
+covers = ["601.3", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {green: 2, colorless: 1}; mana B = {};
+  card oracle "e4625704-1d52-44e4-804f-2f45644d76ac" as $muld { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aedcd2fb-813a-4915-b7b9-ac7479863462" as $satyr { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_A; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_A; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_B; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_B; }
+}
+
+actions {
+  B pass priority;
+  A cast $satyr choosing { mode_group 1 = [mode 701700]; };
+}

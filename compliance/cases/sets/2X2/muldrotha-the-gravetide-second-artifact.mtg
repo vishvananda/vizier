@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.2X2.muldrotha-the-gravetide-second-artifact";
+case = "After a creature and an artifact creature no artifact can be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Muldrotha, the Gravetide"];
+covers = ["110.4", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2}; mana B = {};
+  card oracle "e4625704-1d52-44e4-804f-2f45644d76ac" as $muld { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $third { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_A; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_A; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep_B; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top_B; }
+}
+
+actions {
+  A cast $bears;
+  A cast $thopter;
+  A cast $third;
+}

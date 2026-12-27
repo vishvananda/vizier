@@ -275,6 +275,7 @@ mod pay_ignore_tests;
 #[cfg(test)]
 mod pay_offers_tests;
 mod permanent_round;
+mod permission_types;
 mod permitted_after;
 mod piles;
 mod play_cards;

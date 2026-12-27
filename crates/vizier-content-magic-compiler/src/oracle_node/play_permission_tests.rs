@@ -244,11 +244,8 @@ fn a_permission_states_the_mana_that_replaces_the_mana_cost() {
 #[test]
 fn other_terms_of_a_permission_are_refused() {
     for text in [
-        // A second use limit would have to count the land play.
-        "Once during each of your turns, you may play a land from your graveyard.",
         "You may cast creature spells from your graveyard by paying 1 life in addition to paying their other costs.",
         "You may cast spells that have a cycling ability from your graveyard.",
-        "During each of your turns, you may play a land and cast a permanent spell of each permanent type from your graveyard.",
         "You may play lands and cast spells from your opponents' graveyards.",
     ] {
         let (path, result) = card("Enchantment", text);

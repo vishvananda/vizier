@@ -654,7 +654,10 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         }
         ir::Ability::Static { .. } => match super::crew_price::activation(ability) {
             Some(crew) => super::cost_alternatives::activated(lowering, &crew),
-            None => lower_static(lowering, ability),
+            None => match super::permission_types::shares(ability) {
+                Some(shares) => lower_shares(lowering, &shares),
+                None => lower_static(lowering, ability),
+            },
         },
         ir::Ability::PayToIgnore {
             subjects,
@@ -916,6 +919,18 @@ fn gap(lowering: &mut Lowering, ability: &ir::Ability, name: &'static str) -> Lo
 
 #[cfg(test)]
 mod land_prohibition_tests;
+
+/// The shares of one printed permission, which keep its text.
+fn lower_shares(lowering: &mut Lowering, shares: &[ir::Ability]) -> Lowered<NodeAbility> {
+    let parts = shares
+        .iter()
+        .map(|share| {
+            let node = lower_static(lowering, share)?;
+            Ok(super::group::part(node, super::group::PartRole::Printed))
+        })
+        .collect::<Lowered<Vec<_>>>()?;
+    Ok(super::group::printed_parts(parts))
+}
 
 fn lower_static(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
     if let Some((announcement, program)) = exert_on_attack(ability) {
