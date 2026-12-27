@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.harsh-judgment-creature-and-ability";
+case = "Combat damage of a red creature and damage of its ability are not damage of a spell, so Harsh Judgment leaves them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Harsh Judgment"];
+covers = ["112.1", "113.3b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {};
+  card oracle "1fa272bf-8759-4750-b40b-8e2f6972d570" as $harsh { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $harsh;
+  A choose for $harsh choice 0 = 4;
+  B attack [$goblin] at A hold;
+  B activate $pinger ability printed 1 targeting A;
+}
