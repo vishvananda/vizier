@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.webstrike-elite-x-permanent";
+case = "A permanent with X in its mana cost has mana value 0 for the cycling trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Webstrike Elite"];
+covers = ["202.3e", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "48a1d55e-0b71-4724-ab2a-6d2c87e86b5b" as $card { owner = A; zone = hand; }
+  card oracle "74027ba4-a6ba-4696-baf1-60ef0b27ee0a" as $chalice { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 0; };
+  A choose for $card choice 0 = [$chalice];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
