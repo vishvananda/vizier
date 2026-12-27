@@ -4,9 +4,14 @@
 //! is one reading of the turn history, tested as the event happens. Both
 //! counts include the events before the source entered (rule 603.2).
 
-use vizier_rules::{IntegerComparison, Operation, PlayerFact, Program, ProgramKind, ValueType};
+use vizier_rules::{
+    Capability, DamageSourceRole, DamagedRole, HistoryEvent, HistoryMoveQuery, HistoryReduction,
+    IntegerComparison, ObjectPredicate, Operation, PlayerFact, Program, ProgramKind, Register,
+    ValueType,
+};
 
 use super::super::bindings::Scope;
+
 use super::{
     Lowered, Lowering, NodeCapability, NodeTrigger, TYPE, TriggerControllerScope, TriggerEventKind,
     TriggerObservationCondition, TriggerSubject, ir, scope_of, spec,
@@ -263,6 +268,11 @@ pub(super) fn ordinal_value(
     {
         return first_attack(lowering, event, counted);
     }
+    if let ir::EventSpec::Damage(damage) = counted
+        && own_combat_damage_to_a_player(damage)
+    {
+        return damage_ordinal(lowering, counted, nth);
+    }
     if let ir::EventSpec::Spell {
         event: ir::SpellEvent::Cast,
         players,
@@ -381,6 +391,63 @@ pub(super) fn ordinal_value(
     Ok(NodeTrigger::single(spec, true))
 }
 
+/// Combat damage that this permanent deals to a player. One permanent deals
+/// combat damage to one player in one step (rule 510.1b), so each record of
+/// the history is one time.
+fn own_combat_damage_to_a_player(damage: &ir::DamageEvent) -> bool {
+    matches!(
+        damage,
+        ir::DamageEvent {
+            source_kind: ir::ObjectKind::Permanent,
+            sources: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+            recipients: ir::DamageRecipients::Players(ir::PlayerSet::All),
+            kind: ir::DamageKind::Combat,
+            grouping: ir::DamageGrouping::SourceRecipient | ir::DamageGrouping::Source,
+            subject: ir::DamageSubject::Source,
+        }
+    )
+}
+
+/// "Deals combat damage to a player for the first time each turn": the history
+/// keeps each damage with its source (rule 120.3).
+fn damage_ordinal(
+    lowering: &mut Lowering,
+    counted: &ir::EventSpec,
+    nth: u32,
+) -> Lowered<NodeTrigger> {
+    let mut trigger = lowering.field("event", |lowering| super::lower_event(lowering, counted))?;
+    let observation = trigger.spec.observation_condition.take().map(Box::new);
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
+        condition: Box::new(damage_count_is(nth)),
+        observation,
+    });
+    Ok(trigger)
+}
+
+fn damage_count_is(nth: u32) -> Program {
+    let mut scope = Scope::default();
+    scope.emitter.read_only();
+    let source = scope
+        .source_object()
+        .unwrap_or_else(|| scope.emitter.parameter(ValueType::Object));
+    scope.emitter.require(Capability::StateQuery);
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CountMoves {
+        out: count,
+        moves: HistoryMoveQuery {
+            event: HistoryEvent::DamageDealt {
+                combat: Some(true),
+                source: DamageSourceRole::Any,
+                to: DamagedRole::AnyPlayer,
+            },
+            reduction: HistoryReduction::Count,
+        },
+        predicate: Some(ObjectPredicate::SameObject(0)),
+        inputs: vec![source],
+    });
+    fail_unless_equal(scope, count, nth)
+}
+
 /// The acts that the turn history keeps once for each event.
 fn counted_act(event: ir::PlayerEvent) -> Option<PlayerFact> {
     if matches!(event, ir::PlayerEvent::GainsLife) {
@@ -438,6 +505,11 @@ fn count_is(fact: PlayerFact, nth: u32) -> Program {
     scope.emitter.read_only();
     let controller = scope.controller();
     let count = super::super::player_facts::read(&mut scope, controller, fact);
+    fail_unless_equal(scope, count, nth)
+}
+
+/// Close an event condition that holds when the count is `nth`.
+fn fail_unless_equal(mut scope: Scope, count: Register, nth: u32) -> Program {
     let nth = scope.emitter.constant(i64::from(nth));
     let holds = scope.emitter.register(ValueType::Bool);
     scope.emitter.push(Operation::CompareInt {
