@@ -62,3 +62,14 @@ fn an_aura_on_any_permanent_has_a_host_at_the_second_check() {
     );
     assert!(!refused(&source), "{:?}", source.oracle_text);
 }
+
+#[test]
+fn a_return_of_up_to_one_asks_whether_it_happened() {
+    let source = printed(
+        "Creature — Faerie Rogue",
+        "Flying\nWhen this creature enters, return up to one target non-Faerie, nonland \
+         permanent you control to its owner's hand. If a permanent was returned this way, \
+         put a +1/+1 counter on this creature.",
+    );
+    assert!(!refused(&source), "{:?}", source.oracle_text);
+}
