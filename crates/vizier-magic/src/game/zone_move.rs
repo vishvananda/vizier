@@ -163,7 +163,11 @@ pub(super) fn plan_from_library_top<'a>(
     // Library positions count from the bottom, and `length` is the top.
     let above =
         usize::try_from(from_top.saturating_sub(1)).map_err(|_| EngineFault::ProgramEvaluation)?;
-    let position = engine.objects_in(destination).len().saturating_sub(above);
+    // A card that is in this library already is taken out before it is put
+    // back, so the others are one fewer.
+    let library = engine.objects_in(destination);
+    let others = library.len() - usize::from(library.contains(&object));
+    let position = others.saturating_sub(above);
     *placement = RegionPlacement::Position(
         u32::try_from(position).map_err(|_| EngineFault::ProgramEvaluation)?,
     );
