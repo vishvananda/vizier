@@ -1035,6 +1035,10 @@ pub(in crate::game) struct Batch {
     pub count: i64,
     /// Whether these keep the copiable values of the creation that was asked.
     pub copy: bool,
+    /// Whether these stand for tokens that the instruction asked for, itself
+    /// or in place of them. What the instruction does with its tokens
+    /// applies to them.
+    pub asked: bool,
 }
 
 impl CountRules {
@@ -1086,13 +1090,14 @@ fn apply_token_rule(
     matching: &[bool],
     total: i64,
 ) -> Result<(), EngineFault> {
-    let added = |count: i64| {
+    let added = |count: i64, asked: bool| {
         rule.tokens
             .iter()
             .map(move |definition| Batch {
                 definition: *definition,
                 count,
                 copy: false,
+                asked,
             })
             .collect::<Vec<_>>()
     };
@@ -1108,11 +1113,15 @@ fn apply_token_rule(
                 }
             }
         }
-        CountChange::Also => batches.extend(added(total)),
-        CountChange::AlsoFixed(count) => batches.extend(added(i64::from(count))),
+        CountChange::Also => batches.extend(added(total, false)),
+        CountChange::AlsoFixed(count) => batches.extend(added(i64::from(count), false)),
         CountChange::Instead | CountChange::Each => {
+            let asked = batches
+                .iter()
+                .zip(matching)
+                .any(|(batch, matching)| *matching && batch.asked);
             extend(batches);
-            batches.extend(added(total));
+            batches.extend(added(total, asked));
         }
         // A token rule computes no number and states no form.
         CountChange::Computed { .. } | CountChange::Becomes(_) | CountChange::KindsOfSource => {
