@@ -6,7 +6,18 @@
     "7107"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.STH.invasion-plans",
+    "set.STH.invasion-plans-defender",
+    "set.STH.invasion-plans-leave-out",
+    "set.STH.invasion-plans-own-leave-out",
+    "set.STH.invasion-plans-their-turn",
+    "set.STH.invasion-plans-theirs",
+    "set.STH.invasion-plans-two-defenders"
+  ]
 }

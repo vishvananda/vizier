@@ -10,7 +10,20 @@
     "202"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.SOC.plargg-and-nassari",
+    "set.SOC.plargg-and-nassari-chooser",
+    "set.SOC.plargg-and-nassari-chosen",
+    "set.SOC.plargg-and-nassari-none",
+    "set.SOC.plargg-and-nassari-pick-land",
+    "set.SOC.plargg-and-nassari-pick-new",
+    "set.SOC.plargg-and-nassari-pick-old",
+    "set.SOC.plargg-and-nassari-twincast",
+    "set.SOC.plargg-and-nassari-upkeep"
+  ]
 }

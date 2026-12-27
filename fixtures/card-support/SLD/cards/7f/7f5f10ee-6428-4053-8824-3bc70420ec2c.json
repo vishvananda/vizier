@@ -6,7 +6,21 @@
     "1325"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MH3.estrid-s-invocation",
+    "set.MH3.estrid-s-invocation-artifact",
+    "set.MH3.estrid-s-invocation-aura",
+    "set.MH3.estrid-s-invocation-creature",
+    "set.MH3.estrid-s-invocation-declined",
+    "set.MH3.estrid-s-invocation-destroyed",
+    "set.MH3.estrid-s-invocation-donated",
+    "set.MH3.estrid-s-invocation-keep",
+    "set.MH3.estrid-s-invocation-partner",
+    "set.MH3.estrid-s-invocation-theirs"
+  ]
 }

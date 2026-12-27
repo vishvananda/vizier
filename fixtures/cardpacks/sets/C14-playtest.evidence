@@ -746,6 +746,13 @@
       "ruleset_hash": "2d0d70e0383092b542000eb26c68af51a718d2eaaed15fc4b1fbb341314f55b6"
     },
     {
+      "oracle_id": "54de4a7f-86f4-4029-80f7-bc25d6509cc8",
+      "structured_import_hash": "71c2ffaa1345b80d72b4cdbc48847529bd57e231cb1bc1c3c2b4fd835ba0c2cf",
+      "catalog_hash": "7bc1bcefbab58831ea64251eb24a53e20a448c6621fef7bf3628fac4485b705d",
+      "semantic_catalog_hash": "458f83508f54f2d00e55d0f1d332d9d8c908e2d2a127e39de28dd71373b0f700",
+      "ruleset_hash": "01ee3cbdbbd8b855d3db559fb64b35d24342e835905997326437ddb2d4f4dd49"
+    },
+    {
       "oracle_id": "55d8ac5b-622c-42a9-83dc-f2c1c6c2506f",
       "structured_import_hash": "1f08f48fe0d6f4d783e300caa1a6f9c7d249099e8b23803b5c2bc750538e79c5",
       "catalog_hash": "0609fd59a282a060103be788250c689f1238cc5e73fa8f4a3f7c304c06898d77",
@@ -1360,6 +1367,13 @@
       "catalog_hash": "dcd4f6683b9f7dec05225bc31f9a266183877aa451bbd3e0b62e646df54ee894",
       "semantic_catalog_hash": "8aa217e338f9106f4d938f92e9e3d381293e2d9374b544a8cd5f35f27cbf4c67",
       "ruleset_hash": "8f37f0b221b36268cb82eedcdb600b32f0b733542eba1195378b5f87aaba8740"
+    },
+    {
+      "oracle_id": "a554aa2c-d947-4fc6-929d-d5891f467615",
+      "structured_import_hash": "161e18a72848d508fe9a50770bf8d6ceba6502a9f79427178da497ead8f85951",
+      "catalog_hash": "7dfa05074abedc92a916091552a7dd564d75e5700b0502de68385d12313cc569",
+      "semantic_catalog_hash": "d980177d595d940ddadbda3e1fd286855203733358e8029661efc184ca039d13",
+      "ruleset_hash": "a5829096c61cf9fff2c6ac0b9833ece00c6a0c7dc7a04b4b4453fed76d54b872"
     },
     {
       "oracle_id": "a699c663-8131-4045-9265-a83e86609374",
@@ -2537,6 +2551,27 @@
       },
       {
         "subject": {
+          "oracle_id": "54de4a7f-86f4-4029-80f7-bc25d6509cc8",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.suspend.mana",
+        "carrier_hash": "7bc1bcefbab58831ea64251eb24a53e20a448c6621fef7bf3628fac4485b705d",
+        "location": "cost.suspend",
+        "span": {
+          "start": 32,
+          "end": 50,
+          "text": "Suspend 9—{2}{U}"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "55d8ac5b-622c-42a9-83dc-f2c1c6c2506f",
           "binding": {
             "kind": "frame",
@@ -2638,6 +2673,27 @@
           "start": 61,
           "end": 80,
           "text": "Flashback {5}{U}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "a554aa2c-d947-4fc6-929d-d5891f467615",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "7dfa05074abedc92a916091552a7dd564d75e5700b0502de68385d12313cc569",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 352,
+          "end": 398,
+          "text": "Nahiri, the Lithomancer can be your commander."
         }
       },
       {

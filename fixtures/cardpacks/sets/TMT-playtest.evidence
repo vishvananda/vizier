@@ -1054,6 +1054,13 @@
       "ruleset_hash": "11b280965b630800f38b66876906334e4ab3ffc577e70cf46b029be431521c1e"
     },
     {
+      "oracle_id": "dabd0867-ee3f-40cb-8314-b4a3966f8b24",
+      "structured_import_hash": "206d62f78fbef6ae9bf85129ce43e8a10ce0928ddec9aa007c1dcf8438d1bc10",
+      "catalog_hash": "b026641fe7035082ce6f39d41edf358fcbcda11a5ed4755511d0f3df78f806a1",
+      "semantic_catalog_hash": "f21a14f8792c01050a5b871140c8f0c7a7270f0fd662b574c48b88ec09c9f034",
+      "ruleset_hash": "f1375ab864aa76124dc8dcc70235030274c8b8c85fbde3346f9f2b13da95c2e6"
+    },
+    {
       "oracle_id": "decfde5e-ea53-4b15-8f69-51da7ef39d15",
       "structured_import_hash": "25b39075961e1019fbeb4b4c79b6e7bf08a746d3fd86a6086dd4b94e4d2682fd",
       "catalog_hash": "5ae790179c1aabac83fc2e4181baf0b91bc0472b2ffb7e18ce712e607ed1866f",
@@ -2008,6 +2015,27 @@
           "start": 0,
           "end": 9,
           "text": "Sneak {B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "dabd0867-ee3f-40cb-8314-b4a3966f8b24",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.sneak.mana",
+        "carrier_hash": "b026641fe7035082ce6f39d41edf358fcbcda11a5ed4755511d0f3df78f806a1",
+        "location": "cost.sneak",
+        "span": {
+          "start": 0,
+          "end": 15,
+          "text": "Sneak {3}{B}{B}"
         }
       },
       {

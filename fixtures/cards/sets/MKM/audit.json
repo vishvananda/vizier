@@ -877,7 +877,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:face-down entry of another player's card]",
+          "ability_clause": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2401,7 +2401,7 @@
       "name": "Yarus, Roar of the Old Gods",
       "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236",
       "status": "unsupported",
-      "provisional_route": "D",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -2411,15 +2411,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -3152,29 +3143,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Yarus, Roar of the Old Gods",
-          "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
         "ability:activated"
@@ -3196,7 +3164,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -3219,7 +3187,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition [engine:event card outside an instruction that tests its moment]",
       "semantic_fragments": [
@@ -3242,7 +3210,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.library_owner.ownerof [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3265,7 +3233,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.players.one.ownerof [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3288,7 +3256,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3311,7 +3279,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3334,7 +3302,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount.countobjects [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -3357,7 +3325,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3380,7 +3348,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3406,7 +3374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3432,7 +3400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -3458,9 +3426,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:face-down entry of another player's card]",
+      "normalized_template": "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3481,7 +3449,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3504,7 +3472,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.scope [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3527,7 +3495,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [binding:event player]",
       "semantic_fragments": [
@@ -3550,7 +3518,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -3576,7 +3544,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3616,7 +3584,6 @@
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:evidence threshold chosen on resolution]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:characteristic that a move does not record]",
         "instruction::effect at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:instruction after an uncommitted move]",
-        "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}] [engine:name or land type]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
@@ -3631,7 +3598,7 @@
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:cards of a sequence other than a fixed number from the top]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no collect evidence instruction beside another part of a payment]",
         "operation::keywordeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.action [engine:turning a set of objects face up]",
-        "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:face-down entry of another player's card]",
+        "operation::manifest at abilities[{number}].body.instructions[{number}].operation [engine:cloak of another library, or of a computed number of cards]",
         "operation::move at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this keyword action paid as an ability resolves]",
@@ -3643,10 +3610,10 @@
         "zonescope::players at abilities[{number}].ability.abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
+      "provisional_route": "B",
       "blocked_count": 24,
       "complete_unlock_count": 21,
-      "score": 23435,
+      "score": 23434,
       "blocked_cards": [
         {
           "name": "A Killer Among Us",

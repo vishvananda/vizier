@@ -417,6 +417,13 @@
       "ruleset_hash": "cae6d50094946e47495567fbab22ad57599e6b2a894ce7d6ecd499b874cdf174"
     },
     {
+      "oracle_id": "78e87805-19e3-415b-ad0b-3275183d7297",
+      "structured_import_hash": "6dcf81bb22bb5ac5a142dde4b5d7a563a3bd06d56a32315b90be9beb1d14f160",
+      "catalog_hash": "a1c101945a8bb0021de51cf4a5284f34e7997d6e40a5d58988219b20b8ca6a24",
+      "semantic_catalog_hash": "92fd75aa230dc22fa3ba48db1465cf6c42f52196178101394da5d5478dfe9c2e",
+      "ruleset_hash": "cd535428ef6afad8b51763e3e43001691cf2d2d51cd673c8a58c752aae75a713"
+    },
+    {
       "oracle_id": "7b2c7758-2b89-49ff-8838-8dc9880c7209",
       "structured_import_hash": "3b98406c7de84ab9cf5111cf769a2d71e50846a94e3cf08686ed8bc716f92d5e",
       "catalog_hash": "ff9958c125fdf7b1beb59c19ff0738e7b301464f1e66471e31b4adc509316af5",
@@ -898,6 +905,13 @@
       "catalog_hash": "523242eeb134e1047bdec6de41e7f9efb72e3fc3d531816b32994742f27600f2",
       "semantic_catalog_hash": "b5067b63a9d725f45e3578c069e3ed1d55b3e378320cec7b8b8ff4e9fbd422c9",
       "ruleset_hash": "22df5b96fb7818bde79e71ead59fdda2fe77ae887964b50f3b8ba8cc743c3210"
+    },
+    {
+      "oracle_id": "f5af6d60-decd-4e04-8841-da2d3000a405",
+      "structured_import_hash": "9346e7827ad0c98b05b94f8abf2adf08b071cbf0ea7eef88aa89fbee773c8d19",
+      "catalog_hash": "5861bf3654cd40556d08e4ae703fcc6f906fd7d04aa8829805a0b53d62cfc5e8",
+      "semantic_catalog_hash": "e64029a5a71abd40664e3d2c0bc181f9905c0bc258d9900bd3d105793992a837",
+      "ruleset_hash": "12fddb60f8c20d1c7c176d1f3cc04afc3bead1fa292c884c16f2d40c090f107f"
     },
     {
       "oracle_id": "f6209f18-9f40-44b4-9a8c-3445eda89928",
@@ -1441,6 +1455,27 @@
           "start": 0,
           "end": 27,
           "text": "Kicker {2}{U} and/or {2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "f5af6d60-decd-4e04-8841-da2d3000a405",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "5861bf3654cd40556d08e4ae703fcc6f906fd7d04aa8829805a0b53d62cfc5e8",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 29,
+          "text": "Kicker—Sacrifice two lands."
         }
       },
       {

@@ -2707,15 +2707,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
           "semantic_fragments": [
             "ability:activated"
@@ -4030,29 +4021,6 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trap the Trespassers",
-          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -4074,7 +4042,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:election to cast without paying the mana cost]",
       "semantic_fragments": [
@@ -4097,7 +4065,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -4120,7 +4088,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4143,7 +4111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -4166,7 +4134,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -4189,7 +4157,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4212,7 +4180,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount [engine:no vote in this program]",
       "semantic_fragments": [
@@ -4263,7 +4231,6 @@
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-        "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
         "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
         "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
@@ -4287,7 +4254,7 @@
       "provisional_route": "B",
       "blocked_count": 29,
       "complete_unlock_count": 24,
-      "score": 26940,
+      "score": 26939,
       "blocked_cards": [
         {
           "name": "Archivist of Gondor",

@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 16
+    "parsed": 261,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -445,19 +445,9 @@
     {
       "name": "Dragon's Prey",
       "oracle_id": "86cb340f-ef06-4be9-b457-703784387dbe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dragonback Assault",
@@ -2209,34 +2199,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dragon's Prey",
-          "oracle_id": "86cb340f-ef06-4be9-b457-703784387dbe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dragon's Prey",
-          "oracle_id": "86cb340f-ef06-4be9-b457-703784387dbe"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -2263,7 +2225,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
       "semantic_fragments": [
@@ -2291,7 +2253,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
@@ -2319,7 +2281,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
       "semantic_fragments": [
@@ -2347,7 +2309,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
       "semantic_fragments": [
@@ -2378,7 +2340,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
@@ -2409,7 +2371,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -2440,7 +2402,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2471,7 +2433,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -2504,7 +2466,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
       "semantic_fragments": [
@@ -2530,7 +2492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -2553,7 +2515,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
       "semantic_fragments": [
@@ -2576,7 +2538,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -2599,7 +2561,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2625,7 +2587,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2648,7 +2610,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2676,7 +2638,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2706,7 +2668,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
         "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
         "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
         "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
@@ -2720,18 +2681,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10011,
+      "blocked_count": 9,
+      "complete_unlock_count": 8,
+      "score": 8910,
       "blocked_cards": [
         {
           "name": "Call the Spirit Dragons",
           "oracle_id": "3ceb23f5-abb1-4569-a1e4-1eed9a9babcf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dragon's Prey",
-          "oracle_id": "86cb340f-ef06-4be9-b457-703784387dbe",
           "remaining_blocker_count": 0
         },
         {
@@ -2779,10 +2735,6 @@
         {
           "name": "Call the Spirit Dragons",
           "oracle_id": "3ceb23f5-abb1-4569-a1e4-1eed9a9babcf"
-        },
-        {
-          "name": "Dragon's Prey",
-          "oracle_id": "86cb340f-ef06-4be9-b457-703784387dbe"
         },
         {
           "name": "Glacierwood Siege",

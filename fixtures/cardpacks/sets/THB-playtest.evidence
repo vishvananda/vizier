@@ -578,6 +578,13 @@
       "ruleset_hash": "d5e8b119eaec6ae487d98e1b4e3929a372fd098d7e5c63d26a8710cfe022d52c"
     },
     {
+      "oracle_id": "4d6e38f6-480b-4f81-a5d4-342fc45e39b0",
+      "structured_import_hash": "6e74351fb8be769b3b94ec69274ded085510c8738d3f113a61580cb6b8d133eb",
+      "catalog_hash": "f79ffaeaf1f85f0d6fe7c71d0aba522f6c8be40ea4cc05547a681b84ae29ec00",
+      "semantic_catalog_hash": "63e69880281eae125a5227abe460f7dd8f5d83d443db624e39f83c127e668e14",
+      "ruleset_hash": "0777ecf9fa04dd706587fa044b0070ae7f2178a1b6831acc7fbd3b25d2097518"
+    },
+    {
       "oracle_id": "4de1319f-b3c7-42d4-9342-3e9c4f526ee0",
       "structured_import_hash": "4fc34adad4fc4959d2284144c8767d534797cb91e9d7c795c8e3c8ce0527171f",
       "catalog_hash": "96c68006b83411d631fb7a61ffc7661d783ad7c477dd4de9942880579e14f2cf",
@@ -1243,6 +1250,13 @@
       "ruleset_hash": "b8922b98d59401acb7c10592412fba81f3fe968f7005a6a8f78a7f5ae6e46e2a"
     },
     {
+      "oracle_id": "a44955e7-f1ad-41b9-b93d-0a980ac341d8",
+      "structured_import_hash": "3b623d9e57d38e375740f39ab3fdafa574dc8b6cf0af19ca2df8272836affd90",
+      "catalog_hash": "168cea3c2c824829215ae5bef8b8df672ba974334624cd724318e212b42701f1",
+      "semantic_catalog_hash": "b3c7b3f9a612dd3059026fad367f85662816ba6fd1b31de253cd9190163770d4",
+      "ruleset_hash": "636ea385b2c41e73267b0bdc0d12175d5b157ba6b7d9a450c6f69f536682b165"
+    },
+    {
       "oracle_id": "a5270cf7-1eb3-4907-9f47-d787f61940d3",
       "structured_import_hash": "a371dbe68cc71fffd033f36dbf5ef5e24a8bb786ad6302d911c07bd76bb158c6",
       "catalog_hash": "1003ffcac63328f2231dfc8ac4d8b99124f72246557a2e9048aeab31e9403682",
@@ -1521,6 +1535,13 @@
       "catalog_hash": "ebfe74bb07eda5a5479e7a280cb023cc2d59f320af58e52af3709b002203c73b",
       "semantic_catalog_hash": "99c25802872c253e9d0115a490f4d39d6319efb045df295f7ac6a1eb78cc0be9",
       "ruleset_hash": "77ac89b83899455942568441e302f4cb9db788af602fc250cdcc1c6a4c2d2e2f"
+    },
+    {
+      "oracle_id": "e078585e-7058-4746-a884-3c9a14630a1b",
+      "structured_import_hash": "df024cbc6ecb52bff7fd813fc5e375e91906b304dcc3f6322fb633ed3df32346",
+      "catalog_hash": "b8b3b392ae771c528a71ecc204669cd0e7134f5c1969e8babfaffca9cb147c5a",
+      "semantic_catalog_hash": "74d23bc9e099e694a38680de13679181a72327929d37df44711d742128607bf2",
+      "ruleset_hash": "c356fec0b63fb5a2c6cb68344d2ed78ae6d27e5d73cb82697c2283b86d80be48"
     },
     {
       "oracle_id": "e0f23e7e-2858-4f5e-9dd5-8a0ba934a048",
@@ -2295,6 +2316,27 @@
           "start": 43,
           "end": 104,
           "text": "Escape—{3}{R}, Exile three other cards from your graveyard."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "a44955e7-f1ad-41b9-b93d-0a980ac341d8",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.escape.mana-exile",
+        "carrier_hash": "168cea3c2c824829215ae5bef8b8df672ba974334624cd724318e212b42701f1",
+        "location": "cost.escape",
+        "span": {
+          "start": 0,
+          "end": 61,
+          "text": "Escape—{5}{B}, Exile three other cards from your graveyard."
         }
       },
       {

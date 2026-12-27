@@ -277,6 +277,13 @@
       "ruleset_hash": "43956a596295ce3d3138ce2b24e1a9de8f3cc9b46ccc524a03801ae9a554cf02"
     },
     {
+      "oracle_id": "37a2a31d-51e6-4c07-b4c2-b206ad40eb42",
+      "structured_import_hash": "cf99814d08969a564534b08c9ca10b6b835008ef69301505236094e3ebcd736a",
+      "catalog_hash": "95e9b0db242c849c3fac5868b0626be2276971b0ca02dbc29e23a1cf2b56bc02",
+      "semantic_catalog_hash": "a527de8a521b50af2ec8dadbc7b8bef21d07242d857dcd9c66213eb1a769da4d",
+      "ruleset_hash": "3fae8d5e30e8f837a1065ef4fd67c324329358dca5167d955da480c3381f3e5f"
+    },
+    {
       "oracle_id": "38c83332-2d21-450c-ae97-34109b565f59",
       "structured_import_hash": "689761686df97661b53df20a2701f557c7d0c72599985084a2930c5014a56695",
       "catalog_hash": "959299bf047049ee72551e53cf8165bb37ab92760baa1110c4f2ac46019ef8b7",
@@ -646,6 +653,13 @@
       "catalog_hash": "917f46903980b9adfb663072aa5f131f4dc88ec2d0e385f51f9b6339256d9caa",
       "semantic_catalog_hash": "ae2c8ccf86edba3229c684237f7b9176a1e4957ca13398f2b356b40ca05d0f6f",
       "ruleset_hash": "aa222deea4d64169c97d483615639b30171ae7d0b1fb73c6cbb4a0c26c1034bc"
+    },
+    {
+      "oracle_id": "8687948c-456b-495b-9b31-f818c65624b6",
+      "structured_import_hash": "0772c289e3f3af179316eece8484486d4eeeafc801667eaca26095b3cf8abd0d",
+      "catalog_hash": "ef48b1254a165cd7c43b8e9803277a9194f772f6df25e2a57a82750db999fb53",
+      "semantic_catalog_hash": "f975e0020e36824757d4170a2e3be1a48455529f0937a7c2479c84a49057d971",
+      "ruleset_hash": "afa2e6b18816f3586fd3cee7c4f2218ae4b56aa712202c15b6b13420cc5a67b8"
     },
     {
       "oracle_id": "86f7d513-1f5f-4551-83e6-56d24da5ab39",
@@ -1194,6 +1208,13 @@
       "ruleset_hash": "43326c289fc254e7a0a478aff96da886fb7964306d489a34381f9e1c76bc8bbc"
     },
     {
+      "oracle_id": "f9485c76-122d-4faf-9194-b84ed9c41378",
+      "structured_import_hash": "430ab69b97e3872fe131621d0bfd6fb1a7f56c496831db558901a06da751a713",
+      "catalog_hash": "2a1d78f0a2b26457ed72118865712ecc1faf033311f2ab63d6b8ae9f9f0f9c8c",
+      "semantic_catalog_hash": "b760e3ca909b3786c2c2669b756faff77887a6f5e8077a2ff5aba4e91db192e0",
+      "ruleset_hash": "261485b7d0ae6c02bf4c5e3162422f6675ad35f8c7b48a166d4ee11d7f33ca3f"
+    },
+    {
       "oracle_id": "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982",
       "structured_import_hash": "34a6cbe148d7b419372c1f36ab15de6641e349599640e2546e4551461a37b25c",
       "catalog_hash": "963d12b6e6d2c394c60d4dc836c410ac10c50b529e3a8f5f405a9411323b431e",
@@ -1220,6 +1241,13 @@
       "catalog_hash": "e0575d0fc4ab5d66dbfeff3bf87c7702446eab86320b4d1dc061c80a3ecc1f0f",
       "semantic_catalog_hash": "7f39e8ba75f6bb12febcf961116f9cabeed411273d625e6b5b468ea7e2432f87",
       "ruleset_hash": "2f9048186c82ea7c6c7fd7fb0741da87efde237f8cd8ef3a40ed278b573e2276"
+    },
+    {
+      "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2",
+      "structured_import_hash": "679d8a8a485cf67eaeeb7f67ee3dc55b8731a36d7ff62d3c9746a25f844a1492",
+      "catalog_hash": "a1b5dff9874b17ccf9940766d7955cbc57b27f5aa336b41c5ef4559859c66bbb",
+      "semantic_catalog_hash": "bd74c480bf95b8f65940271f0523e3b1c50459630667a63bfb41d2597bcb6f57",
+      "ruleset_hash": "03d22e24cba15d47b24cda262df47bf2e76c2b193ddcc7b1ad1f9abbad293576"
     },
     {
       "oracle_id": "fd1b4523-2399-4771-89bf-1d65f5d67056",
@@ -1637,6 +1665,27 @@
           "start": 440,
           "end": 486,
           "text": "Dihada, Binder of Wills can be your commander."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "f9485c76-122d-4faf-9194-b84ed9c41378",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "2a1d78f0a2b26457ed72118865712ecc1faf033311f2ab63d6b8ae9f9f0f9c8c",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 347,
+          "end": 386,
+          "text": "Jared Carthalion can be your commander."
         }
       }
     ]

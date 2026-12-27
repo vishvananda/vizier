@@ -8,8 +8,8 @@
   },
   "card_count": 373,
   "status_counts": {
-    "parsed": 344,
-    "unsupported": 29
+    "parsed": 346,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -57,19 +57,9 @@
     {
       "name": "Ainok Strike Leader",
       "oracle_id": "8c1fda45-09f1-4b58-a487-e11c868e1357",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aligned Heart",
@@ -2199,33 +2189,9 @@
     {
       "name": "Slaughter the Strong",
       "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Smoldering Marsh",
@@ -3085,34 +3051,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ainok Strike Leader",
-          "oracle_id": "8c1fda45-09f1-4b58-a487-e11c868e1357"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ainok Strike Leader",
-          "oracle_id": "8c1fda45-09f1-4b58-a487-e11c868e1357"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
       "semantic_fragments": [
         "ability:activated"
@@ -3139,7 +3077,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3167,7 +3105,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3195,7 +3133,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
       "semantic_fragments": [
@@ -3223,7 +3161,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3251,7 +3189,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3279,7 +3217,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].ability.changes[{number}].grantability.amount [engine:attachment of a source that left]",
       "semantic_fragments": [
@@ -3307,7 +3245,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:card of a countered spell]",
       "semantic_fragments": [
@@ -3335,7 +3273,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::exileuntilmatches at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:cards that a scan matched without an arrival record]",
       "semantic_fragments": [
@@ -3368,7 +3306,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -3401,7 +3339,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3432,7 +3370,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3460,7 +3398,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -3488,7 +3426,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
@@ -3516,7 +3454,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -3544,7 +3482,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
       "semantic_fragments": [
@@ -3572,7 +3510,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
       "semantic_fragments": [
@@ -3600,7 +3538,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -3628,7 +3566,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -3661,7 +3599,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
       "semantic_fragments": [
@@ -3689,7 +3627,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -3715,7 +3653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3738,7 +3676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3761,7 +3699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3789,7 +3727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3812,7 +3750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3838,58 +3776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -3912,7 +3799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3940,7 +3827,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3963,7 +3850,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -3989,7 +3876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4020,7 +3907,6 @@
       ],
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:last known stack record]",
-        "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
@@ -4032,7 +3918,6 @@
         "objectref::attachedto at abilities[{number}].ability.changes[{number}].grantability.amount [engine:attachment of a source that left]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:card of a countered spell]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
@@ -4047,15 +3932,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 19,
-      "score": 21325,
+      "blocked_count": 21,
+      "complete_unlock_count": 18,
+      "score": 20123,
       "blocked_cards": [
-        {
-          "name": "Ainok Strike Leader",
-          "oracle_id": "8c1fda45-09f1-4b58-a487-e11c868e1357",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Baral and Kari Zev",
           "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c",
@@ -4142,11 +4022,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Transcendent Dragon",
           "oracle_id": "e83a629e-2d74-48e2-ad4d-f390067cc51a",
           "remaining_blocker_count": 0
@@ -4168,10 +4043,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Ainok Strike Leader",
-          "oracle_id": "8c1fda45-09f1-4b58-a487-e11c868e1357"
-        },
         {
           "name": "Baral and Kari Zev",
           "oracle_id": "386a6fa7-db5b-4e82-bd25-fd86d910ed0c"
@@ -4422,33 +4293,6 @@
         {
           "name": "Redoubled Stormsinger",
           "oracle_id": "792c4d38-41e6-49eb-bd4e-de0a5ac8330f",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
           "remaining_blocker_count": 1
         }
       ],

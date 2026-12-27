@@ -1460,6 +1460,13 @@
       "ruleset_hash": "5ac4ba0e07f52cc374bb127710b4274ba8dfe4a41839f6681245d0183c3d655b"
     },
     {
+      "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
+      "structured_import_hash": "e9a86aa5dcaaad3cee5c78ea44f37c0da1b24fc8a145656911a7952df0bd585a",
+      "catalog_hash": "70fd9a7916e458a89d6f706e44047b80e1b15993d74f78cec58dc5c268c6021f",
+      "semantic_catalog_hash": "e8e7064906f921de7a7ae90c8a0bddfa361e1399e31a6885898524605da11734",
+      "ruleset_hash": "0004af8fa1b557c201a2a10d67001b345d7b1b760d7217fd20e60f542c20e2b6"
+    },
+    {
       "oracle_id": "7ac1aab0-9d2d-4fb7-b0bb-0af3e6d665db",
       "structured_import_hash": "848be6cbf2e4c09bdfc5cff1a1b0abd82c3d4b8bc6a79613af3586439d8030dd",
       "catalog_hash": "8cb17012d4f15ec69a3589bb8a1961ccb4a980534ac94655d708014bd7cadd4b",
@@ -2265,6 +2272,13 @@
       "ruleset_hash": "ad9d4b8366caf5315bfee7e33d06f6281381620d0cf4e0f20bd4544c42be07c3"
     },
     {
+      "oracle_id": "b4dbbf56-d7df-4183-bb48-cfc6b4d0468f",
+      "structured_import_hash": "2ea1088aac9a698c7dbecac2b2e5d729fcb7ff1cc609b20986f697229bfcaab6",
+      "catalog_hash": "eb135bf36d776dc5723b4c9a8326885b6113bd2f84e31e2205ea1e3971f392d8",
+      "semantic_catalog_hash": "ca92c6e2fc1c59ed4275024fff43e661cb8b923a118058083db79c02878b6c9d",
+      "ruleset_hash": "52bd055abbc84697c9b1a8797d761d55e88ab32dd7859b6b80977153ec74ebc9"
+    },
+    {
       "oracle_id": "b544f690-e4bf-4a5b-984d-9256518fd574",
       "structured_import_hash": "6b95f010dd72c22907f3404cf102bbcfd8989bc505920c69d6dd36a78dcd3f38",
       "catalog_hash": "2568c141d27f65868bfe38ec05bc4f2b99b65ebe05ed37c3388ec28253570f9d",
@@ -2769,6 +2783,13 @@
       "ruleset_hash": "723baccaee97d2d7ca13859b0e17d52c9af1216cc2f4b89be4622ce96c2eee04"
     },
     {
+      "oracle_id": "ddf38a32-302a-4658-9eaf-b813ebe275c9",
+      "structured_import_hash": "10aea332967babcf18545c05ea988bb42c34a5a9a4ab7003bfaa2a06df50a879",
+      "catalog_hash": "45dca1dd303e23ab83c5c56d29668b66db3bbd30c1d56d7c6bdca0f2b3f31145",
+      "semantic_catalog_hash": "b5fd2cb23f5cbe415f9e7403dc0013105b5f88c50abc77d4e9286e5d9b0b80ee",
+      "ruleset_hash": "a7d280e6ea6e62dd0b31466c6f8ed7f6cc963f253bf248f98e187abd081157de"
+    },
+    {
       "oracle_id": "df317532-7d36-40fd-938f-e972749c8792",
       "structured_import_hash": "54f583587fbb5c71e6bf2e31b45513b9041db0810f421b1aaffb062318d3daed",
       "catalog_hash": "17acf41091ee5db17fb8089b1eaeff02117eb0e05ea5a3db4343c46f78db1994",
@@ -3229,6 +3250,13 @@
       "catalog_hash": "0802c20d01214d2ebce295871267998fe6202808dfe8bd0cc5fccd2bd03499ed",
       "semantic_catalog_hash": "fe802bddc041b70ab9fe4f07b416317d831889cfe8584499d7fa300256789bd4",
       "ruleset_hash": "edfb12e9efe14849628f02fb585b2d3a92f8963dc4ed0bc4b7963e71c7287bb3"
+    },
+    {
+      "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2",
+      "structured_import_hash": "7f89e917e3ffadb3157d8df06bf09eeddd70fcdd499a9841ce388b1b8d90ae52",
+      "catalog_hash": "7efc3374f575fafdaa1ee8343db440669e6ed9a8632a32f31ac5a6b64a277421",
+      "semantic_catalog_hash": "bd74c480bf95b8f65940271f0523e3b1c50459630667a63bfb41d2597bcb6f57",
+      "ruleset_hash": "03d22e24cba15d47b24cda262df47bf2e76c2b193ddcc7b1ad1f9abbad293576"
     },
     {
       "oracle_id": "fd949f82-fc10-4e37-8aa9-6c7569fe3c55",
@@ -4345,6 +4373,27 @@
         "span": {
           "start": 119,
           "end": 126,
+          "text": "Partner"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "ddf38a32-302a-4658-9eaf-b813ebe275c9",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 2,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "45dca1dd303e23ab83c5c56d29668b66db3bbd30c1d56d7c6bdca0f2b3f31145",
+        "location": "deck-restriction.partner",
+        "span": {
+          "start": 104,
+          "end": 111,
           "text": "Partner"
         }
       },

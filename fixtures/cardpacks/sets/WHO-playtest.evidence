@@ -571,6 +571,13 @@
       "ruleset_hash": "800eb085f2e3292acb68d97b8ff890130c498389558867eebd4afeac1c216905"
     },
     {
+      "oracle_id": "4ae972ea-d5d8-4064-9d91-5b2040d7dcbf",
+      "structured_import_hash": "26c0f54d8209f6bdde4a4b182aef7ef0e9b9b58914e2de727497a9ff029b0f2c",
+      "catalog_hash": "2cbf4fefd55bf26fe2db8ae71db58a5dd4254659f5e344cfe33b4efd4a5e549d",
+      "semantic_catalog_hash": "cd70d4c7f3a9755c9738bfe445914c1e88feea23b2c06ce82dcb0b2012dea362",
+      "ruleset_hash": "eb3352c06113d152a9e9990256435487ee3c08d8baa0d0e1d1f4b5ad3a6ee958"
+    },
+    {
       "oracle_id": "4c0a0448-b9d6-43a0-8549-64066dac63f0",
       "structured_import_hash": "24a49850e20c01e3e1d52bdc148ece9e2f839d416b5c569463997ef30506812b",
       "catalog_hash": "4894d846ea864c4f3398d24341ea3d92ef238c1dc0fd825e2b85abc0261ae938",
@@ -1264,6 +1271,13 @@
       "ruleset_hash": "20f230d8c54efb8637cd635a2d995b6a501e09b56218ac0c78f82620d6fddfbc"
     },
     {
+      "oracle_id": "acef7666-53b1-43c5-8107-236bea22a8b3",
+      "structured_import_hash": "4166f2cde122365d03ca38c6520523ea382c6081adb6bb33ccf2095306dc32f6",
+      "catalog_hash": "e12867560035de3968e4f057e9cbde065337bb6e8bb8af28cbf0206cc898bfaa",
+      "semantic_catalog_hash": "8c4ac23ee46d8f96b448df98c8b809f4c2c0e06f3aea3bc143d4fd96fba4fb6b",
+      "ruleset_hash": "adb0be824a22c52e3e926610edafdd82a42207c9caee7f9697a19a13f0848bce"
+    },
+    {
       "oracle_id": "ad9d969e-def5-45a3-b65b-0c776f62ef0e",
       "structured_import_hash": "55400aab82b3a9d44bda320411fcccd58538d861741249f0899fc86c66d63b16",
       "catalog_hash": "8c691fcb344518f708b8a837b86d9ee89a6ed313ba2d50ed5f85f282fb2f5cb9",
@@ -1637,8 +1651,8 @@
     {
       "oracle_id": "ef7fce1b-0d95-4f92-a8ad-09d9756fa0e4",
       "structured_import_hash": "136ac19bd98b62b9279475aa1d682f600802071e46752d4bb19cc8936b2d01de",
-      "catalog_hash": "dee1d3e1f555479dcba3e72c9935efb757f61a0af2c461f8789c58885e253916",
-      "semantic_catalog_hash": "1ea206df7a2dd376a3f6823a4b1278b0a6d111f23dd1a0bbd40b680037d33441",
+      "catalog_hash": "417c6558f1a3f4f27584b91ad2ea5b6d6af394b8a86035433957da7e813d2313",
+      "semantic_catalog_hash": "aa937d34147da67b0ea64279efc5e3163dfd5a2e62aaba6c1510bb1ebff517bd",
       "ruleset_hash": "ad33d751d9fdefe1d8b8afaf1d222dc9569f39389cc0ff924aaf3fbfc222cfb7"
     },
     {
@@ -2141,6 +2155,27 @@
           "start": 0,
           "end": 24,
           "text": "Partner with Jenny Flint"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "4ae972ea-d5d8-4064-9d91-5b2040d7dcbf",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "2cbf4fefd55bf26fe2db8ae71db58a5dd4254659f5e344cfe33b4efd4a5e549d",
+        "location": "deck-restriction.partner",
+        "span": {
+          "start": 124,
+          "end": 142,
+          "text": "Doctor's companion"
         }
       },
       {

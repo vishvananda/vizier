@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 137,
-    "unsupported": 6
+    "parsed": 138,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -639,28 +639,9 @@
     {
       "name": "Reins of Power",
       "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Revenant",
@@ -1248,29 +1229,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -1292,30 +1250,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:a new target that the effect names]",
       "semantic_fragments": [
@@ -1341,7 +1276,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -1374,17 +1309,15 @@
         "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
         "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
-        "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
         "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5508,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4406,
       "blocked_cards": [
         {
           "name": "Dream Halls",
@@ -1394,11 +1327,6 @@
         {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f",
           "remaining_blocker_count": 0
         },
         {
@@ -1420,10 +1348,6 @@
         {
           "name": "Portcullis",
           "oracle_id": "6230c179-0263-4fa4-b0ff-f2cb621de147"
-        },
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
         },
         {
           "name": "Volrath's Laboratory",

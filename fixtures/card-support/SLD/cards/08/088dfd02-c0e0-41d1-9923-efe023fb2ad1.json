@@ -7,7 +7,20 @@
     "2066"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.CSP.counterbalance",
+    "set.CSP.counterbalance-caster",
+    "set.CSP.counterbalance-decline",
+    "set.CSP.counterbalance-land",
+    "set.CSP.counterbalance-other-value",
+    "set.CSP.counterbalance-split-half",
+    "set.CSP.counterbalance-split-revealed",
+    "set.CSP.counterbalance-x-revealed",
+    "set.CSP.counterbalance-x-stack"
+  ]
 }

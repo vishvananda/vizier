@@ -459,6 +459,13 @@
       "ruleset_hash": "6c6bd10671ab1159422bec8a68152de3f7f321a6f4ec5741ca537f2480b0e55a"
     },
     {
+      "oracle_id": "8f262a8b-2553-45c9-b37f-218a5547fcff",
+      "structured_import_hash": "b8ca94bbc6310cc52f06517ecbd6d6fe0dc0349b6ac8a6ad1f63323bd554e4fa",
+      "catalog_hash": "f23952bc627830c739c9b2fd54c8c0b51e0b57ce08898a27f20529305eeb9a97",
+      "semantic_catalog_hash": "8c46a38d25f4da01e9bd09cb85b89958717e96289089aa9df522e83c2113ea4c",
+      "ruleset_hash": "90def5d34796332531d25f99966a6d374e6768bef6ccbcb1ddee4322773567c8"
+    },
+    {
       "oracle_id": "938f48a9-766e-41d3-a425-9c3a6adf675b",
       "structured_import_hash": "9f23880d5311b28354662acc5f01c721035232388277796627041aae9a282365",
       "catalog_hash": "682e2849279092c0b075d0c6bf5dcbe782556b0d691d4072ceda02339d947c72",
@@ -1315,6 +1322,27 @@
           "start": 82,
           "end": 137,
           "text": "Flashback—Tap an untapped white creature you control."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "8f262a8b-2553-45c9-b37f-218a5547fcff",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "f23952bc627830c739c9b2fd54c8c0b51e0b57ce08898a27f20529305eeb9a97",
+        "location": "cost.flashback",
+        "span": {
+          "start": 109,
+          "end": 151,
+          "text": "Flashback—{R}{R}, Sacrifice X Mountains."
         }
       },
       {

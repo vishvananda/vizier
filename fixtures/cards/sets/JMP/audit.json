@@ -8,8 +8,8 @@
   },
   "card_count": 460,
   "status_counts": {
-    "parsed": 452,
-    "unsupported": 8
+    "parsed": 453,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -811,28 +811,9 @@
     {
       "name": "Draconic Roar",
       "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dragon Fodder",
@@ -3477,29 +3458,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Draconic Roar",
-          "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
       "semantic_fragments": [
         "ability:activated"
@@ -3521,7 +3479,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -3544,30 +3502,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Draconic Roar",
-          "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3593,7 +3528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
@@ -3616,7 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3639,7 +3574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3662,7 +3597,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3692,13 +3627,11 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
         "attackdefenders::players at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
         "eventspec::object at abilities[{number}].event.events[{number}].event [engine:group of simultaneous events of this kind]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].ability.intervening_if.condition.left [engine:history total inside a player loop]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
         "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
@@ -3707,18 +3640,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7812,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6710,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
           "oracle_id": "34dd789c-4d80-4ccc-a4f7-2e5388a9689d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Draconic Roar",
-          "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e",
           "remaining_blocker_count": 0
         },
         {
@@ -3756,10 +3684,6 @@
         {
           "name": "Angelic Arbiter",
           "oracle_id": "34dd789c-4d80-4ccc-a4f7-2e5388a9689d"
-        },
-        {
-          "name": "Draconic Roar",
-          "oracle_id": "843af5d3-447e-40e4-a562-f5a7ed09ca3e"
         },
         {
           "name": "Inniaz, the Gale Force",

@@ -39,6 +39,13 @@
       "ruleset_hash": "23fe9ac5c79a708ea3778003b6f5fe31ed0d43e4588e608c84799b6f61fe9551"
     },
     {
+      "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+      "structured_import_hash": "f220eb9bd79f437b64006214dcdb19a7aa51bd01ee21b08f2aa8f89e3005afcc",
+      "catalog_hash": "a303257af23fcdbd03ba138c04992d09faec21fdd04ef3d0011bd82510dc52d1",
+      "semantic_catalog_hash": "083e5bb4530e9ba3114c2b348550c1d700b28f8bf09e00dcb45c6fd402d214ab",
+      "ruleset_hash": "147c3239a935b1bdc8b399ebebd72794fca6bfd0d2d7c8efb1756bfaad21bbf7"
+    },
+    {
       "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
       "structured_import_hash": "198358f6cab43ed1b00c88a6510bfde246e4f6d17a08b9d64ad5533709e22236",
       "catalog_hash": "1dfb266b7ada2dd05457c505ae09895c0b63c53d820731e231c02cbe399827b2",
@@ -370,6 +377,27 @@
           "start": 0,
           "end": 31,
           "text": "Partner with Blue, Loyal Raptor"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "a303257af23fcdbd03ba138c04992d09faec21fdd04ef3d0011bd82510dc52d1",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 39,
+          "text": "Partner with Owen Grady, Raptor Trainer"
         }
       }
     ]

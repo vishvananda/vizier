@@ -8,8 +8,8 @@
   },
   "card_count": 327,
   "status_counts": {
-    "parsed": 313,
-    "unsupported": 14
+    "parsed": 314,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1785,28 +1785,9 @@
     {
       "name": "Reins of Power",
       "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Reliquary Tower",
@@ -2919,29 +2900,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -2968,7 +2926,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2991,7 +2949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3017,7 +2975,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3040,7 +2998,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3066,30 +3024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].power.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3112,7 +3047,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].changes[{number}].toughness.countplayers.intersection[{number}].matching.test.value.numerator [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3135,7 +3070,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3161,7 +3096,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -3187,7 +3122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copy at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:token that enters blocking]",
       "semantic_fragments": [
@@ -3226,10 +3161,8 @@
         "objectfilter::madeby at abilities[{number}].event.zonechange.objects [engine:record of the permanents that an ability made]",
         "objectref::madehere at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object that a linked ability made]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.one [engine:capture of the card that this trigger's event made]",
-        "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
-        "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
         "operation::fighteach at abilities[{number}].body.instructions[{number}].operation [engine:no fight of many pairs at one time]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
         "oracle face assembly refused: declaration",
@@ -3238,9 +3171,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 8,
-      "score": 9015,
+      "blocked_count": 9,
+      "complete_unlock_count": 7,
+      "score": 7913,
       "blocked_cards": [
         {
           "name": "Anya, Merciless Angel",
@@ -3270,11 +3203,6 @@
         {
           "name": "Mizzix's Mastery",
           "oracle_id": "40362fe0-a1a9-4d76-8c35-eac474b91af5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f",
           "remaining_blocker_count": 0
         },
         {
@@ -3313,10 +3241,6 @@
         {
           "name": "Mizzix's Mastery",
           "oracle_id": "40362fe0-a1a9-4d76-8c35-eac474b91af5"
-        },
-        {
-          "name": "Reins of Power",
-          "oracle_id": "96381388-1e82-411c-8290-1f3e909d3b5f"
         },
         {
           "name": "Synthetic Destiny",

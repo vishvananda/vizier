@@ -8,8 +8,8 @@
   },
   "card_count": 531,
   "status_counts": {
-    "parsed": 471,
-    "unsupported": 60
+    "parsed": 472,
+    "unsupported": 59
   },
   "cards": [
     {
@@ -3539,33 +3539,9 @@
     {
       "name": "Slaughter the Strong",
       "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "Operation::Choose",
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Slayers' Stronghold",
@@ -6458,57 +6434,6 @@
     {
       "rank": 68,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
         "ability:activated",
@@ -6533,7 +6458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -6559,7 +6484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -6585,7 +6510,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -6608,7 +6533,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -6631,7 +6556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -6657,7 +6582,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 76,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::asmanaempties at abilities[{number}].changes[{number}] [engine:no effect as mana empties]",
       "semantic_fragments": [
@@ -6680,7 +6605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 77,
+      "rank": 75,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -6703,7 +6628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -6731,7 +6656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -6754,7 +6679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -6778,7 +6703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 81,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation.event.turn.players [engine:step trigger on the turns of this set of players]",
       "semantic_fragments": [
@@ -6801,7 +6726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 82,
+      "rank": 80,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:this player relation at the observer of an act]",
       "semantic_fragments": [
@@ -6824,7 +6749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 83,
+      "rank": 81,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -6847,7 +6772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 84,
+      "rank": 82,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -6873,7 +6798,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 85,
+      "rank": 83,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -6932,7 +6857,6 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:a counter distribution that some object must take part in]",
@@ -6963,9 +6887,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 45,
+      "blocked_count": 44,
       "complete_unlock_count": 37,
-      "score": 41557,
+      "score": 41456,
       "blocked_cards": [
         {
           "name": "Akroma, Vision of Ixidor",
@@ -7136,11 +7060,6 @@
           "name": "Sengir, the Dark Baron",
           "oracle_id": "f49f84f9-616e-495b-8d87-4de7941f230e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Stumpsquall Hydra",
@@ -7718,33 +7637,6 @@
         {
           "name": "Yurlok of Scorch Thrash",
           "oracle_id": "7baaf462-b0e6-4e21-86a7-73a883c4c9f7",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose",
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Slaughter the Strong",
-          "oracle_id": "7a3569a0-a55f-40c9-9588-92db35e26567",
           "remaining_blocker_count": 1
         }
       ],

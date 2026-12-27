@@ -6,7 +6,17 @@
     "217"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.DMC.the-reaver-cleaver",
+    "set.DMC.the-reaver-cleaver-act",
+    "set.DMC.the-reaver-cleaver-blocked",
+    "set.DMC.the-reaver-cleaver-own",
+    "set.DMC.the-reaver-cleaver-theirs",
+    "set.DMC.the-reaver-cleaver-walker"
+  ]
 }

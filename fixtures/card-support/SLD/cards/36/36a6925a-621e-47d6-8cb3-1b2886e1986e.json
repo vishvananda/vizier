@@ -6,7 +6,21 @@
     "2517"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.replacement_bodies.coin_outcome_untaps_source"
+  ],
+  "set_cases": [
+    "set.EXO.mogg-assassin",
+    "set.EXO.mogg-assassin-artifact",
+    "set.EXO.mogg-assassin-artifact-legal",
+    "set.EXO.mogg-assassin-conceded",
+    "set.EXO.mogg-assassin-lost",
+    "set.EXO.mogg-assassin-opponent-artifact",
+    "set.EXO.mogg-assassin-own",
+    "set.EXO.mogg-assassin-same",
+    "set.EXO.mogg-assassin-taken",
+    "set.EXO.mogg-assassin-theirs"
+  ]
 }

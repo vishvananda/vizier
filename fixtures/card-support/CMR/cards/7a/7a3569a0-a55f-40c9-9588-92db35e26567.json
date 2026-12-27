@@ -5,8 +5,19 @@
   "collector_numbers": [
     "48"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.TDC.slaughter-the-strong",
+    "set.TDC.slaughter-the-strong-five",
+    "set.TDC.slaughter-the-strong-indestructible",
+    "set.TDC.slaughter-the-strong-kind",
+    "set.TDC.slaughter-the-strong-negative",
+    "set.TDC.slaughter-the-strong-raised",
+    "set.TDC.slaughter-the-strong-theirs"
+  ]
 }

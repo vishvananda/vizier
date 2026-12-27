@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 292,
-    "unsupported": 7
+    "parsed": 293,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -1937,19 +1937,9 @@
     {
       "name": "Tezzeret, Cruel Machinist",
       "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thorn Lieutenant",
@@ -2242,34 +2232,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tezzeret, Cruel Machinist",
-          "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tezzeret, Cruel Machinist",
-          "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
         "ability:activated"
@@ -2296,7 +2258,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
       "semantic_fragments": [
@@ -2330,7 +2292,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -2364,7 +2326,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -2387,7 +2349,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
       "semantic_fragments": [
@@ -2410,7 +2372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2434,7 +2396,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2470,14 +2432,13 @@
         "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
         "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-        "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 5,
-      "complete_unlock_count": 3,
-      "score": 3505,
+      "provisional_route": "B",
+      "blocked_count": 4,
+      "complete_unlock_count": 2,
+      "score": 2404,
       "blocked_cards": [
         {
           "name": "Metamorphic Alteration",
@@ -2488,11 +2449,6 @@
           "name": "Suncleanser",
           "oracle_id": "437661f7-a32f-45c9-a006-05a1e38ee8d9",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Tezzeret, Cruel Machinist",
-          "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Vaevictis Asmadi, the Dire",
@@ -2506,10 +2462,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Tezzeret, Cruel Machinist",
-          "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366"
-        },
         {
           "name": "Vaevictis Asmadi, the Dire",
           "oracle_id": "c42ce2e9-4dfe-468a-8f41-49e187cb91d4"

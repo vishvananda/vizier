@@ -6,7 +6,18 @@
     "38"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MSC.tragic-arrogance",
+    "set.MSC.tragic-arrogance-copy",
+    "set.MSC.tragic-arrogance-indestructible",
+    "set.MSC.tragic-arrogance-kind",
+    "set.MSC.tragic-arrogance-land",
+    "set.MSC.tragic-arrogance-other",
+    "set.MSC.tragic-arrogance-walkers"
+  ]
 }
