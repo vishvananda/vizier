@@ -34,4 +34,8 @@ fn a_damaged_death_observer_tests_the_creature_as_it_was() {
         "Whenever a blocking creature dealt damage by this creature this turn dies, put a \
          +1/+1 counter on this creature."
     ));
+    assert!(!compiles(
+        "Whenever a creature you own dealt damage by this creature this turn dies, put a \
+         +1/+1 counter on this creature."
+    ));
 }
