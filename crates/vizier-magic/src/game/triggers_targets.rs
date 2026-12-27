@@ -18,6 +18,7 @@ pub(super) fn unannounced_modal_outcome(
     let subject = super::super::in_flight::InFlightSubject::ResolutionAbility(object);
     if definition.mode_choice.is_some()
         && !ability.choices.modes_announced()
+        && !super::super::command::trigger_modes::offers_no_mode(engine, subject)
         && (definition.chooses_modes_on_resolution()
             || engine.modal_ability_has_completion(subject))
     {
