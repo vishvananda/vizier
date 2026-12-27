@@ -13,6 +13,7 @@ fn private_payment_with_retained_mana_preserves_captured_rule_families() {
         (Rule::CantBlock, false),
         (Rule::CantBlockSource, false),
         (Rule::ControlBlockers, true),
+        (Rule::ControlOpposingBlockers, true),
         (Rule::CastSpellsAsThoughFlash, true),
         (Rule::CantRegenerate, false),
         (Rule::CantRegenerateDamagedBySource, false),

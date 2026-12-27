@@ -270,13 +270,9 @@ impl MagicEngine {
         let mut options = Vec::new();
         let oracle = self.block_oracle();
         // An effect can move a defending player's declaration to another
-        // player, so the preview follows the declarer. It waits for the turn
-        // of that player (rule 802.4).
-        let in_turn = self
-            .blocker_due(combat)
-            .is_none_or(|due| crate::game::rule_query_effect::block_declarer(self, due) == viewer);
-        let covered = self.blocks_declarable_by(combat, viewer);
-        if !in_turn || covered.is_empty() {
+        // player, so the preview follows the declarer.
+        let covered = self.blocks_offered_to(combat, viewer);
+        if covered.is_empty() {
             return Vec::new();
         }
         let span_blockers = crate::state::profile::span("preview_block_blockers");
