@@ -78,4 +78,9 @@ fn a_kicker_cost_of_mana_and_a_component() {
         &format!("Kicker\u{2014}{{2}}{{R}}, Discard a card.\n{body}"),
         NodeCapability::Engine("a kicker cost that takes a card from a hidden zone"),
     );
+    refuses(
+        "Sorcery",
+        &format!("Kicker\u{2014}{{X}}, Sacrifice a land.\n{body}"),
+        NodeCapability::Engine("a kicker cost with X beside a component"),
+    );
 }
