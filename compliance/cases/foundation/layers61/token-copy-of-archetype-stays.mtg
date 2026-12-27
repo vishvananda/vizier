@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers61.a_token_copy_of_archetype_works_alone";
+case = "A token copy of Archetype of Finality still takes deathtouch from Typhoid Rats after the Archetype has died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["707.2", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 5 };
+  card oracle "eb4e9ce9-1917-46b1-b01c-645f5920ef9c" as $archetype { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $counterpart { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rats { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $counterpart targeting $archetype;
+  A cast $murder targeting $archetype;
+  A attack [$giant] at B hold;
+  A pass priority; B pass priority;
+  B block [$rats -> $giant];
+}

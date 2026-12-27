@@ -245,26 +245,30 @@ pub(super) fn printed_keyword_changes(
         | ObjectRole::InherentAbility(_)
         | ObjectRole::Emblem { .. } => return (false, false, true),
     };
-    let Some(face) = source
-        .representation
-        .card_like()
-        .and_then(|card| catalog.face(card.face.face))
-    else {
+    let Some(card) = source.representation.card_like() else {
         return (false, false, true);
     };
     // A Room permanent has the abilities of its unlocked halves (rule 709.5).
     let room = matches!(source.role, ObjectRole::Permanent(_))
         .then(|| super::super::room_doors::room_faces(source, catalog))
         .flatten();
-    let abilities = match room {
-        Some(faces) => std::borrow::Cow::Owned(
+    let abilities = match (room, &card.copy) {
+        (Some(faces), _) => std::borrow::Cow::Owned(
             faces
                 .iter()
                 .filter_map(|face| catalog.face(*face))
                 .flat_map(|face| face.abilities.iter().copied())
                 .collect::<Vec<_>>(),
         ),
-        None => std::borrow::Cow::Borrowed(face.abilities.as_slice()),
+        // A copy has the abilities of its copiable values, also after the
+        // copied object has left (rule 707.2).
+        (None, Some(copy)) => std::borrow::Cow::Borrowed(copy.copiable.abilities.as_slice()),
+        (None, None) => {
+            let Some(face) = catalog.face(card.face.face) else {
+                return (false, false, true);
+            };
+            std::borrow::Cow::Borrowed(face.abilities.as_slice())
+        }
     };
     let mut removes = false;
     let mut grants = false;
