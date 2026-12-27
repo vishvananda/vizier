@@ -272,12 +272,11 @@ pub(super) fn begin(
             lowering.refuse("Ballot", ballot, NodeCapability::Engine(domain_gap(ballot)))
         })?;
     let domain = match (secret, domain) {
-        (None, domain) => domain,
+        (None, domain) | (Some(false), domain @ VoteDomain::Players { .. }) => domain,
         (Some(opponents_only), VoteDomain::Named(names)) => VoteDomain::Secret {
             names,
             opponents_only,
         },
-        (Some(false), domain @ VoteDomain::Players { .. }) => domain,
         (
             Some(_),
             VoteDomain::Objects
