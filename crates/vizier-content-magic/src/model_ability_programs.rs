@@ -195,6 +195,14 @@ pub const MANA_SPENT_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(6);
 /// land gets.
 pub const PLAY_RIDER_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(7);
 
+/// The second created watcher of an ability whose resolution creates two
+/// different ones. The creating action names it by its index, one. An
+/// ability has no more than these two payloads.
+pub const SECOND_CREATED_WATCH_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(8);
+
+/// The same, for a second watcher that fires once.
+pub const SECOND_CREATED_NEXT_LINK_ROLE: AbilityLinkRole = AbilityLinkRole::Custom(9);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AbilityLink {
     pub group: u32,

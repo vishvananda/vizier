@@ -11,10 +11,15 @@ pub(super) fn evaluate(
     invalid_captures: &BTreeSet<u16>,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    let [ability, subject, duration] = inputs else {
-        return Err(EvaluationError::UnsupportedAction(
-            ActionKind::CreateDelayedTriggeredAbility,
-        ));
+    // A fourth operand is the index of the second payload.
+    let (ability, subject, duration, second) = match inputs {
+        [ability, subject, duration] => (ability, subject, duration, false),
+        [ability, subject, duration, _] => (ability, subject, duration, true),
+        _ => {
+            return Err(EvaluationError::UnsupportedAction(
+                ActionKind::CreateDelayedTriggeredAbility,
+            ));
+        }
     };
     // A creation can follow a choice or a move whose object set the program
     // still holds. A created ability cannot take a set, so it is not offered.
@@ -26,6 +31,7 @@ pub(super) fn evaluate(
     if invalid_captures.is_empty() {
         effects.push(ProgramEffect::CreateDelayedTriggeredAbility {
             ability: ability_value(registers, ability.index)?,
+            second,
             subject: target_value(registers, subject.index)?.clone(),
             duration: duration_value(registers, duration.index)?,
             captures: program_captures(&captures)?,

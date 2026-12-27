@@ -1790,7 +1790,8 @@ fn lower_modal(
             NodeCapability::Engine("a chosen X target count in one of several modes"),
         ));
     }
-    let mut watcher = mode_watcher(lowering, selection, (maximum, allow_repetition), &mut modes)?;
+    let mut watcher =
+        watched_modes::merge(lowering, selection, (maximum, allow_repetition), &mut modes)?;
     let delayed = shared_schedule(lowering, "ModeSelection", selection, &mut modes)?;
     if watcher.is_some() && delayed.is_some() {
         return Err(lowering.refuse(
@@ -1828,28 +1829,9 @@ fn lower_modal(
     Ok(result)
 }
 
-/// The created trigger of one mode. The engine finds the linked child of the
-/// whole ability, so only one mode can create one. With one chosen mode, no
-/// other mode runs beside its creation.
-fn mode_watcher(
-    lowering: &mut Lowering,
-    selection: &ir::ModeSelection,
-    (maximum, allow_repetition): (u16, bool),
-    modes: &mut [NodeBody],
-) -> Lowered<Option<Box<super::group::NodePart>>> {
-    let mut watchers = modes
-        .iter_mut()
-        .filter_map(|mode| mode.scheduled.take_if(|part| part.is_created_watch()));
-    let watcher = watchers.next();
-    let slot = if watcher.is_some() && watchers.next().is_some() {
-        "modes that each create a trigger"
-    } else if watcher.is_some() && (maximum > 1 || allow_repetition) {
-        "created trigger of one of several chosen modes"
-    } else {
-        return Ok(watcher);
-    };
-    Err(lowering.refuse("ModeSelection", selection, NodeCapability::Engine(slot)))
-}
+#[path = "mode_watcher.rs"]
+mod watched_modes;
+pub(super) use watched_modes::creates_only;
 
 /// The delayed trigger of the modes that schedule one. The engine finds the
 /// linked child of the whole ability, so all of them must schedule the same

@@ -1184,7 +1184,13 @@ fn group_abilities(
                     });
                 }
                 PartRole::CreatedWatch(role) => {
-                    ability.ordinal = crate::compiler_schedule::linked_ordinal(link_group);
+                    let second = role == vizier_content_magic::SECOND_CREATED_WATCH_LINK_ROLE
+                        || role == vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE;
+                    ability.ordinal = if second {
+                        crate::compiler_schedule::followup_ordinal(link_group)
+                    } else {
+                        crate::compiler_schedule::linked_ordinal(link_group)
+                    };
                     ability.intrinsic = false;
                     ability.display = None;
                     "internal.scheduled_resolution".clone_into(&mut ability.syntax_form);

@@ -91,6 +91,7 @@ pub(super) fn plan(
         }
         ProgramEffect::CreateDelayedTriggeredAbility {
             ability,
+            second,
             subject,
             duration,
             captures,
@@ -100,7 +101,10 @@ pub(super) fn plan(
                 engine,
                 id,
                 context(spell.controller),
-                *ability,
+                super::super::schedule::Payload {
+                    creator: *ability,
+                    second: *second,
+                },
                 subject,
                 duration.clone(),
                 captures,

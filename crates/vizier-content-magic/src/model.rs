@@ -1516,7 +1516,8 @@ pub use ability_programs::{
     CREATED_WATCH_LINK_ROLE, CastingBranch, CleaveDefinition, DELAYED_FOLLOWUP_LINK_ROLE,
     EntwineDefinition, GRANTED_SPELL_LINK_ROLE, MANA_SPENT_LINK_ROLE, ModeChoiceDefinition,
     ModeChooser, ModeCountCondition, ModeCountTest, ModeDefinition, ModeHistory,
-    PLAY_RIDER_LINK_ROLE, REFLEXIVE_LINK_ROLE,
+    PLAY_RIDER_LINK_ROLE, REFLEXIVE_LINK_ROLE, SECOND_CREATED_NEXT_LINK_ROLE,
+    SECOND_CREATED_WATCH_LINK_ROLE,
 };
 
 #[path = "model_mana.rs"]

@@ -28,6 +28,14 @@ pub(super) fn silent(operation: &Operation) -> bool {
     {
         return then_operations.iter().chain(else_operations).all(silent);
     }
+    // A creation of a triggered ability is no event.
+    if let Operation::ApplyAction {
+        kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+        ..
+    } = operation
+    {
+        return true;
+    }
     matches!(
         operation,
         Operation::ConstInt { .. }

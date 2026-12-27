@@ -1683,6 +1683,7 @@ fn push_ordinary_created_effect(
         }
         ProgramEffect::CreateDelayedTriggeredAbility {
             ability: definition,
+            second,
             subject,
             duration,
             captures,
@@ -1696,7 +1697,10 @@ fn push_ordinary_created_effect(
                     controller: ability.controller,
                     provenance_program: ability.program,
                 },
-                definition,
+                super::schedule::Payload {
+                    creator: definition,
+                    second,
+                },
                 &subject,
                 duration,
                 &captures,

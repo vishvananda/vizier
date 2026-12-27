@@ -234,8 +234,19 @@ fn every_mode(
     }) {
         return Err(refuse(lowering));
     }
-    // A created trigger links to one mode of the whole ability.
-    if spell.scheduled.is_some() {
+    // Modes that run together keep a created trigger only when none of them
+    // does anything that it could miss.
+    let creation_only = spell.modes.as_ref().is_some_and(|modes| {
+        modes
+            .modes
+            .iter()
+            .all(|mode| frame::creates_only(&mode.program))
+    });
+    if spell
+        .scheduled
+        .as_ref()
+        .is_some_and(|part| !(part.is_created_watch() && creation_only))
+    {
         return Err(refuse(lowering));
     }
     let Some(modes) = &mut spell.modes else {
