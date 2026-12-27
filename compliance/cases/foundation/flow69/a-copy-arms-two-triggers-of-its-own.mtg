@@ -1,0 +1,42 @@
+compliance = 5;
+id = "foundation.flow69.a_copy_arms_two_triggers_of_its_own";
+case = "A copy of a spell with two created triggers arms two of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.7b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 6, red: 2 };
+  mana B = {};
+  card oracle "76d9c310-9d06-43e8-87a9-fb03318a6cb8" as $howl { owner = A; zone = hand; }
+  card oracle "9ce8691a-d9e2-45b2-bda0-2c3891b55307" as $rot { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $howl;
+  A cast $rot hold choosing { mode_group 1 = [mode 1, mode 2]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $shock targeting $giant hold;
+  A pass priority; B pass priority;
+  A choose for $rot choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $rot choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

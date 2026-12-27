@@ -481,6 +481,7 @@ fn plan_returned_object_watcher(
         ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(movement)),
         ProgramEffect::CreateDelayedTriggeredAbility {
             ability: creator,
+            second: false,
             subject,
             duration: vizier_rules::DurationKind::Permanent,
             captures,

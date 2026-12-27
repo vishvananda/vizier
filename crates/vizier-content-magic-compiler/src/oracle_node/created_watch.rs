@@ -324,12 +324,13 @@ fn create(
         NodeAbility::Triggered(watcher),
         group::PartRole::CreatedWatch(role),
     );
-    share(lowering, scope, operation, part)?;
+    let second = group::share(&mut scope.scheduled, part)
+        .map_err(|()| refuse(lowering, operation, "second created ability"))?;
     if let Some(set) = dealers {
         let members = lowering.field("set", |lowering| {
             objects::counted_set(lowering, scope, &set)
         })?;
-        register_each(scope, members, until);
+        register_each(scope, members, until, second);
         return Ok(());
     }
     if let Some(result) = marked {
@@ -340,7 +341,7 @@ fn create(
                 "created trigger watched object",
             ));
         };
-        register_each(scope, members, until);
+        register_each(scope, members, until, second);
         return Ok(());
     }
     // The subject of the registration is the object it watches. A watcher of
@@ -351,35 +352,18 @@ fn create(
         let controller = scope.controller();
         objects::as_target(scope, controller)
     };
-    register(scope, subject, until);
-    Ok(())
-}
-
-/// Creations of one resolution that make the same ability, with the same
-/// trigger, program and captures, arm one ability of the card. Each arms it
-/// on its own, so each waits and triggers apart (rule 603.7b).
-fn share(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-    part: group::NodePart,
-) -> Lowered<()> {
-    match &scope.scheduled {
-        None => scope.scheduled = Some(Box::new(part)),
-        Some(held) if **held == part => {}
-        Some(_) => return Err(refuse(lowering, operation, "second created ability")),
-    }
+    register(scope, subject, until, second);
     Ok(())
 }
 
 /// One watcher for each member of a set, each with its own record: "whenever
 /// any of those creatures" triggers once for each of them (rule 603.2c), and
 /// a member that left is a new object (rule 400.7).
-fn register_each(scope: &mut Scope, members: Register, until: DurationKind) {
+fn register_each(scope: &mut Scope, members: Register, until: DurationKind, second: bool) {
     let item = scope.emitter.register(ValueType::Object);
     scope.emitter.open_block();
     let subject = objects::as_target(scope, item);
-    register(scope, subject, until);
+    register(scope, subject, until, second);
     let operations = scope.emitter.close_block();
     scope.emitter.push(Operation::ForEach {
         collection: members,
@@ -390,8 +374,9 @@ fn register_each(scope: &mut Scope, members: Register, until: DurationKind) {
     });
 }
 
-/// Arm the created ability for `subject`.
-fn register(scope: &mut Scope, subject: Register, until: DurationKind) {
+/// Arm the created ability for `subject`. The second payload has its index
+/// as a further operand.
+fn register(scope: &mut Scope, subject: Register, until: DurationKind, second: bool) {
     let ability = scope.ability();
     let length = scope.emitter.register(ValueType::Duration);
     scope.emitter.push(Operation::ConstDuration {
@@ -401,9 +386,13 @@ fn register(scope: &mut Scope, subject: Register, until: DurationKind) {
     scope.emitter.require(Capability::CoreAction(
         ActionKind::CreateDelayedTriggeredAbility,
     ));
+    let mut inputs = vec![ability, subject, length];
+    if second {
+        inputs.push(scope.emitter.constant(1));
+    }
     scope.emitter.push(Operation::ApplyAction {
         kind: ActionKind::CreateDelayedTriggeredAbility,
-        inputs: vec![ability, subject, length],
+        inputs,
         continuation_slot: None,
         item_bound: 1,
     });

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DST.shriveling-rot";
+case = "Entwined Shriveling Rot destroys a damaged creature and its controller loses life equal to its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Shriveling Rot"];
+covers = ["603.7a", "603.7b", "702.42a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "9ce8691a-d9e2-45b2-bda0-2c3891b55307" as $rot { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $rot choosing { mode_group 1 = [mode 1, mode 2]; };
+  A cast $shock targeting $giant;
+}

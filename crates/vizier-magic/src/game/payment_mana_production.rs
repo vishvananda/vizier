@@ -618,6 +618,7 @@ impl MagicEngine {
                 )?
             } else if let ProgramEffect::CreateDelayedTriggeredAbility {
                 ability,
+                second,
                 subject,
                 duration,
                 captures,
@@ -625,8 +626,12 @@ impl MagicEngine {
             {
                 // The created trigger watches what happens after the mana
                 // ability resolves (rule 603.7a).
+                let payload = crate::game::schedule::Payload {
+                    creator: ability,
+                    second,
+                };
                 crate::game::schedule::triggered_program_event(
-                    self, id, context, ability, &subject, duration, &captures,
+                    self, id, context, payload, &subject, duration, &captures,
                 )?
             } else {
                 return Err(crate::game::EngineFault::ManaAbilityEffect);

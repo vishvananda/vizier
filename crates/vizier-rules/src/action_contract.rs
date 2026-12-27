@@ -208,6 +208,9 @@ impl ProgramAction for ActionKind {
             crate::library_selection_operands::agree(inputs, constants)
         } else if self == Self::PlayersObjectSelection {
             crate::players_selection_contract::agree(inputs, constants)
+        } else if self == Self::CreateDelayedTriggeredAbility && inputs.len() == 4 {
+            // The first payload has no index, so the only one is one.
+            constants.get(&inputs[3].index) == Some(&1)
         } else {
             true
         }
@@ -255,6 +258,20 @@ impl ProgramAction for ActionKind {
                     ValueType::Bool,
                     ValueType::Bool,
                     ValueType::Int,
+                    ValueType::Int,
+                ]
+            }
+            // A fourth operand names the second payload of the ability.
+            Self::CreateDelayedTriggeredAbility
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[
+                    ValueType::Ability,
+                    ValueType::Target,
+                    ValueType::Duration,
                     ValueType::Int,
                 ]
             }

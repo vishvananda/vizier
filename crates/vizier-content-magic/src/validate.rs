@@ -1,3 +1,5 @@
+#[path = "validate_created_payloads.rs"]
+mod created_payloads;
 #[path = "validate_trigger_subject.rs"]
 mod trigger_subject;
 use trigger_subject::{
@@ -317,6 +319,9 @@ fn valid_mana_spend_restrictions(ability: &AbilityDefinition, catalog: &Definiti
 }
 
 fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    if !created_payloads::valid(catalog, ability) {
+        return false;
+    }
     if crate::next_spell_copy::is_payload(catalog, ability)
         && crate::next_spell_copy::paired_producer(catalog, ability).is_none()
     {

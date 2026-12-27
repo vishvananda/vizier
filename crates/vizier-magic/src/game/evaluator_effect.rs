@@ -1346,6 +1346,8 @@ pub(in crate::game) enum ProgramEffect {
     },
     CreateDelayedTriggeredAbility {
         ability: AbilityDefId,
+        /// Whether the action names the second payload of `ability`.
+        second: bool,
         subject: TargetRef,
         duration: DurationKind,
         captures: Vec<ProgramCapture>,

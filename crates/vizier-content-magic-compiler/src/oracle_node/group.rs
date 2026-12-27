@@ -51,6 +51,15 @@ impl NodePart {
     pub(super) fn is_created_watch(&self) -> bool {
         matches!(self.role, PartRole::CreatedWatch(_))
     }
+
+    /// The link role of a created trigger's child.
+    pub(super) fn created_role(&self) -> Option<crate::AbilityLinkRole> {
+        if let PartRole::CreatedWatch(role) = self.role {
+            Some(role)
+        } else {
+            None
+        }
+    }
 }
 
 /// How a group relates to the printed ability.
@@ -433,6 +442,50 @@ pub(super) fn with_companion(mut ability: NodeAbility, ordinal: usize) -> NodeAb
         parts,
         catalog: None,
     }))
+}
+
+/// Put the child of a created trigger into the payloads of one ability.
+/// Creations that make the same child, with the same trigger, program and
+/// captures, share a payload. A child that differs takes the second one, which
+/// the first child keeps as its follow-up, and there is no third. The answer
+/// says whether the creation arms the second.
+pub(super) fn share(held: &mut Option<Box<NodePart>>, mut part: NodePart) -> Result<bool, ()> {
+    let Some(first) = held.as_mut() else {
+        *held = Some(Box::new(part));
+        return Ok(false);
+    };
+    if **first == part {
+        return Ok(false);
+    }
+    let (Some(role), Some(other)) = (first.created_role(), second_role(&part)) else {
+        return Err(());
+    };
+    let is_watch = role == vizier_content_magic::CREATED_WATCH_LINK_ROLE
+        || role == vizier_content_magic::CREATED_NEXT_LINK_ROLE;
+    let childless = matches!(&part.ability,
+        NodeAbility::Triggered(trigger) if trigger.body.scheduled.is_none());
+    let NodeAbility::Triggered(trigger) = &mut first.ability else {
+        return Err(());
+    };
+    part.role = PartRole::CreatedWatch(other);
+    match &trigger.body.scheduled {
+        None if is_watch && childless => trigger.body.scheduled = Some(Box::new(part)),
+        Some(second) if **second == part => {}
+        None | Some(_) => return Err(()),
+    }
+    Ok(true)
+}
+
+/// The role of a created trigger's child as the second payload.
+fn second_role(part: &NodePart) -> Option<crate::AbilityLinkRole> {
+    let role = part.created_role()?;
+    if role == vizier_content_magic::CREATED_WATCH_LINK_ROLE {
+        Some(vizier_content_magic::SECOND_CREATED_WATCH_LINK_ROLE)
+    } else if role == vizier_content_magic::CREATED_NEXT_LINK_ROLE {
+        Some(vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE)
+    } else {
+        None
+    }
 }
 
 /// A linked resolution must name the step its primary actually schedules.

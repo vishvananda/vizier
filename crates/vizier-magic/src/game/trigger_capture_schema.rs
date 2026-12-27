@@ -84,13 +84,13 @@ pub(super) fn valid(
     }
     // A created watcher of a step keeps one number of its creator for its
     // body, after the active player once it fires (rule 603.7c).
-    if ability
-        .link
-        .is_some_and(|link| link.role == vizier_content_magic::CREATED_NEXT_LINK_ROLE)
-        && ability
-            .trigger
-            .as_ref()
-            .is_some_and(|trigger| trigger.event == TriggerEventKind::StepOrPhase)
+    if ability.link.is_some_and(|link| {
+        link.role == vizier_content_magic::CREATED_NEXT_LINK_ROLE
+            || link.role == vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE
+    }) && ability
+        .trigger
+        .as_ref()
+        .is_some_and(|trigger| trigger.event == TriggerEventKind::StepOrPhase)
         && matches!(
             values,
             [TypedValue::Integer(_)] | [TypedValue::Player(_), TypedValue::Integer(_)]

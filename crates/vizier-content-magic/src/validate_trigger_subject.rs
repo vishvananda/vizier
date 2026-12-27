@@ -448,9 +448,10 @@ fn grouping_subject(
     if let crate::TriggerSubject::MatchingDamage(watch) = trigger.subject {
         // Only a created watcher has a record to compare the damage with.
         let recorded = watch.recorded == crate::DamageRecorded::Nothing
-            || ability
-                .link
-                .is_some_and(|link| link.role == crate::CREATED_WATCH_LINK_ROLE);
+            || ability.link.is_some_and(|link| {
+                link.role == crate::CREATED_WATCH_LINK_ROLE
+                    || link.role == crate::SECOND_CREATED_WATCH_LINK_ROLE
+            });
         return Some(recorded && valid_damage_watch(trigger, watch));
     }
     (trigger.subject == crate::TriggerSubject::SimultaneousMatching).then(|| {

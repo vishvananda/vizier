@@ -116,9 +116,13 @@ pub(super) fn created_watch_kind(
     definition: &vizier_content_magic::AbilityDefinition,
 ) -> Option<RuleTag> {
     let role = definition.link?.role;
-    if role == vizier_content_magic::CREATED_WATCH_LINK_ROLE {
+    if role == vizier_content_magic::CREATED_WATCH_LINK_ROLE
+        || role == vizier_content_magic::SECOND_CREATED_WATCH_LINK_ROLE
+    {
         Some(CREATED_WATCH_SCHEDULE)
-    } else if role == vizier_content_magic::CREATED_NEXT_LINK_ROLE {
+    } else if role == vizier_content_magic::CREATED_NEXT_LINK_ROLE
+        || role == vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE
+    {
         Some(CREATED_NEXT_SCHEDULE)
     } else {
         None
@@ -450,13 +454,18 @@ pub(super) fn triggered_program_event<'a>(
     engine: impl Into<RulesQuery<'a>>,
     id: EffectId,
     context: ScheduledProgramContext,
-    ability: AbilityDefId,
+    payload: impl Into<Payload>,
     subject: &TargetRef,
     duration: vizier_rules::DurationKind,
     captures: &[ProgramCapture],
 ) -> Result<MagicEventKind, EngineFault> {
     let engine = engine.into();
-    let linked = armed_program(engine, ability)?;
+    let payload: Payload = payload.into();
+    let linked = if payload.second {
+        second_program(engine, payload.creator)?
+    } else {
+        armed_program(engine, payload.creator)?
+    };
     triggered_definition_event(engine, id, context, linked, subject, duration, captures)
 }
 
@@ -831,6 +840,23 @@ fn linked_program<'a>(
         .ok_or(EngineFault::AbilityDefinition)
 }
 
+/// The payload that a creating action names: the ability that resolves, and
+/// whether it arms the second of its two payloads.
+#[derive(Clone, Copy)]
+pub(super) struct Payload {
+    pub(super) creator: AbilityDefId,
+    pub(super) second: bool,
+}
+
+impl From<AbilityDefId> for Payload {
+    fn from(creator: AbilityDefId) -> Self {
+        Self {
+            creator,
+            second: false,
+        }
+    }
+}
+
 /// Resolves the ability a delayed-trigger action arms.
 ///
 /// A printed ability arms its group's paired payload. A payload that is itself
@@ -854,6 +880,22 @@ pub(super) fn armed_program<'a>(
             .find_map(|role| catalog.linked_ability_with_role(ability, role))
         })
         .ok_or(EngineFault::AbilityDefinition)
+}
+
+/// The second watcher of an ability that creates two (rule 603.7).
+fn second_program<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    ability: AbilityDefId,
+) -> Result<AbilityDefId, EngineFault> {
+    let engine = engine.into();
+    let catalog = engine.pack.catalog();
+    [
+        vizier_content_magic::SECOND_CREATED_WATCH_LINK_ROLE,
+        vizier_content_magic::SECOND_CREATED_NEXT_LINK_ROLE,
+    ]
+    .into_iter()
+    .find_map(|role| catalog.linked_ability_with_role(ability, role))
+    .ok_or(EngineFault::AbilityDefinition)
 }
 
 pub(super) fn returned_object_watcher(
