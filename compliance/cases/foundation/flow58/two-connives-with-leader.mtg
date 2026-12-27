@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow58.two_connives_with_leader";
+case = "With Leader, Super-Genius one spell lets two creatures connive, each with one more card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["701.50", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bec686dd-a9ea-4db5-bc20-8e40420b9a9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2f43df5-ec64-4375-b67f-b198732ab0b1" as $change { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t5; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t1; }
+}
+
+actions {
+  A cast $change choosing { variable x = 2; target_group 1 = [$bear, $wall]; };
+  A choose for $created_ability_1 choice 0 = $t1;
+  A choose for $created_ability_1 choice 0 = $t2;
+  A choose for $change choice 0 = [];
+}
