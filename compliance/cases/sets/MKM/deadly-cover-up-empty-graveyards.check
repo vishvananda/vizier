@@ -1,0 +1,18 @@
+legal;
+$own.zone = A.graveyard;
+$h1.zone = B.hand;
+$h2.zone = B.hand;
+$hi.zone = B.hand;
+$ch.zone = C.hand;
+$lb.zone = B.library;
+$i1.zone = B.library;
+$i2.zone = B.library;
+$mine.zone = A.graveyard;
+$six.zone = exile;
+$card.zone = A.graveyard;
+$a1.zone = A.library;
+stack.objects = [];
+B.graveyard.objects = [];
+C.graveyard.objects = [];
+B.library.objects = [$i1, $lb, $i2];
+B.cards_drawn = 0;
