@@ -4,6 +4,7 @@ use crate::state::{
     MagicEventKind, ObjectReference, ObjectRole, RelationEndpoint, RelationKind, RelationState,
     RulesSource, ZoneChangeRequest,
 };
+use vizier_content_magic::{AbilityDefinition, AbilityTrait};
 use vizier_core::ObjectId;
 use vizier_engine::attachment::{AttachmentAccess, detach_source};
 
@@ -39,6 +40,35 @@ impl AttachmentAccess for Access<'_> {
             before: relation,
         }
     }
+}
+
+/// Whether the unattach ability of reconfigure can be activated: only while
+/// the permanent is attached to a creature (rule 702.151a). Every other
+/// ability can. Work: one pass of the relations for that one ability.
+pub(super) fn can_unattach(
+    engine: &MagicEngine,
+    source: ObjectId,
+    ability: &AbilityDefinition,
+) -> bool {
+    if !ability.traits.contains(&AbilityTrait::Reconfigure) || !ability.targets.is_empty() {
+        return true;
+    }
+    let Some(creature) = engine.pack.creature_type() else {
+        return false;
+    };
+    detach_source(&Access(engine), &ObjectReference::Live(source))
+        .into_iter()
+        .any(|removal| {
+            if let MagicEventKind::RelationRemoved { before, .. } = removal
+                && let RelationEndpoint::Object(host) = before.to
+            {
+                engine
+                    .current_characteristics(host)
+                    .is_ok_and(|current| current.type_line.card_types.contains(&creature))
+            } else {
+                false
+            }
+        })
 }
 
 pub(super) fn detach_events(engine: &MagicEngine, source: &ObjectReference) -> Vec<MagicEventKind> {

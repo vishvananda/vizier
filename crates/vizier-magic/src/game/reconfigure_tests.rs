@@ -65,8 +65,20 @@ pub(in crate::game) fn reconfigure_reattaches_detaches_and_restores_creature_wit
     assert!(engine.is_current_creature(*gear));
     assert_eq!(engine.power(*gear).unwrap().get(), 2);
     assert_eq!(engine.power(*second).unwrap().get(), 2);
-    activate(&mut engine, &mut driver, *gear, 2, None);
-    assert!(engine.is_current_creature(*gear));
+    // Attached to nothing, it cannot be unattached (rule 702.151a).
+    let refused = driver.submit(
+        &mut engine,
+        PlayerId(1),
+        MagicCommand::ActivateAbility {
+            activation: AbilityActivation {
+                source: *gear,
+                ability_ordinal: 2,
+            },
+        },
+        String::new(),
+    );
+    assert!(matches!(refused, MagicOutcome::Rejected(_)), "{refused:?}");
+    driver.next_command += 1;
     activate(&mut engine, &mut driver, *gear, 1, Some(*first));
     move_to_zone(
         &mut engine,

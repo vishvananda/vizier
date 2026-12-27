@@ -65,7 +65,9 @@ impl MagicEngine {
     ) -> bool {
         let check_count = check != ConditionCheck::Deferred;
         let source = selected.source;
-        if !super::room::unlock_available(self, source, ability) {
+        if !super::room::unlock_available(self, source, ability)
+            || !super::reconfigure::can_unattach(self, source, ability)
+        {
             return false;
         }
         let Some(activation) = &ability.activation else {
