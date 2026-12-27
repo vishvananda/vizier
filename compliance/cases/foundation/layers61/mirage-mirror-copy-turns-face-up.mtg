@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers61.a_mirage_mirror_copy_turns_face_up";
+case = "A Mirage Mirror that is a copy of Wall of Deceit is turned face down and then face up for the morph cost of the Wall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61"];
+covers = ["702.37e", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 9 };
+  card oracle "73714a40-5e8d-4aea-87fe-5aa0db53d6ff" as $wall { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mirror { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $mirror ability printed 1 targeting $wall;
+  A activate $mirror ability printed 2;
+  A activate $mirror ability printed 3;
+}
