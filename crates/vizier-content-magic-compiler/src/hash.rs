@@ -264,10 +264,14 @@ impl CompiledAbility {
                 }
                 vizier_content_magic::ActivationCostCount::OfTarget(number) => {
                     hash.tag(3);
-                    hash.tag(match number {
-                        vizier_content_magic::ActivationTargetNumber::Power => 1,
-                        vizier_content_magic::ActivationTargetNumber::ColorCount => 2,
-                    });
+                    match number {
+                        vizier_content_magic::ActivationTargetNumber::Power => hash.tag(1),
+                        vizier_content_magic::ActivationTargetNumber::ColorCount => hash.tag(2),
+                        vizier_content_magic::ActivationTargetNumber::Counters(counter) => {
+                            hash.tag(3);
+                            hash.tag(counter.tag());
+                        }
+                    }
                 }
             }
             hash.u32(adjustment.per);
