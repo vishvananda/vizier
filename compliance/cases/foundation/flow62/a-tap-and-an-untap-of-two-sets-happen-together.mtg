@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow62.a_tap_and_an_untap_of_two_sets_happen_together";
+case = "Both sets of creatures are read before the first one changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow62-taps-together"];
+covers = ["608.2c", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f455b731-6ff9-4acb-9447-f524faa49b27" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_down { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_down { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c_up { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

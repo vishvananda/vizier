@@ -27,6 +27,12 @@ pub(super) fn lower(
     });
     let block = flatten(scope.emitter.close_block());
     lowered?;
+    if let Some(block) = reads_before_taps(operations, block.clone()) {
+        for operation in block {
+            scope.emitter.push(operation);
+        }
+        return Ok(());
+    }
     let mut kind = None;
     if !batches(&block, &mut kind) || kind.is_none() {
         return Err(lowering.refuse(
@@ -40,6 +46,30 @@ pub(super) fn lower(
         operations: block,
     });
     Ok(())
+}
+
+/// "Untap all tapped creatures and tap all untapped creatures": each set is
+/// read before the first permanent changes (rule 608.2c). Tapping is an
+/// action of the engine, which joins no batch of proposals. `None` is an
+/// instruction of another shape. Work: the operations of the block.
+fn reads_before_taps(
+    operations: &[ir::Operation],
+    block: Vec<Operation>,
+) -> Option<Vec<Operation>> {
+    if !operations
+        .iter()
+        .all(|one| matches!(one, ir::Operation::SetTapped { .. }))
+    {
+        return None;
+    }
+    let (actions, mut ordered): (Vec<_>, Vec<_>) = block
+        .into_iter()
+        .partition(|operation| matches!(operation, Operation::ApplyAction { .. }));
+    if !ordered.iter().all(read_only) {
+        return None;
+    }
+    ordered.extend(actions);
+    Some(ordered)
 }
 
 /// "Put a +1/+1 counter and a lifelink counter on it" puts them all at once,
