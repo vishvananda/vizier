@@ -5,7 +5,9 @@ use crate::game::{
     query::{AbilityTargetQueries, RulesQuery},
 };
 use crate::state::{ProgramEvaluation, StackChoices, TargetSpecId};
-use vizier_content_magic::{AbilityDefinition, ModeDefinition};
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, ModeDefinition, TargetGroupDefinition,
+};
 use vizier_core::ObjectId;
 
 #[cfg(test)]
@@ -26,7 +28,7 @@ fn invocation<'a>(
     Some((query.pack.catalog().ability(id)?, choices))
 }
 
-fn has_prefix(query: RulesQuery<'_>, context: &Context<'_>) -> bool {
+pub(super) fn has_prefix(query: RulesQuery<'_>, context: &Context<'_>) -> bool {
     invocation(query, context).is_some_and(|(definition, _)| {
         definition.mode_choice.is_some()
             && query
@@ -44,6 +46,51 @@ fn has_prefix(query: RulesQuery<'_>, context: &Context<'_>) -> bool {
                     })
                 })
     })
+}
+
+/// The target groups of the invocation before those of the mode at `ordinal`.
+fn target_offset(query: RulesQuery<'_>, context: &Context<'_>, ordinal: u32) -> Option<usize> {
+    let (definition, choices) = invocation(query, context)?;
+    let modes = &definition.mode_choice.as_ref()?.modes;
+    let earlier = usize::try_from(ordinal.checked_sub(1)?).ok()?;
+    choices
+        .modes
+        .iter()
+        .take(earlier)
+        .try_fold(0, |count, chosen| {
+            let mode = modes.iter().find(|mode| mode.ordinal == chosen.0)?;
+            Some(count + mode.targets.len())
+        })
+}
+
+/// Give `test` each selected mode with the targets that it validates.
+pub(super) fn for_each_program(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    test: &mut impl FnMut(
+        AbilityDefId,
+        &[TargetGroupDefinition],
+        &StackChoices,
+        crate::game::query::TargetObservation,
+        usize,
+    ),
+) {
+    let Some((definition, choices)) = invocation(query, context) else {
+        return;
+    };
+    if definition.mode_choice.is_none() {
+        return;
+    }
+    for ordinal in (1..).take(choices.modes.len()) {
+        let (Some((body, mode, local)), Some(offset)) = (
+            selected(query, context, ordinal),
+            target_offset(query, context, ordinal),
+        ) else {
+            return;
+        };
+        let observation = observation(query, context, body);
+        test(body.id, &mode.targets, &local, observation, offset);
+    }
 }
 
 /// The number of selected occurrences. It is zero for a resolution without
@@ -357,6 +404,10 @@ pub(super) fn resume(
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
     let source = context.source(query, object)?;
+    let offset = evaluation
+        .mode_ordinal
+        .and_then(|ordinal| target_offset(query, context, ordinal))
+        .ok_or(EngineFault::AbilityProgram)?;
     let mut chunk = evaluation
         .continuation
         .resume(
@@ -369,6 +420,7 @@ pub(super) fn resume(
                 source_controller: context.controller(),
                 source: source.clone(),
                 variables: Some(&choices.variables),
+                settled: super::settled::settled(query, object, context, offset),
             },
             query.pack.ruleset(),
             program,
@@ -420,6 +472,12 @@ pub(super) fn all_targets_illegal(
                 source_controller: context.controller(),
                 source: source.clone(),
                 variables: Some(&local.variables),
+                settled: super::settled::settled(
+                    query,
+                    object,
+                    context,
+                    target_offset(query, context, u32::try_from(index + 1).ok()?)?,
+                ),
             })
             .all_selected_targets_illegal()
         {

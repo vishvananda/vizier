@@ -1030,6 +1030,7 @@ message CallerFrame {
   optional uint64 since = 2;
   optional uint32 draw_floor = 3;
   ProgramEvaluation evaluation = 4;
+  repeated uint32 illegal_slots = 194;
 }
 
 message EntryCopyAnswer {

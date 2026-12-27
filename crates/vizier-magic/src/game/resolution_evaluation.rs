@@ -234,6 +234,8 @@ pub(in crate::game) mod modal;
 pub(in crate::game) mod modal_counter_payment;
 #[path = "resolution_evaluation_outside_card.rs"]
 pub(in crate::game) mod outside_card;
+#[path = "resolution_evaluation_settled.rs"]
+pub(in crate::game) mod settled;
 #[path = "resolution_evaluation_splice.rs"]
 mod splice;
 pub(in crate::game) use modal::{all_modal_targets_illegal, mode_choices};

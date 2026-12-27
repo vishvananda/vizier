@@ -19,6 +19,10 @@ pub(in crate::game) fn start_resolving(engine: &MagicEngine, object: ObjectId) -
         after: Some(object),
         observed_start: None,
         observed_draw_floor: None,
+        illegal_slots: super::super::resolution_evaluation::settled::illegal_slots(
+            engine.rules_query(),
+            object,
+        ),
     }
 }
 
@@ -30,5 +34,6 @@ pub(in crate::game) fn stop_resolving(engine: &MagicEngine, object: ObjectId) ->
         after: None,
         observed_start: None,
         observed_draw_floor: None,
+        illegal_slots: Vec::new(),
     }
 }

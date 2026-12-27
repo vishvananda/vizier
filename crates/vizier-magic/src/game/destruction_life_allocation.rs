@@ -40,6 +40,7 @@ fn action(engine: &MagicEngine, object: ObjectId) -> Option<(Vec<ObjectReference
             source_controller: spell.controller,
             source: ObjectReference::Live(object),
             variables: Some(&spell.choices.variables),
+            settled: None,
         },
         query.pack.ruleset(),
         program,

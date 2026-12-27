@@ -47,6 +47,7 @@ pub(crate) fn actual_casts_retain_the_caster_but_spell_copies_do_not() {
         source_controller: a,
         source: ObjectReference::Live(stack),
         variables: None,
+        settled: None,
     };
     assert_eq!(queries.spell_cast_during_own_main_phase(), Some(true));
     queries.source_controller = b;

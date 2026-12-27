@@ -136,6 +136,7 @@ fn validate_instances(state: &MagicState) -> Result<(), StateValidationError> {
             }
             if flow.stack.resolving.is_some() != flow.stack.resolving_since.is_some()
                 || flow.stack.resolving.is_some() != flow.stack.resolving_draw_floor.is_some()
+                || flow.stack.resolving.is_none() && !flow.stack.illegal_slots.is_empty()
                 || flow
                     .stack
                     .resolving_since

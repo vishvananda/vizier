@@ -135,6 +135,7 @@ pub(crate) fn encode_flow(value: &GameFlowState) -> wire::GameFlowState {
         stack: Some(wire::StackState {
             region: Some(encode_region_id(stack.region)),
             resolving_since: stack.resolving_since.map(|time| time.0),
+            illegal_slots: stack.illegal_slots.clone(),
             resolving_draw_floor: stack.resolving_draw_floor,
             resolution: stack.resolving.as_ref().map(|reference| match reference {
                 ObjectReference::Live(object) => {
@@ -183,6 +184,7 @@ pub(crate) fn decode_flow(value: wire::GameFlowState) -> Result<GameFlowState, W
         stack: StackState {
             region: decode_region_id(stack.region, "flow.stack.region")?,
             resolving_since: stack.resolving_since.map(crate::state::Timestamp),
+            illegal_slots: stack.illegal_slots,
             resolving_draw_floor: stack.resolving_draw_floor,
             resolving: stack
                 .resolution

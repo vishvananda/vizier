@@ -301,6 +301,7 @@ pub(super) fn begin_spell(
         source_controller: spell.controller,
         source: ObjectReference::Live(stack_object),
         variables: Some(&spell.choices.variables),
+        settled: None,
     };
     if queries.all_selected_targets_illegal() {
         return None;

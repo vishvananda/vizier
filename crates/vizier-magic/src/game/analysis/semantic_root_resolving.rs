@@ -35,6 +35,7 @@ pub(super) fn start_departing(
             after: Some(object),
             observed_start,
             observed_draw_floor: binder.graph.resolving_draw_floor,
+            illegal_slots: binder.graph.resolving_illegal_slots.clone(),
         }])
         .map_err(setup_error)
 }
@@ -72,7 +73,9 @@ pub(super) fn install(
                 == Some(ObjectReference::LastKnown(*snapshot))
                 && setup.engine().active_flow().stack.resolving_since == observed_start
                 && setup.engine().active_flow().stack.resolving_draw_floor
-                    == graph.resolving_draw_floor)
+                    == graph.resolving_draw_floor
+                && setup.engine().active_flow().stack.illegal_slots
+                    == graph.resolving_illegal_slots)
                 .then_some(())
                 .ok_or(SimulationError::InvalidObservation)
         }
@@ -87,7 +90,9 @@ pub(super) fn install(
                 == Some(ObjectReference::LastKnown(*snapshot))
                 && setup.engine().active_flow().stack.resolving_since == observed_start
                 && setup.engine().active_flow().stack.resolving_draw_floor
-                    == graph.resolving_draw_floor)
+                    == graph.resolving_draw_floor
+                && setup.engine().active_flow().stack.illegal_slots
+                    == graph.resolving_illegal_slots)
                 .then_some(())
                 .ok_or(SimulationError::InvalidObservation)
         }
@@ -145,6 +150,7 @@ fn install_live(
         after: Some(object),
         observed_start,
         observed_draw_floor: graph.resolving_draw_floor,
+        illegal_slots: graph.resolving_illegal_slots.clone(),
     }];
     if !above.is_empty() {
         use crate::game::resolution_evaluation::exile_play;

@@ -721,6 +721,8 @@ pub enum MagicEventKind {
         after: Option<ObjectId>,
         observed_start: Option<Timestamp>,
         observed_draw_floor: Option<u32>,
+        /// Targets that are illegal as `after` begins to resolve.
+        illegal_slots: Vec<u32>,
     },
     FlowStatusChanged {
         game: GameInstanceId,
@@ -952,14 +954,15 @@ fn apply_event_kind(
             after,
             observed_start,
             observed_draw_floor,
+            illegal_slots,
         } => change_resolving(
             state,
             *game,
             *flow,
             *before,
             *after,
-            *observed_start,
-            *observed_draw_floor,
+            (*observed_start, *observed_draw_floor),
+            illegal_slots,
         ),
         MagicEventKind::PendingTriggersChanged {
             game,
@@ -1487,8 +1490,8 @@ fn change_resolving(
     flow: FlowId,
     before: Option<ObjectId>,
     after: Option<ObjectId>,
-    observed_start: Option<Timestamp>,
-    observed_draw_floor: Option<u32>,
+    (observed_start, observed_draw_floor): (Option<Timestamp>, Option<u32>),
+    illegal_slots: &[u32],
 ) -> Result<(), EventApplyError> {
     let instance = state
         .instances
@@ -1546,6 +1549,7 @@ fn change_resolving(
         value.stack.resolving = after.map(super::ObjectReference::Live);
         value.stack.resolving_since = started_at;
         value.stack.resolving_draw_floor = draw_floor;
+        value.stack.illegal_slots = after.map_or_else(Vec::new, |_| illegal_slots.to_vec());
         Ok(())
     })
 }

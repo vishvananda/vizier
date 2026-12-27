@@ -549,6 +549,14 @@ fn plan_copy_count_after(
     if count == 0 {
         return Ok(Vec::new());
     }
+    // A legal target that an earlier part of the resolution moved is copied
+    // as it last existed (rule 608.2h).
+    let mut target = target.clone();
+    engine
+        .rules_query()
+        .resume_information_reference(&mut target)
+        .ok_or(EngineFault::Characteristics)?;
+    let target = &target;
     let object = engine
         .rules_query()
         .reference_object(target)

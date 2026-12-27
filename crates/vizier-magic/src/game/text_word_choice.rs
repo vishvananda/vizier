@@ -108,6 +108,7 @@ impl MagicEngine {
             source_controller: spell.controller,
             source: ObjectReference::Live(stack_object),
             variables: Some(&spell.choices.variables),
+            settled: None,
         };
         let mut effects = super::evaluator::evaluate_verified(
             &queries,

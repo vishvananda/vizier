@@ -201,12 +201,7 @@ fn export_pause(
     };
     let stack = export_stack(&mut closure, &mut namespaces)?;
     let resolving = export_stage(stack_resolving::export(&mut closure), "resolving")?;
-    let resolving_since = engine
-        .active_flow()
-        .stack
-        .resolving_since
-        .map(|time| namespaces.history.timestamp(time))
-        .transpose()?;
+    let started = stack_resolving::start(engine, &mut namespaces.history)?;
     let battlefield = export_stage(closure.battlefield(&mut namespaces), "battlefield")?;
     let mut recipient_hand = visible_recipient_hand(context)?;
     let recipient_outside_game = outside_inventory::export(engine, context.view.viewer)?;
@@ -336,8 +331,9 @@ fn export_pause(
         library_top_look: super::library_cast_sources::look_owners(engine, context.view.viewer),
         stack,
         resolving,
-        resolving_since,
-        resolving_draw_floor: engine.active_flow().stack.resolving_draw_floor,
+        resolving_since: started.since,
+        resolving_draw_floor: started.draw_floor,
+        resolving_illegal_slots: started.illegal_slots,
         battlefield,
         recipient_hand,
         named_conjured_cards: vec![],

@@ -958,6 +958,8 @@ pub struct SemanticReferenceGraph {
     pub resolving: Option<SemanticResolvingReference>,
     pub resolving_since: Option<super::SemanticTimestamp>,
     pub resolving_draw_floor: Option<u32>,
+    /// Targets of the resolving object that were illegal at its start.
+    pub resolving_illegal_slots: Vec<u32>,
     pub battlefield: Vec<SemanticObjectState<AnalysisHandle>>,
     pub recipient_hand: Vec<SemanticHandCard>,
     /// Conjured inventory from public fixed-name creation, projected without

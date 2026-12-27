@@ -2,10 +2,10 @@
 use super::context::Context;
 use crate::game::{
     EngineFault,
-    query::{AbilityTargetQueries, RulesQuery},
+    query::{AbilityTargetQueries, RulesQuery, TargetObservation},
 };
 use crate::state::{ProgramEvaluation, StackChoices};
-use vizier_content_magic::AbilityDefinition;
+use vizier_content_magic::{AbilityDefId, AbilityDefinition, TargetGroupDefinition};
 use vizier_core::ObjectId;
 
 pub(super) fn selected<'a>(
@@ -13,6 +13,22 @@ pub(super) fn selected<'a>(
     context: &Context<'_>,
     ordinal: u32,
 ) -> Option<(&'a AbilityDefinition, StackChoices)> {
+    let (ability, offset) = spliced(query, context, ordinal)?;
+    let Context::Spell { spell, .. } = context else {
+        return None;
+    };
+    let mut choices = super::modal::mode_choices(&spell.choices, offset, ability.targets.len())?;
+    choices.modes.clear();
+    Some((ability, choices))
+}
+
+/// The ability of the spliced text at `ordinal` and the target groups before
+/// its own.
+fn spliced<'a>(
+    query: RulesQuery<'a>,
+    context: &Context<'_>,
+    ordinal: u32,
+) -> Option<(&'a AbilityDefinition, usize)> {
     let Context::Spell {
         spell, definition, ..
     } = context
@@ -23,7 +39,19 @@ pub(super) fn selected<'a>(
     let text = spell.choices.splices().get(index)?;
     let ability = query.pack.spell_ability_of_face(text.face)?;
     let host = query.pack.catalog().ability(*definition)?;
-    let mut offset = if let Some(modal) = &host.mode_choice {
+    let mut offset = host_target_count(context, host)?;
+    for text in spell.choices.splices().iter().take(index) {
+        offset = offset.checked_add(query.pack.spell_ability_of_face(text.face)?.targets.len())?;
+    }
+    Some((ability, offset))
+}
+
+/// The target groups of the spell's own text: of its chosen modes, or all.
+fn host_target_count(context: &Context<'_>, host: &AbilityDefinition) -> Option<usize> {
+    let Context::Spell { spell, .. } = context else {
+        return None;
+    };
+    if let Some(modal) = &host.mode_choice {
         spell
             .choices
             .modes
@@ -37,16 +65,59 @@ pub(super) fn selected<'a>(
                         .targets
                         .len(),
                 )
-            })?
+            })
     } else {
-        host.targets.len()
-    };
-    for text in spell.choices.splices().iter().take(index) {
-        offset = offset.checked_add(query.pack.spell_ability_of_face(text.face)?.targets.len())?;
+        Some(host.targets.len())
     }
-    let mut choices = super::modal::mode_choices(&spell.choices, offset, ability.targets.len())?;
-    choices.modes.clear();
-    Some((ability, choices))
+}
+
+/// Give `test` the spell's own targets, when it has no modes, and those of
+/// each spliced text.
+pub(super) fn for_each_program(
+    query: RulesQuery<'_>,
+    context: &Context<'_>,
+    test: &mut impl FnMut(
+        AbilityDefId,
+        &[TargetGroupDefinition],
+        &StackChoices,
+        TargetObservation,
+        usize,
+    ),
+) {
+    let Context::Spell {
+        spell, definition, ..
+    } = context
+    else {
+        return;
+    };
+    let count = spell.choices.splices().len();
+    let Some(host) = query.pack.catalog().ability(*definition) else {
+        return;
+    };
+    if count == 0 {
+        return;
+    }
+    if host.mode_choice.is_none()
+        && let Some(local) = super::modal::mode_choices(&spell.choices, 0, host.targets.len())
+    {
+        test(
+            host.id,
+            &host.targets,
+            &local,
+            TargetObservation::default(),
+            0,
+        );
+    }
+    for ordinal in (0..).take(count) {
+        let (Some((ability, local)), Some((_, offset))) = (
+            selected(query, context, ordinal),
+            spliced(query, context, ordinal),
+        ) else {
+            return;
+        };
+        let observation = TargetObservation::default();
+        test(ability.id, &ability.targets, &local, observation, offset);
+    }
 }
 
 pub(super) fn new(
@@ -144,14 +215,12 @@ pub(super) fn resume(
     evaluation: &mut ProgramEvaluation,
     work: u64,
 ) -> Result<crate::game::evaluator::sequence::Chunk, EngineFault> {
-    let (definition, choices) = selected(
-        query,
-        context,
-        evaluation
-            .splice_ordinal
-            .ok_or(EngineFault::AbilityProgram)?,
-    )
-    .ok_or(EngineFault::AbilityDefinition)?;
+    let ordinal = evaluation
+        .splice_ordinal
+        .ok_or(EngineFault::AbilityProgram)?;
+    let (definition, choices) =
+        selected(query, context, ordinal).ok_or(EngineFault::AbilityDefinition)?;
+    let (_, offset) = spliced(query, context, ordinal).ok_or(EngineFault::AbilityDefinition)?;
     if definition
         .primary_program()
         .ok_or(EngineFault::AbilityProgram)?
@@ -176,6 +245,7 @@ pub(super) fn resume(
                 source_controller: context.controller(),
                 source: source.clone(),
                 variables: Some(&choices.variables),
+                settled: super::settled::settled(query, object, context, offset),
             },
             query.pack.ruleset(),
             program,
@@ -259,6 +329,7 @@ pub(super) fn all_targets_illegal(
                 source_controller: spell.controller,
                 source: context.source(query, object).ok()?,
                 variables: Some(&choices.variables),
+                settled: super::settled::settled(query, object, context, 0),
             })
             .all_selected_targets_illegal()
     };
@@ -266,7 +337,9 @@ pub(super) fn all_targets_illegal(
         return Some(false);
     }
     for index in 0..spell.choices.splices().len() {
-        let (ability, choices) = selected(query, context, u32::try_from(index).ok()?)?;
+        let ordinal = u32::try_from(index).ok()?;
+        let (ability, choices) = selected(query, context, ordinal)?;
+        let (_, offset) = spliced(query, context, ordinal)?;
         if choices
             .target_groups
             .iter()
@@ -280,6 +353,7 @@ pub(super) fn all_targets_illegal(
                 source_controller: spell.controller,
                 source: context.source(query, object).ok()?,
                 variables: Some(&choices.variables),
+                settled: super::settled::settled(query, object, context, offset),
             })
             .all_selected_targets_illegal()
         {

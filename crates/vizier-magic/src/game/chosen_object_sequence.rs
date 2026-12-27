@@ -259,6 +259,7 @@ fn evaluate_tail(
         source_controller: spell.controller,
         source: ObjectReference::Live(object),
         variables: Some(&spell.choices.variables),
+        settled: None,
     };
     let mut continuation = crate::state::EvaluationContinuation::new(
         program,

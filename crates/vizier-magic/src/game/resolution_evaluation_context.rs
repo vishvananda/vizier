@@ -505,6 +505,7 @@ pub(in crate::game) fn spell_queries<'a>(
         source_controller: spell.controller,
         source,
         variables: Some(&spell.choices.variables),
+        settled: None,
     }
 }
 

@@ -98,6 +98,7 @@ pub(in crate::game) fn all_selected_targets_illegal<'a>(
         source_controller: ability.controller,
         source: ability.source.clone(),
         variables: Some(&ability.choices.variables),
+        settled: None,
     };
     queries.all_selected_targets_illegal()
 }

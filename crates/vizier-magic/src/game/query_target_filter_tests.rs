@@ -70,6 +70,7 @@ fn legal_target_queries_keep_order_and_repetition_and_refuse_missing_restriction
             source_controller: PlayerId(1),
             source: ObjectReference::Live(source),
             variables: None,
+            settled: None,
         };
         let expected = vec![
             TargetRef::Player(PlayerId(2)),

@@ -383,6 +383,7 @@ fn update_object_references(state: &mut MagicState, transition: &ZoneTransition)
             parent_flow.stack.resolving = None;
             parent_flow.stack.resolving_since = None;
             parent_flow.stack.resolving_draw_floor = None;
+            parent_flow.stack.illegal_slots.clear();
         }
         update_object_reference(source, transition);
         for value in &mut continuation.registers {

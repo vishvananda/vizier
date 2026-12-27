@@ -284,6 +284,7 @@ fn spell_effects(
             source_controller: spell.controller,
             source: ObjectReference::Live(stack_object),
             variables: Some(&spell.choices.variables),
+            settled: None,
         },
         query.pack.ruleset(),
         program,

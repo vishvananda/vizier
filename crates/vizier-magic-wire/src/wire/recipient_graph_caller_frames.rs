@@ -30,6 +30,7 @@ pub(super) fn encode(frame: &SemanticCallerFrame) -> Wired<proto::CallerFrame> {
         object: Some(encode_object(frame.object)?),
         since: frame.since.map(|time| time.0),
         draw_floor: frame.draw_floor,
+        illegal_slots: frame.illegal_slots.clone(),
         evaluation: crate::wire::evaluation::encode_bound(&frame.evaluation).encode_to_vec(),
         objects: frame
             .objects
@@ -58,6 +59,7 @@ pub(super) fn decode(frames: Vec<proto::CallerFrame>) -> Wired<Vec<SemanticCalle
                 object: decode_object(frame.object.ok_or_else(missing)?)?,
                 since: frame.since.map(SemanticTimestamp),
                 draw_floor: frame.draw_floor,
+                illegal_slots: frame.illegal_slots,
                 evaluation: Box::new(crate::wire::evaluation::decode_bound(evaluation)?),
                 objects: frame
                     .objects

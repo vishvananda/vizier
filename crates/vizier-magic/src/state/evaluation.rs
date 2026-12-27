@@ -254,6 +254,8 @@ pub struct CallerFrame {
     pub since: Option<super::Timestamp>,
     /// Its controller's draws of the turn at that time.
     pub draw_floor: Option<u32>,
+    /// Its targets that were illegal at that time.
+    pub illegal_slots: Vec<u32>,
     pub evaluation: ProgramEvaluation,
 }
 

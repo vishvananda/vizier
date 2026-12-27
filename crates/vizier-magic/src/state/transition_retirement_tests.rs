@@ -135,6 +135,7 @@ pub(super) fn assert_retained_resolution(initial: &MagicState, pack: &CardPack, 
                 after: None,
                 observed_start: None,
                 observed_draw_floor: None,
+                illegal_slots: Vec::new(),
             },
             ..event.clone()
         };

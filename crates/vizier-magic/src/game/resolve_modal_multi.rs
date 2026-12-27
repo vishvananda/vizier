@@ -52,6 +52,7 @@ pub(super) fn evaluate(
             source_controller: spell.controller,
             source: ObjectReference::Live(object),
             variables: Some(&local.variables),
+            settled: None,
         };
         effects.extend(
             evaluate_verified(

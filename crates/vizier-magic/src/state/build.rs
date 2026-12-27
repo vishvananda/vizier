@@ -433,6 +433,7 @@ fn new_flow(
             resolving: None,
             resolving_since: None,
             resolving_draw_floor: None,
+            illegal_slots: Vec::new(),
         },
         priority: PriorityState::Unavailable,
         combat: None,

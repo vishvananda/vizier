@@ -841,12 +841,14 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
             after,
             observed_start,
             observed_draw_floor,
+            illegal_slots,
         } => Kind::FlowChanged(flow_change(
             *game,
             *flow,
             wire::flow_value_changed::Values::StackResolving(wire::ObjectOptionValues {
                 observed_start: observed_start.map(|start| start.0),
                 observed_draw_floor: *observed_draw_floor,
+                illegal_slots: illegal_slots.clone(),
                 before: Some(wire::ObjectOption {
                     value: before.map(encode_object_id),
                 }),
