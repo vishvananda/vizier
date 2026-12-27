@@ -58,7 +58,8 @@ pub(super) fn holds_for_entry(
         }
         _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
     };
-    evaluate(query, program, verification, parameters)
+    // The entry condition can read the payment of the spell that enters.
+    evaluate(query.of_entering(source), program, verification, parameters)
 }
 
 /// Whether a `program` that reads no source accepts `player`. A program with
