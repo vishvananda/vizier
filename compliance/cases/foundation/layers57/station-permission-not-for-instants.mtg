@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers57.station-permission-not-for-instants";
+case = "The cast permission of a Station stage covers permanent spells only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["721.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8a83ecee-092b-456c-803f-a9aaa17c4da9" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $shock choosing { target_group 1 = [B]; sacrifice = $maze; };
+}

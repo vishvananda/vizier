@@ -185,12 +185,17 @@ fn stage_child(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<levele
                         }
                         // A player permission belongs to the granted
                         // ability. The threshold gates its source grant.
-                        (None, None) => matches!(
-                            vizier_content_magic::decode_static_land_play_permission(&node.program),
-                            Ok(vizier_content_magic::StaticLandPlayPermission::Additional(
-                                _
-                            ))
-                        ),
+                        (None, None) => {
+                            matches!(
+                                vizier_content_magic::decode_static_land_play_permission(
+                                    &node.program
+                                ),
+                                Ok(vizier_content_magic::StaticLandPlayPermission::Additional(
+                                    _
+                                ))
+                            ) || vizier_content_magic::decode_static_play_permissions(&node.program)
+                                .is_some()
+                        }
                     }
             }
             NodeAbility::Activated(node) => {
