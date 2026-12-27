@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w41.a_returned_token_and_the_question_of_its_controller";
+case = "Chain of Vapor returns a token, and its controller is asked whether to sacrifice a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2h", "111.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2167ac25-d042-4b48-b770-8b94acc1a965" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $ra;
+A cast $card targeting $created_token_1;
+A choose for $card choice 0 = false;
+}

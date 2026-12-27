@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w41.the_player_orders_a_life_bonus_and_a_doubler";
+case = "A with Cleric Class and Rhox Faithmender gains 3 life and doubles first, which gives 7";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "f0ead7f5-5c82-40fd-8e89-3e3c5d31fbad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

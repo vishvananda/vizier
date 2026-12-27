@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w41.a_morph_card_of_another_player_may_be_cast";
+case = "Lidless Gaze lets A play the morph card of B, and A has mana for the face-down cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.37c", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 4 };
+  mana B = {};
+  card oracle "287aae84-b098-456e-b9cb-8eac51c36360" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deepb; card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $topb; }
+}
+
+actions {
+  A cast $card;
+}

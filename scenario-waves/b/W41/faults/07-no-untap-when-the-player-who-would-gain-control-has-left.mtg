@@ -1,0 +1,36 @@
+compliance = 5;
+id = "fault.w41.no_untap_when_the_player_who_would_gain_control_has_left";
+case = "B leaves with the trigger of Assault Suit on the stack, so nobody gains control and the creature stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["800.4b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana B = {};
+  mana C = {};
+  mana A = { colorless: 3 };
+  card oracle "c3b6e114-7bc8-4890-97d9-edbeea1f425f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+A activate $card ability printed 3 targeting $bear;
+A attack [$bear -> C] at C;
+A pass priority;
+B pass priority;
+C pass priority;
+A pass priority;
+B pass priority;
+C pass priority;
+B concede;
+C pass priority;
+A pass priority;
+A choose for $card choice 0 = true;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w41.a_replacement_of_a_draw_is_applied_once_to_that_draw";
+case = "Zur's Weirding was applied to the draw of B and nobody paid, then Notion Thief gives that draw to A, who draws the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.5", "616.1f"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "f8dab16e-1d50-443e-9431-8b6f1cf61c9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6eaa147-3566-43a9-999a-d58b877496f5" as $zur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+actions {
+  B cast $m;
+  B choose for $zur choice 0 = true;
+  A choose for $zur choice 0 = false;
+}
