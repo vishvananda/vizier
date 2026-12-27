@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.wonder-man-hollywood-hero-third";
+case = "A third activation of the power-up is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Wonder Man, Hollywood Hero"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6, colorless: 15 };
+  mana B = {};
+  card oracle "e2c49754-711e-43b3-82f1-5376a4d99701" as $wm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $wm ability printed 3;
+  A activate $wm ability printed 3;
+  A activate $wm ability printed 3;
+}

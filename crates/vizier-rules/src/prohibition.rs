@@ -606,20 +606,24 @@ pub enum ActivationAllowance {
     InstantEquip,
     /// Loyalty abilities of one permanent twice in a turn (rule 606.3).
     TwiceLoyalty,
+    /// Each power-up ability of a permanent one more time. Each rule adds one.
+    PowerUpAgain,
 }
 
 /// The first act tag of the lifted activation limits.
 const ALLOWANCE_TAGS: u8 = 23;
+/// The act tag of the added use of a power-up ability.
+const POWER_UP_TAG: u8 = 145;
 
 impl ActivationAllowance {
     const fn tag(self) -> u8 {
-        ALLOWANCE_TAGS
-            + match self {
-                Self::AsThoughHaste => 0,
-                Self::InstantLoyalty => 1,
-                Self::InstantEquip => 2,
-                Self::TwiceLoyalty => 3,
-            }
+        match self {
+            Self::AsThoughHaste => ALLOWANCE_TAGS,
+            Self::InstantLoyalty => ALLOWANCE_TAGS + 1,
+            Self::InstantEquip => ALLOWANCE_TAGS + 2,
+            Self::TwiceLoyalty => ALLOWANCE_TAGS + 3,
+            Self::PowerUpAgain => POWER_UP_TAG,
+        }
     }
 
     /// Refuses every unknown tag.
@@ -629,6 +633,7 @@ impl ActivationAllowance {
             24 => Some(Self::InstantLoyalty),
             25 => Some(Self::InstantEquip),
             26 => Some(Self::TwiceLoyalty),
+            POWER_UP_TAG => Some(Self::PowerUpAgain),
             _ => None,
         }
     }

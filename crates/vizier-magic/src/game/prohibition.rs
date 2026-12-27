@@ -525,15 +525,45 @@ impl MagicEngine {
         allowance: ActivationAllowance,
     ) -> bool {
         self.controller(source) == Some(player)
-            && rules.iter().any(|live| {
-                matches!(
-                    live.restriction,
-                    StaticRestriction::Prohibition {
-                        act: ProhibitedAct::LiftActivationLimit(lifted, players),
-                        ..
-                    } if lifted == allowance && binds(self.rules_query(), live, players, player)
-                ) && describes_source(self, live, source, false)
-            })
+            && rules
+                .iter()
+                .any(|live| self.lifts_limit(live, player, source, allowance))
+    }
+
+    /// The number of rules that each lift the limit once more (rules that add
+    /// uses, unlike a permission, add up).
+    pub(super) fn activation_limit_lift_count(
+        &self,
+        player: PlayerId,
+        source: ObjectId,
+        allowance: ActivationAllowance,
+    ) -> u32 {
+        if self.controller(source) != Some(player) {
+            return 0;
+        }
+        self.live_static_restrictions().map_or(0, |rules| {
+            let lifting = rules
+                .iter()
+                .filter(|live| self.lifts_limit(live, player, source, allowance))
+                .count();
+            u32::try_from(lifting).unwrap_or(u32::MAX)
+        })
+    }
+
+    fn lifts_limit(
+        &self,
+        live: &LiveStaticRestriction,
+        player: PlayerId,
+        source: ObjectId,
+        allowance: ActivationAllowance,
+    ) -> bool {
+        matches!(
+            live.restriction,
+            StaticRestriction::Prohibition {
+                act: ProhibitedAct::LiftActivationLimit(lifted, players),
+                ..
+            } if lifted == allowance && binds(self.rules_query(), live, players, player)
+        ) && describes_source(self, live, source, false)
     }
 
     /// Whether a prohibition forbids `player` to play any land.

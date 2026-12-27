@@ -25,6 +25,7 @@ enum Class {
     Any,
     Loyalty,
     Equip,
+    PowerUp,
 }
 
 pub(super) fn lower(
@@ -34,10 +35,24 @@ pub(super) fn lower(
     abilities: &ir::ObjectFilter,
     grant: &ir::ActivationGrant,
 ) -> Lowered<Program> {
+    // "Abilities of permanents you control" names every player and binds the
+    // one who controls the source of the ability.
+    let own_sources = matches!(players, ir::PlayerSet::All)
+        && named(abilities).is_some_and(|(_, sources)| {
+            sources.map(all_of).unwrap_or_default().iter().any(|atom| {
+                matches!(
+                    atom,
+                    ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                        ir::PlayerRef::AbilityController
+                    ))
+                )
+            })
+        });
     if !matches!(
         players,
         ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-    ) {
+    ) && !own_sources
+    {
         return Err(gap(
             lowering,
             rule,
@@ -106,6 +121,11 @@ fn named(abilities: &ir::ObjectFilter) -> Option<(Class, Option<&ir::ObjectFilte
             ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Equip))
         ) {
             Class::Equip
+        } else if matches!(
+            atom,
+            ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::PowerUp))
+        ) {
+            Class::PowerUp
         } else if let ir::ObjectFilter::AbilityOf(objects) = atom
             && sources.is_none()
         {
@@ -133,11 +153,14 @@ fn allowance(
         Class::Loyalty => Ok(ActivationAllowance::InstantLoyalty),
         Class::Equip => Ok(ActivationAllowance::InstantEquip),
         Class::Any => Err("instant speed for every activated ability"),
+        Class::PowerUp => Err("activation limit of these abilities"),
     };
     match grant {
         G::AsThoughHaste => match class {
             Class::Any => Ok(ActivationAllowance::AsThoughHaste),
-            Class::Loyalty | Class::Equip => Err("activation limit of these abilities"),
+            Class::Loyalty | Class::Equip | Class::PowerUp => {
+                Err("activation limit of these abilities")
+            }
         },
         G::InstantSpeed | G::InstantSpeedDuring(ir::PlayerSet::All) => any_time(),
         G::InstantSpeedDuring(_) => Err("instant speed activation on some turns"),
@@ -146,6 +169,9 @@ fn allowance(
         }
         G::AtLeastEachTurn(_) | G::AdditionalTimes(_) => {
             Err("additional activation count of a turn")
+        }
+        G::AdditionalLifetimeUses(ir::Expr::Constant(1)) if class == Class::PowerUp => {
+            Ok(ActivationAllowance::PowerUpAgain)
         }
         G::AdditionalLifetimeUses(_) => Err("additional lifetime activation"),
         G::AsThoughNotActivated => Err("activation of a spent once-only ability"),

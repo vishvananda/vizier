@@ -378,6 +378,12 @@ impl MagicEngine {
                 self.granted_activation_limit(source, ability.id),
             )
         };
+        // Each added use of a power-up raises its one use (rule 602.5b).
+        if activation.tracking == ActivationTracking::PowerUp && activation_count > 0 {
+            let added =
+                self.activation_limit_lift_count(player, source, ActivationAllowance::PowerUpAgain);
+            return activation_count <= added;
+        }
         match activation.tracking {
             ActivationTracking::AtMostEachTurnByControlledSnowBasicLand(land_type) => self
                 .rules_query()
