@@ -5,8 +5,15 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.player_facts.monarch_counter"
+  ],
+  "set_cases": [
+    "set.CMR.azure-fleet-admiral",
+    "set.CMR.azure-fleet-admiral-monarch",
+    "set.CMR.azure-fleet-admiral-not-monarch"
+  ]
 }

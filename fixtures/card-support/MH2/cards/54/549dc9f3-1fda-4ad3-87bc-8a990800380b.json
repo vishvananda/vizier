@@ -6,8 +6,22 @@
     "243",
     "474"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.scenario_faults2.counted_counters_order_other"
+  ],
+  "set_cases": [
+    "set.MH2.zabaz-the-glimmerwasp",
+    "set.MH2.zabaz-the-glimmerwasp-declined",
+    "set.MH2.zabaz-the-glimmerwasp-destroy",
+    "set.MH2.zabaz-the-glimmerwasp-destroy-theirs",
+    "set.MH2.zabaz-the-glimmerwasp-entry",
+    "set.MH2.zabaz-the-glimmerwasp-flying",
+    "set.MH2.zabaz-the-glimmerwasp-own-death",
+    "set.MH2.zabaz-the-glimmerwasp-spell",
+    "set.MH2.zabaz-the-glimmerwasp-their-creature",
+    "set.MH2.zabaz-the-glimmerwasp-two-rules"
+  ]
 }

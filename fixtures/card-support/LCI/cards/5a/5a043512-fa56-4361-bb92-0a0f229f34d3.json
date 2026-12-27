@@ -6,8 +6,18 @@
     "145",
     "374"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.destroy_equipment_after_lethal_damage",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.LCI.dire-flail",
+    "set.LCI.dire-flail-chosen",
+    "set.LCI.dire-flail-creature-gone",
+    "set.LCI.dire-flail-declined",
+    "set.LCI.dire-flail-front",
+    "set.LCI.dire-flail-itself"
+  ]
 }

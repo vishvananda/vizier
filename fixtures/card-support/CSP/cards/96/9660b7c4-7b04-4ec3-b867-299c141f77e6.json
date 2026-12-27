@@ -5,8 +5,17 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life_amount.payment"
+  ],
+  "set_cases": [
+    "set.CSP.garza-s-assassin",
+    "set.CSP.garza-s-assassin-black",
+    "set.CSP.garza-s-assassin-declined",
+    "set.CSP.garza-s-assassin-destroy",
+    "set.CSP.garza-s-assassin-theirs"
+  ]
 }

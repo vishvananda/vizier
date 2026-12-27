@@ -5,8 +5,17 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.THB.mirror-shield",
+    "set.THB.mirror-shield-blocking",
+    "set.THB.mirror-shield-hexproof",
+    "set.THB.mirror-shield-hexproof-other-creature",
+    "set.THB.mirror-shield-no-deathtouch"
+  ]
 }

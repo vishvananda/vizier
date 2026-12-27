@@ -5,8 +5,14 @@
   "collector_numbers": [
     "586"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.J25.play-with-fire",
+    "set.J25.play-with-fire-creature"
+  ]
 }

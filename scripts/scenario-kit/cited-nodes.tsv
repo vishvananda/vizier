@@ -396,6 +396,7 @@ foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys	event:Caus
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	action:DealDamage	yes	$creature.zone = B.graveyard
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	body:Ability	yes	$other.zone = B.graveyard by the reflexive ability
 foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	operation:WithReflexive	yes	$other.zone = B.graveyard by the reflexive ability
+foundation.events54.warped_tusker_blocks_a_flyer	abilities:Reach	yes	Warped Tusker without flying blocks Wind Drake with flying, which only reach allows
 foundation.evolve.both_greater_one_counter	keyword:Evolve	yes	$subject would get no +1/+1 counter.
 foundation.exert.vigilance	abilities:Vigilance	yes	Subject untapped after attacking requires granted vigilance.
 foundation.exile_links.phase_out_chosen_set	action:PhaseOut	yes	$first.phased_out = true and $second.phased_out = true.
@@ -484,6 +485,7 @@ foundation.layers53.mind-bend-leaves-a-land-without-the-word	changes:ReplaceWord
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLandType	yes	The choice of two basic land words exists only with it.
 foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
 foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
+foundation.leveler.activated_band	ability:CounterStages	yes	With three level counters the ability of the last level draws a card and discards none
 foundation.library_bottom.natural_obsolescence_replaced	keyword:Unearth	yes	$target.zone = exile, not library, needs unearth
 foundation.library_choices.random_fewer	action:Move to OwnersHand	yes	$one.zone = A.hand needs the return.
 foundation.library_choices.reveal_short_library	operation:Move to OwnersGraveyard	yes	$top1.zone = A.graveyard needs the move.
@@ -579,6 +581,8 @@ foundation.offered_mana.mana_value_unpayable	parts:ManaWithX	yes	If X were not 2
 foundation.offered_mana.sacrificed_source_power	condition:PaymentChosen	yes	Countering despite payment would put $shock in graveyard, not on stack.
 foundation.offered_mana.zero_declined	parts:Repeated	weak	Count is zero and payment declined; same facts if ignored.
 foundation.offspring.colored_paid	operation:PutCounters	no	No opponent casts anything; no counter is ever placed.
+foundation.offspring.generic_paid	keyword:Offspring	yes	The paid offspring cost makes a 1/1 token copy of the creature
+foundation.offspring.unpaid	keyword:Offspring	no	The offspring cost is not paid, so nothing shows what offspring does
 foundation.opening_battlefield.selection	abilities:OpeningHand	yes	$selected.zone = battlefield before the first turn
 foundation.opening_battlefield.selection	operation:BeginOnBattlefield	yes	$selected.zone = battlefield before the first turn
 foundation.ordered_object_effects.burst_of_strength_stun_replacement	operation:PutCounters	yes	$target.counter["+1/+1"] = 1

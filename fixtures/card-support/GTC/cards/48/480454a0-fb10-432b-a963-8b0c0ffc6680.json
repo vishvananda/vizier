@@ -5,8 +5,16 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.GTC.sepulchral-primordial",
+    "set.GTC.sepulchral-primordial-blocked",
+    "set.GTC.sepulchral-primordial-intimidate",
+    "set.GTC.sepulchral-primordial-one-left"
+  ]
 }

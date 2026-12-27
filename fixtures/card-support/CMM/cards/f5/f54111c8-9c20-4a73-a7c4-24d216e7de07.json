@@ -5,8 +5,15 @@
   "collector_numbers": [
     "963"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.targeted_by_your_own_spell",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.CMM.myriad-construct",
+    "set.CMM.myriad-construct-targeted",
+    "set.CMM.myriad-construct-unkicked"
+  ]
 }

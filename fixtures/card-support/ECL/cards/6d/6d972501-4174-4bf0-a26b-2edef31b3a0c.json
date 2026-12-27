@@ -6,8 +6,15 @@
     "35",
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.ECL.slumbering-walker",
+    "set.ECL.slumbering-walker-declined",
+    "set.ECL.slumbering-walker-power-three"
+  ]
 }

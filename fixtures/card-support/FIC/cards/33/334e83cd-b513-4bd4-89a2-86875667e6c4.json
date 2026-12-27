@@ -6,8 +6,15 @@
     "90",
     "180"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.FIC.papalymo-totolymo",
+    "set.FIC.papalymo-totolymo-creature-spell",
+    "set.FIC.papalymo-totolymo-only-losers"
+  ]
 }

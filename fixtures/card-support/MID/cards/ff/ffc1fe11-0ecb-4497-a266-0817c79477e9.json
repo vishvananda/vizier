@@ -5,8 +5,20 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MID.vengeful-strangler",
+    "set.MID.vengeful-strangler-block",
+    "set.MID.vengeful-strangler-blocks-other",
+    "set.MID.vengeful-strangler-gone",
+    "set.MID.vengeful-strangler-land",
+    "set.MID.vengeful-strangler-own",
+    "set.MID.vengeful-strangler-target",
+    "set.MID.vengeful-strangler-three"
+  ]
 }
