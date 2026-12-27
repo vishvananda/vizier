@@ -36,18 +36,23 @@ pub(super) fn earlier(
 /// between the two keeps the refusal. One walk of the next instruction.
 pub(super) fn bind(scope: &mut Scope, operation: &ir::Operation, next: Option<&ir::Instruction>) {
     let ir::Operation::Mill {
-        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        players: ir::PlayerSet::One(miller),
         ..
     } = operation
     else {
         return;
     };
-    let Some(next @ ir::Instruction::Effect { .. }) = next else {
+    let Some(next @ (ir::Instruction::Effect { .. } | ir::Instruction::Optional { .. })) = next
+    else {
         return;
     };
-    let mut reader = Reader(false);
+    let mut reader = Reader::default();
     next.walk(&mut reader);
-    if !reader.0 {
+    // "A spell from among them" reads the mill of another player. The
+    // measure is of a mill of the controller.
+    let own = matches!(miller, ir::PlayerRef::AbilityController);
+    let reads = if own { reader.measure } else { reader.cards };
+    if !reads {
         return;
     }
     let Some(made) = scope.emitter.current_block().last().cloned() else {
@@ -75,11 +80,31 @@ fn measures_milled(expr: &ir::Expr) -> bool {
     )
 }
 
-struct Reader(bool);
+/// The cards of the mill just before, which "them" names.
+pub(super) fn names_milled(objects: &ir::ObjectSet) -> bool {
+    matches!(
+        objects,
+        ir::ObjectSet::Earlier {
+            what: ir::EarlierObjects::Milled,
+            by: None,
+        }
+    )
+}
+
+#[derive(Default)]
+struct Reader {
+    measure: bool,
+    cards: bool,
+}
 
 impl Visitor for Reader {
     fn expr(&mut self, expr: &ir::Expr) -> bool {
-        self.0 |= measures_milled(expr);
-        !self.0
+        self.measure |= measures_milled(expr);
+        true
+    }
+
+    fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
+        self.cards |= names_milled(set);
+        true
     }
 }
