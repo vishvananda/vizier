@@ -26,3 +26,25 @@ fn an_attack_condition_names_the_player_who_attacks() {
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
+
+/// Rule 603.2c: the history counts the events of a turn of a player, and not
+/// their cards, for the kinds of event that it keeps.
+#[test]
+fn a_first_event_of_a_turn_is_counted_for_the_kinds_that_are_kept() {
+    for text in [
+        "Whenever you discard one or more cards for the first time each turn, draw that many cards.",
+        "Whenever you discard one or more nonland cards for the first time each turn, draw a card.",
+        "Whenever one or more land cards are put into your graveyard from anywhere for the first \
+         time each turn, draw a card.",
+        "Whenever you roll your third die each turn, draw a card.",
+    ] {
+        compile(text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    for text in [
+        "Whenever you discard one or more creature cards for the first time each turn, draw a card.",
+        "Whenever one or more creature cards are put into your graveyard from anywhere for the \
+         first time each turn, draw a card.",
+    ] {
+        assert!(compile(text).is_err(), "{text}");
+    }
+}

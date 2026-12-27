@@ -105,6 +105,16 @@ pub enum PlayerTally {
     DrewLastTurn,
     /// One die for which the player's result was 6 (rule 706.2).
     RolledSix,
+    /// One event in which the player discarded one or more cards. This and
+    /// the next three are kept only for a pack that asks.
+    DiscardEvent,
+    /// One event in which the player discarded one or more nonland cards.
+    NonlandDiscardEvent,
+    /// One event that put one or more land cards into the player's
+    /// graveyard.
+    LandArrivalEvent,
+    /// One die that the player rolled.
+    DieRolled,
 }
 
 impl PlayerTally {
@@ -152,6 +162,10 @@ impl PlayerTally {
             Self::CardDrawn => 223,
             Self::DrewLastTurn => 224,
             Self::RolledSix => 244,
+            Self::DiscardEvent => 250,
+            Self::NonlandDiscardEvent => 251,
+            Self::LandArrivalEvent => 252,
+            Self::DieRolled => 253,
         }
     }
 
@@ -199,7 +213,11 @@ impl PlayerTally {
             | Self::DilemmaFaced
             | Self::CardDrawn
             | Self::DrewLastTurn
-            | Self::RolledSix => false,
+            | Self::RolledSix
+            | Self::DiscardEvent
+            | Self::NonlandDiscardEvent
+            | Self::LandArrivalEvent
+            | Self::DieRolled => false,
         }
     }
 
@@ -237,6 +255,10 @@ impl PlayerTally {
             223 => Some(Self::CardDrawn),
             224 => Some(Self::DrewLastTurn),
             244 => Some(Self::RolledSix),
+            250 => Some(Self::DiscardEvent),
+            251 => Some(Self::NonlandDiscardEvent),
+            252 => Some(Self::LandArrivalEvent),
+            253 => Some(Self::DieRolled),
             91 => Some(Self::CombatDamagedSinceTheirTurn),
             130 => Some(Self::NoncreatureDestroyedByOpponent),
             131 => Some(Self::CreatureSpellCounteredByOpponent),

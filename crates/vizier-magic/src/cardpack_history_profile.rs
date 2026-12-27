@@ -25,6 +25,11 @@ impl CardPack {
         self.flags.watches_object_happenings()
     }
 
+    /// Whether a trigger counts the events of a turn of a player.
+    pub(crate) fn counts_turn_events(&self) -> bool {
+        self.flags.counts_turn_events()
+    }
+
     /// Whether a program asks who put counters on a permanent this turn.
     pub(crate) fn watches_counter_actors(&self) -> bool {
         self.flags.watches_counter_actors()

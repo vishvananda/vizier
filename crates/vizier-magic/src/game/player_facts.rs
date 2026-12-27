@@ -93,6 +93,10 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::GraveyardAbilityActivations => (PlayerTally::GraveyardAbilityActivated, false),
         PlayerFact::ExhaustActivations => (PlayerTally::ExhaustActivated, false),
         PlayerFact::SixesRolled => (PlayerTally::RolledSix, false),
+        PlayerFact::DiscardEvents => (PlayerTally::DiscardEvent, false),
+        PlayerFact::NonlandDiscardEvents => (PlayerTally::NonlandDiscardEvent, false),
+        PlayerFact::LandArrivalEvents => (PlayerTally::LandArrivalEvent, false),
+        PlayerFact::DiceRolled => (PlayerTally::DieRolled, false),
         PlayerFact::DilemmasFaced => (PlayerTally::DilemmaFaced, false),
         PlayerFact::CardsDrawnLastTurn => (PlayerTally::DrewLastTurn, true),
         PlayerFact::ExcessDamagedPermanents => (PlayerTally::ExcessDamagedPermanent, false),
@@ -585,7 +589,7 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
     }
 }
 
-fn push(
+pub(super) fn push(
     state: &MagicState,
     game: GameInstanceId,
     (player, tally, amount): (PlayerId, PlayerTally, GameInt),

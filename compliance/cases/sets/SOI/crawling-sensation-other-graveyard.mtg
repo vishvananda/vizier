@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOI.crawling-sensation-other-graveyard";
+case = "Land cards of an opponent that go to their graveyard create no Insect, and a later own land card does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Crawling Sensation"];
+covers = ["109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1, black: 1 };
+  card oracle "98441834-7da0-4d9f-88a4-a342a9b2a4c3" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62" as $s { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB11 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB10 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB9 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB8 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB7 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB6 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB5 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB4 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB3 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB0 { owner = B; } }
+}
+
+actions {
+  A cast $s targeting B;
+  A cast $crime targeting A;
+  A choose for $crime choice 0 = $h;
+  A pass priority;
+  B pass priority;
+}

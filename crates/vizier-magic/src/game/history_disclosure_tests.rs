@@ -284,6 +284,7 @@ fn each_keyword_action_that_history_keeps_is_the_source_of_its_marker() {
             };
             let mut kept = super::turn_history::GameObservations::default();
             super::player_facts::looks(&engine.state, &event, &mut kept);
+            super::event_tallies::die_rolls(&engine.state, &event, &mut kept);
             assert_eq!(
                 !kept.is_empty(),
                 super::rules_history_source_event::records_history(&event),

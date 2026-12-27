@@ -278,6 +278,9 @@ pub(super) fn ordinal_value(
     {
         return first_attack(lowering, event, counted);
     }
+    if let Some((players, fact)) = grouped_act(counted) {
+        return history_ordinal(lowering, counted, &players, fact, nth);
+    }
     if let ir::EventSpec::Damage(damage) = counted
         && own_combat_damage_to_a_player(damage)
     {
@@ -466,9 +469,71 @@ fn counted_act(event: ir::PlayerEvent) -> Option<PlayerFact> {
         Some(PlayerFact::LifeLossEvents)
     } else if matches!(event, ir::PlayerEvent::Scries) {
         Some(PlayerFact::Scries)
+    } else if matches!(event, ir::PlayerEvent::RollsADie) {
+        Some(PlayerFact::DiceRolled)
     } else {
         matches!(event, ir::PlayerEvent::Surveils).then_some(PlayerFact::Surveils)
     }
+}
+
+/// An event that moves "one or more" cards counts one time, whatever their
+/// number (rule 603.2c): the history keeps the events of each player.
+fn grouped_act(counted: &ir::EventSpec) -> Option<(ir::PlayerSet, PlayerFact)> {
+    if let ir::EventSpec::Discard {
+        players,
+        cards,
+        source_only: false,
+        kind: ir::DiscardKind::Any,
+        grouping: ir::DiscardGrouping::Player,
+    } = counted
+    {
+        let fact = if matches!(cards, ir::ObjectFilter::Any) {
+            PlayerFact::DiscardEvents
+        } else if matches!(cards, ir::ObjectFilter::Not(land) if names_land(land)) {
+            PlayerFact::NonlandDiscardEvents
+        } else {
+            return None;
+        };
+        return Some((players.clone(), fact));
+    }
+    // "One or more land cards are put into your graveyard from anywhere".
+    let ir::EventSpec::Batch {
+        event,
+        per: ir::BatchPer::Whole,
+        count: None,
+        including: None,
+    } = counted
+    else {
+        return None;
+    };
+    let ir::EventSpec::ZoneChange {
+        objects: ir::ObjectFilter::AllOf(parts),
+        from: None,
+        to: ir::EventZone::Graveyard,
+    } = event.as_ref()
+    else {
+        return None;
+    };
+    let [
+        land,
+        ir::ObjectFilter::OwnedBy(owners),
+        ir::ObjectFilter::Not(token),
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    let yours = matches!(owners, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    (names_land(land) && yours && matches!(token.as_ref(), ir::ObjectFilter::Token)).then(|| {
+        let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+        (you, PlayerFact::LandArrivalEvents)
+    })
+}
+
+fn names_land(filter: &ir::ObjectFilter) -> bool {
+    matches!(
+        filter,
+        ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)
+    )
 }
 
 /// "During their turn": the players of a counted act who are also the active
