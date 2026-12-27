@@ -150,6 +150,15 @@ pub(super) fn append(
             super::append_card_type_list(output, &[*card_type], "or");
             output.text(" card of your graveyard");
         }
+        crate::AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } => {
+            if *source {
+                output.text("Put this card from your graveyard on the bottom of your library");
+            } else {
+                output.text(format!(
+                    "Put {count} cards from your graveyard on the bottom of your library"
+                ));
+            }
+        }
         crate::AdditionalCostDefinition::SacrificePermanent(predicate) => {
             append_sacrifice_permanent(catalog, output, predicate)?;
         }

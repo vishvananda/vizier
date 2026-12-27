@@ -268,6 +268,14 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::EachOtherPlayerGainsLife(1..)
             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom {
+                count: 1..,
+                source: false,
+            }
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom {
+                count: 1,
+                source: true,
+            }
             | AdditionalCostDefinition::GainLife {
                 recipient: crate::TargetPredicate::OpponentPlayer,
                 amount: crate::NumberExpr::Constant(1..=65_535),
@@ -310,6 +318,7 @@ pub(super) fn validate_additional_costs(
             AdditionalCostDefinition::RevealCardsFromHand { card, count: 1.. }
                 if *card != crate::RevealedCard::Color(crate::ManaColor::Colorless) => {}
             AdditionalCostDefinition::DiscardHand
+            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::Blight(_)
             | AdditionalCostDefinition::DiscardRandomCards(_)

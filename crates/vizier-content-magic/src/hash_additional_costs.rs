@@ -211,6 +211,11 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 hash.tag(147);
                 hash.u32(card_type.index());
             }
+            crate::AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source } => {
+                hash.tag(167);
+                hash.u32(u32::from(*count));
+                hash.bool(*source);
+            }
             crate::AdditionalCostDefinition::SacrificeGrantingObject => hash.tag(60),
             crate::AdditionalCostDefinition::UnattachGrantingObject => hash.tag(61),
             crate::AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => hash.tag(58),

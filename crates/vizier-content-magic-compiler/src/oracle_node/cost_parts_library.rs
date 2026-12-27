@@ -18,7 +18,7 @@ pub(super) fn part(part: &ir::CostPart) -> Option<AdditionalCostSpec> {
         destination,
     } = part
     {
-        exile(selections, destination)
+        exile(selections, destination).or_else(|| graveyard_to_bottom(selections, destination))
     } else if let ir::CostPart::PlayerAction { player, body } = part {
         hand_card_on_top(player, body)
     } else {
@@ -81,6 +81,55 @@ fn hand_card_on_top(player: &ir::PlayerRef, body: &ir::Program) -> Option<Additi
         && qualifiers.is_empty())
     .then_some(AdditionalCostSpec::Extension(
         AdditionalCostExtension::PutHandCardOnLibraryTop,
+    ))
+}
+
+/// "Put three cards from your graveyard on the bottom of your library" and
+/// "put this card from your graveyard on the bottom of your library" as a
+/// cost. `None` is another movement.
+fn graveyard_to_bottom(
+    selections: &[ir::CostObjectSelection],
+    destination: &ir::MovementDestination,
+) -> Option<AdditionalCostSpec> {
+    let ir::MovementDestination::Library {
+        position: ir::LibraryPosition::Bottom,
+        order: ir::MovementOrder::DestinationDefault,
+        arrival,
+    } = destination
+    else {
+        return None;
+    };
+    if !arrival.counters.is_empty() || !arrival.states.is_empty() {
+        return None;
+    }
+    let [ir::CostObjectSelection { choose, objects }] = selections else {
+        return None;
+    };
+    let (count, source) =
+        if choose.is_none() && matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source)) {
+            (1, true)
+        } else if let Some(ir::Count::Exactly(ir::Expr::Constant(count))) = choose
+            && matches!(
+                objects,
+                ir::ObjectSet::Zone {
+                    scope: ir::ZoneScope::Players {
+                        zone: ir::EventZone::Graveyard,
+                        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                    },
+                    kind: ir::ObjectKind::Card,
+                    filter: ir::ObjectFilter::Any,
+                }
+            )
+        {
+            (
+                u16::try_from(*count).ok().filter(|count| *count > 0)?,
+                false,
+            )
+        } else {
+            return None;
+        };
+    Some(AdditionalCostSpec::Extension(
+        AdditionalCostExtension::GraveyardCardsToLibraryBottom { count, source },
     ))
 }
 

@@ -257,6 +257,12 @@ pub(crate) fn lower_costs(
                 super::registry_id(&registries.card_types, card_type.oracle_name())?,
             )),
             AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::GraveyardCardsToLibraryBottom { count, source },
+            ) => Ok(AdditionalCostDefinition::GraveyardCardsToLibraryBottom {
+                count: *count,
+                source: *source,
+            }),
+            AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::SacrificeGrantingObject,
             ) => Ok(AdditionalCostDefinition::SacrificeGrantingObject),
             AdditionalCostSpec::Extension(

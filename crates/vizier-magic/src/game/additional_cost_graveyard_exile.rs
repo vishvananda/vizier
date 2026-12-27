@@ -81,6 +81,7 @@ impl MagicEngine {
             | Cost::ReturnPermanentsToHand { .. }
             | Cost::DiscardChosenCard
             | Cost::PutHandCardOnLibraryTop
+            | Cost::GraveyardCardsToLibraryBottom { .. }
             | Cost::SacrificeTokenSubtype(_)
             | Cost::TapAttachedPermanent
             | Cost::Blight(_)

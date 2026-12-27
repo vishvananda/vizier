@@ -96,6 +96,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::ExileXCardsFromYourGraveyard
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
@@ -157,6 +158,7 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
@@ -246,6 +248,7 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
@@ -342,6 +345,7 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::DiscardXCards(_)
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
@@ -393,6 +397,7 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::CollectEvidence(_)
             | Extension::ExileTopCardOfYourGraveyard
             | Extension::ExileTopTypedCardOfYourGraveyard(_)
+            | Extension::GraveyardCardsToLibraryBottom { .. }
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
