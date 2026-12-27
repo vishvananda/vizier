@@ -99,6 +99,14 @@ pub(in crate::game) trait RuntimeQueries {
         ObjectReference::Live(object)
     }
 
+    /// The object that a live or last known reference names.
+    fn object_incarnation(&self, object: &ObjectReference) -> Option<ObjectId> {
+        match object {
+            ObjectReference::Live(object) => Some(*object),
+            ObjectReference::LastKnown(_) => None,
+        }
+    }
+
     /// Complete declared target groups are authoritative when the program
     /// validates some targets directly and selects other groups separately.
     fn declared_targets_all_illegal(&self) -> Option<bool> {

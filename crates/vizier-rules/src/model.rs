@@ -582,6 +582,10 @@ tagged_kinds! {
         ObjectColorMask = 122,
         /// How often one permanent mutated (rule 702.140).
         ObjectTimesMutated = 167,
+        /// The object as a target value of an action, also once it left: a
+        /// creature that left still explores or connives (rules 701.44c and
+        /// 701.50b). No target was announced.
+        ObjectAsTarget = 132,
     }
 }
 

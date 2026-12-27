@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.baron-strucker-hydra-overlord-full-price";
+case = "A spell that is not a Villain costs its full price beside Strucker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Baron Strucker, HYDRA Overlord"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {  };
+  card oracle "c91e64d4-e687-4ccd-a56e-796cff6e052c" as $strucker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+}

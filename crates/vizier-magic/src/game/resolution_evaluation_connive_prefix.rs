@@ -211,7 +211,7 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::Capture { .. }
         | Operation::Return
         | Operation::Query {
-            kind: QueryKind::TargetController | QueryKind::Controller,
+            kind: QueryKind::TargetController | QueryKind::Controller | QueryKind::ObjectAsTarget,
             ..
         }
         | Operation::Select {

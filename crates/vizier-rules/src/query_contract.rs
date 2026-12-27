@@ -329,7 +329,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::DefendingPlayer | QueryKind::AttachedPlayer | QueryKind::ChosenPlayer => {
             state_query(&[ValueType::Object], ValueType::Player)
         }
-        QueryKind::AttackedRecipient => state_query(&[ValueType::Object], ValueType::Target),
+        QueryKind::AttackedRecipient | QueryKind::ObjectAsTarget => {
+            state_query(&[ValueType::Object], ValueType::Target)
+        }
         QueryKind::SoleObject => (
             &[ValueType::ObjectSet],
             ValueType::Object,

@@ -1226,6 +1226,21 @@ fn connive(
                 target,
             ),
         )
+    } else if matches!(object, ir::ObjectRef::EventSubject)
+        && matches!(subject.as_ref(), ir::ObjectRef::EventSubject)
+        && resolving_ability
+        && let Some((creature, observed)) = super::event_subject::acting_permanent(scope, object)
+    {
+        // The controller as it is, or as it last was (rule 701.50b).
+        (
+            creature,
+            players::query_player(
+                scope,
+                QueryKind::Controller,
+                Capability::ControllerQuery,
+                observed,
+            ),
+        )
     } else if lowering.replaced_actor
         && matches!(object, ir::ObjectRef::EventSubject)
         && matches!(subject.as_ref(), ir::ObjectRef::EventSubject)
@@ -2449,15 +2464,13 @@ fn explore(
     // A permanent that has left still explores (rule 701.44c), and the
     // action reads a target value, which only a permanent on the
     // battlefield gives.
-    if super::event_subject::names_permanent(scope, object) && !objects::is_source(scope, object) {
-        return Err(lowering.refuse(
-            "ObjectRef",
-            object,
-            NodeCapability::Engine("exploration of a departed permanent"),
-        ));
-    }
+    let observed = (!objects::is_source(scope, object))
+        .then(|| super::event_subject::acting_permanent(scope, object))
+        .flatten();
     let explorer = lowering.field("object", |lowering| {
-        if matches!(object, ir::ObjectRef::Source)
+        if let Some((explorer, _)) = observed {
+            Ok(explorer)
+        } else if matches!(object, ir::ObjectRef::Source)
             && let Some(source) = scope.source_information_target()
         {
             Ok(source)

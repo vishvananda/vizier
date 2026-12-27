@@ -15,3 +15,13 @@ fn a_death_and_an_arrival_from_a_hand_or_library_are_one_ability() {
         "When this creature dies or is put into your graveyard from your hand or library, conjure a card named Node Probe into your graveyard."
     ));
 }
+
+#[test]
+fn a_permanent_of_the_event_explores_or_connives_also_once_it_left() {
+    assert!(admitted(
+        "Whenever a creature you control enters, it explores. (Reveal the top card of your library. Put that card into your hand if it's a land. Otherwise, put a +1/+1 counter on the creature, then put the card back or put it into your graveyard.)"
+    ));
+    assert!(admitted(
+        "Whenever an equipped creature you control attacks, it connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)"
+    ));
+}

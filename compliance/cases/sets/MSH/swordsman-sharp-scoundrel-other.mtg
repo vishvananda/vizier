@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MSH.swordsman-sharp-scoundrel-other";
+case = "Only another Villain of yours equips, and of your attackers only the equipped one connives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Swordsman, Sharp Scoundrel"];
+covers = ["603.2", "508.1m"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 2, colorless: 3 };
+  mana B = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $drawn { owner = A; } }
+  card oracle "2f15abe7-54aa-40ed-a15d-5b827f1c3923" as $swordsman { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $ghost { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unarmed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "976db753-9887-448a-8e67-ec7937b6505c" as $cats { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $swordsman;
+  A cast $bears;
+  A pass priority;
+  B cast $ghost;
+  A cast $cats;
+  A choose for $swordsman choice 0 = [$bone];
+  A choose for $swordsman choice 1 = [$plain];
+  A attack [$plain, $unarmed] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $swordsman choice 0 = $drawn;
+}

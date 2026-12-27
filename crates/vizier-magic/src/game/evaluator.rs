@@ -525,6 +525,14 @@ fn evaluate_query(
             out.index,
             RuntimeValue::Object(queries.target_object_reference(*object)),
         );
+    } else if kind == QueryKind::ObjectAsTarget {
+        let [object] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        let object = queries
+            .object_incarnation(object_value(registers, object.index)?)
+            .ok_or(EvaluationError::InvalidObjectReference)?;
+        registers.insert(out.index, RuntimeValue::Target(TargetRef::Object(object)));
     } else if kind == QueryKind::GrantingObject {
         let [object] = inputs else {
             return Err(EvaluationError::UnsupportedOperation("Query"));
