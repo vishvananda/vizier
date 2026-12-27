@@ -374,6 +374,7 @@ impl RulesQuery<'_> {
                         context
                             .source_controller
                             .or_else(|| self.source_controller_for_targeting(source)),
+                        || self.ignores_hexproof_of(target, source, context),
                     )
                     .is_ok_and(|prevented| !prevented)
             })

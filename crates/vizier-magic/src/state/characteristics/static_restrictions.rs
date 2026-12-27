@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use vizier_content_magic::{
-    BlockOperand, DefinitionCatalog, ManaColor, PermanentType, RuleOperand, StaticOperation,
-    StaticTargetingOrigin,
+    BlockOperand, DefinitionCatalog, GrantedKeyword, ManaColor, PermanentType, RuleOperand,
+    StaticObjectFilter, StaticOperation, StaticTargetingOrigin,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::CombatCharge;
@@ -568,6 +568,9 @@ pub(crate) struct DescribedTargeting {
     pub operands: Vec<vizier_content_magic::RuleOperand>,
     /// The controller of the source of the rule.
     pub you: PlayerId,
+    /// The rule is a "hexproof from" a described quality (rule 702.11d), so a
+    /// permission to ignore hexproof lifts it (rule 702.11e).
+    pub hexproof: bool,
 }
 
 pub(crate) fn described_targeting_restrictions(
@@ -588,6 +591,15 @@ pub(crate) fn described_targeting_restrictions(
             continue;
         }
         let you = contribution.source_controller;
+        let marker = StaticObjectFilter::HasKeyword(GrantedKeyword::HexproofFromDescribed);
+        let hexproof = catalog
+            .ability(contribution.source_ability)
+            .is_some_and(|ability| {
+                ability
+                    .static_contributions
+                    .iter()
+                    .any(|part| part.selector.object_filter == Some(marker))
+            });
         if let StaticOperation::CantBeTargetedBy {
             by,
             predicate,
@@ -599,6 +611,7 @@ pub(crate) fn described_targeting_restrictions(
                 predicate,
                 operands,
                 you,
+                hexproof,
             });
         }
     }
