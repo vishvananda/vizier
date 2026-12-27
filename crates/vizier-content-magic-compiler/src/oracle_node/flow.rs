@@ -757,7 +757,13 @@ pub(super) fn lower_instruction(
             if scope.inspection == Some(inspection::Stage::Looked) {
                 return inspection::guard(lowering, scope, condition, then, otherwise, sole);
             }
-            lower_if(lowering, scope, condition, then, otherwise)
+            super::event_successor::guarded(
+                lowering,
+                scope,
+                condition,
+                otherwise,
+                |lowering, scope| lower_if(lowering, scope, condition, then, otherwise),
+            )
         }
         ir::Instruction::Optional { decider, body } => {
             if scope.life_stakes.is_some() {
