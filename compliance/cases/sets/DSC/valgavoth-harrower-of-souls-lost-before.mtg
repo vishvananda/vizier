@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.DSC.valgavoth-harrower-of-souls-lost-before";
+case = "A loss before it entered was the first of the turn, so a later loss does nothing while the ward still counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Valgavoth, Harrower of Souls"];
+covers = ["603.2", "702.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "5401439c-4068-4490-8d53-8ffd0026dd7d" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock3 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; }
+}
+
+actions {
+  B pass priority;
+  A activate $m1 ability printed 1;
+  A cast $shock1 targeting B;
+  B pass priority;
+  A activate $s1 ability printed 1;
+  A activate $s2 ability printed 1;
+  A activate $r1 ability printed 1;
+  A activate $r2 ability printed 1;
+  A cast $card;
+  B pass priority;
+  A activate $m2 ability printed 1;
+  A cast $shock2 targeting B;
+  B activate $m3 ability printed 1;
+  B cast $shock3 targeting $card;
+  B choose for $card choice 0 = false;
+}
