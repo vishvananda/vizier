@@ -1,0 +1,39 @@
+compliance = 5;
+id = "flow54.an-added-beginning-phase-is-the-next-untap-and-draw-step";
+case = "A next untap step and a next draw step are those of an added beginning phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["500.8", "614.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 5 };
+  card oracle "516101be-be39-4d84-8fee-d8a79930dd0a" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "382097b3-f753-493c-bde4-101c0538feb4" as $frost { owner = A; zone = hand; }
+  card oracle "0a88dcb6-a391-408f-8bfc-7b5b2cc34267" as $fatigue { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $frost targeting $bear;
+  A cast $fatigue targeting A;
+  A attack [$sphinx] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

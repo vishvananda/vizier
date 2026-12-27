@@ -1,0 +1,36 @@
+compliance = 5;
+id = "flow54.an-added-untap-step-phases-and-keeps-what-does-not-untap";
+case = "Phasing and an untap restriction apply in an added untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow54-added-untap"];
+covers = ["502.1", "502.3", "702.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "516101be-be39-4d84-8fee-d8a79930dd0a" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "138439ad-76c6-4d75-8025-e68b94f68fa3" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b8cf2a0-b045-4d91-9d91-c602d40c6237" as $monolith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A attack [$sphinx] at B;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

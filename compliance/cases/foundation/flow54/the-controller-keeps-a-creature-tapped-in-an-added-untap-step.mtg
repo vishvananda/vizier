@@ -1,0 +1,35 @@
+compliance = 5;
+id = "flow54.the-controller-keeps-a-creature-tapped-in-an-added-untap-step";
+case = "An optional untap is asked in an added untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "516101be-be39-4d84-8fee-d8a79930dd0a" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd3eeaba-964b-49ea-bb11-5875a78b8a4c" as $rubinia { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A attack [$sphinx] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $rubinia choice 0 = tap;
+  A pass priority;
+  B pass priority;
+}
