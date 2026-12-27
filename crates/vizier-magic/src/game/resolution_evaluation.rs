@@ -1510,7 +1510,9 @@ fn prepare(
         );
         let records_before =
             crate::game::event_body::waiting_count(engine.query_environment().query(&state));
+        let mut body = None;
         let mut step = engine.query_staged_state_with_cursor(state, cursor.take(), |view| {
+            body = performed_totals::body_player(view, object);
             if let Some(Prefix::FinishInitial(initial)) = pending.as_ref() {
                 let initial = initial.clone();
                 pending = None;
@@ -1556,7 +1558,7 @@ fn prepare(
         movement_result::observe_answered(engine, evaluation, &step.events)?;
         creation_result::observe(engine, evaluation, &step.events)?;
         discard_receipt::observe(engine, evaluation, &step.events)?;
-        performed_totals::observe(engine, evaluation, &step.events)?;
+        performed_totals::observe(engine, evaluation, body, &step.events)?;
         let after_work = evaluation
             .continuation
             .state

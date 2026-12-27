@@ -15,15 +15,17 @@ use crate::state::{
     ObjectReference, ObjectRole, ProgramEvaluation, StackChoices, TargetRef, ZoneKind,
 };
 use std::collections::BTreeMap;
+use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::RegionKind;
+use vizier_rules::{ProtectedPlayers, RegionKind};
 
 pub(super) fn observe(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
+    body: Option<BodyPlayer>,
     events: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
-    observe_waiting_draws(engine, evaluation, events)?;
+    observe_waiting_draws(engine, evaluation, body, events)?;
     let program = engine
         .pack
         .catalog()
@@ -247,13 +249,14 @@ pub(super) fn observe(
 /// instruction. The cards that the drawing player draws there count for each
 /// instruction that waits for the body (rules 608.2c, 614.6 and 614.11). The
 /// player of such an instruction is its controller or a player that it
-/// targets; another player's cards were not drawn this way (rule 614.6). A
+/// targets, or the player whose draw the body replaced (rule 614.6). A
 /// program reads its total before and after one instruction, so a draw that a
 /// body makes during another instruction is in no difference. Work: one pass
 /// over the events for each waiting frame.
 fn observe_waiting_draws(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
+    body: Option<BodyPlayer>,
     events: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
     let mut next = evaluation.caller.as_deref_mut();
@@ -265,7 +268,7 @@ fn observe_waiting_draws(
             .ok_or(EngineFault::AbilityProgram)?;
         let tag = vizier_rules::PERFORMED_DRAWS_CAPTURE;
         if program.captures.iter().any(|capture| capture.tag == tag) {
-            let drawn = cards_drawn(engine, frame.object, events)?;
+            let drawn = cards_drawn(engine, frame.object, body, events)?;
             if drawn != 0 {
                 let entry = frame
                     .evaluation
@@ -285,16 +288,57 @@ fn observe_waiting_draws(
     Ok(())
 }
 
-/// The cards that the controller of `waiting`, or a player that it targets,
-/// drew.
+/// The player of the body that resolves.
+#[derive(Clone, Copy)]
+pub(super) struct BodyPlayer {
+    controller: PlayerId,
+    /// The rule replaces the draws of opponents, such as "instead that player
+    /// skips that draw and you draw a card".
+    of_opponents: bool,
+}
+
+/// The controller of `object`, when it is the body of a replaced event. Linear
+/// in the rules of its ability.
+pub(super) fn body_player(engine: &MagicEngine, object: ObjectId) -> Option<BodyPlayer> {
+    let query = engine.rules_query();
+    let ObjectRole::StackAbility(body) = &query.object(object)?.role else {
+        return None;
+    };
+    if !crate::game::event_body::resolves(query, object) {
+        return None;
+    }
+    let ability = engine.pack.catalog().ability(body.definition)?;
+    let of_opponents = engine
+        .pack
+        .ability_static_restrictions(ability)
+        .any(|(_, restriction)| {
+            matches!(restriction, StaticRestriction::DrawRule(rule)
+                if rule.players == ProtectedPlayers::Opponents)
+        });
+    Some(BodyPlayer {
+        controller: query.controller(object)?,
+        of_opponents,
+    })
+}
+
+/// The cards that count for `waiting`. The controller of a body of a rule for
+/// its own draws is the player whose draw it replaced, so its cards count. A
+/// card that a controller draws in place of an opponent is not one that the
+/// player of the waiting instruction drew (rules 121.2 and 614.6). Another
+/// card counts when the controller of `waiting`, or a player that it targets,
+/// draws it.
 fn cards_drawn(
     engine: &MagicEngine,
     waiting: ObjectId,
+    body: Option<BodyPlayer>,
     events: &[CommittedEvent],
 ) -> Result<i64, EngineFault> {
     events.iter().try_fold(0, |drawn, event| {
         if let MagicEventKind::CardsDrawn { player, cards, .. } = &event.kind
-            && is_drawer(engine, waiting, *player)
+            && body.filter(|body| body.controller == *player).map_or_else(
+                || is_drawer(engine, waiting, *player),
+                |body| !body.of_opponents,
+            )
         {
             let count = i64::try_from(cards.transitions.len())
                 .map_err(|_| EngineFault::ProgramEvaluation)?;
