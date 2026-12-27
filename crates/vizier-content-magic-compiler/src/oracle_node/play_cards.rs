@@ -409,7 +409,7 @@ fn read(
     })?;
     let mut conditions = Vec::new();
     let mut cards = lowering.field("cards", |lowering| {
-        offered_cards(lowering, scope, caster, cards, &mut conditions)
+        offered_cards(lowering, scope, caster, cards, !lands, &mut conditions)
     })?;
     // The terms can state what the spell must be, as the set of cards can.
     if let Some(filter) = terms.cast_filter.as_deref() {
@@ -583,7 +583,7 @@ pub(super) fn copied_cards(
     cards: &ir::ObjectSet,
 ) -> Lowered<Register> {
     let mut conditions = Vec::new();
-    let set = offered_cards(lowering, scope, caster, cards, &mut conditions)?;
+    let set = offered_cards(lowering, scope, caster, cards, false, &mut conditions)?;
     if conditions
         .iter()
         .any(|condition| !matches!(condition, ir::ObjectFilter::Any))
@@ -607,6 +607,7 @@ fn offered_cards<'a>(
     scope: &mut Scope,
     caster: &ir::PlayerRef,
     cards: &'a ir::ObjectSet,
+    casts_only: bool,
     conditions: &mut Vec<&'a ir::ObjectFilter>,
 ) -> Lowered<Register> {
     // A name is one of the card and not of a face that is cast, so a
@@ -615,7 +616,7 @@ fn offered_cards<'a>(
         && !matches!(filter, ir::ObjectFilter::SharesNameWith(_))
     {
         conditions.push(filter);
-        let offered = offered_cards(lowering, scope, caster, objects, conditions)?;
+        let offered = offered_cards(lowering, scope, caster, objects, casts_only, conditions)?;
         return if names_nonland(filter) {
             without_lands(lowering, scope, offered)
         } else {
@@ -661,6 +662,13 @@ fn offered_cards<'a>(
             Ok(arrived)
         };
     }
+    // "A noncreature spell from among cards exiled with this": the words
+    // describe the spell (rule 601.3e), and a card in exile can be face down,
+    // where it has none of them (rule 406.3).
+    if casts_only && let Some(record) = spells_of_record(cards, conditions) {
+        let offered = zone_groups::lower_objects(lowering, scope, &record)?;
+        return set_of(lowering, scope, cards, &offered);
+    }
     let lowered = if let ir::ObjectSet::Zone {
         scope: zone,
         kind: ir::ObjectKind::Card,
@@ -693,7 +701,57 @@ fn offered_cards<'a>(
     } else {
         zone_groups::lower_objects(lowering, scope, cards)?
     };
-    let object = match lowered {
+    set_of(lowering, scope, cards, &lowered)
+}
+
+/// The record of a set of exiled cards that words about the spell narrow.
+/// Those words move to `conditions`.
+///
+/// Work: one visit of each member of the filter.
+fn spells_of_record<'a>(
+    cards: &'a ir::ObjectSet,
+    conditions: &mut Vec<&'a ir::ObjectFilter>,
+) -> Option<ir::ObjectSet> {
+    let ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter: ir::ObjectFilter::AllOf(parts),
+    } = cards
+    else {
+        return None;
+    };
+    if !super::exile_record::names(cards) {
+        return None;
+    }
+    let of_spell = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::AnyOf(_)
+                | ir::ObjectFilter::Not(_)
+                | ir::ObjectFilter::CardType(_)
+                | ir::ObjectFilter::Subtype(_)
+                | ir::ObjectFilter::Color(_)
+        )
+    };
+    let (spell, record): (Vec<_>, Vec<_>) = parts.iter().partition(|part| of_spell(part));
+    if spell.is_empty() {
+        return None;
+    }
+    conditions.extend(spell);
+    Some(ir::ObjectSet::Zone {
+        scope: scope.clone(),
+        kind: kind.clone(),
+        filter: ir::ObjectFilter::AllOf(record.into_iter().cloned().collect()),
+    })
+}
+
+fn set_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    cards: &ir::ObjectSet,
+    lowered: &Objects,
+) -> Lowered<Register> {
+    let object = match *lowered {
         Objects::Set(set, _) => return Ok(set),
         Objects::One(object) if object.value_type == ValueType::Object => object,
         // An announced card is read where it is as the ability resolves.
