@@ -30,6 +30,7 @@ special in that game.
 import argparse
 import itertools
 import json
+import math
 from pathlib import Path
 import random
 import re
@@ -560,10 +561,22 @@ class Game:
             text += f"  zone {p}.library bottom_to_top {{ " + " ".join(f'card oracle "{ids["Forest"]}" as $d{p.lower()}{i};' for i in range(self.turns + 2)) + " }\n"
         return text + "}\n"
 
-    def scripts(self, head, ids):
-        """The same game in each way in which the script language may want the blocks and assignments."""
-        ways = [line if isinstance(line, list) else [line] for line in self.lines]
-        for self.pick in itertools.islice(itertools.product(*(list(dict.fromkeys(w)) for w in ways)), 32):
+    def scripts(self, head, ids, takes=None):
+        """The same game in each way in which the script language may want the blocks and assignments. A long game has too many
+        of them, and then takes(script) says up to which line the engine follows, so that each place is decided on its own."""
+        ways = [list(dict.fromkeys(line)) if isinstance(line, list) else [line] for line in self.lines]
+        if takes and math.prod(map(len, ways)) > 32:
+            self.pick = []
+            for at, way in enumerate(ways):
+                if len(way) > 1:
+                    end = next((i for i in range(at + 1, len(ways)) if len(ways[i]) > 1), len(ways))
+                    after = [w[0] for w in ways[at + 1:end]]
+                    far = sorted({min(1, len(after)), min(3, len(after)), len(after)})      # a later line may fail for another reason
+                    way = sorted(way, key=lambda line: -sum(takes(self.script([*self.pick, line, *after[:n]], head, ids)) for n in far))
+                self.pick.append(way[0])
+            yield self.script(self.pick, head, ids)
+            return
+        for self.pick in itertools.islice(itertools.product(*ways), 32):
             yield self.script(self.pick, head, ids)
 
     def script(self, lines, head, ids):
@@ -656,7 +669,7 @@ def main():
         for seed in range(done + 1, last + 1):
             one = game(seed)
             check, best = one.check(), None
-            for script in one.scripts(head, ids):
+            for script in one.scripts(head, ids, lambda text: all(adapter.run(text, b)[0] == 0 for b in engine.BOUNDARIES)):
                 said = {}
                 for boundary in engine.BOUNDARIES:
                     code, payload = adapter.run(script, boundary)
