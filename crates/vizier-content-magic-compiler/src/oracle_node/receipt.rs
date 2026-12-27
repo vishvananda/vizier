@@ -336,7 +336,13 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
                 ..
             }
         ) && chosen_hand_cards(&made).is_some_and(|(_, maximum)| maximum == 1)
-        || super::target_pair::one_left(scope, operation);
+        || super::target_pair::one_left(scope, operation)
+        // "Up to one target" moves at most one object.
+        || matches!(
+            operation,
+            ir::Operation::Move { objects: ir::ObjectSet::Targets(slot), .. }
+                if scope.bindings.group(slot.0).is_some_and(|group| group.maximum == 1)
+        );
     let before_one = matches!(
         operation,
         ir::Operation::Move { objects, .. } | ir::Operation::Destroy { objects, .. }
@@ -630,6 +636,15 @@ pub(super) fn entered_battlefield(scope: &Scope, result: u32) -> bool {
             }
         )
     })
+}
+
+/// Whether the move of `result` takes at most one object, so a later move of
+/// its arrivals moves at most one.
+pub(super) fn moved_at_most_one(scope: &Scope, result: u32) -> bool {
+    scope
+        .receipts
+        .get(&result)
+        .is_some_and(|receipt| moves_one(scope, result, receipt))
 }
 
 /// Whether an earlier instruction moved its objects to a place that not every

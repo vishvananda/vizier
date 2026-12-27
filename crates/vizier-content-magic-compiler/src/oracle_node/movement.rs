@@ -944,7 +944,9 @@ pub(super) fn lower_set_or_object(
         ir::ObjectSet::Targets(_) | ir::ObjectSet::Selected(_)
     );
     // One card needs no order in its library, also after a library read.
-    let one = super::card_sets::narrows_one(scope, objects);
+    let one = super::card_sets::narrows_one(scope, objects)
+        || super::objects::arrivals(objects, &ir::EventZone::Exile)
+            .is_some_and(|result| super::receipt::moved_at_most_one(scope, result));
     let objects = lowering.field("objects", |lowering| {
         if let Some(rest) = super::scan::rest(scope, objects) {
             return Ok(super::objects::Objects::Set(
