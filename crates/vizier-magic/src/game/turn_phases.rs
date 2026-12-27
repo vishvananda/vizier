@@ -243,7 +243,7 @@ impl MagicEngine {
 
     /// Whether the phase that is ending is followed by an added beginning
     /// phase that has its untap step.
-    pub(super) fn added_beginning_pending(&self) -> bool {
+    pub(in crate::game) fn added_beginning_pending(&self) -> bool {
         let turn = &self.active_flow().turn;
         turn.step != Some(StepKind::Cleanup)
             && self.active_player().is_some()

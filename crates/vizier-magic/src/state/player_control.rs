@@ -44,7 +44,6 @@ impl<R> PlayerControl<R> {
 }
 
 /// Sets each decision authority of `game` from the active effects of `after`.
-/// The latest effect on a player works (CR 723.1a).
 pub(super) fn apply(
     game: &mut GameInstanceState,
     before: &TurnMachineState,
@@ -59,21 +58,40 @@ pub(super) fn apply(
     if held(before) == held(after) {
         return;
     }
+    let controls = after
+        .schedule()
+        .map_or(&[][..], |schedule| schedule.controls.as_slice());
     for (player, authority) in &mut game.decision_authority {
-        let latest = after.schedule().and_then(|schedule| {
-            schedule
-                .controls
-                .iter()
-                .rev()
-                .find(|control| control.active && control.controlled == *player)
-        });
-        *authority = latest.map_or(DecisionAuthority::SelfControlled, |control| {
+        *authority = authority_from(controls, *player);
+    }
+}
+
+/// The authority over `player` that the active effects give. The latest
+/// effect on a player works (CR 723.1a).
+fn authority_from(controls: &[PlayerControl], player: PlayerId) -> DecisionAuthority {
+    controls
+        .iter()
+        .rev()
+        .find(|control| control.active && control.controlled == player)
+        .map_or(DecisionAuthority::SelfControlled, |control| {
             DecisionAuthority::ControlledBy {
                 player: control.controller,
                 source: control.source.clone(),
             }
-        });
-    }
+        })
+}
+
+/// The authority over `player` once their turn has begun, for a question that
+/// the turn change asks before it is committed (CR 723.5).
+pub(crate) fn authority_as_turn_begins(
+    turn: &TurnMachineState,
+    player: PlayerId,
+) -> DecisionAuthority {
+    let mut controls = turn
+        .schedule()
+        .map_or_else(Vec::new, |schedule| schedule.controls.clone());
+    PlayerControl::begin_turn(&mut controls, player);
+    authority_from(&controls, player)
 }
 
 pub(super) fn hash<H: StateHasher>(hash: &mut H, controls: &[PlayerControl]) {

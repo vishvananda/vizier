@@ -133,3 +133,19 @@ impl super::MagicEngine {
         self.decision_authority(seat).unwrap_or(seat)
     }
 }
+
+impl super::MagicEngine {
+    /// Who answers a question of the untap step of `player` (CR 723.5). The
+    /// step of a turn that begins asks before the turn change commits, so the
+    /// authority is the one that the change will write. An added beginning
+    /// phase starts no turn.
+    pub(super) fn untap_authority(&self, player: PlayerId) -> PlayerId {
+        if self.added_beginning_pending() {
+            return self.authority_over(player);
+        }
+        match crate::state::authority_as_turn_begins(&self.active_flow().turn, player) {
+            DecisionAuthority::SelfControlled => player,
+            DecisionAuthority::ControlledBy { player, .. } => player,
+        }
+    }
+}
