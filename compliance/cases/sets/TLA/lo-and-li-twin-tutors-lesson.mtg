@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLA.lo-and-li-twin-tutors-lesson";
+case = "Only its own Lesson spells have lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Lo and Li, Twin Tutors"];
+covers = ["702.15b", "205.3k", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "ad643992-eb9f-4a4a-9b74-a5aee2337f30" as $l { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9282f91-638e-414b-8b3d-9a99e30aec96" as $s { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h { owner = A; zone = hand; }
+  card oracle "a9282f91-638e-414b-8b3d-9a99e30aec96" as $t { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $s targeting $g hold;
+  A pass priority; B pass priority;
+  A cast $h targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $t targeting $l hold;
+  B pass priority; A pass priority;
+}

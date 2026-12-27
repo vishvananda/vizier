@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLA.lo-and-li-twin-tutors-finds-lesson";
+case = "Its search finds a Lesson card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Lo and Li, Twin Tutors"];
+covers = ["701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "ad643992-eb9f-4a4a-9b74-a5aee2337f30" as $l { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other; card oracle "e85d957b-35a8-48a9-8d63-90e3c680e0dd" as $noble; card oracle "a9282f91-638e-414b-8b3d-9a99e30aec96" as $lesson; }
+}
+
+actions {
+  A cast $l;
+  A choose for $l choice 0 = $lesson;
+}

@@ -65,3 +65,18 @@ fn an_exile_replacement_states_the_counters_of_the_arrival() {
         "If a card would be put into an opponent's graveyard from anywhere, instead exile it and you gain 1 life."
     ));
 }
+
+/// A spell has the subtypes of instants and sorceries (rule 205.3k), so a
+/// static ability describes spells by them.
+#[test]
+fn a_static_ability_describes_spells_by_a_spell_subtype() {
+    assert!(compiles(
+        "Creature — Human",
+        "Lesson spells you control have lifelink."
+    ));
+    // A permanent has no such subtype.
+    assert!(!compiles(
+        "Creature — Human",
+        "Lesson creatures you control have lifelink."
+    ));
+}
