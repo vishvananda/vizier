@@ -42,3 +42,10 @@ fn level_band_grants_an_ability() {
     let text = "Level up {1}{G}\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"";
     assert!(compiles("Creature — Elf", text));
 }
+
+/// A count of a kicked entry is read as the permanent enters (rule 614.1c).
+#[test]
+fn kicked_entry_holds_a_computed_count() {
+    let counted = "Kicker {3}\nIf this creature was kicked, it enters with a +1/+1 counter on it for each nonbasic land your opponents control.";
+    assert!(compiles("Creature — Construct", counted));
+}

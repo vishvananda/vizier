@@ -30,14 +30,17 @@ enum Grant<'a> {
 
 fn counters(instruction: &ir::Instruction) -> Option<&ir::EventChange> {
     let change = super::modification(instruction)?;
-    matches!(
-        change,
-        ir::EventChange::AddCounters {
-            amount: ir::Expr::Constant(1..),
-            ..
-        }
-    )
-    .then_some(change)
+    matches!(change, ir::EventChange::AddCounters { .. }).then_some(change)
+}
+
+fn counted(body: &ir::Program) -> bool {
+    body.instructions.iter().any(|instruction| {
+        matches!(
+            super::modification(instruction),
+            Some(ir::EventChange::AddCounters { amount, .. })
+                if !matches!(amount, ir::Expr::Constant(1..))
+        )
+    })
 }
 
 /// Each kind of counter, then at most one grant.
@@ -79,8 +82,10 @@ pub(super) fn lower(
     condition: &ir::Condition,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
-    // "Kicked" needs no program of its own: the entry program asks it.
-    let program = if kicked(condition) {
+    // "Kicked" needs no program of its own: the entry program asks it. A
+    // count that is read as the permanent enters keeps its program, and the
+    // condition gets one beside it.
+    let program = if kicked(condition) && !counted(body) {
         None
     } else {
         Some(entry_condition::program(lowering, condition, false)?)
@@ -95,6 +100,10 @@ pub(super) fn lower(
     let Some((changes, grant)) = split(body) else {
         return Err(invalid(lowering));
     };
+    // A rider is written into the guard of a constant count only.
+    if counted(body) && !matches!(grant, Grant::Nothing) {
+        return Err(invalid(lowering));
+    }
     let mut entries = changes
         .into_iter()
         .map(|change| entry_change(lowering, change))

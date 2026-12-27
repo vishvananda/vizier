@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.myriad-construct";
+case = "Kicked Myriad Construct gets a counter for each nonbasic land of the opponent.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Myriad Construct"];
+covers = ["702.33e", "614.1c"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "f54111c8-9c20-4a73-a7c4-24d216e7de07" as $card { owner = A; zone = hand; }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $theirs1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $theirs2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = B; controller = B; zone = battlefield; }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $mine { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+}
