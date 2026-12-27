@@ -5,8 +5,16 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.C18.geode-golem",
+    "set.C18.geode-golem-commander-tax",
+    "set.C18.geode-golem-declined",
+    "set.C18.geode-golem-tax-unpaid"
+  ]
 }

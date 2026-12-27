@@ -5,8 +5,14 @@
   "collector_numbers": [
     "26"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.keyword_damage.activation_x"
+  ],
+  "set_cases": [
+    "set.MOR.swell-of-courage",
+    "set.MOR.swell-of-courage-reinforce"
+  ]
 }

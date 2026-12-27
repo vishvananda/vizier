@@ -5,8 +5,14 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MB2.bolas-s-citadel",
+    "set.MB2.bolas-s-citadel-sacrifice"
+  ]
 }

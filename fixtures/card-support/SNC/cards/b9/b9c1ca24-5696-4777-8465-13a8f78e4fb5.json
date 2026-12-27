@@ -7,8 +7,19 @@
     "307",
     "372"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.SNC.falco-spara-pactweaver",
+    "set.SNC.falco-spara-pactweaver-enters",
+    "set.SNC.falco-spara-pactweaver-flying",
+    "set.SNC.falco-spara-pactweaver-flying-blocked",
+    "set.SNC.falco-spara-pactweaver-kicked",
+    "set.SNC.falco-spara-pactweaver-no-counter",
+    "set.SNC.falco-spara-pactweaver-trample"
+  ]
 }

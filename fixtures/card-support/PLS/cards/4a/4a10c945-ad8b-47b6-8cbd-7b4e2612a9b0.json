@@ -5,8 +5,15 @@
   "collector_numbers": [
     "61"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.PLS.goblin-game",
+    "set.PLS.goblin-game-no-item",
+    "set.PLS.goblin-game-tied"
+  ]
 }

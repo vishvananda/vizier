@@ -5,8 +5,17 @@
   "collector_numbers": [
     "206"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.MSH.beast-erudite-aerialist",
+    "set.MSH.beast-erudite-aerialist-blocks-flyer",
+    "set.MSH.beast-erudite-aerialist-flying",
+    "set.MSH.beast-erudite-aerialist-grounded",
+    "set.MSH.beast-erudite-aerialist-next-turn"
+  ]
 }
