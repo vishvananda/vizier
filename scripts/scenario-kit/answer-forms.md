@@ -1420,3 +1420,10 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **"You may cast any number of the exiled cards"** (*Smirking Spelljacker*): one card at a time, `A choose for $card choice 0 = $s1;`, then the targets of that spell, then the next card.
 - **A commander that returns from exile** (*Alora, Merry Thief*): `A choose for $leader choice 0 = [$leader];` moves it to the command zone.
 - **A trampler whose attacked planeswalker has left**: it still asks for an assignment, `A assign combat_damage from $a = [$b: all];`.
+- **Bargain that adds a target** (*Brave the Wilds*): the two ways of casting are modes. `choosing { mode_group 1 = [mode 1]; }` is the plain cast, `choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; sacrifice = $bauble; }` the bargained one.
+- **Amass** without an Army on the battlefield asks nothing. The question for the Army comes only if there is one already, also if it is the only one.
+- **"You may put a creature card from your hand onto the battlefield and attach this to it"** (*Deathrender*): `A choose for $card choice 0 = true;`, then `= [$giant];`.
+- ***Abundance***: no `ordered [...]` line follows when the first revealed card is of the chosen kind already.
+- **Flashback without other choices** (*Tidings of War*): a plain `A cast $card;` from the graveyard.
+- **Tokens are numbered again when one leaves**: after the first of two tokens is sacrificed, the other one is `$created_token_1`, in actions and in facts.
+- **A creature that attacks after "gain control ... until end of turn" ended early**: a creature that comes back needs haste, or it is refused (`illegal_attacker`).
