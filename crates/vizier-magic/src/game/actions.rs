@@ -521,7 +521,11 @@ impl MagicEngine {
         {
             return self.suspend_subject_for_modes(meta, subject);
         }
-        if self.subject_has_variable_cost(subject) && choices.collect_evidence().is_none() {
+        // An offered cost states X as zero (rule 107.3b), so X is not asked.
+        if self.subject_has_variable_cost(subject)
+            && choices.collect_evidence().is_none()
+            && super::offered_cost::cost_of(&self.pack, &choices).is_none()
+        {
             if !self
                 .payable_variable_range(meta.player, subject)
                 .is_ok_and(|range| range.is_some())

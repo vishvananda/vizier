@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules60.a_life_offer_takes_x_as_zero";
+case = "A spell with X cast for life pays its mana value with X as 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60"];
+covers = ["107.3b", "202.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a37f4a0-2869-4f81-b51b-4c3e7e0e0671" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x choosing { mode_group 1 = [mode 701600]; };
+}
