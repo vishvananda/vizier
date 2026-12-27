@@ -81,7 +81,7 @@ impl MagicEngine {
                 Err(error) => return faulted(error),
             };
         let life_order = life_order.or(counted);
-        match self.prepare_after_life_replacements(plan) {
+        match self.prepare_after_life_replacements(plan, &mut 0) {
             Ok(BoundaryPreparation::Ready(plan)) => {
                 // A life-order answer can resume this same uncommitted plan.
                 // Another pending procedure retains its own answer history.
@@ -129,13 +129,25 @@ impl MagicEngine {
         &self,
         plan: BoundaryPlan,
     ) -> Result<BoundaryPreparation, crate::game::EngineFault> {
+        self.prepare_draws(plan, &mut 0)
+    }
+
+    /// `prepare_boundary_plan` for the draw of an instruction that goes one
+    /// card at a time: `later` cards follow. A body that takes them leaves
+    /// zero.
+    pub(in crate::game) fn prepare_draws(
+        &self,
+        plan: BoundaryPlan,
+        later: &mut i64,
+    ) -> Result<BoundaryPreparation, crate::game::EngineFault> {
         let plan = super::super::face_down_cast::plan_reveals(self, plan);
-        self.prepare_after_life_replacements(life_replacement::plan(self, plan)?)
+        self.prepare_after_life_replacements(life_replacement::plan(self, plan)?, later)
     }
 
     fn prepare_after_life_replacements(
         &self,
         plan: BoundaryPlan,
+        later: &mut i64,
     ) -> Result<BoundaryPreparation, super::EngineFault> {
         let plan = match discard_replacement::plan(self, plan)? {
             discard_replacement::DiscardReplacementPlan::Complete(plan) => *plan,
@@ -185,7 +197,7 @@ impl MagicEngine {
             }
         };
         Ok(
-            match skip_replacement::plan_draw_replacements(self, plan)? {
+            match skip_replacement::plan_draw_replacements(self, plan, later)? {
                 skip_replacement::DrawReplacementPlan::Complete(plan) => {
                     BoundaryPreparation::Ready(plan)
                 }

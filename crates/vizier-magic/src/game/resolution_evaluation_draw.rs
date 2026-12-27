@@ -71,7 +71,9 @@ pub(super) fn step(
     // mutations remain speculative until every decision for this request is answered.
     let mut prefix = plan.clone();
     prefix.draws.clear();
-    let preparation = view.prepare_boundary_plan(plan)?;
+    let mut later = request.count - staged_request.count;
+    let preparation = view.prepare_draws(plan, &mut later)?;
+    let taken = later == 0;
     let (plan, decision) = match preparation {
         BoundaryPreparation::Ready(plan) => (*plan, None),
         other => (prefix, Some(choice(view, other)?)),
@@ -92,10 +94,11 @@ pub(super) fn step(
     if result.decision.is_none() {
         super::bounded_draws::record_draw(evaluation, staged_request, &result.events)?;
         evaluation.requests.pop_front();
-        let remainder = (staged_request.count < request.count).then_some(DrawInstruction {
-            count: request.count - staged_request.count,
-            ..request
-        });
+        let remainder =
+            (!taken && staged_request.count < request.count).then_some(DrawInstruction {
+                count: request.count - staged_request.count,
+                ..request
+            });
         if interrupt
             && let Some(card) = crate::game::miracle::draw::offered(
                 crate::game::query::RulesQuery::new(
@@ -156,21 +159,19 @@ fn preparation(
         .as_ref()
         .and_then(crate::state::ProgramEvaluation::pending_draw)
         .ok_or(EngineFault::InvalidInFlightCursor)?;
-    engine.prepare_boundary_plan(BoundaryPlan {
-        draws: vec![DrawInstruction {
-            count: if crate::game::draw_body_replacement::draws_one_at_a_time(
-                engine,
-                request.player,
-                false,
-            ) {
-                1
-            } else {
-                request.count
-            },
-            ..request
-        }],
-        ..BoundaryPlan::default()
-    })
+    let count =
+        if crate::game::draw_body_replacement::draws_one_at_a_time(engine, request.player, false) {
+            1
+        } else {
+            request.count
+        };
+    engine.prepare_draws(
+        BoundaryPlan {
+            draws: vec![DrawInstruction { count, ..request }],
+            ..BoundaryPlan::default()
+        },
+        &mut (request.count - count),
+    )
 }
 
 pub(super) fn validate(

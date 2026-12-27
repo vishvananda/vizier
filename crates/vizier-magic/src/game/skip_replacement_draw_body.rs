@@ -62,11 +62,17 @@ pub(super) fn apply(
     Ok(())
 }
 
-/// Give the `remaining` draws of the instruction to the last body of `steps`,
-/// if its rule is of the drawing player's own permanent. The player may
-/// decline such a rule for them, and the body can end the rule, so they are
-/// drawn after it, as "you".
-pub(super) fn defer(engine: &MagicEngine, steps: &mut [DrawStep], remaining: i64) -> bool {
+/// Give the later draws of the instruction to the last body of `steps`, if
+/// its rule is of the drawing player's own permanent: those of this plan and
+/// those that follow it, which then are zero. The player may decline such a
+/// rule for them, and the body can end the rule, so they are drawn after it,
+/// as "you".
+pub(super) fn defer(
+    engine: &MagicEngine,
+    steps: &mut [DrawStep],
+    (planned, later): (i64, &mut i64),
+) -> bool {
+    let remaining = planned + *later;
     if remaining <= 0 {
         return false;
     }
@@ -85,6 +91,7 @@ pub(super) fn defer(engine: &MagicEngine, steps: &mut [DrawStep], remaining: i64
             return false;
         }
         *deferred = remaining;
+        *later = 0;
         return true;
     }
     false
