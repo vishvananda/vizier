@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.TLE.lost-in-memories-sorcery";
+case = "The enchanted creature gives a sorcery card flashback; 3 damage kills the 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Lost in Memories"];
+covers = ["702.34a", "307.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69ac3757-66f8-47d4-af7b-dda66c96c254" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $kill { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A attack [$bear] at B;
+  A choose for $bear choice 0 = $spike;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $spike targeting B;
+  A pass priority;
+  B cast $kill targeting $bear;
+}
