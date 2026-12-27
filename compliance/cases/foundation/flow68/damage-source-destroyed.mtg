@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow68.damage-source-destroyed";
+case = "A creature that an earlier mode destroyed still deals the damage of a later mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2b", "400.7", "700.2d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, blue: 4, black: 4, red: 4, green: 4, colorless: 6 };
+  mana B = {};
+  card oracle "7564afbb-b29e-4234-a3b2-3354c6f5c90a" as $card { owner = A; zone = hand; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 3]; target_group 1 = [$x]; target_group 2 = [$x]; target_group 3 = [B]; };
+}
