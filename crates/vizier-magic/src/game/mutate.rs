@@ -46,26 +46,31 @@ pub(super) fn graveyard_permission(
         && engine.object_in_player_region(object, ZoneKind::Graveyard, player)
 }
 
+/// The ways to announce this card: normally (mode 1) where a zone or a
+/// permission lets `player` cast it, and for its mutate cost (mode 2) there
+/// and where the card itself allows that (rules 702.140a and 601.2b).
+fn modes(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> Option<Vec<ModeId>> {
+    let definition = definition(engine.rules_query(), object)?;
+    if engine.object_in_player_region(object, ZoneKind::Hand, player)
+        || engine.has_cast_permission(player, object, false, &StackChoices::default())
+    {
+        Some(vec![ModeId(1), ModeId(2)])
+    } else {
+        (definition.from_graveyard
+            && engine.object_in_player_region(object, ZoneKind::Graveyard, player))
+        .then(|| vec![ModeId(2)])
+    }
+}
+
 pub(super) fn begin(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     object: ObjectId,
 ) -> Option<MagicOutcome> {
-    let definition = definition(engine.rules_query(), object)?;
-    let hand = engine.object_in_player_region(object, ZoneKind::Hand, meta.player);
-    let graveyard = definition.from_graveyard
-        && engine.object_in_player_region(object, ZoneKind::Graveyard, meta.player);
-    if !hand && !graveyard {
-        return None;
-    }
+    let modes = modes(engine, object, meta.player)?;
     if engine.priority_holder() != Some(meta.player) {
         return Some(rejected(CommandRejection::NoPriority));
     }
-    let modes = if hand {
-        vec![ModeId(1), ModeId(2)]
-    } else {
-        vec![ModeId(2)]
-    };
     let cursor = match InFlightAction::for_subject_modes(
         &engine.state,
         meta,
@@ -337,13 +342,7 @@ pub(super) fn can_offer(
     object: ObjectId,
     prohibited: &[vizier_content_magic::ExpansionCode],
 ) -> bool {
-    let Some(value) = definition(engine.rules_query(), object) else {
-        return false;
-    };
-    if !(engine.object_in_player_region(object, ZoneKind::Hand, player)
-        || value.from_graveyard
-            && engine.object_in_player_region(object, ZoneKind::Graveyard, player))
-    {
+    if modes(engine, object, player).is_none() {
         return false;
     }
     let meta = MagicCommandMeta {
@@ -380,15 +379,7 @@ pub(super) fn mode_contract(
 ) -> Option<(u32, u32, Vec<ModeId>)> {
     match cursor.subject {
         InFlightSubject::Cast(object) if definition(engine.rules_query(), object).is_some() => {
-            Some((
-                1,
-                1,
-                if engine.object_in_player_region(object, ZoneKind::Graveyard, cursor.meta.player) {
-                    vec![ModeId(2)]
-                } else {
-                    vec![ModeId(1), ModeId(2)]
-                },
-            ))
+            modes(engine, object, cursor.meta.player).map(|modes| (1, 1, modes))
         }
         InFlightSubject::ResolutionSpell(object) if is_mutating(engine.rules_query(), object) => {
             Some((1, 1, vec![ModeId(1), ModeId(2)]))
