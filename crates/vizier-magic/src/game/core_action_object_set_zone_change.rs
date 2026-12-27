@@ -30,6 +30,9 @@ pub(super) fn plan(
             }
             super::push_before(sink, requests)
         }
+        // The planner of the whole action handles this one: a sacrifice
+        // asks the engine.
+        ObjectSetZoneChange::SacrificeAndDiscard => Err(EngineFault::InvalidResolutionEffect),
         ObjectSetZoneChange::ExileAndDraw => {
             exile_and_draw(query, objects, sink);
             Ok(())

@@ -11,6 +11,9 @@ pub(in crate::game) use crate::state::ChosenSourceFilter;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::game) enum ObjectSetZoneChange {
     Discard,
+    /// The cards in hands are discarded and the permanents sacrificed as one
+    /// event.
+    SacrificeAndDiscard,
     ExileAndDraw,
     BattlefieldArrivalsWithControlLoss {
         ability: AbilityDefId,

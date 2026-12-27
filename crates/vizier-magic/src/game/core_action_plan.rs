@@ -254,7 +254,7 @@ pub(super) fn plan(
             plan_objects_tapped(engine, source, objects, *tapped, sink)?;
         }
         CoreActionEffect::ObjectSetZoneChange { objects, procedure } => {
-            object_set_zone_change::plan(query, source, objects, *procedure, sink)?;
+            object_selection::change_zones(engine, query, source, (objects, *procedure), sink)?;
         }
         CoreActionEffect::MoveResolvingSpell { destination } => {
             sink.requests
