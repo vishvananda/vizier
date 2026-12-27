@@ -188,6 +188,10 @@ fn allows_by(
             return true;
         }
     }
+    // An Adventure names its caster, who need not own the card.
+    if super::adventure_layout::exiled_main_face_is_castable(query, object, player) {
+        return true;
+    }
     if query.owner(object) != Some(player) {
         return false;
     }
@@ -205,9 +209,6 @@ fn allows_by(
             super::play_permission::own_card_allows(engine, player, object)
         }
     {
-        return true;
-    }
-    if super::adventure_layout::exiled_main_face_is_castable(query, object) {
         return true;
     }
     query.effects().any(|(_, effect)| {

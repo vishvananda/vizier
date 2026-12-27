@@ -725,6 +725,7 @@ fn play_second_spell_face(oracle: &'static str, life: i64) {
         assert!(crate::game::adventure_layout::exiled_main_face_is_castable(
             engine.rules_query(),
             exile,
+            player,
         ));
     }
 }

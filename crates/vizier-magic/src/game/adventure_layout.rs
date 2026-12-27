@@ -14,8 +14,20 @@ use crate::state::{
     ZoneDestination, ZoneKind,
 };
 
-/// Marks only the exile successor of an Adventure spell that resolved.
-pub(super) const RESOLVED_ADVENTURE: RuleTag = RuleTag(715_001);
+/// Marks only the exile successor of an Adventure spell that resolved, where
+/// its owner cast it.
+const RESOLVED_ADVENTURE: RuleTag = RuleTag(715_001);
+/// The same mark of a spell that another player cast: the player is added to
+/// this base, because only they may cast the card (rule 715.3d).
+const RESOLVED_ADVENTURE_OF: u32 = 715_100;
+
+fn resolved_mark(caster: PlayerId, owner: PlayerId) -> RuleTag {
+    if caster == owner {
+        RESOLVED_ADVENTURE
+    } else {
+        RuleTag(RESOLVED_ADVENTURE_OF + caster.0)
+    }
+}
 
 pub(super) fn spell_face(pack: &CardPack, card: CardDefId) -> Option<FaceDefId> {
     let definition = pack.catalog().card(card)?;
@@ -276,12 +288,21 @@ pub(super) fn is_omen_spell(query: RulesQuery<'_>, object: ObjectId) -> bool {
             .is_some_and(|card| is_omen(query.pack, card))
 }
 
-pub(super) fn exiled_main_face_is_castable(query: RulesQuery<'_>, object: ObjectId) -> bool {
+/// Whether `player` cast the Adventure that left this card in exile, so they
+/// may cast the card (rule 715.3d).
+pub(super) fn exiled_main_face_is_castable(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    player: PlayerId,
+) -> bool {
+    let Some(owner) = query.owner(object) else {
+        return false;
+    };
     query.object(object).is_some_and(|value| {
         let Representation::CardLike(card) = &value.representation else {
             return false;
         };
-        card.face.cast_method == Some(RESOLVED_ADVENTURE)
+        card.face.cast_method == Some(resolved_mark(player, owner))
             && query
                 .card_definition(object)
                 .and_then(|definition| spell_face(query.pack, definition))
@@ -324,6 +345,9 @@ fn destination(
     {
         return Ok(ordinary);
     }
+    let caster = query
+        .stack_spell(object)
+        .map_or(owner, |spell| spell.controller);
     Ok(ZoneChangeRequest::move_to(
         object,
         query.address().game,
@@ -331,5 +355,5 @@ fn destination(
         RegionPlacement::Top,
         ObjectRole::ZoneCard,
     )
-    .with_cast_method(Some(RESOLVED_ADVENTURE)))
+    .with_cast_method(Some(resolved_mark(caster, owner))))
 }
