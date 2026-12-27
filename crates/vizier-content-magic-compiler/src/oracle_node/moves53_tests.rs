@@ -501,14 +501,9 @@ fn a_target_card_is_known_by_the_zone_that_it_came_from() {
         "Choose target creature card in an opponent's graveyard that was put there from \
          their library this turn. Put it onto the battlefield under your control.",
     );
-    // A play permission reads the face of a card and no arrival.
-    assert!(
-        compiled(
-            "Creature",
-            "Once during each of your turns, you may play a land or cast a permanent \
-             spell from among cards in your graveyard that were put there from your \
-             library this turn.",
-        )
-        .is_none()
+    // A play permission tests the arrival beside the face of a card.
+    verified(
+        "Once during each of your turns, you may play a land or cast a permanent spell \
+         from among cards in your graveyard that were put there from your library this turn.",
     );
 }

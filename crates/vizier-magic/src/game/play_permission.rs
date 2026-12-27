@@ -402,6 +402,7 @@ fn live(
     found.extend(timed::rows(engine, player, card, zone, |row, cards| {
         applies(row.permission, cards)
     }));
+    found.retain(|permission| arrival::names_card(query, card, &permission.row));
     // The card's own permission functions in the zone it names (rule 113.6).
     if query.owner(card) != Some(player) {
         return found;
@@ -889,7 +890,7 @@ pub(crate) fn recipient_allows(
                     );
                 }
                 shown.is_none_or(|shown| {
-                    row.predicate.is_none_or(|predicate| {
+                    marked::face_predicate(row).is_none_or(|predicate| {
                         super::cost_spell_filter::shown_face_matches(
                             pack,
                             face,
@@ -984,6 +985,8 @@ pub(crate) fn recipient_allows(
         })
 }
 
+#[path = "play_permission_arrival.rs"]
+mod arrival;
 #[path = "play_permission_marked.rs"]
 mod marked;
 
