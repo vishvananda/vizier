@@ -935,7 +935,7 @@ pub(super) fn offered_targets(
                     observation: crate::game::query::TargetObservation::for_ability(
                         definition,
                         &ability.captured,
-                        query.active_flow().combat.as_ref(),
+                        query,
                     ),
                     variables: Some(&ability.choices.variables),
                     modes: Some(&ability.choices.modes),

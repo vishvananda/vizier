@@ -103,11 +103,12 @@ fn chosen_by_event(ability: &vizier_content_magic::AbilityDefinition) -> bool {
 }
 
 /// The defending player where an attached creature attacks (rule 508.5). A
-/// creature that left combat keeps that player only where one player defends.
+/// creature that left the battlefield or combat keeps the one it attacked.
+/// Where nothing records it, only a single defending player is certain.
 fn attached_defender(
     ability: &vizier_content_magic::AbilityDefinition,
     captured: &[crate::state::TypedValue],
-    combat: Option<&crate::state::CombatState>,
+    query: super::RulesQuery<'_>,
 ) -> Option<PlayerId> {
     let trigger = ability.trigger.as_ref()?;
     if trigger.subject != vizier_content_magic::TriggerSubject::AttachedObject
@@ -115,18 +116,11 @@ fn attached_defender(
     {
         return None;
     }
-    let [crate::state::TypedValue::Object(crate::state::ObjectReference::Live(attacker))] =
-        captured
-    else {
+    let [crate::state::TypedValue::Object(attacker)] = captured else {
         return None;
     };
-    let combat = combat?;
-    let declared = combat
-        .attackers
-        .iter()
-        .find(|assignment| assignment.attacker == *attacker)
-        .map(|assignment| assignment.defending_player);
-    declared.or_else(|| {
+    let combat = query.active_flow().combat.as_ref()?;
+    crate::game::player_relations::defending_player(query, attacker).or_else(|| {
         let mut players = combat.defending_players.iter();
         match (players.next(), players.next()) {
             (Some(only), None) => Some(*only),
@@ -139,7 +133,7 @@ impl TargetObservation {
     pub(in crate::game) fn for_ability(
         ability: &vizier_content_magic::AbilityDefinition,
         captured: &[crate::state::TypedValue],
-        combat: Option<&crate::state::CombatState>,
+        query: super::RulesQuery<'_>,
     ) -> Self {
         if targets_read_event(ability) || chosen_by_event(ability) {
             let player = captured
@@ -151,7 +145,7 @@ impl TargetObservation {
                         None
                     }
                 })
-                .or_else(|| attached_defender(ability, captured, combat));
+                .or_else(|| attached_defender(ability, captured, query));
             let amount = captured.iter().find_map(|value| {
                 if let crate::state::TypedValue::Integer(amount) = value {
                     Some(amount.get())

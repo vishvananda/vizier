@@ -89,7 +89,7 @@ pub(in crate::game) fn all_selected_targets_illegal<'a>(
         observation: crate::game::query::TargetObservation::for_ability(
             definition,
             &ability.captured,
-            query.active_flow().combat.as_ref(),
+            query,
         ),
         query,
         ability: definition.id,
