@@ -1,5 +1,7 @@
 //! Owned hand plot offers use the same eligibility and cost as execution.
 use super::{MagicEngine, ObjectId, OfferBuilder, PlayerId, ViewerProjection, VisibleActionKind};
+#[cold]
+#[inline(never)]
 pub(super) fn project_hand_action(
     engine: &MagicEngine,
     viewer: PlayerId,

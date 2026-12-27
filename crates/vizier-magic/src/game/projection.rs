@@ -108,6 +108,8 @@ mod scope_tests;
 
 /// Public opaque cards, emblems and tokens have graph identities without a
 /// definition-bearing card row. Issue them before projection pruning.
+#[cold]
+#[inline(never)]
 pub(in crate::game) fn unlisted_public_zone_handles(
     engine: &MagicEngine,
     projection: &mut ViewerProjection,
@@ -286,21 +288,99 @@ impl MagicEngine {
             self.project_terminal()
         };
         let span_rest = crate::state::profile::span("project_rest");
+        // Project players, battlefield, and stack before in-flight decisions so
+        // ViewerProjection issues handles in the exact canonical field order.
+        let players = {
+            let _span = crate::state::profile::span("project_players");
+            self.project_players(viewer, projection)
+        };
+        let battlefield = {
+            let _span = crate::state::profile::span("project_battlefield");
+            self.project_battlefield(viewer, projection, &mut characteristics)
+        };
+        let stack = {
+            let _span = crate::state::profile::span("project_stack");
+            self.project_stack(viewer, projection)
+        };
+        let decisions = if self.in_flight.is_some() {
+            self.project_in_flight_decisions(viewer, projection)
+        } else {
+            InFlightDecisions::default()
+        };
         let view = MagicView {
             viewer,
             revision: self.state.revision,
-            players: {
-                let _span = crate::state::profile::span("project_players");
-                self.project_players(viewer, projection)
+            players,
+            battlefield,
+            stack,
+            variable: decisions.variable,
+            mode: decisions.mode,
+            decision: decisions.decision,
+            decision_source: decisions.decision_source,
+            object_choice: decisions.object_choice,
+            value_choice: decisions.value_choice,
+            tap_state: decisions.tap_state,
+            basic_land_type: decisions.basic_land_type,
+            text_word: decisions.text_word,
+            mana_ability: decisions.mana_ability,
+            damage_order: decisions.damage_order,
+            replacement: decisions.replacement,
+            object_group: decisions.object_group,
+            venture: decisions.venture,
+            proliferate: decisions.proliferate,
+            component: decisions.component,
+            trigger_order: decisions.trigger_order,
+            discard_placement: decisions.discard_placement,
+            payment: decisions.payment,
+            turn: self.project_turn(),
+            priority: self.project_priority(&actions),
+            zones: {
+                let _span = crate::state::profile::span("project_zones");
+                self.project_zones(viewer, projection)
             },
-            battlefield: {
-                let _span = crate::state::profile::span("project_battlefield");
-                self.project_battlefield(viewer, projection, &mut characteristics)
+            permanent_details: if projection.is_search() {
+                Vec::new()
+            } else {
+                let _span = crate::state::profile::span("project_permanent_details");
+                self.project_permanent_details(projection, &mut characteristics)
             },
-            stack: {
-                let _span = crate::state::profile::span("project_stack");
-                self.project_stack(viewer, projection)
+            combat: {
+                let _span = crate::state::profile::span("project_combat");
+                self.project_combat(projection)
             },
+            // After everything else, which issued the handles it names. A
+            // search reads the history from the state.
+            history: if projection.is_search() {
+                Vec::new()
+            } else {
+                self.project_history(viewer, projection)
+            },
+            actions,
+            terminal,
+            projected_event: EventSeq(self.state.next_event.0.saturating_sub(1)),
+        };
+        drop(span_rest);
+        {
+            let _span = crate::state::profile::span("project_finish");
+            // The player-view graph also names opaque cards in public zones.
+            // Keep those identities in the connection projection even though
+            // the legacy presentation view has no VisibleCard for them.
+            if projection.purpose() == ProjectionPurpose::PlayerView {
+                unlisted_public_zone_handles(self, projection, viewer);
+            }
+            projection.finish_projection();
+        }
+        view
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn project_in_flight_decisions(
+        &self,
+        viewer: PlayerId,
+        projection: &mut ViewerProjection,
+    ) -> InFlightDecisions {
+        InFlightDecisions {
             variable: self.project_variable(viewer),
             mode: self.project_mode(viewer),
             decision: {
@@ -341,45 +421,7 @@ impl MagicEngine {
                 let _span = crate::state::profile::span("project_payment");
                 self.project_payment(viewer, projection)
             },
-            turn: self.project_turn(),
-            priority: self.project_priority(&actions),
-            zones: {
-                let _span = crate::state::profile::span("project_zones");
-                self.project_zones(viewer, projection)
-            },
-            permanent_details: if projection.is_search() {
-                Vec::new()
-            } else {
-                let _span = crate::state::profile::span("project_permanent_details");
-                self.project_permanent_details(projection, &mut characteristics)
-            },
-            combat: {
-                let _span = crate::state::profile::span("project_combat");
-                self.project_combat(projection)
-            },
-            // After everything else, which issued the handles it names. A
-            // search reads the history from the state.
-            history: if projection.is_search() {
-                Vec::new()
-            } else {
-                self.project_history(viewer, projection)
-            },
-            actions,
-            terminal,
-            projected_event: EventSeq(self.state.next_event.0.saturating_sub(1)),
-        };
-        drop(span_rest);
-        {
-            let _span = crate::state::profile::span("project_finish");
-            // The player-view graph also names opaque cards in public zones.
-            // Keep those identities in the connection projection even though
-            // the legacy presentation view has no VisibleCard for them.
-            if projection.purpose() == ProjectionPurpose::PlayerView {
-                unlisted_public_zone_handles(self, projection, viewer);
-            }
-            projection.finish_projection();
         }
-        view
     }
 
     pub(in crate::game) fn hidden_identity_epochs(&self) -> BTreeMap<IdentityBoundary, u64> {
@@ -724,6 +766,7 @@ impl MagicEngine {
         PriorityGrantCause::ActionCommitted
     }
 
+    #[inline(never)]
     fn project_decision(
         &self,
         viewer: PlayerId,
@@ -906,6 +949,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_variable(&self, viewer: PlayerId) -> Option<VisibleVariableDecision> {
         let in_flight = self
             .in_flight
@@ -943,6 +988,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_object_choice(
         &self,
         viewer: PlayerId,
@@ -1196,6 +1243,8 @@ impl MagicEngine {
         }
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_replacement(
         &self,
         viewer: PlayerId,
@@ -1270,6 +1319,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     pub(in crate::game) fn project_component(
         &self,
         viewer: PlayerId,
@@ -1304,6 +1355,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_discard_placement(
         &self,
         viewer: PlayerId,
@@ -1333,6 +1386,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_tap_state(
         &self,
         viewer: PlayerId,
@@ -1365,6 +1420,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_basic_land_type(&self, viewer: PlayerId) -> Option<VisibleBasicLandTypeDecision> {
         let in_flight = self
             .in_flight
@@ -1382,6 +1439,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_text_word(
         &self,
         projection: &mut ViewerProjection,
@@ -1407,6 +1466,8 @@ impl MagicEngine {
         })
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_damage_order(
         &self,
         viewer: PlayerId,
@@ -1499,6 +1560,29 @@ fn project_share(
         },
         amount: share.amount,
     }
+}
+
+#[derive(Default)]
+struct InFlightDecisions {
+    variable: Option<VisibleVariableDecision>,
+    mode: Option<VisibleModeDecision>,
+    decision: Option<VisibleTargetDecision>,
+    decision_source: Option<super::VisibleDecisionSource>,
+    object_choice: Option<VisibleObjectChoiceDecision>,
+    value_choice: Option<super::VisibleValueDecision>,
+    tap_state: Option<VisibleTapStateDecision>,
+    basic_land_type: Option<VisibleBasicLandTypeDecision>,
+    text_word: Option<VisibleTextWordDecision>,
+    mana_ability: Option<VisibleManaAbilityDecision>,
+    damage_order: Option<VisibleDamageOrderDecision>,
+    replacement: Option<VisibleReplacementDecision>,
+    object_group: Option<super::VisibleObjectGroupDecision>,
+    venture: Option<super::VisibleVentureDecision>,
+    proliferate: Option<super::VisibleProliferateDecision>,
+    component: Option<VisibleComponentDecision>,
+    trigger_order: Option<super::VisibleTriggerOrderDecision>,
+    discard_placement: Option<VisibleDiscardPlacementDecision>,
+    payment: Option<VisibleManaPaymentDecision>,
 }
 
 fn contains_useful_action(actions: &[ActionOffer]) -> bool {

@@ -111,90 +111,25 @@ impl MagicEngine {
             && self.lands_can_enter_battlefield().unwrap_or(false);
         let span_hand = crate::state::profile::span("offers_hand");
         let span_playable = crate::state::profile::span("offers_hand_playable");
-        let playable_cards = self
-            .objects_in(self.location(ZoneKind::Hand, Some(viewer)))
-            .iter()
-            .copied()
-            .chain(
-                self.objects_in(self.location(ZoneKind::Exile, None))
-                    .iter()
-                    .copied()
-                    .filter(|object| {
-                        super::super::exile_play_permission::allows(self, viewer, *object)
-                            || super::super::exile_play_permission::allows_land(
-                                self, viewer, *object,
-                            )
-                            || super::super::play_grant::names(self, viewer, *object)
-                            // A land is never cast, so it asks for itself.
-                            || self.card_definition(*object).is_some_and(|definition| {
-                                self.pack.is_land(definition)
-                            }) && super::super::exile_play_permission::land_origin_allowed(
-                                self, viewer, *object,
-                            )
-                    }),
-            )
-            .chain(
-                self.objects_in(self.location(ZoneKind::Library, Some(viewer)))
-                    .last()
-                    .copied()
-                    .filter(|object| {
-                        super::super::library_top_permission::can_play_land(self, viewer, *object)
-                            || super::super::library_top_permission::can_cast(
-                                self, viewer, *object, false,
-                            )
-                            || super::super::library_top_permission::can_cast(
-                                self, viewer, *object, true,
-                            )
-                    }),
-            )
-            .chain(
-                self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer)))
-                    .iter()
-                    .copied()
-                    .filter(|object| graveyard_play_allowed(self, *object, viewer)),
-            )
-            .chain(super::super::play_grant::in_other_graveyards(self, viewer))
-            .chain(super::super::commander_cast::castable_cards(self, viewer))
-            .collect::<Vec<_>>();
+        let hand = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
+        let extra = self.extra_playable_cards(viewer);
         drop(span_playable);
-        for object in playable_cards {
+        for object in hand.iter().copied().chain(extra) {
             let _span_card = crate::state::profile::span("offers_hand_card");
             let Some(definition) = self.card_definition(object) else {
                 continue;
             };
             let is_land = self.pack.is_land(definition);
-            let back = self.pack.cast_back_face(definition);
-            let back_is_land = back.is_some_and(|face| self.pack.is_land_face(face));
-            if back_is_land
-                && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
-                && lands_allowed
-                && !self.described_land_prohibited(viewer, object, back)
-                && prohibited_expansions.as_deref().is_some_and(|prohibited| {
-                    self.can_offer_land_with(viewer, definition, prohibited)
-                })
-            {
-                builder.push(
-                    VisibleActionKind::PlayBackFace,
-                    Some(projection.handle(object)),
-                    "Play back face",
-                );
-            }
-            if back.is_some()
-                && !back_is_land
-                && prohibited_expansions.as_deref().is_some_and(|prohibited| {
-                    self.can_offer_cast_subject_with(viewer, object, prohibited, true)
-                })
-            {
-                builder.push(
-                    VisibleActionKind::PlayBackFace,
-                    Some(projection.handle(object)),
-                    if vizier_content_magic::prototype_face(self.pack.catalog(), definition)
-                        .is_some()
-                    {
-                        "Cast prototype"
-                    } else {
-                        "Cast back face"
-                    },
+            if let Some(back) = self.pack.cast_back_face(definition) {
+                self.project_back_face_offers(
+                    viewer,
+                    object,
+                    definition,
+                    back,
+                    lands_allowed,
+                    prohibited_expansions.as_deref(),
+                    projection,
+                    builder,
                 );
             }
             if is_land
@@ -224,34 +159,10 @@ impl MagicEngine {
             }) {
                 // Search and the recipient client plan their own payments;
                 // production validates the commit.
-                let subject = crate::game::in_flight::InFlightSubject::Cast(object);
-                let auto_payment_sources = if self.subject_has_variable_cost(subject)
-                    || !projection.needs_host_payment_plan()
-                {
-                    Vec::new()
+                let auto_payment_sources = if projection.needs_host_payment_plan() {
+                    self.host_cast_auto_payment_sources(viewer, object, projection)
                 } else {
-                    self.requirements_options_with_static_modifiers(
-                        subject,
-                        &self.preflight_additional_cost_choices(
-                            viewer,
-                            subject,
-                            &crate::state::StackChoices::default(),
-                        ),
-                    )
-                    .and_then(|options| {
-                        options.into_iter().find_map(|(requirements, _)| {
-                            self.auto_pay_plan_for_subject_with_selected(
-                                viewer,
-                                subject,
-                                &requirements,
-                                &[],
-                            )
-                        })
-                    })
-                    .unwrap_or_default()
-                    .into_iter()
-                    .map(|activation| projection.handle(activation.source))
-                    .collect()
+                    Vec::new()
                 };
                 builder.push(
                     VisibleActionKind::CastSpell,
@@ -264,12 +175,7 @@ impl MagicEngine {
                     .expect("inserted offer")
                     .auto_payment_sources = auto_payment_sources;
             }
-            super::morph::project_hand_action(self, viewer, object, projection, builder);
-            super::suspend::project_hand_action(self, viewer, object, projection, builder);
-            if self.object_in_player_region(object, ZoneKind::Hand, viewer) {
-                super::foretell::project_hand_action(self, viewer, object, projection, builder);
-            }
-            super::plot::project_hand_action(self, viewer, object, projection, builder);
+            self.project_hand_special_actions(viewer, object, projection, builder);
         }
         drop(span_hand);
         let span_mana = crate::state::profile::span("offers_mana");
@@ -325,7 +231,144 @@ impl MagicEngine {
         super::morph::project_turn_up_actions(self, viewer, projection, builder);
         super::morph::project_agenda_actions(self, viewer, projection, builder);
         super::restriction_ignore::project(self, viewer, projection, builder);
-        self.project_special_action_offers(viewer, builder);
+        if self.rules_query().has_effects() {
+            self.project_special_action_offers(viewer, builder);
+        }
+    }
+
+    #[inline(never)]
+    fn extra_playable_cards(&self, viewer: PlayerId) -> Vec<ObjectId> {
+        let mut extra = Vec::new();
+        for &object in self.objects_in(self.location(ZoneKind::Exile, None)) {
+            if super::super::exile_play_permission::allows(self, viewer, object)
+                || super::super::exile_play_permission::allows_land(self, viewer, object)
+                || super::super::play_grant::names(self, viewer, object)
+                || self
+                    .card_definition(object)
+                    .is_some_and(|definition| self.pack.is_land(definition))
+                    && super::super::exile_play_permission::land_origin_allowed(
+                        self, viewer, object,
+                    )
+            {
+                extra.push(object);
+            }
+        }
+        if let Some(&object) = self
+            .objects_in(self.location(ZoneKind::Library, Some(viewer)))
+            .last()
+            && (super::super::library_top_permission::can_play_land(self, viewer, object)
+                || super::super::library_top_permission::can_cast(self, viewer, object, false)
+                || super::super::library_top_permission::can_cast(self, viewer, object, true))
+        {
+            extra.push(object);
+        }
+        for &object in self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer))) {
+            if graveyard_play_allowed(self, object, viewer) {
+                extra.push(object);
+            }
+        }
+        if self.rules_query().has_effects() {
+            extra.extend(super::super::play_grant::in_other_graveyards(self, viewer));
+        }
+        extra.extend(super::super::commander_cast::castable_cards(self, viewer));
+        extra
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "outlined cold branch of project_priority_actions"
+    )]
+    fn project_back_face_offers(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        definition: vizier_content_magic::CardDefId,
+        back: vizier_content_magic::FaceDefId,
+        lands_allowed: bool,
+        prohibited_expansions: Option<&[vizier_content_magic::ExpansionCode]>,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+    ) {
+        let back_is_land = self.pack.is_land_face(back);
+        if back_is_land
+            && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
+            && lands_allowed
+            && !self.described_land_prohibited(viewer, object, Some(back))
+            && prohibited_expansions
+                .is_some_and(|prohibited| self.can_offer_land_with(viewer, definition, prohibited))
+        {
+            builder.push(
+                VisibleActionKind::PlayBackFace,
+                Some(projection.handle(object)),
+                "Play back face",
+            );
+        }
+        if !back_is_land
+            && prohibited_expansions.is_some_and(|prohibited| {
+                self.can_offer_cast_subject_with(viewer, object, prohibited, true)
+            })
+        {
+            builder.push(
+                VisibleActionKind::PlayBackFace,
+                Some(projection.handle(object)),
+                if vizier_content_magic::prototype_face(self.pack.catalog(), definition).is_some() {
+                    "Cast prototype"
+                } else {
+                    "Cast back face"
+                },
+            );
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn host_cast_auto_payment_sources(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        projection: &mut ViewerProjection,
+    ) -> Vec<u64> {
+        let subject = crate::game::in_flight::InFlightSubject::Cast(object);
+        if self.subject_has_variable_cost(subject) {
+            return Vec::new();
+        }
+        self.requirements_options_with_static_modifiers(
+            subject,
+            &self.preflight_additional_cost_choices(
+                viewer,
+                subject,
+                &crate::state::StackChoices::default(),
+            ),
+        )
+        .and_then(|options| {
+            options.into_iter().find_map(|(requirements, _)| {
+                self.auto_pay_plan_for_subject_with_selected(viewer, subject, &requirements, &[])
+            })
+        })
+        .unwrap_or_default()
+        .into_iter()
+        .map(|activation| projection.handle(activation.source))
+        .collect()
+    }
+
+    #[inline(never)]
+    fn project_hand_special_actions(
+        &self,
+        viewer: PlayerId,
+        object: ObjectId,
+        projection: &mut ViewerProjection,
+        builder: &mut OfferBuilder,
+    ) {
+        super::morph::project_hand_action(self, viewer, object, projection, builder);
+        if self.pack.has_suspend() {
+            super::suspend::project_hand_action(self, viewer, object, projection, builder);
+        }
+        if self.object_in_player_region(object, ZoneKind::Hand, viewer) {
+            super::foretell::project_hand_action(self, viewer, object, projection, builder);
+        }
+        super::plot::project_hand_action(self, viewer, object, projection, builder);
     }
 
     pub(super) fn project_optional_triggered_mana(
@@ -345,6 +388,8 @@ impl MagicEngine {
             .collect()
     }
 
+    #[cold]
+    #[inline(never)]
     fn project_special_action_offers(&self, viewer: PlayerId, builder: &mut OfferBuilder) {
         for (effect, _) in self.rules_query().effects() {
             if let Some(permission) = super::super::life_paid_mana::permission(self, effect) {
@@ -380,6 +425,7 @@ impl MagicEngine {
         }
     }
 
+    #[inline(never)]
     fn project_activated_ability_actions(
         &self,
         viewer: PlayerId,
@@ -388,36 +434,34 @@ impl MagicEngine {
         query: &mut crate::game::query::ScopedCharacteristicQuery<'_>,
     ) {
         let _span = crate::state::profile::span("offers_abilities");
-        let battlefield_sources = self
-            .objects_in(self.location(ZoneKind::Battlefield, None))
-            .to_vec();
-        let graveyard_sources = self
-            .objects_in(self.location(ZoneKind::Graveyard, Some(viewer)))
-            .to_vec();
-        let hand_sources = self
-            .objects_in(self.location(ZoneKind::Hand, Some(viewer)))
-            .to_vec();
+        let battlefield_sources = self.objects_in(self.location(ZoneKind::Battlefield, None));
+        let graveyard_sources = self.objects_in(self.location(ZoneKind::Graveyard, Some(viewer)));
+        let hand_sources = self.objects_in(self.location(ZoneKind::Hand, Some(viewer)));
         // Exile is shared. Only enumerate a viewer's visible, face-up cards;
         // the ordinary activation checks below still decide whether each
         // printed ability is active and payable in this zone.
-        let exile_region = self.location(ZoneKind::Exile, None).region;
-        let exile_sources = self
-            .retained_region_definitions(viewer, exile_region)
-            .map(|(_, object, _)| object)
-            .filter(|object| {
-                self.owner(*object) == Some(viewer)
-                    && self.state.active_object(*object).is_some_and(|state| {
-                        state
-                            .representation
-                            .card_like()
-                            .is_some_and(|card| card.face.face_down.is_none())
-                    })
-            })
-            .collect::<Vec<_>>();
+        let exile_location = self.location(ZoneKind::Exile, None);
+        let exile_sources = if self.objects_in(exile_location).is_empty() {
+            Vec::new()
+        } else {
+            self.retained_region_definitions(viewer, exile_location.region)
+                .map(|(_, object, _)| object)
+                .filter(|object| {
+                    self.owner(*object) == Some(viewer)
+                        && self.state.active_object(*object).is_some_and(|state| {
+                            state
+                                .representation
+                                .card_like()
+                                .is_some_and(|card| card.face.face_down.is_none())
+                        })
+                })
+                .collect::<Vec<_>>()
+        };
         for source in battlefield_sources
-            .into_iter()
-            .chain(graveyard_sources)
-            .chain(hand_sources)
+            .iter()
+            .copied()
+            .chain(graveyard_sources.iter().copied())
+            .chain(hand_sources.iter().copied())
             .chain(exile_sources)
             .chain(super::super::commander_cast::castable_cards(self, viewer))
             .chain(emblem_sources(self, viewer))

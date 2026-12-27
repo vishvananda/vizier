@@ -948,6 +948,8 @@ impl MagicEngine {
         }
     }
 
+    #[cold]
+    #[inline(never)]
     fn finish_face_up_as_special_action(
         &mut self,
         commit: RegularActivationCommit,

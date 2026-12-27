@@ -5,6 +5,8 @@ use crate::game::foretell;
 use crate::game::mana::spend_mana;
 use crate::state::ManaRequirement;
 
+#[cold]
+#[inline(never)]
 pub(super) fn project_hand_action(
     engine: &MagicEngine,
     viewer: PlayerId,

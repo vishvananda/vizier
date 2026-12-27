@@ -6,6 +6,7 @@ use super::payment_requirement::{scale_requirement, target_count};
 use crate::state::{ManaRequirement, StackChoices, ZoneKind};
 
 impl MagicEngine {
+    #[inline(never)]
     pub(super) fn select_spell_payment(
         &self,
         subject: super::in_flight::InFlightSubject,

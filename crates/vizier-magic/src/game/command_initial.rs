@@ -388,34 +388,14 @@ pub(super) fn stage_initial_mutations_with_buffer(
                 plan,
                 &mut initial,
             )?,
-            InitialMutation::ReleaseLinkedExiles { source, actor } => {
-                let requests = super::super::linked_exile::retained_return_requests(
-                    transaction.state(),
-                    source,
-                    actor,
-                )?;
-                let mut staged = if requests.is_empty() {
-                    Vec::new()
-                } else {
-                    stage_zone_changes(transaction, &mut context, cause, parent, &requests)?
-                };
-                let cleanup_cause = staged
-                    .last()
-                    .map_or(cause, |event| CauseRef::Event(event.sequence));
-                let cleanup_parent = staged.last().map_or(parent, |event| Some(event.sequence));
-                let removals = super::super::linked_exile::retained_removal_mutations(
-                    transaction.state(),
-                    source,
-                );
-                staged.extend(stage_boundary_events(
-                    transaction,
-                    &mut context,
-                    cleanup_cause,
-                    cleanup_parent,
-                    removals,
-                )?);
-                staged
-            }
+            InitialMutation::ReleaseLinkedExiles { source, actor } => stage_release_linked_exiles(
+                transaction,
+                &mut context,
+                cause,
+                parent,
+                source,
+                actor,
+            )?,
             InitialMutation::ReturnTransformed { target, controller } => {
                 exile_return::stage(transaction, &mut context, cause, parent, target, controller)?
             }
@@ -436,28 +416,27 @@ pub(super) fn stage_initial_mutations_with_buffer(
                 haste_effect,
                 schedule_effect,
                 keyword_until_next_turn,
-            } => {
-                let mutations = super::super::zone_move_followups::stage_effects(
-                    transaction.state(),
-                    context.queries,
-                    &super::super::zone_move_followups::MovedObjectEffectContext {
-                        target,
-                        continuous_effect,
-                        replacement_effect,
-                        ability,
-                        source,
-                        controller,
-                        program,
-                        counter_change,
-                        unearth,
-                        suspect,
-                        haste_effect,
-                        schedule_effect,
-                        keyword_until_next_turn,
-                    },
-                )?;
-                stage_boundary_events(transaction, &mut context, cause, parent, mutations)?
-            }
+            } => stage_moved_object_effects(
+                transaction,
+                &mut context,
+                cause,
+                parent,
+                &super::super::zone_move_followups::MovedObjectEffectContext {
+                    target,
+                    continuous_effect,
+                    replacement_effect,
+                    ability,
+                    source,
+                    controller,
+                    program,
+                    counter_change,
+                    unearth,
+                    suspect,
+                    haste_effect,
+                    schedule_effect,
+                    keyword_until_next_turn,
+                },
+            )?,
             InitialMutation::CaptureTurnStart(player) => {
                 if turn_start_marker_seen {
                     return Err(EngineFault::UnsupportedTurnBoundary);
@@ -519,6 +498,58 @@ pub(super) fn stage_initial_mutations_with_buffer(
     Ok(staged)
 }
 
+#[cold]
+#[inline(never)]
+fn stage_release_linked_exiles(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<vizier_core::EventSeq>,
+    source: vizier_core::ObjectId,
+    actor: vizier_core::PlayerId,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    let requests =
+        super::super::linked_exile::retained_return_requests(transaction.state(), source, actor)?;
+    let mut staged = if requests.is_empty() {
+        Vec::new()
+    } else {
+        stage_zone_changes(transaction, context, cause, parent, &requests)?
+    };
+    let cleanup_cause = staged
+        .last()
+        .map_or(cause, |event| CauseRef::Event(event.sequence));
+    let cleanup_parent = staged.last().map_or(parent, |event| Some(event.sequence));
+    let removals =
+        super::super::linked_exile::retained_removal_mutations(transaction.state(), source);
+    staged.extend(stage_boundary_events(
+        transaction,
+        context,
+        cleanup_cause,
+        cleanup_parent,
+        removals,
+    )?);
+    Ok(staged)
+}
+
+#[cold]
+#[inline(never)]
+fn stage_moved_object_effects(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<vizier_core::EventSeq>,
+    effect_context: &super::super::zone_move_followups::MovedObjectEffectContext,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    let mutations = super::super::zone_move_followups::stage_effects(
+        transaction.state(),
+        context.queries,
+        effect_context,
+    )?;
+    stage_boundary_events(transaction, context, cause, parent, mutations)
+}
+
+#[cold]
+#[inline(never)]
 fn stage_conditional_zone_move(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
@@ -927,6 +958,8 @@ fn stage_zone_move_batch_with_control_loss(
     Ok(staged)
 }
 
+#[cold]
+#[inline(never)]
 fn stage_enter_attacking(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,

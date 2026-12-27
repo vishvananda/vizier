@@ -39,6 +39,25 @@ pub(super) fn collect(
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
+    if query.pack.has_damage_triggers() {
+        collect_catalog_sources(query, damage, excess, caused_by, output)?;
+    }
+    super::ring::observe_damage(query, damage, caused_by, output)?;
+    if query.has_effects() {
+        delayed::collect(query, damage, excess, caused_by, output)?;
+    }
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+fn collect_catalog_sources(
+    query: RulesQuery<'_>,
+    damage: &DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
     let battlefield = query.location(ZoneKind::Battlefield, None);
     let face_up = super::triggers::step_sources::face_up_cards(query);
     let permanents = query.battlefield_ability_sources(battlefield);
@@ -62,211 +81,229 @@ pub(super) fn collect(
         let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
         // Current abilities include copies, mutation components and grants. Keep
         // each inherited instance and each active grant observes the event separately.
+        let abilities = current_damage_abilities(query, *source, &current.abilities)?;
+        if abilities.is_empty() {
+            continue;
+        }
         let mut cipher =
             super::cipher::Observer::new(query, (*source, controller), (damage, caused_by));
-        for ability in current_damage_abilities(query, *source, &current.abilities)? {
+        for ability in abilities {
             if cipher.collect(ability, output)? {
                 continue;
             }
-            let trigger = ability
-                .trigger
-                .as_ref()
-                .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-            validate_trigger(query, trigger)?;
-            if subject_dispatch::collect(super::token_damage_trigger::Input {
-                query,
-                damage,
-                excess,
-                caused_by,
-                source: *source,
-                controller,
-                ability,
-                output,
-            })? {
-                continue;
-            }
-            match (trigger.subject, trigger.object_filter.as_ref()) {
-                (TriggerSubject::Any, Some(TargetPredicate::SpellOrCreatureColors(colors))) => {
-                    // Each damaging object is its own subject: one observation
-                    // per matching source, carrying that source's controller.
-                    for assignment in &damage.assignments {
-                        if !source_matches_filter(query, &assignment.source, colors) {
-                            continue;
-                        }
-                        let total = assignment_total(query, assignment)?;
-                        if total <= crate::state::GameInt::ZERO {
-                            continue;
-                        }
-                        let Some(subject_controller) =
-                            super::trigger_reference::reference_controller(
-                                query,
-                                &assignment.source,
-                            )
-                        else {
-                            continue;
-                        };
-                        output.push(ObservedTrigger {
-                            address: query.address(),
-                            ability: ability.clone(),
-                            source: ObjectReference::Live(*source),
-                            controller,
-                            caused_by,
-                            captured: vec![
-                                TypedValue::Player(subject_controller),
-                                TypedValue::Integer(total),
-                            ],
-                        });
-                    }
-                }
-                (
-                    TriggerSubject::Source | TriggerSubject::SourceCombatDamage,
-                    Some(
-                        filter @ (TargetPredicate::Player
-                        | TargetPredicate::PlayerOrPlaneswalker
-                        | TargetPredicate::OpponentPlayer),
-                    ),
-                ) => {
-                    for recipient in damage
-                        .assignments
-                        .iter()
-                        .filter(|assignment| assignment.source == ObjectReference::Live(*source))
-                        .filter(|assignment| {
-                            trigger.subject != TriggerSubject::SourceCombatDamage
-                                || assignment.combat
-                        })
-                        .flat_map(|assignment| &assignment.recipients)
-                        .filter(|recipient| recipient_in_game(query, recipient))
-                    {
-                        let DamageRecipient::Player { player, amount, .. } = recipient else {
-                            continue;
-                        };
-                        if *amount <= crate::state::GameInt::ZERO
-                            || (*filter == TargetPredicate::OpponentPlayer
-                                && !query.players_are_opponents(controller, *player))
-                        {
-                            continue;
-                        }
-                        output.push(ObservedTrigger {
-                            address: query.address(),
-                            ability: ability.clone(),
-                            source: ObjectReference::Live(*source),
-                            controller,
-                            caused_by,
-                            captured: if captures_event_amount(query.pack.catalog(), ability) {
-                                vec![TypedValue::Player(*player), TypedValue::Integer(*amount)]
-                            } else {
-                                vec![TypedValue::Player(*player)]
-                            },
-                        });
-                    }
-                }
-                (TriggerSubject::Source, None) => {
-                    let total = damage
-                        .assignments
-                        .iter()
-                        .filter(|assignment| assignment.source == ObjectReference::Live(*source))
-                        .flat_map(|assignment| &assignment.recipients)
-                        .filter(|recipient| recipient_in_game(query, recipient))
-                        .try_fold(crate::state::GameInt::ZERO, |total, recipient| {
-                            let amount = match recipient {
-                                DamageRecipient::Player { amount, .. }
-                                | DamageRecipient::Object { amount, .. } => *amount,
-                            };
-                            if amount <= crate::state::GameInt::ZERO {
-                                return Ok(total);
-                            }
-                            total
-                                .checked_add(amount)
-                                .map_err(|_| EngineFault::ProgramEvaluation)
-                        })?;
-                    if total > crate::state::GameInt::ZERO {
-                        output.push(ObservedTrigger {
-                            address: query.address(),
-                            ability: ability.clone(),
-                            source: ObjectReference::Live(*source),
-                            controller,
-                            caused_by,
-                            captured: vec![
-                                TypedValue::Player(controller),
-                                TypedValue::Integer(total),
-                            ],
-                        });
-                    }
-                }
-                (TriggerSubject::DamageRecipientSource, None) => {
-                    // One damage event may contain several simultaneous sources.
-                    // The source was dealt damage once, regardless of that count.
-                    let needs_amount = captures_event_amount(query.pack.catalog(), ability);
-                    let mut received = crate::state::GameInt::ZERO;
-                    for recipient in damage
-                        .assignments
-                        .iter()
-                        .flat_map(|assignment| &assignment.recipients)
-                        .filter(|recipient| recipient_in_game(query, recipient))
-                    {
-                        if let DamageRecipient::Object { object, amount } = recipient
-                            && *object == *source
-                            && *amount > crate::state::GameInt::ZERO
-                        {
-                            received = received
-                                .checked_add(*amount)
-                                .map_err(|_| EngineFault::ProgramEvaluation)?;
-                            if !needs_amount {
-                                break;
-                            }
-                        }
-                    }
-                    if received > crate::state::GameInt::ZERO {
-                        output.push(ObservedTrigger {
-                            address: query.address(),
-                            ability: ability.clone(),
-                            source: ObjectReference::Live(*source),
-                            controller,
-                            caused_by,
-                            captured: if needs_amount {
-                                vec![TypedValue::Integer(received)]
-                            } else {
-                                Vec::new()
-                            },
-                        });
-                    }
-                }
-                (TriggerSubject::DamageRecipientController, None) => {
-                    let total = damage
-                        .assignments
-                        .iter()
-                        .flat_map(|assignment| &assignment.recipients)
-                        .filter(|recipient| recipient_in_game(query, recipient))
-                        .try_fold(crate::state::GameInt::ZERO, |total, recipient| {
-                            let DamageRecipient::Player { player, amount, .. } = recipient else {
-                                return Ok(total);
-                            };
-                            if *player != controller || *amount <= crate::state::GameInt::ZERO {
-                                return Ok(total);
-                            }
-                            total
-                                .checked_add(*amount)
-                                .map_err(|_| EngineFault::ProgramEvaluation)
-                        })?;
-                    if total > crate::state::GameInt::ZERO {
-                        output.push(ObservedTrigger {
-                            address: query.address(),
-                            ability: ability.clone(),
-                            source: ObjectReference::Live(*source),
-                            controller,
-                            caused_by,
-                            captured: vec![TypedValue::Integer(total)],
-                        });
-                    }
-                }
-                _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
-            }
+            collect_for_ability(
+                query, damage, excess, caused_by, *source, controller, ability, output,
+            )?;
         }
     }
     subject_dispatch::matching::collect_graveyard(query, (damage, excess, caused_by), output)?;
     subject_dispatch::matching::collect_emblems(query, (damage, excess, caused_by), output)?;
-    super::ring::observe_damage(query, damage, caused_by, output)?;
-    delayed::collect(query, damage, excess, caused_by, output)?;
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "outlined per-ability damage trigger dispatch"
+)]
+fn collect_for_ability(
+    query: RulesQuery<'_>,
+    damage: &DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+    caused_by: EventSeq,
+    source: vizier_core::ObjectId,
+    controller: vizier_core::PlayerId,
+    ability: &vizier_content_magic::AbilityDefinition,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let source = &source;
+    let trigger = ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    validate_trigger(query, trigger)?;
+    if subject_dispatch::collect(super::token_damage_trigger::Input {
+        query,
+        damage,
+        excess,
+        caused_by,
+        source: *source,
+        controller,
+        ability,
+        output,
+    })? {
+        return Ok(());
+    }
+    match (trigger.subject, trigger.object_filter.as_ref()) {
+        (TriggerSubject::Any, Some(TargetPredicate::SpellOrCreatureColors(colors))) => {
+            // Each damaging object is its own subject: one observation
+            // per matching source, carrying that source's controller.
+            for assignment in &damage.assignments {
+                if !source_matches_filter(query, &assignment.source, colors) {
+                    continue;
+                }
+                let total = assignment_total(query, assignment)?;
+                if total <= crate::state::GameInt::ZERO {
+                    continue;
+                }
+                let Some(subject_controller) =
+                    super::trigger_reference::reference_controller(query, &assignment.source)
+                else {
+                    continue;
+                };
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: ObjectReference::Live(*source),
+                    controller,
+                    caused_by,
+                    captured: vec![
+                        TypedValue::Player(subject_controller),
+                        TypedValue::Integer(total),
+                    ],
+                });
+            }
+        }
+        (
+            TriggerSubject::Source | TriggerSubject::SourceCombatDamage,
+            Some(
+                filter @ (TargetPredicate::Player
+                | TargetPredicate::PlayerOrPlaneswalker
+                | TargetPredicate::OpponentPlayer),
+            ),
+        ) => {
+            for recipient in damage
+                .assignments
+                .iter()
+                .filter(|assignment| assignment.source == ObjectReference::Live(*source))
+                .filter(|assignment| {
+                    trigger.subject != TriggerSubject::SourceCombatDamage || assignment.combat
+                })
+                .flat_map(|assignment| &assignment.recipients)
+                .filter(|recipient| recipient_in_game(query, recipient))
+            {
+                let DamageRecipient::Player { player, amount, .. } = recipient else {
+                    continue;
+                };
+                if *amount <= crate::state::GameInt::ZERO
+                    || (*filter == TargetPredicate::OpponentPlayer
+                        && !query.players_are_opponents(controller, *player))
+                {
+                    continue;
+                }
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: ObjectReference::Live(*source),
+                    controller,
+                    caused_by,
+                    captured: if captures_event_amount(query.pack.catalog(), ability) {
+                        vec![TypedValue::Player(*player), TypedValue::Integer(*amount)]
+                    } else {
+                        vec![TypedValue::Player(*player)]
+                    },
+                });
+            }
+        }
+        (TriggerSubject::Source, None) => {
+            let total = damage
+                .assignments
+                .iter()
+                .filter(|assignment| assignment.source == ObjectReference::Live(*source))
+                .flat_map(|assignment| &assignment.recipients)
+                .filter(|recipient| recipient_in_game(query, recipient))
+                .try_fold(crate::state::GameInt::ZERO, |total, recipient| {
+                    let amount = match recipient {
+                        DamageRecipient::Player { amount, .. }
+                        | DamageRecipient::Object { amount, .. } => *amount,
+                    };
+                    if amount <= crate::state::GameInt::ZERO {
+                        return Ok(total);
+                    }
+                    total
+                        .checked_add(amount)
+                        .map_err(|_| EngineFault::ProgramEvaluation)
+                })?;
+            if total > crate::state::GameInt::ZERO {
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: ObjectReference::Live(*source),
+                    controller,
+                    caused_by,
+                    captured: vec![TypedValue::Player(controller), TypedValue::Integer(total)],
+                });
+            }
+        }
+        (TriggerSubject::DamageRecipientSource, None) => {
+            // One damage event may contain several simultaneous sources.
+            // The source was dealt damage once, regardless of that count.
+            let needs_amount = captures_event_amount(query.pack.catalog(), ability);
+            let mut received = crate::state::GameInt::ZERO;
+            for recipient in damage
+                .assignments
+                .iter()
+                .flat_map(|assignment| &assignment.recipients)
+                .filter(|recipient| recipient_in_game(query, recipient))
+            {
+                if let DamageRecipient::Object { object, amount } = recipient
+                    && *object == *source
+                    && *amount > crate::state::GameInt::ZERO
+                {
+                    received = received
+                        .checked_add(*amount)
+                        .map_err(|_| EngineFault::ProgramEvaluation)?;
+                    if !needs_amount {
+                        break;
+                    }
+                }
+            }
+            if received > crate::state::GameInt::ZERO {
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: ObjectReference::Live(*source),
+                    controller,
+                    caused_by,
+                    captured: if needs_amount {
+                        vec![TypedValue::Integer(received)]
+                    } else {
+                        Vec::new()
+                    },
+                });
+            }
+        }
+        (TriggerSubject::DamageRecipientController, None) => {
+            let total = damage
+                .assignments
+                .iter()
+                .flat_map(|assignment| &assignment.recipients)
+                .filter(|recipient| recipient_in_game(query, recipient))
+                .try_fold(crate::state::GameInt::ZERO, |total, recipient| {
+                    let DamageRecipient::Player { player, amount, .. } = recipient else {
+                        return Ok(total);
+                    };
+                    if *player != controller || *amount <= crate::state::GameInt::ZERO {
+                        return Ok(total);
+                    }
+                    total
+                        .checked_add(*amount)
+                        .map_err(|_| EngineFault::ProgramEvaluation)
+                })?;
+            if total > crate::state::GameInt::ZERO {
+                output.push(ObservedTrigger {
+                    address: query.address(),
+                    ability: ability.clone(),
+                    source: ObjectReference::Live(*source),
+                    controller,
+                    caused_by,
+                    captured: vec![TypedValue::Integer(total)],
+                });
+            }
+        }
+        _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
+    }
     Ok(())
 }
 
@@ -285,6 +322,15 @@ fn current_damage_abilities<'a>(
     source: vizier_core::ObjectId,
     abilities: &[vizier_content_magic::AbilityDefId],
 ) -> Result<Vec<&'a vizier_content_magic::AbilityDefinition>, EngineFault> {
+    if !abilities.iter().any(|id| {
+        query
+            .pack
+            .catalog()
+            .ability(*id)
+            .is_some_and(is_damage_trigger)
+    }) {
+        return Ok(Vec::new());
+    }
     let mut definitions = Vec::new();
     for id in abilities
         .iter()

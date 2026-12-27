@@ -3,6 +3,8 @@ use super::{
 };
 use crate::game::morph::{ability, cast_allowed};
 
+#[cold]
+#[inline(never)]
 pub(super) fn project_hand_action(
     engine: &MagicEngine,
     viewer: PlayerId,
@@ -34,6 +36,8 @@ pub(super) fn project_hand_action(
 }
 
 /// Rule 116.2j: the offer to turn a face-down conspiracy face up.
+#[cold]
+#[inline(never)]
 pub(super) fn project_agenda_actions(
     engine: &MagicEngine,
     viewer: PlayerId,
@@ -55,6 +59,8 @@ pub(super) fn project_agenda_actions(
     }
 }
 
+#[cold]
+#[inline(never)]
 pub(super) fn project_turn_up_actions(
     engine: &MagicEngine,
     viewer: PlayerId,
