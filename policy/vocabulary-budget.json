@@ -1494,6 +1494,15 @@
         "\"As this Aura is turned face up, you may attach it to a creature\" (`replacement/turned_face_up.rs`).",
         "PutTurnedFaceUpCounters places counters, and the attach actions of a resolution need a stack object that a special action does not have."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "GrantExtraTurns",
+      "operation": "Put as many extra turns for one player on the turn stack as the number says (rule 500.7).",
+      "consumers": [
+        "\"Take an extra turn after this one for each coin that comes up heads\" and \"For each five counters removed this way, take an extra turn\" (`oracle_node/keyword_action.rs`).",
+        "GrantExtraTurn takes one player and no number, and a program has no loop over a number."
+      ]
     }
   ]
 }

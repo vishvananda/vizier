@@ -72,3 +72,15 @@ fn the_auras_of_a_blocker() {
 fn an_adventure_in_exile_guards_a_static_ability() {
     creature("This creature has haste as long as you own a card in exile that has an Adventure.");
 }
+
+/// A computed number of extra turns is one instruction (rule 500.7).
+#[test]
+fn an_extra_turn_for_each_of_a_number() {
+    creature(
+        "Remove all +1/+1 counters from this creature: For each five counters removed this way, \
+         take an extra turn after this one.",
+    );
+    creature(
+        "{T}: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
+    );
+}

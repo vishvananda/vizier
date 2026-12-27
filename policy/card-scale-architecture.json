@@ -1240,9 +1240,10 @@
         "members": [
           "GrantEntryAbility",
           "GrantEntryKeyword",
-          "GrantExtraTurn"
+          "GrantExtraTurn",
+          "GrantExtraTurns"
         ],
-        "reason": "GrantEntryKeyword and GrantEntryAbility share one contract, one decoder and one entry replacement: the first gives a keyword by its number, the second gives a quoted ability by its definition. GrantExtraTurn adds a turn (rule 500.7) and shares only the word."
+        "reason": "GrantEntryKeyword and GrantEntryAbility share one contract, one decoder and one entry replacement: the first gives a keyword by its number, the second gives a quoted ability by its definition. GrantExtraTurn adds a turn (rule 500.7) and shares only the word. GrantExtraTurns adds a computed number of turns, so GrantExtraTurn is a candidate to merge into it."
       },
       {
         "id": "ActionKind::prefix:Inspect",
