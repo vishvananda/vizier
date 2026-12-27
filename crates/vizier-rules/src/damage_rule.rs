@@ -43,6 +43,11 @@ pub enum DamageChange {
     /// The damage is not dealt, and the body of the ability runs in place of
     /// it for the amount (rule 614.1a). This is not prevention.
     CancelForBody,
+    /// This much more damage: the power of the rule's source. The reader of
+    /// the rule binds this and the one below to their number.
+    AddSourcePower,
+    /// This much more: the counters of one kind on the rule's source.
+    AddSourceCounters(u32),
 }
 
 /// What a change does to one positive amount.
@@ -74,7 +79,9 @@ impl DamageChange {
             | Self::Cancel
             | Self::Set(_)
             | Self::RaiseToSourcePower
-            | Self::CancelForBody => false,
+            | Self::CancelForBody
+            | Self::AddSourcePower
+            | Self::AddSourceCounters(_) => false,
         }
     }
 
@@ -99,7 +106,9 @@ impl DamageChange {
             Self::HalveRoundedDown => Replace(amount / 2),
             Self::Cancel | Self::CancelForBody => Replace(0),
             Self::Set(dealt) => Replace(i64::from(dealt)),
-            Self::RaiseToSourcePower => return None,
+            Self::RaiseToSourcePower | Self::AddSourcePower | Self::AddSourceCounters(_) => {
+                return None;
+            }
         })
     }
 
@@ -116,7 +125,9 @@ impl DamageChange {
             | Self::PreventAllForBody
             | Self::PreventAllForBodyOfDamage
             | Self::RaiseToSourcePower
-            | Self::CancelForBody => true,
+            | Self::CancelForBody
+            | Self::AddSourcePower
+            | Self::AddSourceCounters(_) => true,
             Self::Prevent(count)
             | Self::PreventAllBut(count)
             | Self::Add(count)
@@ -145,6 +156,8 @@ impl DamageChange {
             Self::Set(dealt) => (15, dealt),
             Self::RaiseToSourcePower => (16, 0),
             Self::CancelForBody => (36, 0),
+            Self::AddSourcePower => (37, 0),
+            Self::AddSourceCounters(kind) => (38, kind),
         }
     }
 
@@ -167,6 +180,8 @@ impl DamageChange {
             (15, dealt) => Some(Self::Set(dealt)),
             (16, 0) => Some(Self::RaiseToSourcePower),
             (36, 0) => Some(Self::CancelForBody),
+            (37, 0) => Some(Self::AddSourcePower),
+            (38, kind) => Some(Self::AddSourceCounters(kind)),
             _ => None,
         }
     }
