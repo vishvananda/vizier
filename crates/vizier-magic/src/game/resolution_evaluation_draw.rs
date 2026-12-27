@@ -47,7 +47,8 @@ pub(super) fn step(
     request: DrawInstruction,
 ) -> Result<Step, EngineFault> {
     let interrupt = crate::game::miracle::draw::may_interrupt(view, request);
-    let staged_request = if interrupt || crate::game::dredge::in_pack(view) {
+    let split = crate::game::draw_body_replacement::draws_one_at_a_time;
+    let staged_request = if split(view, request.player, interrupt) {
         DrawInstruction {
             count: 1,
             ..request
@@ -157,7 +158,11 @@ fn preparation(
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     engine.prepare_boundary_plan(BoundaryPlan {
         draws: vec![DrawInstruction {
-            count: if crate::game::dredge::in_pack(engine) {
+            count: if crate::game::draw_body_replacement::draws_one_at_a_time(
+                engine,
+                request.player,
+                false,
+            ) {
                 1
             } else {
                 request.count
