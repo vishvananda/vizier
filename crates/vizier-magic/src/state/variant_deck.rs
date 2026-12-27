@@ -16,6 +16,14 @@ pub(crate) fn is_variant_deck(region: &super::RegionState) -> bool {
 }
 
 impl GameInstanceState {
+    /// The command region that all players share, which holds the face-up
+    /// schemes, planes and conspiracies.
+    pub(super) fn shared_command_region(&self) -> Option<RegionId> {
+        self.regions.iter().find_map(|(id, region)| {
+            (region.kind == ZoneKind::Command && region.scope == RegionScope::Shared).then_some(id)
+        })
+    }
+
     /// The deck of `player` in the command zone, if the player has one.
     #[must_use]
     pub fn variant_deck(&self, player: PlayerId) -> Option<RegionId> {

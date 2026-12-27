@@ -262,12 +262,7 @@ impl StaticContributionSourceIndex {
             .instances
             .runtime(game)
             .ok_or(CharacteristicError::UnknownObject)?;
-        let has_variant_deck = runtime
-            .state
-            .regions
-            .values()
-            .iter()
-            .any(crate::state::variant_deck::is_variant_deck);
+        let command = runtime.state.shared_command_region();
         let mut sources = SourceCandidates::default();
         let mut before_power_toughness = SourceCandidates::default();
         let mut control = SourceCandidates::default();
@@ -300,7 +295,7 @@ impl StaticContributionSourceIndex {
                 grants_static,
                 reaches,
             ) = entry.scopes;
-            if observers::candidate_for_object(state, catalog, rules, value, has_variant_deck) {
+            if observers::candidate_for_object(state, catalog, rules, value, command) {
                 observer_sources.push(object);
             }
             if entry.supplies_from_a_zone {
