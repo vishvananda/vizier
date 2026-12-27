@@ -173,7 +173,7 @@ fn checked_derivation_reuses_proof_and_checks_inherited_answers_again() {
     }
     let child = state.clone();
     child.memo_epoch.renew_after(
-        state.memo_epoch.derived(),
+        state.memo_epoch.characteristics(),
         Change::Objects(ChangedObjects::new()),
     );
     for _ in 0..128 {
@@ -181,7 +181,7 @@ fn checked_derivation_reuses_proof_and_checks_inherited_answers_again() {
     }
     child
         .memo_epoch
-        .renew_after(child.memo_epoch.derived(), Change::Cursor);
+        .renew_after(child.memo_epoch.characteristics(), Change::Cursor);
     for _ in 0..128 {
         assert_eq!(read(&child), value);
     }
@@ -203,7 +203,7 @@ fn checked_derivation_refuses_a_stale_inherited_answer() {
     .unwrap();
     let child = state.clone();
     child.memo_epoch.renew_after(
-        state.memo_epoch.derived(),
+        state.memo_epoch.characteristics(),
         Change::Objects(ChangedObjects::new()),
     );
     derive::<Controller>(&child, object, "test controller", || {

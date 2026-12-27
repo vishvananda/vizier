@@ -415,7 +415,9 @@ impl<'a> EventTransaction<'a> {
         // the staged state inherits from the epoch before the event, less
         // what the event's kind says it changed.
         let span_memo = crate::state::profile::span("stage_memo");
-        let before = self.journal.state().memo_epoch.derived();
+        let before_derived = self.journal.state().memo_epoch.derived();
+        let before_chars = self.journal.state().memo_epoch.characteristics();
+        let before_shared = self.journal.state().memo_epoch.is_shared();
         let mut change = memo_change(self.journal.state(), &event.kind);
         let expires = change != MemoChange::Everything && expires_rules_input(self.journal.state());
         if expires {
@@ -447,7 +449,12 @@ impl<'a> EventTransaction<'a> {
         }
         if staged.is_ok() {
             let _span_inherit = crate::state::profile::span("stage_inherit");
-            self.journal.state().memo_epoch.renew_after(before, change);
+            self.journal.state().memo_epoch.renew_after_with_sharing(
+                before_derived,
+                before_chars,
+                before_shared,
+                change,
+            );
         }
         staged
     }
@@ -463,7 +470,9 @@ impl<'a> EventTransaction<'a> {
         continuation: impl FnOnce(&MagicState) -> Result<T, EventApplyError>,
     ) -> Result<T, EventApplyError> {
         let transaction = self.transaction;
-        let before = self.journal.state().memo_epoch.derived();
+        let before_derived = self.journal.state().memo_epoch.derived();
+        let before_chars = self.journal.state().memo_epoch.characteristics();
+        let before_shared = self.journal.state().memo_epoch.is_shared();
         // Cursor undo/preparation and this reducer read no derived values or
         // cached full-state hashes. Renew once after the write, before exposing
         // the state to continuation or validation. Rollback still invalidates.
@@ -474,10 +483,12 @@ impl<'a> EventTransaction<'a> {
             )
             .map_err(map_error)?;
         // The cursor commit writes bookkeeping no derivation reads.
-        self.journal
-            .state()
-            .memo_epoch
-            .renew_after(before, MemoChange::Cursor);
+        self.journal.state().memo_epoch.renew_after_with_sharing(
+            before_derived,
+            before_chars,
+            before_shared,
+            MemoChange::Cursor,
+        );
         if self.validate_domain {
             self.journal
                 .validate(|state| state.validate().map_err(EventApplyError::State))
