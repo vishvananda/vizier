@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSC.shark-typhoon-cycle-zero";
+case = "Cycling Shark Typhoon with X equal to 0 makes a Shark that dies at once and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Shark Typhoon"];
+covers = ["702.29c", "107.3a", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8c0520fa-276b-4d21-b4a9-dce1fce59f6b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 0; };
+}

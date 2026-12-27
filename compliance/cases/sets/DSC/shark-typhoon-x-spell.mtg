@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSC.shark-typhoon-x-spell";
+case = "A spell with X equal to 3 and mana value 4 makes a 4/4 Shark";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Shark Typhoon"];
+covers = ["202.3e", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8c0520fa-276b-4d21-b4a9-dce1fce59f6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $blaze choosing { variable x = 3; target_group 1 = [B]; };
+}
