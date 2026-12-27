@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.THB.kroxa-titan-of-death-s-hunger-escape";
+case = "Kroxa that escaped by exiling five other cards stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Kroxa, Titan of Death's Hunger"];
+covers = ["702.138a", "702.138b", "603.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, red: 2 };
+  card oracle "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795" as $kroxa { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g0 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g5 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC2; }
+}
+
+actions {
+  A cast $kroxa hold choosing { exile = $g0; exile = $g1; exile = $g2; exile = $g3; exile = $g4; };
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $kroxa choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $kroxa choice 0 = [$b];
+  C choose for $kroxa choice 0 = [$c];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

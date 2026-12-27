@@ -2,15 +2,17 @@
 //! that follow (rules 603.12 and 701.9).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use vizier_core::ObjectId;
+
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     CommittedEvent, DiscardCause, EvaluationValue, MagicEventKind, ObjectReference,
     ProgramEvaluation, ZoneKind, ZoneMoveReason,
 };
 
-/// Add this step's discards to the captures the program declares. A card in a
-/// hidden zone is counted and is not collected (rule 701.9c). The work is one
-/// pass over the events of the step.
+/// Add this step's discards to the captures the program declares. A card that
+/// goes to a hidden zone without being revealed is counted and is not collected
+/// (rule 701.9c). The work is one pass over the events of the step.
 pub(super) fn observe(
     engine: &MagicEngine,
     evaluation: &mut ProgramEvaluation,
@@ -54,18 +56,20 @@ pub(super) fn observe(
     }
     if collected {
         let regions = &engine.active_game().regions;
+        let shuffled = shuffled(events);
         let public = discards
             .iter()
             .flat_map(|transition| &transition.successors)
             .filter(|successor| {
-                regions
-                    .get(successor.object.location.region)
-                    .is_some_and(|region| {
-                        matches!(
-                            region.kind,
-                            ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Battlefield
-                        )
-                    })
+                shuffled.contains(&successor.object.id)
+                    || regions
+                        .get(successor.object.location.region)
+                        .is_some_and(|region| {
+                            matches!(
+                                region.kind,
+                                ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Battlefield
+                            )
+                        })
             })
             .map(|successor| ObjectReference::Live(successor.object.id));
         let entry = captures
@@ -80,4 +84,21 @@ pub(super) fn observe(
         }
     }
     Ok(())
+}
+
+/// The cards that the step shuffled into a library. A card that shuffles
+/// itself away is revealed as it moves, so its characteristics are defined
+/// (rule 701.9c).
+fn shuffled(events: &[CommittedEvent]) -> std::collections::BTreeSet<ObjectId> {
+    events
+        .iter()
+        .filter_map(|event| {
+            if let MagicEventKind::RegionShuffled(shuffle) = &event.kind {
+                Some(shuffle.before.iter().copied())
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .collect()
 }

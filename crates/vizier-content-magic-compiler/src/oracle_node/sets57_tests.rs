@@ -73,3 +73,21 @@ fn a_return_of_up_to_one_asks_whether_it_happened() {
     );
     assert!(!refused(&source), "{:?}", source.oracle_text);
 }
+
+#[test]
+fn a_nonland_or_creature_card_discarded_this_way_has_defined_characteristics() {
+    for source in [
+        printed(
+            "Sorcery",
+            "Each player discards a card. Then each player who didn't discard a creature \
+             card this way loses 4 life.",
+        ),
+        printed(
+            "Creature — Elder Giant",
+            "Whenever this creature enters or attacks, each opponent discards a card, then \
+             each opponent who didn't discard a nonland card this way loses 3 life.",
+        ),
+    ] {
+        assert!(!refused(&source), "{:?}", source.oracle_text);
+    }
+}

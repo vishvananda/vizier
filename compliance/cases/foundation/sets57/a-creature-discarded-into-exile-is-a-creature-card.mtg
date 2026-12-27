@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.sets57.a_creature_discarded_into_exile_is_a_creature_card";
+case = "A creature card that Rest in Peace exiles as it is discarded still counts as a discarded creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sets57"];
+covers = ["701.9c", "614.6"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "04ec6f72-8b7e-487b-b075-84276cd6ecfd" as $tactics { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c { owner = C; zone = hand; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $peace { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC2; }
+}
+
+actions {
+  A cast $tactics hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $tactics choice 0 = [$a];
+  B choose for $tactics choice 0 = [$b];
+  C choose for $tactics choice 0 = [$c];
+}
