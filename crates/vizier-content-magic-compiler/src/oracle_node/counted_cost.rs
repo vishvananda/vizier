@@ -211,8 +211,15 @@ pub(super) fn part_amount(part: &ir::CostPart) -> Option<CostAmount> {
             }
         }
         ir::CostPart::Life(life) => half_life(life).then_some(CostAmount::HalfLife),
-        // "Pay X {E}" (rule 107.14).
-        ir::CostPart::Energy(ir::Expr::AnnouncedX) => Some(CostAmount::ChosenX),
+        // "Pay X {E}" (rule 107.14), and "Discard X cards at random": the
+        // game takes the cards (rule 701.9b). A filter on them would need a
+        // choice.
+        ir::CostPart::Energy(ir::Expr::AnnouncedX)
+        | ir::CostPart::Discard {
+            count: ir::Expr::AnnouncedX,
+            filter: ir::ObjectFilter::Any,
+            random: true,
+        } => Some(CostAmount::ChosenX),
         ir::CostPart::Reveal {
             count,
             random: false,
@@ -384,6 +391,11 @@ pub(super) fn lower(
             counter: crate::CounterKind::Energy,
             count: 1,
         },
+        ir::CostPart::Discard {
+            filter: ir::ObjectFilter::Any,
+            random: true,
+            ..
+        } => Extension::DiscardRandomCards(1),
         ir::CostPart::Life(life) if half_life(life) => {
             return Ok(wrap(
                 AdditionalCostSpec::PayLife(NumberExpr::Constant(1)),

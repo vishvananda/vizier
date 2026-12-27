@@ -58,3 +58,10 @@ fn a_cycling_trigger_reads_the_x_of_the_cycling_cost() {
         NodeCapability::Engine("record of the X of an activated ability"),
     );
 }
+
+#[test]
+fn a_cost_of_x_random_discards_takes_any_card() {
+    let body = "Each player sacrifices X lands of their choice. Node Probe deals X damage to each creature.";
+    let cost = "As an additional cost to cast this spell, discard X cards at random.";
+    lowers("Sorcery", &format!("{cost}\n{body}"));
+}

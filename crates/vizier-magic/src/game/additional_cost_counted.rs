@@ -315,6 +315,12 @@ fn objects(
                 .count(),
         );
     }
+    // The game takes the cards, and never the spell that is being paid for.
+    if matches!(one, AdditionalCostDefinition::DiscardRandomCards(_)) {
+        let hand = engine.location(ZoneKind::Hand, Some(player));
+        let held = engine.objects_in(hand).iter();
+        return Some(held.filter(|card| **card != subject.object()).count());
+    }
     let Some(CostListPart::Objects { act, .. }) = cost_list_part(one) else {
         return None;
     };

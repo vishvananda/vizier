@@ -233,13 +233,11 @@ fn several_discards_are_one_chosen_card_each() {
         [Cost::Extension(Extension::DiscardXCards(None))]
     );
     // The engine counts the X of a discard only when it is the one other
-    // part, and X cards at random are not a choice of the payer.
-    for text in [
+    // part.
+    refused(
+        "Enchantment",
         "{X}, Discard X cards, Sacrifice a creature: You gain 1 life.",
-        "{X}, Discard X cards at random: You gain 1 life.",
-    ] {
-        refused("Enchantment", text);
-    }
+    );
 }
 
 #[test]
