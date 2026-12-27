@@ -17,6 +17,7 @@ state {
 }
 actions {
   A cast oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce targeting $leader;
+  A choose for $bounce choice 0 = [];
   A cast $leader;
   A attack [$subject, $ally] at B hold;
 }
