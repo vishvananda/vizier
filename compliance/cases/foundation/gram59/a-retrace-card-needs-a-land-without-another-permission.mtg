@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.gram59.a_retrace_card_needs_a_land_without_another_permission";
+case = "Without the permission and without a land the retrace card cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram59"];
+covers = ["702.81a", "601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $r { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $r targeting B;
+}

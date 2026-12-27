@@ -101,7 +101,22 @@ pub(super) fn select(
     } else if super::graveyard_discard::can_cast(engine, object, player) {
         CastMethod::Alternative(super::graveyard_discard::GRAVEYARD_DISCARD_CAST)
     } else if super::retrace::can_cast(engine, object, player) {
-        CastMethod::Alternative(super::retrace::RETRACE_CAST)
+        // Without a land to discard, the retrace cost cannot be paid. Another
+        // permission for this card in a graveyard is then the only way, and
+        // the card is cast for its mana cost (rules 601.2b and 702.81a).
+        if !super::retrace::has_land(engine, player)
+            && super::graveyard_spell_permission::can_start(
+                engine,
+                player,
+                object,
+                false,
+                &crate::state::StackChoices::default(),
+            )
+        {
+            CastMethod::Normal
+        } else {
+            CastMethod::Alternative(super::retrace::RETRACE_CAST)
+        }
     } else if super::escape::can_cast(engine, object, player) {
         CastMethod::Alternative(super::escape::ESCAPE_CAST)
     } else if super::mayhem::can_play(engine, object, player) {

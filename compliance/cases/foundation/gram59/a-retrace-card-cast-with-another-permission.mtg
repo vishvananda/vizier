@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.gram59.a_retrace_card_cast_with_another_permission";
+case = "A casts Raven's Crime from the graveyard with Festival of Embers, pays one life and discards no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram59"];
+covers = ["702.81a", "601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "2de138b0-3159-4a0c-a474-a4e5600b2e51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $r { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $r targeting B;
+}
