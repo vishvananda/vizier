@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.entries57.doubled_damage_to_a_player_lasts_until_your_turn";
+case = "Damage to the player that was hit stays doubled in their turn and no longer in the attacker's next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:entries57-doubled_damage_to_a_player_lasts_until_your_turn"];
+covers = ["614.1a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "585eb5bc-5a3d-44d8-b593-1ff0d67f96a7" as $lightning { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mA { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mB { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $late { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$lightning] at B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B cast $own targeting B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$bears] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A cast $late targeting B;
+}

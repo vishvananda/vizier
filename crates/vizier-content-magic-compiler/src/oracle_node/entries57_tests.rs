@@ -38,3 +38,19 @@ fn a_counter_rule_can_replace_the_destruction_of_another_creature() {
          to it is healed."
     ));
 }
+
+/// "That player or a permanent that player controls" is one player that the
+/// event names, so both halves of the set must name them.
+#[test]
+fn a_doubling_can_name_the_damaged_player_and_their_permanents() {
+    assert!(lowers(
+        "Whenever this creature deals combat damage to a player, until your next \
+         turn, if a source would deal damage to that player or a permanent that \
+         player controls, it deals double that damage instead."
+    ));
+    assert!(!lowers(
+        "Whenever this creature deals combat damage to a player, until your next \
+         turn, if a source would deal damage to that player or a permanent you \
+         control, it deals double that damage instead."
+    ));
+}

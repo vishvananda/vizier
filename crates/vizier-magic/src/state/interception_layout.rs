@@ -270,14 +270,15 @@ fn chosen_source_damage_effect<O, T, I, E, V, C>(
     if body && layout_matches(layout, captured) {
         return true;
     }
-    // Described sources can keep one value that their predicate reads: its
-    // register, then the chosen color or the player.
+    // Described sources or recipients can keep one value that their
+    // predicate reads: its register, then the chosen color or the player.
     if let [
         created @ ..,
         TypedValue::Integer(_),
         TypedValue::Color(_) | TypedValue::Player(_),
     ] = captured
-        && matches!(created.get(4), Some(TypedValue::Integer(_)))
+        && (matches!(created.get(4), Some(TypedValue::Integer(_)))
+            || matches!(created.get(5), Some(TypedValue::Integer(_))))
         && layout_matches(layout, created)
     {
         return true;
