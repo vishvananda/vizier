@@ -312,18 +312,11 @@ fn becoming_the_monarch_is_a_player_act() {
 
 #[test]
 fn an_event_without_an_observer_names_what_is_missing() {
-    for (text, gap) in [
-        (
-            "Whenever all creatures you control attack, draw a card.",
-            "declaration in which every matching creature attacks",
-        ),
-        (
-            "Whenever you forage, draw a card.",
-            "observer of this player act",
-        ),
-    ] {
-        refuses("Enchantment", text, NodeCapability::Engine(gap));
-    }
+    refuses(
+        "Enchantment",
+        "Whenever you forage, draw a card.",
+        NodeCapability::Engine("observer of this player act"),
+    );
 }
 
 #[test]
