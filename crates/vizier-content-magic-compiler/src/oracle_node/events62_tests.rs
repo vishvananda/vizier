@@ -54,3 +54,11 @@ fn a_first_act_of_a_turn_counts_the_player_who_acts() {
         "Whenever you gain life for the first time during each of your turns, create a 1/1 white Cat creature token."
     ));
 }
+
+#[test]
+fn an_emblem_step_trigger_sacrifices_a_permanent() {
+    assert!(admitted(
+        "Legendary Planeswalker",
+        "−6: You get an emblem with \"At the beginning of each opponent's upkeep, that player sacrifices a creature of their choice.\""
+    ));
+}

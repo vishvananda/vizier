@@ -310,7 +310,8 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         exclude_source,
         subject,
         resolution_payment,
-        resolution_sacrifice,
+        // A sacrifice at resolution reads the player of the event only.
+        resolution_sacrifice: _,
     } = spec;
     // The emblem collector of damage runs the watches of dealers, not those
     // that follow an attachment or a remembered object.
@@ -330,7 +331,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
     if intervening_condition.is_some() {
         return Some("emblem trigger condition");
     }
-    if resolution_payment.is_some() || resolution_sacrifice.is_some() {
+    if resolution_payment.is_some() {
         return Some("emblem trigger payment");
     }
     if !(*subject == TriggerSubject::Any || watched)
