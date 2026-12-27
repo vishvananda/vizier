@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events59.counters_of_the_source_that_left";
+case = "A returned Resourceful Defense gives its own counters to the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events59"];
+covers = ["603.10a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {  };
+  card oracle "83e78565-e61f-4bbc-b834-f47941f7e3ec" as $defense { owner = A; controller = A; zone = battlefield; counters = {"charge": 2}; }
+  card oracle "976db753-9887-448a-8e67-ec7937b6505c" as $cats { owner = A; controller = A; zone = battlefield; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boomerang targeting $defense;
+  A choose for $defense choice 0 = [$cats];
+  A pass priority;
+  B pass priority;
+}

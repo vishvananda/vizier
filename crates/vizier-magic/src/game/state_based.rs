@@ -64,6 +64,36 @@ pub(super) fn mutations(
     mutations_with_legend_victims(state, queries, checked, &BTreeSet::new())
 }
 
+/// Whether a state-based action would be performed in `state`, with or
+/// without a choice of a player.
+pub(super) fn would_act(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    checked: bool,
+) -> Result<bool, EngineFault> {
+    if !preparatory_mutations(state, queries, checked)?.is_empty()
+        || matches!(
+            super::state_based_choice::derive(state, queries, checked, &[], &[])?,
+            super::state_based_choice::Derived::Pending(_)
+        )
+    {
+        return Ok(true);
+    }
+    match mutations_with_choices(
+        state,
+        queries,
+        checked,
+        &BTreeSet::new(),
+        (&[], None, false),
+        &BTreeSet::new(),
+        &[],
+    ) {
+        Ok(changes) => Ok(!changes.is_empty()),
+        Err(ActionError::Fault(fault)) => Err(fault),
+        Err(ActionError::Destruction { .. } | ActionError::Death(_)) => Ok(true),
+    }
+}
+
 pub(super) fn preparatory_mutations(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
