@@ -84,9 +84,9 @@ fn fixture() -> (StackChoices, SemanticObjectReferences) {
 fn local(target: &SemanticReferenceTarget) -> Result<TargetRef, SimulationError> {
     match *target {
         SemanticReferenceTarget::Player(player) => Ok(TargetRef::Player(player)),
-        SemanticReferenceTarget::Object(_) | SemanticReferenceTarget::Team(_) => {
-            Err(SimulationError::IncompleteKnowledge)
-        }
+        SemanticReferenceTarget::Object(_)
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility => Err(SimulationError::IncompleteKnowledge),
     }
 }
 

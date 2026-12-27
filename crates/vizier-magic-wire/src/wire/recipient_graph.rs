@@ -1167,6 +1167,7 @@ fn encode_semantic_target(target: &SemanticReferenceTarget) -> Wired<proto::Targ
             }
             SemanticReferenceTarget::Player(player) => Kind::Player(player.0),
             SemanticReferenceTarget::Team(team) => Kind::Team(team.0),
+            SemanticReferenceTarget::DepartedAbility => Kind::DepartedAbility(mtg::Empty {}),
         }),
     })
 }
@@ -1179,6 +1180,7 @@ fn decode_semantic_target(
         Kind::Object(value) => SemanticReferenceTarget::Object(reference(value)?),
         Kind::Player(player) => SemanticReferenceTarget::Player(PlayerId(player)),
         Kind::Team(team) => SemanticReferenceTarget::Team(TeamId(team)),
+        Kind::DepartedAbility(mtg::Empty {}) => SemanticReferenceTarget::DepartedAbility,
     })
 }
 fn priority(value: &SemanticPriorityState) -> proto::Priority {

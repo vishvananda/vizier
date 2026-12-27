@@ -183,6 +183,12 @@ pub mod profile;
 #[cfg(feature = "scan-profiling")]
 #[doc(hidden)]
 pub mod scan_profile;
+
+/// The object that a recipient root gives to a target that was an ability.
+/// No object of a game has this identity, so the target is illegal.
+pub(crate) const DEPARTED_ABILITY_TARGET: vizier_core::ObjectId =
+    vizier_core::ObjectId::from_parts(u32::MAX, 1);
+
 /// Without the harness a span is nothing at all, so the engine's spans
 /// cost nothing where no profile is read.
 #[cfg(not(any(test, feature = "performance-harness")))]

@@ -254,6 +254,9 @@ pub enum SemanticObjectReference {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SemanticReferenceTarget {
     Object(SemanticObjectReference),
+    /// An ability that left the stack. It has no record as an object, so the
+    /// target stays only as an illegal one (rules 113.7a and 608.2b).
+    DepartedAbility,
     Player(PlayerId),
     Team(TeamId),
 }
@@ -1596,10 +1599,24 @@ impl Closure<'_> {
         Ok(match *target {
             TargetRef::Player(player) => SemanticReferenceTarget::Player(player),
             TargetRef::Team(team) => SemanticReferenceTarget::Team(team),
+            TargetRef::Object(object) if self.is_departed_ability(object) => {
+                SemanticReferenceTarget::DepartedAbility
+            }
             TargetRef::Object(object) => {
                 SemanticReferenceTarget::Object(self.reference(&ObjectReference::Live(object))?)
             }
         })
+    }
+
+    /// Whether the object was a stack ability that exists no more. The target
+    /// that a recipient root rebuilds has no record at all.
+    fn is_departed_ability(&self, object: ObjectId) -> bool {
+        let query = self.engine.rules_query();
+        query.object(object).is_none()
+            && query
+                .latest_last_known(object)
+                .and_then(|known| query.last_known(known))
+                .is_none_or(|known| matches!(known.object.role, ObjectRole::StackAbility(_)))
     }
 
     /// Binds a retained stack-ability occurrence. Card incarnations, including
