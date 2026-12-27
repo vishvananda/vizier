@@ -17,7 +17,7 @@ pub(super) fn validate(
         if decision.subject != choice.decision_player
             || decision.authority != graph.viewer
             || decision.kind != ObjectGroupChoiceKind::LibrarySelection
-            || decision.minimum != 1
+            || decision.minimum > 1
             || decision.maximum != 1
             || decision.ordered
             || decision.cancelable

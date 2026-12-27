@@ -7,6 +7,10 @@ pub fn encode_domain<E: From<CodecError>>(
 ) -> Result<(), E> {
     match domain {
         VoteDomain::Objects => encoder.u8(1),
+        VoteDomain::SecretObjects { up_to_one } => {
+            encoder.u8(7);
+            encoder.u8(u8::from(*up_to_one));
+        }
         VoteDomain::Colors(mask) => {
             encoder.u8(2);
             encoder.u8(*mask);
@@ -49,6 +53,13 @@ pub fn encode_domain<E: From<CodecError>>(
 pub fn decode_domain<E: From<CodecError>>(decoder: &mut Decoder<'_, E>) -> Result<VoteDomain, E> {
     let domain = match decoder.u8()? {
         1 => VoteDomain::Objects,
+        7 => VoteDomain::SecretObjects {
+            up_to_one: match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown("vote_domain.up_to_one", tag)),
+            },
+        },
         2 => VoteDomain::Colors(decoder.u8()?),
         3 => VoteDomain::Named(decoder.vec(Decoder::string)?),
         5 => VoteDomain::Number {

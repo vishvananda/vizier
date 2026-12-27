@@ -188,7 +188,10 @@ pub(super) fn render(
                 branch(else_operations, *player)?
             );
         }
-        VoteDomain::Secret { .. } | VoteDomain::Number { .. } | VoteDomain::Players { .. } => {
+        VoteDomain::SecretObjects { .. }
+        | VoteDomain::Secret { .. }
+        | VoteDomain::Number { .. }
+        | VoteDomain::Players { .. } => {
             return Err(invalid());
         }
     }

@@ -93,7 +93,7 @@ pub(super) fn export(
         decision_player: cursor.decision_player,
         voters,
         answers,
-        objects: if request.domain == vizier_rules::VoteDomain::Objects {
+        objects: if request.domain.over_objects() {
             request
                 .objects
                 .iter()
@@ -110,9 +110,16 @@ pub(super) fn export(
         historical_objects: request
             .historical_objects
             .iter()
+            .filter(|reference| {
+                !secret
+                    || ballots.ballots().any(|(voter, answer)| {
+                        *voter == cursor.decision_player
+                            && matches!(answer, Some(crate::state::VoteChoice::Object(named)) if named == *reference)
+                    })
+            })
             .map(|reference| closure.reference(reference))
             .collect::<Result<_, _>>()?,
-        values: if request.domain == vizier_rules::VoteDomain::Objects {
+        values: if request.domain.over_objects() {
             Vec::new()
         } else {
             crate::game::resolution_evaluation::voting::values(engine, request)
