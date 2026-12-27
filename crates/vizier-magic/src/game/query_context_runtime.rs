@@ -363,8 +363,12 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn object_cast_origin(&self, object: &ObjectReference) -> Option<Option<CastOriginRead>> {
-        let object = self.reference_object(object)?;
-        crate::game::cast_record::object_origin(*self, object)
+        let Some(state) = self.reference_object(object) else {
+            // A prospective token has no object and was not cast (rule 614.12).
+            return matches!(object, ObjectReference::Live(id) if self.entering_spell() == Some(*id))
+                .then_some(None);
+        };
+        crate::game::cast_record::object_origin(*self, state)
     }
 
     fn death_arrivals_of_creatures_damaged_by_source(
