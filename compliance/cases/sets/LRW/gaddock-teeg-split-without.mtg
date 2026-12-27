@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LRW.gaddock-teeg-split-without";
+case = "The half and the noncreature of four are cast without the creature on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Gaddock Teeg"];
+covers = ["709.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; } }
+  zone B.graveyard bottom_to_top { card oracle "98dd6d43-cc56-4656-9e0c-240d0679b404" as $teeg { owner = B; } }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $spell { owner = A; zone = hand; }
+  card oracle "a3d287ec-1a39-4f91-acf1-7c1d2c00ed89" as $four { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+  A cast $four;
+}
