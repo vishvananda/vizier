@@ -1,0 +1,13 @@
+legal;
+$y.counter["+1/+1"] = 2;
+$x.power = 2;
+$z.power = 2;
+C.cards_drawn = 1;
+$c2.zone = C.hand;
+A.cards_drawn = 0;
+B.cards_drawn = 0;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.subtypes = ["Treasure"];
+battlefield.objects = [$g, $x, $y, $z, $created_token_1, $created_token_2];
+stack.objects = [];
