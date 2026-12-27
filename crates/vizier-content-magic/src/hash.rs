@@ -836,6 +836,13 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
                 hash.tag(2);
                 hash.u32(u32::from(register));
             }
+            crate::ActivationCostCount::OfTarget(number) => {
+                hash.tag(3);
+                hash.tag(match number {
+                    crate::ActivationTargetNumber::Power => 1,
+                    crate::ActivationTargetNumber::ColorCount => 2,
+                });
+            }
         }
         hash.u32(adjustment.per);
         hash.tag(match adjustment.direction {
