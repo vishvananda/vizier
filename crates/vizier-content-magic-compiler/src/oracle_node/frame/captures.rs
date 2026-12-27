@@ -1002,6 +1002,7 @@ pub(super) fn bind_sacrifice(
             || !trigger.alternatives.is_empty()
             || trigger.spec.resolution_sacrifice.is_some()
             || (trigger.spec.subject == crate::TriggerSubject::AttachedObject
+                && !attached_sacrifice_of_another(&trigger.spec, &sacrifice)
                 && !(body.observed_permanent == Some(event_subject::ObservedPermanent::StepHost)
                     && sacrifice.controller == crate::TriggerPlayer::ActivePlayer
                     && !sacrifice.source_only
@@ -1028,6 +1029,18 @@ pub(super) fn bind_sacrifice(
         trigger.bind_controller_sacrifice(*sacrifice);
     }
     Ok(())
+}
+
+/// The sacrifices beside an attached permanent that name no host: the source
+/// itself ("you may sacrifice this Equipment") and the choice of the player
+/// who controlled a departed host (rules 608.2h and 701.21a).
+fn attached_sacrifice_of_another(
+    spec: &crate::TriggerSpec,
+    sacrifice: &crate::ResolutionSacrificeSpec,
+) -> bool {
+    sacrifice.source_only && sacrifice.controller == crate::TriggerPlayer::AbilityController
+        || sacrifice.controller == crate::TriggerPlayer::SubjectController
+            && spec.event == crate::TriggerEventKind::ZoneChange
 }
 
 pub(super) fn optional_graveyard_return(
