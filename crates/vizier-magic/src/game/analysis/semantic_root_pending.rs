@@ -1426,6 +1426,9 @@ fn reconstruct_pending_announcement(
                 Ok(match *target {
                     SemanticReferenceTarget::Player(player) => TargetRef::Player(player),
                     SemanticReferenceTarget::Team(team) => TargetRef::Team(team),
+                    SemanticReferenceTarget::DepartedAbility => {
+                        TargetRef::Object(crate::state::DEPARTED_ABILITY_TARGET)
+                    }
                     SemanticReferenceTarget::Object(value) => {
                         let local = reference(&value)?;
                         let object = match local {

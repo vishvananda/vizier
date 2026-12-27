@@ -38,7 +38,9 @@ pub(super) fn reconstruct_defender(
                 SemanticReferenceTarget::Object(object) => {
                     DefenderRef::Planeswalker(reference(object)?)
                 }
-                SemanticReferenceTarget::Player(_) | SemanticReferenceTarget::Team(_) => {
+                SemanticReferenceTarget::Player(_)
+                | SemanticReferenceTarget::Team(_)
+                | SemanticReferenceTarget::DepartedAbility => {
                     return Err(SimulationError::InvalidObservation);
                 }
             };

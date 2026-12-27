@@ -282,7 +282,10 @@ pub(in crate::state) fn validate_choice_targets(
     for target in choices.targets() {
         let valid = match target {
             super::super::TargetRef::Object(object) => state.objects().get(*object).map_or_else(
-                || object_generation_was_allocated(state, *object),
+                || {
+                    *object == super::super::DEPARTED_ABILITY_TARGET
+                        || object_generation_was_allocated(state, *object)
+                },
                 |object| object.game == game_id,
             ),
             super::super::TargetRef::Player(player) => game.players.contains_key(player),

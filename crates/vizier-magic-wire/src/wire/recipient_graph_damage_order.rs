@@ -283,7 +283,8 @@ fn encode_share(share: SemanticDamageShare) -> Wired<proto::DamageOrderShare> {
                 Recipient::Object(handle.0)
             }
             SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
-            | SemanticReferenceTarget::Team(_) => {
+            | SemanticReferenceTarget::Team(_)
+            | SemanticReferenceTarget::DepartedAbility => {
                 return Err(WireError::new(WireErrorKind::InvalidDomain, field));
             }
         }),
@@ -371,7 +372,8 @@ fn validate_target(target: &SemanticReferenceTarget, field: &'static str) -> Wir
             nonzero(handle.0, field).map(|_| ())
         }
         SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
-        | SemanticReferenceTarget::Team(_) => {
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility => {
             Err(WireError::new(WireErrorKind::InvalidDomain, field))
         }
     }

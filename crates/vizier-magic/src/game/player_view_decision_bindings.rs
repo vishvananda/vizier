@@ -1188,7 +1188,8 @@ fn target(value: &SemanticReferenceTarget) -> Result<VisibleTarget, PlayerViewEr
             Ok(VisibleTarget::Handle(handle.0))
         }
         SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
-        | SemanticReferenceTarget::Team(_) => Err(Wrong("decision.targets.candidate")),
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility => Err(Wrong("decision.targets.candidate")),
     }
 }
 
@@ -1385,7 +1386,8 @@ fn validate_exile_object_wait(
         SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle)) => Some(handle),
         SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
         | SemanticReferenceTarget::Player(_)
-        | SemanticReferenceTarget::Team(_) => None,
+        | SemanticReferenceTarget::Team(_)
+        | SemanticReferenceTarget::DepartedAbility => None,
     });
     if graph.resolving
         != Some(crate::SemanticResolvingReference::Object(
