@@ -1,7 +1,6 @@
 //! Suspend a typed damage proposal without reevaluating the instructions before it.
 
 use vizier_core::ObjectId;
-use vizier_rules::{ActionKind, Operation, ProposalKind, RegionKind};
 
 use super::context::Context;
 use super::{Choice, Step, run, stage_prepared};
@@ -51,38 +50,6 @@ pub(in crate::game) fn rebuild_first_spell_request(
     if !spell.choices.splices.is_empty() {
         return Err(invalid);
     }
-    let (prefix, returns_damage) = match program.operations.as_slice() {
-        [
-            Operation::ProposeEventWithResult {
-                kind: ProposalKind::Damage,
-                ..
-            },
-            ..,
-        ] => (0, true),
-        [
-            Operation::ValidateTarget { .. },
-            Operation::ConstInt { .. },
-            Operation::ProposeEvent {
-                kind: ProposalKind::Damage,
-                ..
-            },
-            Operation::ResolveRegion {
-                kind: RegionKind::Library,
-                ..
-            },
-            Operation::ConstInt { .. },
-            Operation::ApplyAction {
-                kind: ActionKind::ReorderRegionTop,
-                ..
-            },
-            Operation::Return,
-        ] => (2, false),
-        _ if vizier_content_magic::paid_creature_damage_draw::decode(program).is_some() => (
-            vizier_content_magic::paid_creature_damage_draw::DAMAGE_PREFIX,
-            false,
-        ),
-        _ => return Err(invalid),
-    };
     let mut evaluation = context.new_evaluation(query)?;
     if evaluation.mode_ordinal.is_some() || evaluation.splice_ordinal.is_some() {
         return Err(invalid);
@@ -94,19 +61,26 @@ pub(in crate::game) fn rebuild_first_spell_request(
             .map_err(|_| EngineFault::ProgramEvaluation)?;
         context.resume(query, object, &mut evaluation, work)
     };
-    for _ in 0..prefix {
+    // The damage must be the first thing that the program does: a step
+    // before it that had an effect could not be run again.
+    let mut steps = 0;
+    let chunk = loop {
         let chunk = next()?;
-        if chunk.fizzled || chunk.complete || !chunk.effects.is_empty() {
+        if chunk.fizzled {
             return Err(invalid);
         }
-    }
-    let chunk = next()?;
-    if chunk.stop != Stop::Effect || chunk.fizzled {
+        if !chunk.effects.is_empty() {
+            break chunk;
+        }
+        steps += 1;
+        if chunk.complete || steps > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
+            return Err(invalid);
+        }
+    };
+    if chunk.stop != Stop::Effect {
         return Err(invalid);
     }
-    let mut request = evaluated_request(&chunk.effects)
-        .filter(|request| request.result.is_some() == returns_damage)
-        .ok_or(invalid)?;
+    let mut request = evaluated_request(&chunk.effects).ok_or(invalid)?;
     let proposal = proposal(engine, object, &context, &evaluation, &request)?;
     let DamageResolution::Choice(choice) = query.damage_after_prevention(proposal, choices)? else {
         return Err(invalid);
