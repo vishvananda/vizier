@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w46.a_token_copy_with_a_trigger_once_each_turn";
+case = "A token copy of Moonstone Harbinger has triggered once, and A casts one more spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {blue: 2, colorless: 2, white: 2};
+  mana B = {blue: 2, colorless: 2, white: 2};
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand;  }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g1 { owner = A; zone = hand;  }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g2 { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la8; }
+  zone B.library bottom_to_top {card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb8; }
+}
+
+actions {
+  A cast $m targeting $h;
+  A cast $g1;
+  A cast $g2;
+}

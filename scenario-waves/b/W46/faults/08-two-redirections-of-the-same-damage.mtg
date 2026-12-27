@@ -1,0 +1,31 @@
+compliance = 5;
+id = "fault.w46.two_redirections_of_the_same_damage";
+case = "Kjeldoran Royal Guard and Protector of the Crown: the player chooses which one takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1"];
+
+state {
+mana B = {};
+mana A = {};
+turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+card oracle "8137e765-4df9-469f-a527-dee91d58fb7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "f1052b21-ba96-499f-b9e6-9dba4ed82e1e" as $prot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+B attack [$bark] at A hold;
+B pass priority;
+A activate $card ability printed 1 hold;
+A pass priority;
+B pass priority;
+B pass priority;
+A pass priority;
+A block [];
+B pass priority;
+A pass priority;
+A choose for $prot choice 0 = 1;
+}
