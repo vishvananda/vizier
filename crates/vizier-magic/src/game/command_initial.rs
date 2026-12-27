@@ -2,6 +2,7 @@
 
 use std::collections::VecDeque;
 
+use super::created_together::Creations;
 use super::{
     BoundaryContext, BoundaryPlan, CauseRef, CommittedEvent, ConditionalZoneMoveFollowup,
     ConditionalZoneMovePlan, EngineFault, EventTransaction, InitialMutation, InitialPlan,
@@ -748,6 +749,7 @@ fn initial_context<'a>(
 ) -> BoundaryContext<'a> {
     BoundaryContext {
         opened_draw_step: None,
+        creations: Creations::default(),
         pack: queries.pack,
         rules: queries.rules,
         queries,

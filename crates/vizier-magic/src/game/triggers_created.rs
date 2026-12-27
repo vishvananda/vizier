@@ -14,12 +14,13 @@ use crate::state::{
     ObjectRole, ZoneChangeBatch, ZoneKind,
 };
 
+/// Observe objects that were created at the same time as one event, so an
+/// ability that triggers once sees all of them.
 pub(in crate::game) fn collect_created_triggers(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
-    created: ObjectId,
-    caused_by: EventSeq,
+    created: &[(ObjectId, EventSeq)],
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut removals = Vec::new();
@@ -31,18 +32,22 @@ pub(in crate::game) fn collect_created_triggers(
         if matches!(context.instance().status, GameInstanceStatus::Running) {
             let query = RulesQuery::for_flow(state, context.address(), pack, rules)
                 .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-            let copied = output.len();
-            spell_copy::collect(query, created, caused_by, output)?;
-            crate::game::trigger_rule::apply_caused(
-                query,
-                output,
-                copied,
-                &[crate::game::trigger_rule::Cause::cast_or_copy(
-                    crate::state::ObjectReference::Live(created),
-                )],
-            )?;
-            super::super::token_creation_reflexive::collect(query, created, caused_by, output)?;
-            if let Some(observed) = observation::created_observation(query, created)? {
+            let mut observed = Vec::new();
+            for &(object, caused_by) in created {
+                let copied = output.len();
+                spell_copy::collect(query, object, caused_by, output)?;
+                crate::game::trigger_rule::apply_caused(
+                    query,
+                    output,
+                    copied,
+                    &[crate::game::trigger_rule::Cause::cast_or_copy(
+                        crate::state::ObjectReference::Live(object),
+                    )],
+                )?;
+                super::super::token_creation_reflexive::collect(query, object, caused_by, output)?;
+                observed.extend(observation::created_observation(query, object)?);
+            }
+            if let Some((_, caused_by)) = created.last().filter(|_| !observed.is_empty()) {
                 let empty = ZoneChangeBatch {
                     game: address.game,
                     simultaneous: false,
@@ -54,8 +59,8 @@ pub(in crate::game) fn collect_created_triggers(
                 zone::collect_in_flow(
                     query,
                     &empty,
-                    caused_by,
-                    || Ok(vec![observed]),
+                    *caused_by,
+                    || Ok(observed),
                     output,
                     &mut removals,
                     &mut super::DepartureLimits::default(),

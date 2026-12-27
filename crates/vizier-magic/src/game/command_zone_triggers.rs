@@ -165,12 +165,11 @@ pub(super) fn collect_boundary_zone_triggers(
             departure_limits,
         )?
     } else if let MagicEventKind::ObjectCreated { object, .. } = &event.kind {
-        crate::game::triggers::collect_created_triggers(
+        context.creations.observe(
             transaction.state(),
             context.pack,
             context.rules,
-            object.id,
-            event.sequence,
+            (object.id, event.sequence),
             context.observed_triggers,
         )?
     } else {

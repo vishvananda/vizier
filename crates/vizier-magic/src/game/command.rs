@@ -25,6 +25,8 @@ pub(super) use outcome::{faulted, rejected, same_transaction};
 use vizier_core::{ActorId, CheckedI64, ClientCommandId, EventSeq, PlayerId, StateRevision};
 #[path = "command_accept.rs"]
 mod accept;
+#[path = "command_created_together.rs"]
+pub(in crate::game) mod created_together;
 #[path = "command_damage_toxic.rs"]
 mod damage_toxic;
 #[path = "command_draw.rs"]
@@ -1152,6 +1154,7 @@ pub(in crate::game) struct BoundaryContext<'a> {
     pub(in crate::game) lifelink: Vec<super::damage_life_gain::PlannedLifelink>,
     /// The player whose draw step the next committed draw opens.
     pub(in crate::game) opened_draw_step: Option<PlayerId>,
+    pub(in crate::game) creations: created_together::Creations,
 }
 
 fn observe_life_change_event(
@@ -1407,6 +1410,7 @@ fn stage_boundary_events_with_buffer(
                 &mut release_events,
             )?;
         }
+        context.creations.another_follows = created_together::follows(remaining.front());
         let zone_removals = collect_boundary_zone_triggers(
             transaction,
             context,
@@ -1799,6 +1803,7 @@ pub(crate) fn stage_dungeon_test_events(
     let mut observed = Vec::new();
     let mut context = crate::game::command::BoundaryContext {
         opened_draw_step: None,
+        creations: created_together::Creations::default(),
         pack: &pack,
         rules: &rules,
         queries: crate::game::query_environment::RulesEnvironment::new(&pack, &rules, None),
