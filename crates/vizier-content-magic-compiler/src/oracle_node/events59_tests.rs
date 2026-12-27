@@ -25,3 +25,10 @@ fn a_permanent_of_the_event_explores_or_connives_also_once_it_left() {
         "Whenever an equipped creature you control attacks, it connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature.)"
     ));
 }
+
+#[test]
+fn a_death_of_the_host_or_another_creature_gives_its_power() {
+    assert!(admitted(
+        "Whenever enchanted creature or another creature you control dies, draw cards equal to that creature's power."
+    ));
+}
