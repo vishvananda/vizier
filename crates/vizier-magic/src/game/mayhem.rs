@@ -29,13 +29,22 @@ pub(super) fn can_play(engine: &MagicEngine, object: ObjectId, player: PlayerId)
         })
 }
 
+/// The cost of a mayhem cast. A mayhem cost that is the mana cost is the one
+/// of the face that the cast is for: a half of a split card (rule 709.3a) or
+/// an Adventure (rule 715.3a).
 pub(super) fn cost_id(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
 ) -> Option<CostExprId> {
     can_play(engine, object, player).then_some(())?;
-    cost_of(engine, object)
+    let cost = cost_of(engine, object)?;
+    let main = engine.pack.default_face(engine.card_definition(object)?)?;
+    if cost != main.mana_cost {
+        return Some(cost);
+    }
+    let announced = engine.selected_spell_face(object)?;
+    Some(engine.pack.catalog().face(announced)?.mana_cost)
 }
 
 fn cost_of(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
