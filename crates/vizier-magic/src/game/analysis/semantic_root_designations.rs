@@ -18,6 +18,54 @@ pub(super) fn before_abilities(
         .collect()
 }
 
+/// A departed object stood before the object that it chose was built. Give it
+/// that choice as it leaves, so that its record keeps it (rule 608.2h).
+pub(super) fn choose_before_leaving(
+    setup: &mut super::SemanticSetup,
+    recorded: &[crate::SemanticDesignation],
+    object: ObjectId,
+    binder: &mut RootBinder<'_>,
+) -> Result<(), SimulationError> {
+    use crate::game::analysis::semantic_designations::chosen_object;
+    let before = setup
+        .engine()
+        .rules_query()
+        .object(object)
+        .ok_or(SimulationError::Construction)?
+        .designations
+        .clone();
+    let mut after = before.clone();
+    for record in recorded.iter().filter(|record| chosen_object(record)) {
+        let held = after
+            .iter()
+            .any(|held| held.kind == record.kind && held.slot == record.slot);
+        let known = matches!(
+            &record.value,
+            crate::state::TypedValue::Object(reference) if binder.object(reference).is_ok()
+        );
+        if !held && known {
+            after.extend(root_designations(
+                setup.engine(),
+                std::slice::from_ref(record),
+                binder,
+                None,
+            )?);
+        }
+    }
+    if before == after {
+        return Ok(());
+    }
+    setup
+        .stage(vec![
+            crate::state::MagicEventKind::ObjectDesignationsChanged {
+                object,
+                before,
+                after,
+            },
+        ])
+        .map_err(super::setup_error)
+}
+
 /// A token can attack a planeswalker or battle that is not built yet. Leave
 /// that record to the final pass; a departed token keeps it when the
 /// permanent is already known.
