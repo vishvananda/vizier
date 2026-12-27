@@ -121,6 +121,10 @@ pub(super) fn begin_pending(
                 })
             // One trigger without a legal mode must not keep the others
             // above it from their own choice.
+            && !offers_no_mode(
+                engine,
+                super::super::in_flight::InFlightSubject::ResolutionAbility(*object),
+            )
             && engine.modal_ability_has_completion(
                 super::super::in_flight::InFlightSubject::ResolutionAbility(*object),
             )
@@ -133,4 +137,18 @@ pub(super) fn begin_pending(
         MagicOutcome::Faulted(error) => Err(error),
         _ => unreachable!("trigger mode suspension returned a non-mode outcome"),
     }
+}
+
+/// Whether a computed number of modes is zero, so that nothing is asked and
+/// the ability does nothing: "choose up to X" with X = 0 (rule 603.3c).
+pub(in crate::game) fn offers_no_mode(
+    engine: &MagicEngine,
+    subject: super::super::in_flight::InFlightSubject,
+) -> bool {
+    engine
+        .ability_for_subject(subject)
+        .and_then(|ability| ability.mode_choice.as_ref())
+        .filter(|choice| choice.maximum_condition.is_some())
+        .zip(engine.controller(subject.object()))
+        .is_some_and(|(choice, player)| engine.casting_mode_bounds(choice, subject, player).1 == 0)
 }
