@@ -402,6 +402,9 @@ pub enum StaticRestriction {
     CantBeBlockedByWalls,
     /// The attacking player declares the blocks (rule 509.1a).
     AttackingPlayerChoosesBlocks,
+    /// The controller of the source assigns the combat damage of the
+    /// creatures that attack them.
+    DefenderAssignsAttackersDamage,
     BlockableOnlyByWallsOrFlying,
     ProtectionFromArtifacts,
     ProtectionFromInstants,
@@ -1863,6 +1866,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
             Some(StaticRestriction::CantBeBlockedByGreaterPower)
         }
         RestrictionKind::CantBeBlockedByWalls => Some(StaticRestriction::CantBeBlockedByWalls),
+        RestrictionKind::DefenderAssignsAttackersDamage => {
+            Some(StaticRestriction::DefenderAssignsAttackersDamage)
+        }
         RestrictionKind::AttackingPlayerChoosesBlocks => {
             Some(StaticRestriction::AttackingPlayerChoosesBlocks)
         }

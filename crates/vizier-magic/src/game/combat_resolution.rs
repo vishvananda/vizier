@@ -163,6 +163,7 @@ impl MagicEngine {
                 authorities.insert(attacker.attacker, attacker.controller);
             }
         }
+        self.defenders_assign(combat, &mut authorities);
         for blocker in combat
             .blockers
             .iter()
@@ -185,6 +186,37 @@ impl MagicEngine {
             }
         }
         Ok(authorities)
+    }
+
+    /// A player with a rule of their own divides the damage of each creature
+    /// that attacks them, in place of the player who would (rule 510.1c).
+    /// `authorities` holds the attackers only as this is called. A rule that
+    /// cannot be read moves no choice.
+    fn defenders_assign(
+        &self,
+        combat: &crate::state::CombatState,
+        authorities: &mut BTreeMap<ObjectId, PlayerId>,
+    ) {
+        if authorities.is_empty() {
+            return;
+        }
+        let query = self.rules_query();
+        let Ok(live) = query.live_static_restrictions() else {
+            return;
+        };
+        let defenders = live
+            .iter()
+            .filter(|rule| rule.restriction == StaticRestriction::DefenderAssignsAttackersDamage)
+            .filter_map(|rule| rule.fixed_player.or_else(|| query.controller(rule.source)))
+            .collect::<BTreeSet<_>>();
+        for attacker in &combat.attackers {
+            if let Some(DefenderRef::Player(defender)) = attacker.current_defender.as_ref()
+                && defenders.contains(defender)
+                && let Some(authority) = authorities.get_mut(&attacker.attacker)
+            {
+                *authority = *defender;
+            }
+        }
     }
 
     pub(in crate::game) fn remaining_combat_damage_sources(
@@ -1105,6 +1137,7 @@ impl MagicEngine {
                 | StaticRestriction::CantBeBlockedByGreaterPower
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
                 | StaticRestriction::AttackingPlayerChoosesBlocks
+                | StaticRestriction::DefenderAssignsAttackersDamage
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
                 | StaticRestriction::TapPowerBonus { .. }
