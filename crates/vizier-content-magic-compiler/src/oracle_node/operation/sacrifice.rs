@@ -790,6 +790,7 @@ fn named_players_own(
     if member.0 != binding
         || each_player_choice::choosing_players(domain).is_some()
         || !each_player_choice::reads_player(objects, binding)
+        || each_player_choice::names_own_permanents(objects, binding)
     {
         return None;
     }
