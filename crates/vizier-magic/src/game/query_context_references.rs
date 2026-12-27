@@ -31,6 +31,32 @@ impl<'a> RulesQuery<'a> {
             .map(|(id, _)| ObjectReference::LastKnown(id))
     }
 
+    /// Whether `candidate` was attached to `host` as the host left the
+    /// battlefield (rules 603.10a and 608.2h). `None` for a host that is
+    /// still the same object. Work: one pass over the relations that the
+    /// host kept.
+    pub(in crate::game) fn attached_to_departed(
+        &self,
+        candidate: &ObjectReference,
+        host: &ObjectReference,
+    ) -> Option<bool> {
+        let mut host = host.clone();
+        self.resume_information_reference(&mut host)?;
+        let ObjectReference::LastKnown(host) = host else {
+            return None;
+        };
+        let snapshot = self.last_known(host)?;
+        let ObjectReference::Live(candidate) = candidate else {
+            return Some(false);
+        };
+        let kept = crate::state::RelationSnapshot {
+            kind: crate::state::RelationKind::Attachment,
+            from: crate::state::RelationEndpoint::Object(*candidate),
+            to: crate::state::RelationEndpoint::Object(snapshot.object.id),
+        };
+        Some(snapshot.relations.contains(&kept))
+    }
+
     pub(in crate::game) fn controlled_snow_land_count(
         &self,
         player: vizier_core::PlayerId,

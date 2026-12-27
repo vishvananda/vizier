@@ -579,6 +579,16 @@ pub(in crate::game) trait RuntimeQueries {
     fn attached_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
     }
+    /// Whether `candidate` was attached to `host` as the host left (rule
+    /// 608.2h). `None` for a host that did not leave.
+    fn attached_to_departed(
+        &self,
+        _candidate: &ObjectReference,
+        _host: &ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
+
     /// The object that the source chose as it entered (rule 607.2d).
     fn chosen_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable

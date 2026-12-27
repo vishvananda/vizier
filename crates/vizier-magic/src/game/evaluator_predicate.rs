@@ -770,11 +770,30 @@ impl Context<'_> {
                     .object_has_deck_card_type(object, kind)
                     .ok_or_else(missing)?
             }
-            ObjectPredicate::AttachedTo(host) => match queries.attached_object(object) {
-                RuntimeLookup::Present(attached) => self.holds(&attached, host)?,
-                RuntimeLookup::Absent => false,
-                RuntimeLookup::Unavailable => return Err(missing()),
-            },
+            ObjectPredicate::AttachedTo(host) => self.attached_to(object, host)?,
+        })
+    }
+
+    /// Whether the object is attached to a permanent that the host test
+    /// accepts. "Attached to this creature", after it left, names what was
+    /// attached as it last was (rule 608.2h).
+    fn attached_to(
+        &self,
+        object: &ObjectReference,
+        host: &ObjectPredicate,
+    ) -> Result<bool, EvaluationError> {
+        let missing = || EvaluationError::MissingPredicateQuery;
+        let queries = self.queries;
+        if let ObjectPredicate::SameObject(input) = host
+            && let PredicateInput::Object(named) = self.input(*input)?
+            && let Some(answer) = queries.attached_to_departed(object, named)
+        {
+            return Ok(answer);
+        }
+        Ok(match queries.attached_object(object) {
+            RuntimeLookup::Present(attached) => self.holds(&attached, host)?,
+            RuntimeLookup::Absent => false,
+            RuntimeLookup::Unavailable => return Err(missing()),
         })
     }
 
