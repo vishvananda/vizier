@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow65.a_target_player_with_shroud_does_not_search";
+case = "a targeted player gains shroud in response and only the other targeted player is asked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2b", "702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  mana C = {};
+  card oracle "4921dac2-4adf-4ac4-b1f4-d53385afd802" as $card { owner = A; zone = hand; }
+  card oracle "f7e7b2aa-9fd2-41dd-b11e-3a233530dc83" as $light { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aforest; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest; card oracle "027dd013-baa7-4111-b3c9-f4d1414e9c45" as $bfort; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cforest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ctop; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [B, C]; };
+  A pass priority;
+  B cast $light;
+  C choose for $card choice 0 = true;
+  C choose for $card choice 0 = $cforest;
+}

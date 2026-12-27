@@ -65,3 +65,13 @@ fn learn_follows_the_choices_of_earlier_instructions() {
         compile(type_line, text).unwrap();
     }
 }
+
+#[test]
+fn each_target_player_may_search_for_itself() {
+    compile(
+        "Sorcery",
+        "Any number of target players may each search their library for a basic land card, put it \
+         onto the battlefield under their control, then shuffle.",
+    )
+    .unwrap();
+}
