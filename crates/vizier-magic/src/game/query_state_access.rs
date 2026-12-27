@@ -13,10 +13,6 @@ pub(in crate::game) fn active_flow_id(state: &crate::state::MagicState) -> crate
     state.active_flow_address().flow
 }
 
-fn active_context(state: &crate::state::MagicState) -> crate::state::FlowContext<'_> {
-    state.active_flow_context().expect("active flow invariant")
-}
-
 pub(in crate::game) fn players_are_opponents(
     state: &crate::state::MagicState,
     left: PlayerId,
@@ -25,6 +21,7 @@ pub(in crate::game) fn players_are_opponents(
     crate::state::players_are_opponents(state.active_instance(), left, right)
 }
 
+#[inline]
 pub(in crate::game) fn location(
     state: &crate::state::MagicState,
     kind: ZoneKind,
@@ -33,20 +30,22 @@ pub(in crate::game) fn location(
     optional_location(state, kind, player).expect("required region invariant")
 }
 
+#[inline]
 pub(in crate::game::query) fn optional_location(
     state: &crate::state::MagicState,
     kind: ZoneKind,
     player: Option<PlayerId>,
 ) -> Option<ObjectLocation> {
-    active_context(state).location(kind, player)
+    state.active_location(kind, player)
 }
 
+#[inline]
 pub(in crate::game) fn objects_in(
     state: &crate::state::MagicState,
     location: ObjectLocation,
 ) -> &[ObjectId] {
-    active_context(state)
-        .objects_in(location)
+    state
+        .active_objects_in(location)
         .expect("region and container invariant")
 }
 

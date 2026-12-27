@@ -81,6 +81,38 @@ impl MagicState {
         self.flow_context(self.scheduler.active)
     }
 
+    /// Direct location lookup in the active game/flow without fetching the flow
+    /// entry for shared or player-owned zones.
+    #[inline]
+    pub(crate) fn active_location(
+        &self,
+        kind: ZoneKind,
+        player: Option<PlayerId>,
+    ) -> Option<ObjectLocation> {
+        let address = self.scheduler.active;
+        let runtime = self.instances.runtime(address.game)?;
+        if kind == ZoneKind::Stack && player.is_none() {
+            let flow = runtime.state.flows.get(address.flow)?;
+            return FlowContext {
+                state: self,
+                runtime,
+                flow,
+                address,
+            }
+            .location(kind, None);
+        }
+        location_in_runtime(runtime, address.flow, kind, player)
+    }
+
+    /// Direct region membership read in the active game/flow without fetching
+    /// the flow entry.
+    #[inline]
+    pub(crate) fn active_objects_in(&self, location: ObjectLocation) -> Option<&[ObjectId]> {
+        let address = self.scheduler.active;
+        let runtime = self.instances.runtime(address.game)?;
+        objects_in_runtime(runtime, address.flow, location)
+    }
+
     /// Selects an observation's game within the current execution ancestry.
     /// Unrelated games cannot receive observations from this command.
     pub(crate) fn active_or_enclosing_flow(&self, game: GameInstanceId) -> Option<FlowContext<'_>> {
@@ -191,99 +223,35 @@ impl<'state> FlowContext<'state> {
     }
 
     /// Finds a player or shared region, or this flow's stack.
+    #[inline]
     #[must_use]
     pub fn location(&self, kind: ZoneKind, player: Option<PlayerId>) -> Option<ObjectLocation> {
-        let region = match (kind, player) {
-            (ZoneKind::Stack, None) => {
-                let id = self.flow.stack.region;
-                if self.runtime.state.regions.get(id).is_some_and(|region| {
-                    region.kind == ZoneKind::Stack
-                        && region.scope == RegionScope::Flow(self.address.flow)
-                }) {
-                    return Some(ObjectLocation {
-                        region: id,
-                        container: None,
-                    });
-                }
-                self.scan_region(kind, player)?
+        if kind == ZoneKind::Stack && player.is_none() {
+            let id = self.flow.stack.region;
+            if self.runtime.state.regions.get(id).is_some_and(|region| {
+                region.kind == ZoneKind::Stack
+                    && region.scope == RegionScope::Flow(self.address.flow)
+            }) {
+                return Some(ObjectLocation {
+                    region: id,
+                    container: None,
+                });
             }
-            (ZoneKind::Library | ZoneKind::Hand | ZoneKind::Graveyard, Some(player)) => {
-                if let Some(state) = self.runtime.state.players.get(&player) {
-                    let id = match kind {
-                        ZoneKind::Library => state.regions.library,
-                        ZoneKind::Hand => state.regions.hand,
-                        ZoneKind::Graveyard => state.regions.graveyard,
-                        _ => unreachable!("matched player-owned zone kind"),
-                    };
-                    if self.runtime.state.regions.get(id).is_some_and(|region| {
-                        region.kind == kind && region.scope == RegionScope::Player(player)
-                    }) {
-                        return Some(ObjectLocation {
-                            region: id,
-                            container: None,
-                        });
-                    }
+            return scan_region(self.runtime, self.address.flow, kind, None).map(|region| {
+                ObjectLocation {
+                    region,
+                    container: None,
                 }
-                self.scan_region(kind, Some(player))?
-            }
-            (
-                ZoneKind::Battlefield | ZoneKind::Exile | ZoneKind::Command | ZoneKind::Ante,
-                None,
-            ) => {
-                let slot = match kind {
-                    ZoneKind::Battlefield => 0,
-                    ZoneKind::Exile => 1,
-                    ZoneKind::Command => 2,
-                    ZoneKind::Ante => 3,
-                    _ => unreachable!("matched shared zone kind"),
-                };
-                let mut cached = self.runtime.indexes.shared_regions.get();
-                if let Some(id) = cached[slot]
-                    && self.runtime.state.regions.get(id).is_some_and(|region| {
-                        region.kind == kind && region.scope == RegionScope::Shared
-                    })
-                {
-                    return Some(ObjectLocation {
-                        region: id,
-                        container: None,
-                    });
-                }
-                let found = self.scan_region(kind, None)?;
-                cached[slot] = Some(found);
-                self.runtime.indexes.shared_regions.set(cached);
-                found
-            }
-            _ => self.scan_region(kind, player)?,
-        };
-        Some(ObjectLocation {
-            region,
-            container: None,
-        })
-    }
-
-    fn scan_region(&self, kind: ZoneKind, player: Option<PlayerId>) -> Option<super::RegionId> {
-        self.runtime.state.regions.iter().find_map(|(id, region)| {
-            let scope_matches = match (region.scope, player) {
-                (RegionScope::Player(actual), Some(expected)) => actual == expected,
-                (RegionScope::Shared, None) => true,
-                (RegionScope::Flow(actual), None) => actual == self.address.flow,
-                _ => false,
-            };
-            (region.kind == kind && scope_matches).then_some(id)
-        })
+            });
+        }
+        location_in_runtime(self.runtime, self.address.flow, kind, player)
     }
 
     /// Reads stored membership, including phased-out permanents, in this game.
+    #[inline]
     #[must_use]
     pub fn objects_in(&self, location: ObjectLocation) -> Option<&'state [ObjectId]> {
-        let region = self.runtime.state.regions.get(location.region)?;
-        if matches!(region.scope, RegionScope::Flow(flow) if flow != self.address.flow) {
-            return None;
-        }
-        match location.container {
-            Some(container) => Some(&region.containers.get(container)?.objects),
-            None => Some(&region.loose_objects),
-        }
+        objects_in_runtime(self.runtime, self.address.flow, location)
     }
 
     /// Reads only this game's owned objects; foreign and stale IDs are rejected.
@@ -292,6 +260,132 @@ impl<'state> FlowContext<'state> {
         self.runtime
             .objects
             .get(&self.state.object_directory, object)
+    }
+}
+
+#[inline]
+fn location_in_runtime(
+    runtime: &super::game_instances::GameRuntime,
+    flow: super::FlowId,
+    kind: ZoneKind,
+    player: Option<PlayerId>,
+) -> Option<ObjectLocation> {
+    let region = match (kind, player) {
+        (ZoneKind::Battlefield | ZoneKind::Exile | ZoneKind::Command | ZoneKind::Ante, None) => {
+            let slot = match kind {
+                ZoneKind::Battlefield => 0,
+                ZoneKind::Exile => 1,
+                ZoneKind::Command => 2,
+                ZoneKind::Ante => 3,
+                _ => unreachable!("matched shared zone kind"),
+            };
+            if let Some(id) = runtime.indexes.shared_regions.get(slot)
+                && runtime.state.regions.get(id).is_some_and(|region| {
+                    region.kind == kind && region.scope == RegionScope::Shared
+                })
+            {
+                id
+            } else {
+                resolve_shared_region(runtime, flow, kind, slot)?
+            }
+        }
+        (ZoneKind::Library | ZoneKind::Hand | ZoneKind::Graveyard, Some(player)) => {
+            if let Some(regions) = runtime.indexes.player_regions.get(player) {
+                let id = match kind {
+                    ZoneKind::Library => regions.library,
+                    ZoneKind::Hand => regions.hand,
+                    ZoneKind::Graveyard => regions.graveyard,
+                    _ => unreachable!("matched player-owned zone kind"),
+                };
+                if runtime.state.regions.get(id).is_some_and(|region| {
+                    region.kind == kind && region.scope == RegionScope::Player(player)
+                }) {
+                    return Some(ObjectLocation {
+                        region: id,
+                        container: None,
+                    });
+                }
+            }
+            resolve_player_region(runtime, flow, kind, player)?
+        }
+        _ => scan_region(runtime, flow, kind, player)?,
+    };
+    Some(ObjectLocation {
+        region,
+        container: None,
+    })
+}
+
+#[cold]
+#[inline(never)]
+fn resolve_shared_region(
+    runtime: &super::game_instances::GameRuntime,
+    flow: super::FlowId,
+    kind: ZoneKind,
+    slot: usize,
+) -> Option<super::RegionId> {
+    let found = scan_region(runtime, flow, kind, None)?;
+    runtime.indexes.shared_regions.set(slot, found);
+    Some(found)
+}
+
+#[cold]
+#[inline(never)]
+fn resolve_player_region(
+    runtime: &super::game_instances::GameRuntime,
+    flow: super::FlowId,
+    kind: ZoneKind,
+    player: PlayerId,
+) -> Option<super::RegionId> {
+    if let Some(state) = runtime.state.players.get(&player) {
+        runtime.indexes.player_regions.set(player, state.regions);
+        let id = match kind {
+            ZoneKind::Library => state.regions.library,
+            ZoneKind::Hand => state.regions.hand,
+            ZoneKind::Graveyard => state.regions.graveyard,
+            _ => unreachable!("matched player-owned zone kind"),
+        };
+        if runtime.state.regions.get(id).is_some_and(|region| {
+            region.kind == kind && region.scope == RegionScope::Player(player)
+        }) {
+            return Some(id);
+        }
+    }
+    scan_region(runtime, flow, kind, Some(player))
+}
+
+#[cold]
+#[inline(never)]
+fn scan_region(
+    runtime: &super::game_instances::GameRuntime,
+    flow: super::FlowId,
+    kind: ZoneKind,
+    player: Option<PlayerId>,
+) -> Option<super::RegionId> {
+    runtime.state.regions.iter().find_map(|(id, region)| {
+        let scope_matches = match (region.scope, player) {
+            (RegionScope::Player(actual), Some(expected)) => actual == expected,
+            (RegionScope::Shared, None) => true,
+            (RegionScope::Flow(actual), None) => actual == flow,
+            _ => false,
+        };
+        (region.kind == kind && scope_matches).then_some(id)
+    })
+}
+
+#[inline]
+fn objects_in_runtime(
+    runtime: &super::game_instances::GameRuntime,
+    flow: super::FlowId,
+    location: ObjectLocation,
+) -> Option<&[ObjectId]> {
+    let region = runtime.state.regions.get(location.region)?;
+    if matches!(region.scope, RegionScope::Flow(region_flow) if region_flow != flow) {
+        return None;
+    }
+    match location.container {
+        Some(container) => Some(&region.containers.get(container)?.objects),
+        None => Some(&region.loose_objects),
     }
 }
 
