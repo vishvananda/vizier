@@ -59,6 +59,19 @@ pub(in super::super) fn shuffled_source(
     })())
 }
 
+/// A search and the shuffle after it leave as many cards in the library as
+/// before, so the depth that the move reads is still the printed one (rule
+/// 701.24b). The work is linear in the program.
+fn only_searched(scope: &Scope) -> bool {
+    scope.emitter.effects().all(|operation| {
+        !matches!(operation, Operation::ProposeEvent { .. })
+            && !matches!(operation, Operation::ApplyAction { kind, .. }
+                if !matches!(kind, ActionKind::SearchRegion
+                    | ActionKind::BindLibrarySelection
+                    | ActionKind::ShuffleLibrary))
+    })
+}
+
 /// Lower one object's move to a library position. `None` leaves the plain
 /// top and bottom placements, and the refused positions, to the caller.
 pub(super) fn lower(
@@ -114,7 +127,7 @@ pub(super) fn lower(
             plain_card_arrival(lowering, arrival)?;
             // The depth is measured when the move is planned. An earlier
             // draw or move in the same program could change the library.
-            if !scope.emitter.changes_nothing_yet() {
+            if !scope.emitter.changes_nothing_yet() && !only_searched(scope) {
                 return refuse(lowering, "library position after another effect");
             }
             // The engine takes a depth of one or more. "Just beneath the top
