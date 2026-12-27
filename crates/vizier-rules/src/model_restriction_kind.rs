@@ -150,6 +150,8 @@ tagged_kinds! {
         AllowControllerIgnoreAttachedRestrictions = 119,
         Companion = 120,
         ControllerHasHexproof = 121,
+        /// "Players gain hexproof": each player has it (rule 702.11c).
+        PlayersHaveHexproof = 162,
         /// Damage dealt to the controller does not cause them to lose life
         /// (rule 120.3a).
         ControllerDamageKeepsLife = 160,
@@ -549,6 +551,7 @@ impl RestrictionKind {
             | Self::DiscardMayTopdeck
             | Self::ControllerDamageKeepsLife
             | Self::ControllerHasHexproof
+            | Self::PlayersHaveHexproof
             | Self::ControllerIgnoresOpponentsHexproof
             | Self::ControllerIgnoresOpponentsCreatureHexproof
             | Self::ControllerHasShroud

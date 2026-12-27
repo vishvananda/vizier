@@ -28,17 +28,28 @@ impl RulesQuery<'_> {
             return false;
         }
         !self.players_are_opponents(source_controller, target)
-            || crate::game::loss::has_restriction(
-                *self,
-                target,
-                &StaticRestriction::ControllerHasHexproof,
-            )
-            .is_ok_and(|present| !present)
+            || !self.has_player_hexproof(target)
             || crate::game::loss::has_restriction(
                 *self,
                 source_controller,
                 &StaticRestriction::ControllerIgnoresOpponentsHexproof,
             )
             .is_ok_and(|present| present)
+    }
+
+    /// Whether `player` has hexproof, by a rule of their own or by a rule
+    /// that gives it to every player. A rule that cannot be read counts.
+    fn has_player_hexproof(&self, player: PlayerId) -> bool {
+        let own = crate::game::loss::has_restriction(
+            *self,
+            player,
+            &StaticRestriction::ControllerHasHexproof,
+        );
+        let each = self.live_static_restrictions().map(|rules| {
+            rules
+                .iter()
+                .any(|rule| rule.restriction == StaticRestriction::PlayersHaveHexproof)
+        });
+        !(own.is_ok_and(|present| !present) && each.is_ok_and(|present| !present))
     }
 }

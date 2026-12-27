@@ -2886,10 +2886,6 @@ pub(super) fn player_static(
             RestrictionKind::OptionalSkipDrawDuringDrawStep,
             &[Operand::Bool(true)],
         );
-    } else if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Hexproof) = rule
-        && controller
-    {
-        restrict(RestrictionKind::ControllerHasHexproof, &[]);
     } else if let ir::PlayerRule::DamageDoesNotCauseLifeLoss = rule
         && controller
     {

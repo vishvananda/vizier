@@ -1656,9 +1656,6 @@ fn render_evasion_restriction(
         StaticRestriction::PlayersTopCardsRevealed => Ok(vec![RulesTextToken::Text(
             "Players play with the top card of their libraries revealed.".to_owned(),
         )]),
-        StaticRestriction::PlayersHandsRevealed => Ok(vec![RulesTextToken::Text(
-            "Players play with their hands revealed.".to_owned(),
-        )]),
         StaticRestriction::OpponentsMustChooseFlagbearer => {
             flagbearer_rule::render(catalog)
         }
@@ -1666,9 +1663,11 @@ fn render_evasion_restriction(
             Ok(super::static_selected_render::render_revealed_draw_denial(life))
         }
         player @ (StaticRestriction::MaximumHandSize { .. }
+        | StaticRestriction::PlayersHandsRevealed
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerDamageKeepsLife
         | StaticRestriction::ControllerHasHexproof
+        | StaticRestriction::PlayersHaveHexproof
         | StaticRestriction::ControllerIgnoresOpponentsHexproof
         | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
         | StaticRestriction::ControllerHasShroud

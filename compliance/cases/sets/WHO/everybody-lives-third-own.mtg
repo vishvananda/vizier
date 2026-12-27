@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.everybody-lives-third-own";
+case = "The caster targets itself with two opponents and loses no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Everybody Lives!"];
+covers = ["702.11b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "39213de3-6a4a-4879-a7f9-70f45013765e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting A;
+}
