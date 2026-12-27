@@ -27,6 +27,25 @@ pub enum CountEvent {
     /// A player would proliferate (rule 701.34a). The players of the rule are
     /// the players who proliferate.
     Proliferate,
+    /// A modular triggered ability would put counters (rule 702.43a). The
+    /// rule names permanents as a rule of counters does.
+    ModularCounters,
+}
+
+impl CountEvent {
+    /// Whether the rule changes a number of counters that would be put.
+    #[must_use]
+    pub const fn puts_counters(self) -> bool {
+        match self {
+            Self::Counters | Self::ModularCounters => true,
+            Self::Tokens
+            | Self::Entry
+            | Self::Mill
+            | Self::LoseLife
+            | Self::Scry
+            | Self::Proliferate => false,
+        }
+    }
 }
 
 /// What the event becomes. A token of the rule is one that the ability of the
@@ -206,6 +225,7 @@ impl CountRule {
             CountEvent::LoseLife => 5,
             CountEvent::Scry => 6,
             CountEvent::Proliferate => 26,
+            CountEvent::ModularCounters => 7,
         };
         [
             event * 16 + change,
@@ -233,6 +253,7 @@ impl CountRule {
             5 => CountEvent::LoseLife,
             6 => CountEvent::Scry,
             26 => CountEvent::Proliferate,
+            7 => CountEvent::ModularCounters,
             _ => return None,
         };
         // A computed change states a register, not an amount.
@@ -290,6 +311,12 @@ impl CountRule {
                     self.change,
                     CountChange::Times(_) | CountChange::Plus(_) | CountChange::Half
                 ) && (self.permanents || self.players.is_some())
+            }
+            CountEvent::ModularCounters => {
+                matches!(self.change, CountChange::Plus(_))
+                    && self.permanents
+                    && self.players.is_none()
+                    && self.counter.is_some()
             }
             CountEvent::Tokens => {
                 !matches!(

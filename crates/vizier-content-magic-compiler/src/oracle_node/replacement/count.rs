@@ -63,6 +63,13 @@ pub(super) fn lower(
     {
         return proliferated(lowering, recipients, body);
     }
+    if let ir::ReplacementEvent::Caused {
+        cause,
+        event: caused,
+    } = event
+    {
+        return modular(lowering, event, cause, caused, body);
+    }
     let change = match body.instructions.as_slice() {
         [instruction] => modification(instruction),
         _ => None,
@@ -73,6 +80,47 @@ pub(super) fn lower(
         }));
     };
     let rule = lowering.field("event", |lowering| stated(lowering, event, change))?;
+    Ok(program(rule))
+}
+
+/// "If a modular triggered ability would put one or more +1/+1 counters on a
+/// creature you control, that many plus one +1/+1 counters are put on it
+/// instead" (rules 614.1a and 702.43a). No other cause has a rule.
+fn modular(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    cause: &ir::ObjectFilter,
+    caused: &ir::ReplacementEvent,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let is_modular = matches!(
+        cause,
+        ir::ObjectFilter::AllOf(parts) if matches!(
+            parts.as_slice(),
+            [
+                ir::ObjectFilter::OnStack(ir::StackTrait::Triggered),
+                ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Modular)),
+            ]
+        )
+    );
+    let change = if let [instruction] = body.instructions.as_slice() {
+        modification(instruction)
+    } else {
+        None
+    };
+    let (true, Some(change), ir::ReplacementEvent::Counters { .. }) = (is_modular, change, caused)
+    else {
+        return Err(lowering.field("event", |lowering| {
+            lowering.refuse("ReplacementEvent", event, super::gaps::event(event))
+        }));
+    };
+    let mut rule = lowering.field("event", |lowering| stated(lowering, caused, change))?;
+    rule.rule.event = CountEvent::ModularCounters;
+    if !rule.rule.is_valid() {
+        return Err(lowering.field("event", |lowering| {
+            lowering.refuse("ReplacementEvent", event, super::gaps::event(event))
+        }));
+    }
     Ok(program(rule))
 }
 
