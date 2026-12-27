@@ -13,11 +13,12 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, IntegerComparison, IntegerFunction,
-    Operation, ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
+    Operation, Program, ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{EventBinding, Scope};
 use super::context::{Lowered, Lowering, NodeCapability, PathStep};
+use super::event_subject::ObservedPermanent;
 use super::trigger::NodeTrigger;
 
 /// What the program has done with the card.
@@ -237,6 +238,69 @@ pub(super) fn parameter(scope: &mut Scope) -> Register {
     scope.controller();
     scope.event_card.parameter = Some(card);
     card
+}
+
+/// A program that pays with the card of a death and also reads the permanent
+/// that died ("exile it ... a copy of that creature") takes the permanent
+/// alone and finds its card from it (rules 400.7e and 608.2h).
+pub(super) fn bind_card_of_departed(scope: &mut Scope, program: &mut Program) {
+    if !scope.arrival_paid
+        || scope.observed_permanent != Some(ObservedPermanent::Departure)
+        || scope.event_successor_zone != Some(crate::AbilityZone::Graveyard)
+    {
+        return;
+    }
+    let Some(departed) = scope.observed_object else {
+        return;
+    };
+    // The payment tests that its card is still in the graveyard. A source
+    // that the event captured is not a part of this pair.
+    let source = scope.bindings.bound_source_object();
+    let tested = program.operations.iter().find_map(|operation| {
+        let Operation::Query {
+            kind: QueryKind::ObjectInRegion,
+            inputs,
+            ..
+        } = operation
+        else {
+            return None;
+        };
+        inputs
+            .first()
+            .copied()
+            .filter(|object| *object != departed && Some(*object) != source)
+    });
+    let Some(card) = tested.filter(|card| program.parameters.contains(card)) else {
+        return;
+    };
+    let next = super::staged_actions::next_register(program);
+    let owner = Register::new(next, ValueType::Player);
+    let graveyard = Register::new(next.saturating_add(1), ValueType::Region);
+    program.parameters.retain(|parameter| *parameter != card);
+    program
+        .required_capabilities
+        .extend([Capability::OwnerQuery, Capability::StateQuery]);
+    program.operations.splice(
+        0..0,
+        [
+            Operation::Query {
+                out: owner,
+                kind: QueryKind::ObjectOwner,
+                inputs: vec![departed],
+            },
+            Operation::ResolveRegion {
+                out: graveyard,
+                kind: RegionKind::Graveyard,
+                owner: Some(owner),
+            },
+            Operation::Query {
+                out: card,
+                kind: QueryKind::ImmediateSuccessorInRegion,
+                inputs: vec![departed, graveyard],
+            },
+        ],
+    );
+    scope.arrival_paid = false;
 }
 
 /// The card of an event that no permanent observation names. Its owner does

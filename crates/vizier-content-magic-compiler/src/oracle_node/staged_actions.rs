@@ -217,7 +217,7 @@ fn replace(
 }
 
 /// The first register index that no operation or parameter uses.
-fn next_register(program: &Program) -> u16 {
+pub(super) fn next_register(program: &Program) -> u16 {
     let highest = Cell::new(0_u16);
     let see = |register: Register| {
         highest.set(highest.get().max(register.index));

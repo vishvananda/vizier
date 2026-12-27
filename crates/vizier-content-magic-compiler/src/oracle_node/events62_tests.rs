@@ -30,3 +30,15 @@ fn a_damage_trigger_reads_the_excess_damage_of_the_creature() {
         "Whenever this creature deals damage to a creature, if that creature was dealt excess damage this turn, that creature's controller sacrifices a noncreature, nonland permanent."
     ));
 }
+
+#[test]
+fn a_death_trigger_pays_with_the_card_and_copies_the_creature() {
+    assert!(admitted(
+        "Creature",
+        "Whenever another nontoken creature you control dies, you may exile it. If you do, create a token that's a copy of that creature, except it's 1/1 and it's a Nightmare in addition to its other types."
+    ));
+    assert!(admitted(
+        "Creature",
+        "Whenever another nontoken creature you control dies, you may pay 2 life and exile it. If you do, create a token that's a copy of that creature, except it's 1/1 and has toxic 1."
+    ));
+}
