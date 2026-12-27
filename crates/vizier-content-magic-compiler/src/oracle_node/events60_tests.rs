@@ -57,3 +57,10 @@ fn a_hit_of_a_subtype_names_its_dealer_beside_a_token() {
         "Whenever a Knight you control deals combat damage to a player, put a +1/+1 counter on that creature and create a Blood token."
     ));
 }
+
+#[test]
+fn a_condition_of_the_event_at_the_beginning_of_a_step_lowers() {
+    assert!(admitted(
+        "At the beginning of your upkeep, this creature deals 2 damage to each opponent. This ability triggers only if this creature is on the battlefield or if this creature is in your graveyard and you control a Giant."
+    ));
+}

@@ -133,6 +133,8 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         // A state is its own event (CR 603.8).
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::PlayerAction(_)
+        // The step collector tests it as the step begins.
+        | TriggerEventKind::StepOrPhase
         | TriggerEventKind::ObjectAct(_) => true,
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
@@ -154,7 +156,6 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes | TriggerEventKind::AttractionVisited
         | TriggerEventKind::BecomesMonstrous
-        | TriggerEventKind::StepOrPhase
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::LandPlayed
         | TriggerEventKind::AttackerUnblocked

@@ -196,6 +196,11 @@ pub(in crate::game) fn collect_boundary_triggers(
                 trigger_controller,
                 ability,
                 &condition_captures,
+            )? || !trigger_condition::event::holds_at(
+                query,
+                (&source_reference, trigger_controller),
+                ability,
+                &condition_captures,
             )? {
                 continue;
             }

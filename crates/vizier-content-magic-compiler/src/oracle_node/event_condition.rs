@@ -301,6 +301,7 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerEventKind::PermanentTapped
                     | TriggerEventKind::BecomesUntapped
                     | TriggerEventKind::AbilityActivated
+                    | TriggerEventKind::StepOrPhase
                     | TriggerEventKind::PlayerAction(_)
             ) || kind == TriggerEventKind::Damage && damage_amount_observer(spec.subject)
         })
@@ -394,6 +395,8 @@ fn reads_after_event(spec: &TriggerSpec) -> bool {
                     | TriggerEventKind::AttackersDeclared
                     | TriggerEventKind::BecomesBlocking
                     | TriggerEventKind::BecomesBlocked
+                    // A step begins before any of its triggers (rule 603.6).
+                    | TriggerEventKind::StepOrPhase
             ) || (kind == TriggerEventKind::ZoneChange
                 && spec.to_zone == Some(AbilityZone::Battlefield)
                 && spec.from_zone != Some(AbilityZone::Battlefield))
