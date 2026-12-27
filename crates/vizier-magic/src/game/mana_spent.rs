@@ -56,6 +56,10 @@ impl CastingMana {
             _ => Self::default(),
         }
     }
+    /// Whether any mana was spent.
+    pub(super) fn any(&self) -> bool {
+        self.amounts.iter().any(|amount| *amount > 0)
+    }
     pub(crate) fn colors(&self) -> i64 {
         i64::try_from(
             self.amounts[..5]

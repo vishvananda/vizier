@@ -18,8 +18,8 @@ use super::objects::Objects;
 use super::trigger::NodeTrigger;
 use super::{event_attack, frame};
 use crate::{
-    AbilityZone, TriggerCapture, TriggerConditionSpec, TriggerEventKind,
-    TriggerObservationCondition, TriggerSpec, TriggerSubject,
+    AbilityZone, TriggerCapture, TriggerEventKind, TriggerObservationCondition, TriggerSpec,
+    TriggerSubject,
 };
 
 /// Where the members are when the trigger resolves.
@@ -305,29 +305,4 @@ fn group_attackers(
         event,
         NodeCapability::Engine("members of this attack event"),
     ))
-}
-
-/// A grouped trigger whose condition is a fact of a member counts only the
-/// members that have the fact. A body that reads the members reads all of
-/// them, so this owner has no lowering of that body.
-pub(super) fn check_filtered(
-    lowering: &mut Lowering,
-    ability: &ir::Ability,
-    trigger: &NodeTrigger,
-    reads_members: bool,
-) -> Lowered<()> {
-    if reads_members
-        && trigger.spec.subject == TriggerSubject::SimultaneousMatching
-        && matches!(
-            trigger.spec.intervening_condition,
-            Some(TriggerConditionSpec::CastFact(_))
-        )
-    {
-        return Err(lowering.refuse(
-            "Ability",
-            ability,
-            NodeCapability::Engine("objects of a grouped event"),
-        ));
-    }
-    Ok(())
 }

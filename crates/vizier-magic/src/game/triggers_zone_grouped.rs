@@ -108,9 +108,10 @@ pub(super) fn collect(
             {
                 continue;
             }
-            // The members for which it triggers. A rule about triggers reads
-            // each of them; otherwise the first is enough.
-            let mut member = false;
+            // Whether a member triggers it. A rule about triggers reads each
+            // member; otherwise the first is enough. A condition that asks
+            // any member belongs to an ability that keeps all of them.
+            let mut held = false;
             let mut causes = Vec::new();
             let keeps = crate::game::event_members::keeps(ability);
             let mut members = Vec::new();
@@ -125,7 +126,8 @@ pub(super) fn collect(
             let mut discarded = BTreeMap::new();
             for change in changes {
                 if observation::trigger_matches(query, source, ability, change)? {
-                    member = true;
+                    held |=
+                        observation::holds_for_member(query, source.controller, trigger, change);
                     if by_player {
                         players.extend(change.controller);
                     }
@@ -143,7 +145,7 @@ pub(super) fn collect(
                 }
             }
             let line = (ability.owner, ability.ordinal);
-            if !member || lines.contains(&line) {
+            if !held || lines.contains(&line) {
                 continue;
             }
             lines.push(line);

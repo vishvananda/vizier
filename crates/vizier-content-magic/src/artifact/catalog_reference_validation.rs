@@ -302,6 +302,12 @@ fn valid_once_each_turn(ability: &crate::AbilityDefinition) -> bool {
                 // A queued trigger passed its conditions before it takes a use,
                 // and the tap observer tests an event condition first.
                 && (trigger.event.admits_limit_when_queued()
+                    // The observer of an entry tests a cast fact before the
+                    // trigger takes a use.
+                    || matches!(
+                        trigger.intervening_condition,
+                        Some(crate::TriggerConditionDefinition::CastFact(_))
+                    ) && trigger.condition_program.is_none()
                     || trigger.intervening_condition.is_none()
                         && (trigger.condition_program.is_none()
                             || trigger.event.tests_turn_condition_first()

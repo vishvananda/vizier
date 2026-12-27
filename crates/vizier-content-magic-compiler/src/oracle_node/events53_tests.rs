@@ -233,13 +233,11 @@ fn a_group_tests_where_one_of_its_members_came_from() {
         refusals("Creature — Human", &format!("{condition} draw a card.")),
         Vec::<String>::new()
     );
-    // The trigger counts only those members, so a body cannot read them all.
-    let reads = refusals("Creature — Human", &format!("{condition} exile them."));
-    assert!(
-        reads
-            .iter()
-            .any(|refusal| refusal.contains("objects of a grouped event")),
-        "{reads:?}"
+    // A body that reads the members reads all of them, and one member with
+    // the origin makes the condition true.
+    assert_eq!(
+        refusals("Creature — Human", &format!("{condition} exile them.")),
+        Vec::<String>::new()
     );
 }
 

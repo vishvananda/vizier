@@ -335,7 +335,8 @@ pub(in crate::game) fn holds(
         CastFact::Foretold => record.via_rule(super::foretell::FORETELL_CAST),
         CastFact::HeldAsCast => record.held,
         CastFact::HeldOrPaid => record.held || record.additional,
-        CastFact::Arrived { .. } => false,
+        // The observer of an entry answers this from the payment.
+        CastFact::Arrived { .. } | CastFact::ManaPaid => false,
     });
     fact != test.negated
 }

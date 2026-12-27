@@ -22,6 +22,40 @@ pub(super) mod spell_targets;
 #[path = "triggers_hand_departure.rs"]
 mod hand_departure;
 
+/// Whether "if they entered or were cast from a graveyard" is a condition of
+/// the whole group, whose members the body reads (rule 603.4).
+fn asks_any_member(trigger: &vizier_content_magic::TriggerDefinition) -> bool {
+    vizier_content_magic::event_members::keeps(trigger)
+        && matches!(
+            trigger.intervening_condition,
+            Some(vizier_content_magic::TriggerConditionDefinition::CastFact(test))
+                if matches!(test.fact, vizier_content_magic::CastFact::Arrived { .. })
+        )
+}
+
+/// Whether one member of a group satisfies the condition of the group. A
+/// trigger with no such condition needs none.
+pub(super) fn holds_for_member(
+    query: RulesQuery<'_>,
+    controller: PlayerId,
+    trigger: &vizier_content_magic::TriggerDefinition,
+    observation: &ObservedZoneChange,
+) -> bool {
+    let Some(vizier_content_magic::TriggerConditionDefinition::CastFact(test)) =
+        trigger.intervening_condition
+    else {
+        return true;
+    };
+    !asks_any_member(trigger)
+        || super::super::cast_record::holds(
+            query,
+            observation.cast_record,
+            observation.from_location,
+            controller,
+            test,
+        )
+}
+
 fn cast_method_condition_matches(
     query: RulesQuery<'_>,
     controller: PlayerId,
@@ -31,6 +65,14 @@ fn cast_method_condition_matches(
     if let Some(vizier_content_magic::TriggerConditionDefinition::CastFact(test)) =
         trigger.intervening_condition
     {
+        if test.fact == vizier_content_magic::CastFact::ManaPaid {
+            return observation.mana_spent.any() != test.negated;
+        }
+        // A body that reads the members reads all of them, so one member
+        // with the origin is enough for the whole group.
+        if asks_any_member(trigger) {
+            return true;
+        }
         return super::super::cast_record::holds(
             query,
             observation.cast_record,

@@ -64,3 +64,15 @@ fn a_spell_that_targets_permanents_offers_them_to_the_body() {
                 creatures gain flying until end of turn.";
     assert!(compile(text).is_err(), "{text}");
 }
+
+/// Rule 603.4: "none of them were cast or no mana was spent" is a test of each
+/// member that enters. The half that names only the cast is not read.
+#[test]
+fn an_unpaid_group_entry_is_tested_member_by_member() {
+    let head = "Whenever one or more other nontoken creatures you control enter,";
+    let text =
+        format!("{head} if none of them were cast or no mana was spent to cast them, draw a card.");
+    compile(&text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    let text = format!("{head} if none of them were cast, draw a card.");
+    assert!(compile(&text).is_err(), "{text}");
+}

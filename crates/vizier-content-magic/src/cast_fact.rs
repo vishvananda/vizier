@@ -70,6 +70,9 @@ pub enum CastFact {
         own: bool,
         by_controller: bool,
     },
+    /// Mana was spent to cast the spell that became the permanent (rule
+    /// 601.2h). Only the observer of an entry knows it.
+    ManaPaid,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,6 +127,7 @@ impl CastTest {
             CastFact::CostPaid(CastCostKind::Additional) => 24,
             CastFact::HeldAsCast => 33,
             CastFact::HeldOrPaid => 34,
+            CastFact::ManaPaid => 35,
             CastFact::Arrived {
                 zone,
                 own,
@@ -168,6 +172,7 @@ impl CastTest {
             },
             33 => CastFact::HeldAsCast,
             34 => CastFact::HeldOrPaid,
+            35 => CastFact::ManaPaid,
             _ => return None,
         };
         Some(Self {
@@ -183,10 +188,10 @@ mod tests {
 
     #[test]
     fn every_code_roundtrips_and_unknown_codes_are_refused() {
-        for code in 0..70 {
+        for code in 0..72 {
             assert_eq!(CastTest::from_code(code).map(CastTest::code), Some(code));
         }
-        assert_eq!(CastTest::from_code(70), None);
+        assert_eq!(CastTest::from_code(72), None);
         assert_eq!(CastTest::from_code(u16::MAX), None);
     }
 }

@@ -149,10 +149,14 @@ pub(super) fn group_entry_condition(condition: &ir::Condition, trigger: &mut Nod
     {
         return false;
     }
-    let Some(test) = any_member(condition)
+    let arrived = any_member(condition)
         .and_then(|filter| cast_test(filter, None))
-        .filter(|test| matches!(test.fact, CastFact::Arrived { .. }) && !test.negated)
-    else {
+        .filter(|test| matches!(test.fact, CastFact::Arrived { .. }) && !test.negated);
+    let unpaid = none_paid(condition).then_some(CastTest {
+        fact: CastFact::ManaPaid,
+        negated: true,
+    });
+    let Some(test) = arrived.or(unpaid) else {
         return false;
     };
     trigger.spec.intervening_condition = Some(TriggerConditionSpec::CastFact(test));
@@ -238,6 +242,68 @@ fn any_member(condition: &ir::Condition) -> Option<&ir::ObjectFilter> {
         return None;
     };
     matches!(objects.as_ref(), ir::ObjectSet::EventGroup).then_some(filter)
+}
+
+/// "If none of them were cast or no mana was spent to cast them". A spell
+/// that resolves puts its one permanent onto the battlefield, so a member for
+/// which mana was spent is alone in its event, and the members that were not
+/// paid for are all of them or none. A member that was not cast had no mana
+/// spent for it, so the second half of the text holds when the first one does.
+fn none_paid(condition: &ir::Condition) -> bool {
+    fn none(condition: &ir::Condition, member: fn(&ir::ObjectFilter) -> bool) -> bool {
+        let ir::Condition::Compare {
+            left: ir::Expr::CountObjects(objects),
+            test:
+                ir::NumberTest::Compare {
+                    comparison: ir::Comparison::Equal,
+                    value: ir::Expr::Constant(0),
+                },
+        } = condition
+        else {
+            return false;
+        };
+        matches!(objects.as_ref(), ir::ObjectSet::Matching { objects, filter }
+            if matches!(objects.as_ref(), ir::ObjectSet::EventGroup) && member(filter))
+    }
+    let ir::Condition::AnyOf(parts) = condition else {
+        return false;
+    };
+    let [first, second] = parts.as_slice() else {
+        return false;
+    };
+    none(first, |filter| {
+        matches!(filter, ir::ObjectFilter::Condition(inner)
+            if matches!(inner.as_ref(), ir::Condition::Not(spent) if no_mana_spent(spent)))
+    }) && none(second, |filter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::Cast {
+                by: None,
+                from: None
+            }
+        )
+    })
+}
+
+/// "No mana was spent to cast it", of the candidate.
+fn no_mana_spent(condition: &ir::Condition) -> bool {
+    matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::ManaSpent {
+                filter: ir::SpentManaFilter {
+                    colors: None,
+                    snow: false,
+                },
+                aggregation: ir::SpentManaAggregation::Count,
+                ..
+            },
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::Equal,
+                value: ir::Expr::Constant(0),
+            },
+        }
+    )
 }
 
 fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> Option<CastTest> {

@@ -8,8 +8,8 @@ use vizier_rules::{ProgramKind, ValueType};
 
 use crate::{
     AbilityDefinition, AbilityKind, AbilityZone, DamageRecorded, DamageWatch, DamageWatchGrouping,
-    DefinitionCatalog, TriggerCapture, TriggerDefinition, TriggerEventKind,
-    TriggerObservationCondition, TriggerSubject,
+    DefinitionCatalog, TriggerCapture, TriggerConditionDefinition, TriggerDefinition,
+    TriggerEventKind, TriggerObservationCondition, TriggerSubject,
 };
 
 /// Whether the trigger stores the members of its event.
@@ -79,7 +79,12 @@ pub(crate) fn valid_capture(
         && (trigger.subject == TriggerSubject::SimultaneousMatching
             || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch))
             || targeted_by_spell(trigger))
-        && trigger.intervening_condition.is_none()
+        // The observer of an entry tests this fact. The origin of an arrival
+        // is a condition of the group, so the stored list is all members.
+        && matches!(
+            trigger.intervening_condition,
+            None | Some(TriggerConditionDefinition::CastFact(_))
+        )
         // A condition of the event alone is tested before the members are
         // stored, and it reads none of them.
         && trigger.condition_program.is_none_or(|id| {
