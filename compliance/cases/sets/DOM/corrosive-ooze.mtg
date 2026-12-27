@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DOM.corrosive-ooze";
+case = "Corrosive Ooze that blocks an equipped creature destroys its Equipment at end of combat, after both have died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Corrosive Ooze"];
+covers = ["509.3a", "511.2", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { }
+  player B { }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "416cca4a-b1b2-49d5-9cac-ec347056bdb0" as $ooze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib; }
+}
+
+actions {
+  B activate $sword ability printed 2 targeting $host;
+  B attack [$host] at A hold;
+  A block [$ooze -> $host];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

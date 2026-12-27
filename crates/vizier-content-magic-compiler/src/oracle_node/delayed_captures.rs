@@ -44,6 +44,9 @@ pub(super) enum Captured {
     /// The permanent that the source is attached to, or was as it left
     /// ("sacrifice it" after "equipped creature ...").
     Host,
+    /// The creature on the other side of the creator's block, or the one
+    /// that left it ("that creature" after "blocks or becomes blocked by").
+    PairOther,
     Result(u32),
     /// The one new object of one part of a payment of the creator.
     Paid {
@@ -58,6 +61,7 @@ impl Captured {
         match self {
             Self::Damaged => matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient)),
             Self::Host => is_source_host(object),
+            Self::PairOther => is_pair_other(object),
             Self::Result(captured) => matches!(
                 object,
                 ir::ObjectRef::Result {
@@ -78,6 +82,7 @@ impl Captured {
             Self::Host => {
                 ir::ObjectRef::AttachedToCurrentOrLastKnown(Box::new(ir::ObjectRef::Source))
             }
+            Self::PairOther => ir::ObjectRef::BlockPair(ir::BlockRole::Other),
             Self::Result(result) => ir::ObjectRef::Result {
                 result: ir::ResultId(result),
                 phase: ir::ObjectPhase::After,
@@ -100,6 +105,10 @@ impl Captured {
 fn is_source_host(object: &ir::ObjectRef) -> bool {
     matches!(object, ir::ObjectRef::AttachedToCurrentOrLastKnown(source)
         if matches!(source.as_ref(), ir::ObjectRef::Source))
+}
+
+fn is_pair_other(object: &ir::ObjectRef) -> bool {
+    matches!(object, ir::ObjectRef::BlockPair(ir::BlockRole::Other))
 }
 
 #[derive(Default)]
@@ -145,6 +154,8 @@ impl Visitor for References {
             // The source inside names the host, not a second object.
             self.others.insert(Named::Captured(Captured::Host));
             return false;
+        } else if is_pair_other(object) {
+            self.others.insert(Named::Captured(Captured::PairOther));
         } else if matches!(object, ir::ObjectRef::Source) {
             self.source = true;
         } else if matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient)) {
@@ -232,6 +243,8 @@ impl Reference {
             Named::Captured(Captured::Paid { payment, part }) => {
                 scope.paid.contains_key(&(*payment, *part))
             }
+            // A body with its own block observes its own pair.
+            Named::Captured(Captured::PairOther) => scope.pair.is_some(),
             Named::Captured(Captured::Damaged | Captured::Host)
             | Named::Target { .. }
             | Named::Event => true,
@@ -299,7 +312,10 @@ impl Reference {
                 later.delayed_captured = true;
             }
             Some(Named::Captured(
-                captured @ (Captured::Damaged | Captured::Host | Captured::Result(_)),
+                captured @ (Captured::Damaged
+                | Captured::Host
+                | Captured::PairOther
+                | Captured::Result(_)),
             )) => {
                 let value = later.emitter.parameter(ValueType::Target);
                 later.scheduled_object = Some((captured, value));
@@ -375,8 +391,8 @@ impl Reference {
                 object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?,
                 CaptureKind::ChosenValue,
             ),
-            Some(Named::Captured(Captured::Host)) => (
-                object_refs::lower_object(lowering, scope, &Captured::Host.reference())?,
+            Some(Named::Captured(captured @ (Captured::Host | Captured::PairOther))) => (
+                object_refs::lower_object(lowering, scope, &captured.reference())?,
                 CaptureKind::ChosenValue,
             ),
             Some(Named::Captured(captured)) => (

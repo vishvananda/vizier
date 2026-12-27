@@ -6,7 +6,7 @@ use super::{filter, targets, vocabulary};
 use crate::compiler_triggers::{color_predicate, creature_excluding_black};
 use crate::{
     PermanentType, TargetSpecControllerRelation, TargetSpecPredicate, TriggerEventKind,
-    TriggerSubject,
+    TriggerSpec, TriggerSubject,
 };
 use vizier_content_magic::TargetObjectDomain;
 
@@ -97,6 +97,32 @@ fn reversed(event: &ir::EventSpec) -> bool {
     matches!(event, ir::EventSpec::Pair { objects, others, .. }
         if !matches!(objects, ir::ObjectFilter::SameObject(_))
             && matches!(others, ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
+}
+
+/// "Blocks or becomes blocked by" one kind of creature is one observer of
+/// both sides of a pair: no creature is on both sides of one (rules 509.3a
+/// and 509.3d). The frame then holds the other creature of the pair.
+pub(super) fn sides(mut specs: Vec<TriggerSpec>) -> Vec<TriggerSpec> {
+    let [first, second] = specs.as_slice() else {
+        return specs;
+    };
+    let sides = matches!(
+        (first.subject, second.subject),
+        (
+            TriggerSubject::CombatBlocker,
+            TriggerSubject::CombatAttacker
+        ) | (
+            TriggerSubject::CombatAttacker,
+            TriggerSubject::CombatBlocker
+        )
+    );
+    let mut same = second.clone();
+    same.subject = first.subject;
+    if sides && first.event == TriggerEventKind::CombatBlock && *first == same {
+        specs.truncate(1);
+        specs[0].subject = TriggerSubject::Any;
+    }
+    specs
 }
 
 fn block_pair(
