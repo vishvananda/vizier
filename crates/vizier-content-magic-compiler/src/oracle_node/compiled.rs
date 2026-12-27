@@ -298,7 +298,6 @@ fn compiled_node(
             if let Some(program) = &condition {
                 ruleset.verify(program)?;
             }
-            let zones = zones.unwrap_or_else(|| vec![crate::AbilityZone::Battlefield]);
             let payment = body.payment.as_deref().cloned();
             let mana_restriction = body.mana_restriction;
             let NodeTrigger {
@@ -313,14 +312,7 @@ fn compiled_node(
             std::iter::once(spec)
                 .chain(alternatives)
                 .map(|spec| {
-                    // Only the exiled card observes a haunted creature dying.
-                    let active_zones = if spec.observation_condition
-                        == Some(crate::TriggerObservationCondition::HauntedCreatureDies)
-                    {
-                        vec![crate::AbilityZone::Exile]
-                    } else {
-                        zones.clone()
-                    };
+                    let active_zones = event_zones(&spec, zones.as_deref());
                     compiled_body(
                         printed.clone(),
                         NODE_TRIGGERED,
@@ -586,6 +578,32 @@ fn compiled_node(
             })
         }
     }
+}
+
+/// The zones in which the trigger of one event of an ability functions.
+fn event_zones(
+    spec: &crate::TriggerSpec,
+    stated: Option<&[crate::AbilityZone]>,
+) -> Vec<crate::AbilityZone> {
+    use crate::AbilityZone as Zone;
+    // Only the exiled card observes a haunted creature dying.
+    if spec.observation_condition == Some(crate::TriggerObservationCondition::HauntedCreatureDies) {
+        return vec![Zone::Exile];
+    }
+    if let Some(stated) = stated {
+        return stated.to_vec();
+    }
+    // A card that arrives from a hand or a library sees that from the
+    // graveyard, also where the same ability has a departure from the
+    // battlefield among its events (rules 113.6k and 603.6c).
+    if spec.event == crate::TriggerEventKind::ZoneChange
+        && spec.subject == crate::TriggerSubject::Source
+        && matches!(spec.from_zone, Some(Zone::Hand | Zone::Library))
+        && spec.to_zone == Some(Zone::Graveyard)
+    {
+        return vec![Zone::Graveyard];
+    }
+    vec![Zone::Battlefield]
 }
 
 /// The condition program of a static ability, wherever its changes hold it.

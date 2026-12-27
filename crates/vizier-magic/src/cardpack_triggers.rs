@@ -41,14 +41,17 @@ fn graveyard_arrival_observer(ability: &AbilityDefinition) -> bool {
         })
 }
 
-/// Whether the card waits for its own arrival in a graveyard, from anywhere
-/// or from a library (rule 603.6c).
+/// Whether the card waits for its own arrival in a graveyard, from anywhere,
+/// from a hand or from a library (rule 603.6c).
 fn graveyard_self_arrival_observer(ability: &AbilityDefinition) -> bool {
     ability.active_zones.zones == [AbilityZone::Graveyard]
         && ability.trigger.as_ref().is_some_and(|trigger| {
             trigger.observes(TriggerEventKind::ZoneChange)
                 && trigger.to_zone == Some(AbilityZone::Graveyard)
-                && matches!(trigger.from_zone, None | Some(AbilityZone::Library))
+                && matches!(
+                    trigger.from_zone,
+                    None | Some(AbilityZone::Hand | AbilityZone::Library)
+                )
                 && trigger.subject == TriggerSubject::Source
         })
 }
