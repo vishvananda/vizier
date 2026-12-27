@@ -1668,6 +1668,7 @@ fn render_evasion_restriction(
         | StaticRestriction::PlayersTopCardsRevealed
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerDamageKeepsLife
+        | StaticRestriction::ControllerGainsLifeFromRadiation
         | StaticRestriction::ControllerHasHexproof
         | StaticRestriction::PlayersHaveHexproof
         | StaticRestriction::ControllerIgnoresOpponentsHexproof

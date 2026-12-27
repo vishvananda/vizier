@@ -17,6 +17,9 @@ pub(super) fn render(
         StaticRestriction::PlayersTopCardsRevealed => {
             "Players play with the top card of their libraries revealed."
         }
+        StaticRestriction::ControllerGainsLifeFromRadiation => {
+            "You gain life rather than lose life from radiation."
+        }
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
         StaticRestriction::PlayersHaveHexproof => "Players have hexproof.",
         StaticRestriction::PlayersHandsRevealed => "Players play with their hands revealed.",

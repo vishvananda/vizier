@@ -1160,6 +1160,7 @@ impl MagicEngine {
                 | StaticRestriction::MaximumHandSize { .. }
                 | StaticRestriction::EffectDiscardMayTopdeck
                 | StaticRestriction::ControllerDamageKeepsLife
+                | StaticRestriction::ControllerGainsLifeFromRadiation
                 | StaticRestriction::ControllerHasHexproof
                 | StaticRestriction::PlayersHaveHexproof
                 | StaticRestriction::ControllerIgnoresOpponentsHexproof

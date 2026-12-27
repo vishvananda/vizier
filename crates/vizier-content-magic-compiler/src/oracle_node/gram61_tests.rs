@@ -44,3 +44,11 @@ fn the_first_spell_of_a_turn_can_get_casualty() {
         NodeCapability::Engine("no granted spell ability for one spell by its ordinal"),
     );
 }
+
+#[test]
+fn radiation_can_give_life_to_its_controller() {
+    lowers(
+        "Creature \u{2014} Mutant",
+        "You gain life rather than lose life from radiation.",
+    );
+}
