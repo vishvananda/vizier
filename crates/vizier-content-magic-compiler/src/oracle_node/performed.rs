@@ -136,7 +136,14 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         Some((CONJURED, one))
     } else if matches!(operation, ir::Operation::DealDamage { .. }) {
         Some((vizier_rules::PERFORMED_DAMAGE_CAPTURE, false))
-    } else if matches!(operation, ir::Operation::PutCounters { .. }) {
+    } else if matches!(
+        operation,
+        ir::Operation::PutCounters { .. }
+            | ir::Operation::Keyword {
+                action: ir::KeywordAction::Proliferate { .. },
+                ..
+            }
+    ) {
         Some((vizier_rules::PERFORMED_COUNTERED_CAPTURE, false))
     } else if matches!(operation, ir::Operation::MoveCounters { .. }) {
         // "Counters moved this way" are those that left.
