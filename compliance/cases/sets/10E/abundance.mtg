@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.10E.abundance";
+case = "Abundance replaces each draw of Divination: a nonland card for the first, with the lands put on the bottom, and a land card for the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E"];
+covers = ["614.1a", "121.2", "701.20a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "eccc9a54-2b56-4a02-9926-258d5b2e25fb" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $g { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; } }
+}
+
+actions {
+  A cast $d;
+  A choose for $a choice 0 = true;
+  A choose for $a choice 0 = 2;
+  A choose for $a choice 0 = ordered [$f, $g];
+  A choose for $a choice 0 = true;
+  A choose for $a choice 0 = 1;
+}
