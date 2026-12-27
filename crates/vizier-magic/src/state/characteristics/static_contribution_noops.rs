@@ -76,6 +76,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::SetBasicLandType(_)
             | StaticOperation::SetNonbasicLandType(_)
             | StaticOperation::SetCapturedCreatureType { .. }
+            | StaticOperation::AddCapturedSubtype { .. }
             | StaticOperation::ChangeCapturedCardTypes { .. }
             | StaticOperation::ChangeSelectedCardTypes { .. }
             | StaticOperation::SetColorSet(_)
@@ -176,6 +177,7 @@ pub(super) fn is_captured_or_entry(operation: &StaticOperation) -> bool {
             | StaticOperation::SetCapturedColors { .. }
             | StaticOperation::SetCapturedController { .. }
             | StaticOperation::SetCapturedCreatureType { .. }
+            | StaticOperation::AddCapturedSubtype { .. }
             | StaticOperation::ChangeCapturedCardTypes { .. }
             | StaticOperation::SetCapturedBasePowerToughnessToManaValue { .. }
             | StaticOperation::CanAttackAsThoughNoDefenderForTarget { .. }

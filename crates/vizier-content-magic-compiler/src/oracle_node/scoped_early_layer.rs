@@ -23,6 +23,7 @@ fn in_early_layer(operation: &vizier_rules::Operation) -> bool {
                 | Kind::SetControllerToCapturedPlayer
                 | Kind::SetControllerToMonarch
                 | Kind::SetCreatureType
+                | Kind::AddChosenSubtype
                 | Kind::SetCreatureTypesFromSet
                 | Kind::SetBasicLandType
                 | Kind::SetNonbasicLandType
@@ -90,6 +91,7 @@ fn waits_for_dependencies(operation: &vizier_rules::Operation) -> bool {
                 | Kind::SetSourceChosenColor
                 | Kind::AddSourceChosenColor
                 | Kind::SetCreatureType
+                | Kind::AddChosenSubtype
                 | Kind::SetCreatureTypesFromSet
                 | Kind::SetBasicLandType
                 | Kind::SetNonbasicLandType

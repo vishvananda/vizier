@@ -28,6 +28,7 @@ impl StaticOperation {
             | Self::SetCapturedColors { target_capture, .. }
             | Self::SetCapturedController { target_capture, .. }
             | Self::SetCapturedCreatureType { target_capture, .. }
+            | Self::AddCapturedSubtype { target_capture, .. }
             | Self::ChangeCapturedCardTypes { target_capture, .. }
             | Self::SetCapturedBasePowerToughnessToManaValue { target_capture }
             | Self::ModifyConstantPowerToughness { target_capture, .. }

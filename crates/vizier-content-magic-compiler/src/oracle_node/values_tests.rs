@@ -113,6 +113,10 @@ fn a_chosen_color_or_creature_type_stands_where_the_text_puts_it() {
             "Creature — Elf Wizard",
             "When Node Probe enters, choose a creature type. Creatures of the chosen type get +2/+2 until end of turn.",
         ),
+        (
+            "Creature — Bird",
+            "{T}: Choose a creature type. Target creature becomes that type in addition to its other types until end of turn.",
+        ),
     ]);
 }
 
@@ -147,11 +151,6 @@ fn a_chosen_basic_land_type_is_captured_as_a_type() {
 
 #[test]
 fn a_choice_that_the_engine_cannot_ask_or_apply_names_the_gap() {
-    refuses(
-        "Creature — Bird",
-        "{T}: Choose a creature type. Target creature becomes that type in addition to its other types until end of turn.",
-        "chosen type in addition to the other types",
-    );
     refuses(
         "Creature — Wizard",
         "{T}: Choose a basic land type. Draw a card.",
