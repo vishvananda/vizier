@@ -647,6 +647,25 @@ fn record_drawn_card(
     *entry = entry.saturating_add(1);
 }
 
+/// Whether a prohibition or a limit stops the next card that `player` would
+/// draw (rules 101.2 and 614.17c).
+pub(super) fn cant_draw(engine: &MagicEngine, player: PlayerId) -> Result<bool, EngineFault> {
+    if super::prohibition::player_prohibited(
+        engine.rules_query(),
+        player,
+        super::prohibition::PlayerAct::Draw,
+    )? {
+        return Ok(true);
+    }
+    if !engine.pack.catalog().programs.has_draw_limits() {
+        return Ok(false);
+    }
+    let drawn = engine
+        .player(player)
+        .map_or(0, |value| value.turn_usage.cards_drawn.get());
+    Ok(draw_limit_for(engine, player).is_some_and(|limit| drawn >= limit))
+}
+
 fn draw_limit_for(engine: &MagicEngine, player: vizier_core::PlayerId) -> Option<i64> {
     let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
     let mut limit: Option<i64> = None;

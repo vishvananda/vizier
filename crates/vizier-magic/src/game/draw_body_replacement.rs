@@ -30,7 +30,9 @@ pub(super) fn plan(
     let mut records = Vec::new();
     let mut taken = Vec::new();
     for instruction in &mut plan.draws {
-        if instruction.count <= 0 {
+        // A draw that can't happen is not replaced (rule 614.17c).
+        if instruction.count <= 0 || super::skip_replacement::cant_draw(engine, instruction.player)?
+        {
             continue;
         }
         let Some((id, effect)) = next(engine, instruction.player, &used) else {
