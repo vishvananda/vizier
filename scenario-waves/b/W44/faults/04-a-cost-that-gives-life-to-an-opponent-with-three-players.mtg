@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w44.a_cost_that_gives_life_to_an_opponent_with_three_players";
+case = "In a game with three players A casts Invigorate for its other cost, and one opponent gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "9264c198-76c7-4ac0-9334-37c691de1b54" as $card { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A choose for $card choice 0 = B;
+}

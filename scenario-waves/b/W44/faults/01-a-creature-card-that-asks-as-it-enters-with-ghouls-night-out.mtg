@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w44.a_creature_card_that_asks_as_it_enters_with_ghouls_night_out";
+case = "Ghouls' Night Out returns a Clone that enters as a copy of Hill Giant, as a black Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "cc9f9f14-a11c-4e33-9e11-8bf6ef13cf2b" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $host { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $clone;
+  A choose for $clone choice 0 = $host;
+}
