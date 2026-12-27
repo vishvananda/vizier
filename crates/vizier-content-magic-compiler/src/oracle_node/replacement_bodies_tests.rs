@@ -1,7 +1,6 @@
 //! Replacement events, conditional entry counters, described prevention and
 //! coin outcome bodies: one accepted reading and its near misses.
 
-use super::NodeCapability;
 use crate::CardSource;
 use crate::gather::Gather as _;
 use vizier_rules::{DamageSideForm, ObjectPredicate, Operation};
@@ -32,19 +31,6 @@ fn compiles(type_line: &str, text: &str) {
         .unwrap_or_else(|error| panic!("{text}: {error:?}"));
 }
 
-fn refuses(type_line: &str, text: &str, capability: NodeCapability) {
-    let compiler = crate::OracleGrammarCompiler::shared().expect("grammar");
-    let audits = compiler
-        .audit_nodes(&probe(type_line, text))
-        .unwrap_or_else(|error| panic!("{text}: {error:?}"));
-    let refusals: Vec<_> = audits
-        .iter()
-        .flat_map(|audit| &audit.refusals)
-        .map(|refusal| refusal.capability)
-        .gather();
-    assert!(refusals.contains(&capability), "{text}: {refusals:?}");
-}
-
 /// `event_programs_tests` holds the program of a replaced life gain and its
 /// near misses.
 #[test]
@@ -69,11 +55,10 @@ fn a_state_condition_gates_entry_counters() {
         "Creature — Bear",
         "This creature enters with a +1/+1 counter on it if you control a permanent with mana value 4 or greater.",
     );
-    // "Another" names the entering permanent, which has no verified read.
-    refuses(
+    // "Another" only leaves the entering card out of the count.
+    compiles(
         "Creature — Bear",
         "This creature enters with two -1/-1 counters on it unless you've cast another red spell this turn.",
-        NodeCapability::Engine("an entry condition cannot read the entering permanent"),
     );
 }
 

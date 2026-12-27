@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant-second";
+case = "After another red spell it enters without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Hotheaded Giant"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card;
+  A attack [$card] at B;
+}

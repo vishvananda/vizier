@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant-blue";
+case = "A spell of another color does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Hotheaded Giant"];
+covers = ["614.12", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $blue { owner = A; zone = hand; }
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $blue;
+  A cast $card;
+}
