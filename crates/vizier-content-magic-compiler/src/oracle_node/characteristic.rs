@@ -299,6 +299,19 @@ fn uses_crafted_materials(expr: &CharacteristicExpression) -> bool {
     }
 }
 
+/// "Your" and, in a quoted ability of a token, "its controller's" (rule
+/// 109.5).
+fn source_controller(players: &ir::PlayerSet) -> bool {
+    matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) || matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))
+            if matches!(object.as_ref(), ir::ObjectRef::Source)
+    )
+}
+
 fn bound_expression(
     expr: &ir::Expr,
     entry: Option<crate::EntryValueKind>,
@@ -373,10 +386,7 @@ fn bound_expression(
                 return Some(Count(CharacteristicCount::AllGraveyardArtifactCards));
             }
         }
-        if matches!(
-            players,
-            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-        ) {
+        if source_controller(players) {
             if matches!(filter, ir::ObjectFilter::Any) {
                 return Some(Count(CharacteristicCount::SourceControllerGraveyardCards));
             }
