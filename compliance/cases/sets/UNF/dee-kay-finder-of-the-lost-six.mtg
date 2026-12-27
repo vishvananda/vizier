@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.UNF.dee-kay-finder-of-the-lost-six";
+case = "A roll of 6 returns the chosen creature card from the graveyard of its controller to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 19;
+tags = ["set:UNF", "Dee Kay, Finder of the Lost"];
+covers = ["603.2", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e4a338d5-8cd5-4583-893b-ebbede2280c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $die { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gc { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $die ability printed 2;
+  A choose for $card choice 0 = $gc;
+  A pass priority; B pass priority;
+}

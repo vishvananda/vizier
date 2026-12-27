@@ -1,6 +1,6 @@
 {
  "key": "harness/both/looking-at-a-card-changes-no-fact",
- "cards": 2,
+ "cards": 4,
  "rows": [
   {
    "key": "harness/both/looking-at-a-card-changes-no-fact",
@@ -34,6 +34,40 @@
    "observed": "native: the case passes, and `scn check` finds: C1-blank set.LEG.field-of-dreams-face: passes when the card has no text; C1-blank set.LEG.field-of-dreams: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"Players play with the top card of their libraries revealed.\"",
    "check_sha": "b143535b1e383a2b",
    "mtg_sha": "f61b3ce9366b3b39",
+   "state": "open"
+  },
+  {
+   "key": "harness/both/looking-at-a-card-changes-no-fact",
+   "kind": "harness",
+   "card": "d2e647ac-717f-46e6-baa8-6a793e7bdc32",
+   "name": "Telepathy",
+   "case": "set.M10.telepathy",
+   "task": "B1161",
+   "kit": "B39",
+   "catalog_hash": "d0fb6773eb8895f85d47591eac37014948d1a45c7da0604440a38c86f22ce878",
+   "boundary": "both",
+   "rule": "400.2",
+   "note": "No fact can show a revealed hand. Tried: a refused Murder that names the creature card in the opponent's hand (refused illegal_target_decision on both boundaries), but scn check finds no case that fails when the text is taken away (C2-point). ./scn form has no reveal-hand answer that helps.",
+   "observed": "native: the case passes, and `scn check` finds: L6-proof no row in proof.jsonl; C1-blank set.M10.telepathy-partner: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"Your opponents play with their hands revealed.\"",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "d4e8f31effd3f0fd",
+   "state": "open"
+  },
+  {
+   "key": "harness/both/looking-at-a-card-changes-no-fact",
+   "kind": "harness",
+   "card": "84b28100-ad70-4a78-b557-99f5ef6126a3",
+   "name": "Keeper of the Lens",
+   "case": "set.DTK.keeper-of-the-lens",
+   "task": "B1161",
+   "kit": "B39",
+   "catalog_hash": "b88ea798e370e9e3f82422a4034ed9ab7487f3e7ed8379a9809611a5ee0539d2",
+   "boundary": "both",
+   "rule": "708.5",
+   "note": "Looking at a face-down creature changes no fact and asks no choice, so scn check finds no case that fails without the text. Tried: an opponent casts Fledgling Mawcor face down under the Keeper; a face-down creature is a legal target with or without the text.",
+   "observed": "native: the case passes, and `scn check` finds: L6-proof no row in proof.jsonl; C1-blank set.DTK.keeper-of-the-lens: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"You may look at face-down creatures you don't control any time.\"",
+   "check_sha": "06acf27aacee5706",
+   "mtg_sha": "523cc30e94a95cfc",
    "state": "open"
   }
  ],

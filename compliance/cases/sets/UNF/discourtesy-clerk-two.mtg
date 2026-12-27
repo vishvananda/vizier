@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.UNF.discourtesy-clerk-two";
+case = "With only two Attractions of its own the Clerk does nothing at the end step although the opponent has two more and a third artifact is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Discourtesy Clerk"];
+covers = ["603.4", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0aafaef7-4827-4c80-87db-060f5be803f9" as $card { owner = A; zone = hand; }
+  card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $booth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; lights = [2, 6]; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $booth2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; lights = [2, 6]; }
+  card oracle "cf2cc44e-8134-4b37-bc10-694abb8808f0" as $spin2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; lights = [2, 3, 6]; }
+  zone A.attraction_deck bottom_to_top { card oracle "cf2cc44e-8134-4b37-bc10-694abb8808f0" as $top; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+}

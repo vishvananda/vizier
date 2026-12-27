@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UNF.complaints-clerk-visit";
+case = "A roll of 1 to visit the Attractions creates one white Clown Robot artifact creature token although 1 lights nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["set:UNF", "Complaints Clerk"];
+covers = ["701.52a", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "018627e1-ba32-4452-b3d1-6c2a39759aff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $booth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; lights = [2, 6]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

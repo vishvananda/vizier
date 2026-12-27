@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UNF.dee-kay-finder-of-the-lost-two";
+case = "A roll of 2 makes each of two opponents lose 1 life and its controller gain 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 15;
+tags = ["set:UNF", "Dee Kay, Finder of the Lost"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = {};
+  mana B = {};
+  card oracle "e4a338d5-8cd5-4583-893b-ebbede2280c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $die { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $die ability printed 2;
+}

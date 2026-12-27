@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KLD.liberating-combustion-both";
+case = "Both places are searched, the card is taken from the graveyard, and the library is shuffled all the same";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Liberating Combustion"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "e3b40e34-edad-4838-a4d5-c167037d9ff7" as $card { owner = A; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $novice; card oracle "ae2c89c2-66d6-484a-a176-9ea19e00f445" as $chandra; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; }
+  card oracle "ae2c89c2-66d6-484a-a176-9ea19e00f445" as $grave { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $kami;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $grave;
+}
