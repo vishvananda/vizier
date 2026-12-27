@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.flow65.the_caster_searches_too_and_the_second_search_waits";
+case = "the caster is a target: no card moves and no library shuffles while the second search waits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow65-the_caster_searches_too"];
+covers = ["101.4", "608.2e", "701.24c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "6dfb50d7-359b-4644-90e3-7ecdacee7c12" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $agiant;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aforest;
+  }
+  zone B.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmount;
+  }
+  zone C.library bottom_to_top {
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $cbolt;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cmount;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A, B]; };
+  A choose for $card choice 0 = $agiant;
+  checkpoint;
+  B choose for $card choice 0 = $bgiant;
+}
