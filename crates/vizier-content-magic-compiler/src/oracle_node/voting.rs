@@ -150,6 +150,12 @@ pub(super) fn reveals(scope: &Scope, operation: &ir::Operation) -> bool {
                 kind: ir::ValueKind::Player
             }
         ) && names_players(scope)
+        || matches!(
+            operation,
+            ir::Operation::RevealChoices {
+                kind: ir::ValueKind::Object
+            }
+        ) && matches!(domain, Some(VoteDomain::SecretObjects { .. }))
 }
 
 pub(super) fn card_type(filter: &Filter) -> Option<crate::PermanentType> {
@@ -172,6 +178,16 @@ pub(crate) fn candidates(ballot: &Ballot) -> Option<VotingSelection> {
             types: Vec::new(),
             excluded: vec![card_type(excluded)?],
             not_controller: true,
+        });
+    }
+    if let Ballot::Objects(set) = ballot
+        && let Some(filter @ Filter::CardType(_)) = set.battlefield_filter()
+    {
+        return Some(VotingSelection {
+            region: RegionKind::Battlefield,
+            types: vec![card_type(filter)?],
+            excluded: Vec::new(),
+            not_controller: false,
         });
     }
     if let Ballot::GraveyardCards(Filter::AllOf(parts)) = ballot
@@ -217,13 +233,18 @@ fn domain(ballot: &Ballot) -> Option<(VoteDomain, Option<VotingSelection>)> {
         Ballot::Objects(_) | Ballot::GraveyardCards(_) => {
             Some((VoteDomain::Objects, Some(candidates(ballot)?)))
         }
+        // Only a secret ballot may be left empty.
+        Ballot::UpToOne(set) => Some((
+            VoteDomain::SecretObjects { up_to_one: true },
+            Some(candidates(&Ballot::Objects(set.clone()))?),
+        )),
         Ballot::Colors(options) => Some((colors(options)?, None)),
         Ballot::Players(PlayerSet::All) => Some((VoteDomain::Players { others_only: false }, None)),
         // The voter is the only player that a ballot can bind.
         Ballot::Players(PlayerSet::OthersThan(ir::PlayerRef::Bound(_))) => {
             Some((VoteDomain::Players { others_only: true }, None))
         }
-        Ballot::Players(_) | Ballot::UpToOne(_) | Ballot::Words(_) => None,
+        Ballot::Players(_) | Ballot::Words(_) => None,
     }
 }
 
@@ -267,19 +288,30 @@ pub(super) fn begin(
     }
     let (domain, selection) = domain(ballot)
         // A public vote for a player has no tally yet.
-        .filter(|(domain, _)| secret.is_some() || !matches!(domain, VoteDomain::Players { .. }))
+        .filter(|(domain, _)| {
+            secret.is_some()
+                || !matches!(
+                    domain,
+                    VoteDomain::Players { .. } | VoteDomain::SecretObjects { .. }
+                )
+        })
         .ok_or_else(|| {
             lowering.refuse("Ballot", ballot, NodeCapability::Engine(domain_gap(ballot)))
         })?;
     let domain = match (secret, domain) {
-        (None, domain) | (Some(false), domain @ VoteDomain::Players { .. }) => domain,
+        (None, domain)
+        | (Some(false), domain @ (VoteDomain::Players { .. } | VoteDomain::SecretObjects { .. })) => {
+            domain
+        }
         (Some(opponents_only), VoteDomain::Named(names)) => VoteDomain::Secret {
             names,
             opponents_only,
         },
+        (Some(false), VoteDomain::Objects) => VoteDomain::SecretObjects { up_to_one: false },
         (
             Some(_),
             VoteDomain::Objects
+            | VoteDomain::SecretObjects { .. }
             | VoteDomain::Colors(_)
             | VoteDomain::Secret { .. }
             | VoteDomain::Number { .. }
@@ -544,6 +576,31 @@ pub(super) fn tally(
         comparison,
     });
     Ok(out)
+}
+
+/// "If no creature got votes": no voter named an object. An object that was
+/// named and is gone still got its votes.
+pub(super) fn no_votes(scope: &mut Scope) -> Option<Register> {
+    if !matches!(
+        scope.vote.as_deref().map(|vote| &vote.domain),
+        Some(VoteDomain::SecretObjects { .. })
+    ) {
+        return None;
+    }
+    let cast = load(scope, VOTE_FIRST_COUNT_CAPTURE, ValueType::Int);
+    let zero = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::ConstInt {
+        out: zero,
+        value: 0,
+    });
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        left: cast,
+        right: zero,
+        comparison: IntegerComparison::Equal,
+    });
+    Some(out)
 }
 
 pub(super) fn winners(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {

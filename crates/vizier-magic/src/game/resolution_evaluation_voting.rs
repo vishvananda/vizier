@@ -35,9 +35,7 @@ pub(super) fn evaluated_request(
     // before its vote is no candidate of another ballot (rule 113.7a).
     let objects = objects
         .iter()
-        .filter(|object| {
-            *domain == VoteDomain::Objects || !matches!(object, ObjectReference::LastKnown(_))
-        })
+        .filter(|object| domain.over_objects() || !matches!(object, ObjectReference::LastKnown(_)))
         .cloned()
         .collect();
     Some(EvaluationRequest::Vote(Box::new(VotingInstruction {
@@ -159,7 +157,7 @@ pub(in crate::game) fn group(
     request: &VotingInstruction,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
     let voter = *request.ballots.as_ref()?.next_voter()?;
-    if request.domain != VoteDomain::Objects {
+    if !request.domain.over_objects() {
         return None;
     }
     Some((
@@ -216,7 +214,7 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
     if cursor.decision_player != *voter {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    if request.domain == VoteDomain::Objects {
+    if request.domain.over_objects() {
         let (_, expected) =
             group(cursor.subject.object(), request).ok_or(EngineFault::InvalidInFlightChoices)?;
         if !super::object_group::matches_stage(&cursor.stage, &expected) {
@@ -246,7 +244,7 @@ pub(super) fn step(
     let decision = if let Some(voter) = ballots.next_voter() {
         Some((
             *voter,
-            if retained.domain == VoteDomain::Objects {
+            if retained.domain.over_objects() {
                 let (_, group) =
                     group(object, &retained).ok_or(EngineFault::InvalidInFlightChoices)?;
                 InFlightStage::ObjectGroupChoice {
@@ -293,7 +291,7 @@ pub(super) fn step(
                 VoteChoice::Hidden => return Err(EngineFault::InvalidInFlightChoices),
             }
         }
-        if retained.domain == VoteDomain::Objects {
+        if retained.domain.over_objects() {
             evaluation
                 .continuation
                 .state
@@ -316,7 +314,9 @@ pub(super) fn step(
                 .captures
                 .insert(VOTE_OPTIONS_CAPTURE, EvaluationValue::Int(mask));
         }
-        if matches!(retained.domain, VoteDomain::Players { .. }) {
+        if retained.domain.over_objects() {
+            captures::cast_count(view, ballots, evaluation)?;
+        } else if matches!(retained.domain, VoteDomain::Players { .. }) {
             captures::votes_received(view, ballots, evaluation)?;
         } else if matches!(retained.domain, VoteDomain::Number { .. }) {
             captures::extremes(view, ballots, evaluation)?;
@@ -378,7 +378,7 @@ pub(super) fn apply_objects(
         [object] => VoteChoice::Object(ObjectReference::Live(*object)),
         [_, _, ..] => return Err(EngineFault::InvalidInFlightChoices),
     };
-    if request(evaluation)?.domain != VoteDomain::Objects {
+    if !request(evaluation)?.domain.over_objects() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     cast(evaluation, choice)
@@ -439,6 +439,9 @@ pub(in crate::game) fn option_label(engine: &MagicEngine, index: u16) -> Option<
             names.get(usize::from(index)).cloned()
         }
         VoteDomain::Number { .. } => Some(index.to_string()),
-        VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Players { .. } => None,
+        VoteDomain::Objects
+        | VoteDomain::SecretObjects { .. }
+        | VoteDomain::Colors(_)
+        | VoteDomain::Players { .. } => None,
     }
 }

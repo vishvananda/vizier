@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.vault-11-voter-s-dilemma-chapter-one";
+case = "Chapter I creates one Human Soldier for each of the two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 11: Voter's Dilemma"];
+covers = ["714.2b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { white: 2, black: 2 };
+  mana B = {};
+  card oracle "e2c00aff-696c-4b20-acd4-95b71b5f8b10" as $vault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $vault;
+}

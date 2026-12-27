@@ -30,7 +30,7 @@ impl VotingInstruction {
     #[must_use]
     pub fn alternatives(&self) -> Option<Vec<VoteChoice>> {
         let mut alternatives: Vec<VoteChoice> = match &self.domain {
-            VoteDomain::Objects => self
+            VoteDomain::Objects | VoteDomain::SecretObjects { .. } => self
                 .objects
                 .iter()
                 .chain(&self.historical_objects)

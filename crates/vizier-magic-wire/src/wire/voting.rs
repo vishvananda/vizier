@@ -16,6 +16,9 @@ pub(super) fn encode_domain(domain: &VoteDomain) -> proto::VoteDomain {
     proto::VoteDomain {
         kind: Some(match domain {
             VoteDomain::Objects => Kind::Objects(true),
+            VoteDomain::SecretObjects { up_to_one } => Kind::SecretObjects(proto::SecretObjects {
+                up_to_one: *up_to_one,
+            }),
             VoteDomain::Colors(mask) => Kind::Colors(u32::from(*mask)),
             VoteDomain::Named(names) => Kind::Named(proto::VoteNames {
                 names: names.clone(),
@@ -47,6 +50,9 @@ pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, Wir
     let domain = match required(domain.kind, "vote.domain")? {
         Kind::Objects(true) => VoteDomain::Objects,
         Kind::Objects(false) => return Err(invalid()),
+        Kind::SecretObjects(objects) => VoteDomain::SecretObjects {
+            up_to_one: objects.up_to_one,
+        },
         Kind::Colors(mask) => VoteDomain::Colors(u8::try_from(mask).map_err(|_| invalid())?),
         Kind::Named(names) => VoteDomain::Named(names.names),
         Kind::Secret(secret) => VoteDomain::Secret {
