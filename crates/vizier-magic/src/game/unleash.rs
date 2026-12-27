@@ -18,7 +18,8 @@ pub(super) fn apply_entry(
     let TypedValue::Integer(amount) = choice.value else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
-    if !(0..=1).contains(&amount.get()) {
+    // The question bounds the number by the instances of unleash.
+    if amount.get() < 0 {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     if amount != GameInt::ZERO {
