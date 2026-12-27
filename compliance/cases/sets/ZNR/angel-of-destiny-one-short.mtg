@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ZNR.angel-of-destiny-one-short";
+case = "At fourteen over the starting life total the end step ends nobody's game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Angel of Destiny"];
+covers = ["603.4", "510.4"];
+
+state {
+  player A { life = 28; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1 { owner = B; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib0 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib1 { owner = C; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clib2 { owner = C; } }
+  card oracle "02f46271-c90d-4318-9004-74e7bee64a89" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$angel -> B, $bear -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $angel choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

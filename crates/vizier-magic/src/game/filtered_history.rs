@@ -24,11 +24,11 @@ use super::EngineFault;
 use super::evaluator::{PredicateInput, RuntimeQueries, predicate_holds};
 use super::query::RulesQuery;
 use crate::state::{
-    CharacteristicRules, DamageEvent, DamageRecipient, GameInstanceId, GameInt, HistoryDamage,
-    HistoryFactKind, HistoryMove, HistoryObservation, HistoryObservationKind, HistoryRecipient,
-    MagicEventKind, MagicState, ObjectLocation, ObjectReference, ObjectRole, ObjectState,
-    PermanentState, TargetRef, TextWordSubstitution, ZoneChangeBatch, ZoneKind, ZoneMoveReason,
-    ZoneTransition,
+    CharacteristicRules, DamageEvent, DamageRecipient, GameInstanceId, GameInt, Happening,
+    HistoryDamage, HistoryFactKind, HistoryMove, HistoryObservation, HistoryObservationKind,
+    HistoryRecipient, MagicEventKind, MagicState, ObjectLocation, ObjectReference, ObjectRole,
+    ObjectState, PermanentState, TargetRef, TextWordSubstitution, ZoneChangeBatch, ZoneKind,
+    ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -538,6 +538,15 @@ pub(super) fn count(
     } else {
         (inputs, None)
     };
+    // The last input of an attack on a player is that player.
+    let (inputs, attackers) = if moves.event == HistoryEvent::AttackOnPlayer {
+        let (PredicateInput::Player(player), rest) = inputs.split_last()? else {
+            return None;
+        };
+        (rest, Some(attackers_of(query, *player)))
+    } else {
+        (inputs, None)
+    };
     // Each selected source and its total.
     let mut sources = BTreeMap::<u32, i64>::new();
     // The last input of a position is its spell, which no predicate reads.
@@ -573,6 +582,13 @@ pub(super) fn count(
                     .player
                     .is_some_and(|player| to.is_none_or(|to| to == player))
             })
+        {
+            continue;
+        }
+        if let Some(attackers) = &attackers
+            && !object
+                .and_then(|object| query.reference_object(object))
+                .is_some_and(|row| attackers.contains(&row.id))
         {
             continue;
         }
@@ -638,6 +654,22 @@ pub(super) fn count(
         HistoryReduction::DistinctSources => i64::try_from(sources.len()).ok()?,
         HistoryReduction::MostFromOneSource => sources.values().copied().max().unwrap_or(0),
     })
+}
+
+/// The objects that were declared to attack `player` this turn. One pass
+/// over the facts of the turn.
+fn attackers_of(query: RulesQuery<'_>, player: PlayerId) -> BTreeSet<ObjectId> {
+    super::turn_history::this_turn(query)
+        .filter_map(|kind| {
+            if let HistoryFactKind::Happened { object, happening } = kind
+                && *happening == Happening::AttackedPlayer(player)
+            {
+                query.reference_object(object).map(|row| row.id)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 /// The damage dealt this turn to the object the predicate names (rule 120.3).
@@ -770,7 +802,7 @@ fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool 
                 && change.from.is_none()
                 && change.to == Some(HistoryZone::Battlefield)
         }
-        HistoryEvent::Attack => change.attacked,
+        HistoryEvent::Attack | HistoryEvent::AttackOnPlayer => change.attacked,
         // The record of a declaration in this combat is read by itself.
         HistoryEvent::CombatAttack => true,
         HistoryEvent::Sacrifice => change.sacrificed,

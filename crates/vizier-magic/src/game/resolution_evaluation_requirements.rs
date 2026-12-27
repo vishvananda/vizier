@@ -785,7 +785,10 @@ fn can_record(operation: &vizier_rules::Operation, counted: vizier_rules::Histor
     use vizier_rules::{ActionKind, HistoryEvent, HistoryZone, Operation, ProposalKind};
 
     // No instruction declares an attacker (rule 508.4).
-    if matches!(counted, HistoryEvent::Attack | HistoryEvent::CombatAttack) {
+    if matches!(
+        counted,
+        HistoryEvent::Attack | HistoryEvent::AttackOnPlayer | HistoryEvent::CombatAttack
+    ) {
         return false;
     }
     // A spell is cast, and only a cast puts one on the stack.
