@@ -697,6 +697,11 @@ pub(super) fn bind_paid_request(
     {
         return true;
     }
+    // Aftermath is its own permission to cast this half from the graveyard,
+    // and it records no use (rule 702.127a).
+    if !library && !exile && super::aftermath::has(query.pack, face) {
+        return true;
+    }
     let found = grants(
         engine,
         spell.controller,
