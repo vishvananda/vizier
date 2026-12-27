@@ -148,7 +148,8 @@ pub(super) fn member(
     occupied(scope, matched)
 }
 
-fn occupied(scope: &mut Scope, set: Register) -> Register {
+/// Whether the set has a member.
+pub(super) fn occupied(scope: &mut Scope, set: Register) -> Register {
     let size = scope.emitter.register(ValueType::Int);
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query {

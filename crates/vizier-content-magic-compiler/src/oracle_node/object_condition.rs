@@ -34,7 +34,7 @@ use vizier_rules::{
 
 use super::bindings::{Extent, Resolution, Scope, TargetGroup};
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::held_object_test::member;
+use super::held_object_test::{member, occupied};
 use super::{event_subject, filter, flow, move_results, object_test, objects, result_objects};
 
 /// What an instruction moved, for a later "exiled this way".
@@ -739,6 +739,13 @@ fn test(
     })?;
     let mut refuse =
         |gap| Err(lowering.refuse("Condition", condition, NodeCapability::Engine(gap)));
+    // "This way" alone asks whether the move happened. Of an "up to one"
+    // group that is whether the group has its object.
+    if matches!(filter, ir::ObjectFilter::Any)
+        && let Tested::Optional(group) = tested
+    {
+        return Ok((occupied(scope, group.objects), true, false));
+    }
     // "This way" alone asks whether the move happened.
     let Some(predicate) = selection.predicate.filter(|_| selection.zone.is_none()) else {
         return refuse("facts of a tested object that no register holds");
