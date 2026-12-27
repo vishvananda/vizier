@@ -312,6 +312,22 @@ fn resume_draw(
     engine.record_resumed_outcome(key, meta, command, outcome)
 }
 
+/// The player and life of an answer that skips the draw step that is about to
+/// begin, so that the step does not happen at all (rules 500.11 and 614.10).
+pub(super) fn skipped_draw_step(engine: &MagicEngine) -> Option<(PlayerId, i64)> {
+    draw_selections(engine).iter().find_map(|selection| {
+        if selection.selected?.kind != ReplacementChoiceKind::SkipDraw {
+            return None;
+        }
+        match engine.pack.static_restriction(selection.applied_program?)? {
+            StaticRestriction::OptionalSkipDrawStepGainLife { life } => {
+                Some((proposal_player(&selection.proposal), *life))
+            }
+            _ => None,
+        }
+    })
+}
+
 /// The answers that the players have given for the draws in progress.
 fn draw_selections(engine: &MagicEngine) -> &[RuleReplacementSelection] {
     engine

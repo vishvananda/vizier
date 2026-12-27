@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules59.declined_skip_keeps_the_draw_step";
+case = "A keeps the draw step with Fasting, draws a card, and Fasting is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Fasting"];
+covers = ["500.11", "614.10"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0d787c6b-ab82-42c5-b840-8f3a09af30ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}
