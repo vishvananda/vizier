@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.abzan-charm";
+case = "The third mode divides two counters between two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Abzan Charm"];
+covers = ["601.2d", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, green: 1 };
+  mana B = {};
+  card oracle "4137a22c-f793-4e27-a9b2-72740a6e2121" as $charm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $charm choosing { mode_group 1 = [mode 3]; target_group 1 = [$one, $two]; divisions 1 = [1, 1]; };
+  A pass priority;
+  B pass priority;
+}

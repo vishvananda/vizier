@@ -49,6 +49,16 @@ pub fn announced_division_total(
     decoder.announced_division_total().ok()
 }
 
+/// Whether the resolution divides all of a number that the announcement
+/// counts, such as the counters of one chosen mode.
+#[must_use]
+pub fn divides_counted_total(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    resolution_program(catalog, ability)
+        .ok()
+        .and_then(|program| ProgramDecoder::new(program).ok())
+        .is_some_and(|decoder| decoder.divides_counted_total())
+}
+
 /// The amount an ability's resolution deals to its one validated target:
 /// the typed reading the class compiler and the renderer share.
 pub(crate) fn decode_targeted_damage(

@@ -86,8 +86,8 @@ fn valid_unannounced_modal_resolution(
     }
 }
 
-/// The ability with the program of the form that a casting fact selected:
-/// each form divides its own total (rules 601.2b and 601.2d).
+/// The ability with the program of its one chosen mode or casting form: each
+/// divides its own total (rules 601.2b and 601.2d).
 fn chosen_form<'a>(
     ability: &'a AbilityDefinition,
     choices: &StackChoices,
@@ -95,7 +95,6 @@ fn chosen_form<'a>(
     let form = ability
         .mode_choice
         .as_ref()
-        .filter(|choice| choice.branch.is_some())
         .and_then(|choice| match choices.modes.as_slice() {
             [selected] => choice.modes.iter().find(|mode| mode.ordinal == selected.0),
             [] | [_, _, ..] => None,
@@ -1391,7 +1390,12 @@ impl MagicEngine {
                 vizier_content_magic::AbilityTrait::DistributesCountAmongTargets
                     | vizier_content_magic::AbilityTrait::DistributesUpToCountAmongTargets
             )
-        }) {
+        }) || ability.mode_choice.is_some()
+            && vizier_content_magic::divides_counted_total(
+                self.pack.catalog(),
+                &chosen_form(ability, choices),
+            )
+        {
             // The group offers at most as many targets as the counted
             // number, which is the number that is divided.
             let total = self
