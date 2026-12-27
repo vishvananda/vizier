@@ -1,13 +1,17 @@
 //! A single chosen permanent as the cost of a mana source in another payment.
 
+use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::{AbilityDefinition, ActivationTracking, AdditionalCostDefinition};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::super::in_flight::InFlightSubject;
+use super::super::mana::{ManaSpendPermissions, color_kind};
+use super::super::payment_requirement::requirement_amount;
 use super::super::{AbilityActivation, MagicEngine, ManaAbilityActivation};
 use super::{PlanGoal, PlanSources};
 use crate::state::{
-    LastKnownId, ManaRequirement, ObjectReference, StackChoices, ZoneChangeRequest, ZoneKind,
+    LastKnownId, ManaKind, ManaRequirement, ManaUnit, ObjectReference, StackChoices,
+    ZoneChangeRequest, ZoneKind,
 };
 
 pub(in crate::game) fn supported(ability: &AbilityDefinition) -> bool {
@@ -87,14 +91,17 @@ fn repeatable(engine: &MagicEngine, activation: ManaAbilityActivation) -> bool {
 }
 
 /// The most sacrifices that the test of a payment tries together.
-const MAXIMUM_SACRIFICES: usize = 8;
+const MAXIMUM_SACRIFICES: usize = 16;
 
 /// Whether the player can pay with mana abilities that sacrifice a permanent
 /// (rules 601.2g and 605.3a). The plan of a payment never chooses a
 /// permanent to sacrifice, so this test names the choices for it.
 ///
-/// Work: nothing without such a source. Else one plan for each multiset of at
-/// most `MAXIMUM_SACRIFICES` abilities and kinds of mana.
+/// Work: nothing without such a source, and nothing more when the sacrifices
+/// cannot give enough mana. Else one plan for each multiset of shapes. The
+/// abilities that give the same mana the cost can use are one shape, and a
+/// multiset is no larger than the mana that the cost asks, the permanents to
+/// sacrifice, or `MAXIMUM_SACRIFICES`.
 pub(super) fn can_pay(
     engine: &MagicEngine,
     player: PlayerId,
@@ -113,15 +120,15 @@ pub(super) fn can_pay(
     if offers.is_empty() {
         return false;
     }
-    let mut shapes = Vec::<ManaAbilityActivation>::new();
-    for offer in &offers {
-        let shape = ManaAbilityActivation {
-            sacrifice: None,
-            ..*offer
-        };
-        if !shapes.contains(&shape) {
-            shapes.push(shape);
-        }
+    let asked = Asked::of(engine, player, subject, requirements);
+    let victims = offers
+        .iter()
+        .filter_map(|offer| offer.sacrifice)
+        .collect::<BTreeSet<_>>();
+    let limit = asked.total.min(victims.len()).min(MAXIMUM_SACRIFICES);
+    let shapes = shapes(engine, &offers, &asked);
+    if !asked.within_reach(engine, player, subject, &shapes, limit) {
+        return false;
     }
     let test = Test {
         engine,
@@ -131,8 +138,160 @@ pub(super) fn can_pay(
         reserved_tap,
         offers,
         shapes,
+        limit,
     };
     test.extend(&mut Vec::new(), 0)
+}
+
+/// What one activation gives, as far as the cost can tell kinds apart. `None`
+/// stands for each kind that only a generic part of the cost takes.
+type Yield = Vec<(Option<ManaKind>, i64, bool)>;
+
+/// The abilities that give the same mana to this cost.
+struct Shape {
+    gives: Yield,
+    abilities: Vec<ManaAbilityActivation>,
+}
+
+/// What the cost asks of the mana.
+struct Asked {
+    total: usize,
+    /// The mana of the parts that name a color.
+    colored: i64,
+    kinds: BTreeSet<ManaKind>,
+    generic: bool,
+    /// Whether each kind of mana pays only for its own kind.
+    strict: bool,
+}
+
+impl Asked {
+    fn of(
+        engine: &MagicEngine,
+        player: PlayerId,
+        subject: InFlightSubject,
+        requirements: &[ManaRequirement],
+    ) -> Self {
+        let mut asked = Self {
+            total: 0,
+            colored: 0,
+            kinds: BTreeSet::new(),
+            generic: false,
+            strict: engine.mana_spend_permissions_for_subject(player, subject)
+                == ManaSpendPermissions::default(),
+        };
+        for requirement in requirements {
+            let amount = requirement_amount(*requirement).get();
+            asked.total = asked
+                .total
+                .saturating_add(usize::try_from(amount).unwrap_or(0));
+            match *requirement {
+                ManaRequirement::Generic(_) | ManaRequirement::Snow(_) => asked.generic = true,
+                ManaRequirement::Colored(color, _) => {
+                    asked.colored = asked.colored.saturating_add(amount);
+                    asked.kinds.insert(color_kind(color));
+                }
+                ManaRequirement::Hybrid(first, second, _) => {
+                    asked.colored = asked.colored.saturating_add(amount);
+                    asked.kinds.extend([color_kind(first), color_kind(second)]);
+                }
+                ManaRequirement::Colorless(_) => {
+                    asked.kinds.insert(ManaKind::Colorless);
+                }
+            }
+        }
+        asked
+    }
+
+    /// Whether `limit` sacrifices beside the other sources could give enough
+    /// mana, and enough colored mana. An upper bound: it counts each other
+    /// source as giving its most to any part.
+    fn within_reach(
+        &self,
+        engine: &MagicEngine,
+        player: PlayerId,
+        subject: InFlightSubject,
+        shapes: &[Shape],
+        limit: usize,
+    ) -> bool {
+        let amount = |units: &[ManaUnit]| -> i64 { units.iter().map(|u| u.amount.get()).sum() };
+        let mut others = BTreeMap::<ObjectId, i64>::new();
+        for offer in engine.payment_mana_candidates(player, subject, false) {
+            let given = engine.mana_units(offer).map_or(0, |units| amount(&units));
+            let most = others.entry(offer.source).or_default();
+            *most = given.max(*most);
+        }
+        let pool = engine.player(player).map_or(0, |state| amount(&state.mana));
+        let others = others.values().sum::<i64>().saturating_add(pool);
+        let most = |colored: bool| {
+            let one = shapes
+                .iter()
+                .map(|shape| {
+                    shape
+                        .gives
+                        .iter()
+                        .filter(|(kind, ..)| {
+                            !colored || kind.is_some_and(|kind| kind != ManaKind::Colorless)
+                        })
+                        .map(|(_, given, _)| *given)
+                        .sum::<i64>()
+                })
+                .max()
+                .unwrap_or(0);
+            one.saturating_mul(i64::try_from(limit).unwrap_or(i64::MAX))
+                .saturating_add(others)
+        };
+        i64::try_from(self.total).is_ok_and(|total| total <= most(false))
+            && (!self.strict || self.colored <= most(true))
+    }
+}
+
+/// The shapes of the offered abilities. An ability that the cost cannot use
+/// has none.
+fn shapes(engine: &MagicEngine, offers: &[ManaAbilityActivation], asked: &Asked) -> Vec<Shape> {
+    let mut shapes = Vec::<Shape>::new();
+    let mut seen = Vec::<ManaAbilityActivation>::new();
+    for offer in offers {
+        let ability = ManaAbilityActivation {
+            sacrifice: None,
+            ..*offer
+        };
+        if seen.contains(&ability) {
+            continue;
+        }
+        seen.push(ability);
+        let Some(units) = engine.mana_units(*offer) else {
+            continue;
+        };
+        let mut gives = units
+            .iter()
+            .map(|unit| {
+                let told = !asked.strict || asked.kinds.contains(&unit.kind);
+                (told.then_some(unit.kind), unit.amount.get(), unit.snow)
+            })
+            .collect::<Yield>();
+        gives.sort_unstable();
+        if !asked.generic && gives.iter().all(|(kind, ..)| kind.is_none()) {
+            continue;
+        }
+        let same = shapes.iter_mut().find(|shape| {
+            shape.gives == gives
+                && repeatable(engine, *offer)
+                && shape.abilities.iter().all(|other| {
+                    offers
+                        .iter()
+                        .find(|named| named.source == other.source)
+                        .is_some_and(|named| repeatable(engine, *named))
+                })
+        });
+        match same {
+            Some(shape) => shape.abilities.push(ability),
+            None => shapes.push(Shape {
+                gives,
+                abilities: vec![ability],
+            }),
+        }
+    }
+    shapes
 }
 
 struct Test<'a> {
@@ -142,23 +301,24 @@ struct Test<'a> {
     requirements: &'a [ManaRequirement],
     reserved_tap: Option<ObjectId>,
     offers: Vec<ManaAbilityActivation>,
-    shapes: Vec<ManaAbilityActivation>,
+    shapes: Vec<Shape>,
+    limit: usize,
 }
 
 impl Test<'_> {
     fn extend(&self, selected: &mut Vec<ManaAbilityActivation>, first: usize) -> bool {
-        if selected.len() == MAXIMUM_SACRIFICES {
+        if selected.len() >= self.limit {
             return false;
         }
         (first..self.shapes.len()).any(|index| {
+            let abilities = &self.shapes[index].abilities;
             let next = self.offers.iter().copied().find(|offer| {
-                ManaAbilityActivation {
+                abilities.contains(&ManaAbilityActivation {
                     sacrifice: None,
                     ..*offer
-                } == self.shapes[index]
-                    && self
-                        .engine
-                        .mana_source_compatible_with_sequence(*offer, selected)
+                }) && self
+                    .engine
+                    .mana_source_compatible_with_sequence(*offer, selected)
             });
             let Some(next) = next else {
                 return false;
