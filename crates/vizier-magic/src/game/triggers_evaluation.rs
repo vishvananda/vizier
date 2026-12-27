@@ -425,6 +425,14 @@ fn triggered_parameters(
         definition,
         &ability.captured,
     );
+    // The grantor follows the values of the event, and only the parameter
+    // that the program states reads it.
+    let granting = vizier_content_magic::granting_object::parameter(program);
+    let (captured, grantor) = match (granting, captured.split_last()) {
+        (None, _) => (captured, None),
+        (Some(_), Some((TypedValue::Object(grantor), rest))) => (rest, Some(grantor)),
+        (Some(_), _) => return None,
+    };
     // An event body of a prevention reads its target from the record.
     let mut targets = ability
         .choices
@@ -633,7 +641,9 @@ fn triggered_parameters(
                 Some(RuntimeValue::Player(player))
             }
             ValueType::Object => {
-                let object = if attached_entry_power_damage_program::is_program(program) {
+                let object = if granting == Some(*parameter) {
+                    grantor?.clone()
+                } else if attached_entry_power_damage_program::is_program(program) {
                     attached
                         .map(ObjectReference::Live)
                         .or_else(|| objects.next())?

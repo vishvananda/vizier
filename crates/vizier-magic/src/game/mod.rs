@@ -976,6 +976,7 @@ mod semantic_setup;
 mod setup;
 mod variant_deck;
 pub use setup::HandSizeSetup;
+mod granted_grantor;
 mod token_attachment_counters;
 pub use puzzle::{PuzzleCard, PuzzleSetup, PuzzleSetupError};
 mod compleated;

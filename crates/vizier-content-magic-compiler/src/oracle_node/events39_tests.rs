@@ -35,12 +35,16 @@ fn an_activated_ability_acts_with_the_permanent_that_grants_it() {
     }
 }
 
-/// A trigger keeps no record of the permanent that granted it.
+/// Rule 201.5a: a granted trigger names the granting permanent too.
 #[test]
-fn a_granted_trigger_does_not_name_its_grantor() {
+fn a_granted_trigger_names_its_grantor() {
     let text = "Equipped creature has \"Whenever this creature attacks, put a charge \
                 counter on Test Torch.\"\nEquip {1}";
-    assert!(compile("Artifact — Equipment", text).is_err());
+    let card =
+        compile("Artifact — Equipment", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    assert!(card.abilities.iter().any(|ability| {
+        vizier_content_magic::granting_object::parameter(&ability.program).is_some()
+    }));
 }
 
 /// Rule 201.5a: after the cost unattaches its grantor, "it" is the grantor.

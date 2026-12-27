@@ -21,7 +21,7 @@ use vizier_rules::{
 };
 
 use super::bindings::{EventAmount, EventPlayer, Resolution, Scope};
-use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability};
 use super::event_subject::{self, ObservedPermanent};
 use super::frame::{NodeAbility, NodeBody, NodeTriggered, payment_reflexive};
 use super::receipt_value::{self, Lifted, Lifting};
@@ -403,12 +403,7 @@ fn created(
                 .ok_or_else(|| refuse(lowering, operation, "reflexive intervening condition"))
         })
         .transpose()?;
-    if child.payment.is_some() || child.scheduled.is_some() {
-        return Err(refuse(lowering, operation, "staged reflexive trigger"));
-    }
-    if child.cast_spell.is_some() {
-        return Err(refuse(lowering, operation, "cast in a reflexive trigger"));
-    }
+    check_child(lowering, operation, &child)?;
     // Both would give their granted abilities the ordinals of one line.
     if !child.continuous_grants.is_empty() && !scope.continuous_grants.is_empty() {
         return Err(refuse(lowering, operation, "grants of both abilities"));
@@ -581,6 +576,25 @@ fn readable(scope: &Scope, performed: Option<u32>, given: Option<Given>) -> Lift
         .with_amount(scope.damage_amount)
 }
 
+/// The bodies that no queued reflexive trigger can run.
+fn check_child(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+    child: &NodeBody,
+) -> Lowered<()> {
+    let slot = if child.payment.is_some() || child.scheduled.is_some() {
+        "staged reflexive trigger"
+    } else if child.cast_spell.is_some() {
+        "cast in a reflexive trigger"
+    } else if vizier_content_magic::granting_object::parameter(&child.program).is_some() {
+        // The engine captures a grantor only as an ordinary event triggers.
+        "grantor in a reflexive trigger"
+    } else {
+        return Ok(());
+    };
+    Err(refuse(lowering, operation, slot))
+}
+
 /// Put the one object parameter of the child before its targets: the captures
 /// of a trigger precede the announced targets in the input list.
 fn object_first(
@@ -669,8 +683,6 @@ fn check_creator(
     );
     let slot = if !resolves && !mode {
         "reflexive trigger of this resolution"
-    } else if lowering.origin == AbilityOrigin::Granted {
-        "granted reflexive trigger"
     } else if scope.mana_productions != 0 {
         "reflexive trigger in a mana ability"
     } else if scope.scheduled.is_some() {
