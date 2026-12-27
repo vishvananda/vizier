@@ -138,6 +138,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::DrawCard
+        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::LifeGain
         | TriggerEventKind::LifeChange
         | TriggerEventKind::PlayerAction(_)
@@ -163,7 +164,6 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::AnyCountersRemoved
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::BecomesMonstrous
-        | TriggerEventKind::AbilityActivated
         | TriggerEventKind::BecomesUntapped
         | TriggerEventKind::ControllerChanged
         | TriggerEventKind::BecomesTarget
