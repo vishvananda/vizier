@@ -152,20 +152,11 @@ pub(super) fn pays_a_card_cost(spell: &crate::state::SpellState) -> bool {
             super::freerunning::RULE,
             super::spectacle::RULE,
             super::impending::IMPENDING_CAST,
+            super::overload::OVERLOAD_CAST,
+            super::casting_form::CLEAVE_CAST,
+            super::casting_form::AWAKEN_CAST,
         ]
         .contains(&rule)
-        || names_only_the_cost(spell.cast_via)
-}
-
-/// Whether nothing reads this method once the spell has been announced with
-/// its form, so that the method of an exiling permission can take its place.
-pub(super) fn names_only_the_cost(method: CastMethod) -> bool {
-    matches!(method, CastMethod::Alternative(rule) if [
-        super::overload::OVERLOAD_CAST,
-        super::casting_form::CLEAVE_CAST,
-        super::casting_form::AWAKEN_CAST,
-    ]
-    .contains(&rule))
 }
 
 pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {

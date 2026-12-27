@@ -90,6 +90,19 @@ impl Grants {
     pub fn allows_cast(&self) -> bool {
         self.allows_one() || self.timed.is_empty() && self.once.len() + self.termed.len() > 1
     }
+
+    /// Whether one of these permissions keeps the mana cost, so that another
+    /// alternative cost can take its place (rule 118.9a).
+    pub fn keeps_the_mana_cost(&self, pack: &CardPack) -> bool {
+        self.unlimited
+            || !self.once.is_empty()
+            || !self.timed.is_empty()
+            || self.termed.iter().any(|termed| {
+                !termed.terms.life
+                    && !termed.terms.free
+                    && priced(pack, termed.key.ability).is_none()
+            })
+    }
 }
 
 /// The permission rows of one ability, each with its program.
@@ -475,13 +488,35 @@ fn accepts(
     })
 }
 
+/// Whether a permission lets `player` cast the card for its mana cost, which
+/// an alternative cost can then take the place of (rule 118.9a).
+pub(super) fn casts_for_the_mana_cost(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+) -> bool {
+    announced_face(engine, card, false).is_some_and(|face| {
+        let announced = StackChoices::default();
+        cast_grants(engine, player, card, face, &announced).keeps_the_mana_cost(&engine.pack)
+            || super::library_top_permission::is_top(engine, player, card)
+                && super::library_top_permission::type_permission_allows(engine, player, card, face)
+    })
+}
+
 /// Whether a permission of an ability names no kind of card and lets `player`
 /// cast this card from where it is.
 pub(super) fn names_no_kind(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
     zone_of(engine, player, card).is_some_and(|zone| {
         live(engine, player, card, zone, PlayPermission::spells)
             .iter()
-            .any(|permission| marked::face_predicate(&permission.row).is_none())
+            .any(|permission| {
+                marked::face_predicate(&permission.row).is_none()
+                    && !permission.row.permission.terms.life
+                    && !permission.row.permission.terms.free
+                    && permission
+                        .ability
+                        .is_none_or(|ability| priced(&engine.pack, ability).is_none())
+            })
     })
 }
 
