@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTC.frodo-adventurous-hobbit-partner";
+case = "As Frodo enters, a player may find Sam and put him into their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Frodo, Adventurous Hobbit"];
+covers = ["702.124i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+  card oracle "58ee8c10-7be8-4889-944d-13cae0a4166d" as $frodo { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "2837be10-23ad-49d2-943e-b1e00edbbbd9" as $sam; }
+}
+
+actions {
+  A cast $frodo;
+  A choose for $frodo choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $frodo choice 0 = true;
+  A choose for $frodo choice 0 = $sam;
+}

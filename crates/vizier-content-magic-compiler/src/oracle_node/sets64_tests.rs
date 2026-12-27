@@ -36,3 +36,12 @@ fn a_scheduled_sacrifice_keeps_the_host_of_a_sacrificed_equipment() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn a_departed_source_knows_that_it_was_the_ring_bearer() {
+    let audit = super::tests::audit(
+        "Legendary Creature — Halfling Scout",
+        "Whenever this creature attacks, draw a card if this creature is your Ring-bearer.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}

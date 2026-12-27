@@ -47,6 +47,17 @@ fn goaded(query: &RulesQuery<'_>, object: ObjectId) -> Option<bool> {
     Some(!stated.goaders.is_empty())
 }
 
+/// Whether last known information keeps a relation of this kind.
+fn kept(query: &RulesQuery<'_>, id: LastKnownId, kind: RelationKind) -> Option<bool> {
+    let snapshot = query.last_known(id)?;
+    Some(
+        snapshot
+            .relations
+            .iter()
+            .any(|relation| relation.kind == kind),
+    )
+}
+
 pub(super) fn holds(
     query: &RulesQuery<'_>,
     reference: &ObjectReference,
@@ -68,13 +79,12 @@ pub(super) fn holds(
         | ObjectStateFact::Monstrous
         | ObjectStateFact::Saddled
         | ObjectStateFact::OneTarget => recorded_object_state(query.state, object, fact),
-        // A departed object is no one's Ring-bearer (rule 701.54a).
-        ObjectStateFact::RingBearer => {
-            let ObjectReference::Live(_) = reference else {
-                return None;
-            };
-            recorded_object_state(query.state, object, fact)
-        }
+        ObjectStateFact::RingBearer => match reference {
+            ObjectReference::Live(_) => recorded_object_state(query.state, object, fact),
+            // A departed creature was a Ring-bearer if its last known
+            // information says so.
+            ObjectReference::LastKnown(id) => kept(query, *id, RelationKind::RingBearer),
+        },
         // Last known information keeps the attack mark and the time of the
         // entry, and the damage records follow the object to it.
         ObjectStateFact::EnteredThisTurn
