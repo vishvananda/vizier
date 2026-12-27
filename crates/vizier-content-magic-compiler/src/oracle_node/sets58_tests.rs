@@ -66,3 +66,9 @@ fn the_auras_of_a_blocker() {
          attached to that creature.",
     );
 }
+
+/// A guard reads the Adventure that an exiled card shows (rule 715.2).
+#[test]
+fn an_adventure_in_exile_guards_a_static_ability() {
+    creature("This creature has haste as long as you own a card in exile that has an Adventure.");
+}

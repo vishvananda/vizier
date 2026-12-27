@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.howling-galefang-other-owner";
+case = "An Adventure card that the opponent owns in exile gives Howling Galefang no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Howling Galefang"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f12c2b65-4a04-4fab-ae77-973fe5cc823d" as $gale { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = exile; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $theirs { owner = B; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $gale;
+  A attack [$gale] at B;
+}
