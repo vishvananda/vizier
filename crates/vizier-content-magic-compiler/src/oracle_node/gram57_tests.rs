@@ -31,3 +31,11 @@ fn a_sacrificed_creature_bounds_the_target_of_a_once_each_turn_return() {
                 once each turn.";
     assert_eq!(compile("Enchantment", text), Ok(()));
 }
+
+#[test]
+fn a_countered_card_can_be_cast_as_the_counter_resolves() {
+    let text = "When this creature enters, if you cast it, counter target spell. If that spell \
+                is countered this way, exile it instead of putting it into its owner's \
+                graveyard, then you may cast it without paying its mana cost.";
+    assert_eq!(compile("Creature — Dragon", text), Ok(()));
+}
