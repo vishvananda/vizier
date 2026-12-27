@@ -10,6 +10,7 @@ pub(super) const fn is_target_relation_action(kind: ActionKind) -> bool {
             | ActionKind::ReversibleAuraForm
             | ActionKind::AttachSourceToTarget
             | ActionKind::AttachObjects
+            | ActionKind::UnattachObjects
             | ActionKind::DetachSource
             | ActionKind::DetachAttachedObject
     )
@@ -71,6 +72,11 @@ pub(super) fn evaluate_target_relation(
             ProgramEffect::CoreAction(super::CoreActionEffect::AttachObjects {
                 attachments: super::object_set_value(registers, attachments.index)?.to_vec(),
                 target: target_value(registers, target.index)?.clone(),
+            })
+        }
+        (ActionKind::UnattachObjects, [attachments]) => {
+            ProgramEffect::CoreAction(super::CoreActionEffect::UnattachObjects {
+                attachments: super::object_set_value(registers, attachments.index)?.to_vec(),
             })
         }
         _ => return Err(EvaluationError::UnsupportedAction(kind)),

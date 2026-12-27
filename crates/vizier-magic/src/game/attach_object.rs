@@ -106,6 +106,37 @@ pub(super) fn source_events(
     object_events(engine, *attachment_source, *target)
 }
 
+/// The relations that end when each listed permanent becomes unattached (rule
+/// 701.3d). A permanent that is not attached, or that is gone or phased out,
+/// gives none. The work is one pass of the relations.
+pub(super) fn unattach_events(
+    engine: &MagicEngine,
+    attachments: &[ObjectReference],
+) -> Vec<MagicEventKind> {
+    let leaving = attachments
+        .iter()
+        .filter_map(|attachment| match attachment {
+            ObjectReference::Live(member) if is_phased_in_permanent(engine, *member) => {
+                Some(*member)
+            }
+            ObjectReference::Live(_) | ObjectReference::LastKnown(_) => None,
+        })
+        .collect::<BTreeSet<_>>();
+    engine
+        .state
+        .relations()
+        .iter()
+        .filter(|(_, relation)| {
+            relation.kind == RelationKind::Attachment
+                && matches!(relation.from, RelationEndpoint::Object(from) if leaving.contains(&from))
+        })
+        .map(|(_, relation)| MagicEventKind::RelationRemoved {
+            relation: relation.id,
+            before: relation.clone(),
+        })
+        .collect()
+}
+
 /// Each member of the set that can legally be attached to the host moves there
 /// (rules 701.3a, 701.3b). A member that is already there does not move. All
 /// new attachments are one change, and each has a new timestamp (rule 613.7e).
