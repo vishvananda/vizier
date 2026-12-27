@@ -78,6 +78,9 @@ pub(super) fn lower(
             choice,
         )?);
     }
+    scope
+        .searched_owners
+        .insert(result.0, search.library_owner.clone());
     card_sets::found(scope, result.0, &selections);
     if matches!(search.searcher, ir::PlayerRef::AbilityController) {
         card_sets::searched_by_controller(scope, result.0);

@@ -79,3 +79,11 @@ fn a_loop_over_the_target_player_alone_lowers() {
     let text = "Target player discards any number of cards, then draws that many cards.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "That player" after a search is the owner of the zones that it looked
+/// through, also when the number reads the cards that left one of them.
+#[test]
+fn the_owner_of_searched_zones_draws_for_the_exiled_cards() {
+    let text = "As an additional cost to cast this spell, you may collect evidence 6.\nDestroy all creatures. If evidence was collected, exile a card from an opponent's graveyard. Then search its owner's graveyard, hand, and library for any number of cards with that name and exile them. That player shuffles, then draws a card for each card exiled from their hand this way.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+}
