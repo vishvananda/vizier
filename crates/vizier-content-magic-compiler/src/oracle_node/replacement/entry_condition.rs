@@ -235,7 +235,19 @@ struct OtherReads {
     history_of_source: bool,
 }
 
+/// "another ..." leaves the entering card out of what is counted. The card
+/// that has not moved yet is left out as the permanent would be, so this is no
+/// read of it (rule 614.12).
+fn leaves_the_source_out(filter: &ir::ObjectFilter) -> bool {
+    matches!(filter, ir::ObjectFilter::Not(inner)
+        if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source)))
+}
+
 impl Visitor for OtherReads {
+    fn object_filter(&mut self, filter: &ir::ObjectFilter) -> bool {
+        !leaves_the_source_out(filter)
+    }
+
     fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
         if let ir::ObjectSet::Zone { scope, .. } = set {
             let zone = match scope {
@@ -276,6 +288,10 @@ impl Visitor for OtherReads {
 struct SourceRead(bool);
 
 impl Visitor for SourceRead {
+    fn object_filter(&mut self, filter: &ir::ObjectFilter) -> bool {
+        !leaves_the_source_out(filter)
+    }
+
     fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
         self.0 |= matches!(object, ir::ObjectRef::Source);
         true
