@@ -683,6 +683,12 @@ pub(super) fn encode_damage_order_decision(
         decision: Some(core::DecisionId { value: value.id.0 }),
         request: Some(wire::typed_decision::Request::DamageInterception(
             wire::DamageInterceptionSelectionRequest {
+                given: value
+                    .given
+                    .iter()
+                    .copied()
+                    .map(encode_damage_share)
+                    .collect(),
                 options: value
                     .options
                     .iter()
@@ -695,6 +701,7 @@ pub(super) fn encode_damage_order_decision(
                             .map(super::domain_codec::encode_damage_interception_basis),
                         source_definition: option.source_definition.map(encode_card_id),
                         prevention_capacity: option.prevention_capacity,
+                        share: option.share.map(encode_damage_share),
                     })
                     .collect(),
             },
@@ -947,6 +954,7 @@ pub(super) fn decode_damage_order_decision(
                     })
                     .transpose()?,
                 prevention_capacity: option.prevention_capacity,
+                share: option.share.map(decode_damage_share).transpose()?,
                 basis: option
                     .basis
                     .map(|basis| {
@@ -959,6 +967,11 @@ pub(super) fn decode_damage_order_decision(
             })
         })
         .collect::<Result<Vec<_>, WireError>>()?;
+    let given = choice
+        .given
+        .into_iter()
+        .map(decode_damage_share)
+        .collect::<Result<Vec<_>, _>>()?;
     Ok(VisibleDamageOrderDecision {
         id: DecisionId(required(value.decision, "typed_decision.decision")?.value),
         revision: StateRevision(value.decision_revision),
@@ -967,6 +980,41 @@ pub(super) fn decode_damage_order_decision(
         cancelable: false,
         prompt: value.prompt,
         options,
+        given,
+    })
+}
+
+fn encode_damage_share(share: crate::VisibleDamageShare) -> wire::DamageShare {
+    use wire::damage_share::Recipient;
+    wire::DamageShare {
+        recipient: match share.recipient {
+            VisibleTarget::Player(player) => Some(Recipient::Player(encode_player(player))),
+            VisibleTarget::Handle(value) => Some(Recipient::Object(core::ViewHandle { value })),
+            VisibleTarget::Team(_) => None,
+        },
+        dealer: share.dealer.map(|value| core::ViewHandle { value }),
+        amount: share.amount,
+    }
+}
+
+fn decode_damage_share(share: wire::DamageShare) -> Result<crate::VisibleDamageShare, WireError> {
+    use wire::damage_share::Recipient;
+    let invalid = || {
+        WireError::new(
+            super::WireErrorKind::InvalidDecision,
+            "damage_interception.share",
+        )
+    };
+    if share.amount < 0 {
+        return Err(invalid());
+    }
+    Ok(crate::VisibleDamageShare {
+        dealer: share.dealer.map(|dealer| dealer.value),
+        recipient: match share.recipient.ok_or_else(invalid)? {
+            Recipient::Player(player) => VisibleTarget::Player(decode_player(player)),
+            Recipient::Object(object) => VisibleTarget::Handle(object.value),
+        },
+        amount: share.amount,
     })
 }
 

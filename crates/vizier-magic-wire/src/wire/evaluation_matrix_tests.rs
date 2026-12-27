@@ -171,6 +171,7 @@ variant_names!(interception_name, INTERCEPTIONS, DamageInterception, {
     DamageInterception::StaticAbilityForAffected { .. } => static_ability_for_affected,
     DamageInterception::CounterBacked { .. } => counter_backed,
     DamageInterception::ShieldCounter { .. } => shield_counter,
+    DamageInterception::EffectPart { .. } => effect_part,
 });
 
 fn id(index: u32) -> ObjectId {
@@ -381,6 +382,18 @@ fn damage_progress() -> DamagePreventionProgress {
             counter: CounterKindId(1),
         },
         DamageInterception::ShieldCounter { object: source },
+        DamageInterception::EffectPart {
+            effect: effects[0],
+            dealer: crate::state::DamageDealer::Live(source),
+            affected: crate::DamageAffected::Player(PlayerId(1)),
+            amount: 0_i64.into(),
+        },
+        DamageInterception::EffectPart {
+            effect: effects[1],
+            dealer: crate::state::DamageDealer::LastKnown(crate::state::LastKnownId::from_index(3)),
+            affected: crate::DamageAffected::Object(id(54)),
+            amount: 2_i64.into(),
+        },
     ]);
     let shield = CounterKindId(u32::from(vizier_rules::CounterKind::Shield.tag()));
     progress

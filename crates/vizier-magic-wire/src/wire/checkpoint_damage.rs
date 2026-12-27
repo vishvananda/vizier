@@ -6,6 +6,8 @@ use super::{
     encode_damage_interception_kind, encode_entity, encode_object_id, encode_player,
     encode_program_id, private, required,
 };
+use crate::state::DamageDealer;
+use crate::wire::domain_codec::{decode_lki_id, encode_lki_id};
 use crate::{DamageAffected, DamageInterception, DamageInterceptionOption};
 use vizier_core::{DecisionId, StateRevision};
 
@@ -73,6 +75,17 @@ pub(in crate::wire) fn encode_damage_interception(
             DamageInterception::ShieldCounter { object } => {
                 Kind::ShieldCounter(encode_object_id(object))
             }
+            DamageInterception::EffectPart {
+                effect,
+                dealer,
+                affected,
+                amount,
+            } => Kind::EffectPart(private::StoredDamagePartInterception {
+                effect: Some(encode_entity(effect)),
+                dealer: Some(encode_dealer(dealer)),
+                affected: Some(encode_damage_affected(affected)),
+                amount: amount.get(),
+            }),
             DamageInterception::StaticAbilityForAffected {
                 source,
                 program,
@@ -95,6 +108,7 @@ pub(in crate::wire) fn decode_damage_interception(
         Kind::ShieldCounter(object) => {
             decode_object_id(object).map(|object| DamageInterception::ShieldCounter { object })
         }
+        Kind::EffectPart(value) => decode_part(value),
         Kind::ObjectScoped(value) => {
             let effect = decode_entity(required(
                 value.effect,
@@ -170,6 +184,44 @@ pub(in crate::wire) fn decode_damage_interception(
     }
 }
 
+fn encode_dealer(value: DamageDealer) -> private::stored_damage_part_interception::Dealer {
+    use private::stored_damage_part_interception::Dealer;
+    match value {
+        DamageDealer::Live(object) => Dealer::Object(encode_object_id(object)),
+        DamageDealer::LastKnown(object) => Dealer::LastKnown(encode_lki_id(object)),
+    }
+}
+
+fn decode_part(
+    value: private::StoredDamagePartInterception,
+) -> Result<DamageInterception, WireError> {
+    use private::stored_damage_part_interception::Dealer;
+    if value.amount < 0 {
+        return Err(WireError::new(
+            WireErrorKind::InvalidDomain,
+            "damage_interception.effect_part.amount",
+        ));
+    }
+    Ok(DamageInterception::EffectPart {
+        effect: decode_entity(required(
+            value.effect,
+            "damage_interception.effect_part.effect",
+        )?)?,
+        dealer: match required(value.dealer, "damage_interception.effect_part.dealer")? {
+            Dealer::Object(object) => DamageDealer::Live(decode_object_id(object)?),
+            Dealer::LastKnown(object) => DamageDealer::LastKnown(decode_lki_id(
+                Some(object),
+                "damage_interception.effect_part.last_known",
+            )?),
+        },
+        affected: decode_damage_affected(required(
+            value.affected,
+            "damage_interception.effect_part.affected",
+        )?)?,
+        amount: vizier_core::CheckedI64::new(value.amount),
+    })
+}
+
 pub(super) fn encode_damage_affected(value: DamageAffected) -> private::StoredDamageAffected {
     use private::stored_damage_affected::Kind;
     private::StoredDamageAffected {
@@ -221,6 +273,7 @@ fn offers_kind(interception: DamageInterception, kind: crate::DamageInterception
         DamageInterception::StaticAbilityForAffected { .. } => {
             matches!(kind, Prevention | Replacement)
         }
+        DamageInterception::EffectPart { .. } => matches!(kind, Prevention | Redirection),
         DamageInterception::CounterBacked { .. } | DamageInterception::ShieldCounter { .. } => {
             matches!(kind, Prevention)
         }

@@ -754,6 +754,16 @@ pub struct PendingDamageInterceptionOption {
     pub id: u32,
     pub kind: DamageInterceptionKind,
     pub source: Option<ObjectId>,
+    pub share: Option<DamageOrderShare>,
+}
+
+/// The amount that one option takes from the damage of one source to one
+/// recipient, out of a shared amount (rule 615.7).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DamageOrderShare {
+    pub dealer: Option<ObjectId>,
+    pub recipient: DamageAffected,
+    pub amount: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -785,12 +795,48 @@ pub enum DamageInterceptionBasis {
     CounterBacked,
 }
 
+/// The share that this interception gives, if it is one part of a shared
+/// amount.
+pub(super) const fn damage_order_share(
+    interception: DamageInterception,
+) -> Option<DamageOrderShare> {
+    match interception {
+        DamageInterception::EffectPart {
+            dealer,
+            affected,
+            amount,
+            ..
+        } => Some(DamageOrderShare {
+            dealer: match dealer {
+                crate::state::DamageDealer::Live(object) => Some(object),
+                crate::state::DamageDealer::LastKnown(_) => None,
+            },
+            recipient: affected,
+            amount: amount.get(),
+        }),
+        DamageInterception::Effect(_)
+        | DamageInterception::EffectForObject { .. }
+        | DamageInterception::DeclineForObject { .. }
+        | DamageInterception::StaticAbility { .. }
+        | DamageInterception::StaticAbilityForOccurrence { .. }
+        | DamageInterception::StaticAbilityForAffected { .. }
+        | DamageInterception::CounterBacked { .. }
+        | DamageInterception::ShieldCounter { .. } => None,
+    }
+}
+
 impl DamageInterceptionOption {
+    #[must_use]
+    pub const fn share(&self) -> Option<DamageOrderShare> {
+        damage_order_share(self.interception)
+    }
+
     pub(super) const fn basis(&self) -> DamageInterceptionBasis {
         match self.interception {
             DamageInterception::Effect(_)
             | DamageInterception::EffectForObject { .. }
-            | DamageInterception::DeclineForObject { .. } => DamageInterceptionBasis::CreatedEffect,
+            | DamageInterception::DeclineForObject { .. }
+            | DamageInterception::EffectPart { .. } => DamageInterceptionBasis::CreatedEffect,
             DamageInterception::StaticAbility { .. }
             | DamageInterception::StaticAbilityForOccurrence { .. }
             | DamageInterception::StaticAbilityForAffected { .. } => {
@@ -1484,6 +1530,8 @@ pub struct VisibleDamageOrderDecision {
     pub cancelable: bool,
     pub prompt: String,
     pub options: Vec<VisibleDamageInterceptionOption>,
+    /// The shares of a shared amount that the player gave already.
+    pub given: Vec<VisibleDamageShare>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1496,6 +1544,15 @@ pub struct VisibleDamageInterceptionOption {
     pub source_definition: Option<vizier_content_magic::CardDefId>,
     /// Finite capacity of an eligible prevention shield.
     pub prevention_capacity: Option<i64>,
+    /// Which part of a shared amount the option takes, and how much.
+    pub share: Option<VisibleDamageShare>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VisibleDamageShare {
+    pub dealer: Option<u64>,
+    pub recipient: VisibleTarget,
+    pub amount: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -575,6 +575,16 @@ message DamageOrderOption {
   uint32 kind = 2;
   optional uint64 source = 3;
   optional vizier.mtg.v2.DamageInterceptionBasis basis = 4;
+  optional DamageOrderShare share = 177;
+}
+
+message DamageOrderShare {
+  oneof recipient {
+    uint32 player = 1;
+    uint64 object = 2;
+  }
+  optional uint64 dealer = 3;
+  sint64 amount = 4;
 }
 
 message PendingCoinFlip {

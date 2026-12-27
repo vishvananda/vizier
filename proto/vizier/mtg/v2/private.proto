@@ -417,6 +417,13 @@ message PendingDamageInterceptionOption {
   uint32 option_id = 1;
   vizier.mtg.v2.DamageInterceptionKind kind = 2;
   optional vizier.core.v1.ObjectId source = 3;
+  optional PendingDamageShare share = 177;
+}
+
+message PendingDamageShare {
+  StoredDamageAffected recipient = 1;
+  optional vizier.core.v1.ObjectId dealer = 2;
+  int64 amount = 3;
 }
 
 message PendingDamageOrderDecision {
@@ -764,7 +771,19 @@ message StoredDamageInterception {
     // The shield counters of this permanent.
     vizier.core.v1.ObjectId shield_counter = 6;
     StoredAffectedStaticDamageInterception affected_static = 7;
+    StoredDamagePartInterception effect_part = 178;
   }
+}
+
+// The share of one part of a shared damage amount (rule 615.7).
+message StoredDamagePartInterception {
+  vizier.mtg.v2.EntityId effect = 1;
+  oneof dealer {
+    vizier.core.v1.ObjectId object = 2;
+    vizier.mtg.v2.LastKnownId last_known = 3;
+  }
+  StoredDamageAffected affected = 4;
+  int64 amount = 5;
 }
 
 message StoredDamageAffected {

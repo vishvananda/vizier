@@ -60,7 +60,8 @@ pub(super) fn retain_effects(
         };
         let selected_effect = match selected {
             crate::state::DamageInterception::Effect(effect)
-            | crate::state::DamageInterception::EffectForObject { effect, .. } => effect,
+            | crate::state::DamageInterception::EffectForObject { effect, .. }
+            | crate::state::DamageInterception::EffectPart { effect, .. } => effect,
             crate::state::DamageInterception::DeclineForObject { .. }
             | crate::state::DamageInterception::CounterBacked { .. }
             | crate::state::DamageInterception::ShieldCounter { .. }

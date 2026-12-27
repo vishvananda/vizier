@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use vizier_content_magic::PermanentType;
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
+use super::DamageAffected;
 use super::query::ScopedCharacteristicQuery;
 use super::viewer::IdentityBoundary;
 use super::{
@@ -10,13 +11,14 @@ use super::{
     ViewerProjection, VisibleActionKind, VisibleAttacker, VisibleBasicLandTypeDecision,
     VisibleBlocker, VisibleCard, VisibleCombat, VisibleComponentCandidate,
     VisibleComponentDecision, VisibleCounter, VisibleDamageInterceptionOption,
-    VisibleDamageOrderDecision, VisibleDiscardPlacementDecision, VisibleFloatingManaOffer,
-    VisibleMagicPlayer, VisibleManaAbilityDecision, VisibleManaPaymentDecision,
-    VisibleManaSourceOffer, VisibleModeDecision, VisibleObjectChoiceDecision, VisiblePermanent,
-    VisiblePermanentDetail, VisiblePriorityContext, VisibleReplacementDecision,
-    VisibleReplacementOption, VisibleSacrificeOffer, VisibleStackObject, VisibleTapStateDecision,
-    VisibleTarget, VisibleTargetDecision, VisibleTerminal, VisibleTextWordDecision, VisibleTurn,
-    VisibleVariable, VisibleVariableDecision, VisibleZone,
+    VisibleDamageOrderDecision, VisibleDamageShare, VisibleDiscardPlacementDecision,
+    VisibleFloatingManaOffer, VisibleMagicPlayer, VisibleManaAbilityDecision,
+    VisibleManaPaymentDecision, VisibleManaSourceOffer, VisibleModeDecision,
+    VisibleObjectChoiceDecision, VisiblePermanent, VisiblePermanentDetail, VisiblePriorityContext,
+    VisibleReplacementDecision, VisibleReplacementOption, VisibleSacrificeOffer,
+    VisibleStackObject, VisibleTapStateDecision, VisibleTarget, VisibleTargetDecision,
+    VisibleTerminal, VisibleTextWordDecision, VisibleTurn, VisibleVariable,
+    VisibleVariableDecision, VisibleZone,
 };
 use crate::state::{
     CharacteristicError, CurrentCharacteristics, ExecutionState, MagicEventKind, MatchStatus,
@@ -1412,7 +1414,10 @@ impl MagicEngine {
             .in_flight
             .as_ref()
             .filter(|cursor| cursor.address == self.rules_query().address())?;
-        let super::in_flight::InFlightStage::DamageOrder { options, .. } = &in_flight.stage else {
+        let super::in_flight::InFlightStage::DamageOrder {
+            options, choices, ..
+        } = &in_flight.stage
+        else {
             return None;
         };
         let authority = self.decision_authority(in_flight.decision_player)?;
@@ -1423,13 +1428,19 @@ impl MagicEngine {
             authority,
             cancelable: false,
             prompt: "Choose which damage effect applies next".to_owned(),
+            given: choices
+                .iter()
+                .filter_map(|choice| super::damage_order_share(*choice))
+                .map(|share| project_share(share, projection))
+                .collect(),
             options: options
                 .iter()
                 .map(|option| {
                     use crate::state::{DamageInterception, EffectKind, RulesSource};
                     let effect = match option.interception {
                         DamageInterception::Effect(effect)
-                        | DamageInterception::EffectForObject { effect, .. } => {
+                        | DamageInterception::EffectForObject { effect, .. }
+                        | DamageInterception::EffectPart { effect, .. } => {
                             self.rules_query().effect(effect)
                         }
                         DamageInterception::DeclineForObject { .. }
@@ -1449,6 +1460,7 @@ impl MagicEngine {
                             .card_like()?
                             .card_definition()
                     });
+                    let prevents = option.kind == super::DamageInterceptionKind::Prevention;
                     let prevention_capacity = effect.and_then(|effect| {
                         let EffectKind::Prevention(shield) = &effect.kind else {
                             return None;
@@ -1456,7 +1468,7 @@ impl MagicEngine {
                         // A shield already applied within this damage proposal is
                         // consumed for this proposal and is absent from the offer.
                         let capacity = shield.shield.get();
-                        (0 < capacity && capacity < i64::MAX).then_some(capacity)
+                        (prevents && 0 < capacity && capacity < i64::MAX).then_some(capacity)
                     });
                     VisibleDamageInterceptionOption {
                         id: option.id,
@@ -1465,10 +1477,25 @@ impl MagicEngine {
                         basis: Some(option.basis()),
                         source_definition,
                         prevention_capacity,
+                        share: option.share().map(|share| project_share(share, projection)),
                     }
                 })
                 .collect(),
         })
+    }
+}
+
+fn project_share(
+    share: super::DamageOrderShare,
+    projection: &mut ViewerProjection,
+) -> VisibleDamageShare {
+    VisibleDamageShare {
+        dealer: share.dealer.map(|dealer| projection.handle(dealer)),
+        recipient: match share.recipient {
+            DamageAffected::Player(player) => VisibleTarget::Player(player),
+            DamageAffected::Object(object) => VisibleTarget::Handle(projection.handle(object)),
+        },
+        amount: share.amount,
     }
 }
 

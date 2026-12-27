@@ -764,6 +764,15 @@ enum DamageInterceptionBasis {
   DAMAGE_INTERCEPTION_BASIS_COUNTER_BACKED = 3;
 }
 
+message DamageShare {
+  oneof recipient {
+    vizier.core.v1.PlayerId player = 1;
+    vizier.core.v1.ViewHandle object = 2;
+  }
+  optional vizier.core.v1.ViewHandle dealer = 3;
+  int64 amount = 4;
+}
+
 message DamageInterceptionOption {
   uint32 option_id = 1;
   DamageInterceptionKind kind = 2;
@@ -774,9 +783,13 @@ message DamageInterceptionOption {
   optional CardDefinitionId source_definition = 5;
   // Finite remaining shield capacity before this option applies.
   optional int64 prevention_capacity = 6;
+  // The amount that this option takes from one part of a shared amount.
+  optional DamageShare share = 177;
 }
 
 message DamageInterceptionSelectionRequest {
+  // The shares of a shared amount that the player gave already.
+  repeated DamageShare given = 179;
   repeated DamageInterceptionOption options = 1;
 }
 

@@ -4,8 +4,8 @@
 use vizier_core::PlayerId;
 use vizier_magic::{
     AnalysisHandle, DamageInterceptionKind, SemanticCombatDamageChoice, SemanticDamageOrderOption,
-    SemanticDamageOrderSubject, SemanticObjectReference, SemanticPendingDamageOrder,
-    SemanticReferenceTarget,
+    SemanticDamageOrderSubject, SemanticDamageShare, SemanticObjectReference,
+    SemanticPendingDamageOrder, SemanticReferenceTarget,
 };
 
 use super::mana_choice::{encode_selected_source, semantic_selected_source};
@@ -268,6 +268,53 @@ fn encode_option(option: &SemanticDamageOrderOption) -> Wired<proto::DamageOrder
             .source
             .map(|source| nonzero(source.0, "graph.pending_damage_order.options.source"))
             .transpose()?,
+        share: option.share.map(encode_share).transpose()?,
+    })
+}
+
+fn encode_share(share: SemanticDamageShare) -> Wired<proto::DamageOrderShare> {
+    use proto::damage_order_share::Recipient;
+    let field = "graph.pending_damage_order.options.share";
+    validate_target(&share.recipient, field)?;
+    Ok(proto::DamageOrderShare {
+        recipient: Some(match share.recipient {
+            SemanticReferenceTarget::Player(player) => Recipient::Player(player.0),
+            SemanticReferenceTarget::Object(SemanticObjectReference::Present(handle)) => {
+                Recipient::Object(handle.0)
+            }
+            SemanticReferenceTarget::Object(SemanticObjectReference::Snapshot(_))
+            | SemanticReferenceTarget::Team(_) => {
+                return Err(WireError::new(WireErrorKind::InvalidDomain, field));
+            }
+        }),
+        dealer: share
+            .dealer
+            .map(|dealer| nonzero(dealer.0, field))
+            .transpose()?,
+        amount: share.amount,
+    })
+}
+
+fn decode_share(share: proto::DamageOrderShare) -> Wired<SemanticDamageShare> {
+    use proto::damage_order_share::Recipient;
+    let field = "graph.pending_damage_order.options.share";
+    let recipient = match share.recipient {
+        Some(Recipient::Player(player)) => SemanticReferenceTarget::Player(PlayerId(player)),
+        Some(Recipient::Object(handle)) => SemanticReferenceTarget::Object(
+            SemanticObjectReference::Present(AnalysisHandle(nonzero(handle, field)?)),
+        ),
+        None => return Err(WireError::new(WireErrorKind::InvalidDomain, field)),
+    };
+    if share.amount < 0 {
+        return Err(WireError::new(WireErrorKind::InvalidDomain, field));
+    }
+    Ok(SemanticDamageShare {
+        dealer: share
+            .dealer
+            .map(|dealer| nonzero(dealer, field).map(AnalysisHandle))
+            .transpose()?,
+        recipient,
+        amount: share.amount,
     })
 }
 
@@ -305,6 +352,7 @@ fn decode_option(option: proto::DamageOrderOption) -> Wired<SemanticDamageOrderO
                 nonzero(source, "graph.pending_damage_order.options.source").map(AnalysisHandle)
             })
             .transpose()?,
+        share: option.share.map(decode_share).transpose()?,
     })
 }
 
@@ -340,6 +388,7 @@ mod tests {
             kind: DamageInterceptionKind::Replacement,
             basis: Some(vizier_magic::DamageInterceptionBasis::StaticAbility),
             source: None,
+            share: None,
         };
         let mut wire = encode_option(&option).unwrap();
         assert_eq!(wire.kind, 4);
