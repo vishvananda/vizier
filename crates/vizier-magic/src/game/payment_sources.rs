@@ -27,8 +27,19 @@ struct Rules<'a, 'b> {
     departed: Option<BTreeSet<ObjectId>>,
     count_prefix: Option<count_prefix::Prefix<'b>>,
     record_order: bool,
+    /// The abilities that the payment names more than once.
+    named_twice: BTreeSet<delve::SourceKey>,
     /// The uses so far of abilities that one payment can use again.
     repeats: std::cell::Cell<u32>,
+}
+
+fn named_twice(selected: &[ManaAbilityActivation]) -> BTreeSet<delve::SourceKey> {
+    let mut seen = BTreeSet::new();
+    selected
+        .iter()
+        .map(|activation| delve::source_key(*activation))
+        .filter(|key| !seen.insert(*key))
+        .collect()
 }
 
 #[derive(Default)]
@@ -90,6 +101,7 @@ impl<'a, 'b> Rules<'a, 'b> {
             life,
             count_prefix,
             record_order,
+            named_twice: named_twice(selected),
             repeats: std::cell::Cell::new(0),
         })
     }
@@ -282,8 +294,11 @@ impl SourceRules for Rules<'_, '_> {
     type Unit = ManaUnit;
     type Error = CommandRejection;
     fn source(&self, activation: &ManaAbilityActivation) -> Self::Source {
-        // Each use of a repeatable ability is a source of its own.
-        let use_number = if self.engine.mana_source_repeats(*activation) {
+        // Each use of a repeatable ability is a source of its own. Only an
+        // ability that the payment names twice needs the look up.
+        let use_number = if self.named_twice.contains(&delve::source_key(*activation))
+            && self.engine.mana_source_repeats(*activation)
+        {
             self.repeats.set(self.repeats.get().saturating_add(1));
             self.repeats.get()
         } else {
