@@ -73,14 +73,14 @@ impl MagicEngine {
             }
             if action.kind == VisibleActionKind::DeclareBlockers {
                 let _span = crate::state::profile::span("preview_blocks");
-                let blocker =
-                    self.seats_of(viewer)
-                        .find(|seat| {
-                            self.active_flow().combat.as_ref().is_some_and(|combat| {
-                                !self.blocks_offered_to(combat, *seat).is_empty()
-                            })
+                let blocker = self
+                    .seats_of(viewer)
+                    .find(|seat| {
+                        self.active_flow().combat.as_ref().is_some_and(|combat| {
+                            !self.blocks_declarable_by(combat, *seat).is_empty()
                         })
-                        .unwrap_or(viewer);
+                    })
+                    .unwrap_or(viewer);
                 preview.blocks = self.project_block_options(blocker, projection);
                 preview.limits.blockers = self.blockers_left();
             }
@@ -298,7 +298,7 @@ impl MagicEngine {
         let oracle = self.block_oracle();
         // An effect can move a defending player's declaration to another
         // player, so the preview follows the declarer.
-        let covered = self.blocks_offered_to(combat, viewer);
+        let covered = self.blocks_declarable_by(combat, viewer);
         if covered.is_empty() {
             return Vec::new();
         }

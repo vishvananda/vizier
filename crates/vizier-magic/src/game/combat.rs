@@ -600,67 +600,47 @@ impl MagicEngine {
     }
 
     /// The defending player whose declaration comes next: the one that has a
-    /// block to declare, or when nobody can block, the first one in APNAP
-    /// order that is still in the game and has not declared (rule 800.4a).
+    /// block to declare, or when nobody can block, the lowest-numbered one
+    /// that is in the game and has not declared (rule 800.4a). No order
+    /// shows between declarations of nothing.
     pub(super) fn next_block_declaration(&self, combat: &CombatState) -> Option<PlayerId> {
         self.blocker_due(combat).or_else(|| {
-            self.players_in_apnap_order().into_iter().find(|player| {
-                combat.defending_players.contains(player)
-                    && self.rules_query().player_is_playing(*player)
-                    && !combat.declared_defenders.contains(player)
-            })
+            combat
+                .defending_players
+                .iter()
+                .copied()
+                .filter(|player| {
+                    self.rules_query().player_is_playing(*player)
+                        && !combat.declared_defenders.contains(player)
+                })
+                .min()
         })
     }
 
     /// The defending players whose blocks `player` can declare now: their own,
-    /// or those that an effect gave to `player` (rule 509.1). A declarer who
-    /// is not the next one can only say that there is nothing to block. The
-    /// work is one walk of the defending players.
+    /// or those that an effect gave to `player`, when the next declaration is
+    /// one that `player` makes, and else none (rules 509.1 and 802.4). The
+    /// native game and each player's view read this one rule. The work is one
+    /// walk of the defending players beside the next declaration.
     pub(super) fn blocks_declarable_by(
         &self,
         combat: &CombatState,
         player: PlayerId,
     ) -> Vec<PlayerId> {
-        let covered = combat
+        let declarer = |defender| super::rule_query_effect::block_declarer(self, defender);
+        if self.next_block_declaration(combat).map(declarer) != Some(player) {
+            return Vec::new();
+        }
+        combat
             .defending_players
             .iter()
             .copied()
             .filter(|defender| {
                 !combat.declared_defenders.contains(defender)
                     && self.rules_query().player_is_playing(*defender)
-                    && super::rule_query_effect::block_declarer(self, *defender) == player
+                    && declarer(*defender) == player
             })
-            .collect::<Vec<_>>();
-        let in_turn = self
-            .blocker_due(combat)
-            .is_none_or(|due| super::rule_query_effect::block_declarer(self, due) == player);
-        if in_turn
-            || !covered
-                .iter()
-                .any(|defender| self.can_block_any(combat, *defender))
-        {
-            covered
-        } else {
-            Vec::new()
-        }
-    }
-
-    /// The defending players whose blocks the view offers to `viewer`: those
-    /// that `viewer` can declare now, and none before the turn of `viewer`
-    /// among the declarers (rule 802.4).
-    pub(super) fn blocks_offered_to(
-        &self,
-        combat: &CombatState,
-        viewer: PlayerId,
-    ) -> Vec<PlayerId> {
-        let in_turn = self
-            .blocker_due(combat)
-            .is_none_or(|due| super::rule_query_effect::block_declarer(self, due) == viewer);
-        if in_turn {
-            self.blocks_declarable_by(combat, viewer)
-        } else {
-            Vec::new()
-        }
+            .collect()
     }
 
     /// Whether the player has a creature that could block a creature which
