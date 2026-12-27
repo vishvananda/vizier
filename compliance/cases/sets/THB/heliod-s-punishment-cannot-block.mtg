@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.THB.heliod-s-punishment-cannot-block";
+case = "The enchanted creature cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Heliod's Punishment"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ac5d5133-6f5c-43b7-82da-24802246e5a4" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A attack [$foe] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$host -> $foe];
+}
