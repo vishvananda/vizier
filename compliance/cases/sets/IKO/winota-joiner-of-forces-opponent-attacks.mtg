@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.IKO.winota-joiner-of-forces-opponent-attacks";
+case = "An attacking creature of another player makes a trigger for the Winota of that player only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Winota, Joiner of Forces"];
+seed = 2;
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "02598a35-1b11-4abe-89cd-fc44c8c36c15" as $winota { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $lion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02598a35-1b11-4abe-89cd-fc44c8c36c15" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $v2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4; card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $cat; card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $v1; }
+  zone B.library bottom_to_top { card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $bhum; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  B attack [$lion] at A hold;
+  B pass priority; C pass priority; A pass priority;
+  B choose for $theirs choice 0 = [$bhum];
+  B choose for $theirs choice 0 = [C];
+}

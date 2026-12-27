@@ -366,7 +366,7 @@ fn count_waits(operation: &Operation, [selections, answers, others]: [&mut u32; 
         if matches!(
             operation,
             Operation::ApplyAction {
-                kind: ActionKind::ObjectSelection,
+                kind: ActionKind::ObjectSelection | ActionKind::BindLibrarySelection,
                 ..
             }
         ) {
