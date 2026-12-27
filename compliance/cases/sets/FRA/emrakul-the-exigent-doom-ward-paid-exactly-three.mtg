@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRA.emrakul-the-exigent-doom-ward-paid-exactly-three";
+case = "Ward is paid with all of exactly three permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Emrakul, the Exigent Doom"];
+covers = ["702.21a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = [$a, $b, $c];
+  A pass priority;
+  B pass priority;
+}
