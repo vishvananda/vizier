@@ -272,6 +272,22 @@ pub enum StaticDamageCondition {
     SourceUntapped,
     CombatOnly,
     AttachedObjectNotEnchantment,
+    /// Combat damage only, while the source is untapped.
+    SourceUntappedCombat,
+}
+
+impl StaticDamageCondition {
+    /// Whether the rule changes combat damage only.
+    #[must_use]
+    pub const fn combat_only(self) -> bool {
+        match self {
+            Self::CombatOnly | Self::SourceUntappedCombat => true,
+            Self::Always
+            | Self::SourceAttacking
+            | Self::SourceUntapped
+            | Self::AttachedObjectNotEnchantment => false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

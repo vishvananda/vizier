@@ -100,3 +100,17 @@ fn a_damage_rule_can_name_the_chosen_player() {
          damage instead."
     ));
 }
+
+/// Combat damage from unblocked creatures can go to the untapped source. A
+/// rule about noncombat damage has no such condition.
+#[test]
+fn an_untapped_source_can_take_combat_damage() {
+    assert!(lowers(
+        "As long as this creature is untapped, all combat damage that would be \
+         dealt to you by unblocked creatures is dealt to this creature instead."
+    ));
+    assert!(!lowers(
+        "As long as this creature is untapped, all noncombat damage that would be \
+         dealt to you by creatures is dealt to this creature instead."
+    ));
+}

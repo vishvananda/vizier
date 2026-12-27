@@ -116,6 +116,7 @@ pub(crate) fn program(
         StaticDamageCondition::SourceUntapped => 3,
         StaticDamageCondition::CombatOnly => 4,
         StaticDamageCondition::AttachedObjectNotEnchantment => 5,
+        StaticDamageCondition::SourceUntappedCombat => 6,
     };
     if matches!(
         source,
