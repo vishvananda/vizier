@@ -565,6 +565,20 @@ fn counts_members(trigger: &NodeTrigger, limited: bool) -> bool {
         && !(limited && spec.event.observes_battlefield_departure(spec.from_zone))
 }
 
+/// The subject that the catalog links this observer as: a hit of creatures of
+/// one subtype states the subtype by name until the catalog interns it.
+fn linked_subject(spec: &crate::TriggerSpec) -> crate::TriggerSubject {
+    if matches!(
+        spec.observation_condition,
+        Some(crate::TriggerObservationCondition::ControlledCombatDamageSourceSubtype(_))
+    ) {
+        // Both subjects store the same values.
+        crate::TriggerSubject::ControlledCreatureCombatDamage
+    } else {
+        spec.subject
+    }
+}
+
 /// Every event that can put the ability on the stack stores each named value.
 pub(super) fn check_event(
     lowering: &mut Lowering,
@@ -606,7 +620,7 @@ pub(super) fn check_event(
                     .all(|event| {
                         stored_event_values(
                             *event,
-                            spec.subject,
+                            linked_subject(spec),
                             captures,
                             damaged_players,
                             crate::oracle_node::group_trigger::is_described(spec),
