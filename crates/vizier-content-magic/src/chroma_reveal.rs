@@ -92,6 +92,11 @@ pub fn valid_staging(
     {
         return true;
     }
+    // A program without a choice of its own cards only reads the symbols of
+    // a set that an earlier instruction of the resolution named.
+    if ability.resolution_object_choice.is_none() {
+        return crate::validate::valid_dynamic_resolution_staging(ability);
+    }
     if program.is_none_or(|program| {
         !program.operations.iter().any(|op| {
             matches!(

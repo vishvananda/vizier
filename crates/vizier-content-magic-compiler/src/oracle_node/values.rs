@@ -1526,6 +1526,10 @@ fn mana_symbols(
             NodeCapability::Engine("mana symbols of no color"),
         ));
     }
+    if matches!(objects, ir::ObjectSet::Observed(_)) && mask.count_ones() == 1 {
+        let color = scope.emitter.constant(mask);
+        return super::aggregate::set_mana_symbols(lowering, scope, objects, color);
+    }
     let player = lowering.field("objects", |lowering| {
         super::objects::aggregate_player(lowering, scope, objects, None)
     })?;

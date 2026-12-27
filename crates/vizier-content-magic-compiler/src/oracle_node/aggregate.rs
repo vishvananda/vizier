@@ -328,6 +328,40 @@ enum Members {
     Set(Register),
 }
 
+/// The mana symbols of one color in the costs of an observed set, as
+/// "for each blue mana symbol in the mana costs of the revealed cards"
+/// states it (rule 700.5 counts symbols this way).
+pub(super) fn set_mana_symbols(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    color: Register,
+) -> Lowered<Register> {
+    let members = lowering.field("objects", |lowering| {
+        members(
+            lowering,
+            scope,
+            objects,
+            ObjectNumber::ManaValue,
+            ObjectReduction::Sum,
+        )
+    })?;
+    let set = match members {
+        Members::Region(region, selected) => {
+            objects::select_region(lowering, scope, region, selected)?
+        }
+        Members::Set(set) => set,
+    };
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(vizier_rules::ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: vizier_rules::QueryKind::ObjectSetManaSymbols,
+        inputs: vec![set, color],
+    });
+    Ok(out)
+}
+
 fn reduce(
     lowering: &mut Lowering,
     scope: &mut Scope,
