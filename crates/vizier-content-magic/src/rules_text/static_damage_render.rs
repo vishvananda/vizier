@@ -52,6 +52,20 @@ pub(super) fn render_damage_interception(
             ))])
         }
         (
+            StaticDamageRecipient::Controller,
+            StaticDamageCondition::Always,
+            StaticDamageOutcome::RedirectToSourceController,
+        ) if matches!(
+            source,
+            StaticDamageSource::ChosenColorSpells(card_types)
+                if card_types == &[
+                    crate::StaticDamageCardType::Instant,
+                    crate::StaticDamageCardType::Sorcery,
+                ]
+        ) => Ok(vec![RulesTextToken::Text(
+            "If an instant or sorcery spell of the chosen color would deal damage to you, it deals that damage to its controller instead.".to_owned(),
+        )]),
+        (
             StaticDamageRecipient::ControllerAndOtherPermanents,
             StaticDamageCondition::Always,
             StaticDamageOutcome::RedirectToSource,
@@ -231,6 +245,7 @@ fn damage_source_text(source: &StaticDamageSource) -> Result<String, RulesTextEr
         {
             Ok("artifact creatures".to_owned())
         }
+        StaticDamageSource::ChosenColorSpells(_) => Ok("spells of the chosen color".to_owned()),
         StaticDamageSource::CardTypes(card_types)
             if card_types
                 == &[

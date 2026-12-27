@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.INV.harsh-judgment";
+case = "Harsh Judgment with red chosen turns a red instant's and a red sorcery's damage back on its caster, and no other damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Harsh Judgment"];
+covers = ["614.1a", "614.9", "614.12"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {red: 3};
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = B; zone = hand; }
+  card oracle "1fa272bf-8759-4750-b40b-8e2f6972d570" as $harsh { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $harsh;
+  A choose for $harsh choice 0 = 4;
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B cast $second targeting $bear;
+  A pass priority;
+  B activate $pinger ability printed 1 targeting A;
+  A pass priority;
+  B cast $spike targeting A;
+}

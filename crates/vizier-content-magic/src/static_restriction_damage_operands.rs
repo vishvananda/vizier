@@ -8,6 +8,8 @@ use super::{
 /// Added to the condition operand when the source type or subtype must belong to a permanent.
 pub const PERMANENT_DAMAGE_SOURCE_BIT: i64 = 8;
 pub const UNBLOCKED_CREATURE_DAMAGE_SOURCE: i64 = -4;
+/// Added to the card type operand when the spell must have the chosen color.
+pub const CHOSEN_COLOR_SPELL_BIT: u8 = 4;
 
 pub(super) fn qualify_damage_source(
     source: StaticDamageSource,
@@ -67,6 +69,7 @@ pub(super) fn decode_damage_outcome(
         (3, minimum) if minimum > 0 => Ok(StaticDamageOutcome::ControllerLifeFloor { minimum }),
         (4, 0) => Ok(StaticDamageOutcome::RedirectToAttachedObject),
         (5, 0) => Ok(StaticDamageOutcome::RedirectToAttachedObjectController),
+        (6, 0) => Ok(StaticDamageOutcome::RedirectToSourceController),
         _ => Err(StaticRestrictionError),
     }
 }

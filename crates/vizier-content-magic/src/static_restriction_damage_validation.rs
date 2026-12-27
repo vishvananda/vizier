@@ -9,6 +9,11 @@ pub(super) fn allows(
     outcome: StaticDamageOutcome,
 ) -> bool {
     match outcome {
+        StaticDamageOutcome::RedirectToSourceController => {
+            matches!(source, StaticDamageSource::ChosenColorSpells(_))
+                && recipient == StaticDamageRecipient::Controller
+                && condition == StaticDamageCondition::Always
+        }
         StaticDamageOutcome::RedirectToSource => matches!(
             recipient,
             StaticDamageRecipient::Controller | StaticDamageRecipient::ControllerAndOtherPermanents

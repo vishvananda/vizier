@@ -192,6 +192,8 @@ mod entries58_tests;
 #[cfg(test)]
 mod entries60_tests;
 #[cfg(test)]
+mod entries61_tests;
+#[cfg(test)]
 mod event_bodies_tests;
 #[cfg(test)]
 mod event_programs_tests;

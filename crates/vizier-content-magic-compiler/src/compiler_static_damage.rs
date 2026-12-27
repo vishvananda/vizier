@@ -97,6 +97,7 @@ pub(crate) fn program(
         StaticDamageOutcome::ControllerLifeFloor { minimum } => (3, minimum),
         StaticDamageOutcome::RedirectToAttachedObject => (4, 0),
         StaticDamageOutcome::RedirectToAttachedObjectController => (5, 0),
+        StaticDamageOutcome::RedirectToSourceController => (6, 0),
         // Its own restriction kind carries the colors; `lower_effect` emits it.
         StaticDamageOutcome::ColorlessSourceForColors { .. } => return None,
     };
@@ -194,10 +195,16 @@ pub(crate) fn program(
                 permanent_types_register,
             )
         }
-        StaticDamageSource::CardTypes(card_types) => {
+        StaticDamageSource::CardTypes(card_types)
+        | StaticDamageSource::ChosenColorSpells(card_types) => {
+            let chosen = if matches!(source, StaticDamageSource::ChosenColorSpells(_)) {
+                vizier_content_magic::CHOSEN_COLOR_SPELL_BIT
+            } else {
+                0
+            };
             operations.push(Operation::ConstInt {
                 out: permanent_types_register,
-                value: i64::from(card_types.iter().fold(0_u8, |mask, card_type| {
+                value: i64::from(card_types.iter().fold(chosen, |mask, card_type| {
                     mask | match card_type {
                         StaticDamageCardType::Instant => 1,
                         StaticDamageCardType::Sorcery => 2,

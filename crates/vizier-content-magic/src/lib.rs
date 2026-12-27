@@ -628,10 +628,10 @@ pub use static_prohibition::{
     untap_predicate_is_supported,
 };
 pub use static_restriction::{
-    BlockOperand, LandwalkLandQuality, MaximumHandSize, NO_LANDWALK_SUBTYPE,
-    PERMANENT_DAMAGE_SOURCE_BIT, SpellLimitSubject, StaticDamageCardType, StaticDamageCondition,
-    StaticDamageOutcome, StaticDamageRecipient, StaticDamageSource, StaticPlayerReference,
-    StaticRestriction, StaticRestrictionError, StaticTargetingOrigin,
+    BlockOperand, CHOSEN_COLOR_SPELL_BIT, LandwalkLandQuality, MaximumHandSize,
+    NO_LANDWALK_SUBTYPE, PERMANENT_DAMAGE_SOURCE_BIT, SpellLimitSubject, StaticDamageCardType,
+    StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient, StaticDamageSource,
+    StaticPlayerReference, StaticRestriction, StaticRestrictionError, StaticTargetingOrigin,
     UNBLOCKED_CREATURE_DAMAGE_SOURCE, UntapLimited, decode_static_restriction,
 };
 pub use teamwork::decode_teamwork;
