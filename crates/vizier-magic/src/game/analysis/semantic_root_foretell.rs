@@ -81,3 +81,48 @@ pub(super) fn install_knowledge(setup: &mut super::SemanticSetup) -> Result<(), 
     }
     Ok(())
 }
+
+/// The known cards of a planar deck are rows of a hidden region of the command
+/// zone (rules 701.20a and 904.4), so the viewer keeps what it saw of them.
+pub(super) fn install_deck_knowledge(
+    setup: &mut super::SemanticSetup,
+    graph: &crate::SemanticReferenceGraph,
+    objects: &std::collections::BTreeMap<crate::AnalysisHandle, vizier_core::ObjectId>,
+) -> Result<(), SimulationError> {
+    let decks = graph.locations.regions.iter().filter(|region| {
+        region.configuration.kind == ZoneKind::Command
+            && matches!(
+                region.configuration.scope,
+                crate::state::RegionScope::Player(_)
+            )
+    });
+    let mut known = Vec::new();
+    for deck in decks {
+        for zone in &graph.zones {
+            if zone.location.region != deck.handle {
+                continue;
+            }
+            for row in &zone.cards {
+                known.push(
+                    *objects
+                        .get(&row.handle)
+                        .ok_or(SimulationError::InvalidObservation)?,
+                );
+            }
+        }
+    }
+    if known.is_empty() {
+        return Ok(());
+    }
+    if let Some(event) = crate::game::knowledge::objects_mutation(
+        setup.engine().rules_query(),
+        &crate::state::RulesSource::Rule(crate::state::RuleTag(904)),
+        graph.viewer,
+        &known,
+    )
+    .map_err(|_| SimulationError::InvalidObservation)?
+    {
+        setup.stage(vec![event]).map_err(super::setup_error)?;
+    }
+    Ok(())
+}

@@ -1,0 +1,55 @@
+compliance = 5;
+id = "foundation.entries60.interplanar_tunnel_offers_the_fifth_revealed_plane";
+case = "Interplanar Tunnel puts the fifth revealed plane on top and planeswalks to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["701.20a", "901.3", "312.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $old { owner = A; zone = command; }
+  card oracle "31b72bcc-2f45-4ff8-8e4b-27c020ff0e32" as $tardis { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a7 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4 { owner = B; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5 { owner = B; }
+  }
+  zone A.planar_deck bottom_to_top {
+    card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $q6 { owner = A; }
+    card oracle "7a425df4-7010-462e-9cb5-20389bac721c" as $q5 { owner = A; }
+    card oracle "5ed6be01-af06-4f3d-8b43-ef8993c52c97" as $q4 { owner = A; }
+    card oracle "2732b605-7c88-4995-b46e-62dc09e68919" as $q3 { owner = A; }
+    card oracle "2387edac-765b-4502-bd3d-88be8ba7d0a4" as $q2 { owner = A; }
+    card oracle "2732b605-7c88-4995-b46e-62dc09e68919" as $q1 { owner = A; }
+    card oracle "7812174b-2dc1-43e8-b98f-639905e20ab7" as $tunnel { owner = A; }
+  }
+  zone B.planar_deck bottom_to_top {
+    card oracle "2732b605-7c88-4995-b46e-62dc09e68919" as $e0 { owner = B; }
+    card oracle "2387edac-765b-4502-bd3d-88be8ba7d0a4" as $e1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $tardis hold;
+  A pass priority; B pass priority;
+  A choose for $tardis choice 0 = ordered [];
+  A choose for $tardis choice 0 = ordered [$a7, $a6];
+  A choose for $tardis choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $tunnel choice 0 = [$q5];
+}

@@ -7,7 +7,7 @@ use super::super::{
 use super::{draw, entry_integer_conditional as conditional, entry_integer_zone as zone};
 use crate::state::{
     AttackingEntry, EntryIntegerInstruction, LibraryEdit, LibraryEnd, LibraryReorder,
-    LibraryShuffle, RandomDiscardInstruction, ResolutionMutation as Mutation,
+    LibraryShuffle, RandomDiscardInstruction, ReorderedDeck, ResolutionMutation as Mutation,
 };
 use vizier_protocol::vizier::mtg::private::v2 as private;
 
@@ -174,6 +174,7 @@ pub(super) fn encode_mutation(value: &Mutation) -> private::PendingResolutionMut
                     .collect(),
                 bottom: reorder.end == LibraryEnd::Bottom,
                 random: reorder.random,
+                planar_deck: reorder.deck == ReorderedDeck::Planar,
             });
         }
         Mutation::MiracleReveal(target) => {
@@ -318,6 +319,11 @@ pub(super) fn decode_mutation(
                     LibraryEnd::Top
                 },
                 random: reorder.random,
+                deck: if reorder.planar_deck {
+                    ReorderedDeck::Planar
+                } else {
+                    ReorderedDeck::Library
+                },
             }))
         }
         14 => Mutation::MiracleReveal(decode_object_id(required(

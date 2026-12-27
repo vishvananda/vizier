@@ -144,7 +144,13 @@ pub(in crate::game) enum CoreActionEffect {
     },
     Planar {
         player: PlayerId,
-        chaos: bool,
+        act: crate::game::variant_deck::PlanarAct,
+    },
+    /// An instruction on cards of the planar deck of `player`.
+    PlanarDeck {
+        player: PlayerId,
+        cards: Vec<ObjectReference>,
+        act: crate::game::planar_deck::PlanarDeckAct,
     },
     /// The controller gave a promised gift (rule 702.174a).
     RecordGivenGift,

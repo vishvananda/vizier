@@ -279,6 +279,7 @@ pub(super) fn plan(
         | CoreActionEffect::MakeDayOrNight { .. }
         | CoreActionEffect::OpenAttraction { .. }
         | CoreActionEffect::Planar { .. }
+        | CoreActionEffect::PlanarDeck { .. }
         | CoreActionEffect::RecordGivenGift
         | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::Ascend { .. }
@@ -367,9 +368,7 @@ pub(super) fn plan(
             ability,
             controller,
             tapped,
-        } => {
-            super::aura_reanimation::plan(query, source, *ability, *controller, *tapped, sink)?;
-        }
+        } => super::aura_reanimation::plan(query, source, *ability, *controller, *tapped, sink)?,
         CoreActionEffect::SacrificeObject { target } => {
             super::blitz::plan_sacrifice(engine, source, target, sink)?;
         }

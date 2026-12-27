@@ -138,7 +138,7 @@ pub(crate) mod room_entry;
 pub use resolution_mutation::{
     ArrivalControlLoss, AttackingEntry, AuraReanimationBinding, ConditionalZoneMoveFollowup,
     ConditionalZoneMovePlan, LibraryEdit, LibraryEnd, LibraryReorder, LibraryShuffle,
-    RandomDiscardInstruction, ResolutionMutation,
+    RandomDiscardInstruction, ReorderedDeck, ResolutionMutation,
 };
 pub use room_doors::{RoomDoor, RoomDoorChange, RoomDoors, RoomUnlock};
 mod snapshot_characteristics;

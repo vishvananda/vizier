@@ -8,7 +8,7 @@ use super::query::RulesQuery;
 use crate::state::{
     CauseRef, CommittedEvent, EventTransaction, KnowledgeMask, LibraryEnd, LibraryReorder,
     MagicEventKind, ObjectLocation, ObjectReference, RegionOrder, RegionRandomSelectionEvent,
-    RegionReorderEvent, RulesSource, ZoneKind,
+    RegionReorderEvent, ReorderedDeck, RulesSource, ZoneKind,
 };
 use vizier_core::{EventSeq, ObjectId, RngSnapshot};
 
@@ -23,7 +23,10 @@ pub(super) fn stage(
         return Ok(Vec::new());
     }
     let query = context.queries.query(transaction.state());
-    let library = query.location(ZoneKind::Library, Some(instruction.player));
+    let library = match instruction.deck {
+        ReorderedDeck::Library => query.location(ZoneKind::Library, Some(instruction.player)),
+        ReorderedDeck::Planar => query.location(ZoneKind::Command, Some(instruction.player)),
+    };
     context
         .queries
         .require_complete_region(transaction.state(), library)?;

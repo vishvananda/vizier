@@ -587,6 +587,7 @@ impl MagicEngine {
         )?;
         captures::restore_current(&mut setup, graph, &locations, &mut binder)?;
         foretell::install_knowledge(&mut setup)?;
+        foretell::install_deck_knowledge(&mut setup, graph, &binder.objects)?;
         // Snapshot reconstruction temporarily moves current cards away and
         // back. Those are construction witnesses, not information-losing
         // game actions: restore rights on their final incarnations.
@@ -658,10 +659,30 @@ fn bind_opening_emblems(
     Ok(())
 }
 
+/// The players whose part of the command zone is a deck.
+fn deck_owners(graph: &SemanticReferenceGraph) -> Vec<PlayerId> {
+    graph
+        .locations
+        .regions
+        .iter()
+        .filter(|region| region.configuration.kind == ZoneKind::Command)
+        .filter_map(|region| match region.configuration.scope {
+            crate::state::RegionScope::Player(player) => Some(player),
+            crate::state::RegionScope::Shared
+            | crate::state::RegionScope::Team(_)
+            | crate::state::RegionScope::Flow(()) => None,
+        })
+        .collect()
+}
+
 fn install_opening_emblems(
     engine: MagicEngine,
     graph: &SemanticReferenceGraph,
 ) -> Result<(MagicEngine, Vec<crate::SemanticOpeningEmblem>), SimulationError> {
+    // The decks of the command zone come first: their cards are rows of it.
+    let engine = engine
+        .with_initial_variant_decks(&deck_owners(graph))
+        .map_err(|_| SimulationError::InvalidObservation)?;
     let mut emblems = Vec::new();
     for zone in graph.zones.iter().filter(|zone| !zone.emblems.is_empty()) {
         if zone.location.container.is_some()

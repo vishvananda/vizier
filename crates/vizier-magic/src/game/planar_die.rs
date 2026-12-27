@@ -173,7 +173,20 @@ fn resolution(
     // chaos ensues instead" (rule 614.1a).
     let chaos = holds(query, crate::state::PLANESWALK_BY_DIE_IS_CHAOS);
     let mut requests = Vec::new();
-    super::variant_deck::planar_action(query, player, chaos, (&mut plan.before, &mut requests))?;
+    // A die only planeswalks or makes chaos ensue: neither edits a deck.
+    let act = if chaos {
+        super::variant_deck::PlanarAct::Chaos
+    } else {
+        super::variant_deck::PlanarAct::Planeswalk
+    };
+    super::variant_deck::planar_action(
+        query,
+        player,
+        act,
+        &crate::state::ObjectReference::Live(object),
+        (&mut plan.before, &mut requests),
+        &mut Vec::new(),
+    )?;
     if !requests.is_empty() {
         plan.zone_change_batches.push(requests);
     }

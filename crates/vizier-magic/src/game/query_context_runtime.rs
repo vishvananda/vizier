@@ -156,6 +156,21 @@ impl RuntimeQueries for RulesQuery<'_> {
         ))
     }
 
+    fn plane_cards(&self, cards: &[ObjectReference]) -> Option<Vec<ObjectReference>> {
+        Some(
+            cards
+                .iter()
+                .filter(|card| match card {
+                    ObjectReference::Live(id) => {
+                        crate::game::variant_deck::is_plane_card(*self, *id)
+                    }
+                    ObjectReference::LastKnown(_) => false,
+                })
+                .cloned()
+                .collect(),
+        )
+    }
+
     fn entering_matches(
         &self,
         objects: &[ObjectReference],

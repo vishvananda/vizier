@@ -1233,6 +1233,9 @@ tagged_kinds! {
         /// it (rules 614.1e and 708.11).
         PutTurnedFaceUpCounters = 864 => face_up_action_contract::counters(),
         AttachAsTurnedFaceUp = 1140 => face_up_action_contract::attach(),
+        /// What a player does with cards of their planar deck that an ability
+        /// revealed (rules 701.31 and 901.3).
+        PlanarDeckCards = 1141 => effect_action_contract::contract(kind),
         ConjureDuplicate = 609 => crate::conjure_action_contract::duplicate(),
         PerpetualAnyMana = 605 => crate::perpetual_action_contract::contract(kind),
         PerpetualSubtype = 606 => crate::perpetual_action_contract::contract(kind),

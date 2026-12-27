@@ -69,6 +69,15 @@ pub struct LibraryReorder {
     pub objects: Vec<ObjectId>,
     pub end: LibraryEnd,
     pub random: bool,
+    pub deck: ReorderedDeck,
+}
+
+/// The deck of a player whose cards a reorder moves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReorderedDeck {
+    Library,
+    /// The planar deck (rule 901.3). Its cards stay in the command zone.
+    Planar,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
