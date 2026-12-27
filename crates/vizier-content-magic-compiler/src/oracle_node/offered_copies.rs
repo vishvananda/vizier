@@ -26,6 +26,9 @@ pub(super) struct OfferedCopies {
     pub times: u8,
     /// The player who makes the copies, and so the only one who casts them.
     pub maker: ir::PlayerRef,
+    /// The copies are of "the exiled card", so the offer of "the copy" is one
+    /// of each copy.
+    pub each_exiled: bool,
 }
 
 /// Whether the instruction after the copy offers the copies to be cast: by
@@ -130,6 +133,13 @@ pub(super) fn record(
             NodeCapability::Engine("computed number of copies of a card"),
         ));
     };
+    // "Copy the exiled card" copies each card when the record holds several
+    // (rule 607.3).
+    let each_exiled = matches!(
+        objects,
+        ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 })
+            if super::exile_record::names(objects)
+    );
     let cards = lowering.field("objects", |lowering| {
         play_cards::copied_cards(lowering, scope, maker, objects)
     })?;
@@ -138,6 +148,7 @@ pub(super) fn record(
         cards,
         times,
         maker: maker.clone(),
+        each_exiled,
     });
     Ok(())
 }

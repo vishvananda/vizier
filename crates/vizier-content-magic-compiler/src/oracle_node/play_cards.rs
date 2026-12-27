@@ -388,7 +388,10 @@ fn read(
     // The count can be the offered cards themselves. The player may cast any
     // of them if the offer can be declined (rule 608.2g), and else must cast
     // each copy.
-    let every = counts(count, cards);
+    // "The copy" of "the exiled card" is each copy that was made: each may be
+    // cast (rules 607.3 and 707.12).
+    let every = counts(count, cards)
+        || one(count) && copies.as_ref().is_some_and(|copies| copies.each_exiled);
     // A cast that no "may" holds is one that the player must make.
     let mandatory = !optional && (one(count) || copies.is_some() && every);
     let plays = if every && (optional || mandatory) {
