@@ -4,6 +4,7 @@
     equal.py --adapter BINARY --pack PACK.vzc --cards PACK.jsonl --form FORM --out OUT.jsonl
 
     moon, moon-hand, humility, humility-hand        the land or creature loses its text
+    splendor, splendor-hand, dress                  the same with Overwhelming Splendor and Dress Down
     hour, lattice, lens, guildpact, nexus           plain creatures get the same color or type
 
 Beside Blood Moon every nonbasic land is a Mountain without its text, and beside Humility every creature is a 1/1 without its text.
@@ -12,6 +13,8 @@ of the land or creature. Each case runs twice beside the enchantment, with the r
 reports of the engine are compared, without the name, the types and the like of this one object. Each game is compared at its start
 (one pass) and at its end. The enchantment is once the first and once the last object of the state (613.7, 613.8).
 With "-hand" the land or creature is in the hand at the start, so it enters beside the enchantment (614.12).
+Overwhelming Splendor is cast by A at the start on the player who has the creature, because no state can attach an Aura to a player.
+Beside Dress Down a creature keeps its numbers, so the plain one has the same power and toughness; the enchantment stays until the end step.
 Beside Darkest Hour every creature is black, beside Mycosynth Lattice everything is a colorless artifact, and so on. There a creature without
 text takes the place of another one with the same numbers and another color or type (guildpact, nexus: under the same player as the enchantment).
 A difference is only a candidate: a card may do something in another zone, where it has its text, and an effect that begins in a layer
@@ -77,6 +80,12 @@ def same_cost(pack, row):
     return min(alike, key=lambda r: r["name"], default=None)
 
 
+def same_size(pack, row):
+    """A creature without text with the same power and toughness, types and colors, and a mana value as near as possible."""
+    alike = [r for r in pack.rows.values() if not text_of(r) and kinds(r) == kinds(row) and colors(r) == colors(row) and (r.get("power"), r.get("toughness")) == (row.get("power"), row.get("toughness"))]
+    return min(alike, key=lambda r: (abs(mana_value(r) - mana_value(row)), r["name"]), default=None)
+
+
 FORMS = {"moon": ("Blood Moon", plain_land, lambda r: "Land" in r["type_line"] and "Basic" not in r["type_line"] and not r.get("card_faces")),
          "humility": ("Humility", plain_creature, lambda r: "Creature" in r["type_line"] and not r.get("card_faces"))}
 
@@ -88,6 +97,9 @@ FORMS |= {"hour": ("Darkest Hour", exchange(lambda a, b: (kinds(a) == kinds(b)) 
           "nexus": ("Maskwood Nexus", exchange(lambda a, b: kinds(a) == kinds(b) and colors(a) == colors(b) and subtypes(a) != subtypes(b)), is_plain)}
 FORMS["moon-hand"] = FORMS["moon"]
 FORMS["humility-hand"] = ("Humility", same_cost, FORMS["humility"][2])
+FORMS["splendor"] = ("Overwhelming Splendor", plain_creature, FORMS["humility"][2])
+FORMS["splendor-hand"] = ("Overwhelming Splendor", same_cost, FORMS["humility"][2])
+FORMS["dress"] = ("Dress Down", same_size, FORMS["humility"][2])
 
 
 def has_static(row):
@@ -106,16 +118,21 @@ def games(form, pack, path):
     need(card not in [r["name"] for r in first.cards()])
     for match in re.finditer(place, first.state):
         row = pack.get(match[1])
-        if not row or not fits(row) or plain in (plain_land, plain_creature, same_cost) and not has_static(row) or re.search(re.escape(match[2]) + r"(?!\w) (ability|printed)", first.actions):
+        if not row or not fits(row) or plain in (plain_land, plain_creature, same_cost, same_size) and not has_static(row) or re.search(re.escape(match[2]) + r"(?!\w) (ability|printed)", first.actions):
             continue
         other = plain(pack, row)
         if not other:
             continue
-        for order in ("last", "first"):
+        for order in ("last",) if form.startswith("splendor") else ("last", "first"):
             real = first.copy()
             owner = match[4] if form in ("guildpact", "nexus") else "B"
             line = f'card oracle "{pack.names[card]}" as $xtext {{ owner = {owner}; controller = {owner}; zone = battlefield; controlled_since = before_current_turn; }}'
-            if order == "last":
+            if form.startswith("splendor"):
+                need("active = A;" in real.state and "phase = precombat_main;" in real.state and "priority {" not in real.state and "opening_hand" not in real.state)
+                real.add(f'card oracle "{pack.names[card]}" as $xtext {{ owner = A; zone = hand; }}')
+                real.add_mana("A", white=2, colorless=6)
+                real.actions = f"\n  A cast $xtext choosing {{ target_group 1 = [{match[4] if form == 'splendor' else match[3]}]; }};" + real.actions
+            elif order == "last":
                 real.add(line)
             else:
                 at = re.search(r'(?m)^\s*card (?:oracle )?"', real.state).start()
@@ -166,6 +183,8 @@ def main():
             for row, variable, other, order, real, stand in rows:
                 active = re.search(r"active = (\w)", real.state)
                 start = f"\n  {active[1] if active else 'A'} pass priority;\n}}\n"
+                if args.form.startswith("splendor"):
+                    start = real.actions[:real.actions.index("};") + 2] + start
                 for part, actions in (("start", start), ("end", real.actions)):
                     key = (row["name"], order, real.state.replace(variable, "$"), actions)
                     if key in seen:
