@@ -19,7 +19,9 @@ use vizier_rules::{
 
 use super::evaluator::{PredicateInput, RuntimeQueries as _};
 use super::query::RulesQuery;
-use crate::state::{EffectState, HistoryFactKind, ObjectReference, RulesSource, ZoneKind};
+use crate::state::{
+    EffectState, Happening, HistoryFactKind, ObjectReference, RulesSource, ZoneKind,
+};
 
 /// What a gated permission asks: its window, predicate and word operands.
 type Gate<'a> = (PlayWindow, Option<&'a ObjectPredicate>, &'a [Register]);
@@ -97,6 +99,24 @@ fn attacked(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
         }
     }
     false
+}
+
+/// Whether `player` put a lore counter on the source this turn, also if it
+/// left the battlefield since.
+fn lore_put(query: RulesQuery<'_>, source: &ObjectReference, player: PlayerId) -> bool {
+    let asked = Happening::CountersPutBy {
+        player,
+        kind: super::counter_kind::LORE_COUNTER,
+    };
+    // The record of a source that left holds the identity that it had.
+    let Some(source) = query.reference_object(source).map(|known| known.id) else {
+        return false;
+    };
+    super::turn_history::this_turn(query).any(|fact| {
+        matches!(fact, HistoryFactKind::Happened { object, happening }
+            if *happening == asked
+                && query.reference_object(object).is_some_and(|known| known.id == source))
+    })
 }
 
 /// Whether `player` controls a permanent that the predicate accepts.
@@ -189,15 +209,10 @@ pub(super) fn open(query: RulesQuery<'_>, effect: &EffectState, player: PlayerId
             .player_spells_cast_this_turn(player, None)
             .is_some_and(|spells| spells > 0),
         PlayWindow::LoreOnSource => {
-            let RulesSource::Object(ObjectReference::Live(source)) = &effect.source else {
+            let RulesSource::Object(source) = &effect.source else {
                 return false;
             };
-            super::happenings::counters_put(
-                query,
-                *source,
-                Some(player),
-                Some(super::counter_kind::LORE_COUNTER),
-            )
+            lore_put(query, source, player)
         }
         PlayWindow::Controls => predicate
             .is_some_and(|predicate| controls(query, &effect.source, player, predicate, &words)),
