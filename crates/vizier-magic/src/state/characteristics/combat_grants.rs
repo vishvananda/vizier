@@ -131,7 +131,8 @@ pub(super) fn substitute_quality_color(
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => {}
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => {}
     }
 }
 

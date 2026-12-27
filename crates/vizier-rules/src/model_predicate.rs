@@ -714,6 +714,9 @@ pub enum ObjectPredicate {
     Blocking,
     /// A semantic identity that the catalog resolves before selecting objects.
     CardName(Box<vizier_core::Hash256>),
+    /// A card in a graveyard that a spell of this name counts as one of this
+    /// name. Only such a spell reads it.
+    CountsAsNamed(Box<vizier_core::Hash256>),
     /// The object is in this state.
     State(crate::ObjectStateFact),
     /// The object has the color, creature type, basic land type or card type
@@ -928,6 +931,7 @@ impl ObjectPredicate {
             | Self::Tapped
             | Self::Attacking
             | Self::CardName(_)
+            | Self::CountsAsNamed(_)
             | Self::State(_)
             | Self::ChosenBySource { .. }
             | Self::HasColorInput(_)
@@ -1026,6 +1030,7 @@ impl ObjectPredicate {
             | Self::Tapped
             | Self::Attacking
             | Self::CardName(_)
+            | Self::CountsAsNamed(_)
             | Self::State(_)
             | Self::KeywordFamily(_)
             | Self::TargetsPermanent(_)

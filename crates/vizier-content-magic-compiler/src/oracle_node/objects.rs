@@ -1930,6 +1930,7 @@ fn in_every_graveyard_query(atom: &ObjectPredicate) -> bool {
             | ObjectPredicate::Supertype(_)
             | ObjectPredicate::Subtype(_)
             | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::Shares { .. }
             | ObjectPredicate::InSet { .. }

@@ -361,7 +361,8 @@ fn clause(
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => return Err(INVALID),
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => return Err(INVALID),
     })
 }
 

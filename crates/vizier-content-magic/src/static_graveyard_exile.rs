@@ -120,6 +120,7 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_)
         | ObjectPredicate::State(_)
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)

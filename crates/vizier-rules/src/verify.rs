@@ -1911,6 +1911,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::EntersTappedUnderOpponent
         | crate::ProhibitedAct::EntersTappedUnderController
         | crate::ProhibitedAct::EntersUncastExiled
+        | crate::ProhibitedAct::CountsAsNamed
         | crate::ProhibitedAct::EnterBattlefieldFrom(_)
         | crate::ProhibitedAct::SacrificeForSpell(_)
         | crate::ProhibitedAct::SacrificeForAbility(_)

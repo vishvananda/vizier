@@ -581,12 +581,17 @@ fn added_graveyard_name_count_compiles_and_keeps_its_operands() {
             ..
         }
     )));
+    // The spell names its own cards, so cards that count as named so are
+    // read too (rule 201.2).
     assert!(program.operations.iter().any(|op| matches!(
         op,
         Operation::SelectMatching {
-            predicate: ObjectPredicate::CardName(_),
+            predicate: ObjectPredicate::Any(terms),
             ..
-        }
+        } if matches!(
+            terms.as_slice(),
+            [ObjectPredicate::CardName(_), ObjectPredicate::CountsAsNamed(_)]
+        )
     )));
     assert_eq!(card.abilities[0].tokens.len(), 1);
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();

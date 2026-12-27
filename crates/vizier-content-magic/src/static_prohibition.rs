@@ -87,7 +87,8 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => false,
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => false,
     }
 }
 
@@ -240,7 +241,8 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
-        | ObjectPredicate::Shares { .. } => blocker_predicate_is_supported(predicate),
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CountsAsNamed(_) => blocker_predicate_is_supported(predicate),
     }
 }
 
@@ -353,6 +355,9 @@ pub(crate) fn restriction(
             .predicate
             .as_ref()
             .map_or(value.words.is_empty(), entry_predicate_is_supported),
+        ProhibitedAct::CountsAsNamed => {
+            matches!(value.predicate, Some(ObjectPredicate::CardName(_))) && value.words.is_empty()
+        }
         ProhibitedAct::UntapStep => value
             .predicate
             .as_ref()

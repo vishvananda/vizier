@@ -216,7 +216,9 @@ fn predicate(
     predicate.visit(&mut |atom| {
         named |= matches!(
             atom,
-            ObjectPredicate::CardName(_) | ObjectPredicate::Shares { .. }
+            ObjectPredicate::CardName(_)
+                | ObjectPredicate::CountsAsNamed(_)
+                | ObjectPredicate::Shares { .. }
         );
     });
     if !named

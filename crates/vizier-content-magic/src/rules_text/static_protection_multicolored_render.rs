@@ -180,7 +180,8 @@ fn quality_words(
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }
-        | ObjectPredicate::CardName(_) => return Err(INVALID),
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => return Err(INVALID),
     })
 }
 
@@ -266,7 +267,8 @@ fn adjective(
             | ObjectPredicate::HasBasicLandType
             | ObjectPredicate::BlockRelation { .. }
             | ObjectPredicate::Shares { .. }
-            | ObjectPredicate::CardName(_) => return Err(INVALID),
+            | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_) => return Err(INVALID),
         },
         ObjectPredicate::Subtype(input) => subtype_word(operands, *input)?.to_owned(),
         ObjectPredicate::Supertype(tag) => crate::Supertype::from_runtime_tag(*tag)
@@ -339,7 +341,8 @@ fn adjective(
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => return Err(INVALID),
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::CountsAsNamed(_) => return Err(INVALID),
     })
 }
 

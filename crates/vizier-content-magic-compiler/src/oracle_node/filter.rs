@@ -937,7 +937,7 @@ pub(super) fn last_known(
             | ObjectPredicate::HasBasicLandType
             | ObjectPredicate::BlockRelation { .. }
             | ObjectPredicate::Shares { .. }
-            | ObjectPredicate::CardName(_) => false,
+            | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_) => false,
         }
     }
     let lowered = lower_filter(lowering, scope, filter)?;
@@ -1524,11 +1524,7 @@ fn lower(
         // instruction. This need not be the name of the source or a card
         // included in the current pack.
         ir::ObjectFilter::Name(name) if inputs.reads.names && !name.trim().is_empty() => {
-            lowering.card_names.insert(name.clone());
-            ObjectPredicate::CardName(Box::new(vizier_content_magic::semantic_descriptor_hash(
-                vizier_rules::SemanticNamespace::CardName,
-                name,
-            )))
+            card_name(lowering, name)
         }
         ir::ObjectFilter::Name(..) => {
             return lacks(lowering, filter, "card name in a predicate of this reader");
@@ -2513,6 +2509,24 @@ fn in_zone(
     })
 }
 
+/// "Named N". A card in a graveyard can count as this name for the spells
+/// of this name (Diligent Farmhand).
+fn card_name(lowering: &mut Lowering, name: &str) -> ObjectPredicate {
+    lowering.card_names.insert(name.to_owned());
+    let hash = Box::new(vizier_content_magic::semantic_descriptor_hash(
+        vizier_rules::SemanticNamespace::CardName,
+        name,
+    ));
+    if lowering.spell_name.as_deref() == Some(name) {
+        ObjectPredicate::Any(vec![
+            ObjectPredicate::CardName(hash.clone()),
+            ObjectPredicate::CountsAsNamed(hash),
+        ])
+    } else {
+        ObjectPredicate::CardName(hash)
+    }
+}
+
 /// "Controlled by" a player set. Every object on the battlefield has one
 /// controller, so "other than" a player is the negation.
 fn controlled_by(
@@ -2665,6 +2679,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::CompareInput { .. }
             | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::State(_)
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::HasColorInput(_)
@@ -2937,10 +2952,18 @@ mod name_tests {
         for program in &mut catalog.programs {
             for operation in &mut program.operations {
                 if let Operation::SelectMatching {
-                    predicate: ObjectPredicate::CardName(identity),
+                    predicate: ObjectPredicate::Any(terms),
                     ..
                 } = operation
                 {
+                    let [
+                        ObjectPredicate::CardName(identity),
+                        ObjectPredicate::CountsAsNamed(marked),
+                    ] = terms.as_mut_slice()
+                    else {
+                        panic!("expected the name and its marker: {terms:?}");
+                    };
+                    assert_eq!(identity, marked);
                     assert_eq!(
                         **identity,
                         vizier_content_magic::semantic_descriptor_hash(

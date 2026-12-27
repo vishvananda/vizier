@@ -258,7 +258,7 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::Shares { .. }
             // The evaluator resolves a card name for one object as it does
             // for a selection.
-            | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CardName(_) | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::CardProperty(_)
             | ObjectPredicate::Blocking => true,
         };

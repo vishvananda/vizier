@@ -352,6 +352,15 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<Vec<TargetRef>> {
         None
     }
+    /// Whether the object is a card in a graveyard that says a spell of the
+    /// name counts it as a card of that name.
+    fn object_counts_as_named(
+        &self,
+        _object: &ObjectReference,
+        _name: vizier_core::Hash256,
+    ) -> Option<bool> {
+        None
+    }
     fn resolve_card_name(
         &self,
         _hash: vizier_core::Hash256,

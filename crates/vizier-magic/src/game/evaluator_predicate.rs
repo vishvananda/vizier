@@ -450,6 +450,7 @@ impl Context<'_> {
                 ..*self
             }
             .holds(object, member)?,
+            ObjectPredicate::CountsAsNamed(name) => counts_as(queries, object, **name)?,
             ObjectPredicate::CardName(hash) => {
                 let id = self
                     .names
@@ -1050,11 +1051,22 @@ fn aggregate_objects_enforces_bounds_before_reading_any_characteristics() {
     }
 }
 
+fn counts_as(
+    queries: &dyn RuntimeQueries,
+    object: &ObjectReference,
+    name: vizier_core::Hash256,
+) -> Result<bool, EvaluationError> {
+    queries
+        .object_counts_as_named(object, name)
+        .ok_or(EvaluationError::MissingPredicateQuery)
+}
+
 /// The atoms that read a characteristic of a card or a permanent.
 fn reads_characteristics(predicate: &ObjectPredicate) -> bool {
     matches!(
         predicate,
         ObjectPredicate::CardName(_)
+            | ObjectPredicate::CountsAsNamed(_)
             | ObjectPredicate::CardTypes(_)
             | ObjectPredicate::Supertype(_)
             | ObjectPredicate::Subtype(_)

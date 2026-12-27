@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets57.a_card_counted_as_named_only_for_that_spell";
+case = "A card that counts for Muscle Burst does not count for Flame Burst";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["201.2", "113.6"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5f6aa548-0ab3-451f-b291-10cac3f3ea1a" as $hand { owner = A; zone = graveyard; }
+  card oracle "37e44e1c-481d-4f5d-b76b-036f40e9124e" as $burst { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+}
+
+actions {
+  A cast $burst targeting B;
+}
