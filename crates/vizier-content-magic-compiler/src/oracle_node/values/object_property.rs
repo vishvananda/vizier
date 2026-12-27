@@ -206,6 +206,20 @@ pub(in crate::oracle_node) fn command_casts(
     Ok(aggregate_one(scope, input, read.number()))
 }
 
+/// A number of the one card that a reveal or a walk of the library named.
+/// The set holds at most one card, and no card gives 0.
+pub(in crate::oracle_node) fn of_named_card(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    property: &ir::Property,
+    card: Register,
+) -> Lowered<Register> {
+    let read = Read::of(property)
+        .map_err(|operand| lowering.refuse("Expr", expr, NodeCapability::Engine(operand)))?;
+    Ok(aggregate_one(scope, card, read.number()))
+}
+
 /// The power or the mana value of the card that the casting cost revealed. A
 /// card that left the hand answers with its last known information (rule
 /// 608.2h). An earlier instruction that can reveal another card refuses.

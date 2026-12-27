@@ -586,6 +586,27 @@ pub(super) fn only_revealed(scope: &Scope) -> Option<Register> {
     }
 }
 
+/// "That card" of a walk that ends at its first admitted card, when the
+/// walk is all that this program has revealed. `None` otherwise, where a
+/// later reveal could be the nearer referent.
+fn only_found(scope: &Scope) -> Option<Register> {
+    let mut shown = scope.card_sets.sets.values().filter(|set| !set.private);
+    let walk = shown.next()?.walk.as_ref()?;
+    (shown.next().is_none() && walk.one).then_some(walk.admitted)
+}
+
+/// The set of at most one card that "the found card" or "that revealed card"
+/// names after a walk or a reveal of one card (rule 608.2h).
+pub(super) fn named_card(scope: &Scope, what: &ir::EarlierObjects) -> Option<Register> {
+    if matches!(what, ir::EarlierObjects::Found) {
+        only_found(scope)
+    } else if matches!(what, ir::EarlierObjects::Revealed) {
+        only_revealed(scope).or_else(|| only_found(scope))
+    } else {
+        None
+    }
+}
+
 /// The register and the bound of a choice among looked-at or revealed cards.
 fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16)> {
     let ir::ObjectSet::Selected(result) = objects else {

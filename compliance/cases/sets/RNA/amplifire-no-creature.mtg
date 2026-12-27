@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RNA.amplifire-no-creature";
+case = "A library without a creature card is revealed as a whole and put back, and Amplifire is 0/0 and dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Amplifire"];
+covers = ["503.1a", "701.20a", "704.5f"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "c6861c50-d336-4352-a76d-ec22a86ec09e" as $amp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}
