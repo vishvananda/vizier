@@ -321,9 +321,10 @@ fn loop_answer(
             (Some(EvaluationValue::Object(crate::state::ObjectReference::Live(object))), [only])
                 if object == only
         );
-        let own = (visited == Some(&EvaluationValue::Player(meta.player)) || paid_for)
+        // A search in the player's own visit ends with the player too.
+        let own = (visited == Some(&EvaluationValue::Player(meta.player))
+            || paid_for && !request.search)
             && request.player == meta.player
-            && !request.search
             && !request.by_chance;
         return own.then(|| {
             let mut answered = evaluation.clone();
