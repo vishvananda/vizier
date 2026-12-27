@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.gram60.a_cast_with_evoke_uses_the_graveyard_permission";
+case = "After A casts a creature with evoke with Karador, A cannot cast a second creature from the graveyard in that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.3", "702.74a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3, green: 1 };
+  card oracle "304c194f-fa0b-42e5-93ca-8c587181d33c" as $karador { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $u; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+  card oracle "24d0f5e7-0d9e-4b76-900e-a7274e80312d" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $other;
+}

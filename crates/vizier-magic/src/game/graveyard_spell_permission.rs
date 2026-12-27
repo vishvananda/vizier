@@ -463,6 +463,17 @@ fn every_grant(
     grants
 }
 
+/// Whether a permission to cast permanent spells lets `player` cast this card.
+pub(super) fn casts_as_a_permanent_spell(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+) -> bool {
+    let announced = crate::state::StackChoices::default();
+    super::play_permission::announced_face(engine, card, false)
+        .is_some_and(|face| !permanent_grants(engine, player, card, face, &announced).is_empty())
+}
+
 /// The unused once-each-turn permanent spell permissions.
 fn permanent_grants(
     engine: &super::MagicEngine,
@@ -631,12 +642,18 @@ pub(super) fn bind_paid_request(
     let library = spell.cast_from == query.location(ZoneKind::Library, Some(spell.controller));
     let exile = spell.cast_from == query.location(ZoneKind::Exile, None);
     // A mutate cost is paid under the permission that lets the card be cast.
-    if !matches!(
+    // So is an alternative cost of the card, unless the card's own blitz
+    // allows the cast from the graveyard.
+    let ordinary = matches!(
         spell.cast_via,
         CastMethod::Normal | CastMethod::Alternative(super::mutate::MUTATE_CAST)
-    ) || !(library
-        || exile
-        || spell.cast_from == query.location(ZoneKind::Graveyard, Some(spell.controller)))
+    );
+    let card_cost = super::cast_method::pays_a_card_cost(spell)
+        && !super::blitz::graveyard_allowed(engine, request.object, spell.controller);
+    if !(ordinary || card_cost)
+        || !(library
+            || exile
+            || spell.cast_from == query.location(ZoneKind::Graveyard, Some(spell.controller)))
     {
         return true;
     }
@@ -725,6 +742,7 @@ pub(super) fn bind_paid_request(
             ability: termed.key.ability,
         });
         if termed.terms.exiles
+            && (ordinary || super::cast_method::names_only_the_cost(spell.cast_via))
             && let ZoneDestination::Move { role, .. } = &mut request.destination
             && let ObjectRole::Spell(spell) = role.as_mut()
         {
