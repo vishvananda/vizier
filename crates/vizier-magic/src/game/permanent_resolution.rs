@@ -419,6 +419,10 @@ impl MagicEngine {
             Ok(paid) => paid,
             Err(error) => return faulted(error),
         };
+        let mut copy = copy;
+        if let Some(copy) = &mut copy {
+            super::entry_payment::rebind_copy(copy, &paid.events);
+        }
         let entry_view = paid.after.as_deref().unwrap_or(entry_view);
         let listed = match &applied {
             Some((applied, copy)) => match applied.counters(entry_view, object, controller, copy) {

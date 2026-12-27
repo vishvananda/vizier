@@ -928,6 +928,28 @@ pub(super) fn pay(
     })
 }
 
+/// Preserve the source of an entry copy that an accepted offer moves.
+pub(super) fn rebind_copy(copy: &mut crate::state::CopyState, events: &[MagicEventKind]) {
+    for event in events {
+        if let MagicEventKind::ZoneChanged(batch) = event {
+            for transition in &batch.transitions {
+                for layer in std::iter::once((&mut copy.copied_from, &mut copy.creator)).chain(
+                    copy.beneath
+                        .iter_mut()
+                        .map(|layer| (&mut layer.copied_from, &mut layer.creator)),
+                ) {
+                    if *layer.0 == ObjectReference::Live(transition.old_object) {
+                        *layer.0 = ObjectReference::LastKnown(transition.last_known.id);
+                    }
+                    if *layer.1 == Some(ObjectReference::Live(transition.old_object)) {
+                        *layer.1 = Some(ObjectReference::LastKnown(transition.last_known.id));
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The counters that the controller gets as the permanent enters.
 pub(super) fn counter_events(
     engine: &MagicEngine,
