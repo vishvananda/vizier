@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.protection-loss.newer_ward_holds_the_loss";
+case = "A creature with a newer Black Ward keeps no other ability and can be the target of a white spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:native-player-view", "ability-loss", "protection"];
+covers = ["613.7", "702.16b"];
+
+state {
+  card oracle "7861ac9b-3024-4935-804c-2ca4c5a46bf4" as $ward { owner = A; zone = A.hand; }
+  card oracle "63625b26-3a19-4c3c-b18a-91247bb2a40c" as $lignify { owner = A; zone = A.hand; }
+  card oracle "48e603a2-b965-4fbc-ad57-4388bce5ac8b" as $willing { owner = A; zone = A.hand; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1, white: 2, green: 1 };
+}
+
+actions {
+  A cast $lignify targeting $knight;
+  A cast $ward targeting $knight;
+  A cast $willing targeting $knight hold;
+}

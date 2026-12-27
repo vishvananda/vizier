@@ -543,7 +543,13 @@ fn has_direct_protection(
     contributions: &[MatchingStaticContribution<'_>],
 ) -> Result<bool, CharacteristicError> {
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let removal = super::ability_grant::last_removal(&mut query, object, current, contributions)?;
     for contribution in contributions {
+        if contribution.source != object
+            && removal.is_some_and(|removal| contribution.timestamp < removal)
+        {
+            continue;
+        }
         if matches!(
             contribution.operation,
             StaticOperation::ProtectionFromColor { .. }
@@ -561,16 +567,6 @@ fn has_direct_protection(
     {
         return Ok(true);
     }
-    let latest_removal = contributions
-        .iter()
-        .filter(|contribution| {
-            matches!(
-                contribution.operation,
-                StaticOperation::RemoveAllAbilities { .. }
-            )
-        })
-        .map(|contribution| contribution.timestamp)
-        .max();
     for (_, effect) in state.effects().iter() {
         let crate::state::EffectKind::Query(effect_query) = &effect.kind else {
             continue;
@@ -579,7 +575,7 @@ fn has_direct_protection(
             || effect_query.query != crate::state::CAPTURED_COLOR_PROTECTION
             || effect.game != game
             || !super::duration_active(state, &effect.duration)
-            || latest_removal.is_some_and(|removed| removed >= effect.created_at)
+            || removal.is_some_and(|removed| removed >= effect.created_at)
         {
             continue;
         }

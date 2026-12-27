@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.protection-loss.no_abilities_with_an_older_ward";
+case = "A creature that lost the protection of an older Aura has no abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:native-player-view", "ability-loss", "protection"];
+covers = ["613.1f", "613.7"];
+
+state {
+  card oracle "7861ac9b-3024-4935-804c-2ca4c5a46bf4" as $ward { owner = A; zone = A.hand; }
+  card oracle "63625b26-3a19-4c3c-b18a-91247bb2a40c" as $lignify { owner = A; zone = A.hand; }
+  card oracle "e6eff050-f1f6-49ce-a92e-1d1e13e51084" as $petro { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, white: 1, green: 1 };
+}
+
+actions {
+  A cast $ward targeting $bear;
+  A cast $lignify targeting $bear;
+}

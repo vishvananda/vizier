@@ -1,7 +1,7 @@
 //! Timestamp admission for noncopiable grants removed in layer 6.
 use super::{
     CharacteristicEffectOperation, CharacteristicError, CharacteristicQuery,
-    CurrentCharacteristics, layer_order, matching_static_contributions,
+    CurrentCharacteristics, MatchingStaticContribution, layer_order, matching_static_contributions,
 };
 use crate::state::Timestamp;
 use vizier_content_magic::StaticOperation;
@@ -13,28 +13,35 @@ pub(super) fn survives(
     current: &CurrentCharacteristics,
     timestamp: Timestamp,
 ) -> Result<bool, CharacteristicError> {
-    if query
+    let contributions =
+        matching_static_contributions(query.state, query.catalog, query.rules, object, current)?;
+    let removal = last_removal(query, object, current, &contributions)?;
+    Ok(removal.is_none_or(|removal| removal < timestamp))
+}
+
+/// The timestamp of the newest effect that takes all abilities of the object
+/// (rule 613.1f). A grant that is older is lost with them (rule 613.7).
+pub(super) fn last_removal(
+    query: &mut CharacteristicQuery<'_>,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+    contributions: &[MatchingStaticContribution<'_>],
+) -> Result<Option<Timestamp>, CharacteristicError> {
+    let mut last = query
         .state
         .objects()
         .get(object)
-        .and_then(|object| crate::state::perpetual::lost_all_abilities(&object.designations))
-        .is_some_and(|removal| removal >= timestamp)
-    {
-        return Ok(false);
-    }
+        .and_then(|object| crate::state::perpetual::lost_all_abilities(&object.designations));
     for effect in layer_order::ordered_applicable_effects(query.state, object)? {
-        if effect.timestamp >= timestamp
-            && query.rules.effect_operation(effect.operation)
-                == Some(CharacteristicEffectOperation::RemoveAllAbilities)
+        if query.rules.effect_operation(effect.operation)
+            == Some(CharacteristicEffectOperation::RemoveAllAbilities)
         {
-            return Ok(false);
+            last = last.max(Some(effect.timestamp));
         }
     }
     let creature = query.catalog.registries.card_types.id_for("Creature");
-    for contribution in
-        matching_static_contributions(query.state, query.catalog, query.rules, object, current)?
-    {
-        if contribution.timestamp >= timestamp
+    for contribution in contributions {
+        if last < Some(contribution.timestamp)
             && matches!(
                 contribution.operation,
                 StaticOperation::RemoveAllAbilities { .. }
@@ -44,8 +51,8 @@ pub(super) fn survives(
                     .is_some_and(|creature| current.type_line.card_types.contains(&creature)))
             && contribution.condition_holds(query)?
         {
-            return Ok(false);
+            last = Some(contribution.timestamp);
         }
     }
-    Ok(true)
+    Ok(last)
 }

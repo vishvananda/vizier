@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.protection-loss.no_abilities_under_the_loss";
+case = "A creature that lost its protection has no abilities for Muraganda Petroglyphs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:native-player-view", "ability-loss", "protection"];
+covers = ["613.1f", "613.4c"];
+
+state {
+  card oracle "63625b26-3a19-4c3c-b18a-91247bb2a40c" as $lignify { owner = A; zone = A.hand; }
+  card oracle "e6eff050-f1f6-49ce-a92e-1d1e13e51084" as $petro { owner = A; controller = A; zone = battlefield; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 1, green: 1 };
+}
+
+actions {
+  A cast $lignify targeting $knight;
+}
