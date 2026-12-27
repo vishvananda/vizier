@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow67.a_token_copy_enters_prepared";
+case = "A token copy of Whiplash Wordsmith enters prepared, and its controller casts the copy of its spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["707.5", "722.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cc targeting $card;
+  A cast prepared $created_token_1 targeting B;
+}
