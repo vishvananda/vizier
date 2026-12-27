@@ -21,3 +21,11 @@ fn two_chosen_players_attack_each_other() {
         "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI \u{2014} Create two tapped Powerstone tokens.\nII \u{2014} Choose two target players. Until your next turn, each creature they control attacks the other chosen player each combat if able.\nIII \u{2014} This Saga deals X damage to any target and X damage to any other target, where X is the number of artifacts you control.",
     );
 }
+
+#[test]
+fn a_condition_removes_colored_mana_from_an_activation_cost() {
+    lowers(
+        "Creature \u{2014} Spirit",
+        "{4}{B}: Each opponent loses 2 life and you gain 2 life. This ability costs {4}{B} less to activate if you've drawn three or more cards this turn. Activate only once each turn.",
+    );
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.rules62.the_draws_of_another_player_do_not_reduce_a_colored_cost";
+case = "Cards that another player draws do not take the colored or the generic mana from the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules62"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "5973d8f6-242c-4014-b66e-aa5c78440be7" as $kami { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "550c74d4-1fcb-406a-b02a-639a760a4380" as $recall { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; }
+}
+
+actions {
+  A cast $recall targeting B;
+  A activate $kami ability printed 2;
+}

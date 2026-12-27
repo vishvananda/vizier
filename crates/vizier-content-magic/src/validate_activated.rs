@@ -40,7 +40,12 @@ fn valid_cost_adjustment(
     });
     value
         && activation.cost_adjustment.is_none_or(|adjustment| {
-            adjustment.per > 0
+            (adjustment.per > 0 || adjustment.colored.is_some())
+                && adjustment.colored.is_none_or(|colored| {
+                    colored.total() > 0
+                        && adjustment.direction == crate::ActivationCostDirection::Reduction
+                        && adjustment.count == crate::ActivationCostCount::Condition
+                })
                 && catalog.program(adjustment.program).is_some_and(|program| {
                     program.kind == vizier_rules::ProgramKind::TriggerCondition
                 })

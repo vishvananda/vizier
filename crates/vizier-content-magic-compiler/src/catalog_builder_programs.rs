@@ -102,6 +102,7 @@ pub(super) fn push_cost_adjustment(
         program,
         count: adjustment.count,
         per: adjustment.per,
+        colored: adjustment.colored,
         direction: adjustment.direction,
     });
     Ok(())

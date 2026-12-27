@@ -298,9 +298,25 @@ pub(super) fn render(
 
 fn append_cost_adjustment(output: &mut TokenBuilder, adjustment: crate::ActivationCostAdjustment) {
     output.text(" This ability costs ");
-    output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(
-        adjustment.per,
-    )));
+    if adjustment.per > 0 {
+        output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(
+            adjustment.per,
+        )));
+    }
+    if let Some(colored) = adjustment.colored {
+        let kinds = [
+            crate::ManaKind::White,
+            crate::ManaKind::Blue,
+            crate::ManaKind::Black,
+            crate::ManaKind::Red,
+            crate::ManaKind::Green,
+        ];
+        for (kind, units) in kinds.into_iter().zip(colored.units) {
+            for _ in 0..units {
+                output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Kind(kind)));
+            }
+        }
+    }
     output.text(match adjustment.direction {
         crate::ActivationCostDirection::Increase => " more to activate",
         crate::ActivationCostDirection::Reduction => " less to activate",

@@ -8,6 +8,7 @@ use super::{
 };
 use crate::{
     ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection, ActivationTargetNumber,
+    ColoredCostReduction,
 };
 
 pub(super) fn encode(encoder: &mut Encoder, value: ActivationCostAdjustment) {
@@ -28,10 +29,17 @@ pub(super) fn encode(encoder: &mut Encoder, value: ActivationCostAdjustment) {
         },
     }
     encoder.u32(value.per);
-    encoder.u8(match value.direction {
-        ActivationCostDirection::Increase => 1,
-        ActivationCostDirection::Reduction => 2,
+    encoder.u8(match (value.direction, value.colored) {
+        (ActivationCostDirection::Increase, _) => 1,
+        (ActivationCostDirection::Reduction, None) => 2,
+        (ActivationCostDirection::Reduction, Some(_)) => 3,
     });
+    if let Some(colored) = value.colored {
+        for units in colored.units {
+            encoder.u8(units);
+        }
+        encoder.u8(u8::from(colored.spills_into_generic));
+    }
 }
 
 pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ActivationCostAdjustment, ArtifactError> {
@@ -47,15 +55,34 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ActivationCostAdjustme
         tag => return Err(unknown("activation cost count", tag)),
     };
     let per = decoder.u32()?;
-    let direction = match decoder.u8()? {
-        1 => ActivationCostDirection::Increase,
-        2 => ActivationCostDirection::Reduction,
+    let (direction, colored) = match decoder.u8()? {
+        1 => (ActivationCostDirection::Increase, None),
+        2 => (ActivationCostDirection::Reduction, None),
+        3 => {
+            let mut units = [0; 5];
+            for place in &mut units {
+                *place = decoder.u8()?;
+            }
+            let spills_into_generic = match decoder.u8()? {
+                0 => false,
+                1 => true,
+                tag => return Err(unknown("activation cost spill", tag)),
+            };
+            (
+                ActivationCostDirection::Reduction,
+                Some(ColoredCostReduction {
+                    units,
+                    spills_into_generic,
+                }),
+            )
+        }
         tag => return Err(unknown("activation cost direction", tag)),
     };
     Ok(ActivationCostAdjustment {
         program,
         count,
         per,
+        colored,
         direction,
     })
 }

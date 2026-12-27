@@ -17,6 +17,9 @@ use crate::state::{GameInt, ObjectReference, RulesSource, StackChoices, TargetRe
 /// A modification and the source that the locked cost records for it.
 type Modification = (RulesSource, StaticGenericCostModification);
 
+/// A colored reduction with the object that states it.
+type ColoredReduction = (RulesSource, vizier_content_magic::ColoredCostReduction);
+
 impl MagicEngine {
     /// At most one modification. An empty list is an ability that leaves its
     /// cost as printed. `None` is an adjustment that cannot be counted, so the
@@ -25,7 +28,7 @@ impl MagicEngine {
         &self,
         activation: AbilityActivation,
         choices: &StackChoices,
-    ) -> Option<Vec<Modification>> {
+    ) -> Option<(Vec<Modification>, Option<ColoredReduction>)> {
         let ability = self
             .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
             .or_else(|| {
@@ -39,7 +42,7 @@ impl MagicEngine {
             .as_ref()
             .and_then(|definition| definition.cost_adjustment)
         else {
-            return Some(Vec::new());
+            return Some((Vec::new(), None));
         };
         // The compiler admits this operand only where the controller of the
         // ability activates it. A card outside the battlefield and the stack
@@ -65,8 +68,12 @@ impl MagicEngine {
         let amount = u32::try_from(counted.max(0))
             .unwrap_or(u32::MAX)
             .saturating_mul(adjustment.per);
+        let colored = adjustment
+            .colored
+            .filter(|_| counted > 0)
+            .map(|colored| (RulesSource::Object(source.clone()), colored));
         if amount == 0 {
-            return Some(Vec::new());
+            return Some((Vec::new(), colored));
         }
         let modification = match adjustment.direction {
             ActivationCostDirection::Increase => StaticGenericCostModification::Increase(amount),
@@ -75,7 +82,7 @@ impl MagicEngine {
                 minimum_total_mana: 0,
             },
         };
-        Some(vec![(RulesSource::Object(source), modification)])
+        Some((vec![(RulesSource::Object(source), modification)], colored))
     }
 
     /// The number of the chosen target (rules 601.2c and 601.2f). Before the

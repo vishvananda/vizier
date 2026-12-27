@@ -9,7 +9,7 @@
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::reads_only;
+use vizier_content_magic::{ColoredCostReduction, reads_only};
 use vizier_rules::{Program, ProgramKind};
 
 use super::bindings::{Bindings, Scope};
@@ -20,6 +20,7 @@ use crate::{ActivationCostAdjustment, ActivationCostCount, ActivationCostDirecti
 use vizier_content_magic::ActivationTargetNumber;
 
 const TYPE: &str = "SpellCostModifier";
+const GAP: &str = "no cost program states this generic activation cost change";
 
 /// The cost is determined while the source is still where the ability
 /// functions, so a condition can read it.
@@ -47,7 +48,11 @@ pub(super) fn lower(
     modifier: &ir::SpellCostModifier,
     condition: Option<&ir::Condition>,
 ) -> Lowered<ActivationCostAdjustment<Program>> {
-    let (direction, amount) = change(lowering, modifier)?;
+    let (direction, amount, colored) = change(lowering, modifier)?;
+    // A colored reduction is taken once, when its condition holds.
+    if colored.is_some() && !matches!((condition, &amount), (Some(_), Amount::Fixed(_))) {
+        return Err(lowering.refuse(TYPE, modifier, NodeCapability::Engine(GAP)));
+    }
     let (program, count, per) = match (condition, amount) {
         (Some(condition), Amount::Fixed(per)) => {
             let program = lowering.field("condition", |lowering| {
@@ -83,32 +88,44 @@ pub(super) fn lower(
         program,
         count,
         per,
+        colored,
         direction,
     })
 }
 
-/// A change to generic mana only (rules 118.7a and 118.7d). A colored
-/// reduction, a floor, an alternative and an optional payment are refused.
+/// A change to the mana of the cost (rules 118.7a to 118.7d): generic mana,
+/// or a fixed reduction with colored mana. A floor, an alternative and an
+/// optional payment are refused.
 fn change<'a>(
     lowering: &mut Lowering,
     modifier: &'a ir::SpellCostModifier,
-) -> Lowered<(ActivationCostDirection, Amount<'a>)> {
+) -> Lowered<(
+    ActivationCostDirection,
+    Amount<'a>,
+    Option<ColoredCostReduction>,
+)> {
     let change = match modifier {
         ir::SpellCostModifier::Reduce {
             reductions,
-            // Only a colored reduction can spill into generic mana.
-            spill_into_generic: _,
+            spill_into_generic,
         } => match reductions.as_slice() {
             [
                 ir::ManaReduction {
                     color: None,
                     amount,
                 },
-            ] => scaled(amount).map(|amount| (ActivationCostDirection::Reduction, amount)),
-            _ => None,
+            ] => scaled(amount).map(|amount| (ActivationCostDirection::Reduction, amount, None)),
+            _ => super::rule_change::reduction_units(lowering, reductions, *spill_into_generic)?
+                .map(|units| {
+                    (
+                        ActivationCostDirection::Reduction,
+                        Amount::Fixed(units.generic),
+                        units.colored,
+                    )
+                }),
         },
         ir::SpellCostModifier::Increase(cost) => {
-            increase(cost).map(|amount| (ActivationCostDirection::Increase, amount))
+            increase(cost).map(|amount| (ActivationCostDirection::Increase, amount, None))
         }
         ir::SpellCostModifier::Minimum(_)
         | ir::SpellCostModifier::Alternate { .. }
@@ -117,13 +134,7 @@ fn change<'a>(
         | ir::SpellCostModifier::AlternateDuring { .. }
         | ir::SpellCostModifier::OptionalAdditional { .. } => None,
     };
-    change.ok_or_else(|| {
-        lowering.refuse(
-            TYPE,
-            modifier,
-            NodeCapability::Engine("no cost program states this generic activation cost change"),
-        )
-    })
+    change.ok_or_else(|| lowering.refuse(TYPE, modifier, NodeCapability::Engine(GAP)))
 }
 
 /// "Where X is the power of the creature it targets": a number of the only

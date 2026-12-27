@@ -128,6 +128,8 @@ pub struct ActivationCostAdjustment<P = ProgramId> {
     pub count: ActivationCostCount,
     /// Generic mana for each one counted.
     pub per: u32,
+    /// Colored mana that a reduction also removes when its condition holds.
+    pub colored: Option<crate::ColoredCostReduction>,
     pub direction: ActivationCostDirection,
 }
 

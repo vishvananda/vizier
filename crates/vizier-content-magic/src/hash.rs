@@ -854,6 +854,13 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
             crate::ActivationCostDirection::Increase => 1,
             crate::ActivationCostDirection::Reduction => 2,
         });
+        if let Some(colored) = adjustment.colored {
+            hash.tag(3);
+            for units in colored.units {
+                hash.tag(units);
+            }
+            hash.bool(colored.spills_into_generic);
+        }
     }
 }
 fn hash_tokens(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
