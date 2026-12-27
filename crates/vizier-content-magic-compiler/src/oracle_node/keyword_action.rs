@@ -726,6 +726,7 @@ fn discover(
     amount: &ir::Expr,
 ) -> Lowered<()> {
     let player = single_actor(lowering, scope, actor)?;
+    let printed = amount;
     let amount = if let ir::Expr::Constant(value @ 0..) = amount {
         scope.emitter.constant(*value)
     } else {
@@ -733,6 +734,16 @@ fn discover(
             super::values::lower_int(lowering, scope, amount)
         })?
     };
+    // A discover records its exiled cards where the choices of the ability
+    // keep the object of a cost, so a later read of that object finds
+    // another card.
+    if scope.paid_object.is_some() {
+        return Err(lowering.refuse(
+            "Expr",
+            printed,
+            NodeCapability::Engine("discover beside a read of a cost object"),
+        ));
+    }
     apply(
         scope,
         ActionKind::Discover,
