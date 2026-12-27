@@ -328,6 +328,7 @@ pub(super) fn death_numeric_predicate(filter: &ir::ObjectFilter) -> Option<Targe
         | ObjectFilter::AttackingSame(_)
         | ObjectFilter::CastFromAmong(_)
         | ObjectFilter::SharesTypeFrom { .. }
+        | ObjectFilter::SameCard(_)
         | ObjectFilter::SharesMostCommonColor(_)
         | ObjectFilter::TargetCount(..)
         | ObjectFilter::MostCommonCreatureTypeIn(_)

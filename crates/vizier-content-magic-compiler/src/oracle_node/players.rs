@@ -887,6 +887,7 @@ pub fn lower_single_player(
             }),
         ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::All
         | ir::PlayerSet::OpponentsOf(..)
@@ -1035,6 +1036,7 @@ pub(super) fn visited_players(
         | ir::PlayerSet::DamagedBy(..)
         | ir::PlayerSet::Scoped
         | ir::PlayerSet::GainedLifeBy(..)
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::PlaneAffiliation { .. }
         | ir::PlayerSet::SuggestedIn(..)
         | ir::PlayerSet::RelatedPlaneAffiliation { .. } => {

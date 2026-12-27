@@ -78,6 +78,9 @@ pub(super) fn lower(
             ir::MovementOrder::By(_) => {
                 return refuse(lowering, "library order that another player chooses");
             }
+            ir::MovementOrder::ShuffleExcluding { .. } => {
+                return refuse(lowering, "shuffle that leaves out some cards");
+            }
             ir::MovementOrder::DestinationDefault | ir::MovementOrder::Random => {
                 ChoosingPlayers::Owners
             }

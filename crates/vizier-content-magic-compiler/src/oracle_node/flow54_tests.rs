@@ -62,7 +62,7 @@ fn a_shuffle_leaves_found_cards_out() {
     }
     let text = "Search your library and graveyard for up to four creature cards with different names that each have mana value 3 or less and reveal them. An opponent chooses two of those cards. Shuffle the chosen cards into your library and put the rest onto the battlefield.";
     let found = compile("Sorcery", text).expect_err(text);
-    assert!(found.contains("leaves named cards out"), "{found}");
+    assert!(found.contains("shuffle of a moved set"), "{found}");
 }
 
 /// Two players trade control of the creatures of each other (CR 701.12b).

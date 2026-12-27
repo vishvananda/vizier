@@ -101,6 +101,7 @@ pub(super) fn prohibited(players: &ir::PlayerSet) -> Option<ProhibitedPlayers> {
         | ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::Targets(..)
         | ir::PlayerSet::DamagedBy(..)

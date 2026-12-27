@@ -97,6 +97,7 @@ fn recipient(
                 | ir::PlayerSet::DamageRecipients
                 | ir::PlayerSet::Intersection(..)
                 | ir::PlayerSet::Matching { .. }
+                | ir::PlayerSet::AtAnnouncement(..)
                 | ir::PlayerSet::Union(..)
                 | ir::PlayerSet::Targets(..)
                 | ir::PlayerSet::DamagedBy(..)
@@ -178,6 +179,7 @@ pub(super) fn cast(
             | ir::PlayerSet::DamageRecipients
             | ir::PlayerSet::Intersection(..)
             | ir::PlayerSet::Matching { .. }
+            | ir::PlayerSet::AtAnnouncement(..)
             | ir::PlayerSet::Union(..)
             | ir::PlayerSet::Targets(..)
             | ir::PlayerSet::DamagedBy(..)
@@ -236,6 +238,7 @@ pub(super) fn cast(
                 | ir::PlayerSet::DamageRecipients
                 | ir::PlayerSet::Intersection(..)
                 | ir::PlayerSet::Matching { .. }
+                | ir::PlayerSet::AtAnnouncement(..)
                 | ir::PlayerSet::Union(..)
                 | ir::PlayerSet::Targets(..)
                 | ir::PlayerSet::DamagedBy(..)

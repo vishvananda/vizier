@@ -1132,6 +1132,13 @@ pub fn lower_move(
             plain_card_arrival(lowering, arrival)?;
             (RegionKind::Library, true, placement)
         }
+        ir::MovementDestination::Library {
+            position,
+            order: order @ ir::MovementOrder::ShuffleExcluding { .. },
+            ..
+        } => {
+            return Err(lowering.refuse(TYPE, destination, library::set_gap(position, order)));
+        }
         ir::MovementDestination::Exile {
             visibility: ir::ExileVisibility::FaceUp,
             arrival,

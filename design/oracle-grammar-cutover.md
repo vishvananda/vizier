@@ -11,9 +11,35 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.33.0
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s245-g0.33.0-r4)
+uses AST schema 245, Oracle IR 0.22.0 and Oracle IR Contract 0.25.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.32.1, 39 of 34,896 faces have a changed
+reading; the other faces change only in the schema number. The release closes
+the issues [122](https://github.com/vishvananda/oracle-grammar/issues/122) to
+[145](https://github.com/vishvananda/oracle-grammar/issues/145).
+
+- "If that creature dies this way" counts the moved cards that are in a
+  graveyard (Kalitas, Kaervek's Purge). A creature that a rule exiles did not
+  die.
+- "That card" of a mill is played or returned from the public zone that it
+  went to (Tablet of Discovery, Ark of Hunger, Locke, Sivriss).
+- `AtAnnouncement` holds a condition of a target that counts only while the
+  ability is activated (the five Keepers).
+- `DistributionUpTo` lets a player distribute fewer than the number
+  (Lathiel).
+- `SameCard` names the card of the event in an event history, whoever cast it
+  (Study Hall, Opal Palace, Myth Unbound).
+- `ShuffleExcluding` keeps the named cards out of the shuffle.
+- "It becomes an enchantment" sets the card types (Opal Acrolith).
+- "The rest" leaves out the card that the search stopped at (Jodah).
+- An amount "for each {R}{R}" repeats the effect (Bladecoil Serpent).
+
 ## Oracle Grammar 0.32.1
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.1-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s244-g0.32.1-r4)
 uses AST schema 244, Oracle IR 0.21.0 and Oracle IR Contract 0.24.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.32.0, five of 34,896 faces have a changed

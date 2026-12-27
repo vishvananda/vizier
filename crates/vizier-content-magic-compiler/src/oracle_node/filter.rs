@@ -1607,6 +1607,7 @@ fn lower(
         | ir::ObjectFilter::SharesPlaneAffiliationColor { .. }
         | ir::ObjectFilter::HasReminderText
         | ir::ObjectFilter::ControlledContinuouslySince { .. }
+        | ir::ObjectFilter::SameCard(..)
         | ir::ObjectFilter::HasDefinedCharacteristics => {
             let gap = NodeCapability::Engine(gaps::gap(filter));
             return Err(lowering.refuse("ObjectFilter", filter, gap));
@@ -2520,6 +2521,7 @@ fn controlled_by(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::Targets(..)
         | ir::PlayerSet::DamagedBy(..)
@@ -2575,6 +2577,7 @@ fn owned_by(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(..)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(..)
         | ir::PlayerSet::Union(..)
         | ir::PlayerSet::Targets(..)
         | ir::PlayerSet::DamagedBy(..)

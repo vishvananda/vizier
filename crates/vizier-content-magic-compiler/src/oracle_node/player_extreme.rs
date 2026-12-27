@@ -159,6 +159,7 @@ fn visited(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(_)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(_)
         | ir::PlayerSet::Union(_)
         | ir::PlayerSet::One(_)
         | ir::PlayerSet::Targets(_)

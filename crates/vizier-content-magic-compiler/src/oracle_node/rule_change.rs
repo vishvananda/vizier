@@ -1178,6 +1178,7 @@ fn blockable_only_by(
         | ir::ObjectFilter::AttackingSame(..)
         | ir::ObjectFilter::CastFromAmong(..)
         | ir::ObjectFilter::SharesTypeFrom { .. }
+        | ir::ObjectFilter::SameCard(..)
         | ir::ObjectFilter::SharesMostCommonColor(..)
         | ir::ObjectFilter::TargetCount(..)
         | ir::ObjectFilter::MostCommonCreatureTypeIn(..)
@@ -1345,6 +1346,7 @@ fn blockers_of(lowering: &mut Lowering, blockers: &ir::ObjectFilter) -> Lowered<
         | ir::ObjectFilter::AttackingSame(..)
         | ir::ObjectFilter::CastFromAmong(..)
         | ir::ObjectFilter::SharesTypeFrom { .. }
+        | ir::ObjectFilter::SameCard(..)
         | ir::ObjectFilter::SharesMostCommonColor(..)
         | ir::ObjectFilter::TargetCount(..)
         | ir::ObjectFilter::MostCommonCreatureTypeIn(..)
@@ -1498,6 +1500,7 @@ fn blocked_attackers(lowering: &mut Lowering, attackers: &ir::ObjectFilter) -> L
         | ir::ObjectFilter::AttackingSame(..)
         | ir::ObjectFilter::CastFromAmong(..)
         | ir::ObjectFilter::SharesTypeFrom { .. }
+        | ir::ObjectFilter::SameCard(..)
         | ir::ObjectFilter::SharesMostCommonColor(..)
         | ir::ObjectFilter::TargetCount(..)
         | ir::ObjectFilter::MostCommonCreatureTypeIn(..)
@@ -3010,6 +3013,7 @@ fn hand_size_program(
         ir::PlayerSet::DamageRecipients
         | ir::PlayerSet::Intersection(_)
         | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::AtAnnouncement(_)
         | ir::PlayerSet::Union(_)
         | ir::PlayerSet::One(_)
         | ir::PlayerSet::OpponentsOf(_)
