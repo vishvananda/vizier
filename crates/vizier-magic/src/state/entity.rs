@@ -506,6 +506,9 @@ pub struct StackChoiceExtras {
     pub collect_evidence: Option<(u16, Vec<ObjectReference>)>,
     /// The other player who chose the modes of this spell (rule 700.2e).
     pub mode_chooser: Option<vizier_core::PlayerId>,
+    /// The opponent who chose targets of this object (rule 601.2c). "Target
+    /// creature they control" stays about that player.
+    pub target_chooser: Option<vizier_core::PlayerId>,
     /// Ordered text copied onto this spell during casting (CR 702.47).
     pub splices: Vec<super::SplicedText>,
     /// Caster of this spell in their own main phase; copies were never cast.
@@ -525,6 +528,7 @@ impl StackChoiceExtras {
     pub fn is_empty(&self) -> bool {
         self.collect_evidence.is_none()
             && self.mode_chooser.is_none()
+            && self.target_chooser.is_none()
             && self.splices.is_empty()
             && self.main_phase_caster.is_none()
             && self.replicate_payments.is_empty()
@@ -720,6 +724,22 @@ impl StackChoices {
             self.extras_mut().mode_chooser = value;
         } else if let Some(extras) = self.extras.as_deref_mut() {
             extras.mode_chooser = None;
+            self.normalize_extras();
+        }
+    }
+
+    #[must_use]
+    pub fn target_chooser(&self) -> Option<vizier_core::PlayerId> {
+        self.extras
+            .as_deref()
+            .and_then(|extras| extras.target_chooser)
+    }
+
+    pub fn set_target_chooser(&mut self, value: Option<vizier_core::PlayerId>) {
+        if value.is_some() {
+            self.extras_mut().target_chooser = value;
+        } else if let Some(extras) = self.extras.as_deref_mut() {
+            extras.target_chooser = None;
             self.normalize_extras();
         }
     }

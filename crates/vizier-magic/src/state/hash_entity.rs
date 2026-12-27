@@ -533,6 +533,10 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
             hash.u32(0x7002E);
             hash.u32(player.0);
         }
+        if let Some(player) = value.target_chooser() {
+            hash.u32(0x6012C);
+            hash.u32(player.0);
+        }
         if value.second_kicker == super::SecondKickerPayment::Paid {
             hash.u32(0x702_33C);
         }
