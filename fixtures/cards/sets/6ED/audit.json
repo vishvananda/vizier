@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 323,
-    "unsupported": 12
+    "parsed": 324,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1872,33 +1872,9 @@
     {
       "name": "Rowen",
       "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ruins of Trokair",
@@ -2811,29 +2787,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rowen",
-          "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
         "ability:activated"
@@ -2855,7 +2808,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cardtype at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -2883,7 +2836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2906,7 +2859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].ability.body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -2929,7 +2882,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].setcontroller [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -2952,7 +2905,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].ability.body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -2973,34 +2926,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rowen",
-          "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3010,7 +2935,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
         "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:bidding game]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:payment gathered from several players]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.destination [engine:chosen library order after a choice by several players]",
@@ -3025,9 +2949,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
+      "blocked_count": 8,
       "complete_unlock_count": 7,
-      "score": 7912,
+      "score": 7811,
       "blocked_cards": [
         {
           "name": "Agonizing Memories",
@@ -3058,11 +2982,6 @@
           "name": "Illicit Auction",
           "oracle_id": "dea8c725-455e-4668-877a-df388fe22255",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rowen",
-          "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Storm Cauldron",
@@ -3153,27 +3072,21 @@
         "action:draw"
       ],
       "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-        "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]"
+        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
       ],
       "likely_primitives": [
         "EffectPrimitive::Draw",
         "ProposalKind::Draw"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Forbidden Crypt",
           "oracle_id": "8b34b211-985b-4934-bb3b-8e6672685ac2",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rowen",
-          "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [

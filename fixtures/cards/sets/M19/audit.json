@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 293,
-    "unsupported": 6
+    "parsed": 294,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -1719,25 +1719,9 @@
     {
       "name": "Sleep",
       "oracle_id": "9b93ff69-f195-4d72-8e1d-574c3e53bca8",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:untap",
-            "proposal:tap-state",
-            "timing:untap-step"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Smelt",
@@ -2260,40 +2244,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:untap",
-        "proposal:tap-state",
-        "timing:untap-step"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sleep",
-          "oracle_id": "9b93ff69-f195-4d72-8e1d-574c3e53bca8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sleep",
-          "oracle_id": "9b93ff69-f195-4d72-8e1d-574c3e53bca8"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -2326,7 +2276,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -2349,7 +2299,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
       "semantic_fragments": [
@@ -2372,7 +2322,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2396,7 +2346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2476,38 +2426,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:untap",
-        "timing:untap-step"
-      ],
-      "ability_clauses": [
-        "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Sleep",
-          "oracle_id": "9b93ff69-f195-4d72-8e1d-574c3e53bca8",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sleep",
-          "oracle_id": "9b93ff69-f195-4d72-8e1d-574c3e53bca8"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state",
         "proposal:zone-move"
       ],
@@ -2538,7 +2456,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -2563,7 +2481,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"

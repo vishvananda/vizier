@@ -914,15 +914,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2191,6 +2182,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Hurkyl's Final Meditation",
+          "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Hurkyl's Final Meditation",
+          "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "copyexception::keeppowertoughness at abilities[{number}].body.instructions[{number}].exceptions [engine:copy that keeps a value of the object that becomes the copy]",
       "semantic_fragments": [
         "ability:activated"
@@ -2217,7 +2236,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].keyword.ward [engine:a cost amount that reads the source's power]",
       "semantic_fragments": [
@@ -2245,7 +2264,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2273,7 +2292,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2306,7 +2325,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2339,7 +2358,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2365,29 +2384,6 @@
           "oracle_id": "957df9f4-73e9-4540-b838-52f65d0c62ee"
         }
       ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hurkyl's Final Meditation",
-          "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 8,
@@ -2607,29 +2603,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hurkyl's Final Meditation",
-          "oracle_id": "a2099033-42d9-47ac-90c7-b41b55b7dadd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
       "semantic_fragments": [
         "ability:activated"
@@ -2651,7 +2624,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2674,7 +2647,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2720,7 +2693,6 @@
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
         "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]"
@@ -2729,7 +2701,7 @@
       "provisional_route": "B",
       "blocked_count": 9,
       "complete_unlock_count": 7,
-      "score": 7915,
+      "score": 7914,
       "blocked_cards": [
         {
           "name": "Gix, Yawgmoth Praetor",

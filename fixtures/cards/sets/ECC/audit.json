@@ -8,8 +8,8 @@
   },
   "card_count": 153,
   "status_counts": {
-    "parsed": 144,
-    "unsupported": 9
+    "parsed": 146,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -256,24 +256,9 @@
     {
       "name": "Descendants' Fury",
       "oracle_id": "97079964-7a2e-42c5-ad4a-9015c18a1e97",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Devoted Druid",
@@ -327,28 +312,9 @@
     {
       "name": "Eventide's Shadow",
       "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Everlasting Torment",
@@ -1246,39 +1212,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Descendants' Fury",
-          "oracle_id": "97079964-7a2e-42c5-ad4a-9015c18a1e97"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Descendants' Fury",
-          "oracle_id": "97079964-7a2e-42c5-ad4a-9015c18a1e97"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
       "semantic_fragments": [
         "ability:activated"
@@ -1305,7 +1238,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1333,7 +1266,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -1361,7 +1294,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1389,7 +1322,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -1415,30 +1348,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Eventide's Shadow",
-          "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1466,7 +1376,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -1489,30 +1399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Eventide's Shadow",
-          "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -1543,30 +1430,23 @@
       ],
       "ability_clauses": [
         "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
-        "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
-        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6809,
+      "blocked_count": 7,
+      "complete_unlock_count": 5,
+      "score": 5707,
       "blocked_cards": [
         {
           "name": "Ashling, the Limitless",
           "oracle_id": "77a9e7cf-76e9-4323-8504-a5b831de00be",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Eventide's Shadow",
-          "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Everlasting Torment",
@@ -1601,10 +1481,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Eventide's Shadow",
-          "oracle_id": "92ac8aa4-e23c-4ed9-8317-c249a17ce3d2"
-        },
-        {
           "name": "Everlasting Torment",
           "oracle_id": "de41081e-713c-4005-90f7-65d9426208f1"
         },
@@ -1630,37 +1506,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "costpart::sacrifice at abilities[{number}].body.instructions[{number}].operation.cost [engine:a sacrifice of the object that an earlier step names]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Descendants' Fury",
-          "oracle_id": "97079964-7a2e-42c5-ad4a-9015c18a1e97",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Descendants' Fury",
-          "oracle_id": "97079964-7a2e-42c5-ad4a-9015c18a1e97"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -1684,7 +1529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

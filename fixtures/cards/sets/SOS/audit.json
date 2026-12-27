@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 254,
-    "unsupported": 17
+    "parsed": 255,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -976,28 +976,9 @@
     {
       "name": "Magmablood Archaic",
       "oracle_id": "c6a5adc8-ee57-421e-8235-0b3160f44568",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mana Sculpt",
@@ -2093,7 +2074,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
+          "ability_clause": "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2210,6 +2191,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Wildgrowth Archaic",
+          "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Wildgrowth Archaic",
+          "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem life trigger]",
       "semantic_fragments": [
         "ability:activated"
@@ -2236,7 +2245,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
       "semantic_fragments": [
@@ -2264,7 +2273,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:total of this recorded event]",
       "semantic_fragments": [
@@ -2288,34 +2297,6 @@
         {
           "name": "Fractal Tender",
           "oracle_id": "cb45860a-1937-4803-b6d8-331a35be39fd"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wildgrowth Archaic",
-          "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wildgrowth Archaic",
-          "oracle_id": "4469ff35-54ec-4ff5-bc19-3808ae0f711b"
         }
       ]
     },
@@ -2465,52 +2446,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magmablood Archaic",
-          "oracle_id": "c6a5adc8-ee57-421e-8235-0b3160f44568"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Magmablood Archaic",
-          "oracle_id": "c6a5adc8-ee57-421e-8235-0b3160f44568"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
         "ability:activated"
@@ -2532,7 +2467,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2555,7 +2490,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2578,7 +2513,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2604,7 +2539,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2627,7 +2562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2650,7 +2585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2673,7 +2608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2696,7 +2631,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2719,7 +2654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2742,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2768,7 +2703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2791,7 +2726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -2814,7 +2749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2848,12 +2783,10 @@
       ],
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+        "ability::triggered at abilities[{number}] [engine:the mana spent on a triggering spell beside another value of the event]",
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem life trigger]",
         "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:total of this recorded event]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
         "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].activate [engine:card name chosen for a filter]",
         "objectref::source at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
@@ -2871,9 +2804,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 15,
-      "complete_unlock_count": 13,
-      "score": 14521,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13419,
       "blocked_cards": [
         {
           "name": "Choreographed Sparks",
@@ -2893,11 +2826,6 @@
         {
           "name": "Lorehold, the Historian",
           "oracle_id": "61a41cf1-60cc-45ba-aa98-493c14e87d9d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Magmablood Archaic",
-          "oracle_id": "c6a5adc8-ee57-421e-8235-0b3160f44568",
           "remaining_blocker_count": 0
         },
         {
@@ -2967,10 +2895,6 @@
         {
           "name": "Lorehold, the Historian",
           "oracle_id": "61a41cf1-60cc-45ba-aa98-493c14e87d9d"
-        },
-        {
-          "name": "Magmablood Archaic",
-          "oracle_id": "c6a5adc8-ee57-421e-8235-0b3160f44568"
         },
         {
           "name": "Professor Dellian Fel",

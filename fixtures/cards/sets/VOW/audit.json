@@ -365,7 +365,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
+          "ability_clause": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3066,7 +3066,7 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
+      "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3191,7 +3191,7 @@
         "objectref::source at abilities[{number}].unpaid.body.instructions[{number}].operation.objects.one [engine:the source as an object in this frame]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
+        "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:value of the first ability]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:election to cast without paying the mana cost]",
         "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]"
