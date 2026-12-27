@@ -127,6 +127,7 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                 resume_phase: schedule.resume_phase,
                 pending_skips: schedule.pending_skips.clone(),
                 phase_upkeep_only: schedule.phase_upkeep_only,
+                past_second_main: schedule.past_second_main,
                 controls: schedule
                     .controls
                     .iter()

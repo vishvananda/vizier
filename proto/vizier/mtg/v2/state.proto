@@ -1156,6 +1156,8 @@ message TurnMachineState {
   repeated TurnSkip pending_skips = 18;
   // The phase in progress holds only its upkeep step.
   bool phase_upkeep_only = 19;
+  // A postcombat main phase of this turn is over (rule 505.1b).
+  bool past_second_main = 160;
   // Control of a player (rule 723), in the order of creation.
   repeated PlayerControl player_controls = 200;
   // Extra turns that wait for the next turn of their player.

@@ -531,6 +531,7 @@ pub(super) fn step_window_holds(
 ) -> bool {
     (!on_activators_turn || turn.player.active() == Some(activator))
         && step_is(step, turn.phase, turn.step)
+        && !(step == TriggerStep::SecondMainPhase && turn.past_second_main())
 }
 
 /// Whether this place in the turn is the named step or phase.
