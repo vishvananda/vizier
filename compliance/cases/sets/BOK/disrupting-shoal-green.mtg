@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BOK.disrupting-shoal-green";
+case = "A green card of mana value two cannot be exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Disrupting Shoal"];
+covers = ["118.9", "105.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = { green: 1, colorless: 1 };
+  card oracle "2912d93d-ed51-41ef-b64f-3cb6581c09e5" as $card { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $old { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bears hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; variable x = 2; exile = $green; };
+}

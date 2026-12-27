@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.kambal-profiteering-mayor-nontoken";
+case = "A nontoken creature of the opponent triggers nothing, the copies of their tokens are tapped 1/1 white Soldiers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Kambal, Profiteering Mayor"];
+covers = ["603.2", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1, green: 1, colorless: 2 };
+  card oracle "619e0686-e88c-4238-8364-75395e733533" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear;
+  B cast $r1;
+}

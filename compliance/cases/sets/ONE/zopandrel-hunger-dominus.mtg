@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.zopandrel-hunger-dominus";
+case = "At the combat of the opponent Zopandrel doubles the creatures of its controller only and blocks a flying Angel with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Zopandrel, Hunger Dominus"];
+covers = ["702.17b", "603.2b", "701.10b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b168e4e6-f572-4d9f-b98f-95b2611354cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$angel] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $angel];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

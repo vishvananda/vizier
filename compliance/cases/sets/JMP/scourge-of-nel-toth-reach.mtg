@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.scourge-of-nel-toth-reach";
+case = "A creature with reach may block the flying Scourge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Scourge of Nel Toth"];
+covers = ["702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32972d7a-c7c6-437c-8e7c-6c7d56b130e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $card];
+}

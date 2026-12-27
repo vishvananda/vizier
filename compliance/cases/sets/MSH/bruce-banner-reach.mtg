@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.bruce-banner-reach";
+case = "The Hulk is cast as the back face of the card and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Bruce Banner // The Incredible Hulk"];
+covers = ["712.11b", "702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b6c0ee14-2028-4e8b-9acd-ff78821bca9b" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$orn] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $orn];
+}

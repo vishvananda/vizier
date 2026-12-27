@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMU.ajani-sleeper-agent";
+case = "Paying two life for the Phyrexian symbol, Ajani enters with two loyalty counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Ajani, Sleeper Agent"];
+covers = ["702.150a", "107.4f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, white: 1, colorless: 1 };
+  card oracle "37714eb9-a39d-4534-a2d3-27908c418f8a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

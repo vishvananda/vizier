@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CSP.surging-aether-two-copies";
+case = "Two cards with the same name are cast from the four revealed ones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Surging Aether"];
+covers = ["702.60a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "060b1a76-22a4-48a5-a353-4d0501367956" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $stay { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fifth; card oracle "060b1a76-22a4-48a5-a353-4d0501367956" as $two; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o1; card oracle "060b1a76-22a4-48a5-a353-4d0501367956" as $copy; }
+}
+
+actions {
+  A cast $card targeting $ring hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $copy;
+  A choose for $copy choice 0 = $bear;
+  A choose for $card choice 0 = $two; A choose for $two choice 0 = $ring;
+  A choose for $card choice 0 = ordered [$o1, $o2];
+  A choose for $card choice 0 = ordered [1, 2];
+}

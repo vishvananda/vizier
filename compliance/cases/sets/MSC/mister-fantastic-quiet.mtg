@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.mister-fantastic-quiet";
+case = "With only a creature spell cast nothing is drawn, and Mister Fantastic attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Mister Fantastic"];
+covers = ["603.4", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8011dce-17fb-46e1-8297-81a4acccbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; }
+}
+
+actions {
+  A cast $orni;
+  A attack [$card] at B;
+}

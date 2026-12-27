@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DIS.vigean-hydropon-graft";
+case = "Hydropon enters with five counters and moves one onto a creature that enters after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Vigean Hydropon"];
+covers = ["702.58a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3eab4c00-a8ae-4912-bee1-68376de700a3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mine;
+  A choose for $card choice 0 = true;
+}

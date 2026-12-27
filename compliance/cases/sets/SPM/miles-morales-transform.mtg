@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SPM.miles-morales-transform";
+case = "The transform ability turns Miles Morales into Ultimate Spider-Man";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Miles Morales // Ultimate Spider-Man"];
+covers = ["701.27a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "be48c721-bdc6-4f2c-96d6-82d934b31615" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

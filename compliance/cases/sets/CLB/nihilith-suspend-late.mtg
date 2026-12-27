@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.nihilith-suspend-late";
+case = "Nihilith cannot be suspended in the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nihilith"];
+covers = ["702.62a", "116.2f"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c235fda2-1a8d-4ac7-9a23-784529a520f0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.the-scarlet-witch-creature-paid";
+case = "The same creature spell is cast for its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Scarlet Witch"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d8ae8c38-501e-44ea-9faf-cf9d11ba6616" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $witness { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $witness choosing { variable x = 3; };
+  A cast $crab;
+}

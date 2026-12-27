@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.archelos-lagoon-mystic-itself";
+case = "Archelos that enters under Urabrask of the opponent enters tapped, and the land played after it enters tapped too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Archelos, Lagoon Mystic"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5b2ffb53-86b7-4665-a5c7-b85b035b6c81" as $urab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd19a009-d1ab-4148-a829-3d4c3af1b0b2" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $land;
+}

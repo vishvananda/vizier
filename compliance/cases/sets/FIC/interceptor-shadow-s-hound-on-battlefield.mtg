@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIC.interceptor-shadow-s-hound-on-battlefield";
+case = "The trigger works only from the graveyard: the attacking Interceptor on the battlefield asks nothing, the copy in the graveyard asks once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Interceptor, Shadow's Hound"];
+covers = ["113.6m", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8571bd94-66c0-4cca-b10f-2c34062d008e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8571bd94-66c0-4cca-b10f-2c34062d008e" as $spare { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+}

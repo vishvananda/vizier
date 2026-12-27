@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SLD.amy-rose-other-first";
+case = "An attack without Amy gives nothing; on the next turn her attack gives the other creature the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Amy Rose"];
+covers = ["702.10b", "508.3a", "701.3a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2d597b4-f9ba-44b0-a947-0c2ecda2d308" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al; }
+}
+
+actions {
+  A attack [$other] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = [];
+  A choose for $card choice 1 = $other;
+  A pass priority; B pass priority;
+}

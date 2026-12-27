@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MAT.spark-rupture-proliferate";
+case = "A proliferated loyalty counter makes the creature bigger and damage takes no counters away";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Spark Rupture"];
+covers = ["613.4b", "701.34a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "82e5642a-0803-432c-85d3-091fca75c82f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $anatomist { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $anatomist;
+  A choose for $anatomist choice 0 = true;
+  A choose for $anatomist choice 0 = [$jace];
+  A cast $shock targeting $jace;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BOK.nourishing-shoal-mana";
+case = "Paid with mana for X equal to three, the spell gains its caster three life and no card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Nourishing Shoal"];
+covers = ["107.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2aa0e0e5-cb6d-4518-8eff-d29f935486e0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; variable x = 3; };
+}

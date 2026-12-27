@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NCC.syrix-carrier-of-the-flame-namesake";
+case = "A second Syrix that dies is another Phoenix: the one in the graveyard may be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Syrix, Carrier of the Flame"];
+covers = ["109.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ec97bb0e-0dc8-4b9b-8762-2f1649cc9044" as $card { owner = A; zone = graveyard; }
+  card oracle "ec97bb0e-0dc8-4b9b-8762-2f1649cc9044" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $twin;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+}

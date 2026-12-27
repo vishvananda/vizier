@@ -1,6 +1,6 @@
 {
  "key": "harness/both/looking-at-a-card-changes-no-fact",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "harness/both/looking-at-a-card-changes-no-fact",
@@ -17,6 +17,23 @@
    "observed": "native: the case passes, and `scn check` finds: C1-blank set.KTK.lens-of-clarity: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"You may look at the top card of your library and at face-down creatures you don't control any time.\"",
    "check_sha": "e8bbcc0892e449d6",
    "mtg_sha": "3d731d83c972a845",
+   "state": "open"
+  },
+  {
+   "key": "harness/both/looking-at-a-card-changes-no-fact",
+   "kind": "harness",
+   "card": "6dcc62f8-2fd9-473b-9e6a-2dd7e610f855",
+   "name": "Field of Dreams",
+   "case": "set.LEG.field-of-dreams",
+   "task": "R041",
+   "kit": "B39",
+   "catalog_hash": "655adc18d092222bc096353f75187ae73aabd9063be2f7550c3a03d7f25e7db4",
+   "boundary": "both",
+   "rule": "400.2",
+   "note": "No check fact shows a revealed card. Tried a refused case in which A names the revealed top card of the library of B as the target of Shock (field-of-dreams-seen, legal partner field-of-dreams-face): both boundaries refuse it, also scn check finds no case that fails without the text. Known form: park a card with only this text.",
+   "observed": "native: the case passes, and `scn check` finds: C1-blank set.LEG.field-of-dreams-face: passes when the card has no text; C1-blank set.LEG.field-of-dreams: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"Players play with the top card of their libraries revealed.\"",
+   "check_sha": "b143535b1e383a2b",
+   "mtg_sha": "f61b3ce9366b3b39",
    "state": "open"
   }
  ],

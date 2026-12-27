@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.magmakin-artillerist-discarded";
+case = "A Magmakin Artillerist is discarded and not cycled: only the one on the battlefield deals damage, two for two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Magmakin Artillerist"];
+covers = ["702.29c", "603.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "23b7fd18-3129-448f-881f-947ba988f98d" as $p { owner = A; zone = hand; }
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $p targeting A;
+  A choose for $p choice 0 = $card;
+  A choose for $p choice 0 = $h1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.demilich-other-attacks";
+case = "Another attacking creature does not trigger Demilich";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Demilich"];
+covers = ["603.2", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 3 };
+  mana B = {};
+  card oracle "eeb50bfc-8443-482b-bfc1-ea96b37809cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "eeb50bfc-8443-482b-bfc1-ea96b37809cd" as $two { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $s targeting B;
+  A cast $two;
+  A attack [$bear] at B;
+}

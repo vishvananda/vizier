@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C13.deadwood-treefolk-other";
+case = "Another creature card can be returned after it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Deadwood Treefolk"];
+covers = ["115.1", "603.3d", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b7efcb42-aa52-4d13-8c7c-b2db2dd51afd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $first;
+  A pass priority; B pass priority;
+}

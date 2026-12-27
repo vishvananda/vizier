@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.estrid-s-invocation-creature";
+case = "A copy of an enchantment creature is a creature with its printed power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Estrid's Invocation"];
+covers = ["707.2", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7f5f10ee-6428-4053-8824-3bc70420ec2c" as $card { owner = A; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-token-cannot-devour-the-creature-that-made-it",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-token-cannot-devour-the-creature-that-made-it",
+   "kind": "engine",
+   "card": "a9a6c2ba-30ba-4e45-9ea0-ea9833342069",
+   "name": "Dragon Broodmother",
+   "case": "set.ARB.dragon-broodmother-devour-mother",
+   "task": "R034",
+   "kit": "B39",
+   "catalog_hash": "21b487d8293f72843791c94024496ffa53f3ca13da856bd1661361746d2231a6",
+   "boundary": "both",
+   "rule": "702.82a",
+   "note": "Ruling 2009-05-01: the token may devour Dragon Broodmother itself (the source of the trigger). Devouring it must put it into the graveyard and give the token two +1/+1 counters. The engine stops with ENGINE FAULT event_apply at 'A choose for $card choice 0 = [$card]'; the same with [$food, $card]. Devouring one or two other creatures works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "1337c05e74535788",
+   "mtg_sha": "4eef01db9b7311d1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ARB.dragon-broodmother-devour-mother",
+  "mtg": "compliance = 5;\nid = \"set.ARB.dragon-broodmother-devour-mother\";\ncase = \"The token may devour Dragon Broodmother itself\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ARB\", \"Dragon Broodmother\"];\ncovers = [\"702.82a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"a9a6c2ba-30ba-4e45-9ea0-ea9833342069\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $food2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; }\n}\n\nactions {\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority; A pass priority;\n  A choose for $card choice 0 = [$card];\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\n$food.zone = battlefield;\n$created_token_1.counter[\"+1/+1\"] = 2;\n$created_token_1.power = 3;\n"
+ }
+}

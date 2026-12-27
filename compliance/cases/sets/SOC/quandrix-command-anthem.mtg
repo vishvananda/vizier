@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.quandrix-command-anthem";
+case = "Quandrix Command counters an enchantment spell and puts two counters on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Quandrix Command"];
+covers = ["700.2", "701.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = { white: 2, colorless: 1 };
+  card oracle "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $anthem hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2, mode 3]; target_group 1 = [$anthem]; target_group 2 = [$mine]; };
+}

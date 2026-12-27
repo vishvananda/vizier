@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MSC.mister-fantastic-other";
+case = "A spell cast in an earlier turn or by the opponent and the combat of the opponent draw no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Mister Fantastic"];
+covers = ["603.4", "506.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "a8011dce-17fb-46e1-8297-81a4acccbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c3; }
+  zone B.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A cast $mists;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $sh targeting A;
+  A attack [$card] at B;
+}

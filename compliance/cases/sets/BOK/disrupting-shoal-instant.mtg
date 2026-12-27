@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BOK.disrupting-shoal-instant";
+case = "An instant of mana value one is countered for an exiled card of mana value one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Disrupting Shoal"];
+covers = ["701.6a", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = { red: 1 };
+  card oracle "2912d93d-ed51-41ef-b64f-3cb6581c09e5" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $zap targeting A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$zap]; variable x = 1; exile = $wiz; };
+}

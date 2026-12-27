@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.mister-fantastic-ability-ok";
+case = "The same activation may copy a triggered ability while the pinger does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Mister Fantastic"];
+covers = ["115.1", "602.2b", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, white: 1, blue: 1 };
+  mana B = {};
+  card oracle "a8011dce-17fb-46e1-8297-81a4acccbd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d7d8f4f-abf3-408b-a289-1dd6a3ebdbf6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sh targeting $mine;
+  A choose for $mine choice 0 = B;
+  A activate $card ability printed 3 targeting $created_ability_1 hold;
+}

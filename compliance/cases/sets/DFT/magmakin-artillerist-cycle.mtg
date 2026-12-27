@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DFT.magmakin-artillerist-cycle";
+case = "Cycling the Artillerist with none on the battlefield deals only the one damage of the cycle trigger and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Magmakin Artillerist"];
+covers = ["702.29a", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $cyc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_1; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+}

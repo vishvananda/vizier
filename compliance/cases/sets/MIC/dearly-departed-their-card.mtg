@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIC.dearly-departed-their-card";
+case = "A card in the graveyard of the opponent gives the counter to their Human and not to a Human of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dearly Departed"];
+covers = ["109.5", "614.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = B; zone = graveyard;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; zone = hand;  }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $mine { owner = A; zone = hand;  }
+}
+
+actions {
+  B cast $cadet;
+  B pass priority;
+  A cast $mine;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-unattach-half-of-reconfigure-is-legal-while-it-is-not-attached",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-unattach-half-of-reconfigure-is-legal-while-it-is-not-attached",
+   "kind": "engine",
+   "card": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
+   "name": "Simian Sling",
+   "case": "set.NEO.simian-sling-unattach-loose",
+   "task": "R039",
+   "kit": "B39",
+   "catalog_hash": "86906c77071d23df4c3b707da2a7dd4e741c87c50904e048018e55266ee2461c",
+   "boundary": "both",
+   "rule": "702.151a",
+   "note": "Rule: the unattach ability may be activated only if the Sling is attached to a creature, so the activation must be refused. Engine: activating ability 4 of an unattached Simian Sling is accepted on both boundaries. Attach then unattach works, and the sorcery timing of both abilities is refused correctly.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "87cd1bd076703b85",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NEO.simian-sling-unattach-loose",
+  "mtg": "compliance = 5;\nid = \"set.NEO.simian-sling-unattach-loose\";\ncase = \"The unattach ability cannot be activated while the Sling is attached to nothing\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NEO\", \"Simian Sling\"];\ncovers = [\"702.151a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 4 };\n  mana B = {};\n  card oracle \"e49c4d9a-6413-440f-ba5b-396fea6c03d9\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 4;\n}\n",
+  "check": "illegal;\n"
+ }
+}

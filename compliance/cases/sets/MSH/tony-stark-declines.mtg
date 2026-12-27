@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSH.tony-stark-declines";
+case = "His controller may decline to put the artifact card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Tony Stark // The Invincible Iron Man"];
+covers = ["603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4a46ea59-6c5d-4bed-9951-b5590f9a1bdb" as $card { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A attack [$card] at B;
+}

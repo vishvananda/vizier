@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AKH.nest-of-scarabs";
+case = "Two -1/-1 counters that its controller puts on a blocker make two black Insects, and the two counters the opponent puts on the attacker make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Nest of Scarabs"];
+covers = ["603.2", "603.2c", "702.80a", "120.3d", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1f21cf59-6390-44b4-ab2e-ef290dfd8c85" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcdd64d7-8414-488b-9b13-d5678d06625f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcdd64d7-8414-488b-9b13-d5678d06625f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine] at B hold;
+  A pass priority; B pass priority;
+  B block [$theirs -> $mine];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,41 +1,7 @@
 {
  "key": "engine/player/the-discover-choice-stops-the-player-view",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/player/the-discover-choice-stops-the-player-view",
-   "kind": "engine",
-   "card": "119d9671-61ba-4629-89b1-f94bdec5cb74",
-   "name": "Chimil, the Inner Sun",
-   "case": "set.ECC.chimil-the-inner-sun",
-   "task": "B1024",
-   "kit": "B31",
-   "catalog_hash": "77dbdbf9d521927db36f1f16a43005cf3912077c71263480510f18e8e4d2d8a3",
-   "boundary": "player",
-   "rule": "701.57a",
-   "note": "At its controller's end step Chimil discovers 5: the player must be asked to cast the exiled card or put it into the hand. The run stops with ENGINE FAULT PlayerView export InconsistentFact(decision.continuation), recipient continuation mismatch, at the discover object choice; native passes.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 30: InconsistentFact(\"decision.continuation\"); native stage: Some((ResolutionAbility(EntityId { slot: 8, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 4, generation: 2 }], chosen: [] }, [])); context: Some(\"recipient continuation mismatch: ",
-   "check_sha": "e1d47c73bb69e398",
-   "mtg_sha": "991f8d99d1768d4d",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/the-discover-choice-stops-the-player-view",
-   "kind": "engine",
-   "card": "119d9671-61ba-4629-89b1-f94bdec5cb74",
-   "name": "Chimil, the Inner Sun",
-   "case": "set.ECC.chimil-the-inner-sun-hand",
-   "task": "B1024",
-   "kit": "B31",
-   "catalog_hash": "77dbdbf9d521927db36f1f16a43005cf3912077c71263480510f18e8e4d2d8a3",
-   "boundary": "player",
-   "rule": "701.57a",
-   "note": "At its controller's end step Chimil discovers 5: the player must be asked to cast the exiled card or put it into the hand. The run stops with ENGINE FAULT PlayerView export InconsistentFact(decision.continuation), recipient continuation mismatch, at the discover object choice; native passes.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 13: InconsistentFact(\"decision.continuation\"); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 1, generation: 2 }], chosen: [] }, [])); context: Some(\"recipient continuation mismatch: ",
-   "check_sha": "af20530389b4dea3",
-   "mtg_sha": "bbce3dd94cdfe1ad",
-   "state": "open"
-  },
   {
    "key": "engine/player/the-discover-choice-stops-the-player-view",
    "kind": "engine",
@@ -55,8 +21,8 @@
   }
  ],
  "smallest": {
-  "case": "set.ECC.chimil-the-inner-sun-hand",
-  "mtg": "compliance = 5;\nid = \"set.ECC.chimil-the-inner-sun-hand\";\ncase = \"The discovered card may be put into the hand instead\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ECC\", \"Chimil, the Inner Sun\"];\ncovers = [\"701.57a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"119d9671-61ba-4629-89b1-f94bdec5cb74\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $under; card oracle \"b2cede1a-3a76-4658-bd12-e9df464d61e5\" as $five; card oracle \"7422f43d-0c1e-42cb-864d-1c63f2ec533a\" as $six; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land; }\n}\n\nactions {\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = [];\n}\n",
-  "check": "legal;\n$five.zone = A.hand;\n$six.zone = A.library;\n$land.zone = A.library;\nstack.objects = [];\n"
+  "case": "set.SLD.aloy-savior-of-meridian",
+  "mtg": "compliance = 5;\nid = \"set.SLD.aloy-savior-of-meridian\";\ncase = \"Two artifact creatures and a larger other creature attack, and the controller discovers three, the greatest power among the artifact creatures\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SLD\", \"Aloy, Savior of Meridian\"];\ncovers = [\"702.20b\", \"701.57a\", \"603.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"f0554a8f-32de-4069-9f47-5e06ceb3f09d\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a382165d-d715-4836-b1ce-9e5d8dc56fb4\" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"009a8e38-74d0-4b4a-b8ca-62c9f3183531\" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a8d31e2f-7b2e-4135-8074-9e6ef778bd80\" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l5; card oracle \"7d592d5b-95cf-4416-9ade-1c23a8ba01d1\" as $three; card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $four; card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $land; }\n}\n\nactions {\n  A attack [$card, $sentinel, $memnite, $wurm] at B hold;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = $three;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$three.zone = battlefield;\n$four.zone = A.library;\n$land.zone = A.library;\n$l5.zone = A.library;\n$card.tapped = false;\n$sentinel.tapped = true;\nstack.objects = [];\n"
  }
 }

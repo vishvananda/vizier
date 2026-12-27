@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.CSP.surging-sentinels-again";
+case = "A spell cast by ripple ripples again and casts a further card of the same name from the next four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Surging Sentinels"];
+covers = ["702.60a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0b98ae2a-56ac-485d-b064-a06e1e8d4055" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p1; card oracle "0b98ae2a-56ac-485d-b064-a06e1e8d4055" as $deep; card oracle "0b98ae2a-56ac-485d-b064-a06e1e8d4055" as $copy; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o1; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $copy;
+  A choose for $card choice 0 = ordered [$o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = true;
+  A choose for $copy choice 0 = $deep;
+  A choose for $copy choice 0 = ordered [$p1, $p2, $p3];
+  A pass priority;
+  B pass priority;
+  A choose for $deep choice 0 = true;
+  A choose for $deep choice 0 = ordered [$p4, $o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.CSP.surging-might-again";
+case = "A spell cast by ripple ripples again and casts a further card of the same name from the next four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Surging Might"];
+covers = ["702.60a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "04647861-0023-432b-9b24-77264f11e470" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p1; card oracle "04647861-0023-432b-9b24-77264f11e470" as $deep; card oracle "04647861-0023-432b-9b24-77264f11e470" as $copy; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o1; }
+}
+
+actions {
+  A cast $card targeting $b1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $copy;
+  A choose for $copy choice 0 = $b2;
+  A choose for $card choice 0 = ordered [$o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = true;
+  A choose for $copy choice 0 = $deep;
+  A choose for $deep choice 0 = $foe;
+  A choose for $copy choice 0 = ordered [$p1, $p2, $p3];
+  A pass priority;
+  B pass priority;
+  A choose for $deep choice 0 = true;
+  A choose for $deep choice 0 = ordered [$p4, $o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

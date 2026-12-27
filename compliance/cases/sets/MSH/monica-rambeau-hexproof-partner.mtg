@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.monica-rambeau-hexproof-partner";
+case = "An opponent can target another creature beside Photon cast as the back face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Monica Rambeau // Photon, Living Light"];
+covers = ["702.11b", "712.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "8dd929cb-0fe1-4cb3-bc8d-96ca37f194f3" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B cast $s1 targeting $bear;
+}

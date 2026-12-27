@@ -1,24 +1,7 @@
 {
  "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
-   "kind": "engine",
-   "card": "9fa66e03-7b20-43f6-8c53-1ce18169c382",
-   "name": "Cleaver Skaab",
-   "case": "set.MIC.cleaver-skaab",
-   "task": "B734",
-   "kit": "B22",
-   "catalog_hash": "f31538c3dc919ccb3dd0a9ce4a74b50b52c52d618a5e4dff4ffc7afb42eaa987",
-   "boundary": "both",
-   "rule": "707.2",
-   "note": "By 707.2 and 111.3 two tokens that are copies of the sacrificed Zombie (Rotting Mastodon) must be created. The activation resolves and no token exists (a probe with created_token_1.zone = absent passed).",
-   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None); ",
-   "check_sha": "329e21edb8733188",
-   "mtg_sha": "6373fcda4b08a74d",
-   "state": "open"
-  },
   {
    "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
    "kind": "engine",
@@ -34,23 +17,6 @@
    "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Wind Drake'); observed TypedValue(kind='string', value=\"The Ever-Changing 'Dane\"); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Wind Drake'); observed TypedValue(kind='string', value=\"The Ever-Changing 'Dane\"); ",
    "check_sha": "dd80c5940220c03e",
    "mtg_sha": "c4d127fd49493035",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/a-copy-of-the-creature-sacrificed-for-the-cost-is-not-made",
-   "kind": "engine",
-   "card": "9fa66e03-7b20-43f6-8c53-1ce18169c382",
-   "name": "Cleaver Skaab",
-   "case": "set.MIC.cleaver-skaab-zombie",
-   "task": "B734",
-   "kit": "B22",
-   "catalog_hash": "f31538c3dc919ccb3dd0a9ce4a74b50b52c52d618a5e4dff4ffc7afb42eaa987",
-   "boundary": "both",
-   "rule": "707.2",
-   "note": "Sacrificing Rotting Mastodon must make token copies named Rotting Mastodon; no token is created.",
-   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); ",
-   "check_sha": "d72c504e4aba5f8c",
-   "mtg_sha": "98ba7e3e6598380a",
    "state": "open"
   },
   {
@@ -72,8 +38,8 @@
   }
  ],
  "smallest": {
-  "case": "set.MIC.cleaver-skaab",
-  "mtg": "compliance = 5;\nid = \"set.MIC.cleaver-skaab\";\ncase = \"Sacrificing another Zombie makes exactly two copies of it\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MIC\", \"Cleaver Skaab\"];\ncovers = [\"602.2b\", \"707.2\", \"111.3\", \"701.21a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 3 };\n  mana B = {};\n  card oracle \"9fa66e03-7b20-43f6-8c53-1ce18169c382\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6e90e75-ef12-49d0-8dd8-0c6cb718ce28\" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 1 choosing { sacrifice = $z; };\n}\n",
-  "check": "legal;\n$card.tapped = true;\n$z.zone = A.graveyard;\n$created_token_1.name = \"Rotting Mastodon\";\n$created_token_1.toughness = 8;\n$created_token_2.name = \"Rotting Mastodon\";\n$created_token_2.toughness = 8;\n$created_token_3.zone = absent;\nA.mana[0].amount = absent;\nstack.objects = [];\n"
+  "case": "set.DMC.the-ever-changing-dane-other",
+  "mtg": "compliance = 5;\nid = \"set.DMC.the-ever-changing-dane-other\";\ncase = \"Another creature can be sacrificed and the Dane becomes its copy\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMC\", \"The Ever-Changing 'Dane\"];\ncovers = [\"602.2b\", \"707.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 1 };\n  mana B = {};\n  card oracle \"bda0468f-1c72-4d3d-ad94-15d446c75313\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca\" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 1 choosing { sacrifice = $d; };\n}\n",
+  "check": "legal;\n$card.name = \"Wind Drake\";\n$d.zone = A.graveyard;\n"
  }
 }

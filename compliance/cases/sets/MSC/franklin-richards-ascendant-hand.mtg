@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSC.franklin-richards-ascendant-hand";
+case = "A card with mana value seven is passed, and the discovered card may go to the hand while the rest goes to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Franklin Richards, Ascendant"];
+covers = ["701.57a", "701.57b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "af20f452-5cb9-47cc-9a81-71f23204ddd0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six; card oracle "a6649a99-c9cd-474e-91f2-cc8e75496864" as $seven; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $s targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  A cast $mists;
+}

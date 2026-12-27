@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.FUT.intervention-pact";
+case = "The next damage of the chosen source to the caster is prevented and gained as life, later damage and other sources are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Intervention Pact"];
+covers = ["609.7", "615.1", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9f9882f5-2338-4881-b418-b15348a462b4" as $card { owner = A; zone = hand; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $rider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$rider, $other] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $rider;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

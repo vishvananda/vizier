@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FIN.the-wandering-minstrel-untapped";
+case = "A land that is put onto the battlefield tapped enters untapped under the Minstrel's controller, not under the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Wandering Minstrel"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "c235015e-a7a9-4f8d-bf4a-cf68b3847f83" as $scape { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  card oracle "13fbd525-c9ee-4bd6-b269-94fb264024b6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $scape;
+  A choose for $scape choice 0 = [$w];
+  A choose for $scape choice 0 = [$wood];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $theirs;
+}

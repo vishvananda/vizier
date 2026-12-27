@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DSC.retreat-to-coralhelm-decline";
+case = "The controller may tap or untap: the second landfall ability is declined and the tapped creature stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Retreat to Coralhelm"];
+covers = ["603.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c450f6b7-bb2a-4b8c-aec7-d27555137b63" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $expl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $own;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = tap;
+  A play $l2;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = decline;
+}

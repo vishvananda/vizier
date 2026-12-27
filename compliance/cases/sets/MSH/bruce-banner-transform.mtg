@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.bruce-banner-transform";
+case = "Paying two red two green two generic transforms Bruce Banner into The Incredible Hulk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Bruce Banner // The Incredible Hulk"];
+covers = ["602.2b", "712.3", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b6c0ee14-2028-4e8b-9acd-ff78821bca9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

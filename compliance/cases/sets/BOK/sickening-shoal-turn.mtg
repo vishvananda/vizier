@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BOK.sickening-shoal-turn";
+case = "Paid with mana, minus one kills a Memnite, and minus two on a 6/5 is gone in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Sickening Shoal"];
+covers = ["107.3a", "514.2", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "2da8e9d6-e8a8-46a5-a478-3e81098d2a08" as $card { owner = A; zone = hand; }
+  card oracle "2da8e9d6-e8a8-46a5-a478-3e81098d2a08" as $second { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; variable x = 2; target_group 1 = [$t]; };
+  A cast $second choosing { variable x = 1; target_group 1 = [$m]; };
+  A pass priority;
+  B pass priority;
+}

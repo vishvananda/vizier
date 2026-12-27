@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DMU.phoenix-chick-battlefield";
+case = "Only the Chick in the graveyard triggers when a Chick on the battlefield attacks with two other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Phoenix Chick"];
+covers = ["113.6m", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1" as $second { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$m1, $m2, $card] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

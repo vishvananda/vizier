@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C13.deadwood-treefolk-exiled";
+case = "The Treefolk leaves to exile and a creature card returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Deadwood Treefolk"];
+covers = ["603.6c", "702.63a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b7efcb42-aa52-4d13-8c7c-b2db2dd51afd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard;  }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $wander { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $wander targeting $card;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B pass priority;
+}

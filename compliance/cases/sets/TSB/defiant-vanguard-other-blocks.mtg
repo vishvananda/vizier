@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TSB.defiant-vanguard-other-blocks";
+case = "A block by another creature does not trigger the Vanguard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Defiant Vanguard"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1" as $ace; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $ace;
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $crab];
+}

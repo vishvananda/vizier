@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TSB.defiant-vanguard-no-block";
+case = "A Vanguard that does not block is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Defiant Vanguard"];
+covers = ["603.2", "509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 5 };
+  mana B = {  };
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1" as $ace; }
+}
+
+actions {
+  B pass priority;
+  A activate $v2 ability printed 2;
+  A choose for $v2 choice 0 = $ace;
+  B attack [$guard] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

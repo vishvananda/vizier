@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C14.deep-sea-kraken-their-last";
+case = "A spell of the opponent removes the last time counter and A casts the Kraken in the turn of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Deep-Sea Kraken"];
+covers = ["702.62a", "702.62d", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "54de4a7f-86f4-4029-80f7-bc25d6509cc8" as $card { owner = A; zone = exile; counters = {"time": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand;  }
+}
+
+actions {
+  B cast $s1 targeting A;
+  A choose for $card choice 0 = $card;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

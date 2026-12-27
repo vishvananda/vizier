@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIC.dearly-departed-stays";
+case = "The card on the battlefield gives no counter, and after it dies it gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dearly Departed"];
+covers = ["113.6b", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $later { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $cadet;
+  A cast $murder targeting $card;
+  A cast $later;
+}

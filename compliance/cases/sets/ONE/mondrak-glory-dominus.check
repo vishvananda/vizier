@@ -1,0 +1,13 @@
+legal;
+$card.counter["indestructible"] = 1;
+$bear.zone = A.graveyard;
+$bauble.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_3.controller = B;
+A.mana[0].amount = absent;
+battlefield.objects = [$card, $f1, $f2, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];
+A.life = 20;
+$f1.tapped = false;
+$f2.tapped = false;

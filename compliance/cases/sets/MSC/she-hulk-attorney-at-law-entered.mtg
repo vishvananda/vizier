@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.she-hulk-attorney-at-law-entered";
+case = "The turn She-Hulk enters, her mana cost reduces the power-up cost to four generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "She-Hulk, Attorney-at-Law"];
+covers = ["702.193a", "702.193b", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "db99d52b-bbe6-4a48-8f2c-bf77912dc0a9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

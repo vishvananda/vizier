@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$below.zone = A.library;
+$jace.card_types = ["Creature"];
+$jace.subtypes = [];
+$jace.power = 5;
+$jace.toughness = 5;
+$chandra.card_types = ["Creature"];
+$chandra.power = 3;
+$chandra.toughness = 3;
+B.life = 15;
+stack.objects = [];

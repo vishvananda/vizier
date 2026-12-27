@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DFT.magmakin-artillerist-three";
+case = "With three players the discard of the opponent does nothing and two cards of A deal two damage to each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Magmakin Artillerist"];
+covers = ["603.2c", "102.2", "120.3a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23b7fd18-3129-448f-881f-947ba988f98d" as $p1 { owner = A; zone = hand; }
+  card oracle "23b7fd18-3129-448f-881f-947ba988f98d" as $p2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $p1 targeting B;
+  B choose for $p1 choice 0 = $b1;
+  B choose for $p1 choice 0 = $b2;
+  A cast $p2 targeting A;
+  A choose for $p2 choice 0 = $a1;
+  A choose for $p2 choice 0 = $a2;
+  A pass priority; B pass priority; C pass priority;
+}

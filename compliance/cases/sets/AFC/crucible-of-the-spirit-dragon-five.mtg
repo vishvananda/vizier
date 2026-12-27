@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.crucible-of-the-spirit-dragon-five";
+case = "Five counters give one mana of each color, which casts a Dragon spell that needs all five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Crucible of the Spirit Dragon"];
+covers = ["107.3a", "106.4", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ecfbebc9-7fc7-474e-8c59-8ede800e082e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"storage": 5}; }
+  card oracle "b4031540-584b-4c8a-9e4e-d68ae5cdec5b" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 producing white blue black red green;
+  A cast $spell;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSH.the-scarlet-witch";
+case = "With power 3 an instant of mana value 6 costs three less and a sorcery of mana value 3 costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Scarlet Witch"];
+covers = ["601.2f", "202.3e", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d8ae8c38-501e-44ea-9faf-cf9d11ba6616" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "cfb1b64b-bf78-4015-ac29-cdcdf2adaa02" as $call { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $call choosing { target_group 1 = [$one, $two]; };
+  A cast $quake choosing { variable x = 2; };
+}

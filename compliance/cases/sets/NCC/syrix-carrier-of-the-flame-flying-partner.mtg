@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NCC.syrix-carrier-of-the-flame-flying-partner";
+case = "A creature with flying can block Syrix";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Syrix, Carrier of the Flame"];
+covers = ["702.9b", "509.1b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ec97bb0e-0dc8-4b9b-8762-2f1649cc9044" as $card { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+}

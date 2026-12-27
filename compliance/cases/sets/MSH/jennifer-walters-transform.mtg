@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.jennifer-walters-transform";
+case = "The sorcery ability transforms Jennifer Walters into The Sensational She-Hulk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Jennifer Walters // The Sensational She-Hulk"];
+covers = ["701.27a", "712.9", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c867a778-97ef-4872-b890-b088b96a1281" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

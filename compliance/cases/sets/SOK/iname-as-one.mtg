@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOK.iname-as-one";
+case = "Cast from hand it searches for a Spirit; dying it is exiled to return a second copy, which was not cast and searches nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Iname as One"];
+covers = ["603.4", "603.5", "603.6a", "603.6c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 8 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "865e569b-6999-4a03-ad02-4bfd595d5820" as $card { owner = A; zone = hand; }
+  card oracle "865e569b-6999-4a03-ad02-4bfd595d5820" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spare; card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $fetch; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $fetch;
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

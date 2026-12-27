@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSH.jennifer-walters-hulk-their-creature";
+case = "Damage to a creature of the opponent triggers nothing, three damage to the She-Hulk is dealt on to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Jennifer Walters // The Sensational She-Hulk"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "c867a778-97ef-4872-b890-b088b96a1281" as $card { owner = A; controller = A; face = back; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $crab;
+  A cast $b2 targeting $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

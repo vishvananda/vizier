@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSB.defiant-vanguard-tapped";
+case = "A tapped Vanguard cannot pay the tap in the cost of its search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Defiant Vanguard"];
+covers = ["118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "84750c9a-ddf7-4ee1-b93b-3dc9ab73e4d5" as $rider; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

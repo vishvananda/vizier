@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.twist-reality-instant";
+case = "Twist Reality counters an instant aimed at its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Twist Reality"];
+covers = ["701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "55b0518e-9c87-4f0e-81c2-9c984f760be1" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; };
+}

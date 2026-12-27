@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M21.nine-lives-nine";
+case = "The ninth counter exiles Nine Lives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Nine Lives"];
+covers = ["603.8", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "236e1f57-7ef5-455a-82a6-8ff6b85d8849" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"incarnation": 8}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s targeting A hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

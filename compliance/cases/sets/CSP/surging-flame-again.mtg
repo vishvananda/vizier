@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.CSP.surging-flame-again";
+case = "A spell cast by ripple ripples again and casts a further card of the same name from the next four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Surging Flame"];
+covers = ["702.60a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3c51b991-f6fa-44d2-81a3-0894939f3c22" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $p1; card oracle "3c51b991-f6fa-44d2-81a3-0894939f3c22" as $deep; card oracle "3c51b991-f6fa-44d2-81a3-0894939f3c22" as $copy; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o1; }
+}
+
+actions {
+  A cast $card targeting $crab hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $copy;
+  A choose for $copy choice 0 = B;
+  A choose for $card choice 0 = ordered [$o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = true;
+  A choose for $copy choice 0 = $deep;
+  A choose for $deep choice 0 = B;
+  A choose for $copy choice 0 = ordered [$p1, $p2, $p3];
+  A pass priority;
+  B pass priority;
+  A choose for $deep choice 0 = true;
+  A choose for $deep choice 0 = ordered [$p4, $o1, $o2, $o3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

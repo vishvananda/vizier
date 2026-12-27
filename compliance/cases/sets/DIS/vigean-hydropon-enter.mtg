@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DIS.vigean-hydropon-enter";
+case = "Hydropon enters with exactly five counters and its own entry asks for nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Vigean Hydropon"];
+covers = ["702.58a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3eab4c00-a8ae-4912-bee1-68376de700a3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

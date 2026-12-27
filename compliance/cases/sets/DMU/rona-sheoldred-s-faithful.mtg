@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DMU.rona-sheoldred-s-faithful";
+case = "Rona is cast from the graveyard by discarding two cards, and then only the instants and sorceries of its controller make the opponent lose one life each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Rona, Sheoldred's Faithful"];
+covers = ["601.2b", "601.2h", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 2, red: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "52e92296-7af9-4e68-8045-40b6d6b73910" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $instant { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $sorcery { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card choosing { discard = $land; discard = $junk; };
+  A cast $instant;
+  A cast $sorcery targeting A;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs targeting A;
+}

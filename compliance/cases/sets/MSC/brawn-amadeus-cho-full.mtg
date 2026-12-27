@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.brawn-amadeus-cho-full";
+case = "In a turn in which he did not enter the power-up costs its full price and counts only the one card in the hand of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Brawn, Amadeus Cho"];
+covers = ["602.5b", "107.4e", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, green: 1 }; mana B = {};
+  card oracle "19910a90-d334-4d99-89f2-cd81cea3c824" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

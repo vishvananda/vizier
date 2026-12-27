@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.kambal-profiteering-mayor-once";
+case = "The second group of tokens of the opponent in one turn is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Kambal, Profiteering Mayor"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2, colorless: 2 };
+  card oracle "619e0686-e88c-4238-8364-75395e733533" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r1 { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $r1;
+  B cast $r2;
+}

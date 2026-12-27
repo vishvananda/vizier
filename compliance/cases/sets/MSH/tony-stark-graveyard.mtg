@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.tony-stark-graveyard";
+case = "The Invincible Iron Man puts no artifact card from the graveyard onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Tony Stark // The Invincible Iron Man"];
+covers = ["701.3a", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4a46ea59-6c5d-4bed-9951-b5590f9a1bdb" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $old;
+}

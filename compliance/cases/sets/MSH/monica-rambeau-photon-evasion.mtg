@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSH.monica-rambeau-photon-evasion";
+case = "A creature without flying cannot block Photon cast as the back face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Monica Rambeau // Photon, Living Light"];
+covers = ["702.9b", "509.1b", "712.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = { red: 1, white: 2, colorless: 2 };
+  card oracle "8dd929cb-0fe1-4cb3-bc8d-96ca37f194f3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $adraw; }
+}
+
+actions {
+  A cast $card face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+}

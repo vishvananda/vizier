@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTR.boromir-warden-of-the-tower-free";
+case = "Boromir counters an opponent's spell for which no mana was spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Boromir, Warden of the Tower"];
+covers = ["603.4", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d72b57e5-1c6e-4f02-968f-7e2dd24f0d3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $free { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $free;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.random-encounter-count";
+case = "Random Encounter shuffles and mills exactly four cards, so four of the five creature cards join the creature that was there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Random Encounter"];
+covers = ["701.24a", "701.17a", "110.2a"];
+seed = 3;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "324493fc-a205-4177-aa94-cf4672844c81" as $card { owner = A; zone = hand; }
+  card oracle "8aaa2217-012e-4e34-ba44-4986d7ee9ece" as $scion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; }
+}
+
+actions {
+  A cast $card;
+}

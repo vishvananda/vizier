@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.the-scarlet-witch-duel";
+case = "A sorcery of mana value exactly 4 costs X less, where X is the power 3 of the Witch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Scarlet Witch"];
+covers = ["601.2f", "202.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d8ae8c38-501e-44ea-9faf-cf9d11ba6616" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "4ade4e30-4008-4931-b88e-605776a96b58" as $duel { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $duel choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+}

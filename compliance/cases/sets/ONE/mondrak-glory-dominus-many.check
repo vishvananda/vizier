@@ -1,0 +1,15 @@
+legal;
+$card.counter["indestructible"] = 1;
+$card.zone = battlefield;
+$b1.zone = A.graveyard;
+$b2.zone = A.graveyard;
+$murder.zone = B.graveyard;
+A.life = 20;
+A.mana[0].amount = absent;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_3.controller = A;
+$created_token_4.controller = A;
+$created_token_5.controller = A;
+$created_token_6.controller = A;
+battlefield.objects = [$card, $inn, $p1, $p2, $f1, $f2, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5, $created_token_6];

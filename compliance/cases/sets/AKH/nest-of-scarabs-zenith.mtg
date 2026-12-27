@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AKH.nest-of-scarabs-zenith";
+case = "Two counters on each of two creatures make four Insects, and a +1/+1 counter makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Nest of Scarabs"];
+covers = ["603.2", "122.1", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1f21cf59-6390-44b4-ab2e-ef290dfd8c85" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "038c0165-32b6-4e81-8180-604b49905207" as $z { owner = A; zone = hand; }
+  card oracle "79c90a68-1c31-4e16-be53-1304132da80f" as $sentinel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; }
+}
+
+actions {
+  A cast $z choosing { variable x = 2; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $sentinel;
+  A choose for $sentinel choice 0 = $sentinel;
+  A pass priority; B pass priority;
+}

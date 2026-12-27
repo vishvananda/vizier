@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DFT.magmakin-artillerist";
+case = "Cycling a second copy deals one damage for the discard and one for the cycling, and discarding two cards at once deals two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Magmakin Artillerist"];
+covers = ["702.29a", "702.29c", "603.2c", "701.9a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "900b9409-9c16-414d-8674-2ea42c2415a1" as $cyc { owner = A; zone = hand; }
+  card oracle "e4be4071-7910-460f-90f3-6c4d8cc9db65" as $alph { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_extra; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_1; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $alph;
+  A choose for $alph choice 0 = false;
+  A choose for $alph choice 0 = $h1;
+  A choose for $alph choice 0 = $h2;
+  A pass priority;
+  B pass priority;
+}

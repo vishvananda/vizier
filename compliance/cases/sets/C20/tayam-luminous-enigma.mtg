@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C20.tayam-luminous-enigma";
+case = "Other creatures of A enter with a vigilance counter, Tayam itself, an artifact and a creature of B do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Tayam, Luminous Enigma"];
+covers = ["614.1c", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, green: 2, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "84be8354-0bfa-4df1-868a-13197bd49191" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $later { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $later;
+  A cast $rock;
+  A pass priority;
+  B cast $reinf;
+}

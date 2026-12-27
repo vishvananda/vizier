@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.twist-reality-both";
+case = "Only one mode of the two may be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Twist Reality"];
+covers = ["700.2a", "601.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "55b0518e-9c87-4f0e-81c2-9c984f760be1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$bear]; };
+}

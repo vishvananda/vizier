@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.monica-rambeau-sorcery-ok";
+case = "The same activation in the main phase turns Monica Rambeau into Photon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Monica Rambeau // Photon, Living Light"];
+covers = ["602.5d", "712.18"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "8dd929cb-0fe1-4cb3-bc8d-96ca37f194f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

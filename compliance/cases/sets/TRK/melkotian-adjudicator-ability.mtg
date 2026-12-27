@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.melkotian-adjudicator-ability";
+case = "Choosing a mode of a triggered ability also gives one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Melkotian Adjudicator"];
+covers = ["700.2b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1fdcdb1c-a140-40ee-b711-5ea539eb1084" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e7645ac4-6e05-426a-a62d-a33b30c33102" as $beholder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $beholder;
+  A choose for $beholder choice 0 = [2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIC.dearly-departed-other-zones";
+case = "Copies in the hand, in exile and in the graveyard of the opponent give no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dearly Departed"];
+covers = ["113.6b", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = A; zone = graveyard;  }
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $inhand { owner = A; zone = hand;  }
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $gone { owner = A; zone = exile;  }
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $theirs { owner = B; zone = graveyard;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $cadet;
+}

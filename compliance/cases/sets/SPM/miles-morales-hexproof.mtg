@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.miles-morales-hexproof";
+case = "Camouflage gives hexproof, so an opposing Shock cannot target him";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Miles Morales // Ultimate Spider-Man"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "be48c721-bdc6-4f2c-96d6-82d934b31615" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $sh targeting $card;
+}

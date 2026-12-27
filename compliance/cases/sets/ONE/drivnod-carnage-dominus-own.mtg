@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.drivnod-carnage-dominus-own";
+case = "The dies ability of the dying creature of A itself triggers twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Drivnod, Carnage Dominus"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 }; mana B = {};
+  card oracle "51780f71-bf60-4208-94ea-76fa84790fb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7c3ff360-461a-44f3-a8f2-eb061b149cf5" as $dier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $dier;
+  A choose for $dier choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

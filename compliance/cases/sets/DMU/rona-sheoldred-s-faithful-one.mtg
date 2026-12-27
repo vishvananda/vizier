@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMU.rona-sheoldred-s-faithful-one";
+case = "With only one card in hand Rona cannot be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Rona, Sheoldred's Faithful"];
+covers = ["601.2h", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "52e92296-7af9-4e68-8045-40b6d6b73910" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { discard = $land; };
+}

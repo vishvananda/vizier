@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMC.archelos-lagoon-mystic-tapped-land";
+case = "The controller of a land that enters tapped by its own text may let that effect win over an untapped Archelos";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Archelos, Lagoon Mystic"];
+covers = ["614.1c", "614.12", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd19a009-d1ab-4148-a829-3d4c3af1b0b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate { owner = A; zone = hand; }
+}
+
+actions {
+  A play $gate;
+  A choose for $gate choice 0 = 2;
+}

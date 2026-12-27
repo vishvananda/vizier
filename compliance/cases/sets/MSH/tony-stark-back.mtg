@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSH.tony-stark-back";
+case = "Iron Man is cast as the back face, gets an Equipment at his combat, and attacks with haste for seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Tony Stark // The Invincible Iron Man"];
+covers = ["712.8", "702.10b", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4a46ea59-6c5d-4bed-9951-b5590f9a1bdb" as $card { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $sword { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $sword;
+  A attack [$card] at B;
+}

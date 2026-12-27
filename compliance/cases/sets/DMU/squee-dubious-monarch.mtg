@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMU.squee-dubious-monarch";
+case = "Squee attacks in the turn in which it is cast and creates a tapped attacking red Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Squee, Dubious Monarch"];
+covers = ["702.10b", "508.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "124a5dd7-c4f8-479c-9eb0-669aca01d045" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CNS.brago-s-favor-colored-partner";
+case = "Shock of the chosen name still costs one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Brago's Favor"];
+covers = ["118.7", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "395b312b-8fe6-4c28-b91d-620b5fcb9e6d" as $card { owner = A; zone = command; agenda = ["Shock"]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

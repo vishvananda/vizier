@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.2X2.thrumming-stone-you";
+case = "An instant gets ripple and its copy is cast for no mana, A may also keep the cards unrevealed, and the instant of B gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Thrumming Stone"];
+covers = ["702.60a", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "b2bd40a1-1857-4f4c-aed6-d4e224ac0ef7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $copy; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bcopy; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $shock choice 0 = true;
+  A choose for $shock choice 0 = $copy;
+  A choose for $copy choice 0 = B;
+  A choose for $shock choice 0 = ordered [$a2, $a3, $a4];
+  A pass priority; B pass priority;
+  A choose for $copy choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $theirs targeting A;
+}

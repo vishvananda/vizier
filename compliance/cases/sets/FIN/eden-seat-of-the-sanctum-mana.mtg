@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.eden-seat-of-the-sanctum-mana";
+case = "Eden taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Eden, Seat of the Sanctum"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84856b92-5ce8-47f3-9a1c-78d6a3e26aca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

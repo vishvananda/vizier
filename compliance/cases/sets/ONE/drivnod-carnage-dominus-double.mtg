@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.drivnod-carnage-dominus-double";
+case = "A creature dying triggers the permanent of A twice and the permanent of B once, and an entering trigger of A once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Drivnod, Carnage Dominus"];
+covers = ["603.2d", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, white: 2 }; mana B = {};
+  card oracle "51780f71-bf60-4208-94ea-76fa84790fb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2309436e-3442-46d7-8ffc-9dc4a2314ae9" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3a07ae4-b0f8-43e6-adba-217f220cc2d0" as $yours { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $cit { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $cit;
+  A cast $kill targeting $dier;
+  A choose for $mine choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

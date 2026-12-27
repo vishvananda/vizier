@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SPM.gwen-stacy-theirs";
+case = "A spell that B casts from exile gives no counter, a spell that A casts from exile gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Gwen Stacy // Ghost-Spider"];
+covers = ["603.2", "715.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 }; mana B = { red: 2, colorless: 3 };
+  card oracle "5f143d87-35fb-40e3-94ae-f85cfff9adb5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; counters = {"+1/+1": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $giant { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  B cast $giant;
+  B pass priority;
+  A activate $card ability printed 3;
+  B pass priority;
+  A cast $top targeting B;
+}

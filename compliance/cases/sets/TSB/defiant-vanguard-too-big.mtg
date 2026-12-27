@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TSB.defiant-vanguard-too-big";
+case = "A Rebel card with mana value five is not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Defiant Vanguard"];
+covers = ["701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {  };
+  card oracle "680766e2-637b-40bc-a15f-0b4dc55bd619" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "84750c9a-ddf7-4ee1-b93b-3dc9ab73e4d5" as $rider; card oracle "6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1" as $ace; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $rider;
+}
