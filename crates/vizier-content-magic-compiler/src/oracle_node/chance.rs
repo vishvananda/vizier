@@ -4,6 +4,9 @@
 //!
 //! The engine draws from the match's one random source. Fewer objects than
 //! the count takes all of them, and no object draws nothing (rule 609.3).
+//! "Destroy one of them at random" of objects that no target names draws
+//! only among those without indestructible (official rulings of Chaos
+//! Defiler and Haphazard Bombardment).
 //! Work: one scan of each step's domain.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -11,8 +14,8 @@ use std::collections::BTreeMap;
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation, RegionKind, Register,
-    SELECTED_OBJECTS_CAPTURE, ValueType,
+    ActionKind, Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate,
+    Operation, RegionKind, Register, SELECTED_OBJECTS_CAPTURE, ValueType,
 };
 
 use super::bindings::Scope;
@@ -40,8 +43,9 @@ pub(super) fn lower(
 ) -> Lowered<()> {
     let outer = scope.random_picks.clone();
     let mut result = Ok(());
+    let spare = matches!(action, ir::Operation::Destroy { .. }) && !scope.bindings.announces();
     for step in steps {
-        result = draw(lowering, scope, step);
+        result = draw(lowering, scope, step, spare);
         if result.is_err() {
             break;
         }
@@ -55,7 +59,13 @@ pub(super) fn lower(
     result
 }
 
-fn draw(lowering: &mut Lowering, scope: &mut Scope, step: &ir::SelectionStep) -> Lowered<()> {
+/// `spare` leaves the objects with indestructible out of the draw.
+fn draw(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    step: &ir::SelectionStep,
+    spare: bool,
+) -> Lowered<()> {
     if let Some(constraint) = step.constraints.first() {
         return Err(lowering.refuse(
             "SelectionConstraint",
@@ -70,9 +80,12 @@ fn draw(lowering: &mut Lowering, scope: &mut Scope, step: &ir::SelectionStep) ->
             NodeCapability::Engine("random selection of a chosen number"),
         ));
     };
-    let domain = lowering.field("objects", |lowering| {
+    let mut domain = lowering.field("objects", |lowering| {
         candidates(lowering, scope, &step.objects)
     })?;
+    if spare {
+        domain = destructible(scope, domain);
+    }
     let maximum = if let ir::Expr::Constant(count) = count {
         u16::try_from(*count)
             .ok()
@@ -117,13 +130,29 @@ fn draw(lowering: &mut Lowering, scope: &mut Scope, step: &ir::SelectionStep) ->
     Ok(())
 }
 
+/// The objects of a set that have no indestructible.
+fn destructible(scope: &mut Scope, objects: Register) -> Register {
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::SelectMatching {
+        out,
+        objects,
+        predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::Keyword(
+            crate::GrantedKeyword::Indestructible.runtime_tag(),
+        ))),
+        inputs: Vec::new(),
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    out
+}
+
 /// Draw one step that the compiler states for itself, and give its set.
 pub(super) fn drawn_step(
     lowering: &mut Lowering,
     scope: &mut Scope,
     step: &ir::SelectionStep,
 ) -> Lowered<Register> {
-    draw(lowering, scope, step)?;
+    draw(lowering, scope, step, false)?;
     match scope.random_picks.remove(&step.binding.0) {
         Some(pick) => Ok(pick.objects),
         None => Err(lowering.refuse(
@@ -212,7 +241,7 @@ pub(super) fn seek(
         count: ir::Count::AsManyAsCan(count.clone()),
         constraints: Vec::new(),
     };
-    draw(lowering, scope, &step)?;
+    draw(lowering, scope, &step, false)?;
     let Some(pick) = scope.random_picks.remove(&SOUGHT) else {
         return Err(refuse(lowering, "seek without a drawn set"));
     };
