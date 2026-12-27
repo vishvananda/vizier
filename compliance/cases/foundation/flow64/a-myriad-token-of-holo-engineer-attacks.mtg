@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow64.a_myriad_token_of_holo_engineer_attacks";
+case = "The token that Holo-Engineer makes of a myriad token attacks the third player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["614.1a", "702.116a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0d830d0c-3339-49cc-8527-4f4edf787925" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd" as $dalek { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $clib2; }
+}
+
+actions {
+  A attack [$dalek] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $dalek choice 0 = C;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}
