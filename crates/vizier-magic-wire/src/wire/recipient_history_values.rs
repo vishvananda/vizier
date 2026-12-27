@@ -22,7 +22,7 @@ pub(super) fn family_tag(index: usize) -> u32 {
         RulesHistoryFamily::PermanentLeft => 7,
         RulesHistoryFamily::LifeGained => 10,
         RulesHistoryFamily::Discarded => 8,
-        RulesHistoryFamily::Void => 9,
+        RulesHistoryFamily::NonlandLeftOrWarped => 9,
         RulesHistoryFamily::NonlandPermanentEntered => 11,
         RulesHistoryFamily::FriendlyTargeted => 12,
         RulesHistoryFamily::PermanentAcquired => 13,

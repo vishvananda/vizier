@@ -285,7 +285,7 @@ fn family_tag(family: RulesHistoryFamily) -> u8 {
         RulesHistoryFamily::PermanentLeft => 7,
         RulesHistoryFamily::LifeGained => 10,
         RulesHistoryFamily::Discarded => 8,
-        RulesHistoryFamily::Void => 9,
+        RulesHistoryFamily::NonlandLeftOrWarped => 9,
         RulesHistoryFamily::NonlandPermanentEntered => 11,
         RulesHistoryFamily::FriendlyTargeted => 12,
         RulesHistoryFamily::PermanentAcquired => 13,

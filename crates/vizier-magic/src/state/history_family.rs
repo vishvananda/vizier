@@ -16,7 +16,7 @@ pub enum RulesHistoryFamily {
     PermanentLeft,
     LifeGained,
     Discarded,
-    Void,
+    NonlandLeftOrWarped,
     NonlandPermanentEntered,
     PermanentAcquired,
     PlayerTally,
@@ -36,7 +36,7 @@ impl RulesHistoryFamily {
         Self::PermanentLeft,
         Self::LifeGained,
         Self::Discarded,
-        Self::Void,
+        Self::NonlandLeftOrWarped,
         Self::NonlandPermanentEntered,
         Self::FriendlyTargeted,
         Self::PermanentAcquired,
@@ -59,7 +59,7 @@ impl RulesHistoryFamily {
             Self::PermanentLeft => 6,
             Self::LifeGained => 9,
             Self::Discarded => 7,
-            Self::Void => 8,
+            Self::NonlandLeftOrWarped => 8,
             Self::NonlandPermanentEntered => 10,
             Self::PermanentAcquired => 12,
             Self::PlayerTally => 13,
@@ -81,7 +81,7 @@ impl RulesHistoryFamily {
             | Self::LifeGained
             | Self::PermanentLeft
             | Self::Discarded
-            | Self::Void
+            | Self::NonlandLeftOrWarped
             | Self::NonlandPermanentEntered
             | Self::PermanentAcquired
             | Self::PlayerTally
@@ -96,7 +96,9 @@ impl<R> HistoryFactKind<R> {
     #[must_use]
     pub const fn family(&self) -> RulesHistoryFamily {
         match self {
-            Self::NonlandPermanentLeft | Self::SpellWarped => RulesHistoryFamily::Void,
+            Self::NonlandPermanentLeft | Self::SpellWarped => {
+                RulesHistoryFamily::NonlandLeftOrWarped
+            }
             Self::FriendlyTargeted { .. } => RulesHistoryFamily::FriendlyTargeted,
             Self::Damage { .. } => RulesHistoryFamily::Damage,
             Self::DamagedThisGame { .. } => RulesHistoryFamily::DamagedThisGame,
