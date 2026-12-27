@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BRC.scholar-of-new-horizons-even-lands";
+case = "With as many lands as the opponent, A takes the Plains into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Scholar of New Horizons"];
+covers = ["608.2c", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3c7ea603-c985-4107-806b-a467b5fcca36" as $fresh { owner = A; zone = hand; }
+  card oracle "3c7ea603-c985-4107-806b-a467b5fcca36" as $worn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $fresh;
+  A activate $worn ability printed 2;
+  A payment remove "+1/+1" from $fresh;
+  A payment commit;
+  A choose for $worn choice 0 = [$plains];
+}
