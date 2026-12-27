@@ -26,10 +26,10 @@ fn life_cost(engine: &MagicEngine, card: ObjectId) -> Option<i64> {
     if engine.pack.is_land(definition) {
         return Some(1);
     }
-    let face = engine.pack.get(definition)?.default_face;
+    // Both halves of a split card count in a hand (rules 709.4b and 202.3d).
     engine
-        .pack
-        .mana_value(face, &std::collections::BTreeMap::new())
+        .rules_query()
+        .object_reference_mana_value(&ObjectReference::Live(card))
         .map(vizier_core::CheckedI64::get)
 }
 
