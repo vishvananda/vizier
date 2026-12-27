@@ -74,6 +74,8 @@ pub(super) fn matches(
     // 109.2).
     if (filter.predicate.is_some() || filter.control != ActivationSourceControl::Any)
         && filter.control != ActivationSourceControl::YourGraveyard
+        && !(filter.control == ActivationSourceControl::Any
+            && filter.predicate.is_some_and(super::prohibition::names_any_zone))
         && !engine.state.objects().get(activation.source).is_some_and(
             |object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
         )
