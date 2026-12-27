@@ -839,12 +839,38 @@ fn matched(
             set,
             move_results::retained_filter(lowering, scope, predicate)?,
         ),
-        Members::Cards(set) => (
-            set,
-            move_results::card_filter(lowering, scope, predicate, None)?,
-        ),
+        // Only a discard names cards, and it keeps those alone that reached a
+        // public zone. Each of them has defined characteristics (rule 701.9c).
+        Members::Cards(set) => match beside_defined(predicate) {
+            Some(rest) => (
+                set,
+                move_results::card_filter(lowering, scope, &rest, None)?,
+            ),
+            None => return Ok(set),
+        },
     };
     objects::select_matching(lowering, scope, set, MAXIMUM_BOUNDED_ITEMS, selected)
+}
+
+/// A filter without its "has defined characteristics" part, or `None` when it
+/// states nothing else.
+fn beside_defined(filter: &ir::ObjectFilter) -> Option<ir::ObjectFilter> {
+    if matches!(filter, ir::ObjectFilter::HasDefinedCharacteristics) {
+        return None;
+    }
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return Some(filter.clone());
+    };
+    let mut rest = parts
+        .iter()
+        .filter(|part| !matches!(part, ir::ObjectFilter::HasDefinedCharacteristics))
+        .cloned()
+        .collect::<Vec<_>>();
+    if rest.len() > 1 {
+        Some(ir::ObjectFilter::AllOf(rest))
+    } else {
+        rest.pop()
+    }
 }
 
 fn size(out: Register, set: Register) -> Operation {
