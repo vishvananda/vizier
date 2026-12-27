@@ -84,3 +84,23 @@ fn an_extra_turn_for_each_of_a_number() {
         "{T}: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
     );
 }
+
+/// The number of players bounds the announced X of a spell (rule 107.3a).
+#[test]
+fn an_x_that_the_number_of_players_bounds() {
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(
+            &serde_json::from_value(serde_json::json!({
+                "oracle_id": "00000000-0000-4000-8000-000000000060",
+                "name": "Node Probe",
+                "layout": "normal",
+                "mana_cost": "{X}{G}{G}",
+                "type_line": "Sorcery",
+                "oracle_text": "X can't be greater than the number of players in the game.\nDraw X cards.",
+            }))
+            .unwrap(),
+            &crate::default_ruleset().unwrap(),
+        );
+    assert!(result.is_ok(), "{path:?} {result:?}");
+}
