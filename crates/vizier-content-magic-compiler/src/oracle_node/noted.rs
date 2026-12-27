@@ -41,6 +41,14 @@ pub(super) fn lower(
         Objects::One(object) => (union_sets::one_member(scope, object), 1),
     };
     scope.selections.insert(result, (set, maximum));
+    if let ir::ObjectSet::Targets(slot) = noted
+        && scope
+            .bindings
+            .group(slot.0)
+            .is_some_and(|group| group.permanent)
+    {
+        scope.noted_targets.insert(result);
+    }
     if on_battlefield(noted) {
         scope.chosen_results.insert(result);
     }

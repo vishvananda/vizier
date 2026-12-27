@@ -672,6 +672,8 @@ pub struct Scope {
     pub(super) amass_staged: bool,
     /// The selections that a choice of permanents made.
     pub(super) chosen_results: std::collections::BTreeSet<u32>,
+    /// The selections that note announced permanent targets.
+    pub(super) noted_targets: std::collections::BTreeSet<u32>,
     /// The zone of the objects that a choice offered, where one zone held
     /// them all.
     pub(super) selection_origins: BTreeMap<u32, super::return_after::Origin>,
