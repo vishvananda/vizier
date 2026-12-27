@@ -608,7 +608,11 @@ fn defender_groups(
     } else {
         watched_planeswalkers(lowering, defenders)?
     };
-    let watched = if !together {
+    // "You and/or one or more planeswalkers you control": every defender of
+    // this description is one group (rule 603.2c).
+    let watched = if watched == AttackGroupDefenders::Controller && planeswalkers {
+        AttackGroupDefenders::ControllerTogether
+    } else if !together {
         watched
     } else if watched == AttackGroupDefenders::Opponents {
         AttackGroupDefenders::OpponentsTogether
@@ -628,7 +632,11 @@ fn defender_groups(
         && another_player_attacks(by);
     let named = if attacked {
         Some(crate::TriggerCapture::DefendingPlayer)
-    } else if watched == AttackGroupDefenders::Controller || another_player_attacks(by) {
+    } else if matches!(
+        watched,
+        AttackGroupDefenders::Controller | AttackGroupDefenders::ControllerTogether
+    ) || another_player_attacks(by)
+    {
         Some(crate::TriggerCapture::AttackingPlayer)
     } else {
         // "Enchanted player is attacked": that player is the attacked one.
