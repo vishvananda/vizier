@@ -256,7 +256,9 @@ fn program(
     let test = equivalent.as_ref().unwrap_or(test);
     // What the card keeps of its cast is one test, not two.
     let held = super::cast_facts::held_condition(test, lowering.optional_cost()).is_some();
+    // Void is one query of the game, not two tests.
     let compound = !held
+        && !super::turn_history::void_history(test)
         && (matches!(
             test,
             ir::Condition::AllOf(_) | ir::Condition::AnyOf(_) | ir::Condition::ExistsPlayer { .. }
@@ -674,6 +676,9 @@ fn leaf(
 ) -> Lowered<Register> {
     if let Some(holds) = super::held_as_cast::read(lowering, scope, condition) {
         return Ok(holds);
+    }
+    if super::turn_history::void_history(condition) {
+        return flow::lower_condition(lowering, scope, condition);
     }
     // A comparison and the active player have their own owners. The other
     // readings of `flow` depend on the frame of a resolving ability.
