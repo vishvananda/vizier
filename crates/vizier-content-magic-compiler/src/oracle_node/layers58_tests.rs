@@ -1,0 +1,24 @@
+//! Printed readings of static abilities and entry changes, each with a near
+//! miss.
+
+use super::CompilePath;
+
+fn compiles(type_line: &str, text: &str) -> bool {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"00000000-0000-4000-8000-000000005801", "name":"Printed Reading",
+        "layout":"normal", "mana_cost":"{4}", "type_line":type_line, "keywords":[],
+        "power":"1", "toughness":"1", "oracle_text":text
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    path == CompilePath::Node && result.is_ok()
+}
+
+/// Each chapter of a Saga grants for itself (rule 714.2b).
+#[test]
+fn two_saga_chapters_grant_an_ability() {
+    let song = "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Until your next turn, creatures you control gain \"{T}: Add one mana of any color.\"\nIII — Put a +1/+1 counter on each creature you control. Those creatures gain vigilance, trample, and indestructible until end of turn.";
+    assert!(compiles("Enchantment — Saga", song));
+}
