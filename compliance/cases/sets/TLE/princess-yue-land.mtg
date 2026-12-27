@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLE.princess-yue-land";
+case = "Princess Yue returns tapped, and as a land that is no creature she stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Princess Yue"];
+covers = ["603.4", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 3 };
+  card oracle "08c59e5e-d01c-49b7-a812-8ea75e9e945d" as $yue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $rain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $yue;
+  A cast $rain targeting $yue;
+}
