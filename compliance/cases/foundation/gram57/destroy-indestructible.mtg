@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.gram57.destroy_indestructible";
+case = "An indestructible white creature does not die and its controller takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "gram57"];
+covers = ["702.12b", "700.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 6 };
+  card oracle "f64ea1a7-0e10-4549-8056-25ebc2ce0175" as $cinder { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "9aaa0a28-e342-48bd-8f59-0cd289491f98" as $shield { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shield targeting $victim;
+  A cast $cinder targeting $victim hold;
+  A pass priority;
+  B pass priority;
+}
