@@ -4,6 +4,7 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 
+use crate::oracle_node::values::object_property;
 use crate::oracle_node::vocabulary;
 use crate::{
     MAXIMUM_MANA_SPEND_RESTRICTIONS, MAXIMUM_MANA_SPEND_RIDERS, MAXIMUM_MANA_SPEND_VALUE,
@@ -455,6 +456,9 @@ fn is_gift(restriction: &ir::ManaUse) -> bool {
 fn gifts(restriction: &ir::ManaUse) -> Option<Vec<Rider>> {
     let (spells, effect) = match restriction {
         ir::ManaUse::SpentGives { spells, effects } => {
+            if let Some(rider) = commander_counters(spells, effects) {
+                return Some(vec![rider]);
+            }
             let [effect] = effects.as_slice() else {
                 return None;
             };
@@ -491,6 +495,58 @@ fn gifts(restriction: &ir::ManaUse) -> Option<Vec<Rider>> {
             })
         })
         .gather()
+}
+
+/// "If you spend this mana to cast your commander, it enters with a number of
+/// additional +1/+1 counters on it equal to the number of times it's been cast
+/// from the command zone this game." The engine counts the casts of the paid
+/// spell, so only this count of exactly these spells has a rider.
+fn commander_counters(spells: &ir::ObjectFilter, effects: &[ir::Operand]) -> Option<Rider> {
+    if !vocabulary::own_commander(spells) {
+        return None;
+    }
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = effects
+    else {
+        return None;
+    };
+    let [ir::Operand::Number(count), counter] = operands.as_slice() else {
+        return None;
+    };
+    let spell = object_property::command_casts_of(count)?;
+    (family == "EnterFlag"
+        && form == "EntersWithNumberCounters"
+        && matches!(spell, ir::ObjectRef::Affected)
+        && plus_one_counter(counter))
+    .then_some(Rider {
+        effect: ManaRiderEffect::CommanderCounterPerCast,
+        spell: Some(ManaRiderSpell {
+            negated: false,
+            quality: Quality::Fact(Fact::Commander),
+            card_type: None,
+        }),
+    })
+}
+
+fn plus_one_counter(operand: &ir::Operand) -> bool {
+    matches!(
+        operand,
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        } if family == "CounterType"
+            && form == "PTCounter"
+            && matches!(
+                operands.as_slice(),
+                [ir::Operand::Integer(1), ir::Operand::Integer(1)]
+            )
+    )
 }
 
 /// "If that mana is spent on a creature spell, it gains haste". Only a
@@ -563,19 +619,8 @@ fn rider_effect(effect: &ir::Operand) -> Option<ManaRiderEffect> {
     }
     if family == "EnterFlag"
         && form == "EntersWithACounter"
-        && let [
-            ir::Operand::Term {
-                family,
-                form,
-                operands,
-            },
-        ] = operands.as_slice()
-        && family == "CounterType"
-        && form == "PTCounter"
-        && matches!(
-            operands.as_slice(),
-            [ir::Operand::Integer(1), ir::Operand::Integer(1)]
-        )
+        && let [counter] = operands.as_slice()
+        && plus_one_counter(counter)
     {
         return Some(ManaRiderEffect::EntersWithPlusOneCounter);
     }
