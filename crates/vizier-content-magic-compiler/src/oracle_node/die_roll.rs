@@ -14,9 +14,9 @@ use std::collections::BTreeMap;
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, CaptureKind, CaptureSpec, DIE_DIFFERENT_CAPTURE, DIE_LOW_CAPTURE, DIE_ODD_CAPTURE,
-    DIE_RESULT_CAPTURE, DecisionKind, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind,
-    ValueType,
+    ActionKind, CaptureKind, CaptureSpec, DIE_DIFFERENT_CAPTURE, DIE_FACE_CAPTURES,
+    DIE_LOW_CAPTURE, DIE_ODD_CAPTURE, DIE_RESULT_CAPTURE, DecisionKind, MAXIMUM_BOUNDED_ITEMS,
+    Operation, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::Scope;
@@ -51,6 +51,7 @@ impl Rolls {
 enum Latest {
     One(Register),
     Several {
+        sides: u32,
         dice: Register,
         total: Register,
         odd: Register,
@@ -71,6 +72,7 @@ pub(super) fn roll(
         return Err(lowering.refuse("KeywordAction", action, NodeCapability::Slot("die sides")));
     }
     let player = super::keyword_action::single_actor(lowering, scope, actor)?;
+    let faces = sides;
     let sides = scope.emitter.constant(i64::from(sides));
     if let Some(times) = times {
         let dice = lowering.field("times", |lowering| {
@@ -86,6 +88,7 @@ pub(super) fn roll(
         let odd = captured(scope, DIE_ODD_CAPTURE);
         let different = captured(scope, DIE_DIFFERENT_CAPTURE);
         scope.die_rolls.latest = Some(Latest::Several {
+            sides: faces,
             dice,
             total,
             odd,
@@ -189,8 +192,77 @@ fn captured(scope: &mut Scope, tag: u16) -> Register {
     value
 }
 
-/// A number of the roll that "those results" names (rule 706.2). A count of
-/// the results over or equal to a number is not in the receipt.
+/// How many dice of the roll show a face that passes the test. A die of at
+/// most six sides has a count for each face.
+fn showing(
+    scope: &mut Scope,
+    sides: u32,
+    comparison: &ir::Comparison,
+    value: &ir::Expr,
+) -> Option<Register> {
+    let ir::Expr::Constant(value) = value else {
+        return None;
+    };
+    if sides > 6 {
+        return None;
+    }
+    let mut counts = Vec::new();
+    for (face, tag) in (1..=i64::from(sides)).zip(DIE_FACE_CAPTURES) {
+        let shows = match comparison {
+            ir::Comparison::Equal => face == *value,
+            ir::Comparison::Less => face < *value,
+            ir::Comparison::LessOrEqual => face <= *value,
+            ir::Comparison::Greater => face > *value,
+            ir::Comparison::GreaterOrEqual => face >= *value,
+            ir::Comparison::NotEqual
+            | ir::Comparison::SameParity
+            | ir::Comparison::DifferentParity => return None,
+        };
+        if shows {
+            counts.push(tag);
+        }
+    }
+    let mut total = scope.emitter.constant(0);
+    for tag in counts {
+        let count = captured(scope, tag);
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedAdd {
+            out,
+            left: total,
+            right: count,
+        });
+        total = out;
+    }
+    Some(total)
+}
+
+/// The greatest number of dice of the roll that show the same face.
+fn most_equal(scope: &mut Scope, sides: u32) -> Option<Register> {
+    if sides > 6 {
+        return None;
+    }
+    let mut most = scope.emitter.constant(0);
+    for (_, tag) in (1..=sides).zip(DIE_FACE_CAPTURES) {
+        let count = captured(scope, tag);
+        // The greater of two is the first and what the second has beyond it.
+        let beyond = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtractFloorZero {
+            out: beyond,
+            left: count,
+            right: most,
+        });
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedAdd {
+            out,
+            left: most,
+            right: beyond,
+        });
+        most = out;
+    }
+    Some(most)
+}
+
+/// A number of the roll that "those results" names (rule 706.2).
 pub(super) fn measure(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -218,6 +290,12 @@ pub(super) fn measure(
             } else {
                 None
             }
+        }
+        (Some(Latest::Several { sides, .. }), ir::DiceMeasure::Matching(comparison, value)) => {
+            showing(scope, sides, comparison, value)
+        }
+        (Some(Latest::Several { sides, .. }), ir::DiceMeasure::MostEqual) => {
+            most_equal(scope, sides)
         }
         _ => None,
     };

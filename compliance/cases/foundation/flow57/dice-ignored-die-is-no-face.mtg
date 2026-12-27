@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow57.dice_ignored_die_is_no_face";
+case = "A die that a permanent makes the roller ignore counts for no face of the roll";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 4;
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "flow57-dice"];
+covers = ["706.2", "706.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $bobble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6003419-1a2a-46f3-b32c-47b825324f78" as $pixie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A activate $bobble ability printed 2;
+}

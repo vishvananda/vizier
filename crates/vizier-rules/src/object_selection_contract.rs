@@ -226,6 +226,8 @@ const _: () = {
         crate::DIE_LOW_CAPTURE,
         crate::DIE_ODD_CAPTURE,
         crate::DIE_DIFFERENT_CAPTURE,
+        crate::DIE_FACE_CAPTURES[0],
+        crate::DIE_FACE_CAPTURES[5],
     ];
     let mut index = 0;
     while index < named.len() {

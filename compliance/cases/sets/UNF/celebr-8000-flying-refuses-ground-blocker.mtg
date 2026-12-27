@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.UNF.celebr-8000-flying-refuses-ground-blocker";
+case = "Two rolls of 5 give flying, so a creature without flying or reach cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 2;
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Celebr-8000"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "058f74f6-eeed-4ee8-8574-f95fea8d8f14" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$c] at B hold;
+  B block [$bear1 -> $c];
+}

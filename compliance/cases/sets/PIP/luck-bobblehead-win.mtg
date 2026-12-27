@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.PIP.luck-bobblehead-win";
+case = "Twenty four Bobbleheads roll twenty four dice and exactly seven of them show a 6, so their controller wins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 13;
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Luck Bobblehead"];
+covers = ["706.2", "104.2b", "706.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b9 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b10 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b11 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b12 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b13 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b14 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b15 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b16 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b17 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b18 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b19 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b20 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b21 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b22 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b23 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $b24 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870a93a-8399-4004-9b45-2b49b001f165" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; }
+}
+
+actions {
+  A activate $b1 ability printed 2;
+}

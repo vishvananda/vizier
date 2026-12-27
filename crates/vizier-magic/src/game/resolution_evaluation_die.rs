@@ -80,6 +80,8 @@ pub(in crate::game) struct Roll {
     low: i64,
     odd: usize,
     different: usize,
+    /// How many kept dice show each of the faces 1 to 6.
+    faces: [i64; 6],
 }
 
 /// Draw the faces of one roll.
@@ -121,6 +123,14 @@ pub(in crate::game) fn draw(
     let odd = kept.iter().filter(|result| *result % 2 != 0).count();
     let different = kept.iter().collect::<BTreeSet<_>>().len();
     let low = kept.first().copied().unwrap_or_default();
+    // Work is one visit of each kept die.
+    let mut faces = [0_i64; 6];
+    for result in kept {
+        let face = usize::try_from(*result - 1).ok();
+        if let Some(count) = face.and_then(|face| faces.get_mut(face)) {
+            *count += 1;
+        }
+    }
     // Each kept die has its result. An observer of the whole roll that reads
     // none triggers once for these events (rule 603.2c).
     for result in kept {
@@ -142,6 +152,7 @@ pub(in crate::game) fn draw(
         low,
         odd,
         different,
+        faces,
     })
 }
 
@@ -163,21 +174,18 @@ pub(super) fn several(
         low,
         odd,
         different,
+        faces,
     } = draw(view, player, sides, dice)?;
     plan.before.extend(rolled);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
-    // Only a program that states the order of the results reads the lowest
-    // one, and a record holds no capture that its program does not declare.
-    let reads_low = view
+    // Only some programs read the lowest result or the count of a face, and
+    // a record holds no capture that its program does not declare.
+    let declared: Vec<u16> = view
         .pack
         .catalog()
         .program(evaluation.program)
-        .is_some_and(|program| {
-            program
-                .captures
-                .iter()
-                .any(|capture| capture.tag == vizier_rules::DIE_LOW_CAPTURE)
-        });
+        .map(|program| program.captures.iter().map(|capture| capture.tag).collect())
+        .unwrap_or_default();
     let continuation = &mut evaluation.continuation.state;
     for (tag, value) in [
         (vizier_rules::DIE_RESULT_CAPTURE, total),
@@ -190,8 +198,13 @@ pub(super) fn several(
             vizier_rules::DIE_DIFFERENT_CAPTURE,
             i64::try_from(different).map_err(|_| EngineFault::ProgramEvaluation)?,
         ),
-    ] {
-        if tag == vizier_rules::DIE_LOW_CAPTURE && !reads_low {
+    ]
+    .into_iter()
+    .chain(vizier_rules::DIE_FACE_CAPTURES.into_iter().zip(faces))
+    {
+        let optional =
+            tag == vizier_rules::DIE_LOW_CAPTURE || vizier_rules::DIE_FACE_CAPTURES.contains(&tag);
+        if optional && !declared.contains(&tag) {
             continue;
         }
         continuation.invalid_captures.remove(&tag);
