@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow67.token_copy_equipment_host_stops_being_creature";
+case = "A token copy of Bonesplitter comes off a creature that becomes a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow67-token-copy-equipment-host-stops-being-creature"];
+covers = ["301.5c", "704.5n", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 7, colorless: 6, white: 2 };
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "339a7418-9a29-4eae-a3c2-ea590d175936" as $i { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $x;
+  A activate $created_token_1 ability printed 2 targeting $h;
+  A cast $i targeting $h;
+  checkpoint;
+  A cast $d targeting $i;
+}

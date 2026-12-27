@@ -347,10 +347,19 @@ pub(super) fn permanent_not_enchanted_match(engine: RulesQuery<'_>, object: Obje
         .object(object)
         .is_some_and(|value| matches!(value.role, ObjectRole::Permanent(_)))
         && engine.attachments(object).into_iter().all(|attachment| {
-            engine
-                .card_definition(attachment)
-                .is_none_or(|definition| !engine.pack.is_aura(definition))
+            engine.card_definition(attachment).map_or_else(
+                // A token has no card: a Role or a copy of an Aura.
+                || !token_is_aura(engine, attachment),
+                |definition| !engine.pack.is_aura(definition),
+            )
         })
+}
+
+fn token_is_aura(engine: RulesQuery<'_>, object: ObjectId) -> bool {
+    let aura = engine.pack.aura_subtype();
+    engine
+        .current_characteristics_shared(object)
+        .is_ok_and(|current| aura.is_some_and(|aura| current.type_line.subtypes.contains(&aura)))
 }
 
 fn characteristic_comparison_matches(

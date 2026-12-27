@@ -394,10 +394,12 @@ fn resolve_with_stack_exit(
 }
 
 fn legal_attachment(engine: &MagicEngine, aura: ObjectId, target: ObjectId) -> bool {
-    let Some(definition) = engine.card_definition(aura) else {
-        return false;
-    };
-    if engine.pack.is_aura(definition) {
+    // A token has no card; its current types say what it is.
+    let is_aura = engine.card_definition(aura).map_or_else(
+        || became_aura(engine, aura),
+        |definition| engine.pack.is_aura(definition),
+    );
+    if is_aura {
         return engine.rules_query().can_attach_aura(aura, target);
     }
     let source_is_permanent = engine
@@ -441,8 +443,18 @@ fn legal_attachment(engine: &MagicEngine, aura: ObjectId, target: ObjectId) -> b
                 .is_ok_and(|current| current.type_line.card_types.contains(&card_type))
         })
     };
-    engine.pack.has_subtype(definition, "Equipment") && host(creature)
-        || engine.pack.has_subtype(definition, "Fortification") && host(land)
+    let is = |name: &str| {
+        engine.card_definition(aura).map_or_else(
+            || {
+                let subtype = engine.pack.catalog().registries.subtypes.id_for(name);
+                engine.current_characteristics(aura).is_ok_and(|current| {
+                    subtype.is_some_and(|id| current.type_line.subtypes.contains(&id))
+                })
+            },
+            |definition| engine.pack.has_subtype(definition, name),
+        )
+    };
+    is("Equipment") && host(creature) || is("Fortification") && host(land)
 }
 
 fn finish_without_attach(

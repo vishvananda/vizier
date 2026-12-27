@@ -51,20 +51,20 @@ pub(super) fn invalid_relations(
         else {
             continue;
         };
-        let Some(definition) = state
+        // A token has no card; its current types say what it is (rule 707.2).
+        let printed_equipment = state
             .objects()
             .get(source)
             .and_then(|object| object.representation.card_like())
             .and_then(crate::state::CardLikeRepresentation::card_definition)
-        else {
-            continue;
-        };
-        let printed_equipment = pack.has_subtype(definition, "Equipment")
-            || pack.has_subtype(definition, "Fortification")
-            || pack
-                .abilities(definition)
-                .into_iter()
-                .any(|ability| ability.traits.contains(&AbilityTrait::Equip));
+            .is_some_and(|definition| {
+                pack.has_subtype(definition, "Equipment")
+                    || pack.has_subtype(definition, "Fortification")
+                    || pack
+                        .abilities(definition)
+                        .into_iter()
+                        .any(|ability| ability.traits.contains(&AbilityTrait::Equip))
+            });
         let active = |object| {
             state.objects().get(object).is_some_and(|object| {
             matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)

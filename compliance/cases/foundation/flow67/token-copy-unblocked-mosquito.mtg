@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow67.token_copy_unblocked_mosquito";
+case = "A token copy of Swamp Mosquito attacks and is not blocked, and B gets a poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow67-token-copy-unblocked-mosquito"];
+covers = ["509.3g", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "4bb4844c-2678-45c7-8f5e-9cf185fd484b" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $m { owner = A; zone = hand; }
+  card oracle "4500131b-7417-4f30-a1b0-97d51b2e6458" as $mh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $m targeting $x;
+  A attack [$created_token_1] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

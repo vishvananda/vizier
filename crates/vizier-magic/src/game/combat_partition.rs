@@ -398,9 +398,6 @@ pub(super) fn observe_unblocked_attackers(
             continue;
         }
         let source = attacker.attacker;
-        if engine.card_definition(source).is_none() {
-            continue;
-        }
         let Some(controller) = engine.controller(source) else {
             return Err(EngineFault::TriggerPlayer);
         };
