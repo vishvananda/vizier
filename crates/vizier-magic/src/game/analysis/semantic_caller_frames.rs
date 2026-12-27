@@ -20,6 +20,7 @@ pub struct SemanticCallerFrame {
     pub object: SemanticObjectReference,
     pub since: Option<SemanticTimestamp>,
     pub draw_floor: Option<u32>,
+    pub illegal_slots: Vec<u32>,
     /// The waiting evaluation. An object in it has the slot of its position in
     /// `objects` and generation one.
     pub evaluation: Box<ProgramEvaluation>,
@@ -70,6 +71,7 @@ pub(super) fn export(
                 .map(|time| history.timestamp(time))
                 .transpose()?,
             draw_floor: frame.draw_floor,
+            illegal_slots: frame.illegal_slots.clone(),
             evaluation: Box::new(evaluation),
             objects,
         });
@@ -120,6 +122,7 @@ pub(super) fn import(
             object: resolving,
             since,
             draw_floor: frame.draw_floor,
+            illegal_slots: frame.illegal_slots.clone(),
             evaluation,
         }));
     }

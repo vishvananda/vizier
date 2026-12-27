@@ -198,6 +198,7 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
         resolving_ability: resolving::encode_ability(value.resolving.as_ref())?,
         resolving_since: value.resolving_since.map(|time| time.0),
         resolving_draw_floor: value.resolving_draw_floor,
+        resolving_illegal_slots: value.resolving_illegal_slots.clone(),
         battlefield: value
             .battlefield
             .iter()
@@ -542,6 +543,7 @@ pub fn decode_reference_graph(
         resolving: resolving::decode(message.resolving, message.resolving_ability)?,
         resolving_since: message.resolving_since.map(vizier_magic::SemanticTimestamp),
         resolving_draw_floor: message.resolving_draw_floor,
+        resolving_illegal_slots: message.resolving_illegal_slots,
         battlefield: message
             .battlefield
             .into_iter()

@@ -898,6 +898,7 @@ pub(super) fn decode_flow_change(
             flow,
             observed_start: value.observed_start.map(crate::state::Timestamp),
             observed_draw_floor: value.observed_draw_floor,
+            illegal_slots: value.illegal_slots,
             before: required(value.before, "stack_resolving.before")?
                 .value
                 .map(decode_object_id)

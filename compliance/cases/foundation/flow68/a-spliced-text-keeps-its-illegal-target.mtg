@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.flow68.a-spliced-text-keeps-its-illegal-target";
+case = "A spliced text does nothing to the creature that got hexproof, while another spliced text deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2b", "702.47a", "702.47b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, green: 1, colorless: 3 };
+  mana B = { green: 1 };
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $host { owner = A; zone = hand; }
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $one { owner = A; zone = hand; }
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $two { owner = A; zone = hand; }
+  card oracle "5a851367-1c4a-4cc9-a9c3-3d2775986b4c" as $guard { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A begin_cast $host;
+  A payment splice $one;
+  A choose for $host choice 0 = [$giant];
+  A payment splice $two;
+  A choose for $host choice 0 = [$giant];
+  A choose for $host choice 1 = [$bears];
+  A payment auto;
+  A pass priority;
+  B cast $guard targeting $giant;
+  A pass priority; B pass priority;
+}

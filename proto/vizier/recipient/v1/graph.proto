@@ -121,6 +121,8 @@ message ReferenceGraph {
   optional uint64 resolving_ability = 55;
   optional uint64 resolving_since = 69;
   optional uint32 resolving_draw_floor = 70;
+  // Targets of the resolving object that were illegal at its start.
+  repeated uint32 resolving_illegal_slots = 194;
   // Issued current-top cast occurrences whose printed faces remain hidden.
   repeated LibraryCastSource library_cast_sources = 56;
   repeated uint32 library_top_look = 57;
@@ -154,6 +156,7 @@ message CallerFrame {
   optional uint32 draw_floor = 3;
   bytes evaluation = 4;
   repeated RecordedObject objects = 5;
+  repeated uint32 illegal_slots = 194;
 }
 
 // The cards that a resolution chose to put onto the battlefield, while a

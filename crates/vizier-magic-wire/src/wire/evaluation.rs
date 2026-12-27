@@ -132,12 +132,14 @@ pub(super) fn encode_bound(input: &crate::state::ProgramEvaluation) -> private::
                 object,
                 since,
                 draw_floor,
+                illegal_slots,
                 evaluation,
             } = frame;
             Box::new(private::CallerFrame {
                 object: Some(super::encode_object_id(*object)),
                 since: since.map(|time| time.0),
                 draw_floor: *draw_floor,
+                illegal_slots: illegal_slots.clone(),
                 evaluation: Some(Box::new(encode_bound(evaluation))),
             })
         }),
@@ -187,6 +189,7 @@ fn decode_frames(
                 )?)?,
                 since: frame.since.map(crate::state::Timestamp),
                 draw_floor: frame.draw_floor,
+                illegal_slots: frame.illegal_slots,
                 evaluation: decode_frames(
                     *required(frame.evaluation, "evaluation.caller.evaluation")?,
                     depth + 1,

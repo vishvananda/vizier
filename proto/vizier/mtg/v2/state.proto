@@ -1251,6 +1251,7 @@ message StackState {
   }
   optional uint64 resolving_since = 4;
   optional uint32 resolving_draw_floor = 5;
+  repeated uint32 illegal_slots = 194;
 }
 
 message CombatState {

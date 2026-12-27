@@ -118,6 +118,7 @@ pub(crate) fn resolution_ability_effects(
             source_controller: ability.controller,
             source: ability.source.clone(),
             variables: Some(&ability.choices.variables),
+            settled: None,
         };
         return evaluate_verified(
             &queries,

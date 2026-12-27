@@ -421,6 +421,7 @@ fn counter_action_effect(
         source_controller: spell.controller,
         source: ObjectReference::Live(spell_object),
         variables: Some(&spell.choices.variables),
+        settled: None,
     };
     let effects = super::evaluator::evaluate_verified(
         &queries,

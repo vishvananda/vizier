@@ -16,3 +16,25 @@ pub(super) fn export(
         })
         .transpose()
 }
+
+/// What the resolving object keeps from the start of its resolution.
+pub(super) struct Start {
+    pub since: Option<super::super::SemanticTimestamp>,
+    pub draw_floor: Option<u32>,
+    pub illegal_slots: Vec<u32>,
+}
+
+pub(super) fn start(
+    engine: &crate::MagicEngine,
+    history: &mut super::super::semantic_history::History,
+) -> Result<Start, SimulationError> {
+    let stack = &engine.active_flow().stack;
+    Ok(Start {
+        since: stack
+            .resolving_since
+            .map(|time| history.timestamp(time))
+            .transpose()?,
+        draw_floor: stack.resolving_draw_floor,
+        illegal_slots: stack.illegal_slots.clone(),
+    })
+}

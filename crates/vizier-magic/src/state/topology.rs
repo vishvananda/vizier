@@ -703,6 +703,9 @@ pub struct StackState {
     pub resolving_since: Option<Timestamp>,
     /// The resolving object's controller had drawn this many cards this turn.
     pub resolving_draw_floor: Option<u32>,
+    /// The targets of the resolving object that were illegal as it began to
+    /// resolve (CR 608.2b), only when several programs validate targets.
+    pub illegal_slots: Vec<u32>,
 }
 
 impl StackState {

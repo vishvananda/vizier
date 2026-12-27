@@ -57,6 +57,7 @@ fn changes(state: &MagicState) -> Vec<MagicEventKind> {
             after: Some(source),
             observed_start: None,
             observed_draw_floor: None,
+            illegal_slots: Vec::new(),
         },
         MagicEventKind::FlowStatusChanged {
             game,

@@ -1015,6 +1015,7 @@ fn departed_masked_spell_rebuilds_without_revealing_its_retained_face() {
             after: Some(spell),
             observed_start: None,
             observed_draw_floor: None,
+            illegal_slots: Vec::new(),
         }],
     );
     let batch = engine

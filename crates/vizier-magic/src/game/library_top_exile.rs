@@ -495,6 +495,7 @@ fn random_choice(engine: RulesQuery<'_>, stack_object: ObjectId) -> Option<Rando
                 source_controller: spell.controller,
                 source: ObjectReference::Live(stack_object),
                 variables: Some(&spell.choices.variables),
+                settled: None,
             },
             engine.pack.ruleset(),
             program,

@@ -21,6 +21,9 @@ pub(in crate::game) struct AbilityTargetQueries<'a> {
     pub source_controller: PlayerId,
     pub source: ObjectReference,
     pub variables: Option<&'a BTreeMap<VariableId, crate::state::GameInt>>,
+    /// What was legal as a resolution with several programs began. `None`
+    /// tests the targets now.
+    pub settled: Option<crate::game::resolution_evaluation::settled::SettledTargets<'a>>,
 }
 
 impl RuntimeQueries for AbilityTargetQueries<'_> {
@@ -370,6 +373,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::intensity_added(&self.query, card)
     }
     fn target_is_legal(&self, target_spec: u32, target: &crate::state::TargetRef) -> bool {
+        if let Some(legal) = self.legal_at_start(target_spec, target) {
+            return legal;
+        }
         self.individually_legal(target_spec, target) && self.group_relations_hold(target_spec)
     }
 
@@ -1404,6 +1410,14 @@ impl AbilityTargetQueries<'_> {
         {
             return false;
         }
+        if self.settled.is_some() {
+            let mut targets = self.choices.target_groups.iter().flat_map(|group| {
+                let spec = group.restriction.0;
+                group.targets.iter().map(move |target| (spec, target))
+            });
+            return self.choices.targets().next().is_some()
+                && targets.all(|(spec, target)| self.legal_at_start(spec, target) == Some(false));
+        }
         // Each group reads what its targets hold together once.
         let mut selected = false;
         for group in &self.choices.target_groups {
@@ -1417,6 +1431,24 @@ impl AbilityTargetQueries<'_> {
             }
         }
         selected
+    }
+
+    /// The answer of the start of the resolution for a chosen target. Only a
+    /// target of a declared group has one.
+    fn legal_at_start(&self, target_spec: u32, target: &crate::state::TargetRef) -> Option<bool> {
+        let settled = self.settled?;
+        if target_spec == vizier_rules::CONTROLLED_SOURCE_OBJECT_TARGET_SPEC
+            || target_spec == vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC
+        {
+            return None;
+        }
+        let group = self
+            .choices
+            .target_groups
+            .iter()
+            .find(|group| group.restriction.0 == target_spec)?;
+        let index = group.targets.iter().position(|chosen| chosen == target)?;
+        Some(!settled.was_illegal(target_spec, index))
     }
 
     /// Whether the target satisfies the condition of each target of `spec`.

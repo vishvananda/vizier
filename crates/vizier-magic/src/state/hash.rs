@@ -476,6 +476,15 @@ fn hash_flow<H: StateHasher>(hash: &mut H, value: &GameFlowState) {
     if let Some(floor) = value.stack.resolving_draw_floor {
         hash.u32(floor);
     }
+    if !value.stack.illegal_slots.is_empty() {
+        hash.tag(1);
+        hash_len(hash, value.stack.illegal_slots.len());
+        value
+            .stack
+            .illegal_slots
+            .iter()
+            .for_each(|slot| hash.u32(*slot));
+    }
     hash_priority(hash, &value.priority);
     hash_combat(hash, value.combat.as_ref());
     hash_len(hash, value.pending_triggers.len());

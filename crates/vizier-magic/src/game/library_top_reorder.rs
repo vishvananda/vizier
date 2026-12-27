@@ -241,6 +241,7 @@ fn choice(engine: RulesQuery<'_>, stack_object: ObjectId) -> Option<Choice> {
             source_controller: controller,
             source,
             variables: Some(&choices.variables),
+            settled: None,
         },
         engine.pack.ruleset(),
         program,

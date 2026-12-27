@@ -52,6 +52,7 @@ fn switch(
     after: ObjectId,
     since: Option<crate::state::Timestamp>,
     draw_floor: Option<u32>,
+    illegal_slots: Vec<u32>,
 ) -> MagicEventKind {
     MagicEventKind::StackResolvingChanged {
         game: view.state.active_game_id(),
@@ -60,6 +61,7 @@ fn switch(
         after: Some(after),
         observed_start: since,
         observed_draw_floor: draw_floor,
+        illegal_slots,
     }
 }
 
@@ -94,14 +96,16 @@ pub(super) fn enter(
         }
         let stack = &view.active_flow().stack;
         let (since, draw_floor) = (stack.resolving_since, stack.resolving_draw_floor);
+        let illegal = stack.illegal_slots.clone();
         let waiting = modal::remaining_work(query, object, evaluation)?;
-        mutations.push(switch(view, Some(object), body, None, None));
+        mutations.push(switch(view, Some(object), body, None, None, Vec::new()));
         let (state, initial, events) = preview(view, &view.state, object, cause, mutations)?;
         Ok(Some((
-            state, initial, events, body, since, draw_floor, waiting,
+            state, initial, events, body, since, draw_floor, illegal, waiting,
         )))
     })?;
-    let Some((next, initial, events, body, since, draw_floor, waiting)) = switched else {
+    let Some((next, initial, events, body, since, draw_floor, illegal_slots, waiting)) = switched
+    else {
         return Ok((state, None));
     };
     let mut started = engine.query_staged_state_with_cursor(next.clone(), None, |view| {
@@ -119,6 +123,7 @@ pub(super) fn enter(
         object,
         since,
         draw_floor,
+        illegal_slots,
         evaluation: started,
     }));
     Ok((
@@ -292,6 +297,7 @@ pub(super) fn leave(
         object,
         since,
         draw_floor,
+        illegal_slots,
         evaluation: mut waiting,
     } = *frame;
     let done = evaluation
@@ -303,7 +309,7 @@ pub(super) fn leave(
     let (next, initial, events, remaining) =
         engine.query_staged_state_with_cursor(state, None, |view| {
             let before = view.active_flow().stack.live_resolving();
-            let mutation = switch(view, before, object, since, draw_floor);
+            let mutation = switch(view, before, object, since, draw_floor, illegal_slots);
             let (state, initial, events) =
                 preview(view, &view.state, object, cause, vec![mutation])?;
             let query = view.query_environment().query(&state);

@@ -899,6 +899,7 @@ fn combat_action_effect(engine: &MagicEngine, object: ObjectId) -> Option<Progra
                 source_controller: spell.controller,
                 source: ObjectReference::Live(object),
                 variables: Some(&spell.choices.variables),
+                settled: None,
             };
             evaluate_verified(
                 &queries,

@@ -673,6 +673,7 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             after,
             observed_start,
             observed_draw_floor,
+            illegal_slots,
         } => {
             hash_control_header(hash, 22, game.index(), flow.slot, flow.generation);
             hash_option_object(hash, *before);
@@ -684,6 +685,12 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             hash.bool(observed_draw_floor.is_some());
             if let Some(floor) = observed_draw_floor {
                 hash.u32(*floor);
+            }
+            if !illegal_slots.is_empty() {
+                hash.u64(illegal_slots.len() as u64);
+                for slot in illegal_slots {
+                    hash.u32(*slot);
+                }
             }
         }
         MagicEventKind::FlowStatusChanged {

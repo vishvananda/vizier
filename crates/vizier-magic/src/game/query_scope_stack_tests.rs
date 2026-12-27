@@ -400,6 +400,7 @@ fn sacrifice_choices_keep_their_game_and_deciding_player() {
             after: Some(object),
             observed_start: None,
             observed_draw_floor: None,
+            illegal_slots: Vec::new(),
         });
         prefix.push(MagicEventKind::PermanentChanged {
             object: source,

@@ -96,6 +96,7 @@ pub(super) fn validated_progress(
             source_controller: spell.controller,
             source: ObjectReference::Live(object),
             variables: Some(&base.variables),
+            settled: None,
         },
         engine.pack.ruleset(),
         program,

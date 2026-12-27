@@ -90,6 +90,7 @@ fn departed_resolving_spell_rebuilds_through_its_zone_transition() {
             after: Some(spell),
             observed_start: None,
             observed_draw_floor: None,
+            illegal_slots: Vec::new(),
         }],
     );
     let batch = engine
