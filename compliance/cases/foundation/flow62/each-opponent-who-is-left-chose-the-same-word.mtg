@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow62.each_opponent_who_is_left_chose_the_same_word";
+case = "Four damage when each opponent who is still in the game chose silence and the one who snitched has left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow62", "boundary:recipient-root-order", "voting"];
+covers = ["800.4a", "800.4i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fecbbc79-2f74-46b3-a049-45736f904f58" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  B choose for $spell choice 0 = 2;
+  B concede;
+  C choose for $spell choice 0 = 1;
+}
