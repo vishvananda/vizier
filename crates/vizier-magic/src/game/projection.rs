@@ -7,24 +7,26 @@ use super::DamageAffected;
 use super::query::ScopedCharacteristicQuery;
 use super::viewer::IdentityBoundary;
 use super::{
-    ActionOffer, MagicEngine, MagicView, PriorityGrantCause, ProjectionPurpose, TargetGroupRequest,
-    ViewerProjection, VisibleActionKind, VisibleAttacker, VisibleBasicLandTypeDecision,
-    VisibleBlocker, VisibleCard, VisibleCombat, VisibleComponentCandidate,
-    VisibleComponentDecision, VisibleCounter, VisibleDamageInterceptionOption,
-    VisibleDamageOrderDecision, VisibleDamageShare, VisibleDiscardPlacementDecision,
-    VisibleFloatingManaOffer, VisibleMagicPlayer, VisibleManaAbilityDecision,
-    VisibleManaPaymentDecision, VisibleManaSourceOffer, VisibleModeDecision,
-    VisibleObjectChoiceDecision, VisiblePermanent, VisiblePermanentDetail, VisiblePriorityContext,
-    VisibleReplacementDecision, VisibleReplacementOption, VisibleSacrificeOffer,
-    VisibleStackObject, VisibleTapStateDecision, VisibleTarget, VisibleTargetDecision,
-    VisibleTerminal, VisibleTextWordDecision, VisibleTurn, VisibleVariable,
+    ActionOffer, MagicEngine, MagicView, ProjectionPurpose, TargetGroupRequest, ViewerProjection,
+    VisibleActionKind, VisibleAttacker, VisibleBasicLandTypeDecision, VisibleBlocker, VisibleCard,
+    VisibleCombat, VisibleComponentCandidate, VisibleComponentDecision, VisibleCounter,
+    VisibleDamageInterceptionOption, VisibleDamageOrderDecision, VisibleDamageShare,
+    VisibleDiscardPlacementDecision, VisibleFloatingManaOffer, VisibleMagicPlayer,
+    VisibleManaAbilityDecision, VisibleManaPaymentDecision, VisibleManaSourceOffer,
+    VisibleModeDecision, VisibleObjectChoiceDecision, VisiblePermanent, VisiblePermanentDetail,
+    VisiblePriorityContext, VisibleReplacementDecision, VisibleReplacementOption,
+    VisibleSacrificeOffer, VisibleStackObject, VisibleTapStateDecision, VisibleTarget,
+    VisibleTargetDecision, VisibleTerminal, VisibleTextWordDecision, VisibleTurn, VisibleVariable,
     VisibleVariableDecision, VisibleZone,
 };
 use crate::state::{
-    CharacteristicError, CurrentCharacteristics, ExecutionState, MagicEventKind, MatchStatus,
-    ObjectRole, PhaseKind, PriorityState, RegionOrder, RegionScope, TargetRef, VisibilityPolicy,
-    WinLossDraw, ZoneKind,
+    CharacteristicError, CurrentCharacteristics, ExecutionState, MatchStatus, ObjectRole,
+    PhaseKind, PriorityState, RegionOrder, RegionScope, TargetRef, VisibilityPolicy, WinLossDraw,
+    ZoneKind,
 };
+
+#[path = "projection_priority_cause.rs"]
+mod priority_cause;
 
 #[path = "projection_analysis.rs"]
 mod analysis;
@@ -723,42 +725,6 @@ impl MagicEngine {
             // would appear here as its own cast or activation offer.
             has_useful_actions: contains_useful_action(actions),
         }
-    }
-
-    /// Derives the presentation cause at a committed boundary. Private
-    /// checkpoint decoders use this only for older journal-bearing records.
-    #[doc(hidden)]
-    #[must_use]
-    pub fn priority_grant_cause_from(
-        events: &[crate::state::CommittedEvent],
-    ) -> PriorityGrantCause {
-        let mut cause = PriorityGrantCause::ActionCommitted;
-        for event in events {
-            match &event.kind {
-                MagicEventKind::StackResolvingChanged {
-                    before: Some(_),
-                    after: None,
-                    ..
-                } => return PriorityGrantCause::ObjectResolved,
-                kind if stack_changed(kind) => {
-                    cause = PriorityGrantCause::StackChanged;
-                }
-                MagicEventKind::ExecutionChanged { before, after, .. }
-                    if matches!(before.as_ref(), ExecutionState::AwaitingDecision { .. })
-                        && matches!(after.as_ref(), ExecutionState::Ready)
-                        && !matches!(cause, PriorityGrantCause::StackChanged) =>
-                {
-                    cause = PriorityGrantCause::DecisionCompleted;
-                }
-                MagicEventKind::TurnChanged { .. }
-                    if matches!(cause, PriorityGrantCause::ActionCommitted) =>
-                {
-                    cause = PriorityGrantCause::TurnBoundary;
-                }
-                _ => {}
-            }
-        }
-        cause
     }
 
     #[inline(never)]
@@ -1588,23 +1554,6 @@ fn contains_useful_action(actions: &[ActionOffer]) -> bool {
                 | VisibleActionKind::ActivateManaAbility
                 | VisibleActionKind::Concede
         )
-    })
-}
-
-fn stack_changed(mutation: &MagicEventKind) -> bool {
-    let MagicEventKind::ZoneChanged(batch) = mutation else {
-        return false;
-    };
-    batch.transitions.iter().any(|transition| {
-        matches!(
-            transition.last_known.object.role,
-            ObjectRole::Spell(_) | ObjectRole::StackAbility(_)
-        ) || transition.successors.iter().any(|successor| {
-            matches!(
-                successor.object.role,
-                ObjectRole::Spell(_) | ObjectRole::StackAbility(_)
-            )
-        })
     })
 }
 
