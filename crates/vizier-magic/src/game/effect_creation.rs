@@ -465,6 +465,7 @@ fn captured_object<'a>(
         | ProgramCaptureValue::ObjectSet(_)
         | ProgramCaptureValue::CreatureType(_)
         | ProgramCaptureValue::Color(_)
+        | ProgramCaptureValue::CardName(_)
         | ProgramCaptureValue::BasicLandType(_)
         | ProgramCaptureValue::Int(_) => {
             return Err(EngineFault::Characteristics);

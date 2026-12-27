@@ -443,7 +443,7 @@ fn repeat_process(
     }
 }
 
-fn dispatch_operation(
+pub(super) fn dispatch_operation(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,

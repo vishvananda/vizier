@@ -44,6 +44,7 @@ fn captured_value(captures: &[ProgramCapture], tag: u16) -> Result<TypedValue, E
         ProgramCaptureValue::Ability(_)
         | ProgramCaptureValue::ObjectSet(_)
         | ProgramCaptureValue::Color(_)
+        | ProgramCaptureValue::CardName(_)
         | ProgramCaptureValue::BasicLandType(_) => Err(EngineFault::Characteristics),
     }
 }

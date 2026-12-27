@@ -89,6 +89,7 @@ fn change(
                 ProgramCaptureValue::CreatureType(id) => Some(id),
                 ProgramCaptureValue::Ability(_)
                 | ProgramCaptureValue::Color(_)
+                | ProgramCaptureValue::CardName(_)
                 | ProgramCaptureValue::BasicLandType(_)
                 | ProgramCaptureValue::Int(_)
                 | ProgramCaptureValue::ObjectSet(_)

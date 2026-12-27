@@ -829,6 +829,7 @@ pub(in crate::game) struct ProgramCapture {
 pub(in crate::game) enum ProgramCaptureValue {
     Ability(AbilityDefId),
     Color(crate::state::Color),
+    CardName(vizier_content_magic::CardNameId),
     CreatureType(vizier_content_magic::SubtypeId),
     BasicLandType(vizier_content_magic::BasicLandType),
     Int(i64),

@@ -9,6 +9,7 @@ pub(super) fn captured_int(captures: &[ProgramCapture], tag: u16) -> Result<i64,
             ProgramCaptureValue::Ability(_)
             | ProgramCaptureValue::CreatureType(_)
             | ProgramCaptureValue::Color(_)
+            | ProgramCaptureValue::CardName(_)
             | ProgramCaptureValue::BasicLandType(_)
             | ProgramCaptureValue::ObjectSet(_)
             | ProgramCaptureValue::Object(_)
@@ -34,6 +35,7 @@ pub(super) fn captured_basic_land_type(
             ProgramCaptureValue::Ability(_)
             | ProgramCaptureValue::CreatureType(_)
             | ProgramCaptureValue::Color(_)
+            | ProgramCaptureValue::CardName(_)
             | ProgramCaptureValue::ObjectSet(_)
             | ProgramCaptureValue::Object(_)
             | ProgramCaptureValue::Target(_) => None,
@@ -51,6 +53,7 @@ pub(super) fn captured_color(captures: &[ProgramCapture], tag: u16) -> Result<Co
         ProgramCaptureValue::Color(color) => return Ok(*color),
         ProgramCaptureValue::Int(value) => *value,
         ProgramCaptureValue::Ability(_)
+        | ProgramCaptureValue::CardName(_)
         | ProgramCaptureValue::CreatureType(_)
         | ProgramCaptureValue::BasicLandType(_)
         | ProgramCaptureValue::ObjectSet(_)
@@ -79,6 +82,7 @@ pub(super) fn captured_player(
             ProgramCaptureValue::Ability(_)
             | ProgramCaptureValue::CreatureType(_)
             | ProgramCaptureValue::Color(_)
+            | ProgramCaptureValue::CardName(_)
             | ProgramCaptureValue::BasicLandType(_)
             | ProgramCaptureValue::Int(_)
             | ProgramCaptureValue::ObjectSet(_)

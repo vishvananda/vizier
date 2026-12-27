@@ -921,6 +921,13 @@ impl RuntimeQueries for AsCast<'_> {
             .id_for(keyword.oracle_name());
         Some(id.is_some_and(|id| self.keywords.contains(&id)))
     }
+    fn resolve_card_name(
+        &self,
+        hash: vizier_core::Hash256,
+    ) -> Option<vizier_content_magic::CardNameId> {
+        vizier_content_magic::card_name_by_semantic_hash(self.pack.catalog(), hash)
+            .map(|(name, _)| name)
+    }
     fn object_has_card_name(
         &self,
         _: &ObjectReference,

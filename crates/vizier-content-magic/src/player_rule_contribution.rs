@@ -27,6 +27,10 @@ use crate::{
 pub enum PlayerRuleContribution {
     /// A rule that the reader of live restrictions returns.
     Restriction(StaticRestriction),
+    /// A prohibition about the card name that the resolution chose and keeps
+    /// under this capture tag (rule 201.4). The engine states the name in the
+    /// predicate of the prohibition.
+    NamedProhibition(u16, StaticRestriction),
     /// More land plays in each of the player's turns (rule 305.2).
     LandPlays(StaticLandPlayPermission),
     /// A permission to play cards of the player's graveyard, which the reader
@@ -224,6 +228,46 @@ pub fn player_rule_contribution(program: &Program, tag: u16) -> Option<Program> 
     Some(contribution)
 }
 
+/// The contribution of the prohibition `program`, which describes no object,
+/// about the card name captured under `name_tag`: "spells with the chosen
+/// name can't be cast". The name is the second capture.
+#[must_use]
+pub fn named_player_rule_contribution(
+    program: &Program,
+    tag: u16,
+    name_tag: u16,
+) -> Option<Program> {
+    let mut contribution = player_rule_contribution(program, tag)?;
+    let at = contribution.operations.iter().position(|operation| {
+        matches!(operation, Operation::EmitProhibition { predicate: None, inputs, .. }
+            if inputs.is_empty())
+    })?;
+    // The loaded player took the index after the program's own registers.
+    // The words of a prohibition are subtypes only, so no operation reads the
+    // name: its load says that the prohibition is about it.
+    let out = Register::new(
+        u16::try_from(program.parameters.len() + program.operations.len() + 1).ok()?,
+        ValueType::CardName,
+    );
+    contribution.operations.insert(
+        at,
+        Operation::LoadCapture {
+            out,
+            capture_tag: name_tag,
+        },
+    );
+    contribution.captures.push(name_capture(name_tag));
+    Some(contribution)
+}
+
+fn name_capture(tag: u16) -> CaptureSpec {
+    CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::CardName,
+    }
+}
+
 /// Whether `program` is a static rule about players that the reader of live
 /// restrictions returns for a player whom something fixes, such as an emblem's
 /// owner.
@@ -241,6 +285,11 @@ pub fn is_fixed_player_restriction(program: &Program) -> bool {
 /// The capture tag and the rule of a player rule contribution.
 #[must_use]
 pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, PlayerRuleContribution)> {
+    if let [player, name] = program.captures.as_slice()
+        && name.value_type == ValueType::CardName
+    {
+        return decode_named(program, *player, *name);
+    }
     let [capture] = program.captures.as_slice() else {
         return None;
     };
@@ -266,6 +315,46 @@ pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, Player
     stated.operations = operations.to_vec();
     stated.operations.push(Operation::Return);
     Some((capture.tag, rule(&stated)?))
+}
+
+/// Take the name out of the program and read the rest as the rule of the
+/// player, which then describes every object.
+fn decode_named(
+    program: &Program,
+    player: CaptureSpec,
+    name: CaptureSpec,
+) -> Option<(u16, PlayerRuleContribution)> {
+    if name != name_capture(name.tag) {
+        return None;
+    }
+    let mut stated = program.clone();
+    stated.captures = vec![player];
+    let at = stated.operations.iter().position(|operation| {
+        matches!(operation, Operation::LoadCapture { capture_tag, .. } if *capture_tag == name.tag)
+    })?;
+    stated.operations.remove(at);
+    if !matches!(
+        stated.operations.get(at),
+        Some(Operation::EmitProhibition {
+            predicate: None,
+            ..
+        })
+    ) {
+        return None;
+    }
+    match decode_player_rule_contribution(&stated)? {
+        (tag, PlayerRuleContribution::Restriction(restriction)) => Some((
+            tag,
+            PlayerRuleContribution::NamedProhibition(name.tag, restriction),
+        )),
+        (
+            _,
+            PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::LandPlays(_)
+            | PlayerRuleContribution::Play
+            | PlayerRuleContribution::LibraryLook,
+        ) => None,
+    }
 }
 
 #[cfg(test)]

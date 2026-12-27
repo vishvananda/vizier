@@ -17,7 +17,9 @@ pub(super) use scheduled::retained_boundary as scheduled_capture_boundary;
 /// the labeled defender partition lists object and label pairs. Their readers
 /// ignore each other's shape.
 pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [CaptureLayout]> {
-    use CaptureSlot::{AbilityDefinition, Bool, Integer, LiveOperand, Object, Player, Recipient};
+    use CaptureSlot::{
+        AbilityDefinition, Bool, CardName, Integer, LiveOperand, Object, Player, Recipient,
+    };
     use RuleQueryKind::{Permission, Requirement, Restriction};
     if query.query == super::graveyard_spell_permission::USED_GRAVEYARD_GRANT {
         return (query.kind == Restriction && query.predicate.is_none() && query.priority == 0)
@@ -201,7 +203,10 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
                 && query.predicate.is_none()
                 && query.priority == 0 =>
         {
-            &[CaptureLayout::Fixed(&[Player])]
+            &[
+                CaptureLayout::Fixed(&[Player]),
+                CaptureLayout::Fixed(&[Player, CardName]),
+            ]
         }
         (Restriction, tag)
             if (tag == crate::state::DAMAGE_CANT_BE_PREVENTED

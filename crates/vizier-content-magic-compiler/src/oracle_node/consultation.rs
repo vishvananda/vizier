@@ -1,5 +1,6 @@
 //! Typed receipts for the deployed named-library consultation action.
 use super::bindings::{Resolution, Scope};
+use super::chosen::Choice;
 use super::context::{Lowered, Lowering, NodeCapability};
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
@@ -90,13 +91,10 @@ pub(super) fn step(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operatio
                 qualifiers,
             } = op
             else {
-                // Only a consultation reads the chosen name. No register
-                // holds it for another instruction.
-                return Err(lowering.refuse(
-                    "Operation",
-                    op,
-                    NodeCapability::Engine("card name chosen for an instruction after its choice"),
-                ));
+                // No consultation: the choice is an ordinary one, which a
+                // later filter of this resolution reads.
+                scope.choice = Some(Choice::CardName(crate::NameRestriction::Any));
+                return super::operation::dispatch_operation(lowering, scope, op);
             };
             if !qualifiers.is_empty()
                 || !arrival.counters.is_empty()

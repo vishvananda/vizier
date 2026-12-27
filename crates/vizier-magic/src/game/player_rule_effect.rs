@@ -21,9 +21,10 @@ use crate::state::{
 };
 use vizier_content_magic::{
     PlayerRuleContribution, ProgramId, StaticLandPlayPermission, StaticRestriction,
-    decode_player_rule_contribution,
+    card_name_semantic_hash, decode_player_rule_contribution,
 };
-use vizier_core::PlayerId;
+use vizier_core::{Hash256, PlayerId};
+use vizier_rules::ObjectPredicate;
 
 /// The effect's program is the contribution that holds the rule.
 pub(super) const PLAYER_STATIC_RULE: RuleTag = RuleTag(611_002);
@@ -47,6 +48,26 @@ pub(super) fn effect(
             }
         })
         .ok_or(EngineFault::Characteristics)?;
+    let mut captured = vec![TypedValue::Player(player)];
+    let stated = engine
+        .pack
+        .catalog()
+        .program(contribution)
+        .and_then(decode_player_rule_contribution);
+    if let Some((_, PlayerRuleContribution::NamedProhibition(name_capture, _))) = stated {
+        let name = captures
+            .iter()
+            .find(|capture| capture.tag == name_capture)
+            .and_then(|capture| {
+                if let ProgramCaptureValue::CardName(name) = capture.value {
+                    Some(name)
+                } else {
+                    None
+                }
+            })
+            .ok_or(EngineFault::Characteristics)?;
+        captured.push(TypedValue::CardName(name));
+    }
     Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
         id,
         game: engine.address().game,
@@ -62,7 +83,7 @@ pub(super) fn effect(
             predicate: None,
             priority: 0,
         }),
-        captured: vec![TypedValue::Player(player)],
+        captured,
     })))
 }
 
@@ -89,7 +110,14 @@ fn active(
             {
                 return None;
             }
-            let [TypedValue::Player(player)] = effect.captured.as_slice() else {
+            let [TypedValue::Player(player), kept @ ..] = effect.captured.as_slice() else {
+                return None;
+            };
+            let name = if let [TypedValue::CardName(name)] = kept {
+                Some(*name)
+            } else if kept.is_empty() {
+                None
+            } else {
                 return None;
             };
             let stated = query
@@ -98,9 +126,30 @@ fn active(
                 .program(effect.program)
                 .and_then(decode_player_rule_contribution)
                 .map(|(_, rule)| rule)
+                .and_then(|rule| {
+                    let name = match name {
+                        Some(id) => Some(card_name_semantic_hash(query.pack.catalog(), id)?),
+                        None => None,
+                    };
+                    stating(rule, name)
+                })
                 .ok_or(EngineFault::Characteristics);
             Some((effect, *player, stated))
         })
+}
+
+/// The rule of an effect, with the card name that it keeps stated in the
+/// predicate of its prohibition. A name without such a rule, and such a rule
+/// without a name, is no rule.
+fn stating(rule: PlayerRuleContribution, name: Option<Hash256>) -> Option<PlayerRuleContribution> {
+    let PlayerRuleContribution::NamedProhibition(_, mut restriction) = rule else {
+        return name.is_none().then_some(rule);
+    };
+    let StaticRestriction::Prohibition { predicate, .. } = &mut restriction else {
+        return None;
+    };
+    *predicate = Some(ObjectPredicate::CardName(Box::new(name?)));
+    Some(PlayerRuleContribution::Restriction(restriction))
 }
 
 /// Add the restrictions of this family to the rules of the permanents.
@@ -114,7 +163,9 @@ pub(super) fn restrictions(
     for (effect, player, stated) in active(query) {
         let restriction = match stated? {
             PlayerRuleContribution::Restriction(restriction) => restriction,
-            PlayerRuleContribution::LandPlays(_)
+            // `stating` turns it into a restriction with its name.
+            PlayerRuleContribution::NamedProhibition(..)
+            | PlayerRuleContribution::LandPlays(_)
             | PlayerRuleContribution::Play
             | PlayerRuleContribution::LibraryLook => continue,
         };
@@ -153,6 +204,7 @@ pub(super) fn land_plays(
             match stated.ok()? {
                 PlayerRuleContribution::LandPlays(permission) => Some(permission),
                 PlayerRuleContribution::Restriction(_)
+                | PlayerRuleContribution::NamedProhibition(..)
                 | PlayerRuleContribution::Play
                 | PlayerRuleContribution::LibraryLook => None,
             }

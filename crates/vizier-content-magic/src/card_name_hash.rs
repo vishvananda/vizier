@@ -17,6 +17,17 @@ pub fn card_name_by_semantic_hash(
     ))
 }
 
+/// The stable identity of a card name of this catalog, which a predicate
+/// states.
+#[must_use]
+pub fn card_name_semantic_hash(catalog: &DefinitionCatalog, id: CardNameId) -> Option<Hash256> {
+    let name = &catalog.registries.card_names.get(id)?.external_id;
+    Some(crate::semantic_descriptor_hash(
+        SemanticNamespace::CardName,
+        name,
+    ))
+}
+
 /// Reassembles the portable little-endian operands of a card name reference.
 #[must_use]
 pub fn card_name_hash_from_words(words: [i64; vizier_rules::CARD_NAME_HASH_WORDS]) -> Hash256 {

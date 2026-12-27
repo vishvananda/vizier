@@ -38,6 +38,8 @@ pub enum CaptureSlot {
     /// An operand of a live rule: also a creature type chosen as the effect
     /// resolved.
     LiveOperand,
+    /// A card name that a resolving player chose.
+    CardName,
 }
 
 impl CaptureSlot {
@@ -56,6 +58,7 @@ impl CaptureSlot {
                 | (Self::Bool, TypedValue::Bool(_))
                 | (Self::AbilityDefinition, TypedValue::AbilityDefinition(_))
                 | (Self::Component, TypedValue::Component(_))
+                | (Self::CardName, TypedValue::CardName(_))
         )
     }
 }

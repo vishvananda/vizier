@@ -71,21 +71,7 @@ pub(super) fn read(
         }
     }
     if matches!(kind, K::CardName | K::Name) {
-        if let Some(register) = scope.chosen_name {
-            return Ok(Read::CardName(register));
-        }
-        if let Some(Choice::CardName(restriction)) = scope.choice {
-            let limit = (restriction != crate::NameRestriction::Any)
-                .then(|| i64::from(restriction.index()));
-            let chosen = ask(
-                scope,
-                SelectorKind::CardNameOptions,
-                limit,
-                DecisionKind::NameCard,
-                ValueType::CardName,
-                MAXIMUM_BOUNDED_ITEMS,
-            );
-            scope.chosen_name = Some(chosen);
+        if let Some(chosen) = card_name(scope) {
             return Ok(Read::CardName(chosen));
         }
     }
@@ -138,6 +124,28 @@ pub(super) fn read(
         ));
     }
     Ok(Read::Entry(entry))
+}
+
+/// The card name that this resolution chose, asked at its first reader.
+pub(super) fn card_name(scope: &mut Scope) -> Option<Register> {
+    if let Some(register) = scope.chosen_name {
+        return Some(register);
+    }
+    let Some(Choice::CardName(restriction)) = scope.choice else {
+        return None;
+    };
+    let limit =
+        (restriction != crate::NameRestriction::Any).then(|| i64::from(restriction.index()));
+    let chosen = ask(
+        scope,
+        SelectorKind::CardNameOptions,
+        limit,
+        DecisionKind::NameCard,
+        ValueType::CardName,
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    scope.chosen_name = Some(chosen);
+    Some(chosen)
 }
 
 /// What the engine lacks for a chosen value that the filter cannot read.

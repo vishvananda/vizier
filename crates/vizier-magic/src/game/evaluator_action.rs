@@ -1975,6 +1975,7 @@ fn program_captures(
             let value = match value {
                 RuntimeValue::Ability(value) => ProgramCaptureValue::Ability(*value),
                 RuntimeValue::Color(value) => ProgramCaptureValue::Color(*value),
+                RuntimeValue::CardName(value) => ProgramCaptureValue::CardName(*value),
                 RuntimeValue::CreatureType(value) => ProgramCaptureValue::CreatureType(*value),
                 RuntimeValue::BasicLandType(value) => ProgramCaptureValue::BasicLandType(*value),
                 RuntimeValue::Int(value) => ProgramCaptureValue::Int(*value),

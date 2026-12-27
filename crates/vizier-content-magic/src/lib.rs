@@ -360,7 +360,7 @@ mod static_library_top_permission;
 mod static_look_rule;
 pub use player_rule_contribution::{
     PlayerRuleContribution, decode_player_rule_contribution, is_fixed_player_restriction,
-    player_rule_contribution,
+    named_player_rule_contribution, player_rule_contribution,
 };
 pub use static_look_rule::{
     LookControllers, StaticLookRule, decode_static_look_rule, static_look_rule_program,
@@ -424,7 +424,9 @@ pub use artifact::{
 pub use attached_damage_redirection::is_attached_damage_redirection_to_target;
 pub use blight::{BlightDefinition, blight_program, decode_blight};
 pub use card_identity::{CardIdentity, LocalCardId, card_identity};
-pub use card_name_hash::{card_name_by_semantic_hash, card_name_hash_from_words};
+pub use card_name_hash::{
+    card_name_by_semantic_hash, card_name_hash_from_words, card_name_semantic_hash,
+};
 pub use card_shape::{
     EntersDraw, EntersGainLife, SpellDamageAnyTarget, SpellPumpTarget, decode_attacks_each_combat,
     decode_block_only_flying, decode_cant_be_blocked, decode_cant_block, decode_enters_draw,

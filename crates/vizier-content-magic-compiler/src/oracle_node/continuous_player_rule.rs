@@ -268,6 +268,40 @@ fn creatures_of(
     Some(ir::ObjectFilter::AllOf(parts))
 }
 
+/// The capture of the card name that the rules of an effect are about.
+const NAME_CAPTURE: u16 = 65_454;
+
+/// The same prohibition about every card, for a rule about the chosen card
+/// name: "spells with the chosen name can't be cast".
+fn of_chosen_name(rule: &ir::PlayerRule) -> Option<ir::PlayerRule> {
+    let chosen = |filter: &ir::ObjectFilter| {
+        matches!(filter, ir::ObjectFilter::Chosen(ir::ValueKind::CardName))
+    };
+    let ir::PlayerRule::Prohibit(action) = rule else {
+        return None;
+    };
+    let any = ir::ObjectFilter::Any;
+    if let ir::PlayerAction::CastSpell { from: None, filter } = action
+        && chosen(filter)
+    {
+        let action = ir::PlayerAction::CastSpell {
+            from: None,
+            filter: any,
+        };
+        return Some(ir::PlayerRule::Prohibit(action));
+    }
+    if let ir::PlayerAction::PlayLand { from: None, filter } = action
+        && chosen(filter)
+    {
+        let action = ir::PlayerAction::PlayLand {
+            from: None,
+            filter: any,
+        };
+        return Some(ir::PlayerRule::Prohibit(action));
+    }
+    None
+}
+
 fn create(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -320,22 +354,37 @@ fn create(
     };
     let mut programs = Vec::with_capacity(rules.len());
     if let Some(program) = stated {
-        programs.push(program);
+        programs.push((program, false));
     } else {
         let this_turn = matches!(effect.duration, ir::Duration::EndOfTurn);
         for rule in rules {
-            programs.push(rule_change::resolved(lowering, &named, rule, this_turn)?);
+            let of_name = of_chosen_name(rule);
+            let stated = of_name.as_ref().unwrap_or(rule);
+            let program = rule_change::resolved(lowering, &named, stated, this_turn)?;
+            programs.push((program, of_name.is_some()));
         }
     }
+    // The name that the resolution chose, which the effect keeps.
+    let card_name = if programs.iter().any(|(_, of_name)| *of_name) {
+        let chosen = super::super::chosen_filter::card_name(scope)
+            .ok_or_else(|| refuse(lowering, rules[0], "card name chosen for a filter"))?;
+        Some(chosen)
+    } else {
+        None
+    };
     let tag = if scope.continuous.is_empty() {
         AFFECTED.tag
     } else {
         creation::next(lowering, scope, operation, &[])?.tag
     };
     let mut contributions = Vec::with_capacity(rules.len());
-    for (rule, program) in rules.iter().zip(programs) {
-        let Some(contribution) = vizier_content_magic::player_rule_contribution(&program, tag)
-        else {
+    for (rule, (program, of_name)) in rules.iter().zip(programs) {
+        let contribution = if of_name {
+            vizier_content_magic::named_player_rule_contribution(&program, tag, NAME_CAPTURE)
+        } else {
+            vizier_content_magic::player_rule_contribution(&program, tag)
+        };
+        let Some(contribution) = contribution else {
             return Err(refuse(
                 lowering,
                 rule,
@@ -367,6 +416,17 @@ fn create(
         capture_tag: tag,
         value: player,
     });
+    if let Some(value) = card_name {
+        scope.emitter.capture(CaptureSpec {
+            tag: NAME_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::CardName,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: NAME_CAPTURE,
+            value,
+        });
+    }
     let duration = if let Some(duration) = lasting {
         duration
     } else if let Some(player) = next_turn {

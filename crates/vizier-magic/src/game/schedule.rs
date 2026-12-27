@@ -759,6 +759,7 @@ fn typed_captures(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, Engine
         .map(|capture| match &capture.value {
             ProgramCaptureValue::Ability(value) => Ok(TypedValue::AbilityDefinition(*value)),
             ProgramCaptureValue::Color(value) => Ok(TypedValue::Color(*value)),
+            ProgramCaptureValue::CardName(value) => Ok(TypedValue::CardName(*value)),
             ProgramCaptureValue::CreatureType(value) => Ok(TypedValue::CreatureType(*value)),
             ProgramCaptureValue::BasicLandType(value) => Ok(TypedValue::BasicLandType(*value)),
             ProgramCaptureValue::Int(value) => Ok(TypedValue::Integer(CheckedI64::new(*value))),
