@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GRN.creeping-chill-discarded-and-milled";
+case = "A discarded Chill does not trigger beside a milled one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Creeping Chill"];
+covers = ["603.6c", "603.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; } card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $milled { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4 { owner = A; } card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a5 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1 { owner = C; } }
+  card oracle "dc0d4e58-db39-4a05-b27c-452180c86d47" as $thrown { owner = A; zone = hand; }
+  card oracle "f307b5b4-e949-4f69-8dc7-856e33a45a16" as $voice { owner = A; zone = hand; }
+  card oracle "83101ba8-a569-4827-8c53-9ca0dfcd59a7" as $scour { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $voice choosing { discard = $thrown; };
+  A cast $scour targeting A;
+  A choose for $milled choice 0 = true;
+}
