@@ -1536,7 +1536,8 @@ fn source_to_controller_graveyard(
         && own_source(objects)
 }
 
-/// "Is put into your graveyard from your library" or from anywhere: a card
+/// "Is put into your graveyard from your library", from your hand or from
+/// anywhere: a card
 /// goes to the graveyard of its owner, who controls the ability in that
 /// graveyard (rules 400.3 and 113.8).
 fn source_to_own_graveyard(
@@ -1544,8 +1545,10 @@ fn source_to_own_graveyard(
     from: Option<&ir::EventZone>,
     to: &ir::EventZone,
 ) -> bool {
-    matches!(from, None | Some(ir::EventZone::Library))
-        && matches!(to, ir::EventZone::Graveyard)
+    matches!(
+        from,
+        None | Some(ir::EventZone::Hand | ir::EventZone::Library)
+    ) && matches!(to, ir::EventZone::Graveyard)
         && own_source(objects)
 }
 
@@ -1595,14 +1598,17 @@ fn zone_change(
         spec.from_zone = Some(AbilityZone::Battlefield);
         spec.to_zone = moves::card_zone(to);
     } else if matches!(to, ir::EventZone::Graveyard)
-        && matches!(from, None | Some(ir::EventZone::Library))
+        && matches!(
+            from,
+            None | Some(ir::EventZone::Hand | ir::EventZone::Library)
+        )
         && (lowering.battlefield_only() || lowering.graveyard_only())
     {
         // "Is put into a graveyard from anywhere" is not a leaves-the-
         // battlefield ability: the card sees its own arrival from the
         // graveyard (rule 603.6c).
         lowering.zones = Some(vec![AbilityZone::Graveyard]);
-        spec.from_zone = from.map(|_| AbilityZone::Library);
+        spec.from_zone = from.and_then(moves::card_zone);
         spec.to_zone = Some(AbilityZone::Graveyard);
     } else {
         // A card that moves has to see its own move from where it arrives.

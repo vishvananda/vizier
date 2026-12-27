@@ -59,15 +59,12 @@ fn a_permanent_and_a_spell_are_watched_by_one_ability() {
 }
 
 #[test]
-fn a_card_sees_its_own_arrival_from_the_library() {
-    let text = "When this card is put into your graveyard from your library, you gain 1 life.";
-    assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
-    // A card in the hand is not watched for that move.
-    let hand = refusals(
-        "Sorcery",
-        "When this card is put into your graveyard from your hand, you gain 1 life.",
-    );
-    assert!(!hand.is_empty(), "{hand:?}");
+fn a_card_sees_its_own_arrival_from_the_library_or_the_hand() {
+    for zone in ["library", "hand"] {
+        let text =
+            format!("When this card is put into your graveyard from your {zone}, you gain 1 life.");
+        assert_eq!(refusals("Sorcery", &text), Vec::<String>::new(), "{text}");
+    }
 }
 
 #[test]
