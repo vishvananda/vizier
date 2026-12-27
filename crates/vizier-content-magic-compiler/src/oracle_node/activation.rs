@@ -36,8 +36,7 @@ pub struct NodeActivation {
     /// What the objects of the cost must be together.
     pub chosen_cost_objects: Option<crate::CostObjectRelation>,
     /// "X is ...": the number that this program states.
-    pub variable_mana_cost_value:
-        Option<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>,
+    pub variable_mana_cost_value: Option<vizier_content_magic::StatedX<vizier_rules::Program>>,
     /// `{T}`: tap the source (rule 107.5).
     pub taps_source: bool,
     /// `{Q}`: untap the source (rule 107.6).

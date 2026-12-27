@@ -157,9 +157,10 @@ pub(in crate::oracle_node) fn lower(
     }
     // "The exiled card" of a linked ability is every card of the record when
     // the ability that exiled them ran more than once (rule 607.3).
-    // A stated X stays a number of one card: with no card it has no value.
+    // A stated X is their sum too; that it has no value with no card is a
+    // mark on the stated number.
     let linked = !scope.static_value
-        && !scope.emitter.reads_only()
+        && (scope.stated_x || !scope.emitter.reads_only())
         && matches!(
             object,
             ir::ObjectRef::Query { objects, index: 0 }

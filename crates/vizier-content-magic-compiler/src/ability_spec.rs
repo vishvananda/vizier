@@ -119,8 +119,7 @@ pub struct ActivationSpec {
     pub dynamic_mana_cost: Option<vizier_content_magic::ActivationManaCost>,
     pub variable_mana_cost_counter: Option<crate::CounterKind>,
     /// "X is ...": the number that this program states.
-    pub variable_mana_cost_value:
-        Option<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>,
+    pub variable_mana_cost_value: Option<vizier_content_magic::StatedX<vizier_rules::Program>>,
     pub taps_source: bool,
     pub untaps_source: bool,
     pub active_zones: Option<Vec<AbilityZone>>,

@@ -110,7 +110,26 @@ pub(super) fn counted(
     lowering: &mut Lowering,
     value: &ir::Expr,
 ) -> Lowered<StaticContributionValue<vizier_rules::Program>> {
-    let mut scope = Scope::default();
+    read(lowering, value, false)
+}
+
+/// The program of the number that a text states for its X.
+pub(super) fn stated(
+    lowering: &mut Lowering,
+    value: &ir::Expr,
+) -> Lowered<StaticContributionValue<vizier_rules::Program>> {
+    read(lowering, value, true)
+}
+
+fn read(
+    lowering: &mut Lowering,
+    value: &ir::Expr,
+    stated_x: bool,
+) -> Lowered<StaticContributionValue<vizier_rules::Program>> {
+    let mut scope = Scope {
+        stated_x,
+        ..Scope::default()
+    };
     scope.emitter.read_only();
     scope.bindings = Bindings::with_source();
     let source = scope.source_object();

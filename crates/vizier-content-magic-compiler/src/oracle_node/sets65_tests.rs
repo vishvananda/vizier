@@ -1,0 +1,35 @@
+//! Tests of the number that a text states for the X of an activation.
+
+use crate::oracle_node::tests::probe_source;
+
+fn names_the_exiled_card(text: &str) -> bool {
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let card = crate::OracleGrammarCompiler::shared()
+        .expect("grammar")
+        .compile(&probe_source("Artifact", text), &ruleset)
+        .expect("compiles");
+    card.abilities
+        .iter()
+        .find_map(|ability| {
+            ability
+                .spec
+                .activation
+                .as_ref()
+                .and_then(|activation| activation.variable_mana_cost_value.as_ref())
+        })
+        .expect("a stated X")
+        .of_exiled_card
+}
+
+/// With no exiled card "the mana value of that card" is no number, and a sum
+/// over the cards in a hand is a number also when it is zero.
+#[test]
+fn a_stated_x_is_marked_only_where_it_reads_the_exiled_card() {
+    assert!(names_the_exiled_card(
+        "Imprint — When this artifact enters, you may exile a creature card from your hand.\n\
+         {X}, {T}: Create a token that's a copy of the exiled card. X is the mana value of that card."
+    ));
+    assert!(!names_the_exiled_card(
+        "{X}, {T}: Draw a card. X is the number of cards in your hand."
+    ));
+}

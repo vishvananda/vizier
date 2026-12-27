@@ -823,10 +823,10 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
         hash.tag(249);
         hash_target_predicate(hash, predicate);
     }
-    if let Some(value) = activation.variable_mana_cost_value {
-        hash.tag(251);
-        hash.u32(value.program.index());
-        hash.u32(u32::from(value.register));
+    if let Some(stated) = activation.variable_mana_cost_value {
+        hash.tag(if stated.of_exiled_card { 248 } else { 251 });
+        hash.u32(stated.value.program.index());
+        hash.u32(u32::from(stated.value.register));
     }
     if let Some(adjustment) = activation.cost_adjustment {
         hash.tag(250);

@@ -79,7 +79,7 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         add(DefinitionRow::Program(adjustment.program));
     }
     if let Some(value) = activation.as_ref().and_then(|a| a.variable_mana_cost_value) {
-        add(DefinitionRow::Program(value.program));
+        add(DefinitionRow::Program(value.value.program));
     }
     if let Some(increase) = target_count_cost_increase {
         add(DefinitionRow::Cost(increase.cost));

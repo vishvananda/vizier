@@ -713,10 +713,10 @@ fn encode_ability(
             encode_id(encoder, *cost);
             Ok(())
         })?;
-        if let Some(value) = activation.variable_mana_cost_value {
-            encoder.u8(3);
-            encode_id(encoder, value.program);
-            encoder.u16(value.register);
+        if let Some(stated) = activation.variable_mana_cost_value {
+            encoder.u8(if stated.of_exiled_card { 4 } else { 3 });
+            encode_id(encoder, stated.value.program);
+            encoder.u16(stated.value.register);
             encoder.bool(activation.taps_source);
         }
         match activation.variable_mana_cost_counter {
@@ -905,10 +905,13 @@ fn decode_ability(
                     0 => (None, false),
                     1 => (None, true),
                     2 => (Some(decode_counter_kind(decoder.u8()?)?), decoder.bool()?),
-                    3 => {
-                        variable_mana_cost_value = Some(crate::StaticContributionValue {
-                            program: decode_id(decoder)?,
-                            register: decoder.u16()?,
+                    marker @ (3 | 4) => {
+                        variable_mana_cost_value = Some(crate::StatedX {
+                            value: crate::StaticContributionValue {
+                                program: decode_id(decoder)?,
+                                register: decoder.u16()?,
+                            },
+                            of_exiled_card: marker == 4,
                         });
                         (None, decoder.bool()?)
                     }

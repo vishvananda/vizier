@@ -1304,7 +1304,7 @@ pub struct ActivationDefinition {
     pub variable_mana_cost_counter: Option<CounterKind>,
     /// "X is ...": the number that this program states is the only X that
     /// the ability can announce (rule 107.3c).
-    pub variable_mana_cost_value: Option<StaticContributionValue>,
+    pub variable_mana_cost_value: Option<StatedX>,
     pub taps_source: bool,
     pub untaps_source: bool,
     pub source_disposition: ActivationSourceDisposition,
@@ -1379,6 +1379,15 @@ pub struct StaticContribution {
 pub struct StaticContributionValue<P = ProgramId> {
     pub program: P,
     pub register: u16,
+}
+
+/// The number that the text of an activation states for its X (rule 107.3c).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StatedX<P = ProgramId> {
+    pub value: StaticContributionValue<P>,
+    /// The number is a property of "the exiled card". With no such card X
+    /// has no value, and several cards give their sum (rule 607.3).
+    pub of_exiled_card: bool,
 }
 
 /// One public value domain chosen before a permanent enters.

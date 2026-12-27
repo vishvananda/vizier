@@ -1143,45 +1143,24 @@ impl MagicEngine {
             return Ok(None);
         };
         let source = crate::state::ObjectReference::Live(activation.source);
-        // With no exiled card to read, X has no value and cannot be paid.
-        if self.reads_missing_exiled_card(stated.program, &source) {
+        // "The mana value of the exiled card" is no number when there is no
+        // such card, so X cannot be paid. A sum over no card would be zero
+        // (rule 107.2).
+        if stated.of_exiled_card
+            && super::evaluator::RuntimeQueries::cards_exiled_with(&self.rules_query(), &source)
+                .is_none_or(|cards| cards.is_empty())
+        {
             return Ok(Some(StatedRange(None)));
         }
         let value = super::condition_program::count(
             self.rules_query(),
-            stated.program,
-            stated.register,
+            stated.value.program,
+            stated.value.register,
             &source,
             player,
         )?;
         let range = self.fixed_variable_range(player, subject, value);
         Ok(Some(StatedRange(range)))
-    }
-
-    /// Whether `program` reads a number of the one card exiled with `source`
-    /// and there is none. The sum over no card is zero (rule 107.2), but "the
-    /// mana value of the exiled card" is then no number at all.
-    fn reads_missing_exiled_card(
-        &self,
-        program: vizier_content_magic::ProgramId,
-        source: &crate::state::ObjectReference,
-    ) -> bool {
-        use vizier_rules::{Operation, SelectorKind};
-        self.pack.catalog().program(program).is_some_and(|program| {
-            let operations = &program.operations;
-            operations.iter().any(|operation| {
-                matches!(
-                    operation,
-                    Operation::Select {
-                        selector: SelectorKind::ObjectsExiledWithObject,
-                        ..
-                    }
-                )
-            }) && operations.iter().any(|operation| {
-                matches!(operation, Operation::AggregateObjects { maximum: 1, .. })
-            })
-        }) && super::evaluator::RuntimeQueries::cards_exiled_with(&self.rules_query(), source)
-            .is_none_or(|cards| cards.is_empty())
     }
 
     /// The values of X that the text defines as the cost of a target spell.
