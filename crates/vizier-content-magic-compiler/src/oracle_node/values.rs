@@ -1315,6 +1315,25 @@ fn keeps_damage_history(operation: &Operation) -> bool {
     )
 }
 
+/// Whether an operation leaves every life total and life history as it was:
+/// reads, constants and moves of cards.
+fn keeps_life_history(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ConstInt { .. }
+            | Operation::ConstBool { .. }
+            | Operation::Query { .. }
+            | Operation::ResolveRegion { .. }
+            | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::LoadCapture { .. }
+            | Operation::ProposeEventWithResult {
+                kind: vizier_rules::ProposalKind::ZoneMove,
+                ..
+            }
+    )
+}
+
 fn turn_total(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1331,6 +1350,7 @@ fn turn_total(
             super::players::lower_player(lowering, scope, player)
         })?;
         if !scope.emitter.reading_initial_state()
+            && !scope.emitter.effects().all(keeps_life_history)
             && (!matches!(player, ir::PlayerRef::AbilityController)
                 || !scope.emitter.after_life_change(input))
         {

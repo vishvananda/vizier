@@ -64,3 +64,15 @@ fn an_exit_of_the_spell_follows_both_casting_arms() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn the_life_gained_is_read_after_a_move_of_cards() {
+    let audit = super::tests::audit(
+        "Legendary Creature \u{2014} Giant Warrior",
+        "At the beginning of your end step, if you gained life this turn, exile cards from \
+         the top of your library until you exile a nonland card. You may cast that card \
+         without paying its mana cost if the spell's mana value is less than or equal to \
+         the amount of life you gained this turn. Otherwise, put it into your hand.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
