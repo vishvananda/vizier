@@ -89,7 +89,7 @@ pub enum TriggerObservationCondition {
     /// The spell or ability that chose this permanent as a target is one that
     /// the trigger describes (CR 603.2).
     StackCause {
-        spells_only: bool,
+        kind: vizier_content_magic::StackCauseKind,
         controller: vizier_content_magic::TriggerControllerScope,
         spell: Option<Box<crate::TargetSpecPredicate>>,
     },

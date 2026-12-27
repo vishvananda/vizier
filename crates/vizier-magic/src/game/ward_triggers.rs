@@ -7,8 +7,8 @@ mod subjects;
 use std::collections::BTreeSet;
 
 use vizier_content_magic::{
-    AbilityDefinition, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-    TriggerObservationCondition, TriggerSubject,
+    AbilityDefinition, SourceTapCondition, StackCauseKind, TriggerControllerScope,
+    TriggerEventKind, TriggerObservationCondition, TriggerSubject,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -158,7 +158,7 @@ pub(super) fn stack_cause_fits(
     ability: &AbilityDefinition,
 ) -> Result<bool, EngineFault> {
     let Some(TriggerObservationCondition::StackCause {
-        spells_only,
+        kind,
         controller: caused_by,
         spell,
     }) = ability
@@ -171,9 +171,14 @@ pub(super) fn stack_cause_fits(
     let Some(object) = query.reference_object(stack) else {
         return Ok(false);
     };
-    if *spells_only && !matches!(object.role, ObjectRole::Spell(_)) {
-        return Ok(false);
-    }
+    // What the description of the cause is about: the spell itself, or the
+    // source of the ability.
+    let described = match (kind, &object.role) {
+        (StackCauseKind::Any, _) | (StackCauseKind::Spells, ObjectRole::Spell(_)) => stack,
+        (StackCauseKind::Abilities, ObjectRole::StackAbility(state)) => &state.source,
+        (StackCauseKind::Abilities, ObjectRole::InherentAbility(_)) if spell.is_none() => stack,
+        (StackCauseKind::Spells | StackCauseKind::Abilities, _) => return Ok(false),
+    };
     let cause_fits = match caused_by {
         TriggerControllerScope::Any => true,
         TriggerControllerScope::SourceController => stack_controller == controller,
@@ -199,7 +204,7 @@ pub(super) fn stack_cause_fits(
             query,
             controller,
             Some(source),
-            stack,
+            described,
             (predicate, inputs.as_slice()),
             &substitutions,
         ))

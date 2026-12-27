@@ -86,7 +86,7 @@ pub use trigger::{
     ResolutionPaymentCost, ResolutionPaymentDefinition, ResolutionPaymentOutcome,
     ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,
     ResolutionSacrificeChooser, ResolutionSacrificeDefinition, ResolutionSacrificeOutcome,
-    SelectionPredicateDefinition, SourceTapCondition, SpellCastQualifier,
+    SelectionPredicateDefinition, SourceTapCondition, SpellCastQualifier, StackCauseKind,
     TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
     TriggerConditionDefinition, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
     TriggerObservationCondition, TriggerStep, TriggerSubject, TriggerUseLimit,

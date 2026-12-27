@@ -363,7 +363,7 @@ fn the_cause_of_a_target_is_tested_at_the_targeting_observer() {
         assert_eq!(trigger.event, TriggerEventKind::BecomesTarget, "{text}");
         assert_eq!(trigger.subject, subject, "{text}");
         let Some(TriggerObservationCondition::StackCause {
-            spells_only: spells,
+            kind,
             controller: by,
             spell,
         }) = trigger.observation_condition
@@ -371,7 +371,11 @@ fn the_cause_of_a_target_is_tested_at_the_targeting_observer() {
             panic!("{text}: {trigger:?}")
         };
         assert_eq!(
-            (spells, by, spell.is_some()),
+            (
+                kind == vizier_content_magic::StackCauseKind::Spells,
+                by,
+                spell.is_some()
+            ),
             (spells_only, controller, described),
             "{text}"
         );

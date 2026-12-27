@@ -138,12 +138,12 @@ pub(super) fn hash(
             }
         }
         Some(crate::TriggerObservationCondition::StackCause {
-            spells_only,
+            kind,
             controller,
             spell,
         }) => {
             hash.tag(202);
-            hash.bool(*spells_only);
+            hash.tag(*kind as u8);
             hash.tag(match controller {
                 crate::TriggerControllerScope::Any => 1,
                 crate::TriggerControllerScope::SourceController => 2,

@@ -1135,6 +1135,32 @@ impl SpellCastQualifier {
     }
 }
 
+/// The kind of stack object that a targeting cause admits. The numbers are
+/// the ones that the catalog stores.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StackCauseKind {
+    /// Any spell or ability.
+    Any = 0,
+    /// A spell alone. The description of the cause is that of the spell.
+    Spells = 1,
+    /// An ability alone. The description of the cause is that of the source
+    /// of the ability.
+    Abilities = 2,
+}
+
+impl StackCauseKind {
+    /// The kind of one stored number.
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Any),
+            1 => Some(Self::Spells),
+            2 => Some(Self::Abilities),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TriggerObservationCondition {
     /// The dying object is the exact permanent haunted by this exiled card.
@@ -1249,7 +1275,7 @@ pub enum TriggerObservationCondition {
     /// the trigger describes (CR 603.2): a spell alone, its controller against
     /// the observer's, and for a spell its characteristics.
     StackCause {
-        spells_only: bool,
+        kind: StackCauseKind,
         controller: TriggerControllerScope,
         spell: Option<Box<crate::TargetPredicate>>,
     },

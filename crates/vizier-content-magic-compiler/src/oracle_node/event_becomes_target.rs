@@ -13,6 +13,7 @@ use crate::{
     TargetSpecPredicate, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
     TriggerSubject,
 };
+use vizier_content_magic::StackCauseKind;
 
 pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
     if !lowering.battlefield_only() {
@@ -92,7 +93,7 @@ pub(super) fn player_cause(
         };
         return Ok((controller != TriggerControllerScope::Any).then_some(
             TriggerObservationCondition::StackCause {
-                spells_only: false,
+                kind: StackCauseKind::Any,
                 controller,
                 spell: None,
             },
@@ -103,6 +104,18 @@ pub(super) fn player_cause(
     } else {
         std::slice::from_ref(objects)
     };
+    if let [abilities, Filter::ControlledBy(players)] = terms
+        && any_ability(abilities)
+    {
+        let Some(controller) = trigger::scope_of(players) else {
+            return Err(refused(lowering));
+        };
+        return Ok(Some(TriggerObservationCondition::StackCause {
+            kind: StackCauseKind::Abilities,
+            controller,
+            spell: None,
+        }));
+    }
     let spell = |term: &Filter| matches!(term, Filter::OnStack(ir::StackTrait::Spell));
     if !terms.iter().any(spell) {
         return Err(refused(lowering));
@@ -122,10 +135,27 @@ pub(super) fn player_cause(
         None => None,
     };
     Ok(Some(TriggerObservationCondition::StackCause {
-        spells_only: true,
+        kind: StackCauseKind::Spells,
         controller: TriggerControllerScope::Any,
         spell: described,
     }))
+}
+
+/// An activated or triggered ability on the stack, in either order.
+fn any_ability(objects: &Filter) -> bool {
+    let Filter::AnyOf(kinds) = objects else {
+        return false;
+    };
+    matches!(
+        kinds.as_slice(),
+        [
+            Filter::OnStack(ir::StackTrait::Activated),
+            Filter::OnStack(ir::StackTrait::Triggered)
+        ] | [
+            Filter::OnStack(ir::StackTrait::Triggered),
+            Filter::OnStack(ir::StackTrait::Activated)
+        ]
+    )
 }
 
 /// The permanents that become targets: the source, or each permanent that the
@@ -147,7 +177,16 @@ fn targeted(lowering: &mut Lowering, objects: &Filter) -> Lowered<NodeTrigger> {
         return Ok(NodeTrigger::single(spec, false));
     }
     // Every other description is the shared predicate, which the targeting
-    // collector tests on each targeted permanent.
+    // collector tests on each targeted permanent. "A permanent" is every
+    // object on the battlefield.
+    let objects = if matches!(
+        objects,
+        Filter::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
+    ) {
+        &Filter::Any
+    } else {
+        objects
+    };
     if let Some(trigger) = lowering.trial(|lowering| {
         group_trigger::lower(
             lowering,
@@ -165,15 +204,69 @@ fn targeted(lowering: &mut Lowering, objects: &Filter) -> Lowered<NodeTrigger> {
     ))
 }
 
+/// An ability alone as the cause: one that a player controls, or one of a
+/// permanent that a filter describes.
+fn ability_cause(
+    lowering: &mut Lowering,
+    by: &ir::Operand,
+) -> Lowered<Option<TriggerObservationCondition>> {
+    if let ir::Operand::Filter(Filter::ControlledBy(players)) = by
+        && let Some(controller) = trigger::scope_of(players)
+    {
+        return Ok(Some(TriggerObservationCondition::StackCause {
+            kind: StackCauseKind::Abilities,
+            controller,
+            spell: None,
+        }));
+    }
+    let ir::Operand::Term {
+        family,
+        form,
+        operands,
+    } = by
+    else {
+        return Ok(None);
+    };
+    if family != "Abilities" || form != "AbilityOfAPermanent" {
+        return Ok(None);
+    }
+    let [ir::Operand::Objects(sources)] = operands.as_slice() else {
+        return Ok(None);
+    };
+    let ir::ObjectSet::Zone {
+        filter,
+        kind: ir::ObjectKind::Permanent,
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+    } = sources
+    else {
+        return Ok(None);
+    };
+    let source = described(
+        lowering,
+        filter,
+        vizier_content_magic::TargetObjectDomain::Permanent,
+        "targeting observer for this description of the source of the ability",
+    )?;
+    Ok(Some(TriggerObservationCondition::StackCause {
+        kind: StackCauseKind::Abilities,
+        controller: TriggerControllerScope::Any,
+        spell: Some(Box::new(source)),
+    }))
+}
+
 /// What has to choose the target: any spell or ability, one that a player
-/// controls, or a spell that a filter describes. No observer reads the kind of
-/// an ability on the stack.
+/// controls, a spell that a filter describes, or an ability alone.
 fn cause(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
     kind: ir::TargetingKind,
     by: &ir::Operand,
 ) -> Lowered<Option<TriggerObservationCondition>> {
+    if matches!(kind, ir::TargetingKind::Ability)
+        && let Some(cause) = ability_cause(lowering, by)?
+    {
+        return Ok(Some(cause));
+    }
     let cause = if let ir::Operand::Term {
         family,
         form,
@@ -191,7 +284,7 @@ fn cause(
         {
             return Ok((controller != TriggerControllerScope::Any).then_some(
                 TriggerObservationCondition::StackCause {
-                    spells_only: false,
+                    kind: StackCauseKind::Any,
                     controller,
                     spell: None,
                 },
@@ -207,7 +300,7 @@ fn cause(
             Some(Box::new(described_spell(lowering, spells)?))
         };
         Some(TriggerObservationCondition::StackCause {
-            spells_only: true,
+            kind: StackCauseKind::Spells,
             controller: TriggerControllerScope::Any,
             spell,
         })
@@ -228,27 +321,36 @@ fn cause(
 
 /// The shared predicate, tested on the targeting spell on the stack.
 fn described_spell(lowering: &mut Lowering, spells: &Filter) -> Lowered<TargetSpecPredicate> {
+    described(
+        lowering,
+        spells,
+        vizier_content_magic::TargetObjectDomain::Spell,
+        "targeting observer for this description of the targeting spell",
+    )
+}
+
+/// The shared predicate of the cause in one domain.
+fn described(
+    lowering: &mut Lowering,
+    objects: &Filter,
+    domain: vizier_content_magic::TargetObjectDomain,
+    gap: &'static str,
+) -> Lowered<TargetSpecPredicate> {
     lowering.field("by", |lowering| {
         let lowered = filter::lower_reading(
             lowering,
             &mut Scope::default(),
             filter::Reads {
                 source: true,
+                // A permanent can be described by its name (201.2).
+                names: domain == vizier_content_magic::TargetObjectDomain::Permanent,
                 ..filter::Reads::default()
             },
-            spells,
+            objects,
         )?;
-        targets::matching(vizier_content_magic::TargetObjectDomain::Spell, lowered)
+        targets::matching(domain, lowered)
             .map(|(_, predicate)| predicate)
-            .ok_or_else(|| {
-                lowering.refuse(
-                    "ObjectFilter",
-                    spells,
-                    NodeCapability::Engine(
-                        "targeting observer for this description of the targeting spell",
-                    ),
-                )
-            })
+            .ok_or_else(|| lowering.refuse("ObjectFilter", objects, NodeCapability::Engine(gap)))
     })
 }
 
@@ -367,7 +469,7 @@ mod tests {
                 .spec
                 .observation_condition,
             Some(TriggerObservationCondition::StackCause {
-                spells_only: true,
+                kind: StackCauseKind::Spells,
                 controller: TriggerControllerScope::Any,
                 spell: None,
             })

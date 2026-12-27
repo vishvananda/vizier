@@ -106,12 +106,12 @@ pub(super) fn encode(
             encoder.option(predicate.as_deref(), super::encode_target_predicate)
         }
         TriggerObservationCondition::StackCause {
-            spells_only,
+            kind,
             controller,
             spell,
         } => {
             encoder.u8(202);
-            encoder.bool(*spells_only);
+            encoder.u8(*kind as u8);
             encoder.u8(super::trigger_controller_scope_tag(*controller));
             encoder.option(spell.as_deref(), super::encode_target_predicate)
         }
@@ -246,7 +246,8 @@ pub(super) fn decode(
                 .map(Box::new),
         )),
         202 => Ok(TriggerObservationCondition::StackCause {
-            spells_only: decoder.bool()?,
+            kind: crate::StackCauseKind::from_tag(decoder.u8()?)
+                .ok_or(ArtifactError::InvalidReference)?,
             controller: super::decode_trigger_controller_scope(decoder.u8()?)?,
             spell: decoder
                 .option(super::decode_target_predicate)?
