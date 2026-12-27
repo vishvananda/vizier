@@ -91,136 +91,139 @@ pub(crate) struct PackRuntimeIndex {
     face_spell_info: CatalogTable<FaceSpellInfo>,
 }
 
+/// Scan catalog abilities and restrictions for rules-query fast paths.
+fn catalog_flags(
+    catalog: &DefinitionCatalog,
+    static_restrictions: &CatalogTable<Option<StaticRestriction>>,
+) -> u64 {
+    let mut flags = 0_u64;
+    if catalog
+        .registries
+        .keywords
+        .id_for("Start your engines!")
+        .is_some()
+    {
+        flags |= HAS_START_YOUR_ENGINES;
+    }
+    if catalog.registries.supertypes.id_for("Legendary").is_some() {
+        flags |= HAS_LEGENDARY;
+    }
+    for ability in &catalog.abilities {
+        if flags & HAS_EXILE_RECORD_READERS == 0
+            && crate::game::exile_record::ability_reads(catalog, ability)
+        {
+            flags |= HAS_EXILE_RECORD_READERS;
+        }
+        if ability.programs.event_body.is_some() {
+            flags |= HAS_EVENT_BODIES;
+        }
+        if flags & HAS_ROOMS == 0
+            && vizier_content_magic::room_unlock_selection(catalog, ability.id).is_some()
+        {
+            flags |= HAS_ROOMS;
+        }
+        if (flags & (HAS_DAY_NIGHT_INIT | HAS_PREPARED)) != (HAS_DAY_NIGHT_INIT | HAS_PREPARED)
+            && let Some(program) = ability
+                .programs
+                .replacement
+                .and_then(|id| catalog.program(id))
+        {
+            match decode_static_operation(program) {
+                Ok(StaticOperation::InitializeDayAsEnters) => flags |= HAS_DAY_NIGHT_INIT,
+                Ok(StaticOperation::EntersPrepared) => flags |= HAS_PREPARED,
+                _ => {}
+            }
+        }
+        if flags & HAS_ATTACHMENT_INFORMATION == 0
+            && ability
+                .programs
+                .resolution
+                .and_then(|id| catalog.program(id))
+                .and_then(vizier_content_magic::attachment_counter_token::parameters)
+                .is_some()
+        {
+            flags |= HAS_ATTACHMENT_INFORMATION;
+        }
+        if let Some(trigger) = ability.trigger.as_ref() {
+            if flags & HAS_DRAW_CARD_TRIGGERS == 0 && trigger.observes(TriggerEventKind::DrawCard) {
+                flags |= HAS_DRAW_CARD_TRIGGERS;
+            }
+            if flags & HAS_WARD_OR_TARGET_TRIGGERS == 0
+                && trigger.observes(TriggerEventKind::BecomesTarget)
+            {
+                flags |= HAS_WARD_OR_TARGET_TRIGGERS;
+            }
+            if flags & HAS_CLASS_OR_MONSTROSITY_TRIGGERS == 0
+                && std::iter::once(&trigger.event)
+                    .chain(&trigger.additional_events)
+                    .any(|event| {
+                        matches!(
+                            event,
+                            TriggerEventKind::BecomesMonstrous | TriggerEventKind::ClassLevel(_)
+                        )
+                    })
+            {
+                flags |= HAS_CLASS_OR_MONSTROSITY_TRIGGERS;
+            }
+            if ability.kind == AbilityKind::Triggered
+                && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                && ability.programs.resolution.is_some()
+            {
+                let non_battlefield = ability
+                    .active_zones
+                    .zones
+                    .iter()
+                    .any(|zone| *zone != AbilityZone::Battlefield);
+                if flags & HAS_DAMAGE_TRIGGERS == 0 && trigger.observes(TriggerEventKind::Damage) {
+                    flags |= HAS_DAMAGE_TRIGGERS;
+                }
+                if flags & HAS_STEP_TRIGGERS == 0 && trigger.observes(TriggerEventKind::StepOrPhase)
+                {
+                    flags |= HAS_STEP_TRIGGERS;
+                }
+                if non_battlefield
+                    && flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS == 0
+                    && trigger.observes(TriggerEventKind::StepOrPhase)
+                {
+                    flags |= HAS_NON_BATTLEFIELD_STEP_TRIGGERS;
+                }
+                if non_battlefield
+                    && flags & HAS_NON_BATTLEFIELD_ETB_TRIGGERS == 0
+                    && trigger.observes(TriggerEventKind::ZoneChange)
+                {
+                    flags |= HAS_NON_BATTLEFIELD_ETB_TRIGGERS;
+                }
+            }
+        }
+        if flags & HAS_SELF_COST_REDUCTIONS == 0
+            && ability
+                .programs
+                .continuous
+                .iter()
+                .filter_map(|id| catalog.program(*id))
+                .any(is_self_spell_cost_reduction)
+        {
+            flags |= HAS_SELF_COST_REDUCTIONS;
+        }
+    }
+    for entry in static_restrictions {
+        match entry {
+            Some(StaticRestriction::SpellRule { .. }) => flags |= HAS_STANDING_SPELL_RULES,
+            Some(StaticRestriction::OpponentDiscardToBattlefield { .. }) => {
+                flags |= HAS_DISCARD_TO_BATTLEFIELD;
+            }
+            _ => {}
+        }
+    }
+    flags
+}
+
 impl PackRuntimeIndex {
     pub(crate) fn build(
         catalog: &DefinitionCatalog,
         static_restrictions: &CatalogTable<Option<StaticRestriction>>,
     ) -> Self {
-        let mut flags = 0_u64;
-        if catalog
-            .registries
-            .keywords
-            .id_for("Start your engines!")
-            .is_some()
-        {
-            flags |= HAS_START_YOUR_ENGINES;
-        }
-        if catalog.registries.supertypes.id_for("Legendary").is_some() {
-            flags |= HAS_LEGENDARY;
-        }
-        for ability in &catalog.abilities {
-            if flags & HAS_EXILE_RECORD_READERS == 0
-                && crate::game::exile_record::ability_reads(catalog, ability)
-            {
-                flags |= HAS_EXILE_RECORD_READERS;
-            }
-            if ability.programs.event_body.is_some() {
-                flags |= HAS_EVENT_BODIES;
-            }
-            if flags & HAS_ROOMS == 0
-                && vizier_content_magic::room_unlock_selection(catalog, ability.id).is_some()
-            {
-                flags |= HAS_ROOMS;
-            }
-            if (flags & (HAS_DAY_NIGHT_INIT | HAS_PREPARED)) != (HAS_DAY_NIGHT_INIT | HAS_PREPARED)
-                && let Some(program) = ability
-                    .programs
-                    .replacement
-                    .and_then(|id| catalog.program(id))
-            {
-                match decode_static_operation(program) {
-                    Ok(StaticOperation::InitializeDayAsEnters) => flags |= HAS_DAY_NIGHT_INIT,
-                    Ok(StaticOperation::EntersPrepared) => flags |= HAS_PREPARED,
-                    _ => {}
-                }
-            }
-            if flags & HAS_ATTACHMENT_INFORMATION == 0
-                && ability
-                    .programs
-                    .resolution
-                    .and_then(|id| catalog.program(id))
-                    .and_then(vizier_content_magic::attachment_counter_token::parameters)
-                    .is_some()
-            {
-                flags |= HAS_ATTACHMENT_INFORMATION;
-            }
-            if let Some(trigger) = ability.trigger.as_ref() {
-                if flags & HAS_DRAW_CARD_TRIGGERS == 0
-                    && trigger.observes(TriggerEventKind::DrawCard)
-                {
-                    flags |= HAS_DRAW_CARD_TRIGGERS;
-                }
-                if flags & HAS_WARD_OR_TARGET_TRIGGERS == 0
-                    && trigger.observes(TriggerEventKind::BecomesTarget)
-                {
-                    flags |= HAS_WARD_OR_TARGET_TRIGGERS;
-                }
-                if flags & HAS_CLASS_OR_MONSTROSITY_TRIGGERS == 0
-                    && std::iter::once(&trigger.event)
-                        .chain(&trigger.additional_events)
-                        .any(|event| {
-                            matches!(
-                                event,
-                                TriggerEventKind::BecomesMonstrous
-                                    | TriggerEventKind::ClassLevel(_)
-                            )
-                        })
-                {
-                    flags |= HAS_CLASS_OR_MONSTROSITY_TRIGGERS;
-                }
-                if ability.kind == AbilityKind::Triggered
-                    && ability.traits.contains(&AbilityTrait::TriggeredAbility)
-                    && ability.programs.resolution.is_some()
-                {
-                    let non_battlefield = ability
-                        .active_zones
-                        .zones
-                        .iter()
-                        .any(|zone| *zone != AbilityZone::Battlefield);
-                    if flags & HAS_DAMAGE_TRIGGERS == 0
-                        && trigger.observes(TriggerEventKind::Damage)
-                    {
-                        flags |= HAS_DAMAGE_TRIGGERS;
-                    }
-                    if flags & HAS_STEP_TRIGGERS == 0
-                        && trigger.observes(TriggerEventKind::StepOrPhase)
-                    {
-                        flags |= HAS_STEP_TRIGGERS;
-                    }
-                    if non_battlefield
-                        && flags & HAS_NON_BATTLEFIELD_STEP_TRIGGERS == 0
-                        && trigger.observes(TriggerEventKind::StepOrPhase)
-                    {
-                        flags |= HAS_NON_BATTLEFIELD_STEP_TRIGGERS;
-                    }
-                    if non_battlefield
-                        && flags & HAS_NON_BATTLEFIELD_ETB_TRIGGERS == 0
-                        && trigger.observes(TriggerEventKind::ZoneChange)
-                    {
-                        flags |= HAS_NON_BATTLEFIELD_ETB_TRIGGERS;
-                    }
-                }
-            }
-            if flags & HAS_SELF_COST_REDUCTIONS == 0
-                && ability
-                    .programs
-                    .continuous
-                    .iter()
-                    .filter_map(|id| catalog.program(*id))
-                    .any(is_self_spell_cost_reduction)
-            {
-                flags |= HAS_SELF_COST_REDUCTIONS;
-            }
-        }
-        for entry in static_restrictions {
-            match entry {
-                Some(StaticRestriction::SpellRule { .. }) => flags |= HAS_STANDING_SPELL_RULES,
-                Some(StaticRestriction::OpponentDiscardToBattlefield { .. }) => {
-                    flags |= HAS_DISCARD_TO_BATTLEFIELD;
-                }
-                _ => {}
-            }
-        }
+        let mut flags = catalog_flags(catalog, static_restrictions);
         let mut static_goads = catalog
             .abilities
             .iter()
