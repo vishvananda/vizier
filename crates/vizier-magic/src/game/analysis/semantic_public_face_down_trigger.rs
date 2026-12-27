@@ -65,17 +65,39 @@ fn valid(
     };
     permanent
         && object.location == engine.location(ZoneKind::Battlefield, None)
+        && card.copy.is_none()
         && card.face.face_down.is_some_and(|rule| {
-            [
+            let fixed = [
                 crate::game::morph::DISGUISE_FACE_DOWN,
                 crate::game::cloak::CLOAK_FACE_DOWN,
             ]
             .contains(&rule)
+                && engine
+                    .characteristic_rules
+                    .face_down_values(rule)
+                    .is_some_and(|values| values.abilities.contains(&ability.definition));
+            fixed || given_by_another(engine, card, ability)
         })
-        && card.copy.is_none()
-        && card
-            .face
-            .face_down
-            .and_then(|rule| engine.characteristic_rules.face_down_values(rule))
-            .is_some_and(|values| values.abilities.contains(&ability.definition))
+}
+
+/// Whether another card gave the ability. A face-down permanent shows none of
+/// its own (rule 708.2), so every player saw the effect that gave this one.
+/// Work: one pass over the faces of one card.
+fn given_by_another(
+    engine: &MagicEngine,
+    card: &crate::state::CardLikeRepresentation,
+    ability: &StackAbilityState,
+) -> bool {
+    let catalog = engine.pack.catalog();
+    let Some(own) = card.card_definition() else {
+        return false;
+    };
+    catalog
+        .ability(ability.definition)
+        .is_some_and(|definition| match definition.owner {
+            vizier_content_magic::AbilityOwner::Face(face) => {
+                catalog.face(face).is_some_and(|face| face.card != own)
+            }
+            vizier_content_magic::AbilityOwner::Token(_) => true,
+        })
 }
