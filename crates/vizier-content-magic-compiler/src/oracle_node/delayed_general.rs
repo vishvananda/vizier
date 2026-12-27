@@ -307,8 +307,8 @@ pub(super) fn lower(
         || later.mana_restriction.is_some()
         || later.cast_spell.is_some()
         || later.spell_payment.is_some()
-        || later.resolution_keyword.is_some()
-        || !later.keywords.is_empty();
+        || later.resolution_keyword.is_some();
+    let granted = std::mem::take(&mut later.keywords);
     // The names of the actions of the body are a fact of the card.
     scope.keyword_actions.append(&mut later.keyword_actions);
     let controller = later.bindings.bound_controller();
@@ -355,6 +355,7 @@ pub(super) fn lower(
             })?;
         }
         super::super::event_successor::capture_for_later(scope);
+        register_keywords(scope, granted);
         let step = crate::TriggerStep::from(boundary.step);
         scope.scheduled = Some(Box::new(super::super::group::scheduled_part(step, program)));
         register(scope, boundary);
@@ -366,6 +367,7 @@ pub(super) fn lower(
     let captures_source = if established {
         false
     } else {
+        register_keywords(scope, granted);
         lowering.field("body", |lowering| {
             super::super::frame::ordered(lowering, body, &program)
         })?;
@@ -374,7 +376,7 @@ pub(super) fn lower(
         } else {
             Inputs::of(&program, controller, tokens.len())
         };
-        let refusal = if unbound_facts || !continuous.is_empty() {
+        let refusal = if unbound_facts {
             Some("delayed trigger body with a whole-ability decision")
         } else if program
             .operations
@@ -482,6 +484,16 @@ pub(super) fn lower(
     scope.scheduled = Some(Box::new(scheduled));
     register(scope, boundary);
     Ok(())
+}
+
+/// The keywords that the body grants are a fact of the card too, which the
+/// catalog registers.
+fn register_keywords(scope: &mut Scope, granted: Vec<crate::GrantedKeyword>) {
+    for keyword in granted {
+        if !scope.keywords.contains(&keyword) {
+            scope.keywords.push(keyword);
+        }
+    }
 }
 
 /// Keep the continuous programs of the payload. The linked payload writes its
@@ -613,7 +625,12 @@ impl Inputs {
     /// `None` when a parameter has no binding at the boundary. A player
     /// parameter is bound to the controller, so no other player fits.
     fn of(program: &Program, controller: Option<Register>, tokens: usize) -> Option<Self> {
-        if !writes_its_captures(program) {
+        // The move itself records what it performed, so no one has to give
+        // that value.
+        let mut own = program.clone();
+        own.captures
+            .retain(|capture| capture.tag != vizier_rules::PERFORMED_ENTRIES_CAPTURE);
+        if !writes_its_captures(&own) {
             return None;
         }
         let mut objects = 0_usize;
@@ -623,7 +640,10 @@ impl Inputs {
                 objects += 1;
             } else if parameter.value_type == ValueType::Definition {
                 definitions += 1;
-            } else if Some(*parameter) != controller {
+            } else if Some(*parameter) != controller
+                // The ability that owns the continuous effect of the body.
+                && parameter.value_type != ValueType::Ability
+            {
                 return None;
             }
         }

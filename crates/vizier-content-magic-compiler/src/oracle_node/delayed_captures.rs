@@ -114,12 +114,27 @@ fn is_pair_other(object: &ir::ObjectRef) -> bool {
 #[derive(Default)]
 struct References {
     source: bool,
+    /// The mentions of the source, and those of them that only name the
+    /// source of a continuous effect. Such a field reads no object.
+    source_mentions: u32,
+    effect_sources: u32,
     /// A set of a payment that no capture of one object can stand for.
     paid: bool,
     others: BTreeSet<Named>,
 }
 
 impl Visitor for References {
+    fn operation(&mut self, operation: &ir::Operation) -> bool {
+        if let ir::Operation::CreateContinuousEffect {
+            source: ir::ObjectRef::Source,
+            ..
+        } = operation
+        {
+            self.effect_sources += 1;
+        }
+        true
+    }
+
     fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
         if let ir::ObjectSet::CostObjects {
             payment: ir::PaymentRef::Resolution(result),
@@ -158,6 +173,7 @@ impl Visitor for References {
             self.others.insert(Named::Captured(Captured::PairOther));
         } else if matches!(object, ir::ObjectRef::Source) {
             self.source = true;
+            self.source_mentions += 1;
         } else if matches!(object, ir::ObjectRef::Damage(ir::DamageSubject::Recipient)) {
             self.others.insert(Named::Captured(Captured::Damaged));
         } else if let ir::ObjectRef::Result {
@@ -249,6 +265,12 @@ impl Reference {
             | Named::Target { .. }
             | Named::Event => true,
         });
+        // Beside another object, the source of an effect is not a second
+        // one to capture: the trigger has the source of its creator.
+        if references.source_mentions == references.effect_sources && !references.others.is_empty()
+        {
+            references.source = false;
+        }
         let pair = references.source && references.others.iter().eq([&Named::Event]);
         if references.others.len() + usize::from(references.source) > 1 && !pair {
             return Err(lowering.refuse(
