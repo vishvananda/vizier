@@ -169,3 +169,10 @@ fn a_player_who_was_attacked_by_a_described_permanent_is_read() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_lone_attack_of_a_creature_on_a_player_is_observed() {
+    let text = "Whenever a creature you control attacks a player alone, it gains double strike \
+                until end of turn.";
+    assert_eq!(refusals("Creature", text), Vec::<String>::new());
+}

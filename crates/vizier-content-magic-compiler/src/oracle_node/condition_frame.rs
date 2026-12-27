@@ -331,7 +331,16 @@ fn program(
         || event_object.is_some()
         || event_player.is_some()
         || source.is_none_or(|source| reads_retained_source(&program.operations, source));
-    if program.parameters != expected || !program.captures.is_empty() || !retained {
+    // The values of an event go to the program in the order of `expected`,
+    // whatever order the tests read them in.
+    let same = program.parameters.len() == expected.len()
+        && expected
+            .iter()
+            .all(|value| program.parameters.contains(value));
+    if same {
+        program.parameters.clone_from(&expected);
+    }
+    if !same || !program.captures.is_empty() || !retained {
         let gap = if retained {
             "operand that a condition program does not take"
         } else {
