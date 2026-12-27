@@ -1,0 +1,25 @@
+//! Readings of Oracle Grammar 0.33.0: moves, payments and offers.
+
+use super::CompilePath;
+
+fn compile(type_line: &str, text: &str) -> Result<(), String> {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"00000000-0000-4000-8000-000000000057",
+        "name":"Node Probe","layout":"normal","mana_cost":"{2}",
+        "type_line":type_line,"oracle_text":text
+    }))
+    .expect("card source");
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{text}: {result:?}");
+    result.map(drop).map_err(|refused| format!("{refused:?}"))
+}
+
+#[test]
+fn the_controller_of_a_target_may_sacrifice_it() {
+    let text = "Whenever this creature attacks, choose up to one target nonland permanent. \
+                Its controller may sacrifice it. If they don't, this creature deals 5 damage \
+                to that player.";
+    assert_eq!(compile("Creature", text), Ok(()));
+}

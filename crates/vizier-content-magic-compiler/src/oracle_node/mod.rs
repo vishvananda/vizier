@@ -197,6 +197,8 @@ mod face_gates_tests;
 mod forms52_tests;
 #[cfg(test)]
 mod gram56_tests;
+#[cfg(test)]
+mod gram57_tests;
 mod granted_static;
 #[cfg(test)]
 mod hand_symbols_tests;
