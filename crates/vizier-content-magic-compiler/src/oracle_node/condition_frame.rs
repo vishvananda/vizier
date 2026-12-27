@@ -789,7 +789,7 @@ fn object_test(
             event_object(scope)
         } else if let ir::ObjectRef::AttachedTo(attachment)
         | ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object
-            && (matches!(lowering.host, Some(Host::Typed(_))) || frame.live)
+            && (matches!(lowering.host, Some(Host::Typed(_) | Host::AnyPermanent)) || frame.live)
         {
             attachment::attached_host_object(lowering, scope, object, attachment)?
         } else if is_source {

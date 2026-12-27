@@ -51,3 +51,14 @@ fn attachments_of_a_target_or_of_the_creature_that_died_are_read() {
     );
     assert!(refused(&tapped), "{:?}", tapped.oracle_text);
 }
+
+#[test]
+fn an_aura_on_any_permanent_has_a_host_at_the_second_check() {
+    let source = printed(
+        "Enchantment — Aura",
+        "Enchant artifact or creature\nWhen this Aura enters, if enchanted permanent is a \
+         creature with the greatest power among creatures on the battlefield, draw a card.\n\
+         As long as enchanted permanent is a creature, it gets +2/+1.",
+    );
+    assert!(!refused(&source), "{:?}", source.oracle_text);
+}

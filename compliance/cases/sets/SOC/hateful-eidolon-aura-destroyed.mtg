@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.hateful-eidolon-aura-destroyed";
+case = "An Aura that is destroyed at the same time as the creature that it enchants is counted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hateful Eidolon"];
+covers = ["603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 3 };
+  mana B = {};
+  card oracle "a3b39590-34b7-4fd0-877f-748e6df30e88" as $eidolon { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "a98c2d81-4add-4292-bbdd-e1b69ff936d4" as $cleansing { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $holy targeting $bear;
+  A cast $cleansing;
+}
