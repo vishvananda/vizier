@@ -50,6 +50,39 @@ fn profile_counts_cache_hits_invalidations_and_parent_work() {
     assert_eq!(counts.memo_keep_board, 1);
 }
 
+/// A match that a server moves between threads changes on each of them.
+#[test]
+fn a_state_that_returns_to_a_thread_does_not_read_its_old_answers() {
+    let object = ObjectId::from_parts(0, 1);
+    let bystander = ObjectId::from_parts(1, 1);
+    let epoch = MemoEpoch::fresh();
+    let keep = |player| {
+        MEMOS.with_borrow_mut(|memos| {
+            for id in [object, bystander] {
+                let value: Controller = (Some(PlayerId(player)), None);
+                memos.keep(epoch.characteristics(), id, value, Reads::Isolated);
+            }
+        });
+    };
+    let find =
+        |id| MEMOS.with_borrow_mut(|memos| memos.find::<Controller>(epoch.characteristics(), id));
+    keep(1);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            keep(1);
+            epoch.renew_after_with_sharing(
+                epoch.derived(),
+                epoch.characteristics(),
+                epoch.is_shared(),
+                Change::Objects(smallvec::smallvec![object]),
+            );
+            assert!(find(object).is_none());
+            assert_eq!(find(bystander), Some((Some(PlayerId(1)), None)));
+        });
+    });
+    assert!(find(object).is_none());
+}
+
 #[test]
 fn evicted_tables_release_every_answer_before_reusing_capacity() {
     let pack = crate::bench_boards::pack();
