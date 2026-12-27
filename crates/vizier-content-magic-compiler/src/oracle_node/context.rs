@@ -328,6 +328,8 @@ pub struct Lowering<'a> {
     /// The body is in place of an action of this object, which "that
     /// creature" names also after it left.
     pub(super) replaced_actor: bool,
+    /// The body in place of damage to a player reads that player.
+    pub(super) replaced_player: bool,
     /// The body being lowered runs in place of an event. It has no ability of
     /// its own that could choose objects before the program.
     pub(super) event_body: bool,

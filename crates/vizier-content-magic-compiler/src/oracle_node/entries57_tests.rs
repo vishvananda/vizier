@@ -54,3 +54,17 @@ fn a_doubling_can_name_the_damaged_player_and_their_permanents() {
          control, it deals double that damage instead."
     ));
 }
+
+/// Damage that is not dealt can have other instructions in its place: they
+/// read "that many" and the one that would have been dealt the damage.
+#[test]
+fn instructions_can_run_in_place_of_damage() {
+    assert!(lowers(
+        "If damage would be dealt to a player, that player exiles that many \
+         cards from the top of their library instead."
+    ));
+    assert!(lowers(
+        "If a source you control would deal noncombat damage to a creature an \
+         opponent controls, put that many -1/-1 counters on that creature instead."
+    ));
+}

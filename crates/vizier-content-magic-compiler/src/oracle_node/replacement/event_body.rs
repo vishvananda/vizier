@@ -109,6 +109,37 @@ pub(super) fn prevented_damage(
     Ok(NodeAbility::Static(node))
 }
 
+/// "If damage would be dealt to ..., ... instead": no damage is dealt, and
+/// the text runs in its place for "that many" (rule 614.1a). "That player"
+/// and "that creature" name the one that would have been dealt the damage.
+pub(super) fn cancelled_damage(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    rest: &[ir::Instruction],
+) -> Lowered<NodeAbility> {
+    let recipients = if let ir::ReplacementEvent::Damage(damage) = event {
+        Some(&damage.recipients)
+    } else {
+        None
+    };
+    lowering.replaced_recipient = matches!(recipients, Some(ir::DamageRecipients::Objects(_)));
+    lowering.replaced_player = matches!(recipients, Some(ir::DamageRecipients::Players(_)));
+    let lowered = lower_with_reflexive(lowering, rest, EventAmount::Counted);
+    lowering.replaced_recipient = false;
+    lowering.replaced_player = false;
+    let lowered = lowered?;
+    let rule = super::damage_rule::lower(lowering, event, DamageChange::CancelForBody, None)?;
+    let NodeAbility::Static(mut node) = rule else {
+        return Err(lowering.refuse(
+            "ReplacementEvent",
+            event,
+            NodeCapability::Engine("no damage rule for this event"),
+        ));
+    };
+    node.event_body = Some(Box::new(lowered));
+    Ok(NodeAbility::Static(node))
+}
+
 /// Whether a body reads "that many", the damage itself. "For each damage
 /// prevented this way" names the prevention instead.
 #[derive(Default)]
@@ -496,6 +527,8 @@ fn body(
         tokens: lowered.tokens.clone(),
         event_amount_read: lowered.event_amount_read,
         counts_damaged_players: lowered.counts_damaged_players,
+        // "That player", whom the record of the body holds.
+        event_player: lowered.event_player.filter(|_| lowering.replaced_player),
         scheduled: lowered
             .scheduled
             .clone()

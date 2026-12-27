@@ -210,6 +210,12 @@ impl vizier_engine::damage_interception::Rules for Rules<'_, '_> {
                 apply,
             )?;
         }
+        super::damage_rule::note_replaced(
+            self.query,
+            self.progress,
+            &prior_damage,
+            candidate.interception,
+        )?;
         if candidate.kind == crate::DamageInterceptionKind::Redirection {
             super::damage_rule::follow_redirection(
                 &mut self.progress.consumed,

@@ -1346,6 +1346,12 @@ message EvaluationDamageProgress {
   repeated EvaluationDamageCounter counters = 4;
   repeated EvaluationDamageLifeGain life_gains = 5;
   uint32 choices_applied = 6;
+  repeated EvaluationDamageReplaced replaced = 176;
+}
+
+message EvaluationDamageReplaced {
+  StoredDamageInterception interception = 1;
+  sint64 amount = 2;
 }
 
 message EvaluationDamageEffect {

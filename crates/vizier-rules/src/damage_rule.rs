@@ -40,6 +40,9 @@ pub enum DamageChange {
     /// An amount below the power of the rule's source becomes that power
     /// (rule 614.1a). The reader of the rule binds it to a `Set`.
     RaiseToSourcePower,
+    /// The damage is not dealt, and the body of the ability runs in place of
+    /// it for the amount (rule 614.1a). This is not prevention.
+    CancelForBody,
 }
 
 /// What a change does to one positive amount.
@@ -70,7 +73,8 @@ impl DamageChange {
             | Self::HalveRoundedDown
             | Self::Cancel
             | Self::Set(_)
-            | Self::RaiseToSourcePower => false,
+            | Self::RaiseToSourcePower
+            | Self::CancelForBody => false,
         }
     }
 
@@ -93,7 +97,7 @@ impl DamageChange {
             Self::Subtract(less) => Replace(amount.checked_sub(i64::from(less))?.max(0)),
             Self::HalveRoundedUp => Replace(amount / 2 + amount % 2),
             Self::HalveRoundedDown => Replace(amount / 2),
-            Self::Cancel => Replace(0),
+            Self::Cancel | Self::CancelForBody => Replace(0),
             Self::Set(dealt) => Replace(i64::from(dealt)),
             Self::RaiseToSourcePower => return None,
         })
@@ -111,7 +115,8 @@ impl DamageChange {
             | Self::Cancel
             | Self::PreventAllForBody
             | Self::PreventAllForBodyOfDamage
-            | Self::RaiseToSourcePower => true,
+            | Self::RaiseToSourcePower
+            | Self::CancelForBody => true,
             Self::Prevent(count)
             | Self::PreventAllBut(count)
             | Self::Add(count)
@@ -139,6 +144,7 @@ impl DamageChange {
             Self::PreventAllForBodyOfDamage => (14, 0),
             Self::Set(dealt) => (15, dealt),
             Self::RaiseToSourcePower => (16, 0),
+            Self::CancelForBody => (36, 0),
         }
     }
 
@@ -160,6 +166,7 @@ impl DamageChange {
             (14, 0) => Some(Self::PreventAllForBodyOfDamage),
             (15, dealt) => Some(Self::Set(dealt)),
             (16, 0) => Some(Self::RaiseToSourcePower),
+            (36, 0) => Some(Self::CancelForBody),
             _ => None,
         }
     }
@@ -406,7 +413,9 @@ impl<I> DamageRule<I> {
         self.counters.is_some()
             || matches!(
                 self.change,
-                DamageChange::PreventAllForBody | DamageChange::PreventAllForBodyOfDamage
+                DamageChange::PreventAllForBody
+                    | DamageChange::PreventAllForBodyOfDamage
+                    | DamageChange::CancelForBody
             )
     }
 

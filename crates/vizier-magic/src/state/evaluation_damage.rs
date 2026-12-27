@@ -55,6 +55,8 @@ pub struct DamagePreventionProgress {
     pub counter_changes: BTreeMap<(ObjectId, CounterKindId), (CheckedI64, CheckedI64)>,
     pub life_gains: BTreeMap<PlayerId, CheckedI64>,
     pub choices_applied: u32,
+    /// The damage that each rule with a body in its place has taken away.
+    pub replaced: BTreeMap<DamageInterception, CheckedI64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -74,6 +76,7 @@ impl DamagePreventionProgress {
             counter_changes: BTreeMap::new(),
             life_gains: BTreeMap::new(),
             choices_applied: 0,
+            replaced: BTreeMap::new(),
         }
     }
 
@@ -84,6 +87,7 @@ impl DamagePreventionProgress {
             self.effects.len(),
             self.counter_changes.len(),
             self.life_gains.len(),
+            self.replaced.len(),
             self.damage.assignments.len(),
             self.damage.prevention.len(),
         ]
@@ -174,6 +178,9 @@ impl DamagePreventionProgress {
                 .life_gains
                 .values()
                 .all(|amount| *amount > CheckedI64::ZERO)
+            && self.replaced.iter().all(|(interception, amount)| {
+                *amount > CheckedI64::ZERO && self.consumed.contains(interception)
+            })
     }
 }
 
@@ -213,6 +220,15 @@ impl CanonicalEncode for DamagePreventionProgress {
             hash.i64(amount.get());
         }
         hash.u32(self.choices_applied);
+        // Only a game with a rule that runs a body in place of damage has
+        // rows, so that other games keep their hashes.
+        if !self.replaced.is_empty() {
+            super::hash::hash_len(hash, self.replaced.len());
+            for (interception, amount) in &self.replaced {
+                hash.value(interception);
+                hash.i64(amount.get());
+            }
+        }
     }
 }
 
