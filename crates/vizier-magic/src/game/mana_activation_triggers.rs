@@ -943,11 +943,11 @@ fn matching_sources(
                 }
             };
             if trigger.condition_program.is_some()
-                && !super::trigger_condition::event::holds_at(
+                && !condition_holds(
                     query,
                     (&ObjectReference::Live(*source), controller),
                     ability,
-                    &[TypedValue::Player(captured_player)],
+                    captured_player,
                 )?
             {
                 continue;
@@ -1037,23 +1037,26 @@ fn matches_activation(
         }
         _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
     };
-    let supported =
-        trigger.condition_program.is_none_or(|id| {
-            query.pack.catalog().program(id).is_some_and(|program| {
-                program.kind == vizier_rules::ProgramKind::TriggerEventCondition
-            })
-        }) && trigger.step.is_none()
-            && matches!(
-                trigger.from_zone,
-                None | Some(vizier_content_magic::AbilityZone::Battlefield)
+    let supported = trigger.condition_program.is_none_or(|id| {
+        query.pack.catalog().program(id).is_some_and(|program| {
+            matches!(
+                program.kind,
+                vizier_rules::ProgramKind::TriggerEventCondition
+                    | vizier_rules::ProgramKind::TriggerCondition
             )
-            && trigger.to_zone.is_none()
-            && trigger.source_tap_condition == SourceTapCondition::Any
-            && !trigger.exclude_source
-            && matches!(
-                trigger.subject,
-                TriggerSubject::Any | TriggerSubject::Source | TriggerSubject::AttachedObject
-            );
+        })
+    }) && trigger.step.is_none()
+        && matches!(
+            trigger.from_zone,
+            None | Some(vizier_content_magic::AbilityZone::Battlefield)
+        )
+        && trigger.to_zone.is_none()
+        && trigger.source_tap_condition == SourceTapCondition::Any
+        && !trigger.exclude_source
+        && matches!(
+            trigger.subject,
+            TriggerSubject::Any | TriggerSubject::Source | TriggerSubject::AttachedObject
+        );
     if !supported {
         return Err(EngineFault::TriggerConditionProgramUnhandled);
     }
@@ -1093,6 +1096,27 @@ fn matches_activation(
         && activation_matches
         && controller_matches
         && subject_matches)
+}
+
+/// Whether the condition of an activation trigger holds as the activation is
+/// observed. A trigger that uses the stack tests an intervening "if" with the
+/// other observed triggers and again as it resolves (rule 603.4). A triggered
+/// mana ability does not use the stack (rule 605.4a), so this is its one test.
+fn condition_holds(
+    query: RulesQuery<'_>,
+    (source, controller): (&ObjectReference, PlayerId),
+    ability: &AbilityDefinition,
+    player: PlayerId,
+) -> Result<bool, EngineFault> {
+    let captured = [TypedValue::Player(player)];
+    let event_holds =
+        super::trigger_condition::event::holds_at(query, (source, controller), ability, &captured)?;
+    if !event_holds || !is_triggered_mana_ability(ability) {
+        return Ok(event_holds);
+    }
+    super::trigger_condition::boundary_holds_with_captures(
+        query, source, controller, ability, &captured,
+    )
 }
 
 fn is_triggered_mana_ability(ability: &AbilityDefinition) -> bool {
