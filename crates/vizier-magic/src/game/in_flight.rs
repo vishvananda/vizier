@@ -245,7 +245,12 @@ impl RuleReplacementSelection {
             (RuleReplacementProposal::LifeGain { amount, .. }, Some(option), None) => {
                 *amount > 0
                     && option.id != 0
-                    && option.kind == crate::ReplacementChoiceKind::LifeGainWithDraw
+                    && matches!(
+                        option.kind,
+                        crate::ReplacementChoiceKind::LifeGainWithDraw
+                            | crate::ReplacementChoiceKind::LifeGainAsLoss
+                            | crate::ReplacementChoiceKind::LifeGainPrevented
+                    )
                     && option.source.is_some()
             }
             (RuleReplacementProposal::CountedEvent { .. }, Some(option), None) => {
