@@ -939,7 +939,8 @@ pub(super) fn predicate_matches<'a>(
             TargetPredicate::OpponentPlayer | TargetPredicate::OpponentPlayerOrPlaneswalker,
             crate::state::TargetRef::Player(player),
         ) => {
-            engine.player(*player).is_some()
+            // A player who left the game is no legal target (rule 800.4a).
+            engine.player_is_playing(*player)
                 && engine.players_are_opponents(source_controller, *player)
         }
         (
