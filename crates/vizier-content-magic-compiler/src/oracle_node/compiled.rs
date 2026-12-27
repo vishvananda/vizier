@@ -814,6 +814,68 @@ fn per_event(group: &NodeGroup) -> Option<Vec<NodeGroup>> {
     )
 }
 
+/// These keywords have typed renderers that validate their programs and
+/// supply the standard reminder text.
+fn renders_from_program(mechanic_id: Option<&str>, kind: GroupKind, keyword: &str) -> bool {
+    matches!(
+        mechanic_id,
+        Some(
+            "craft.return_transformed"
+                | "copy.enter_as_copy_with_exceptions"
+                | "copy.upkeep_recopy_with_exceptions"
+                | "amplify.entry"
+                | "trigger.gift_entry"
+                | "trigger.attached_creature_and_aura_return_next_end_step"
+                | "attachment.reconfigure_attach"
+                | "attachment.reconfigure_detach"
+                | "station.grant"
+                | "station.continuation.grant"
+                | "continuous.attached_object_animation"
+                | "continuous.attached_land_animation"
+        )
+    ) || matches!(
+        (kind, keyword),
+        (
+            GroupKind::Mechanic,
+            "Scavenge"
+                | "Outlast"
+                | "Conspire"
+                | "Replicate"
+                | "Graft"
+                | "Increment"
+                | "Riot"
+                | "Tribute"
+                | "Devour"
+                | "Sunburst"
+                | "Mentor"
+                | "Decayed"
+                | "Enlist"
+                | "Living weapon"
+                | "For Mirrodin!"
+                | "Battle cry"
+                | "Vanishing"
+                | "Myriad"
+                | "Mobilize"
+                | "Extort"
+                | "Reinforce"
+                | "Champion"
+                | "Embalm"
+                | "Eternalize"
+                | "Transmute"
+                | "Melee"
+                | "Training"
+                | "Dethrone"
+                | "Provoke"
+                | "Firebending"
+                | "Afflict"
+                | "Annihilator"
+                | "Ravenous"
+        ) | (GroupKind::Cast, "Blitz" | "Warp")
+            | (GroupKind::Keyword, "Backup")
+            | (GroupKind::Station, "Station")
+    )
+}
+
 /// The compiled abilities of a group. The first printed part
 /// links the ability it schedules, which is a definition of the card but
 /// not an intrinsic one (rule 603.7). An internal ability has no text of
@@ -996,65 +1058,7 @@ fn group_abilities(
             // A keyword whose number the card defines keeps the printed
             // line: the renderers below state only a printed number.
             let printed_line = reads_number.then(|| ability.display.clone());
-            // These keywords have typed renderers that validate
-            // their programs and supply the standard reminder text.
-            if matches!(
-                part.mechanic_id,
-                Some(
-                    "craft.return_transformed"
-                        | "copy.enter_as_copy_with_exceptions"
-                        | "copy.upkeep_recopy_with_exceptions"
-                        | "amplify.entry"
-                        | "trigger.gift_entry"
-                        | "trigger.attached_creature_and_aura_return_next_end_step"
-                        | "attachment.reconfigure_attach"
-                        | "attachment.reconfigure_detach"
-                        | "station.grant"
-                        | "station.continuation.grant"
-                        | "continuous.attached_object_animation"
-                        | "continuous.attached_land_animation"
-                )
-            ) || matches!(
-                (group.kind, group.keyword),
-                (
-                    GroupKind::Mechanic,
-                    "Scavenge"
-                        | "Outlast"
-                        | "Conspire"
-                        | "Replicate"
-                        | "Graft"
-                        | "Increment"
-                        | "Riot"
-                        | "Tribute"
-                        | "Devour"
-                        | "Sunburst"
-                        | "Mentor"
-                        | "Decayed"
-                        | "Enlist"
-                        | "Living weapon"
-                        | "For Mirrodin!"
-                        | "Battle cry"
-                        | "Vanishing"
-                        | "Myriad"
-                        | "Mobilize"
-                        | "Extort"
-                        | "Reinforce"
-                        | "Champion"
-                        | "Embalm"
-                        | "Eternalize"
-                        | "Transmute"
-                        | "Melee"
-                        | "Training"
-                        | "Dethrone"
-                        | "Provoke"
-                        | "Firebending"
-                        | "Afflict"
-                        | "Annihilator"
-                        | "Ravenous"
-                ) | (GroupKind::Cast, "Blitz" | "Warp")
-                    | (GroupKind::Keyword, "Backup")
-                    | (GroupKind::Station, "Station")
-            ) {
+            if renders_from_program(part.mechanic_id, group.kind, group.keyword) {
                 ability.display = None;
             }
             if let Some(line) = printed_line {
