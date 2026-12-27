@@ -84,3 +84,13 @@ fn a_kicker_cost_of_mana_and_a_component() {
         NodeCapability::Engine("a kicker cost with X beside a component"),
     );
 }
+
+#[test]
+fn each_player_has_hexproof() {
+    lowers("Enchantment", "Players have hexproof.");
+    refuses(
+        "Enchantment",
+        "Your opponents have hexproof.",
+        NodeCapability::Engine("hexproof of this player set"),
+    );
+}

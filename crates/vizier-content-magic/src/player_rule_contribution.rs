@@ -130,6 +130,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | StaticRestriction::PlayersCantPlayLands
             | StaticRestriction::ControllerDamageKeepsLife
             | StaticRestriction::ControllerHasHexproof
+            | StaticRestriction::PlayersHaveHexproof
             | StaticRestriction::ControllerIgnoresOpponentsHexproof
             | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
             | StaticRestriction::ControllerHasShroud

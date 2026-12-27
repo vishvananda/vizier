@@ -375,6 +375,7 @@ fn backlog_action_and_restriction_tags_remain_stable() {
         (RestrictionKind::RevealLibraryTop, 118),
         (RestrictionKind::Companion, 120),
         (RestrictionKind::ControllerHasHexproof, 121),
+        (RestrictionKind::PlayersHaveHexproof, 162),
         (RestrictionKind::CantBeBlockedByLowerPower, 122),
         (RestrictionKind::PlayLandsFromGraveyard, 128),
         (RestrictionKind::IncreaseLifeGain, 130),

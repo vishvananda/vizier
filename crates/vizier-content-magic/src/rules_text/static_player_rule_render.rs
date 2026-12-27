@@ -12,6 +12,8 @@ pub(super) fn render(
         }
         StaticRestriction::ControllerDamageKeepsLife => "Damage doesn't cause you to lose life.",
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
+        StaticRestriction::PlayersHaveHexproof => "Players have hexproof.",
+        StaticRestriction::PlayersHandsRevealed => "Players play with their hands revealed.",
         StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof => {
             "You can target creatures of opponents as though they didn't have hexproof."
         }
