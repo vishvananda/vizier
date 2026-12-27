@@ -768,7 +768,16 @@ fn name_alternative(
                 scope,
                 pair,
                 (first, None, Asked::Before),
-                &|lowering, scope| consequence(lowering, scope, "then", outcomes(pair).0),
+                &|lowering, scope| {
+                    // Only one alternative is paid, so each can create the
+                    // same ability.
+                    super::super::forage::one_creation(
+                        lowering,
+                        scope,
+                        pair.cost,
+                        |lowering, scope| consequence(lowering, scope, "then", outcomes(pair).0),
+                    )
+                },
                 &|lowering, scope| consequence(lowering, scope, "otherwise", outcomes(pair).1),
             )
         },
