@@ -446,7 +446,10 @@ impl ObservedPermanent {
         // read the predecessor without a live battlefield test (603.10a).
         let targeted_death = spec.event == TriggerEventKind::ZoneChange
             && spec.from_zone == Some(AbilityZone::Battlefield)
-            && spec.to_zone == Some(AbilityZone::Graveyard)
+            // A sacrificed permanent is one too, wherever it went.
+            && (spec.to_zone == Some(AbilityZone::Graveyard)
+                || spec.to_zone.is_none()
+                    && spec.zone_change_reason == crate::ZoneChangeReasonFilter::Sacrifice)
             && spec.additional_events.is_empty()
             && announcement.targets.len() == 1;
         // The zone successor contract binds announced targets beside the
