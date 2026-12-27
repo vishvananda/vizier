@@ -336,6 +336,62 @@ fn about_source(condition: &ir::Condition) -> Option<ir::ObjectFilter> {
     Some(filter.clone())
 }
 
+/// "When it enters, draw a card. If it entered from your library or was cast
+/// from your library, draw two cards instead." The fact of the arrival never
+/// changes (rule 400.7d), so the branch is two abilities with opposite "if"
+/// conditions, of which exactly one triggers.
+pub(super) fn entry_branches(ability: &ir::Ability) -> Option<[ir::Ability; 2]> {
+    let ir::Ability::Triggered {
+        announcement,
+        event,
+        intervening_if: None,
+        limits:
+            limits @ ir::TriggerLimits {
+                per_turn: None,
+                total: None,
+            },
+        body,
+    } = ability
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::If {
+            condition,
+            then,
+            otherwise,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter: ir::ObjectFilter::AnyOf(parts),
+    } = condition
+    else {
+        return None;
+    };
+    if arrived(parts).is_none()
+        || otherwise.instructions.is_empty()
+        || !announcement.targets.is_empty()
+        || announcement.modes.is_some()
+    {
+        return None;
+    }
+    let branch = |condition: ir::Condition, body: &ir::Program| ir::Ability::Triggered {
+        announcement: announcement.clone(),
+        event: event.clone(),
+        intervening_if: Some(condition),
+        limits: limits.clone(),
+        body: body.clone(),
+    };
+    Some([
+        branch(condition.clone(), then),
+        branch(ir::Condition::Not(Box::new(condition.clone())), otherwise),
+    ])
+}
+
 /// "If it entered from your graveyard or you cast it from your graveyard"
 /// (CR 400.7d): both halves name one zone of the same players.
 fn arrived(parts: &[ir::ObjectFilter]) -> Option<CastFact> {

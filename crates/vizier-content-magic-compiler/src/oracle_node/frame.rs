@@ -625,6 +625,18 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
             }
         }
         ir::Ability::Activated { .. } => super::cost_alternatives::activated(lowering, ability),
+        ir::Ability::Triggered { .. } if super::cast_facts::entry_branches(ability).is_some() => {
+            let branches = super::cast_facts::entry_branches(ability);
+            let parts = branches
+                .iter()
+                .flatten()
+                .map(|branch| {
+                    let node = lower_triggered(lowering, branch, false)?;
+                    Ok(super::group::part(node, super::group::PartRole::Printed))
+                })
+                .collect::<Lowered<Vec<_>>>()?;
+            Ok(super::group::printed_parts(parts))
+        }
         ir::Ability::Triggered { .. } => {
             let first = super::command_card::first_upkeep(lowering, ability);
             let ability = first.as_ref().unwrap_or(ability);
