@@ -906,7 +906,10 @@ impl MagicEngine {
         };
         self.can_attack_base(object, player)
             && self.static_restrictions_allow_attack(object, defender, target)
-            && super::super::skip_replacement::attacker_allowed(self, object, defender)
+            // "You can't be attacked" protects the player alone, not their
+            // planeswalkers or battles (rule 508.1b).
+            && (!matches!(target, DefenderRef::Player(_))
+                || super::super::skip_replacement::attacker_allowed(self, object, defender))
             && !super::super::live_rules::prohibits_defender(self, object, defender, target)
             && crate::state::cant_attack_source_controller(
                 &self.state,
