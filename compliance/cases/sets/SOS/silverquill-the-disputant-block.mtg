@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.silverquill-the-disputant-block";
+case = "Silverquill blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Silverquill, the Disputant"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "66deb3f3-0314-427e-9cb8-6befa365ae94" as $sil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority;
+  A block [$sil -> $drake];
+}

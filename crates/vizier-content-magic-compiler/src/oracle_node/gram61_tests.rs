@@ -1,0 +1,46 @@
+//! Casualty that a rule gives to spells, and the rule for the first spell of
+//! a turn: each test states an accepted reading and a near reading that must
+//! still refuse.
+use super::context::NodeCapability;
+use super::tests::audit;
+
+fn lowers(type_line: &str, text: &str) {
+    let audits = audit(type_line, text);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{text}: {:?}",
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .collect::<Vec<_>>()
+    );
+}
+
+fn refuses(type_line: &str, text: &str, capability: NodeCapability) {
+    let audits = audit(type_line, text);
+    assert!(
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .any(|refusal| refusal.capability == capability),
+        "{text}: {:?}",
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn the_first_spell_of_a_turn_can_get_casualty() {
+    lowers(
+        "Creature \u{2014} Vampire",
+        "The first instant or sorcery spell you cast each turn has casualty 2.",
+    );
+    // A recorded cast does not keep the zone that it was cast from.
+    refuses(
+        "Enchantment",
+        "The first spell you cast from exile each turn has cascade.",
+        NodeCapability::Engine("no granted spell ability for one spell by its ordinal"),
+    );
+}

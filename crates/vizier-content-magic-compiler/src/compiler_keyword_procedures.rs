@@ -24,6 +24,10 @@ impl PaymentCapture {
             Self::Replicate(ReplicateCost::SpellMana) => {
                 hash.bytes(b"replicate-spell-mana");
             }
+            Self::Replicate(ReplicateCost::Casualty(power)) => {
+                hash.bytes(b"replicate-casualty");
+                hash.u32(u32::from(*power));
+            }
             Self::Squad(SquadCost::Mana(cost)) => {
                 hash.bytes(b"squad-mana");
                 crate::hash::hash_mana_cost(hash, cost);
@@ -46,6 +50,7 @@ impl PaymentCapture {
                 ReplicateCost::Mana(cost) => ReplicateCost::Mana(intern(cost)?),
                 ReplicateCost::Energy(n) => ReplicateCost::Energy(*n),
                 ReplicateCost::SpellMana => ReplicateCost::SpellMana,
+                ReplicateCost::Casualty(power) => ReplicateCost::Casualty(*power),
             }),
             Self::Squad(cost) => TriggerCapture::SquadPayments(match cost {
                 SquadCost::Mana(cost) => SquadCost::Mana(intern(cost)?),

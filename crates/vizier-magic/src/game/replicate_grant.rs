@@ -1,12 +1,11 @@
-//! A static rule that gives replicate to the spells of a player (rules
-//! 601.2b, 611.3 and 702.56a). The rule links the trigger of the keyword,
-//! which states the cost. The casting election offers that trigger as it
-//! offers a printed one. Equal grants of one card share the trigger, and the
-//! elected count states all their payments.
+//! A static rule that gives replicate or casualty to the spells of a player
+//! (rules 601.2b, 611.3, 702.56a and 702.153a). The rule links the trigger of
+//! the keyword, which states the cost. The casting election offers that
+//! trigger as it offers a printed replicate. Equal grants of one card share
+//! the trigger, and the elected count states all their payments. A printed
+//! casualty has its own election, so the two are paid apart (rule 702.153b).
 
 #![forbid(clippy::wildcard_enum_match_arm)]
-
-use std::collections::BTreeSet;
 
 use vizier_content_magic::{AbilityDefId, DefinitionCatalog, TriggerCapture};
 use vizier_rules::{SpellAbility, SpellChange};
@@ -28,8 +27,16 @@ pub(super) fn is_replicate(catalog: &DefinitionCatalog, id: AbilityDefId) -> boo
         })
 }
 
-/// The replicate abilities that the static rules give the spell of `subject`.
-/// One pass over the live rules, and one test of the spell for each rule.
+fn elected(change: &SpellChange) -> bool {
+    matches!(
+        change,
+        SpellChange::GrantAbility(SpellAbility::Replicate | SpellAbility::Casualty(_))
+    )
+}
+
+/// The abilities that the static rules give the spell of `subject` for an
+/// elected payment, one entry for each rule. One pass over the live rules,
+/// and one test of the spell for each rule.
 pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<AbilityDefId> {
     let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
         return Vec::new();
@@ -46,9 +53,8 @@ pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<Abil
         return Vec::new();
     };
     let query = engine.rules_query();
-    let granted = SpellChange::GrantAbility(SpellAbility::Replicate);
     let live = engine.live_static_restrictions().unwrap_or_default();
-    let rules = super::standing_spells::rules(query, &live, player, |change| *change == granted);
+    let rules = super::standing_spells::rules(query, &live, player, elected);
     if rules.is_empty() {
         return Vec::new();
     }
@@ -78,13 +84,11 @@ pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<Abil
                 player,
                 object,
                 &spell,
-                |change| *change == granted,
+                elected,
             )
             .is_empty()
         })
         .filter_map(|rule| super::standing_spells::linked_trigger(query, rule).ok())
-        .collect::<BTreeSet<_>>()
-        .into_iter()
         .collect()
 }
 

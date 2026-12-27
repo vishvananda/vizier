@@ -720,6 +720,7 @@ fn hash_spell_ability(hash: &mut CanonicalHasher, ability: &crate::SpellAbility)
         | crate::SpellAbility::Demonstrate
         | crate::SpellAbility::Ripple
         | crate::SpellAbility::Rebound => {}
+        crate::SpellAbility::Casualty(power) => hash.u32(u32::from(*power)),
     }
 }
 

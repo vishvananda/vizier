@@ -8,7 +8,9 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: TriggerCapture) {
     match capture {
         TriggerCapture::ReplicatePayments(ReplicateCost::Mana(cost))
         | TriggerCapture::SquadPayments(SquadCost::Mana(cost)) => hash.u32(cost.index()),
-        TriggerCapture::ReplicatePayments(ReplicateCost::Energy(count))
+        TriggerCapture::ReplicatePayments(
+            ReplicateCost::Energy(count) | ReplicateCost::Casualty(count),
+        )
         | TriggerCapture::SquadPayments(SquadCost::ExileGraveyard(count)) => {
             hash.u32(u32::from(count));
         }

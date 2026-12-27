@@ -38,6 +38,7 @@ mod attack;
 
 #[path = "mechanic_payment.rs"]
 mod payment;
+pub(super) use payment::granted_casualty;
 
 #[path = "mechanic_zones.rs"]
 mod zones;

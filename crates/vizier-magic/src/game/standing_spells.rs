@@ -169,12 +169,14 @@ pub(super) fn first_this_turn(
 }
 
 /// Whether each cast of a spell with this change has the trigger. A
-/// replicate triggers only for the payments that its caster elects, which
-/// `replicate_grant` offers, and a rebound triggers from exile.
+/// replicate or a casualty triggers only for the payments that its caster
+/// elects, which `replicate_grant` offers, and a rebound triggers from
+/// exile.
 fn triggers_of_the_cast(change: &SpellChange) -> bool {
     change.grants_trigger()
         && *change != SpellChange::GrantAbility(SpellAbility::Replicate)
         && *change != SpellChange::GrantAbility(SpellAbility::Rebound)
+        && !matches!(change, SpellChange::GrantAbility(SpellAbility::Casualty(_)))
 }
 
 /// The linked ability of the first static rule that gives the spells of

@@ -31,6 +31,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 SpellChange::GrantAbility(SpellAbility::Demonstrate) => ir::Mechanic::Demonstrate,
                 SpellChange::GrantAbility(SpellAbility::Ripple) => ir::Mechanic::Ripple,
                 SpellChange::GrantAbility(SpellAbility::Rebound) => ir::Mechanic::Rebound,
+                SpellChange::GrantAbility(SpellAbility::Casualty(_)) => ir::Mechanic::Casualty,
                 SpellChange::GrantAbility(
                     SpellAbility::Convoke
                     | SpellAbility::Improvise
@@ -56,6 +57,31 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
         }
     }
     keywords
+}
+
+/// The power of the casualty that the rule of `program` gives, when it gives
+/// one power.
+fn casualty_power(program: &Program) -> Option<u16> {
+    let mut powers = program
+        .operations
+        .iter()
+        .filter_map(|operation| {
+            if let Operation::ChangeSpell { changes, .. } = operation {
+                Some(changes)
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .filter_map(|change| {
+            if let SpellChange::GrantAbility(SpellAbility::Casualty(power)) = change {
+                Some(*power)
+            } else {
+                None
+            }
+        });
+    let power = powers.next()?;
+    powers.all(|other| other == power).then_some(power)
 }
 
 /// The cost of the replicate that the static ability states.
@@ -191,6 +217,22 @@ pub(super) fn link(
     } else {
         None
     };
+    if matches!(mechanic, ir::Mechanic::Casualty) {
+        let child = casualty_power(&node.program)
+            .map(super::mechanic_trigger::granted_casualty)
+            .and_then(next_spell::linked_part);
+        let Some(child) = child else {
+            return Err(lowering.refuse(
+                TYPE,
+                printed,
+                NodeCapability::Engine("power of a casualty that a rule gives"),
+            ));
+        };
+        return Ok(group::printed_parts(vec![
+            group::part(lowered, PartRole::Printed),
+            child,
+        ]));
+    }
     let granted = ir::Ability::Mechanic {
         mechanic,
         cost,

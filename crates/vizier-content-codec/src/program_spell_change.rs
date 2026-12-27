@@ -157,6 +157,7 @@ fn encode_spell_ability<E: From<CodecError>>(
         | SpellAbility::Demonstrate
         | SpellAbility::Ripple
         | SpellAbility::Rebound => {}
+        SpellAbility::Casualty(power) => encoder.u32(u32::from(*power)),
     }
     Ok(())
 }
@@ -182,6 +183,12 @@ fn decode_spell_ability<E: From<CodecError>>(
         10 => SpellAbility::Demonstrate,
         11 => SpellAbility::Ripple,
         12 => SpellAbility::Rebound,
+        32 => {
+            let power = decoder.u32()?;
+            SpellAbility::Casualty(
+                u16::try_from(power).map_err(|_| unknown::<E>("casualty_power", 0))?,
+            )
+        }
         tag => return Err(unknown::<E>("spell_ability", tag)),
     })
 }

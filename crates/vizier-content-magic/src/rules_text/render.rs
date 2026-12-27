@@ -666,7 +666,12 @@ impl<'a> RulesTextRenderer<'a> {
         if mechanic == "combat.ninjutsu" {
             return self.render_ninjutsu(&canonical, ability);
         }
-        if mechanic == "keyword.casualty" {
+        if mechanic == "keyword.casualty"
+            && !matches!(
+                ability.trigger.as_ref().map(|t| t.captures.as_slice()),
+                Some([crate::TriggerCapture::ReplicatePayments(_)])
+            )
+        {
             return self.render_casualty(&canonical, ability);
         }
         if mechanic == "keyword.storm" {
