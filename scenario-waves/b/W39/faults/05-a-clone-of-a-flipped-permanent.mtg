@@ -1,0 +1,24 @@
+compliance = 5;
+id = "fault.w39.a_clone_of_a_flipped_permanent";
+case = "A Clone of a flipped permanent is an unflipped copy of the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.2", "110.5"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana B = {};
+mana A = { black: 1, blue: 1, colorless: 4 };
+card oracle "45c8e860-5ce5-4a1c-aebe-97ddffcb2f74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+A activate $card ability printed 1 targeting B;
+A cast $clone hold;
+A pass priority;
+B pass priority;
+A choose for $clone choice 0 = $card;
+}

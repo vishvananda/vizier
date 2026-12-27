@@ -1,0 +1,18 @@
+compliance = 5;
+id = "fault.w39.mox_diamond_without_a_land_under_doubling_season";
+case = "Mox Diamond is put into the graveyard while Doubling Season is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.6", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f3c5978a-70fa-431f-933b-b954bd0db0ea" as $card { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

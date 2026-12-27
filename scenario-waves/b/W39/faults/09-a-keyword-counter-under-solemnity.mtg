@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w39.a_keyword_counter_under_solemnity";
+case = "Leatherhead enters without her hexproof counter while Solemnity is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.6", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, blue: 2, colorless: 5};
+  mana B = {green: 2, blue: 2, colorless: 5};
+  card oracle "ee9b606a-a1fe-43c8-84d0-9bf7b012cc75" as $card { owner = A; zone = hand; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}
