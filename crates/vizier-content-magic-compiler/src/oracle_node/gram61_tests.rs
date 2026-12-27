@@ -37,10 +37,14 @@ fn the_first_spell_of_a_turn_can_get_casualty() {
         "Creature \u{2014} Vampire",
         "The first instant or sorcery spell you cast each turn has casualty 2.",
     );
-    // A recorded cast does not keep the zone that it was cast from.
-    refuses(
+    lowers(
         "Enchantment",
         "The first spell you cast from exile each turn has cascade.",
+    );
+    // A recorded cast names no owner of the graveyard that it left.
+    refuses(
+        "Enchantment",
+        "The first spell you cast from your graveyard each turn has cascade.",
         NodeCapability::Engine("no granted spell ability for one spell by its ordinal"),
     );
 }

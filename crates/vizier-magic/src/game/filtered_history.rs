@@ -725,6 +725,7 @@ pub(super) fn cast_earlier(
     inputs: &[PredicateInput<'_>],
     substitutions: &[TextWordSubstitution],
     own: Option<ObjectId>,
+    from: Option<HistoryZone>,
 ) -> Option<bool> {
     let mut facts = super::turn_history::this_turn(query);
     while let Some(kind) = facts.next() {
@@ -735,6 +736,7 @@ pub(super) fn cast_earlier(
             || change.departed
             || change.attacked
             || change.controller != Some(caster)
+            || from.is_some() && change.from != from
         {
             continue;
         }

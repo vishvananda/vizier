@@ -858,7 +858,7 @@ fn awaits_first_spell(
             query,
             live,
             caster,
-            predicate.as_ref(),
+            (predicate.as_ref(), None),
             words,
             None,
         )
