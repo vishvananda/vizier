@@ -129,7 +129,7 @@ where
     }
 
     /// `own` with what the battlefield gives the entrant (rule 614.12).
-    fn entering(
+    pub(in crate::game) fn entering(
         &self,
         view: &MagicEngine,
         own: Vec<vizier_content_magic::AbilityDefId>,
