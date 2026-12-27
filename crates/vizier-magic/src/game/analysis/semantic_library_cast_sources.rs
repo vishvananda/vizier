@@ -341,8 +341,10 @@ impl SemanticReferenceGraph {
                 .iter()
                 .any(|card| {
                     card.handle == source
-                        && card.owner == owner
-                        && (card.depth == 0 || self.resolving.is_some())
+                        // A resolving instruction can offer the card of
+                        // another player (rule 608.2g).
+                        && (card.owner == owner && card.depth == 0
+                            || self.resolving.is_some())
                 })
                 .then_some((source, owner, back))
         })

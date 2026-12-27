@@ -4,7 +4,7 @@ case = "The player who cast the Adventure of another player's card may cast the 
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["gram58"];
+tags = ["boundary:recipient-root-order", "gram58", "persistence:gram58-adventure_caster_may_cast_the_card"];
 covers = ["715.3d"];
 
 state {
@@ -18,6 +18,7 @@ state {
 actions {
 A cast $card targeting B;
 A choose for $card choice 0 = $stomp;
+checkpoint;
 A choose for $stomp choice 0 = B;
 A pass priority; B pass priority;
 A cast $stomp;
