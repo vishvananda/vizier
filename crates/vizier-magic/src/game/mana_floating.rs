@@ -157,7 +157,7 @@ pub(super) fn applies_in_full(
 /// payment.
 fn flexibility(unit: &ManaUnit) -> (bool, bool, bool) {
     (
-        unit.restrictions.is_empty() && unit.cast_only.is_none(),
+        !unit.is_restricted() && unit.cast_only.is_none(),
         unit.kind != ManaKind::Colorless,
         unit.snow,
     )

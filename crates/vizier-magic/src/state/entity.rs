@@ -658,6 +658,20 @@ pub struct ManaUnit {
     pub expires: ManaExpiry,
 }
 
+impl ManaUnit {
+    /// Whether a rule limits what this mana can pay for (rule 106.6). The
+    /// mark of what produced the mana limits nothing.
+    #[must_use]
+    pub fn is_restricted(&self) -> bool {
+        self.restrictions.iter().any(|restriction| {
+            !matches!(
+                restriction.definition(),
+                Some(vizier_content_magic::ManaSpendRestrictionDefinition::ProducedBy(_))
+            )
+        })
+    }
+}
+
 /// A spending restriction fixed when the mana was produced.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ManaCastRestriction<O = ObjectReference> {

@@ -65,7 +65,7 @@ pub(super) fn plans(
                 .mana_unit(activation)
                 .ok_or(SimulationError::Construction)?;
             if unit.amount.get() != 1
-                || !unit.restrictions.is_empty()
+                || unit.is_restricted()
                 || unit.cast_only.is_some()
                 || !unit.riders.is_empty()
                 || unit.snow

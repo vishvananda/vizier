@@ -97,7 +97,7 @@ fn unit_kind(
         .mana_unit(activation)
         .ok_or(SimulationError::Construction)?;
     if unit.amount != 1.into()
-        || !unit.restrictions.is_empty()
+        || unit.is_restricted()
         || unit.cast_only.is_some()
         || !unit.riders.is_empty()
         || unit.snow

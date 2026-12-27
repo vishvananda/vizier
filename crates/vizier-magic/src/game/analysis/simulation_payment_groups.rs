@@ -294,7 +294,7 @@ fn source_facts(
         return Ok(None);
     };
     if unit.amount.get() != 1
-        || !unit.restrictions.is_empty()
+        || unit.is_restricted()
         || !unit.riders.is_empty()
         || unit.snow
         || unit.expires != ManaExpiry::Step
