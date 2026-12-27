@@ -305,6 +305,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         ),
         QueryKind::ConjuredSince => state_query(&[ValueType::Int], ValueType::ObjectSet),
         QueryKind::IntensityAdded => state_query(&[ValueType::Object], ValueType::Int),
+        QueryKind::AttachedObjects => state_query(&[ValueType::Object], ValueType::ObjectSet),
         QueryKind::ConjureMark
         | QueryKind::CreaturesDiedThisTurn
         | QueryKind::SpellManaColorsSpent
