@@ -336,6 +336,10 @@ impl<'a> Watcher<'a> {
                 AttackGroupDefenders::Enchanted => matches!(&self.source,
                     ObjectReference::Live(aura)
                         if self.query.attached_player(*aura) == Some(player)),
+                AttackGroupDefenders::Initiative => {
+                    crate::state::initiative::holder_in_game(self.query.active_game())
+                        .is_ok_and(|holder| holder == Some(player))
+                }
             };
             if !watched || !self.describes(*attacker) {
                 continue;

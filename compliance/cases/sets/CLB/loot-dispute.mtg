@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.CLB.loot-dispute";
+case = "Loot Dispute takes the initiative with a Treasure and makes a Treasure for an attack on the player who has the initiative";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Loot Dispute"];
+covers = ["508.1", "603.2", "726.1", "726.2", "726.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { white: 1 };
+  card oracle "7c885698-69f2-44b5-abfe-9a2833822794" as $loot { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b" as $hunter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aland; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+  A cast $loot hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $loot choice 0 = dungeon "Undercity";
+  A pass priority;
+  B pass priority;
+  A choose for $created_ability_1 choice 0 = $aland;
+  A pass priority;
+  B cast $shift targeting $hunter;
+  B choose for $hunter choice 0 = dungeon "Undercity";
+  A pass priority;
+  B pass priority;
+  B choose for $created_ability_1 choice 0 = $land;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+}

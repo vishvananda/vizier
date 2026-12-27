@@ -245,6 +245,9 @@ pub enum AttackGroupDefenders {
     /// Each attacked player who has less life than the player who attacks,
     /// read once as attackers are declared (rule 603.2).
     PlayersWithLessLife,
+    /// The attacked player who has the initiative, read once as attackers
+    /// are declared (rules 508.3b and 726).
+    Initiative,
 }
 
 impl AttackGroupDefenders {
@@ -260,6 +263,7 @@ impl AttackGroupDefenders {
             Self::ControllersPlaneswalkersTogether => 25,
             Self::ControllerTogether => 26,
             Self::PlayersWithLessLife => 27,
+            Self::Initiative => 28,
         }
     }
 
@@ -275,6 +279,7 @@ impl AttackGroupDefenders {
             25 => Some(Self::ControllersPlaneswalkersTogether),
             26 => Some(Self::ControllerTogether),
             27 => Some(Self::PlayersWithLessLife),
+            28 => Some(Self::Initiative),
             _ => None,
         }
     }

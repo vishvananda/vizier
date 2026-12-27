@@ -705,7 +705,10 @@ fn defender_groups(
         // A planeswalker is no player, so "that player or planeswalker" stays
         // unnamed.
         // Several players can be attacked in one group of all of them.
-        (watched == AttackGroupDefenders::Enchanted || own && !planeswalkers && !together)
+        (matches!(
+            watched,
+            AttackGroupDefenders::Enchanted | AttackGroupDefenders::Initiative
+        ) || own && !planeswalkers && !together)
             .then_some(crate::TriggerCapture::DefendingPlayer)
     };
     let mut group = spec(
@@ -741,6 +744,11 @@ fn watched_players(
         && !planeswalkers
     {
         Ok(AttackGroupDefenders::Enchanted)
+    } else if let ir::PlayerSet::One(ir::PlayerRef::Holder(holder)) = players
+        && matches!(holder, ir::Designation::Initiative)
+        && !planeswalkers
+    {
+        Ok(AttackGroupDefenders::Initiative)
     } else {
         Err(lowering.refuse(
             "PlayerSet",

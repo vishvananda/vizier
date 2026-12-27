@@ -25,3 +25,11 @@ fn an_attached_activation_offers_a_payment_to_copy_the_ability() {
          may pay {1}. If you do, copy that ability. You may choose new targets for the copy.",
     ));
 }
+
+#[test]
+fn an_attack_on_the_player_with_the_initiative_is_a_group() {
+    assert!(lowers(
+        "Enchantment",
+        "Whenever you attack the player who has the initiative, create a Treasure token.",
+    ));
+}
