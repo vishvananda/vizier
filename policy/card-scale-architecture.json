@@ -1277,11 +1277,12 @@
         "id": "ActionKind::prefix:Move",
         "members": [
           "MoveAttachedObject",
+          "MoveChosenCounters",
           "MoveHandsToLibraries",
           "MoveResolvingSpell",
           "MoveTargetsToRegionInChosenOrder"
         ],
-        "reason": "MoveResolvingSpell moves the resolving spell now, in place of its move to the graveyard (rule 608.2n). The other kinds move an attached object, whole hands, or announced targets in a chosen order."
+        "reason": "MoveResolvingSpell moves the resolving spell now, in place of its move to the graveyard (rule 608.2n). MoveChosenCounters moves counters that a player numbers (rule 122.5) and shares only the word. The other kinds move an attached object, whole hands, or announced targets in a chosen order."
       },
       {
         "id": "ActionKind::prefix:Offer",
@@ -1342,6 +1343,15 @@
           "PutTurnedFaceUpCounters"
         ],
         "reason": "PutAttackingPlayer names the player that the creature attacks, PutAttackingWithChoice asks for the player or permanent, and PutTappedAttacking takes the attacked player from the returned attacker (rule 508.4a). The three are candidates to merge with the attacked player as an operand."
+      },
+      {
+        "id": "ActionKind::prefix:Remove",
+        "members": [
+          "RemoveAllCountersFromObject",
+          "RemoveChosenCounters",
+          "RemoveSuspectedObject"
+        ],
+        "reason": "RemoveAllCountersFromObject removes each counter of one object and asks nobody. RemoveChosenCounters removes the numbers of counters that a player states as the instruction resolves (rule 608.2d); with a fixed answer it could express the first one, so the first is a candidate to remove. RemoveSuspectedObject ends a status and shares only the word."
       },
       {
         "id": "ActionKind::prefix:Repeat",
