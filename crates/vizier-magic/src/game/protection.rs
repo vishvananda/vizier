@@ -904,6 +904,13 @@ pub(super) fn prevent_damage(
                                 object,
                                 &assignment.source,
                             )?
+                            // "Damage that would be dealt to that creature
+                            // can't be prevented" (rule 615.12).
+                            && !super::rule_query_effect::restricts_object(
+                                query,
+                                super::rule_query_effect::CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT,
+                                object,
+                            )
                     }
                     DamageRecipient::Player { game, player, .. } => {
                         game == query.address().game && {
