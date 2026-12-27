@@ -13,6 +13,9 @@ pub const fn variable_maximum_text(maximum: crate::VariableMaximum) -> &'static 
         crate::VariableMaximum::GreatestControlledToughness => {
             "X can't be greater than the greatest toughness among creatures you control."
         }
+        crate::VariableMaximum::PlayersInGame => {
+            "X can't be greater than the number of players in the game."
+        }
     }
 }
 

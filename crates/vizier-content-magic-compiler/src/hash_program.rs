@@ -100,6 +100,7 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
         None => 0,
         Some(crate::VariableMaximum::ControlledSnowLands) => 1,
         Some(crate::VariableMaximum::GreatestControlledToughness) => 2,
+        Some(crate::VariableMaximum::PlayersInGame) => 3,
     });
     hash_len(hash, value.targets.len());
     for target in &value.targets {

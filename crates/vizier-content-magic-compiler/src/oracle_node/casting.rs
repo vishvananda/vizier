@@ -70,6 +70,20 @@ pub(crate) fn defines_x(requirement: &ir::Condition) -> bool {
     true
 }
 
+/// "X can't be greater than the number of players in the game."
+fn limits_x_to_players(condition: &ir::Condition) -> bool {
+    matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::AnnouncedX,
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::LessOrEqual,
+                value: ir::Expr::CountPlayers(ir::PlayerSet::All),
+            },
+        }
+    )
+}
+
 /// "X can't be greater than the greatest toughness among creatures you
 /// control."
 fn limits_x_to_greatest_toughness(condition: &ir::Condition) -> bool {
@@ -459,6 +473,9 @@ pub(super) fn lower(
                 crate::VariableMaximum::GreatestControlledToughness,
             )))
         }
+        ir::CastingRule::Require(condition) if limits_x_to_players(condition) => Ok(face_rule(
+            NodeDeclaration::Maximum(crate::VariableMaximum::PlayersInGame),
+        )),
         ir::CastingRule::Require(condition) if defines_x(condition) => {
             Ok(face_rule(NodeDeclaration::Definition(
                 crate::VariableDefinition::OpponentGraveyardArtifactOrCreatureCards,
