@@ -31,8 +31,13 @@ pub(super) fn hash_interception(
                 hash_permanent_type(hash, *permanent_type);
             }
         }
-        StaticDamageSource::CardTypes(card_types) => {
-            hash.tag(5);
+        StaticDamageSource::CardTypes(card_types)
+        | StaticDamageSource::ChosenColorSpells(card_types) => {
+            hash.tag(if matches!(source, StaticDamageSource::CardTypes(_)) {
+                5
+            } else {
+                8
+            });
             hash.u32(u32::try_from(card_types.len()).expect("bounded card type count"));
             for card_type in card_types {
                 hash.tag(match card_type {
@@ -76,6 +81,7 @@ pub(super) fn hash_interception(
         StaticDamageOutcome::RedirectToSource => hash.tag(2),
         StaticDamageOutcome::RedirectToAttachedObject => hash.tag(5),
         StaticDamageOutcome::RedirectToAttachedObjectController => hash.tag(6),
+        StaticDamageOutcome::RedirectToSourceController => hash.tag(7),
         StaticDamageOutcome::ControllerLifeFloor { minimum } => {
             hash.tag(3);
             hash.i64(minimum);

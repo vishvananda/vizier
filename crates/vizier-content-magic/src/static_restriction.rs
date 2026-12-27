@@ -17,7 +17,9 @@ mod blocker_power;
 mod damage_operands;
 #[path = "static_restriction_damage_validation.rs"]
 mod damage_validation;
-pub use damage_operands::{PERMANENT_DAMAGE_SOURCE_BIT, UNBLOCKED_CREATURE_DAMAGE_SOURCE};
+pub use damage_operands::{
+    CHOSEN_COLOR_SPELL_BIT, PERMANENT_DAMAGE_SOURCE_BIT, UNBLOCKED_CREATURE_DAMAGE_SOURCE,
+};
 use damage_operands::{
     decode_damage_condition, decode_damage_outcome, decode_damage_recipient, qualify_damage_source,
 };
@@ -221,6 +223,9 @@ pub enum StaticDamageSource {
     AttachedObject,
     PermanentTypes(Vec<PermanentType>),
     CardTypes(Vec<StaticDamageCardType>),
+    /// A spell of one of these card types that has the color chosen for the
+    /// rule's source.
+    ChosenColorSpells(Vec<StaticDamageCardType>),
     Subtype(String),
     BattlefieldTypes(Vec<PermanentType>),
     BattlefieldSubtype(String),
@@ -314,6 +319,8 @@ pub enum StaticDamageOutcome {
     RedirectToSource,
     RedirectToAttachedObject,
     RedirectToAttachedObjectController,
+    /// The damage is dealt to the controller of its source (rule 614.9).
+    RedirectToSourceController,
     ControllerLifeFloor {
         minimum: i64,
     },
@@ -2094,7 +2101,9 @@ fn decode_card_type_damage_restriction(
     {
         return Ok(None);
     }
-    let mask = u8::try_from(*card_types).map_err(|_| StaticRestrictionError)?;
+    let mut mask = u8::try_from(*card_types).map_err(|_| StaticRestrictionError)?;
+    let chosen_color = mask & CHOSEN_COLOR_SPELL_BIT != 0;
+    mask &= !CHOSEN_COLOR_SPELL_BIT;
     let known = [
         (1_u8, StaticDamageCardType::Instant),
         (2_u8, StaticDamageCardType::Sorcery),
@@ -2112,8 +2121,13 @@ fn decode_card_type_damage_restriction(
     if mask == 0 || mask != known_mask {
         return Err(StaticRestrictionError);
     }
+    let source = if chosen_color {
+        StaticDamageSource::ChosenColorSpells(card_types)
+    } else {
+        StaticDamageSource::CardTypes(card_types)
+    };
     Ok(Some(StaticRestriction::DamageInterception {
-        source: StaticDamageSource::CardTypes(card_types),
+        source,
         recipient: decode_damage_recipient(*recipient)?,
         condition: decode_damage_condition(*condition)?,
         outcome: decode_damage_outcome(*outcome, *value)?,

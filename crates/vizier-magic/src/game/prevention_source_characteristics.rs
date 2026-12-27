@@ -194,6 +194,17 @@ impl RulesQuery<'_> {
                         }),
                 )
             }
+            StaticDamageSource::ChosenColorSpells(card_types) => {
+                let spells = StaticDamageSource::CardTypes(card_types.clone());
+                Ok(
+                    self.static_damage_source_matches(source, &spells, restriction_source)?
+                        && self.static_damage_source_matches(
+                            source,
+                            &StaticDamageSource::ChosenColor,
+                            restriction_source,
+                        )?,
+                )
+            }
             StaticDamageSource::Subtype(subtype)
             | StaticDamageSource::BattlefieldSubtype(subtype) => {
                 let current = self.damage_source_characteristics(source)?;
@@ -261,7 +272,7 @@ impl RulesQuery<'_> {
         Ok((role, live))
     }
 
-    fn damage_source_characteristics(
+    pub(in crate::game) fn damage_source_characteristics(
         &self,
         source: &ObjectReference,
     ) -> Result<CurrentCharacteristics, EngineFault> {

@@ -304,6 +304,20 @@ fn damage_source(
         if parts.is_empty() {
             return None;
         }
+        // "An instant or sorcery spell of the chosen color".
+        let chosen = if let F::AllOf(parts) = filter
+            && let [F::Chosen(ir::ValueKind::Color), types] = parts.as_slice()
+            && lowering.single_entry_value() == Some(crate::EntryValueKind::Color)
+        {
+            Some(types)
+        } else {
+            None
+        };
+        let parts = match chosen {
+            Some(F::AnyOf(types)) => types.as_slice(),
+            Some(types) => std::slice::from_ref(types),
+            None => parts,
+        };
         let mut instant = false;
         let mut sorcery = false;
         for part in parts {
@@ -330,7 +344,11 @@ fn damage_source(
         if sorcery {
             types.push(StaticDamageCardType::Sorcery);
         }
-        return Some(StaticDamageSource::CardTypes(types));
+        return Some(if chosen.is_some() {
+            StaticDamageSource::ChosenColorSpells(types)
+        } else {
+            StaticDamageSource::CardTypes(types)
+        });
     }
     if matches!(kind, ir::ObjectKind::Permanent)
         && matches!(filter, F::SameObject(object) if attached(object))
@@ -463,6 +481,14 @@ fn redirect(lowering: &Lowering, recipients: &ir::Recipients) -> Option<StaticDa
     } else if let ir::Recipients::Objects(ir::ObjectSet::One(object)) = recipients {
         (attached(object) && lowering.host_type().is_some())
             .then_some(StaticDamageOutcome::RedirectToAttachedObject)
+    } else if let ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))) =
+        recipients
+        && matches!(
+            object.as_ref(),
+            ir::ObjectRef::Damage(ir::DamageSubject::Source)
+        )
+    {
+        Some(StaticDamageOutcome::RedirectToSourceController)
     } else if let ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))) =
         recipients
     {

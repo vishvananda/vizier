@@ -870,7 +870,8 @@ impl RulesQuery<'_> {
                 kind: match outcome {
                     StaticDamageOutcome::RedirectToSource
                     | StaticDamageOutcome::RedirectToAttachedObject
-                    | StaticDamageOutcome::RedirectToAttachedObjectController => {
+                    | StaticDamageOutcome::RedirectToAttachedObjectController
+                    | StaticDamageOutcome::RedirectToSourceController => {
                         DamageInterceptionKind::Redirection
                     }
                     StaticDamageOutcome::Prevent
@@ -1376,6 +1377,10 @@ impl RulesQuery<'_> {
                     }
                 }
             }
+            StaticDamageOutcome::RedirectToSourceController => {
+                let protected = player.ok_or(EngineFault::ProgramEvaluation)?;
+                self.redirect_to_source_controller(damage, source, &damage_source, protected)?;
+            }
             StaticDamageOutcome::RedirectToAttachedObject => {
                 let player = player.ok_or(EngineFault::ProgramEvaluation)?;
                 let Some(attached) = self.attached_object(source) else {
@@ -1407,6 +1412,39 @@ impl RulesQuery<'_> {
             StaticDamageOutcome::ColorlessSourceForColors { .. }
             | StaticDamageOutcome::ControllerLifeFloor { .. } => {
                 return Err(EngineFault::ProgramEvaluation);
+            }
+        }
+        Ok(())
+    }
+
+    /// The damage of each matching source to `protected` is dealt to the
+    /// controller of that source instead (rule 614.9).
+    fn redirect_to_source_controller(
+        &self,
+        damage: &mut DamageEvent,
+        restriction_source: ObjectId,
+        expected: &StaticDamageSource,
+        protected: PlayerId,
+    ) -> Result<(), EngineFault> {
+        for assignment in &mut damage.assignments {
+            if !self.static_damage_source_matches(
+                &assignment.source,
+                expected,
+                restriction_source,
+            )? {
+                continue;
+            }
+            let controller = self
+                .damage_source_characteristics(&assignment.source)?
+                .controller
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            for recipient in &mut assignment.recipients {
+                if let DamageRecipient::Player { player, amount, .. } = recipient
+                    && *player == protected
+                    && *amount > CheckedI64::ZERO
+                {
+                    *player = controller;
+                }
             }
         }
         Ok(())
