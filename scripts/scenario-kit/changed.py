@@ -13,6 +13,7 @@ The forms:
     swap        A and B change places.
     owner       Each nonland permanent belongs to the other player. Who controls it stays as it is.
     third       A third player sits at the table and only passes. Their turn comes after all turns of the case.
+    reverse     The permanents stand in the state in the opposite order. Only timestamps may see that (613.7), and the legend rule.
     checkpoint  The game is written out and read again after each action.
     phased      The creature under test phases out and in again before the first action (Oubliette, Disenchant).
     borrowed    The permanent under test starts under B, and A takes it (Act of Treason, Confiscate).
@@ -265,6 +266,17 @@ def idle(case):
 
 
 QUESTION = re.compile(r"\b([ABC]) choose for ")
+
+
+def reverse(case):
+    blocks = [m for m in re.finditer(r'card (?:oracle )?"[^"]*" as \$\w+ \{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', case.state) if "zone = battlefield" in m[0]]
+    need(len(blocks) > 1 and "attached" not in case.state and len({m[0] for m in blocks}) > 1)
+    text, at = [], 0
+    for place, block in zip(blocks, reversed(blocks)):
+        text += [case.state[at:place.start()], block[0]]
+        at = place.end()
+    case.state = "".join(text) + case.state[at:]
+    return [case]
 
 
 def seated(case):
@@ -623,7 +635,7 @@ def waste(case):
     return scripts
 
 
-FORMS = {form.__name__: form for form in (swap, owner, third, checkpoint, phased, borrowed, mirror, token, tokentwice, made, twin, top, kess, karador, free, flash,
+FORMS = {form.__name__: form for form in (swap, owner, third, reverse, checkpoint, phased, borrowed, mirror, token, tokentwice, made, twin, top, kess, karador, free, flash,
                                           worship, wilding, war, waste, idle, leaves, leftfirst, quits, others, others2)}
 
 
