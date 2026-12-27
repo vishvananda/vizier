@@ -28,7 +28,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::hash::Hash;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use vizier_content_magic::ProgramId;
 use vizier_core::{ObjectId, PlayerId};
@@ -51,6 +51,15 @@ fn fresh_epoch() -> u64 {
 pub struct MemoEpoch {
     mutation: AtomicU64,
     derived: AtomicU64,
+    /// Characteristic-memo epoch, which may coalesce in place on exclusive
+    /// object changes while `derived` still advances for full-board caches
+    /// such as `payment_memo`.
+    characteristics: AtomicU64,
+    /// True once another `MemoEpoch` may observe `characteristics` (cloned from
+    /// or into this epoch). When false, no other state or memo layer references
+    /// `characteristics`, so an object/board change can update the current memo
+    /// in place instead of inserting and evicting another inheritance layer.
+    shared: AtomicBool,
 }
 
 impl MemoEpoch {
@@ -60,6 +69,8 @@ impl MemoEpoch {
         Self {
             mutation: AtomicU64::new(epoch),
             derived: AtomicU64::new(epoch),
+            characteristics: AtomicU64::new(epoch),
+            shared: AtomicBool::new(false),
         }
     }
 
@@ -73,6 +84,16 @@ impl MemoEpoch {
         self.derived.load(Ordering::Relaxed)
     }
 
+    /// Characteristic memo key, shared across cursor-only events and selectively
+    /// pruned in place on exclusive object changes.
+    pub(crate) fn characteristics(&self) -> u64 {
+        self.characteristics.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn is_shared(&self) -> bool {
+        self.shared.load(Ordering::Relaxed)
+    }
+
     /// The content is about to change, or has, in a way nothing derived
     /// survives.
     pub(crate) fn renew(&self) {
@@ -81,29 +102,63 @@ impl MemoEpoch {
         let next = fresh_epoch();
         self.mutation.store(next, Ordering::Relaxed);
         self.derived.store(next, Ordering::Relaxed);
+        self.characteristics.store(next, Ordering::Relaxed);
+        self.shared.store(false, Ordering::Relaxed);
     }
 
     /// The content changed as `change` says since it was at `before`: what
     /// the change could not have touched is inherited from that epoch.
+    #[cfg(test)]
     pub(crate) fn renew_after(&self, before: u64, change: Change) {
+        self.renew_after_with_sharing(before, before, true, change);
+    }
+
+    /// Renews after an event, coalescing characteristic memos in place into
+    /// `before_characteristics` when no other state shares it, while always
+    /// advancing `derived` on non-cursor changes for external board caches.
+    pub(crate) fn renew_after_with_sharing(
+        &self,
+        before_derived: u64,
+        before_characteristics: u64,
+        before_shared: bool,
+        change: Change,
+    ) {
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_memo_renewal();
         let next = fresh_epoch();
         self.mutation.store(next, Ordering::Relaxed);
-        if change == Change::Cursor {
-            self.derived.store(before, Ordering::Relaxed);
-        } else {
-            self.derived.store(next, Ordering::Relaxed);
-            MEMOS.with_borrow_mut(|memos| memos.inherit(next, before, change));
+        match change {
+            Change::Cursor => {
+                self.derived.store(before_derived, Ordering::Relaxed);
+                self.characteristics
+                    .store(before_characteristics, Ordering::Relaxed);
+                self.shared.store(before_shared, Ordering::Relaxed);
+            }
+            Change::Everything => {
+                self.derived.store(next, Ordering::Relaxed);
+                self.characteristics.store(next, Ordering::Relaxed);
+                self.shared.store(false, Ordering::Relaxed);
+            }
+            Change::Objects(objects) => {
+                self.derived.store(next, Ordering::Relaxed);
+                let chars = MEMOS.with_borrow_mut(|memos| {
+                    memos.inherit_or_coalesce(next, before_characteristics, !before_shared, objects)
+                });
+                self.characteristics.store(chars, Ordering::Relaxed);
+                self.shared.store(false, Ordering::Relaxed);
+            }
         }
     }
 }
 
 impl Clone for MemoEpoch {
     fn clone(&self) -> Self {
+        self.shared.store(true, Ordering::Relaxed);
         Self {
             mutation: AtomicU64::new(self.get()),
             derived: AtomicU64::new(self.derived()),
+            characteristics: AtomicU64::new(self.characteristics()),
+            shared: AtomicBool::new(true),
         }
     }
 }
@@ -371,6 +426,46 @@ impl Memo {
             }
         }
     }
+
+    /// Drops board-dependent answers and entries for `dropped_objects` in place
+    /// when this memo has an exclusive owner and no inheriting child epochs.
+    fn prune_in_place(&mut self, dropped_objects: &[ObjectId]) {
+        if !self.is_empty() {
+            prune_table(&mut self.derived, dropped_objects);
+            prune_table(&mut self.controllers, dropped_objects);
+            if let Some(cold) = self.cold.as_deref_mut() {
+                prune_table(&mut cold.without_static, dropped_objects);
+                prune_table(&mut cold.early_without_static, dropped_objects);
+                prune_table(&mut cold.before_abilities, dropped_objects);
+                prune_table(&mut cold.before_power_toughness, dropped_objects);
+                cold.variable_ranges.clear();
+                cold.static_values.clear();
+                cold.granted_statics.clear();
+                cold.present_bounds.clear();
+            }
+        }
+        if let Some(parent) = &mut self.parent {
+            parent.dropped.board = true;
+            if !dropped_objects.is_empty() {
+                parent.dropped.objects.extend_from_slice(dropped_objects);
+                parent.dropped.objects.sort_unstable();
+                parent.dropped.objects.dedup();
+            }
+        }
+    }
+}
+
+fn prune_table<T>(table: &mut FastMap<ObjectId, Entry<T>>, dropped_objects: &[ObjectId]) {
+    if table.is_empty() {
+        return;
+    }
+    if dropped_objects.is_empty() {
+        table.retain(|_, entry| entry.reads == Reads::Isolated);
+    } else {
+        table.retain(|object, entry| {
+            entry.reads == Reads::Isolated && dropped_objects.binary_search(object).is_err()
+        });
+    }
 }
 
 /// The longest chain of inheriting epochs a miss walks before the chain is
@@ -417,6 +512,28 @@ impl Memos {
             self.insert(epoch, None, 0);
         }
         self.get_mut(epoch).expect("memo just inserted")
+    }
+
+    fn inherit_or_coalesce(
+        &mut self,
+        next: u64,
+        before: u64,
+        exclusive: bool,
+        mut objects: ChangedObjects,
+    ) -> u64 {
+        if exclusive {
+            if let Some(memo) = self.get_mut(before) {
+                if !objects.is_empty() {
+                    objects.sort_unstable();
+                    objects.dedup();
+                }
+                memo.prune_in_place(&objects);
+                return before;
+            }
+            return next;
+        }
+        self.inherit(next, before, Change::Objects(objects));
+        next
     }
 
     fn inherit(&mut self, next: u64, before: u64, change: Change) {
@@ -766,7 +883,7 @@ fn derive<T: Table>(
     if super::early_conditions::searching() {
         return fresh();
     }
-    let epoch = state.memo_epoch.derived();
+    let epoch = state.memo_epoch.characteristics();
     let hit = MEMOS.with_borrow_mut(|memos| memos.find_entry::<T>(epoch, object));
     let verification_epoch = if verifying() {
         state.memo_epoch.get()
@@ -872,7 +989,7 @@ pub(crate) fn variable_range(
     subject: u64,
 ) -> Remembered<Option<VariableRange>> {
     MEMOS.with_borrow_mut(|memos| {
-        memos.find_variable_range(state.memo_epoch.derived(), (player, subject))
+        memos.find_variable_range(state.memo_epoch.characteristics(), (player, subject))
     })
 }
 
@@ -885,7 +1002,7 @@ pub(super) fn granted_statics(
     if super::early_conditions::searching() {
         return fresh().map(Arc::new);
     }
-    let epoch = state.memo_epoch.derived();
+    let epoch = state.memo_epoch.characteristics();
     let hit = MEMOS.with_borrow_mut(|memos| {
         memos.find_cold_board_answer(
             epoch,
@@ -924,7 +1041,7 @@ pub(crate) fn present_bound<E>(
     if super::early_conditions::searching() {
         return fresh();
     }
-    let epoch = state.memo_epoch.derived();
+    let epoch = state.memo_epoch.characteristics();
     let verification_epoch = if verifying() {
         state.memo_epoch.get()
     } else {
@@ -973,7 +1090,7 @@ pub(super) fn static_value(
     }
     MEMOS.with_borrow_mut(|memos| {
         memos.find_cold_board_answer(
-            state.memo_epoch.derived(),
+            state.memo_epoch.characteristics(),
             (source, program, register),
             |cold| &cold.static_values,
             |cold| &mut cold.static_values,
@@ -993,7 +1110,7 @@ pub(super) fn remember_static_value(
     }
     MEMOS.with_borrow_mut(|memos| {
         memos
-            .ensure(state.memo_epoch.derived())
+            .ensure(state.memo_epoch.characteristics())
             .cold_mut()
             .static_values
             .insert((source, program, register), value);
@@ -1008,7 +1125,7 @@ pub(crate) fn remember_variable_range(
 ) {
     MEMOS.with_borrow_mut(|memos| {
         memos
-            .ensure(state.memo_epoch.derived())
+            .ensure(state.memo_epoch.characteristics())
             .cold_mut()
             .variable_ranges
             .insert((player, subject), range);
@@ -1028,7 +1145,7 @@ pub(super) fn controller(
 /// chain is flattened first, so the visible entries are the epoch's own.
 #[cfg(test)]
 pub(super) fn remembered_objects(state: &MagicState) -> [Vec<ObjectId>; 5] {
-    let epoch = state.memo_epoch.derived();
+    let epoch = state.memo_epoch.characteristics();
     MEMOS.with_borrow_mut(|memos| {
         if memos.get(epoch).is_none() {
             return std::array::from_fn(|_| Vec::new());
@@ -1056,7 +1173,7 @@ pub(super) fn remembered_objects(state: &MagicState) -> [Vec<ObjectId>; 5] {
 /// no parent or no memo.
 #[cfg(test)]
 pub(super) fn inheritance_depth(state: &MagicState) -> u32 {
-    let epoch = state.memo_epoch.derived();
+    let epoch = state.memo_epoch.characteristics();
     MEMOS.with_borrow(|memos| memos.get(epoch).map_or(0, |memo| memo.depth))
 }
 
