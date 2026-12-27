@@ -29,8 +29,9 @@ pub(super) fn choice(
                 .as_ref()?;
             super::trigger_condition::resolution_holds(engine, ability, trigger)
         }
-        OptionalInstruction::Always
-        | OptionalInstruction::Search
+        // A player who can't draw may not choose to draw (rule 121.3).
+        OptionalInstruction::Always => !super::skip_replacement::cant_draw(engine, player).ok()?,
+        OptionalInstruction::Search
         | OptionalInstruction::ThisTurnDrawnCardsLifeSettlement
         | OptionalInstruction::ChooseColor
         | OptionalInstruction::CombatDamage

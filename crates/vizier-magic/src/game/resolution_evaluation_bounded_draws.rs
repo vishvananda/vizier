@@ -47,20 +47,36 @@ fn participants<'a>(
         .filter(move |player| !others_only || *player != controller)
 }
 
-fn offer(batch: &BoundedDrawBatch) -> Option<(PlayerId, PendingVariable)> {
-    Some((
-        batch
-            .progress
-            .participants
-            .get(usize::from(batch.progress.next_choice))?
-            .player,
+fn offer(
+    engine: &MagicEngine,
+    batch: &BoundedDrawBatch,
+) -> Result<Option<(PlayerId, PendingVariable)>, EngineFault> {
+    let Some(row) = batch
+        .progress
+        .participants
+        .get(usize::from(batch.progress.next_choice))
+    else {
+        return Ok(None);
+    };
+    // A player who can't draw may not choose to draw (rule 121.3).
+    let maximum = if crate::game::prohibition::player_prohibited(
+        engine.rules_query(),
+        row.player,
+        crate::game::prohibition::PlayerAct::Draw,
+    )? {
+        0
+    } else {
+        i64::from(batch.terms.maximum)
+    };
+    Ok(Some((
+        row.player,
         PendingVariable {
             id: VARIABLE,
             minimum: CheckedI64::ZERO,
-            maximum: i64::from(batch.terms.maximum).into(),
+            maximum: maximum.into(),
             allowed_values: Vec::new(),
         },
-    ))
+    )))
 }
 
 fn current_draw(batch: &BoundedDrawBatch) -> Option<DrawInstruction> {
@@ -123,7 +139,7 @@ pub(super) fn step(
             return Err(INVALID);
         }
     }
-    if let Some((player, variable)) = offer(batch) {
+    if let Some((player, variable)) = offer(view, batch)? {
         return stage_empty(
             view,
             object,
@@ -316,7 +332,7 @@ pub(super) fn validate(
         return Err(INVALID);
     }
     validate_rows(engine, batch)?;
-    match (evaluation.requests.front(), offer(batch)) {
+    match (evaluation.requests.front(), offer(engine, batch)?) {
         (Some(EvaluationRequest::BoundedPlayerDraws(_)), Some((player, variable)))
             if evaluation.requests.len() == 1
                 && cursor.decision_player == player
