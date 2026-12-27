@@ -1,11 +1,12 @@
 //! Battlefield zone-change replacements, checked against their runtime
 //! contracts.
+use oracle_ir::counter::CounterKind as OracleCounter;
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
+use vizier_rules::{CounterKind, Operation, Program, ProgramKind, RestrictionKind};
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
 use crate::oracle_node::bindings::{EventAmount, Scope, SourceBinding};
-use crate::oracle_node::{filter, mechanic_cast};
+use crate::oracle_node::{filter, mechanic_cast, vocabulary};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -57,9 +58,22 @@ pub(super) fn lower(
     if !matches!(to, ir::EventZone::Graveyard) {
         return Err(lowering.refuse("ReplacementEvent", event, operands));
     }
+    // "... with three egg counters on it" is part of the new destination.
+    let (counted, rest) = match rest.split_first() {
+        Some((first, others))
+            if matches!(destination, ir::Destination::Exile)
+                && let Some(counted) = exile_counters(first) =>
+        {
+            (Some(counted), others)
+        }
+        Some(_) | None => (None, rest),
+    };
     let program = if matches!(destination, ir::Destination::Exile) {
+        let counters = counted
+            .map(|(kind, count)| vocabulary::counter_kind(lowering, kind).map(|kind| (kind, count)))
+            .transpose()?;
         lowering.field("objects", |lowering| {
-            graveyard_exile(lowering, from_battlefield, objects)
+            graveyard_exile(lowering, from_battlefield, objects, counters)
         })?
     } else if from_battlefield && matches!(destination, ir::Destination::OwnersHand) {
         let subject = lowering.field("objects", |lowering| {
@@ -114,6 +128,43 @@ pub(super) fn lower(
         additional_costs: Vec::new(),
         event_body,
     }))
+}
+
+/// "Exile it with a counter on it": the counters of the replaced move, as a
+/// change of that move or as the instruction that puts them on the exiled
+/// card (rule 122.6). The count is a fixed number.
+fn exile_counters(instruction: &ir::Instruction) -> Option<(&OracleCounter, u8)> {
+    let (kind, amount) =
+        if let Some(ir::EventChange::AddCounters { kind, amount }) = modification(instruction) {
+            (kind, amount)
+        } else if let ir::Instruction::Effect {
+            operation: ir::Operation::PutCounters { placements },
+            ..
+        } = instruction
+            && let [placement] = placements.as_slice()
+            && placement.selection.is_none()
+            && let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Query {
+                objects,
+                index: 0,
+            })) = &placement.recipients
+            && let ir::ObjectSet::InZone {
+                objects,
+                zone: ir::EventZone::Exile,
+            } = objects.as_ref()
+            && matches!(
+                objects.as_ref(),
+                ir::ObjectSet::One(ir::ObjectRef::EventDestination)
+            )
+        {
+            (&placement.kind, &placement.amount)
+        } else {
+            return None;
+        };
+    let ir::Expr::Constant(count) = amount else {
+        return None;
+    };
+    let count = u8::try_from(*count).ok().filter(|count| *count > 0)?;
+    Some((kind, count))
 }
 
 /// "If a nontoken creature would die or a creature card not on the
@@ -273,6 +324,7 @@ fn graveyard_exile(
     lowering: &mut Lowering,
     from_battlefield: bool,
     objects: &ir::ObjectFilter,
+    counters: Option<(CounterKind, u8)>,
 ) -> Lowered<Program> {
     let parts = if let ir::ObjectFilter::AllOf(parts) = objects {
         parts.as_slice()
@@ -331,6 +383,7 @@ fn graveyard_exile(
         inputs,
         cards_only,
         from_battlefield,
+        counters,
     });
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }

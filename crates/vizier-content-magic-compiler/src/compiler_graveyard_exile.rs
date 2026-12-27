@@ -27,6 +27,7 @@ pub(crate) fn source() -> Program {
             inputs: vec![source],
             cards_only: false,
             from_battlefield: false,
+            counters: None,
         },
     )
 }
@@ -43,6 +44,7 @@ pub(crate) fn spell_cards() -> Program {
             inputs: Vec::new(),
             cards_only: true,
             from_battlefield: false,
+            counters: None,
         },
     )
 }

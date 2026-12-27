@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DOM.darigaaz-reincarnated-unblockable-by-ground";
+case = "A creature without flying or reach cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Darigaaz Reincarnated"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "c2f42c67-ff88-4248-bfa5-79a18c6473d5" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $v { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$r] at B hold;
+  B block [$v -> $r];
+}

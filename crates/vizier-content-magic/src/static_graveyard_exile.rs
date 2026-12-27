@@ -15,6 +15,8 @@ pub struct StaticGraveyardExile {
     pub inputs: Vec<DamageRuleInput>,
     pub cards_only: bool,
     pub from_battlefield: bool,
+    /// The counters that the object has as it arrives in exile.
+    pub counters: Option<(vizier_rules::CounterKind, u8)>,
 }
 
 impl StaticGraveyardExile {
@@ -42,6 +44,7 @@ pub(crate) fn restriction(
             inputs,
             cards_only,
             from_battlefield,
+            counters,
         },
         Operation::Return,
     ] = program.operations.as_slice()
@@ -61,6 +64,7 @@ pub(crate) fn restriction(
                     inputs,
                     cards_only: *cards_only,
                     from_battlefield: *from_battlefield,
+                    counters: *counters,
                 }))
             })
             .ok_or(StaticRestrictionError),
