@@ -95,6 +95,7 @@ impl Driver {
             }
         };
         let object = accepted_source_candidate(engine, pending, declared_source, requested)
+            .or_else(|| departed_candidate(engine, pending, requested))
             .unwrap_or(requested);
         let Some(command) = pending.choose(object) else {
             return Ok(ActionStatus::Rejected(
@@ -126,6 +127,23 @@ fn accepted_source_candidate(
         .then_some(())
         .filter(|()| choice_source_matches(engine, pending.source, requested))
         .map(|()| pending.source)
+}
+
+/// A source of damage that has left is offered as it last was (rule 609.7a).
+/// The record names its card, which is a new object now.
+fn departed_candidate(
+    engine: &MagicEngine,
+    pending: &vizier_magic::PendingObjectChoiceDecision,
+    requested: vizier_core::ObjectId,
+) -> Option<vizier_core::ObjectId> {
+    if pending.candidates.contains(&requested) {
+        return None;
+    }
+    pending
+        .candidates
+        .iter()
+        .copied()
+        .find(|candidate| engine.departed_choice_matches(*candidate, requested))
 }
 
 pub(super) fn choice_source_matches(
