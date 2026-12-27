@@ -629,6 +629,44 @@ impl MagicEngine {
             })
     }
 
+    /// Whether a declaration of blockers can still come once `leaving` is
+    /// out of the game: a defending player in the game has not made one
+    /// (rules 509.1 and 800.4a). One pass of the defending players.
+    pub(super) fn blocks_awaited(&self, combat: &CombatState, leaving: Option<PlayerId>) -> bool {
+        combat.defending_players.iter().any(|player| {
+            Some(*player) != leaving
+                && self.rules_query().player_is_playing(*player)
+                && !combat.declared_defenders.contains(player)
+        })
+    }
+
+    /// Commit `before`, then end a declaration of blockers that no player is
+    /// left to make, with the blocks that stand (rule 800.4a).
+    pub(super) fn end_block_declaration(
+        &mut self,
+        meta: MagicCommandMeta,
+        source: RulesSource,
+        before: Vec<MagicEventKind>,
+    ) -> MagicOutcome {
+        let mut boundary = BoundaryPlan {
+            before,
+            ..BoundaryPlan::default()
+        };
+        let staged = match self.preview_boundary_prefix(meta, source.clone(), boundary.clone()) {
+            Ok(state) => state,
+            Err(error) => return faulted(error),
+        };
+        match self.query_staged_state(staged, |engine| {
+            let combat = engine.active_flow().combat.as_ref();
+            let blockers = combat.map(|combat| combat.blockers.clone());
+            engine.block_declaration_mutations(blockers.unwrap_or_default(), None)
+        }) {
+            Ok(mutations) => boundary.middle = mutations,
+            Err(error) => return faulted(error),
+        }
+        self.commit_plan(meta, source, boundary)
+    }
+
     /// What a declaration does. While `waiting_after` names a player, another
     /// has still to declare, and only the blocks are recorded: what observes
     /// them sees all of them together, after the last declaration.
