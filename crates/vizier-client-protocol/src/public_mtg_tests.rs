@@ -797,6 +797,7 @@ fn damage_interception_request_requires_unique_mandatory_options() {
                         source: None,
                         source_definition: None,
                         prevention_capacity: None,
+                        share: None,
                     },
                     mtg::DamageInterceptionOption {
                         basis: None,
@@ -805,6 +806,7 @@ fn damage_interception_request_requires_unique_mandatory_options() {
                         source: None,
                         source_definition: None,
                         prevention_capacity: None,
+                        share: None,
                     },
                     mtg::DamageInterceptionOption {
                         basis: None,
@@ -813,8 +815,10 @@ fn damage_interception_request_requires_unique_mandatory_options() {
                         source: None,
                         source_definition: None,
                         prevention_capacity: None,
+                        share: None,
                     },
                 ],
+                given: Vec::new(),
             },
         )),
     });

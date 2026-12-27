@@ -26,6 +26,14 @@ pub struct SemanticDamageOrderOption {
     pub kind: DamageInterceptionKind,
     pub source: Option<AnalysisHandle>,
     pub basis: Option<crate::DamageInterceptionBasis>,
+    pub share: Option<SemanticDamageShare>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SemanticDamageShare {
+    pub dealer: Option<AnalysisHandle>,
+    pub recipient: SemanticReferenceTarget,
+    pub amount: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -405,10 +413,33 @@ fn bound_option(
         id: option.id,
         kind: option.kind,
         basis: Some(option.basis()),
+        share: option
+            .share()
+            .map(|share| bound_share(context, share))
+            .transpose()?,
         source: option
             .source
             .map(|source| context.bound_object(source))
             .transpose()?,
+    })
+}
+
+fn bound_share(
+    context: &Context,
+    share: crate::game::DamageOrderShare,
+) -> Result<SemanticDamageShare, SimulationError> {
+    Ok(SemanticDamageShare {
+        dealer: share
+            .dealer
+            .map(|dealer| context.bound_object(dealer))
+            .transpose()?,
+        recipient: match share.recipient {
+            DamageAffected::Player(player) => SemanticReferenceTarget::Player(player),
+            DamageAffected::Object(object) => SemanticReferenceTarget::Object(
+                SemanticObjectReference::Present(context.bound_object(object)?),
+            ),
+        },
+        amount: share.amount,
     })
 }
 

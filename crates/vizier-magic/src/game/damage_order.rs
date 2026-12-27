@@ -205,6 +205,7 @@ impl MagicEngine {
                     id: option.id,
                     kind: option.kind,
                     source: option.source,
+                    share: option.share(),
                 })
                 .collect(),
         })

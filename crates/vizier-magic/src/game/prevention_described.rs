@@ -900,12 +900,17 @@ pub(super) fn kind(
     })
 }
 
+#[path = "prevention_split.rs"]
+pub(super) mod split;
+
 /// Use up the shield on the covered damage and return the prevented amount.
+/// `owed` is the share of each part, if the player divided the shield.
 pub(super) fn prevent(
     query: &RulesQuery<'_>,
     damage: &mut DamageEvent,
     effect: &EffectState,
     budget: CheckedI64,
+    mut owed: Option<split::Shares>,
 ) -> Result<CheckedI64, EngineFault> {
     let coverage = decode(query, effect)?;
     let Outcome::Change(change) = coverage.outcome else {
@@ -928,7 +933,18 @@ pub(super) fn prevent(
                 else {
                     return Err(EngineFault::ProgramEvaluation);
                 };
-                let mut shield = Shield::new(remaining.min(CheckedI64::new(count)));
+                let most = CheckedI64::new(count);
+                let share = split::take(
+                    owed.as_mut(),
+                    remaining,
+                    &assignment.source,
+                    recipient,
+                    most,
+                )?;
+                if share == CheckedI64::ZERO {
+                    continue;
+                }
+                let mut shield = Shield::new(share);
                 shield
                     .apply([recipient])
                     .map_err(|_| EngineFault::ProgramEvaluation)?;
@@ -954,6 +970,7 @@ pub(super) fn alter(
     damage: &mut DamageEvent,
     before: EffectState,
     mutations: &mut Vec<MagicEventKind>,
+    mut owed: Option<split::Shares>,
 ) -> Result<(), EngineFault> {
     let EffectKind::Prevention(prevention) = &before.kind else {
         return Err(EngineFault::ProgramEvaluation);
@@ -986,7 +1003,14 @@ pub(super) fn alter(
                     set_recipient_amount(recipient, CheckedI64::new(replaced));
                 }
                 Outcome::Redirect(_) | Outcome::RedirectToSourceController => {
-                    let moved = amount.min(remaining);
+                    let moved = split::take(
+                        owed.as_mut(),
+                        remaining,
+                        &assignment.source,
+                        recipient,
+                        amount,
+                    )?;
+                    let moved = moved.min(amount);
                     set_recipient_amount(
                         recipient,
                         amount

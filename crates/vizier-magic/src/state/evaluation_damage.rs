@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_core::{CanonicalEncode, CanonicalHasher, CheckedI64, ObjectId, PlayerId};
 
-use super::{CounterKindId, DamageEvent, EffectId};
+use super::{CounterKindId, DamageEvent, EffectId, LastKnownId, ObjectReference};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DamageInterception {
@@ -45,6 +45,30 @@ pub enum DamageInterception {
     ShieldCounter {
         object: ObjectId,
     },
+    /// The share of one shared amount that one source deals to one recipient
+    /// (rule 615.7). The effect applies when each part has its share.
+    EffectPart {
+        effect: EffectId,
+        dealer: DamageDealer,
+        affected: crate::DamageAffected,
+        amount: CheckedI64,
+    },
+}
+
+/// The source of one part of a shared amount.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DamageDealer {
+    Live(ObjectId),
+    LastKnown(LastKnownId),
+}
+
+impl From<&ObjectReference> for DamageDealer {
+    fn from(value: &ObjectReference) -> Self {
+        match value {
+            ObjectReference::Live(object) => Self::Live(*object),
+            ObjectReference::LastKnown(object) => Self::LastKnown(*object),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -113,7 +137,8 @@ impl DamagePreventionProgress {
                     | DamageInterception::DeclineForObject { .. }
                     | DamageInterception::StaticAbility { .. }
                     | DamageInterception::StaticAbilityForOccurrence { .. }
-                    | DamageInterception::StaticAbilityForAffected { .. } => None,
+                    | DamageInterception::StaticAbilityForAffected { .. }
+                    | DamageInterception::EffectPart { .. } => None,
                 })
                 .collect()
         };
@@ -152,6 +177,7 @@ impl DamagePreventionProgress {
                 | DamageInterception::StaticAbilityForAffected { .. }
                 | DamageInterception::CounterBacked { .. }
                 | DamageInterception::ShieldCounter { .. } => true,
+                DamageInterception::EffectPart { amount, .. } => *amount >= CheckedI64::ZERO,
             })
             && usize::try_from(self.choices_applied).is_ok_and(|count| count <= self.consumed.len())
             && self.effects.iter().all(|(effect, remainder)| {
@@ -282,6 +308,37 @@ impl CanonicalEncode for DamageInterception {
             Self::ShieldCounter { object } => {
                 hash.tag(7);
                 hash.value(object);
+            }
+            Self::EffectPart {
+                effect,
+                dealer,
+                affected,
+                amount,
+            } => {
+                hash.tag(9);
+                hash.u32(effect.slot);
+                hash.u32(effect.generation);
+                match dealer {
+                    DamageDealer::Live(object) => {
+                        hash.tag(1);
+                        hash.value(object);
+                    }
+                    DamageDealer::LastKnown(object) => {
+                        hash.tag(2);
+                        hash.u32(object.index());
+                    }
+                }
+                match affected {
+                    crate::DamageAffected::Player(player) => {
+                        hash.tag(1);
+                        hash.u32(player.0);
+                    }
+                    crate::DamageAffected::Object(object) => {
+                        hash.tag(2);
+                        hash.value(object);
+                    }
+                }
+                hash.i64(amount.get());
             }
             Self::StaticAbilityForAffected {
                 source,

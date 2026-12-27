@@ -10,6 +10,7 @@ impl RulesQuery<'_> {
         &self,
         damage: &mut DamageEvent,
         id: EffectId,
+        shares: Option<super::described::split::Shares>,
         mutations: &mut Vec<MagicEventKind>,
         life_gains: &mut BTreeMap<PlayerId, CheckedI64>,
     ) -> Result<(), EngineFault> {
@@ -24,7 +25,7 @@ impl RulesQuery<'_> {
         if general
             && super::described::kind(self, &before)? != super::DamageInterceptionKind::Prevention
         {
-            return super::described::alter(self, damage, before, mutations);
+            return super::described::alter(self, damage, before, mutations, shares);
         }
         let ends_general = general && super::described::ends_after_match(self, &before)?;
         let consume_after_match = ends_general
@@ -75,7 +76,7 @@ impl RulesQuery<'_> {
                 prevent_chosen_unblocked_combat(damage, &before.captured)?
             }
             Some(crate::state::CREATED_DAMAGE_EFFECT_PREDICATE) => {
-                super::described::prevent(self, damage, &before, prevention.shield)?
+                super::described::prevent(self, damage, &before, prevention.shield, shares)?
             }
             _ => {
                 let recipient = before

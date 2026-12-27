@@ -333,6 +333,18 @@ enum Recipients<'a> {
     },
 }
 
+/// Whether every object that `filter` names is under the control of the
+/// ability's controller.
+fn only_yours(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::ControlledBy(set) = filter {
+        players::is_controller(set)
+    } else if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(only_yours)
+    } else {
+        false
+    }
+}
+
 #[derive(Clone, Copy)]
 enum Outcome<'a> {
     Change(DamageChange),
@@ -1054,6 +1066,18 @@ impl Effect {
         if !readable_amount(amount) {
             return Ok(false);
         }
+        // "To you and/or permanents you control": one amount that the player
+        // divides as the damage would be dealt (rule 615.7).
+        // Objects of another player would give the division to them too.
+        if matches!(
+            recipients,
+            Recipients::Described {
+                players: ProtectedPlayers::Controller,
+                objects: Some(filter),
+            } if only_yours(filter)
+        ) {
+            return self.next_damage_shared(lowering, scope, sources, recipients, amount);
+        }
         let bound = match recipients {
             Recipients::Bound(bound) => bound,
             Recipients::Described {
@@ -1085,6 +1109,27 @@ impl Effect {
             budget,
             false,
         );
+        Ok(true)
+    }
+
+    /// One shared amount for the player and the permanents that they
+    /// control (rule 615.7).
+    fn next_damage_shared(
+        &self,
+        lowering: &mut Lowering,
+        scope: &mut Scope,
+        sources: Sources<'_>,
+        recipients: Recipients<'_>,
+        amount: &ir::Expr,
+    ) -> Lowered<bool> {
+        let Some(source) = source_side(lowering, scope, sources)? else {
+            return Ok(false);
+        };
+        let Some((players, recipient)) = recipient_side(lowering, scope, recipients)? else {
+            return Ok(false);
+        };
+        let budget = amount_register(lowering, scope, Amount::Next(amount))?;
+        self.emit(scope, source, players, recipient, budget, false);
         Ok(true)
     }
 

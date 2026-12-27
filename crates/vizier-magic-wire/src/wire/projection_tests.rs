@@ -372,6 +372,7 @@ fn damage_interception_request_round_trips_public_options() {
         authority: PlayerId(2),
         cancelable: false,
         prompt: "Choose which damage effect applies next".to_owned(),
+        given: vec![],
         options: vec![
             crate::VisibleDamageInterceptionOption {
                 basis: Some(crate::DamageInterceptionBasis::CreatedEffect),
@@ -380,6 +381,7 @@ fn damage_interception_request_round_trips_public_options() {
                 source: Some(41),
                 source_definition: Some(vizier_content_magic::CardDefId::from_index(18)),
                 prevention_capacity: Some(2),
+                share: None,
             },
             crate::VisibleDamageInterceptionOption {
                 basis: None,
@@ -388,6 +390,7 @@ fn damage_interception_request_round_trips_public_options() {
                 source: None,
                 source_definition: None,
                 prevention_capacity: None,
+                share: None,
             },
         ],
     };

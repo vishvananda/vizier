@@ -537,6 +537,12 @@ impl RulesQuery<'_> {
         let damage = interceptable.as_ref();
         let preventable = super::damage_prevention_prohibition::preventable(self, damage);
         let mut candidates = Vec::new();
+        // A shared amount that is being divided asks for its next part first.
+        if let Some(id) = described::split::unfinished(consumed) {
+            let effect = self.effect(id).ok_or(EngineFault::InvalidInFlightCursor)?;
+            return described::split::offers(self, damage, (id, effect), consumed)?
+                .ok_or(EngineFault::InvalidInFlightCursor);
+        }
         for (id, effect) in self.effects() {
             let interception = DamageInterception::Effect(id);
             if consumed.contains(&interception) || !self.duration_active(&effect.duration) {
@@ -559,6 +565,13 @@ impl RulesQuery<'_> {
                     } else {
                         preventable.as_ref()
                     };
+                    if general
+                        && let Some(offers) =
+                            described::split::offers(self, reached, (id, effect), consumed)?
+                    {
+                        candidates.extend(offers);
+                        continue;
+                    }
                     let Some(affected) = prevention_affected(self, reached, effect, prevention)?
                         .into_iter()
                         .find(|affected| {
@@ -965,11 +978,20 @@ impl RulesQuery<'_> {
                 });
                 if shield {
                     super::damage_prevention_prohibition::around(self, damage, |damage| {
-                        self.apply_persisted_prevention(damage, effect, mutations, life_gains)
+                        self.apply_persisted_prevention(damage, effect, None, mutations, life_gains)
                     })
                 } else {
-                    self.apply_persisted_prevention(damage, effect, mutations, life_gains)
+                    let shares = self.completed_shares(damage, effect, candidate, consumed)?;
+                    self.apply_persisted_prevention(damage, effect, shares, mutations, life_gains)
                 }
+            }
+            DamageInterception::EffectPart { effect, .. } => {
+                // The effect applies when its last part has a share.
+                let Some(shares) = self.completed_shares(damage, effect, candidate, consumed)?
+                else {
+                    return Ok(());
+                };
+                self.apply_persisted_prevention(damage, effect, Some(shares), mutations, life_gains)
             }
             DamageInterception::EffectForObject { effect, object } => {
                 if self.effect(effect).is_some_and(|effect| matches!(&effect.kind,
@@ -1006,6 +1028,27 @@ impl RulesQuery<'_> {
                 damage_rule::apply(*self, damage, source, &rule, affected, counter_changes)
             }
         }
+    }
+
+    /// The shares of a divided amount, when this candidate completes them.
+    fn completed_shares(
+        &self,
+        damage: &DamageEvent,
+        effect: EffectId,
+        candidate: &PreventionCandidate,
+        consumed: &BTreeSet<DamageInterception>,
+    ) -> Result<Option<described::split::Shares>, EngineFault> {
+        let started = matches!(
+            candidate.interception,
+            DamageInterception::EffectPart { .. }
+        ) || described::split::unfinished(consumed) == Some(effect);
+        if !started {
+            return Ok(None);
+        }
+        let held = self
+            .effect(effect)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        described::split::complete(self, damage, held, consumed, candidate.interception)
     }
 
     fn live_damage_rule(

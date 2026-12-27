@@ -525,12 +525,14 @@ fn first_damage_order_round_trips_bound_options() {
                 id: 1,
                 kind: 1,
                 source: None,
+                share: None,
             },
             proto::DamageOrderOption {
                 basis: None,
                 id: 2,
                 kind: 1,
                 source: Some(message.stack[0].object),
+                share: None,
             },
         ],
     });
@@ -613,6 +615,7 @@ fn combat_damage_order_round_trips_bound_divisions() {
             id: 1,
             kind: 1,
             source: Some(source),
+            share: None,
         }],
     });
     let graph = decode_reference_graph(&message.encode_to_vec(), &pack).expect("combat order");

@@ -553,11 +553,13 @@ fn pending_damage_order_and_answer_round_trip() {
                 id: 1,
                 kind: crate::DamageInterceptionKind::Prevention,
                 source: Some(ObjectId::from_parts(31, 2)),
+                share: None,
             },
             PendingDamageInterceptionOption {
                 id: 2,
                 kind: crate::DamageInterceptionKind::Redirection,
                 source: None,
+                share: None,
             },
         ],
     };

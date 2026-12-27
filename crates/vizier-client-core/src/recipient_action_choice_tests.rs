@@ -62,6 +62,7 @@ fn maps_single_object_scalar_and_interception_choices() {
                         source: None,
                         source_definition: None,
                         prevention_capacity: None,
+                        share: None,
                     },
                     mtg::DamageInterceptionOption {
                         basis: None,
@@ -70,8 +71,10 @@ fn maps_single_object_scalar_and_interception_choices() {
                         source: None,
                         source_definition: None,
                         prevention_capacity: None,
+                        share: None,
                     },
                 ],
+                given: Vec::new(),
             }),
             UiIntent::ChooseDamageInterception {
                 decision_id,

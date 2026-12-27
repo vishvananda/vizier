@@ -1293,6 +1293,7 @@ fn suspended_outcome_matches(
                                     id: option.id,
                                     kind: option.kind,
                                     source: option.source,
+                                    share: option.share(),
                                 })
                                 .collect::<Vec<_>>()
                 }
