@@ -6,6 +6,15 @@ use super::flow::{self, Payment};
 use oracle_ir_grammar::model::ir;
 use vizier_rules::ValueType;
 
+/// Whether the payment that starts `instructions` leaves X to the payer.
+pub(super) fn is_offered(instructions: &[ir::Instruction]) -> bool {
+    matches!(instructions.first(),
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::PayCost { cost, .. },
+            ..
+        }) if matches!(cost.parts.as_slice(), [ir::CostPart::ManaWithX { x: None, .. }]))
+}
+
 /// `None` when the offered cost does not leave X to the payer.
 pub(super) fn lower(
     lowering: &mut Lowering,

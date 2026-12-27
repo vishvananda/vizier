@@ -1957,11 +1957,19 @@ fn lower_optional(
     {
         return payment;
     }
-    if sole
-        && scope.extent == Extent::Whole
-        && !defender
+    // An offered X is one payment where it stands, so other instructions can
+    // stand around it, also in the branch of a condition.
+    let whole = sole && scope.extent == Extent::Whole;
+    if !defender
         && let Some(offered) = super::reflexive::offered_payment(body)
-            .or_else(|| super::reflexive::offered_action(body))
+            .filter(|rewritten| {
+                whole || scope.extent != Extent::Step && super::offered_x::is_offered(rewritten)
+            })
+            .or_else(|| {
+                whole
+                    .then(|| super::reflexive::offered_action(body))
+                    .flatten()
+            })
     {
         return lower_at(lowering, scope, &offered, 0).1;
     }
