@@ -74,6 +74,8 @@ impl MagicEngine {
             | Cost::RevealCardsFromHand { .. }
             | Cost::SacrificeGrantingObject
             | Cost::UnattachGrantingObject
+            | Cost::TapGrantingObject
+            | Cost::ExileGrantingObject
             | Cost::ExilePermanent(_)
             | Cost::SacrificeAnotherPermanent(_)
             | Cost::SacrificePermanents { .. }

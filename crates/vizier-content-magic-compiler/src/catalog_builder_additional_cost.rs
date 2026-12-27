@@ -263,11 +263,11 @@ pub(crate) fn lower_costs(
                 source: *source,
             }),
             AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::SacrificeGrantingObject,
-            ) => Ok(AdditionalCostDefinition::SacrificeGrantingObject),
-            AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::UnattachGrantingObject,
-            ) => Ok(AdditionalCostDefinition::UnattachGrantingObject),
+                extension @ (crate::AdditionalCostExtension::SacrificeGrantingObject
+                | crate::AdditionalCostExtension::UnattachGrantingObject
+                | crate::AdditionalCostExtension::TapGrantingObject
+                | crate::AdditionalCostExtension::ExileGrantingObject),
+            ) => Ok(granting_object_cost(extension)),
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::PutOpponentExiledCardIntoGraveyard,
             ) => Ok(AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard),
@@ -406,4 +406,23 @@ fn alternatives(
             Objectless::Life(amount) => ObjectlessAlternative::Life(*amount),
         }),
     })
+}
+
+/// The definition of a cost that names the object which granted the ability.
+fn granting_object_cost(extension: &crate::AdditionalCostExtension) -> AdditionalCostDefinition {
+    if matches!(
+        extension,
+        crate::AdditionalCostExtension::SacrificeGrantingObject
+    ) {
+        AdditionalCostDefinition::SacrificeGrantingObject
+    } else if matches!(
+        extension,
+        crate::AdditionalCostExtension::UnattachGrantingObject
+    ) {
+        AdditionalCostDefinition::UnattachGrantingObject
+    } else if matches!(extension, crate::AdditionalCostExtension::TapGrantingObject) {
+        AdditionalCostDefinition::TapGrantingObject
+    } else {
+        AdditionalCostDefinition::ExileGrantingObject
+    }
 }

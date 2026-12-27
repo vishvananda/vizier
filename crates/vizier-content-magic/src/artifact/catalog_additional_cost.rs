@@ -11,6 +11,19 @@ use crate::artifact::codec::{Decoder, Encoder};
 use super::values::{decode_target_predicate, encode_target_predicate};
 use super::{AdditionalCostDefinition, ArtifactError, evidence_cost};
 
+/// The tag of a cost that names the object which granted the ability.
+fn granting_object_tag(cost: &AdditionalCostDefinition) -> u8 {
+    if matches!(cost, AdditionalCostDefinition::SacrificeGrantingObject) {
+        60
+    } else if matches!(cost, AdditionalCostDefinition::UnattachGrantingObject) {
+        61
+    } else if matches!(cost, AdditionalCostDefinition::TapGrantingObject) {
+        187
+    } else {
+        188
+    }
+}
+
 pub(super) fn encode(
     encoder: &mut Encoder,
     cost: &AdditionalCostDefinition,
@@ -239,12 +252,11 @@ pub(super) fn encode(
             encoder.u8(58);
             Ok(())
         }
-        AdditionalCostDefinition::SacrificeGrantingObject => {
-            encoder.u8(60);
-            Ok(())
-        }
-        AdditionalCostDefinition::UnattachGrantingObject => {
-            encoder.u8(61);
+        cost @ (AdditionalCostDefinition::SacrificeGrantingObject
+        | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::TapGrantingObject
+        | AdditionalCostDefinition::ExileGrantingObject) => {
+            encoder.u8(granting_object_tag(cost));
             Ok(())
         }
         AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
@@ -585,6 +597,8 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         },
         60 => AdditionalCostDefinition::SacrificeGrantingObject,
         61 => AdditionalCostDefinition::UnattachGrantingObject,
+        187 => AdditionalCostDefinition::TapGrantingObject,
+        188 => AdditionalCostDefinition::ExileGrantingObject,
         58 => AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard,
         127 => AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard {
             creature: decoder.bool()?,

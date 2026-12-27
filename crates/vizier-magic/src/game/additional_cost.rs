@@ -514,7 +514,9 @@ impl MagicEngine {
             (
                 [
                     cost @ (AdditionalCostDefinition::SacrificeGrantingObject
-                    | AdditionalCostDefinition::UnattachGrantingObject),
+                    | AdditionalCostDefinition::UnattachGrantingObject
+                    | AdditionalCostDefinition::TapGrantingObject
+                    | AdditionalCostDefinition::ExileGrantingObject),
                 ],
                 [],
             ) => granted::can_pay(self, player, subject, cost),
@@ -1677,21 +1679,25 @@ impl MagicEngine {
             return None;
         };
         let object = self.rules_query().attached_object(activation.source)?;
-        let ObjectRole::Permanent(permanent) = &self.state.objects().get(object)?.role else {
-            return None;
+        self.can_still_tap_for_cost(object).then_some(object)
+    }
+
+    /// Whether this permanent can still be tapped to pay a cost (rules 118.3
+    /// and 701.26a). One that a mana ability of this payment taps is spent.
+    fn can_still_tap_for_cost(&self, object: ObjectId) -> bool {
+        let Some(ObjectRole::Permanent(permanent)) =
+            self.state.objects().get(object).map(|state| &state.role)
+        else {
+            return false;
         };
-        if permanent.tapped
-            || permanent.phased_out
-            || self.in_flight.as_ref().is_some_and(|pending| {
+        !permanent.tapped
+            && !permanent.phased_out
+            && self.in_flight.as_ref().is_none_or(|pending| {
                 pending
                     .activated_mana_abilities
                     .iter()
-                    .any(|mana| mana.source == object)
+                    .all(|mana| mana.source != object)
             })
-        {
-            return None;
-        }
-        Some(object)
     }
 
     fn additional_cost_move(&self, object: ObjectId, owner: PlayerId) -> ZoneChangeRequest {
