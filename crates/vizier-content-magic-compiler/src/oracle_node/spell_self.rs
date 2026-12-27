@@ -148,9 +148,22 @@ fn exit(
             visibility: ir::ExileVisibility::FaceUp,
             arrival,
         } if arrival.states.is_empty() => {
-            let counters = time_counters(lowering, destination, &arrival.counters)?;
+            let (counters, kind) = exit_counters(lowering, destination, &arrival.counters)?;
             let count = scope.emitter.constant(counters);
-            apply(scope, ActionKind::ExileResolvingSpell, vec![count], 1);
+            if let Some(kind) = kind {
+                let tag = scope.emitter.constant(kind.runtime_tag());
+                scope.emitter.require(Capability::CoreAction(
+                    ActionKind::ExileResolvingSpellWithCounters,
+                ));
+                apply(
+                    scope,
+                    ActionKind::ExileResolvingSpellWithCounters,
+                    vec![count, tag],
+                    1,
+                );
+            } else {
+                apply(scope, ActionKind::ExileResolvingSpell, vec![count], 1);
+            }
             Ok(())
         }
         // One card has one order.
@@ -196,13 +209,14 @@ fn exit(
     }
 }
 
-/// No counter, or a fixed positive number of time counters. A time counter
-/// gives the card suspend only if the card prints it (CR 702.62b).
-fn time_counters(
+/// No counter, or a fixed positive number of counters of one kind, which is
+/// `None` for time. A time counter gives the card suspend only if the card
+/// prints it (CR 702.62b).
+fn exit_counters(
     lowering: &mut Lowering,
     destination: &ir::MovementDestination,
     counters: &[(OracleCounter, ir::Expr)],
-) -> Lowered<i64> {
+) -> Lowered<(i64, Option<CounterKind>)> {
     let refuse = |lowering: &mut Lowering| {
         Err(lowering.refuse(
             "MovementDestination",
@@ -211,11 +225,14 @@ fn time_counters(
         ))
     };
     match counters {
-        [] => Ok(0),
+        [] => Ok((0, None)),
         [(kind, ir::Expr::Constant(count))] => {
             let kind = vocabulary::counter_kind(lowering, kind)?;
             match u32::try_from(*count) {
-                Ok(count) if count > 0 && kind == CounterKind::Time => Ok(i64::from(count)),
+                Ok(count) if count > 0 => Ok((
+                    i64::from(count),
+                    (kind != CounterKind::Time).then_some(kind),
+                )),
                 Ok(_) | Err(_) => refuse(lowering),
             }
         }

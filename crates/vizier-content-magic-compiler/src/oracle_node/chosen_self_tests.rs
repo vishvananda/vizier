@@ -44,11 +44,17 @@ fn a_final_move_of_the_spell_names_its_destination() {
     for (text, expected) in [
         (
             "Draw two cards. Exile Node Probe.",
-            ResolvingSpellExit::Exile { time_counters: 0 },
+            ResolvingSpellExit::Exile {
+                counters: 0,
+                kind: vizier_rules::CounterKind::Time,
+            },
         ),
         (
             "Draw two cards. Exile Node Probe with three time counters on it.",
-            ResolvingSpellExit::Exile { time_counters: 3 },
+            ResolvingSpellExit::Exile {
+                counters: 3,
+                kind: vizier_rules::CounterKind::Time,
+            },
         ),
         (
             "You gain 5 life. Put Node Probe on the bottom of its owner's library.",
@@ -61,7 +67,10 @@ fn a_final_move_of_the_spell_names_its_destination() {
         // No later instruction can tell that the spell has not left yet.
         (
             "Exile Node Probe. Draw two cards.",
-            ResolvingSpellExit::Exile { time_counters: 0 },
+            ResolvingSpellExit::Exile {
+                counters: 0,
+                kind: vizier_rules::CounterKind::Time,
+            },
         ),
     ] {
         let program = program("Sorcery", text);
@@ -81,8 +90,6 @@ fn a_last_instruction_moves_the_spell_under_a_condition() {
 #[test]
 fn other_self_moves_stay_refused() {
     for text in [
-        // Suspend and the printed upkeep ability read time counters only.
-        "Exile Node Probe with two scream counters on it.",
         "Node Probe deals 2 damage to any target. Return Node Probe to its owner's hand, then discard a card at random.",
         // No program exit returns a card to a hand.
         "You gain 5 life. Return Node Probe to its owner's hand.",

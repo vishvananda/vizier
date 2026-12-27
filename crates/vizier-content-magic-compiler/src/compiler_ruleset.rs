@@ -333,6 +333,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
             ActionKind::ExileResolvingSpell,
             ActionKind::PutResolvingSpellOnLibraryBottom,
             ActionKind::ShuffleResolvingSpellIntoLibrary,
+            ActionKind::ExileResolvingSpellWithCounters,
         ] {
             builder.provide_capability(Capability::CoreAction(action));
         }
