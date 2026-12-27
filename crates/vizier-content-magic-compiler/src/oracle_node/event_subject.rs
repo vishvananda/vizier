@@ -469,6 +469,11 @@ impl ObservedPermanent {
         {
             return Some(dealer);
         }
+        // "Enchanted creature or another creature dies": each alternative
+        // keeps the permanent as it last existed (rule 603.10a).
+        if announcement.targets.is_empty() && shared_departure(trigger) {
+            return Some(Self::Departure);
+        }
         // Several events whose observers each keep the permanent they saw
         // share the one parameter of the body.
         if !trigger.alternatives.is_empty() {
@@ -749,6 +754,29 @@ fn keeps_permanent(spec: &crate::TriggerSpec) -> bool {
             | E::Specializes
             | E::AttractionVisited => false,
         })
+}
+
+/// Whether each alternative of a trigger is a departure from the battlefield
+/// of the host or of a permanent of a filter, so that the event names one
+/// permanent as it last existed there (rule 603.10a).
+fn shared_departure(trigger: &NodeTrigger) -> bool {
+    use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+    !trigger.alternatives.is_empty()
+        && trigger.captures.is_none()
+        && std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                spec.event == TriggerEventKind::ZoneChange
+                    && spec.from_zone == Some(AbilityZone::Battlefield)
+                    && spec.to_zone != Some(AbilityZone::Battlefield)
+                    && spec.additional_events.is_empty()
+                    && spec.observation_condition.is_none()
+                    && spec.intervening_condition.is_none()
+                    && matches!(
+                        spec.subject,
+                        TriggerSubject::Any | TriggerSubject::AttachedObject
+                    )
+            })
 }
 
 /// Whether each event of the ability keeps the permanent that did it, and one
