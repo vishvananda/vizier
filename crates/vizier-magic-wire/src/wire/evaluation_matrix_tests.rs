@@ -11,11 +11,11 @@ use crate::state::{
     CoordinatedLandSelectionTappedCreature, CounterHolder, CounterKindId, DamageEffectRemainder,
     DamageEvent, DamageInstruction, DamagePreventionProgress, DamageRecipient,
     DamageSourceAssignment, DiscardInstruction, DrawInstruction, DrawObservation, EffectId,
-    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationBlockStep,
-    EvaluationBranch, EvaluationContinuation, EvaluationFrame, EvaluationGroup,
-    EvaluationIteration, EvaluationRequest, EvaluationValue, EvaluationWork, GameInstanceId,
-    ObjectLocation, ObjectReference, ProgramEvaluation, RegionId, SourceChoiceInstruction,
-    TargetRef,
+    EvaluatedProposal, EvaluatedTokenCopy, EvaluatedTokenCreation, EvaluatedZoneMove,
+    EvaluationBlockStep, EvaluationBranch, EvaluationContinuation, EvaluationFrame,
+    EvaluationGroup, EvaluationIteration, EvaluationRequest, EvaluationValue, EvaluationWork,
+    GameInstanceId, ObjectLocation, ObjectReference, ProgramEvaluation, RegionId,
+    SourceChoiceInstruction, TargetRef,
 };
 use crate::wire::variant_coverage::{assert_covered, variant_names};
 
@@ -86,6 +86,7 @@ variant_names!(proposal_name, PROPOSALS, EvaluatedProposal, {
     EvaluatedProposal::ZoneMoveBatch { .. } => zone_move_batch,
     EvaluatedProposal::LifeChange { .. } => life_change,
     EvaluatedProposal::CreateToken(_) => create_token,
+    EvaluatedProposal::CopyTokens(_) => copy_tokens,
     EvaluatedProposal::LoseGame(_) => lose_game,
 });
 
@@ -293,6 +294,19 @@ fn continuation() -> EvaluationContinuation {
     value.cursor.frames = vec![
         frame(EvaluationBranch::Simultaneous, Some(life_changes)),
         frame(EvaluationBranch::Simultaneous, Some(creations)),
+        frame(
+            EvaluationBranch::Simultaneous,
+            Some(EvaluationGroup::Simultaneous {
+                maximum: 1,
+                effects: vec![EvaluatedProposal::CopyTokens(EvaluatedTokenCopy {
+                    copied: ObjectReference::Live(id(7)),
+                    definition: vizier_content_magic::TokenDefId::from_index(1),
+                    controller: PlayerId(2),
+                    count: 2,
+                    tapped: true,
+                })],
+            }),
+        ),
         frame(
             EvaluationBranch::Simultaneous,
             Some(EvaluationGroup::Simultaneous {

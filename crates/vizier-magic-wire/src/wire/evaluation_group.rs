@@ -3,11 +3,12 @@ use vizier_protocol::vizier::mtg::private::v2 as private;
 
 use super::evaluation::{index16, invalid};
 use super::{
-    WireError, decode_location, decode_player, decode_target, encode_location, encode_player,
-    encode_target, required,
+    WireError, decode_location, decode_player, decode_reference, decode_target, encode_location,
+    encode_player, encode_reference, encode_target, required,
 };
 use crate::state::{
-    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationGroup, TargetRef,
+    EvaluatedProposal, EvaluatedTokenCopy, EvaluatedTokenCreation, EvaluatedZoneMove,
+    EvaluationGroup, TargetRef,
 };
 
 #[cfg(test)]
@@ -100,6 +101,13 @@ fn encode_proposal(value: &EvaluatedProposal) -> private::EvaluatedProposal {
                     tapped: creation.tapped,
                 })
             }
+            EvaluatedProposal::CopyTokens(copy) => Kind::TokenCopy(private::EvaluatedTokenCopy {
+                copied: Some(encode_reference(&copy.copied)),
+                definition: copy.definition.index(),
+                controller: Some(encode_player(copy.controller)),
+                count: u32::from(copy.count),
+                tapped: copy.tapped,
+            }),
             EvaluatedProposal::ZoneMove(movement) => Kind::ZoneMove(encode_move(movement)),
             EvaluatedProposal::ZoneMoveBatch { moves } => {
                 Kind::ZoneMoveBatch(private::EvaluatedZoneMoves {
@@ -162,6 +170,13 @@ fn decode_proposal(value: private::EvaluatedProposal) -> Result<EvaluatedProposa
             definition: vizier_content_magic::TokenDefId::from_index(value.definition),
             creation_x: value.creation_x,
             creation_toughness: value.creation_toughness,
+            controller: decode_player(required(value.controller, "evaluation.token.controller")?),
+            count: index16(value.count)?,
+            tapped: value.tapped,
+        }),
+        Kind::TokenCopy(value) => EvaluatedProposal::CopyTokens(EvaluatedTokenCopy {
+            copied: decode_reference(required(value.copied, "evaluation.token.copied")?)?,
+            definition: vizier_content_magic::TokenDefId::from_index(value.definition),
             controller: decode_player(required(value.controller, "evaluation.token.controller")?),
             count: index16(value.count)?,
             tapped: value.tapped,
@@ -234,6 +249,7 @@ pub(super) fn decode(value: private::EvaluationGroup) -> Result<EvaluationGroup,
                         | EvaluatedProposal::CounterChangeBatch { .. }
                         | EvaluatedProposal::LifeChange { .. }
                         | EvaluatedProposal::CreateToken(_)
+                        | EvaluatedProposal::CopyTokens(_)
                         | EvaluatedProposal::LoseGame(_)
                 )
             }) {

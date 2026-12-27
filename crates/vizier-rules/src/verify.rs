@@ -1459,9 +1459,21 @@ fn simultaneous_operations_are_homogeneous<
                     | ProposalKind::Damage
                     | ProposalKind::CounterChange
                     | ProposalKind::LifeChange
-                    | ProposalKind::CreateToken),
+                    | ProposalKind::CreateToken
+                    | ProposalKind::CreateTokenCopy),
+                inputs,
                 ..
             } => {
+                // A batch holds the copies of one source with a count. The
+                // copies of a set and attacking copies have no batch form.
+                if *kind == ProposalKind::CreateTokenCopy
+                    && !(matches!(inputs.len(), 4 | 5) && inputs[0].value_type == ValueType::Object)
+                {
+                    return Err(VerificationError::new(
+                        VerificationErrorKind::InvalidSimultaneousOperation,
+                        "a simultaneous block copies one object into tokens that do not attack",
+                    ));
+                }
                 let item = SimultaneousKind::Proposal(*kind);
                 if expected.is_some_and(|previous| previous != item) {
                     return Err(VerificationError::new(

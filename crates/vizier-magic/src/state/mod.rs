@@ -272,7 +272,8 @@ pub(crate) use created_watcher_index::{
 };
 pub use entity::*;
 pub use evaluated_proposal::{
-    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, SimultaneousProposalKind,
+    EvaluatedProposal, EvaluatedTokenCopy, EvaluatedTokenCreation, EvaluatedZoneMove,
+    SimultaneousProposalKind,
 };
 pub use evaluation::*;
 pub use evaluation_clash::*;

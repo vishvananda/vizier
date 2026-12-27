@@ -25,6 +25,7 @@ fn plan(
             | EvaluatedProposal::CounterChangeBatch { .. }
             | EvaluatedProposal::LifeChange { .. }
             | EvaluatedProposal::CreateToken(_)
+            | EvaluatedProposal::CopyTokens(_)
             | EvaluatedProposal::LoseGame(_) => {
                 return Err(EngineFault::InvalidResolutionEffect);
             }

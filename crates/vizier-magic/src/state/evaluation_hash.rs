@@ -791,6 +791,14 @@ impl CanonicalEncode for EvaluatedProposal {
                 hash.u32(u32::from(creation.count));
                 hash.bool(creation.tapped);
             }
+            Self::CopyTokens(copy) => {
+                hash.tag(11);
+                hash.value(&copy.copied);
+                hash.u32(copy.definition.index());
+                hash.u32(copy.controller.0);
+                hash.u32(u32::from(copy.count));
+                hash.bool(copy.tapped);
+            }
             Self::LoseGame(player) => {
                 hash.tag(10);
                 hash.u32(player.0);

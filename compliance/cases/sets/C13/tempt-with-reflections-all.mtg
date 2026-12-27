@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C13.tempt-with-reflections-all";
+case = "Both opponents accept the offer: each gets a copy, and the caster gets one more for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13"];
+covers = ["101.4", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76c142ef-0f07-4215-8d11-d25f7114c70d" as $t { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $t targeting $bear;
+  B choose for $t choice 0 = true;
+  C choose for $t choice 0 = true;
+}

@@ -1,6 +1,6 @@
 //! Atomic effect assembly retained across evaluator work slices.
 
-use crate::state::{EvaluatedProposal, EvaluatedTokenCreation};
+use crate::state::{EvaluatedProposal, EvaluatedTokenCopy, EvaluatedTokenCreation};
 use vizier_rules::Register;
 
 use super::{EvaluationError, ProgramEffect, RegisterFile, TokenAttack, evaluate_zone_move};
@@ -56,6 +56,20 @@ impl Group {
                 definition,
                 creation_x,
                 creation_toughness,
+                controller,
+                count,
+                tapped,
+            }),
+            ProgramEffect::CopyObjectTokens {
+                copied,
+                definition,
+                controller,
+                count,
+                tapped,
+                attacking: false,
+            } => EvaluatedProposal::CopyTokens(EvaluatedTokenCopy {
+                copied,
+                definition,
                 controller,
                 count,
                 tapped,
@@ -136,6 +150,7 @@ impl Group {
                     Some(
                         EvaluatedProposal::LifeChange { .. }
                             | EvaluatedProposal::CreateToken(_)
+                            | EvaluatedProposal::CopyTokens(_)
                             | EvaluatedProposal::LoseGame(_)
                     )
                 ) {
@@ -197,6 +212,14 @@ fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, Evaluati
             count: creation.count,
             tapped: creation.tapped,
             attacking: TokenAttack::Not,
+        }),
+        EvaluatedProposal::CopyTokens(copy) => Ok(ProgramEffect::CopyObjectTokens {
+            copied: copy.copied.clone(),
+            definition: copy.definition,
+            controller: copy.controller,
+            count: copy.count,
+            tapped: copy.tapped,
+            attacking: false,
         }),
         EvaluatedProposal::LoseGame(player) => Ok(ProgramEffect::CoreAction(
             super::CoreActionEffect::LoseGame { player: *player },

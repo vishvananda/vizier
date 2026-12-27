@@ -3,7 +3,7 @@
 use vizier_content_magic::TokenDefId;
 use vizier_core::PlayerId;
 
-use super::{ObjectLocation, TargetRef};
+use super::{ObjectLocation, ObjectReference, TargetRef};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EvaluatedZoneMove {
@@ -45,6 +45,17 @@ pub struct EvaluatedTokenCreation {
     pub tapped: bool,
 }
 
+/// The token copies that one player creates in a batch (rule 608.2f). A batch
+/// holds no attacker.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EvaluatedTokenCopy {
+    pub copied: ObjectReference,
+    pub definition: TokenDefId,
+    pub controller: PlayerId,
+    pub count: u16,
+    pub tapped: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluatedProposal {
     CounterChange {
@@ -71,6 +82,7 @@ pub enum EvaluatedProposal {
         amount: i64,
     },
     CreateToken(EvaluatedTokenCreation),
+    CopyTokens(EvaluatedTokenCopy),
     ZoneMove(EvaluatedZoneMove),
     ZoneMoveBatch {
         moves: Vec<EvaluatedZoneMove>,
@@ -103,6 +115,9 @@ impl EvaluatedProposal {
             )),
             Self::CreateToken(_) => Some(SimultaneousProposalKind::Proposal(
                 vizier_rules::ProposalKind::CreateToken,
+            )),
+            Self::CopyTokens(_) => Some(SimultaneousProposalKind::Proposal(
+                vizier_rules::ProposalKind::CreateTokenCopy,
             )),
             Self::LoseGame(_) => Some(SimultaneousProposalKind::LoseGame),
             Self::CounterChangeBatch { .. }

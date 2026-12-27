@@ -1642,6 +1642,7 @@ message EvaluatedProposal {
     EvaluatedLifeChange life_change = 8;
     EvaluatedTokenCreation token_creation = 9;
     vizier.core.v1.PlayerId lose_game = 10;
+    EvaluatedTokenCopy token_copy = 11;
   }
 }
 message EvaluatedLifeChange { vizier.core.v1.PlayerId player = 1; sint64 amount = 2; }
@@ -1649,6 +1650,13 @@ message EvaluatedTokenCreation {
   uint32 definition = 1;
   optional sint64 creation_x = 2;
   optional sint64 creation_toughness = 130;
+  vizier.core.v1.PlayerId controller = 3;
+  uint32 count = 4;
+  bool tapped = 5;
+}
+message EvaluatedTokenCopy {
+  vizier.mtg.v2.ObjectReference copied = 1;
+  uint32 definition = 2;
   vizier.core.v1.PlayerId controller = 3;
   uint32 count = 4;
   bool tapped = 5;
