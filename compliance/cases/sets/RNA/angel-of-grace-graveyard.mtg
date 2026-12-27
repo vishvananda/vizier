@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RNA.angel-of-grace-graveyard";
+case = "The ability in the graveyard exiles the card and sets the life total to 10";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Angel of Grace"];
+covers = ["119.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 2; }
+  player B { life = 20; }
+  mana A = { white: 2, colorless: 4 };
+  card oracle "fcfcac6b-6d26-4ffe-ae9e-b0ee7fa49787" as $card { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

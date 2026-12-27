@@ -61,7 +61,9 @@ pub(super) fn record(
             condition: vizier_content_magic::StaticDamageCondition::Always,
             outcome: StaticDamageOutcome::ControllerLifeFloor { minimum },
         } = entry.restriction
-            && let Some(controller) = query.controller(entry.source)
+            // A rule that a resolution made names its player.
+            && let Some(controller) =
+                entry.fixed_player.or_else(|| query.controller(entry.source))
             && losses.contains_key(&controller)
         {
             floors.entry(controller).or_default().push(LifeFloor {
