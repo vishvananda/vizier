@@ -866,10 +866,8 @@ fn departing_relations(
 ) -> Result<Vec<RelationSnapshot>, ZoneChangeError> {
     let mut snapshots = last_known_relations(state, object.id);
     if matches!(object.role, super::ObjectRole::Permanent(_))
-        && rules
-            .pack
-            .as_ref()
-            .is_some_and(crate::CardPack::has_goaders)
+        && super::may_be_goaded(state, catalog, rules, object.game)
+            .map_err(ZoneChangeError::Characteristics)?
     {
         let goaders = super::goaders(state, catalog, rules, object.id)
             .map_err(ZoneChangeError::Characteristics)?;

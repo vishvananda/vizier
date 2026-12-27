@@ -258,7 +258,8 @@ pub(crate) use characteristics::values_to_copy;
 pub(crate) use characteristics::vivid::colors_for_player as vivid_colors_for_player;
 pub use characteristics::*;
 pub(crate) use characteristics::{
-    OtherFace, goaders, keep_both_faces, other_face_to_copy, token_has_two_faces, turn_over,
+    OtherFace, goaders, keep_both_faces, may_be_goaded, other_face_to_copy, token_has_two_faces,
+    turn_over,
 };
 pub(crate) use characteristics::{independent_grant_instance_count, static_grant_instance_count};
 pub(crate) use conditional_duration_effect_index::ConditionalDurationEffectIndexCache;

@@ -58,6 +58,8 @@ pub(crate) struct FaceSpellInfo {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct PackRuntimeIndex {
     flags: u32,
+    /// The abilities that state a static goad, in order of their ids.
+    static_goads: Vec<AbilityDefId>,
     face_spell_info: CatalogTable<FaceSpellInfo>,
 }
 
@@ -125,15 +127,20 @@ impl PackRuntimeIndex {
                 _ => {}
             }
         }
-        if catalog.programs.iter().any(goads)
-            || catalog.abilities.iter().any(|ability| {
+        let mut static_goads = catalog
+            .abilities
+            .iter()
+            .filter(|ability| {
                 ability.static_contributions.iter().any(|part| {
                     catalog
                         .static_operations(part.program)
                         .is_ok_and(|found| found.contains(&StaticOperation::Goaded))
                 })
             })
-        {
+            .map(|ability| ability.id)
+            .collect::<Vec<_>>();
+        static_goads.sort_unstable();
+        if !static_goads.is_empty() || catalog.programs.iter().any(goads) {
             flags |= HAS_GOADERS;
         }
         let undaunted = catalog.registries.keywords.id_for("Undaunted");
@@ -199,6 +206,7 @@ impl PackRuntimeIndex {
         });
         Self {
             flags,
+            static_goads,
             face_spell_info,
         }
     }
@@ -231,6 +239,11 @@ impl PackRuntimeIndex {
     #[must_use]
     pub(crate) const fn has_standing_spell_rules(&self) -> bool {
         self.flags & HAS_STANDING_SPELL_RULES != 0
+    }
+
+    #[must_use]
+    pub(crate) fn states_goad(&self, ability: AbilityDefId) -> bool {
+        self.static_goads.binary_search(&ability).is_ok()
     }
 
     /// A card of the pack can goad a creature.

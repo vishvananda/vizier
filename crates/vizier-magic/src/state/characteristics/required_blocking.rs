@@ -5,9 +5,10 @@ use super::{
     MatchingStaticContribution, derive_characteristics_shared, derive_without_static,
     matching_static_contributions, rule_contributions,
 };
+use crate::state::room_doors::candidate_ability_ids;
 use crate::state::{
-    EffectKind, GOAD_REQUIREMENT, ObjectReference, RuleQueryEffect, RuleQueryKind, TypedValue,
-    duration_active,
+    EffectKind, EffectState, GOAD_REQUIREMENT, GameInstanceId, ObjectReference, ObjectRole,
+    RuleQueryEffect, RuleQueryKind, StaticContributionSourceScope, TypedValue, duration_active,
 };
 use std::borrow::Cow;
 use std::collections::BTreeSet;
@@ -119,6 +120,59 @@ fn bound_holds(
     )
 }
 
+/// Whether any creature of the game can be goaded now: an effect goads one, or
+/// a permanent that supplies static contributions states a goad. The work is
+/// the active effects and the static sources, and derives nothing.
+pub(crate) fn may_be_goaded(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    game: GameInstanceId,
+) -> Result<bool, CharacteristicError> {
+    let Some(pack) = rules.pack.as_ref().filter(|pack| pack.has_goaders()) else {
+        return Ok(false);
+    };
+    if state.active_effects().any(|(_, effect)| goads(effect)) {
+        return Ok(true);
+    }
+    for source in state.static_contribution_source_candidates(
+        game,
+        catalog,
+        rules,
+        StaticContributionSourceScope::All,
+    )? {
+        let Some(object) = state.objects().get(source) else {
+            continue;
+        };
+        match &object.role {
+            ObjectRole::Permanent(_) => {
+                let abilities = candidate_ability_ids(object, catalog, rules)?;
+                if abilities.iter().any(|ability| pack.states_goad(*ability)) {
+                    return Ok(true);
+                }
+            }
+            // An emblem keeps abilities that no card states.
+            ObjectRole::Emblem { .. } => return Ok(true),
+            ObjectRole::ZoneCard
+            | ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_) => {}
+        }
+    }
+    state.static_abilities_may_be_granted(game, catalog, rules)
+}
+
+fn goads(effect: &EffectState) -> bool {
+    matches!(
+        &effect.kind,
+        EffectKind::Query(RuleQueryEffect {
+            kind: RuleQueryKind::Requirement,
+            query,
+            ..
+        }) if *query == GOAD_REQUIREMENT
+    )
+}
+
 /// The players who goad the creature (rule 701.15a), by an effect or by a
 /// static ability. The work is the active effects and one pass over the static
 /// abilities that match it.
@@ -131,14 +185,8 @@ pub(crate) fn goaders(
     let mut goaders = state
         .active_effects()
         .filter(|(_, effect)| {
-            matches!(
-                &effect.kind,
-                EffectKind::Query(RuleQueryEffect {
-                    kind: RuleQueryKind::Requirement,
-                    query,
-                    ..
-                }) if *query == GOAD_REQUIREMENT
-            ) && duration_active(state, &effect.duration)
+            goads(effect)
+                && duration_active(state, &effect.duration)
                 && effect.captured.as_slice() == [TypedValue::Object(ObjectReference::Live(object))]
         })
         .filter_map(|(_, effect)| effect.controller)
