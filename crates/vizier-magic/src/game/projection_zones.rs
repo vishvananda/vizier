@@ -38,6 +38,22 @@ impl MagicEngine {
         format!("Activate ability {}", ordinal + 1)
     }
 
+    /// How many of these objects are cards. A token that returned to a hand
+    /// is none; it waits there until state-based actions remove it (rules
+    /// 111.7 and 704.5d).
+    pub(in crate::game) fn cards_among<'a>(
+        &self,
+        objects: impl IntoIterator<Item = &'a ObjectId>,
+    ) -> u32 {
+        let query = self.rules_query();
+        checked_len(
+            objects
+                .into_iter()
+                .filter(|id| query.object(**id).is_some_and(|object| !object.is_token()))
+                .count(),
+        )
+    }
+
     pub(super) fn project_zones(
         &self,
         viewer: PlayerId,
@@ -55,7 +71,11 @@ impl MagicEngine {
                 VisibleZone {
                     kind: region.kind,
                     owner,
-                    count: checked_len(region.loose_objects.len()),
+                    count: if region.kind == ZoneKind::Hand {
+                        self.cards_among(&region.loose_objects)
+                    } else {
+                        checked_len(region.loose_objects.len())
+                    },
                     cards: self.project_cards(viewer, &visible, projection),
                 }
             })
