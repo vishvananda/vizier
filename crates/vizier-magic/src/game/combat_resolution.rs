@@ -219,6 +219,9 @@ impl MagicEngine {
         }
     }
 
+    /// The creatures whose damage `player` divides now: none before the turn
+    /// of `player`, as the players assign in APNAP order (rules 101.4 and
+    /// 802.5). One pass of the assignments and one of the authorities.
     pub(in crate::game) fn remaining_combat_damage_sources(
         &self,
         combat: &crate::state::CombatState,
@@ -232,12 +235,23 @@ impl MagicEngine {
             .iter()
             .map(|assignment| assignment.source)
             .collect::<BTreeSet<_>>();
-        Ok(self
+        let waiting = self
             .combat_damage_authorities(combat)?
             .into_iter()
-            .filter_map(|(source, authority)| {
-                (authority == player && !assigned.contains(&source)).then_some(source)
-            })
+            .filter(|(source, _)| !assigned.contains(source))
+            .collect::<Vec<_>>();
+        let assigners = waiting
+            .iter()
+            .map(|(_, authority)| *authority)
+            .collect::<BTreeSet<_>>();
+        let next = self
+            .players_in_apnap_order()
+            .into_iter()
+            .find(|player| assigners.contains(player));
+        Ok(waiting
+            .into_iter()
+            .filter(|(_, authority)| *authority == player && next == Some(player))
+            .map(|(source, _)| source)
             .collect())
     }
 
