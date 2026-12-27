@@ -839,6 +839,8 @@ fn offer_source_facts(
             playable.insert(card.handle.0);
             castable.insert(card.handle.0);
             back_playable.insert(card.handle.0);
+            // A card with morph is cast face down from there (rule 702.37c).
+            ability_sources.insert(card.handle.0);
         }
     }
     for source in &graph.library_cast_sources {

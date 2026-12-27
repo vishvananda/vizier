@@ -357,7 +357,7 @@ impl MagicEngine {
     pub(super) fn may_cast_bestowed(&self, player: PlayerId, object: ObjectId) -> bool {
         self.object_in_player_region(object, ZoneKind::Hand, player)
             || super::commander_cast::can_cast(self, player, object)
-            || super::play_permission::names_no_kind(self, player, object)
+            || super::play_permission::names_no_kind(self, player, object, false)
             || super::graveyard_spell_permission::casts_as_a_permanent_spell(self, player, object)
             || (super::exile_play_permission::allows(self, player, object)
                 && !super::foretell::can_cast(self, object, player)

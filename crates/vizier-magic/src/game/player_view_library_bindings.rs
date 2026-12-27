@@ -70,7 +70,10 @@ pub(super) fn validate(
                 continue;
             }
             let (back, land) = match offer.kind {
-                VisibleActionKind::CastSpell => (false, false),
+                // An ability here is the action that casts a card face down
+                // (rule 702.37c). The face must be one that the permission
+                // lets the viewer cast.
+                VisibleActionKind::CastSpell | VisibleActionKind::ActivateAbility => (false, false),
                 VisibleActionKind::PlayBackFace => (
                     true,
                     pack.cast_back_face(card.definition)
@@ -82,7 +85,6 @@ pub(super) fn validate(
                 | VisibleActionKind::KeepOpeningHand
                 | VisibleActionKind::Mulligan
                 | VisibleActionKind::ActivateManaAbility
-                | VisibleActionKind::ActivateAbility
                 | VisibleActionKind::TakeSpecialAction
                 | VisibleActionKind::PassPriority
                 | VisibleActionKind::DeclareAttackers

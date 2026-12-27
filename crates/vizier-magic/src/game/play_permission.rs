@@ -87,12 +87,6 @@ impl Grants {
     /// them serves, or the player chooses between limited permissions of
     /// different abilities (rule 601.2b). The effects of resolutions have no
     /// ability to choose.
-    pub fn allows_cast(&self) -> bool {
-        self.allows_one() || self.timed.is_empty() && self.once.len() + self.termed.len() > 1
-    }
-
-    /// Whether one of these permissions keeps the mana cost, so that another
-    /// alternative cost can take its place (rule 118.9a).
     pub fn keeps_the_mana_cost(&self, pack: &CardPack) -> bool {
         self.unlimited
             || !self.once.is_empty()
@@ -102,6 +96,10 @@ impl Grants {
                     && !termed.terms.free
                     && priced(pack, termed.key.ability).is_none()
             })
+    }
+
+    pub fn allows_cast(&self) -> bool {
+        self.allows_one() || self.timed.is_empty() && self.once.len() + self.termed.len() > 1
     }
 }
 
@@ -504,13 +502,21 @@ pub(super) fn casts_for_the_mana_cost(
 }
 
 /// Whether a permission of an ability names no kind of card and lets `player`
-/// cast this card from where it is.
-pub(super) fn names_no_kind(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
+/// cast this card from where it is. `unlimited` asks for one without a limit
+/// on its uses.
+pub(super) fn names_no_kind(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    unlimited: bool,
+) -> bool {
     zone_of(engine, player, card).is_some_and(|zone| {
         live(engine, player, card, zone, PlayPermission::spells)
             .iter()
             .any(|permission| {
                 marked::face_predicate(&permission.row).is_none()
+                    && (!unlimited
+                        || permission.row.permission.frequency == PlayFrequency::Unlimited)
                     && !permission.row.permission.terms.life
                     && !permission.row.permission.terms.free
                     && permission
