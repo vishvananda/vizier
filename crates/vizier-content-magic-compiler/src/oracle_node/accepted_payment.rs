@@ -803,7 +803,12 @@ fn offer(
         .iter()
         .map(|cost| prepare(lowering, scope, Payer::of(player, pair), cost))
         .collect::<Lowered<Vec<_>>>()?;
-    let offered: Vec<_> = prepared.iter().filter_map(|part| part.offered).collect();
+    let mut offered: Vec<_> = prepared.iter().filter_map(|part| part.offered).collect();
+    // A target player who is illegal performs nothing, so "if they do" does
+    // not happen (rule 608.2b).
+    if matches!(pair.player, ir::PlayerRef::Target { .. }) {
+        offered.push(legal_payer(scope, player));
+    }
     // The payer looked at the top card of their library, so a card that the
     // cost does not admit leaves nothing to ask (rule 608.2d). Its test is
     // read before the offer. A test of the hand stays behind the offer.
@@ -909,6 +914,22 @@ fn offer(
     };
     // The offer appears only if the payer can pay in full (CR 118.3, 608.2d).
     branch_on_all(lowering, scope, &offered, &looked, refused)
+}
+
+/// A test that reads the target player, so that an illegal target leaves it
+/// unanswered and neither branch runs.
+fn legal_payer(scope: &mut Scope, player: Register) -> Register {
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.read_property(
+        player,
+        Operation::Query {
+            out,
+            kind: vizier_rules::QueryKind::SamePlayer,
+            inputs: vec![player, player],
+        },
+    );
+    out
 }
 
 type Carry<'a> = &'a dyn Fn(&mut Lowering, &mut Scope, &[&Prepared<'_, '_>]) -> Lowered<()>;
