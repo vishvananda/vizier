@@ -586,10 +586,11 @@ fn restore_object_group(
     if choice.combat_declaration.is_some() {
         return Err(Error::InvalidObservation);
     }
-    if matches!(
-        choice.kind,
-        crate::ObjectGroupChoiceKind::CommanderReturn | crate::ObjectGroupChoiceKind::FaceUpHost
-    ) {
+    // 903.9b asks while an object resolves; the generic choice restores it.
+    if choice.kind == crate::ObjectGroupChoiceKind::FaceUpHost
+        || choice.kind == crate::ObjectGroupChoiceKind::CommanderReturn
+            && choice.subject == SemanticPendingSubject::TurnBoundary
+    {
         return commander_return::restore(engine, bindings, choice);
     }
     if engine.decision_authority(choice.decision_player) == Some(graph.viewer)
@@ -609,6 +610,10 @@ fn restore_object_group(
             | InFlightSubject::ResolutionAbility(_)
     ) {
         return Err(Error::InvalidObservation);
+    }
+    if choice.kind == crate::ObjectGroupChoiceKind::CommanderReturn {
+        let prior = restore_prior_groups(graph, bindings, &choice.prior)?;
+        return commander_return::restore_redirect(engine, bindings, choice, subject, prior);
     }
     let mandatory_payment = choice.kind == crate::ObjectGroupChoiceKind::CostPayment
         && matches!(

@@ -1,7 +1,7 @@
 //! A commander return and the host of a permanent turned face up are public
 //! even while only one player can answer.
-use super::{pending_meta, record_pending_command};
-use crate::game::in_flight::{InFlightAction, InFlightSubject};
+use super::{pending_meta, record_pending, record_pending_command};
+use crate::game::in_flight::{InFlightAction, InFlightSubject, ObjectGroupSelection};
 use crate::{
     AnalysisHandle, MagicCommand, MagicEngine, MagicOutcome, SemanticPendingObjectGroup,
     SemanticPendingSubject, SimulationError,
@@ -61,5 +61,45 @@ pub(super) fn restore(
         MagicCommand::PassPriority,
         MagicOutcome::SuspendedObjectGroup(pending),
     );
+    Ok(())
+}
+
+/// CR 903.9b. The question of a resolving object. Its commanders and the
+/// earlier answers are public, so every recipient restores it.
+pub(super) fn restore_redirect(
+    engine: &mut MagicEngine,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    group: &SemanticPendingObjectGroup,
+    subject: InFlightSubject,
+    prior: Vec<ObjectGroupSelection>,
+) -> Result<(), SimulationError> {
+    use SimulationError::InvalidObservation as Invalid;
+    let candidates = group
+        .candidates
+        .iter()
+        .map(|handle| bindings.get(handle).copied().ok_or(Invalid))
+        .collect::<Result<Vec<_>, _>>()?;
+    let meta = pending_meta(engine, group.command_player);
+    let mut cursor = InFlightAction::for_object_group_choice(
+        &engine.state,
+        meta,
+        group.decision_player,
+        subject,
+        crate::ObjectGroupChoiceSpec {
+            source: None,
+            kind: group.kind,
+            minimum: group.minimum,
+            maximum: group.maximum,
+            ordered: group.ordered,
+            candidates,
+        },
+    )
+    .map_err(|_| Invalid)?;
+    cursor.object_group_selections = prior;
+    cursor.refresh_hash();
+    engine.in_flight = Some(cursor);
+    engine.validate_in_flight().map_err(|_| Invalid)?;
+    let pending = engine.pending_object_group_decision().ok_or(Invalid)?;
+    record_pending(engine, meta, MagicOutcome::SuspendedObjectGroup(pending));
     Ok(())
 }

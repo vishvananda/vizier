@@ -1,0 +1,314 @@
+//! CR 903.9b. A commander that a resolving object would put into its owner's
+//! hand or library may go to the command zone instead. The owner answers
+//! before anything of the finished plan is committed. The answers are object
+//! group selections of the cursor, and the resolution is replayed with them.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use std::collections::BTreeMap;
+
+use vizier_core::{ObjectId, PlayerId};
+
+use super::command::InitialPlan;
+use super::in_flight::{
+    InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
+    resume_resolution_object_group, suspend_object_group_choice,
+};
+use super::{
+    EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome, ObjectGroupChoiceKind,
+};
+use crate::state::{
+    CardSubstrate, ComponentArrangement, ObjectReference, ObjectRole, ObjectState, RegionPlacement,
+    ResolutionMutation, RulesSource, ZoneChangeRequest, ZoneDestination, ZoneKind,
+    commander::is_commander,
+};
+
+pub(super) enum Redirect {
+    Complete,
+    Ask {
+        subject: InFlightSubject,
+        player: PlayerId,
+        spec: ObjectGroupChoiceSpec,
+    },
+}
+
+/// The commander that this request would put into a hand or a library.
+fn redirected(engine: &MagicEngine, request: &ZoneChangeRequest) -> Option<ObjectId> {
+    let ZoneDestination::Move { location, game, .. } = request.destination else {
+        return None;
+    };
+    let kind = engine
+        .state
+        .instances
+        .get(game)?
+        .regions
+        .get(location.region)?
+        .kind;
+    if !matches!(kind, ZoneKind::Hand | ZoneKind::Library) {
+        return None;
+    }
+    let object = engine.state.objects().get(request.object)?;
+    // A card in a hidden zone would make its owner's question show it.
+    let public = matches!(
+        engine
+            .state
+            .instances
+            .get(object.game)?
+            .regions
+            .get(object.location.region)?
+            .kind,
+        ZoneKind::Battlefield | ZoneKind::Graveyard | ZoneKind::Exile | ZoneKind::Stack
+    );
+    (public
+        && object.location.region != location.region
+        && is_commander(&engine.state, object)
+        && single_card(object))
+    .then_some(request.object)
+}
+
+/// Rule 903.9c sends the other components of a merged or melded commander to
+/// the zone that the effect named. The plan moves such an object as one, so it
+/// gets no question.
+fn single_card(object: &ObjectState) -> bool {
+    object.representation.card_like().is_some_and(|card| {
+        if let CardSubstrate::Components { arrangement, .. } = &card.substrate {
+            matches!(arrangement, ComponentArrangement::Single { .. })
+        } else {
+            false
+        }
+    })
+}
+
+fn move_requests(
+    mutations: &mut [ResolutionMutation],
+) -> impl Iterator<Item = &mut ZoneChangeRequest> {
+    mutations.iter_mut().flat_map(|mutation| {
+        if let ResolutionMutation::ZoneChanges(requests) = mutation {
+            requests.as_mut_slice()
+        } else {
+            &mut []
+        }
+    })
+}
+
+/// Ask the next owner who has not answered, or rewrite the accepted moves.
+/// One pass over the move requests of the plan.
+pub(super) fn plan(
+    engine: &MagicEngine,
+    source: &RulesSource,
+    initial: &mut InitialPlan,
+) -> Result<Redirect, EngineFault> {
+    let &RulesSource::Object(ObjectReference::Live(resolving)) = source else {
+        return Ok(Redirect::Complete);
+    };
+    let subject = match engine
+        .state
+        .objects()
+        .get(resolving)
+        .map(|object| &object.role)
+    {
+        Some(ObjectRole::Spell(_)) => InFlightSubject::ResolutionSpell(resolving),
+        Some(ObjectRole::StackAbility(_)) => InFlightSubject::ResolutionAbility(resolving),
+        Some(
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. },
+        )
+        | None => return Ok(Redirect::Complete),
+    };
+    let mut owners = BTreeMap::<PlayerId, Vec<ObjectId>>::new();
+    for request in move_requests(&mut initial.mutations) {
+        if let Some(object) = redirected(engine, request)
+            && let Some(owner) = engine.rules_query().owner(object)
+        {
+            let objects = owners.entry(owner).or_default();
+            if !objects.contains(&object) {
+                objects.push(object);
+            }
+        }
+    }
+    if owners.is_empty() {
+        return Ok(Redirect::Complete);
+    }
+    let mut accepted = Vec::new();
+    for player in engine.rules_query().players_in_apnap_order_iter() {
+        let Some(candidates) = owners.remove(&player) else {
+            continue;
+        };
+        let spec = ObjectGroupChoiceSpec {
+            source: None,
+            kind: ObjectGroupChoiceKind::CommanderReturn,
+            minimum: 0,
+            maximum: u32::try_from(candidates.len())
+                .map_err(|_| EngineFault::InvalidResolutionEffect)?,
+            ordered: false,
+            candidates,
+        };
+        let answer = engine
+            .in_flight
+            .as_ref()
+            .into_iter()
+            .flat_map(|cursor| &cursor.object_group_selections)
+            .find(|selection| selection.choice == spec);
+        let Some(answer) = answer else {
+            return Ok(Redirect::Ask {
+                subject,
+                player,
+                spec,
+            });
+        };
+        accepted.extend_from_slice(&answer.objects);
+    }
+    if accepted.is_empty() {
+        return Ok(Redirect::Complete);
+    }
+    let context = engine
+        .state
+        .active_flow_context()
+        .map_err(|_| EngineFault::InvalidResolutionEffect)?;
+    let command = context
+        .location(ZoneKind::Command, None)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let game = engine.state.active_game_id();
+    for request in move_requests(&mut initial.mutations) {
+        if accepted.contains(&request.object) {
+            let mut moved = ZoneChangeRequest::move_to(
+                request.object,
+                game,
+                command,
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            );
+            moved.reason = request.reason;
+            *request = moved;
+        }
+    }
+    Ok(Redirect::Complete)
+}
+
+pub(super) fn suspend(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    player: PlayerId,
+    spec: ObjectGroupChoiceSpec,
+) -> MagicOutcome {
+    suspend_object_group_choice(engine, meta, player, subject, spec)
+}
+
+pub(super) fn clear_completed_cursor(engine: &mut MagicEngine) -> Option<InFlightAction> {
+    pending_choice(engine)?;
+    engine.in_flight.take()
+}
+
+/// The resolving object whose question a departure interrupts, with the
+/// command that resolves it.
+pub(super) fn interrupted(engine: &MagicEngine) -> Option<(MagicCommandMeta, ObjectId)> {
+    pending_choice(engine)?;
+    let cursor = engine.in_flight.as_ref()?;
+    Some((cursor.meta, cursor.subject.object()))
+}
+
+/// Nothing of the plan is committed, so the object resolves again after the
+/// departure, unless it left with the player.
+pub(super) fn resolve_again(
+    engine: &mut MagicEngine,
+    (mut meta, object): (MagicCommandMeta, ObjectId),
+    departure: MagicOutcome,
+) -> MagicOutcome {
+    if engine
+        .rules_query()
+        .resolution_reference(object)
+        .is_none_or(|reference| reference != ObjectReference::Live(object))
+    {
+        return departure;
+    }
+    let original = meta;
+    meta.base_revision = engine.state.revision;
+    let outcome = engine.resolve_top(meta, object);
+    if let Some(stored) = engine
+        .idempotency
+        .get_mut(&(original.actor, original.command_id))
+    {
+        stored.outcome = outcome.clone();
+        stored.meta.base_revision = meta.base_revision;
+    }
+    if outcome.refused() {
+        return outcome;
+    }
+    departure
+}
+
+/// The owners who have answered, one for each earlier selection.
+pub(super) fn answered_players(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Option<Vec<PlayerId>> {
+    cursor
+        .object_group_selections
+        .iter()
+        .map(|selection| {
+            engine
+                .rules_query()
+                .owner(*selection.choice.candidates.first()?)
+        })
+        .collect()
+}
+
+/// The waiting question of a resolving object.
+pub(super) fn pending_choice(engine: &MagicEngine) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
+    let cursor = engine.in_flight.as_ref()?;
+    let InFlightStage::ObjectGroupChoice {
+        source,
+        kind,
+        minimum,
+        maximum,
+        ordered,
+        candidates,
+    } = &cursor.stage
+    else {
+        return None;
+    };
+    if *kind != ObjectGroupChoiceKind::CommanderReturn
+        || !matches!(
+            cursor.subject,
+            InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
+        )
+        || !candidates.iter().all(|&object| {
+            engine
+                .state
+                .objects()
+                .get(object)
+                .is_some_and(|object| is_commander(&engine.state, object))
+                && engine.rules_query().owner(object) == Some(cursor.decision_player)
+        })
+    {
+        return None;
+    }
+    Some((
+        cursor.decision_player,
+        ObjectGroupChoiceSpec {
+            source: *source,
+            kind: *kind,
+            minimum: *minimum,
+            maximum: *maximum,
+            ordered: *ordered,
+            candidates: candidates.clone(),
+        },
+    ))
+}
+
+fn current_choice(
+    engine: &MagicEngine,
+    _object: ObjectId,
+) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
+    pending_choice(engine)
+}
+
+pub(super) fn resume(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    command: MagicCommand,
+) -> MagicOutcome {
+    resume_resolution_object_group(engine, meta, command, current_choice)
+}

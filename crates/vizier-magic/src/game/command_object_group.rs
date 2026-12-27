@@ -10,6 +10,9 @@ impl MagicEngine {
         if super::face_up_choice::pending(self) {
             return super::face_up_choice::resume(self, meta, command);
         }
+        if super::commander_redirect::pending_choice(self).is_some() {
+            return super::commander_redirect::resume(self, meta, command);
+        }
         if super::commander_return::pending(self) {
             return super::commander_return::resume(self, meta, command);
         }

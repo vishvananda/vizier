@@ -166,6 +166,7 @@ mod command_object_group;
 mod command_resume;
 mod commander_cast;
 mod commander_modes;
+mod commander_redirect;
 mod commander_return;
 mod committed_hash;
 #[cfg(test)]

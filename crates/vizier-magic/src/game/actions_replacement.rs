@@ -166,6 +166,11 @@ impl MagicEngine {
         if let Some(result) = special_groups::validate(self, in_flight, &offered) {
             return result;
         }
+        if let Some((player, choice)) = crate::game::commander_redirect::pending_choice(self) {
+            return (player == in_flight.decision_player && choice.same_selection_domain(&offered))
+                .then_some(())
+                .ok_or(EngineFault::InvalidInFlightChoices);
+        }
         let purpose_matches = match (kind, in_flight.subject) {
             (
                 ObjectGroupChoiceKind::OpeningHandBottom

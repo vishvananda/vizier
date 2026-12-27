@@ -245,7 +245,19 @@ impl MagicEngine {
         {
             return faulted(error);
         }
+        match crate::game::commander_redirect::plan(self, &source, &mut initial) {
+            Ok(crate::game::commander_redirect::Redirect::Complete) => {}
+            Ok(crate::game::commander_redirect::Redirect::Ask {
+                subject,
+                player,
+                spec,
+            }) => {
+                return crate::game::commander_redirect::suspend(self, meta, subject, player, spec);
+            }
+            Err(error) => return faulted(error),
+        }
         let suspended = crate::game::mana_damage::clear_completed_cursor(self)
+            .or_else(|| crate::game::commander_redirect::clear_completed_cursor(self))
             .or_else(|| crate::game::resolution_evaluation::clear_completed_cursor(self))
             .or_else(|| skip_replacement::clear_completed_draw_cursor(self))
             .or_else(|| life_replacement::clear_completed_cursor(self))
