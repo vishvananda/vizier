@@ -74,8 +74,17 @@ fn payload(program: &Program) -> bool {
 /// follows it. That is the result of the creation, or the new entries of this
 /// resolution when several instructions or visits create.
 fn schedules_created_tokens(program: &Program) -> bool {
-    let operations = &program.operations;
-    let Some((index, captured)) = operations
+    block_schedules(&program.operations)
+}
+
+/// Whether this block, or a block inside it such as an "if you do", captures
+/// what it created and schedules an ability for it.
+fn block_schedules(operations: &[Operation]) -> bool {
+    operations.iter().any(|operation| {
+        vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(block_schedules)
+    }) || operations
         .iter()
         .enumerate()
         .find_map(|(index, operation)| {
@@ -89,29 +98,28 @@ fn schedules_created_tokens(program: &Program) -> bool {
                 None
             }
         })
-    else {
-        return false;
-    };
-    let (before, after) = operations.split_at(index);
-    (before.iter().any(|operation| {
-        matches!(
-            operation,
-            Operation::ProposeEventWithResult {
-                out,
-                kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
-                ..
-            } if *out == captured
-        )
-    }) || before.iter().any(creates) && new_entries(before, captured)
-        || before.iter().any(|operation| visits(operation, captured)))
-        && after.iter().any(|operation| {
-            matches!(
-                operation,
-                Operation::ApplyAction {
-                    kind: ActionKind::ScheduleProgram,
-                    ..
-                }
-            )
+        .is_some_and(|(index, captured)| {
+            let (before, after) = operations.split_at(index);
+            (before.iter().any(|operation| {
+                matches!(
+                    operation,
+                    Operation::ProposeEventWithResult {
+                        out,
+                        kind: ProposalKind::CreateToken | ProposalKind::CreateTokenCopy,
+                        ..
+                    } if *out == captured
+                )
+            }) || before.iter().any(creates) && new_entries(before, captured)
+                || before.iter().any(|operation| visits(operation, captured)))
+                && after.iter().any(|operation| {
+                    matches!(
+                        operation,
+                        Operation::ApplyAction {
+                            kind: ActionKind::ScheduleProgram,
+                            ..
+                        }
+                    )
+                })
         })
 }
 
