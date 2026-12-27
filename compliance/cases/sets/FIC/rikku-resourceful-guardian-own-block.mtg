@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.FIC.rikku-resourceful-guardian-own-block";
+case = "Your own creature can block the attacking creature of an opponent on which you put a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Rikku, Resourceful Guardian"];
+covers = ["509.1b", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = {};
+  card oracle "81ba75af-eddc-4344-befb-419ebfb855a3" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  B attack [$b] at A hold;
+  B pass priority;
+  A cast $g targeting $b hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$a -> $b];
+}

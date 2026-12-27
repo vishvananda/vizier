@@ -105,3 +105,21 @@ fn a_later_part_names_the_opponent_of_the_clash() {
         compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// A rule of one permanent can name the blockers of a player that the
+/// resolution chose (CR 608.2d and 509.1b).
+#[test]
+fn blockers_of_a_chosen_player_are_a_live_rule() {
+    let text = "{1}{B}, {T}: Choose a player with the most life or tied for most life. Target creature can't be blocked by creatures that player controls this turn.";
+    compile("Land", text).unwrap_or_else(|error| panic!("{error}"));
+}
+
+/// Blockers of particular players stay a live rule, but a bound that is a
+/// number of the attacker does not: rule 611.2c reads it at each block.
+#[test]
+fn a_timed_block_rule_names_players_but_no_number_of_the_attacker() {
+    let players = "Whenever you put one or more counters on a creature, until end of turn, that creature can't be blocked by creatures your opponents control.";
+    compile("Creature — Elf", players).unwrap_or_else(|error| panic!("{error}"));
+    let number = "Whenever a creature you control with reach attacks, untap it and it can't be blocked by creatures with greater power this combat.";
+    assert!(compile("Creature — Elf", number).is_err());
+}

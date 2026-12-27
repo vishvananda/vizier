@@ -433,6 +433,7 @@ fn state(
                         | LiveRule::ShroudIgnoredByCapturedPlayer
                         | LiveRule::AssignsDamageAsUnblocked
                         | LiveRule::CantBeTargetedByOpponents
+                        | LiveRule::CantBeBlockedByDescribed
                 )
             ) =>
         {
