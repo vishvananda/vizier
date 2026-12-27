@@ -24,21 +24,58 @@ pub(super) fn lower(
         next += 1;
         let activation = lowering.field("cost", |lowering| upgrade(lowering, &bar.cost, level));
         if bar.abilities.is_empty() {
-            return Err(lowering.refuse("Ability", ability, NodeCapability::Slot("empty Class bar")));
+            return Err(lowering.refuse(
+                "Ability",
+                ability,
+                NodeCapability::Slot("empty Class bar"),
+            ));
         }
         lowering.class_level = Some(level);
         let granted = lowering.each("abilities", &bar.abilities, |lowering, child| {
             let node = frame::lower_ability(lowering, child)?;
-            if !matches!(&node, NodeAbility::Activated(activated) if activated.keyword.is_none() && !activated.equip)
-                && !matches!(&node, NodeAbility::Triggered(_))
-                && !matches!(&node, NodeAbility::Static(_))
-            {
-                return Err(lowering.refuse("Ability", child, NodeCapability::Engine("Class level with another kind of ability")));
-            }
-            Ok(group::part(node, PartRole::ClassLevel(level)))
+            // A level bar prints each rule of the level on its own line,
+            // so the rules of one sentence node stay separate abilities.
+            let nodes = match node {
+                NodeAbility::Group(group)
+                    if matches!(group.kind, GroupKind::PlayerRules { .. }) =>
+                {
+                    group.parts.into_iter().map(|part| part.ability).gather()
+                }
+                node @ (NodeAbility::Group(_)
+                | NodeAbility::Spell(_)
+                | NodeAbility::Activated(_)
+                | NodeAbility::Triggered(_)
+                | NodeAbility::Keyword(_)
+                | NodeAbility::Prototype
+                | NodeAbility::DeckRule(_)
+                | NodeAbility::Enchant(_)
+                | NodeAbility::Static(_)
+                | NodeAbility::Replacement(_)) => vec![node],
+            };
+            nodes
+                .into_iter()
+                .map(|node| {
+                    let activated = matches!(
+                        &node,
+                        NodeAbility::Activated(activated)
+                            if activated.keyword.is_none() && !activated.equip
+                    );
+                    if !activated
+                        && !matches!(&node, NodeAbility::Triggered(_) | NodeAbility::Static(_))
+                    {
+                        return Err(lowering.refuse(
+                            "Ability",
+                            child,
+                            NodeCapability::Engine("Class level with another kind of ability"),
+                        ));
+                    }
+                    Ok(group::part(node, PartRole::ClassLevel(level)))
+                })
+                .collect::<Lowered<Vec<_>>>()
         });
         lowering.class_level = None;
-        Ok(std::iter::once(group::part(activation?, PartRole::Printed)).chain(granted?))
+        Ok(std::iter::once(group::part(activation?, PartRole::Printed))
+            .chain(granted?.into_iter().flatten()))
     })?;
     Ok(NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Class,
