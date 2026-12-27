@@ -335,13 +335,6 @@ fn the_exiled_card_is_the_record_of_the_source() {
              the exiled card, and mana of any type can be spent to cast that spell."
         ),
     );
-    // A record's permission does not give a cast without the mana cost.
-    refuses(
-        "Creature \u{2014} Human",
-        "Once during each of your turns, you may play a land or cast a spell from among the \
-         cards exiled with this creature without paying its mana cost.",
-        NodeCapability::Engine("election to cast without paying the mana cost"),
-    );
 }
 
 #[test]

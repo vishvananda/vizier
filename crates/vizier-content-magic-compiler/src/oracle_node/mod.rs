@@ -203,6 +203,8 @@ mod forms52_tests;
 mod gram56_tests;
 #[cfg(test)]
 mod gram57_tests;
+#[cfg(test)]
+mod gram58_tests;
 mod granted_static;
 mod hand_size_rule;
 #[cfg(test)]

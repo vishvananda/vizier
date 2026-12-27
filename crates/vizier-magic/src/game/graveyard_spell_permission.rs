@@ -658,6 +658,13 @@ pub(super) fn bind_paid_request(
                 return true;
             }
             Some(FreeRule::Lasting) => return true,
+            Some(FreeRule::Stated(key)) => {
+                request.graveyard_cast_grant = Some(crate::state::GraveyardCastGrant {
+                    source: key.source,
+                    ability: key.ability,
+                });
+                return true;
+            }
             None => {}
         }
     }

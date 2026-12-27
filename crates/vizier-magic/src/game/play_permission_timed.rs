@@ -16,10 +16,11 @@ use vizier_rules::{PlayFrequency, PlayPermissionCards, PlayZone};
 
 use super::Live;
 use crate::game::MagicEngine;
+use crate::game::graveyard_spell_permission::GrantKey;
 use crate::game::query::RulesQuery;
 use crate::state::{
-    EffectId, MagicEventKind, ObjectReference, ObjectRole, RulesSource, ZoneChangeRequest,
-    exile_record,
+    EffectId, MagicEventKind, ObjectReference, ObjectRole, RulesSource, StackChoices,
+    ZoneChangeRequest, exile_record,
 };
 
 /// Whether the record of `source` holds `card`, and `player` may look at it
@@ -132,6 +133,8 @@ pub(in crate::game) enum FreeRule {
     Lasting,
     /// The cast is the one use of the rule.
     Once(EffectId),
+    /// An ability of a permanent states the rule; its use limit is its own.
+    Stated(GrantKey),
 }
 
 /// The rule of `player` that lets them cast `face` of the exiled `card`
@@ -166,7 +169,14 @@ pub(in crate::game) fn free_rule(
             None => return Some(FreeRule::Lasting),
         }
     }
-    used(&limited).map(FreeRule::Once)
+    if let Some(effect) = used(&limited) {
+        return Some(FreeRule::Once(effect));
+    }
+    super::cast_grants(engine, player, card, face, &StackChoices::default())
+        .termed
+        .iter()
+        .find(|termed| termed.terms.free)
+        .map(|termed| FreeRule::Stated(termed.key))
 }
 
 /// What a rule that waives the mana cost leaves to the caster of a card.
@@ -187,11 +197,7 @@ pub(in crate::game) fn waiver(
 ) -> Option<Waiver> {
     let query = engine.rules_query();
     let exile = query.location(crate::state::ZoneKind::Exile, None);
-    if query.object(card).is_none_or(|row| row.location != exile)
-        || crate::game::player_rule_effect::play_permissions(query, player)
-            .next()
-            .is_none()
-    {
+    if query.object(card).is_none_or(|row| row.location != exile) {
         return None;
     }
     let face = super::announced_face(engine, card, back)?;
@@ -212,31 +218,25 @@ fn pays(
     face: FaceDefId,
     back: bool,
 ) -> bool {
+    let declined = StackChoices {
+        waiver_declined: true,
+        ..StackChoices::default()
+    };
+    let kept = super::cast_grants(engine, player, card, face, &declined);
     crate::game::play_grant::may_cast_for_cost(engine, player, card, back)
         || crate::game::exile_play_permission::allows_without_grant(engine, player, card)
-        || rows(engine, player, card, PlayZone::Exile, |row, cards| {
-            row.permission.cards == cards && !row.permission.terms.free && row.permission.spells()
-        })
-        .iter()
-        .any(|permission| {
-            super::accepts(
-                &engine.pack,
-                Some((engine.rules_query(), card)),
-                face,
-                &std::collections::BTreeMap::new(),
-                &permission.row,
-                &permission.substitutions,
-            )
-        })
+        || kept.unlimited
+        || !(kept.once.is_empty() && kept.termed.is_empty() && kept.timed.is_empty())
 }
 
 /// Whether a rule waives the mana cost of the cast of `card`, of the face
 /// that the player announces.
 pub(in crate::game) fn waives(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
-    // Only the effects of this game can hold such a rule.
-    if crate::game::player_rule_effect::play_permissions(engine.rules_query(), player)
-        .next()
-        .is_none()
+    // Only a permission for an exile record waives a cost here.
+    let query = engine.rules_query();
+    if query
+        .object(card)
+        .is_none_or(|row| row.location != query.location(crate::state::ZoneKind::Exile, None))
     {
         return false;
     }
