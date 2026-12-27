@@ -74,6 +74,45 @@ pub(super) fn hand_cast_modes(pack: &CardPack, card: Option<CardDefId>) -> Vec<M
     }
 }
 
+/// The faces of `hand_cast_modes` that the cast can be. A spell has only the
+/// characteristics of the chosen face (rules 601.3e and 715.3b), so a
+/// prohibition and an offered cost judge each face. Where neither admits one,
+/// the list stays and the cast is refused at its payment.
+pub(super) fn face_modes(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    choices: &StackChoices,
+) -> Vec<ModeId> {
+    let definition = engine.card_definition(object);
+    let all = hand_cast_modes(&engine.pack, definition);
+    let Some(definition) = definition else {
+        return all;
+    };
+    let main = engine
+        .pack
+        .catalog()
+        .card(definition)
+        .map(|card| card.default_face);
+    let spell = spell_face(&engine.pack, definition);
+    let allowed = all
+        .iter()
+        .copied()
+        .filter(|mode| {
+            let face = if *mode == ModeId(1) { main } else { spell };
+            face.is_none_or(|face| {
+                // A prohibition of a face with X reads the chosen X.
+                (engine.pack.face_has_variable_mana_cost(face)
+                    || engine
+                        .described_face_allowed(player, face, 0, object)
+                        .unwrap_or(true))
+                    && super::offered_cost::takes_face(engine, player, object, choices, face)
+            })
+        })
+        .collect::<Vec<_>>();
+    if allowed.is_empty() { all } else { allowed }
+}
+
 /// Whether the card has a spell face that its land main face leaves as the
 /// only spell (rule 715.3).
 pub(super) fn is_land_with_spell_face(pack: &CardPack, card: CardDefId) -> bool {
@@ -163,15 +202,15 @@ pub(super) fn mode_contract(
     let InFlightSubject::Cast(object) = cursor.subject else {
         return None;
     };
-    if is_hand_cast_choice(engine, object, cursor.decision_player) {
-        return Some((
+    (is_hand_cast_choice(engine, object, cursor.decision_player)
+        || is_granted_adventure(engine, object, cursor.decision_player))
+    .then(|| {
+        (
             1,
             1,
-            hand_cast_modes(&engine.pack, engine.card_definition(object)),
-        ));
-    }
-    is_granted_adventure(engine, object, cursor.decision_player)
-        .then(|| (1, 1, vec![ModeId(1), ModeId(2)]))
+            face_modes(engine, cursor.decision_player, object, &cursor.cast_choices),
+        )
+    })
 }
 
 pub(super) fn is_instant_face(pack: &CardPack, card: CardDefId) -> bool {

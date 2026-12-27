@@ -53,6 +53,25 @@ pub(super) fn matches(
     caster: Option<PlayerId>,
     choices: &StackChoices,
 ) -> bool {
+    matches_face(
+        engine,
+        subject,
+        (characteristics, None),
+        filter,
+        caster,
+        choices,
+    )
+}
+
+/// `matches` for the spell of `face`, before the caster has chosen it.
+pub(super) fn matches_face(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    (characteristics, face): (&CurrentCharacteristics, Option<FaceDefId>),
+    filter: &Filter<'_>,
+    caster: Option<PlayerId>,
+    choices: &StackChoices,
+) -> bool {
     let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
         return false;
     };
@@ -63,7 +82,13 @@ pub(super) fn matches(
     if filter.predicate.is_none() {
         return true;
     }
-    let Some(mut spell) = as_cast(engine, subject, object, characteristics, choices) else {
+    let Some(mut spell) = announced(
+        engine.rules_query(),
+        object,
+        face.or_else(|| chosen_face(engine, subject, object)),
+        characteristics,
+        &choices.variables,
+    ) else {
         return false;
     };
     spell.kicked = Some(choices.times_kicked > 0);
@@ -305,22 +330,6 @@ pub(super) fn announced<'a>(
 /// A card that is announced face down.
 pub(super) fn face_down_spell(query: RulesQuery<'_>) -> AsCast<'_> {
     AsCast::face_down(query.pack).reading(query.magic_state())
-}
-
-fn as_cast<'a>(
-    engine: &'a MagicEngine,
-    subject: InFlightSubject,
-    object: ObjectId,
-    characteristics: &'a CurrentCharacteristics,
-    choices: &StackChoices,
-) -> Option<AsCast<'a>> {
-    announced(
-        engine.rules_query(),
-        object,
-        chosen_face(engine, subject, object),
-        characteristics,
-        &choices.variables,
-    )
 }
 
 /// `face_matches` for a predicate whose words were read from registers.
