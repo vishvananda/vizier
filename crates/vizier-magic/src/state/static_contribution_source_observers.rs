@@ -3,7 +3,7 @@ use super::{
     CharacteristicError, CharacteristicRules, DefinitionCatalog, GameInstanceId, MagicState,
     ObjectId, ObjectRole,
 };
-use crate::state::{CardSubstrate, ComponentArrangement};
+use crate::state::{CardSubstrate, ComponentArrangement, RegionId};
 use vizier_content_magic::{AbilityKind, NumberExpr};
 
 /// Only plain, single-face cards with at most activated abilities can be
@@ -19,19 +19,23 @@ pub(super) fn candidate(
     let Some(object) = state.objects().get(id) else {
         return true;
     };
-    candidate_for_object(state, catalog, rules, object, true)
+    candidate_for_object(state, catalog, rules, object, Some(object.location.region))
 }
 
+/// `command` is the shared command region of the game. Only a card in that
+/// region can be a face-up scheme, plane or conspiracy, so every other card
+/// outside the battlefield costs one comparison.
 pub(super) fn candidate_for_object(
     state: &MagicState,
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
     object: &crate::state::ObjectState,
-    may_have_variant_deck: bool,
+    command: Option<RegionId>,
 ) -> bool {
     let ObjectRole::Permanent(permanent) = &object.role else {
-        // A face-up scheme or plane states rules from the command zone.
-        return may_have_variant_deck
+        // A face-up scheme, plane or conspiracy states rules from the command
+        // zone. A conspiracy belongs to no variant deck.
+        return command == Some(object.location.region)
             && crate::state::variant_deck::is_face_up(state, catalog, object);
     };
     let Some(card) = object.representation.card_like() else {
