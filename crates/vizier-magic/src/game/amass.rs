@@ -221,13 +221,30 @@ fn create_army(
         1,
         sink.mutations,
     )?;
-    let Some(MagicEventKind::ObjectCreated { object, .. }) = created.first() else {
-        return Err(EngineFault::InvalidResolutionEffect);
-    };
-    let token_id = object.id;
+    // The counters go on an Army creature that the player controls then. A
+    // token that was created in place of the Army can be none (rule 701.47a).
+    let mut made = None;
+    for event in &created {
+        let MagicEventKind::ObjectCreated { object, .. } = event else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        let query = engine.rules_query();
+        if made.is_none()
+            && query.with_prospective_created_permanent(object, |query, id| {
+                let current = query
+                    .current_characteristics(id)
+                    .map_err(|_| EngineFault::Characteristics)?;
+                Ok(is_army(engine, &current, army))
+            })?
+        {
+            made = Some(object.id);
+        }
+    }
     sink.mutations.append(&mut created);
     // Amass 0 still makes the Army (rule 701.47a).
-    if amount > 0 {
+    if let Some(token_id) = made
+        && amount > 0
+    {
         sink.mutations.push(MagicEventKind::ObjectCounterChanged {
             object: token_id,
             kind: super::PLUS_ONE_PLUS_ONE_COUNTER,
