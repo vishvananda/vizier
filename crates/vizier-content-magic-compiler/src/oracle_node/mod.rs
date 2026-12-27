@@ -312,6 +312,7 @@ mod forage;
 #[cfg(test)]
 mod object_filters_tests;
 mod performed;
+mod recover_life;
 mod resolves_instead;
 mod shuffle_left_out;
 pub(crate) use flow::inspection::compose as compose_inspection;
