@@ -212,7 +212,9 @@ pub(super) fn derive_with_protections(
                             Protection::Regeneration(_) | Protection::StaticRegeneration(_) => {
                                 Ok(target)
                             }
-                            Protection::DamageRemoval(_) | Protection::ShieldCounter => {
+                            Protection::DamageRemoval(_)
+                            | Protection::ShieldCounter
+                            | Protection::CounterRemoval(_) => {
                                 Err(EngineFault::InvalidInFlightChoices)
                             }
                         })

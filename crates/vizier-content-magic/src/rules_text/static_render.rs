@@ -1534,6 +1534,7 @@ fn render_evasion_restriction(
              anywhere else."
                 .to_owned(),
         )]),
+        StaticRestriction::CountersReplaceDestruction => Ok(counters_replace_destruction()),
         StaticRestriction::RegeneratesWhenDestroyed => Ok(vec![RulesTextToken::Text(
             "If this permanent would be destroyed, regenerate it.".to_owned(),
         )]),
@@ -1743,6 +1744,15 @@ fn render_evasion_restriction(
         | StaticRestriction::ProtectionFromArtifacts | StaticRestriction::ProtectionFromInstants => unreachable!("leading restrictions render before evasion dispatch"),
     }
 }
+
+fn counters_replace_destruction() -> Vec<RulesTextToken> {
+    vec![RulesTextToken::Text(
+        "If another creature you control with a +1/+1 counter on it would be destroyed, instead \
+         remove all +1/+1 counters from it and all damage already dealt to it is healed."
+            .to_owned(),
+    )]
+}
+
 fn render_damage_source_color_override(
     colors: &[crate::ManaColor],
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {

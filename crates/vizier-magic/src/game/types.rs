@@ -571,10 +571,11 @@ impl ReplacementChoiceKind {
     }
 
     /// Whether an option of this kind can have, or lack, a stored effect. A
-    /// permanent's own rule regenerates it with none.
+    /// permanent's rule regenerates it, or removes its counters, with none.
     #[must_use]
     pub const fn admits_effect(self, present: bool) -> bool {
-        matches!(self, Self::Regeneration) || present == self.requires_destruction_effect()
+        matches!(self, Self::Regeneration | Self::DestructionRemoveDamage)
+            || present == self.requires_destruction_effect()
     }
 }
 

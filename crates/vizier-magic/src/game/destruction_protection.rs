@@ -41,6 +41,11 @@ pub(super) fn options(
                     live_effect_source(query, effect)?,
                     Some(effect),
                 ),
+                Protection::CounterRemoval(source) => (
+                    ReplacementChoiceKind::DestructionRemoveDamage,
+                    Some(source),
+                    None,
+                ),
                 Protection::DamageRemoval(effect) => (
                     ReplacementChoiceKind::DestructionRemoveDamage,
                     live_effect_source(query, effect)?,
@@ -77,7 +82,9 @@ pub(super) fn needs_effect_identity(protections: &[Protection]) -> bool {
     protections.iter().any(|protection| {
         matches!(
             protection,
-            Protection::DamageRemoval(_) | Protection::ShieldCounter
+            Protection::DamageRemoval(_)
+                | Protection::ShieldCounter
+                | Protection::CounterRemoval(_)
         )
     }) || protections
         .iter()

@@ -117,7 +117,9 @@ pub(in crate::game) fn plan(
                         Protection::Regeneration(_) | Protection::StaticRegeneration(_) => {
                             target == *answer
                         }
-                        Protection::DamageRemoval(_) | Protection::ShieldCounter => false,
+                        Protection::DamageRemoval(_)
+                        | Protection::ShieldCounter
+                        | Protection::CounterRemoval(_) => false,
                     })
                     .copied()
                     .ok_or(EngineFault::InvalidInFlightChoices)?;
@@ -289,9 +291,9 @@ pub(in crate::game) fn offered(
                 Ok(source)
             }
             Protection::Regeneration(_) | Protection::StaticRegeneration(_) => Ok(target),
-            Protection::DamageRemoval(_) | Protection::ShieldCounter => {
-                Err(EngineFault::InvalidInFlightChoices)
-            }
+            Protection::DamageRemoval(_)
+            | Protection::ShieldCounter
+            | Protection::CounterRemoval(_) => Err(EngineFault::InvalidInFlightChoices),
         })
         .collect::<Result<_, _>>()?;
     Ok((chooser, candidates))
