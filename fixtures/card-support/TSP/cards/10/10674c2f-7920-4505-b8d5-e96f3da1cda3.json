@@ -6,7 +6,18 @@
     "89"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.library_piles.opponent_chooses"
+  ],
+  "set_cases": [
+    "set.TSP.truth-or-tale",
+    "set.TSP.truth-or-tale-caster",
+    "set.TSP.truth-or-tale-empty",
+    "set.TSP.truth-or-tale-otherpile",
+    "set.TSP.truth-or-tale-second",
+    "set.TSP.truth-or-tale-sixth",
+    "set.TSP.truth-or-tale-take"
+  ]
 }

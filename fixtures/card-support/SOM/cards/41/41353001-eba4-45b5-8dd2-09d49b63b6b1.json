@@ -6,7 +6,15 @@
     "105"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.SOM.tunnel-ignus",
+    "set.SOM.tunnel-ignus-both",
+    "set.SOM.tunnel-ignus-own",
+    "set.SOM.tunnel-ignus-this-turn"
+  ]
 }

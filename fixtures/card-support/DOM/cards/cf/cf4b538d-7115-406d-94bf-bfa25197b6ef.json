@@ -6,7 +6,16 @@
     "16"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.object_operations.exchange_with_empty_graveyard",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.DOM.evra-halcyon-witness",
+    "set.DOM.evra-halcyon-witness-counter",
+    "set.DOM.evra-halcyon-witness-gone",
+    "set.DOM.evra-halcyon-witness-twice",
+    "set.DOM.evra-halcyon-witness-up"
+  ]
 }

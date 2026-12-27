@@ -7,7 +7,17 @@
     "106"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_too_little",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.M3C.aether-refinery",
+    "set.M3C.aether-refinery-decline",
+    "set.M3C.aether-refinery-other-source",
+    "set.M3C.aether-refinery-pay-one",
+    "set.M3C.aether-refinery-tapped",
+    "set.M3C.aether-refinery-too-much"
+  ]
 }

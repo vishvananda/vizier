@@ -6,7 +6,19 @@
     "83"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_cost_rejects_unpayable_attack",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.VIS.heat-wave",
+    "set.VIS.heat-wave-blue",
+    "set.VIS.heat-wave-blue-partner",
+    "set.VIS.heat-wave-broke",
+    "set.VIS.heat-wave-broke-partner",
+    "set.VIS.heat-wave-decline",
+    "set.VIS.heat-wave-own-block",
+    "set.VIS.heat-wave-upkeep"
+  ]
 }

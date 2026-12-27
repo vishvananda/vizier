@@ -6,7 +6,19 @@
     "49"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.object_operations.exchange_with_empty_graveyard",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.ECC.tree-of-perdition",
+    "set.ECC.tree-of-perdition-counter",
+    "set.ECC.tree-of-perdition-defender",
+    "set.ECC.tree-of-perdition-defender-mate",
+    "set.ECC.tree-of-perdition-down",
+    "set.ECC.tree-of-perdition-gone",
+    "set.ECC.tree-of-perdition-self",
+    "set.ECC.tree-of-perdition-tapped"
+  ]
 }

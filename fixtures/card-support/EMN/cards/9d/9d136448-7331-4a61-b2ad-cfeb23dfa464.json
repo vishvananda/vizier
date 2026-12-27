@@ -6,7 +6,15 @@
     "188"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_pair_regeneration_restriction",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.EMN.ride-down",
+    "set.EMN.ride-down-attacker",
+    "set.EMN.ride-down-idle",
+    "set.EMN.ride-down-other-attacker"
+  ]
 }

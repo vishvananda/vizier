@@ -8,7 +8,21 @@
     "394"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.TLA.momo-friendly-flier",
+    "set.TLA.momo-friendly-flier-blocked",
+    "set.TLA.momo-friendly-flier-blocked-legal",
+    "set.TLA.momo-friendly-flier-next-turn",
+    "set.TLA.momo-friendly-flier-no-generic",
+    "set.TLA.momo-friendly-flier-off-turn",
+    "set.TLA.momo-friendly-flier-off-turn-refused",
+    "set.TLA.momo-friendly-flier-opponent",
+    "set.TLA.momo-friendly-flier-opponent-refused",
+    "set.TLA.momo-friendly-flier-second-refused"
+  ]
 }

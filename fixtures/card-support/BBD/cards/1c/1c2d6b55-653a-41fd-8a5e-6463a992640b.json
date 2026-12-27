@@ -6,7 +6,22 @@
     "54"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.BBD.virtus-s-maneuver",
+    "set.BBD.virtus-s-maneuver-artifact",
+    "set.BBD.virtus-s-maneuver-battlefield",
+    "set.BBD.virtus-s-maneuver-exile",
+    "set.BBD.virtus-s-maneuver-foes",
+    "set.BBD.virtus-s-maneuver-friends",
+    "set.BBD.virtus-s-maneuver-no-card",
+    "set.BBD.virtus-s-maneuver-noncreature-card",
+    "set.BBD.virtus-s-maneuver-self",
+    "set.BBD.virtus-s-maneuver-their-card",
+    "set.BBD.virtus-s-maneuver-theirs"
+  ]
 }

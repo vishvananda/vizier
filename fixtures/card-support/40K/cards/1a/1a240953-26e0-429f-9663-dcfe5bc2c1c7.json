@@ -7,7 +7,16 @@
     "111★"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.40K.chaos-mutation",
+    "set.40K.chaos-mutation-artifact",
+    "set.40K.chaos-mutation-gone",
+    "set.40K.chaos-mutation-one",
+    "set.40K.chaos-mutation-same"
+  ]
 }

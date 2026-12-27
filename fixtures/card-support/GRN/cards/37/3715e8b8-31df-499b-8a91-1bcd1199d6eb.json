@@ -6,7 +6,22 @@
     "99"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.GRN.experimental-frenzy",
+    "set.GRN.experimental-frenzy-destroy",
+    "set.GRN.experimental-frenzy-hand-land",
+    "set.GRN.experimental-frenzy-hand-spell",
+    "set.GRN.experimental-frenzy-other-library",
+    "set.GRN.experimental-frenzy-second-card",
+    "set.GRN.experimental-frenzy-second-land",
+    "set.GRN.experimental-frenzy-their-hand",
+    "set.GRN.experimental-frenzy-their-library",
+    "set.GRN.experimental-frenzy-top-card",
+    "set.GRN.experimental-frenzy-top-land"
+  ]
 }

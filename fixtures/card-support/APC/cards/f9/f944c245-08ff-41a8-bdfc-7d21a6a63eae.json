@@ -6,7 +6,16 @@
     "63"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.APC.illuminate",
+    "set.APC.illuminate-artifact",
+    "set.APC.illuminate-blue",
+    "set.APC.illuminate-red",
+    "set.APC.illuminate-unkicked"
+  ]
 }

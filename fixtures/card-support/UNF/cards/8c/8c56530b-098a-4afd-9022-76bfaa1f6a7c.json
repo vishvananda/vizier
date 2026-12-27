@@ -7,7 +7,20 @@
     "392"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.bolt_damages_player",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.UNF.eelectrocute",
+    "set.UNF.eelectrocute-countered",
+    "set.UNF.eelectrocute-hand-after-six",
+    "set.UNF.eelectrocute-last-turn",
+    "set.UNF.eelectrocute-no-roll",
+    "set.UNF.eelectrocute-rolled-five",
+    "set.UNF.eelectrocute-rolled-six",
+    "set.UNF.eelectrocute-their-six",
+    "set.UNF.eelectrocute-this-turn"
+  ]
 }

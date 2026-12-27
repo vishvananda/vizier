@@ -7,7 +7,26 @@
     "877"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.MSC.human-torch",
+    "set.MSC.human-torch-blocked-flying",
+    "set.MSC.human-torch-blocked-flying-legal",
+    "set.MSC.human-torch-declined",
+    "set.MSC.human-torch-next-turn",
+    "set.MSC.human-torch-no-blue",
+    "set.MSC.human-torch-no-blue-legal",
+    "set.MSC.human-torch-no-spell",
+    "set.MSC.human-torch-no-spell-legal",
+    "set.MSC.human-torch-off-turn",
+    "set.MSC.human-torch-other-attacks",
+    "set.MSC.human-torch-paid",
+    "set.MSC.human-torch-paid-blocked",
+    "set.MSC.human-torch-paid-double",
+    "set.MSC.human-torch-paid-next-turn"
+  ]
 }

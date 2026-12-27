@@ -8,7 +8,20 @@
     "425"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.TDM.temur-battlecrier",
+    "set.TDM.temur-battlecrier-ability",
+    "set.TDM.temur-battlecrier-ability-paid",
+    "set.TDM.temur-battlecrier-one-less",
+    "set.TDM.temur-battlecrier-opponent-spell",
+    "set.TDM.temur-battlecrier-own-spell",
+    "set.TDM.temur-battlecrier-own-turn",
+    "set.TDM.temur-battlecrier-their-turn",
+    "set.TDM.temur-battlecrier-too-few"
+  ]
 }

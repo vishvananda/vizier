@@ -7,7 +7,18 @@
     "44"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.ONC.glimmer-lens",
+    "set.ONC.glimmer-lens-alone",
+    "set.ONC.glimmer-lens-artifact",
+    "set.ONC.glimmer-lens-equip",
+    "set.ONC.glimmer-lens-opponent",
+    "set.ONC.glimmer-lens-opponent-partner",
+    "set.ONC.glimmer-lens-others"
+  ]
 }

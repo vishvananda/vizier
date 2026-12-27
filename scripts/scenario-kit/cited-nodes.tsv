@@ -181,6 +181,7 @@ foundation.costs.blight_by_counters	parts:PutCounters	yes	$bears.counter["-1/-1"
 foundation.costs3.exiled_card_to_graveyard	parts:Card	yes	$lion.zone = B.graveyard needs the card cost.
 foundation.costs3.exiled_card_to_graveyard	parts:ExiledToGraveyard	yes	$lion.zone = B.graveyard needs this cost.
 foundation.costs3.exiled_card_to_graveyard	parts:Zone	yes	$lion must be taken from exile to reach B.graveyard.
+foundation.costs3.optional_taps_reduce	abilities:ReduceForEachPaid	yes	Two creatures are tapped as the cost and X is reduced by two: the spell is paid with eight mana, deals 10 damage and both creatures are tapped.
 foundation.counted_discard.zero	operation:PutCounters	no	No upkeep or black spell, so no counter is ever placed.
 foundation.counted_pump.entry_trigger	event:ZoneChange	yes	$target would stay 2/2 instead of 3/3.
 foundation.counted_tap.clock	parts:ChangeTapState	yes	Tapped artifacts and the untapped Clock are checked.
@@ -349,6 +350,7 @@ foundation.effects.zone_trigger_departure_uses_lki_controller	event:ZoneChange	y
 foundation.emerge.generic	keyword:Emerge	yes	Emerge mode with $fodder sacrificed; $fodder.zone = A.graveyard
 foundation.emerge.requires_color	condition:ObjectMatches	no	Refused for lacking white mana; the condition is never evaluated.
 foundation.energy.entry_2	action:GainEnergy	yes	A.counter["energy"] = 2.
+foundation.entries53.manifested_card_enters_tapped	operation:Manifest	yes	The top card is put onto the battlefield face down by the manifest instruction; the assertion on face_down shows it.
 foundation.entries53.mill_miller_doubles_first	event:Mill	yes	14 cards = 5 doubled, then plus four; $c5 stays
 foundation.entries53.planar_die_drum_chaos	action:RollPlanarDie	yes	turn.number = 4: the chaos result ends the turn
 foundation.entries53.planar_die_no_planar_deck	action:RollPlanarDie	weak	Nothing shows the roll; the result is the same without it.
@@ -364,6 +366,8 @@ foundation.entry_payment.life_paid	parts:Life	yes	A.life = 18 and land untapped 
 foundation.entry_subject.power	event:EntersUnderControl	yes	$new would get no counters and stay power 6.
 foundation.entry_subject.power	operation:PutCounters	yes	$new.counter["+1/+1"] = 2 and power 8
 foundation.escalate.insufficient	changes:GrantKeyword	no	Refused for insufficient mana; first strike is never granted.
+foundation.event_bodies.the_next_draw_of_another_player_is_kept	event:Draw	weak	The case shows that a draw of another player is not the event; the next draw of its controller is never replaced here.
+foundation.event_bodies.the_next_draw_runs_the_body	event:Draw	yes	The first of two draws of the controller is replaced: 5 life are gained and only one card is drawn, so the body ran once at the event.
 foundation.event_condition.dies_own_turn	action:Investigate	yes	Clue token on battlefield needs investigate.
 foundation.event_triggers.each_damaged_creature	changes:Pump	yes	Assigning 6 damage needs the +2 power.
 foundation.event_triggers.one_trigger_for_each_player	event:Discard	yes	B.life = 18 needs the discard trigger.
@@ -559,6 +563,7 @@ foundation.object_moments.tapped_land_allows_block	changes:BeBlocked	weak	Land i
 foundation.object_moments.third_counter_transforms	instructions:If	yes	$climb.name would stay Hadana's Climb without the conditional transform.
 foundation.object_operations.attach_chosen_any_number	operation:AttachChosen	yes	$bears.power = 5 and toughness = 3 need attaching.
 foundation.object_operations.attach_chosen_none	operation:AttachChosen	weak	None chosen; Bears unchanged.
+foundation.object_operations.exchange_with_empty_graveyard	operation:Exchange	yes	The library and the graveyard change places: both library cards are in the graveyard, and the spell is there after it resolved.
 foundation.object_rules.counters_infect	changes:ReceiveCounters	yes	$keepers.power = 4 after damage from a creature with infect
 foundation.object_rules.equip_prohibited	changes:BeAttachedBy	yes	$brawler.power = 2 after the equip ability resolves
 foundation.object_sets.standing_convoke_source_left	keyword:Convoke	weak	Cast is illegal; an engine without convoke also refuses it.
