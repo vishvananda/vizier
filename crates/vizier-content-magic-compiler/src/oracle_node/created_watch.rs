@@ -819,7 +819,12 @@ fn check_watcher(
     } else {
         return Err(refuse(lowering, operation, "created trigger event"));
     };
-    let slot = if !trigger.alternatives.is_empty() || !spec.additional_events.is_empty() {
+    // "To a player or planeswalker" is two damage events of one ability.
+    let other_events = trigger
+        .alternatives
+        .iter()
+        .any(|other| other.event != TriggerEventKind::Damage || spec.event != other.event);
+    let slot = if other_events || !spec.additional_events.is_empty() {
         "created trigger with several events"
     } else if !supported_subject {
         "created trigger watched object"
