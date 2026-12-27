@@ -129,6 +129,7 @@ pub(super) fn hash_resolution_payment(
             hash.u32(cost.index());
             hash.i64(counter.runtime_tag());
         }
+        crate::ResolutionPaymentCost::SourcePowerLife => hash.tag(49),
         crate::ResolutionPaymentCost::PerSourceCounterLife { amount, counter } => {
             hash.tag(15);
             hash.u32(u32::from(*amount));

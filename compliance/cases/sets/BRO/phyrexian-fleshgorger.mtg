@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BRO.phyrexian-fleshgorger";
+case = "The full Fleshgorger asks seven life for the ward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Phyrexian Fleshgorger"];
+covers = ["702.21a", "608.2h", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "d3a5a830-cd14-49da-9412-c50049c74c92" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

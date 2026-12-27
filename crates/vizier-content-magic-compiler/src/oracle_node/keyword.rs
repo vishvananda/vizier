@@ -830,6 +830,14 @@ fn ward_cost(lowering: &mut Lowering, cost: &ir::Cost) -> Lowered<ResolutionPaym
             }
             Ok(ResolutionPaymentCostSpec::Fixed(ManaCostExpr { symbols }))
         }
+        // "Ward—Pay life equal to this creature's power."
+        [
+            ir::CostPart::Life(ir::Expr::ObjectProperty {
+                information: ir::Information::CurrentOrLastKnown,
+                object: ir::ObjectRef::AbilityHolder,
+                property: ir::Property::Power,
+            }),
+        ] => Ok(ResolutionPaymentCostSpec::SourcePowerLife),
         parts => ward_cost_list(lowering, cost, parts),
     }
 }

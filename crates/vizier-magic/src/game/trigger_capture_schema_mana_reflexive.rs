@@ -32,6 +32,7 @@ pub(super) fn companion(ability: &AbilityDefinition, catalog: &DefinitionCatalog
                         | ResolutionPaymentCost::MoveSelectedCards { .. }
                         | ResolutionPaymentCost::PerSelectedPermanent { .. }
                         | ResolutionPaymentCost::PerSourceCounter { .. }
+                        | ResolutionPaymentCost::SourcePowerLife
                         | ResolutionPaymentCost::PerSourceCounterLife { .. }
                         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
                         | ResolutionPaymentCost::PerSourceCounterAndLife { .. }

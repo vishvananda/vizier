@@ -248,6 +248,8 @@ pub enum ResolutionPaymentCostSpec {
         cost: ManaCostExpr,
         counter: crate::CounterKind,
     },
+    /// Life equal to the power of the source.
+    SourcePowerLife,
     PerSourceCounterLife {
         amount: u16,
         counter: crate::CounterKind,

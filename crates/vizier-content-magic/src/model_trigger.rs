@@ -1457,6 +1457,8 @@ pub enum ResolutionPaymentCost {
         cost: CostExprId,
         counter: crate::CounterKind,
     },
+    /// Life equal to the power of the source as it last was (rule 119.4).
+    SourcePowerLife,
     PerSourceCounterLife {
         amount: u16,
         counter: crate::CounterKind,
@@ -1522,6 +1524,7 @@ impl ResolutionPaymentCost {
             | Self::MoveSelectedCards { .. }
             | Self::PerSelectedPermanent { .. }
             | Self::PerSourceCounter { .. }
+            | Self::SourcePowerLife
             | Self::PerSourceCounterLife { .. }
             | Self::PerSourceCounterPlacement { .. }
             | Self::PerSourceCounterAndLife { .. }

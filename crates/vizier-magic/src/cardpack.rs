@@ -1550,6 +1550,7 @@ impl CardPack {
             | vizier_content_magic::ResolutionPaymentCost::MoveSelectedCards { .. }
             | vizier_content_magic::ResolutionPaymentCost::FixedPlayerCounters { .. }
             | vizier_content_magic::ResolutionPaymentCost::Life { .. }
+            | vizier_content_magic::ResolutionPaymentCost::SourcePowerLife
             | vizier_content_magic::ResolutionPaymentCost::PerSourceCounterLife { .. }
             | vizier_content_magic::ResolutionPaymentCost::PerSourceCounterPlacement { .. }
             | vizier_content_magic::ResolutionPaymentCost::CollectEvidence { .. }

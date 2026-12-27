@@ -143,6 +143,7 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 encode_id(encoder, *cost);
                 encoder.u8(super::super::counter_kind_tag(*counter));
             }
+            crate::ResolutionPaymentCost::SourcePowerLife => encoder.u8(49),
             crate::ResolutionPaymentCost::PerSourceCounterLife { amount, counter } => {
                 encoder.u8(15);
                 encoder.u16(*amount);
@@ -281,6 +282,7 @@ pub(in crate::artifact) fn decode_resolution_payment(
                 cost: decode_id(decoder)?,
                 counter: super::super::decode_counter_kind(decoder.u8()?)?,
             },
+            49 => crate::ResolutionPaymentCost::SourcePowerLife,
             15 => crate::ResolutionPaymentCost::PerSourceCounterLife {
                 amount: decoder.u16()?,
                 counter: super::super::decode_counter_kind(decoder.u8()?)?,

@@ -211,6 +211,7 @@ pub(super) fn begin_cost(
         ResolutionPaymentCost::FixedPlayerCounters { .. }
         | ResolutionPaymentCost::Life { .. }
         | ResolutionPaymentCost::MillCards { .. }
+        | ResolutionPaymentCost::SourcePowerLife
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCost::SourceCounters { .. } => {
@@ -291,6 +292,7 @@ pub(super) fn begin_pending(engine: &mut MagicEngine, meta: MagicCommandMeta) ->
     if matches!(
         payment.cost,
         ResolutionPaymentCost::Life { .. }
+            | ResolutionPaymentCost::SourcePowerLife
             | ResolutionPaymentCost::PerSourceCounterLife { .. }
             | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
     ) {
@@ -369,6 +371,7 @@ pub(super) fn prepared_choices<'a>(
         | ResolutionPaymentCost::MoveSelectedPermanents { .. }
         | ResolutionPaymentCost::MoveSelectedCards { .. }
         | ResolutionPaymentCost::CollectEvidence { .. }
+        | ResolutionPaymentCost::SourcePowerLife
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCost::AnteTopCardOfLibrary

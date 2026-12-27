@@ -1433,6 +1433,9 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
             }
             crate::ResolutionPaymentCost::Fixed(cost) => catalog.cost(*cost).is_some(),
             crate::ResolutionPaymentCost::AnyAmount => true,
+            crate::ResolutionPaymentCost::SourcePowerLife => {
+                ability.kind == crate::AbilityKind::Triggered
+            }
             crate::ResolutionPaymentCost::AnyLife { .. } => {
                 matches!(
                     ability.kind,
@@ -1824,6 +1827,7 @@ fn valid_resolution_payment_staging(payment: &crate::ResolutionPaymentDefinition
                 | crate::ResolutionPaymentCost::FixedReflexive { .. }
                 | crate::ResolutionPaymentCost::PlayerCounters { .. }
                 | crate::ResolutionPaymentCost::PerSourceCounter { .. }
+                | crate::ResolutionPaymentCost::SourcePowerLife
                 | crate::ResolutionPaymentCost::PerSourceCounterLife { .. }
                 | crate::ResolutionPaymentCost::PerSourceCounterPlacement { .. }
                 | crate::ResolutionPaymentCost::PerSourceCounterAndLife { .. }
