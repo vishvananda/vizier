@@ -52,6 +52,14 @@ pub(super) fn face_allowed(
             || super::escape::can_cast(engine, object, player)
             || super::blitz::graveyard_allowed(engine, object, player)
             || super::warp::graveyard_allowed(engine, object, player)
+            || super::graveyard_spell_permission::grants(
+                engine,
+                player,
+                object,
+                face,
+                &crate::state::StackChoices::default(),
+            )
+            .allows_one()
     }
 }
 
