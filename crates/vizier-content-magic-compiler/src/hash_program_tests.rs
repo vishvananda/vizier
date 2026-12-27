@@ -189,6 +189,7 @@ fn captured_rule_hashes_distinguish_operands() {
         CapturedRuleKind::AttackIfAble,
         CapturedRuleKind::CantBlock,
         CapturedRuleKind::ControlBlockers,
+        CapturedRuleKind::ControlOpposingBlockers,
         CapturedRuleKind::CantRegenerate,
     ] {
         for recipient in [

@@ -752,6 +752,93 @@ fn multiplayer_topology_drives_priority_defenders_and_terminal_results() {
     );
 }
 
+/// A defending player who can block nothing is not offered the declaration
+/// before their turn (rule 802.4).
+#[test]
+fn a_later_defending_player_is_offered_no_blocks_before_their_turn() {
+    use crate::state::{
+        AttackOrigin, AttackerAssignment, BlockStatus, CombatId, CombatStage, CombatState,
+        DefenderRef, PriorityState, StepKind,
+    };
+    let players = [PlayerId(1), PlayerId(2), PlayerId(3)];
+    let pack = CardPack::from_json_lines(CARDS).unwrap();
+    let bear = pack.id_for_oracle(BEARS).unwrap();
+    let forest = pack.id_for_oracle(FOREST).unwrap();
+    let mut topology = TopologyDescriptor::standard_two_player([players[0], players[1]], 20.into());
+    topology.players.push(PlayerTopology {
+        seat: SeatId(2),
+        player: players[2],
+        starting_life: 20.into(),
+    });
+    let mut engine = MagicEngine::new_with_topology(
+        MatchId(*b"block-offer-turn"),
+        [9; 32],
+        pack,
+        &topology,
+        players
+            .into_iter()
+            .map(|player| (player, vec![bear, forest]))
+            .collect(),
+        2,
+    )
+    .unwrap();
+    let mut creatures = Vec::new();
+    for player in [players[0], players[1]] {
+        let card = object_in(&engine, Some(player), ZoneKind::Hand, BEARS);
+        creatures.push(instance_isolation::move_card(
+            &mut engine,
+            card,
+            ZoneKind::Battlefield,
+        ));
+    }
+    let assignment = |defender| AttackerAssignment {
+        attacker: creatures[0],
+        controller: players[0],
+        origin: AttackOrigin::Declared,
+        declared_defender: DefenderRef::Player(defender),
+        current_defender: Some(DefenderRef::Player(defender)),
+        defending_player: defender,
+        declared_at: EventSeq(0),
+        block_status: BlockStatus::Unblocked,
+        band: None,
+        blockers_seen: std::collections::BTreeSet::default(),
+    };
+    let combat = CombatState {
+        id: CombatId(1),
+        phase_owner: players[0],
+        attacking_players: vec![players[0]],
+        defending_players: vec![players[1], players[2]],
+        player_attacks: std::collections::BTreeSet::default(),
+        declared_defenders: std::collections::BTreeSet::new(),
+        had_attackers: true,
+        stage: CombatStage::AttackersDeclared,
+        attackers: vec![assignment(players[1]), assignment(players[2])],
+        blockers: Vec::new(),
+        damage_step: None,
+    };
+    let address = engine.state.active_flow_address();
+    let flow = engine
+        .state
+        .instances
+        .get_mut(address.game)
+        .unwrap()
+        .flows
+        .get_mut(address.flow)
+        .unwrap();
+    flow.combat = Some(combat);
+    flow.turn.step = Some(StepKind::DeclareBlockers);
+    flow.priority = PriorityState::Unavailable;
+    let offered = |player| {
+        engine
+            .project(player)
+            .actions
+            .iter()
+            .any(|action| action.kind == crate::VisibleActionKind::DeclareBlockers)
+    };
+    assert!(offered(players[1]));
+    assert!(!offered(players[2]));
+}
+
 #[test]
 fn defending_permanent_target_keeps_the_attackers_defender_after_combat_loss() {
     use crate::state::{
