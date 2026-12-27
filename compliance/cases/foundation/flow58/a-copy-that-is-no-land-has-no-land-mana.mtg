@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.flow58.a_copy_that_is_no_land_has_no_land_mana";
+case = "A copy of Dryad Arbor that is only an artifact has no green mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["305.6", "707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "64ebdd6f-acde-4aab-a86b-2798bad5f70c" as $card { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $arbor;
+  A cast $elves;
+}

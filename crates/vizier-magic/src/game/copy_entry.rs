@@ -175,8 +175,13 @@ fn replacement_values(
     }
     if let Some(definition) = rule.exceptions {
         let catalog = engine.pack.catalog();
-        copy_characteristics::apply_changes(&mut copied, catalog.token(definition)?, catalog)
-            .ok()?;
+        copy_characteristics::apply_changes(
+            &mut copied,
+            catalog.token(definition)?,
+            catalog,
+            &engine.characteristic_rules,
+        )
+        .ok()?;
     }
     if let Some(retained_ability) = rule.retained_ability {
         // The added ability may already be present as a separate occurrence.

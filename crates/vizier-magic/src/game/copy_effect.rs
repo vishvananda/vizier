@@ -188,7 +188,12 @@ fn copied_values(
         let token = catalog
             .token(definition)
             .ok_or(EngineFault::InvalidResolutionEffect)?;
-        copy_characteristics::apply_changes(&mut values, token, catalog)?;
+        copy_characteristics::apply_changes(
+            &mut values,
+            token,
+            catalog,
+            engine.characteristic_rules,
+        )?;
     }
     if retain_ability {
         let ObjectReference::Live(stack_object) = source.stack_object else {
