@@ -225,6 +225,10 @@ pub enum ManaRiderEffect {
     /// The ability that made the mana has a linked ability that waits for a
     /// spell that this mana pays for (CR 603.2, 605.1a).
     TriggersAbility,
+    /// The commander of the player who cast it enters with a +1/+1 counter for
+    /// each time it was cast from the command zone this game (CR 106.6a,
+    /// 903.8). Its spell condition is the commander quality.
+    CommanderCounterPerCast,
 }
 
 impl ManaRiderEffect {
@@ -237,6 +241,7 @@ impl ManaRiderEffect {
             Self::GainsHaste => 3,
             Self::GainsHasteUntilEndOfTurn => 4,
             Self::TriggersAbility => 5,
+            Self::CommanderCounterPerCast => 6,
         }
     }
 
@@ -248,6 +253,7 @@ impl ManaRiderEffect {
             3 => Some(Self::GainsHaste),
             4 => Some(Self::GainsHasteUntilEndOfTurn),
             5 => Some(Self::TriggersAbility),
+            6 => Some(Self::CommanderCounterPerCast),
             _ => None,
         }
     }
@@ -343,6 +349,9 @@ impl ManaSpendRider<ManaSpendQuality, CardTypeId> {
                 "that permanent gains haste until end of turn"
             }
             ManaRiderEffect::TriggersAbility => "an ability of the source of that mana triggers",
+            ManaRiderEffect::CommanderCounterPerCast => {
+                "your commander enters with a +1/+1 counter for each time it was cast from the command zone"
+            }
         };
         let Some(spell) = self.spell else {
             return Some(effect.to_owned());

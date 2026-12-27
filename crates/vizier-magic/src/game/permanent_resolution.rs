@@ -726,30 +726,49 @@ pub(super) fn entry_exile_moves(
     })
 }
 
-/// Each mana with this rider adds one counter (CR 106.6a, 614.1c).
+/// Each mana with a counter rider adds its counters (CR 106.6a, 614.1c).
 fn add_mana_rider_counters(
     engine: &MagicEngine,
     object: ObjectId,
     counters: &mut BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
 ) -> Result<(), EngineFault> {
-    let Some(ObjectRole::Spell(spell)) =
-        engine.state.objects().get(object).map(|state| &state.role)
-    else {
+    use crate::state::ManaRiderId;
+    let Some(state) = engine.state.objects().get(object) else {
         return Ok(());
     };
+    let ObjectRole::Spell(spell) = &state.role else {
+        return Ok(());
+    };
+    // "Your commander" is a commander that its caster designated.
+    let casts =
+        if crate::state::commander::commanders(&engine.state, object).contains(&spell.controller) {
+            let game = engine.state.active_instance();
+            crate::state::commander::casts_of(&engine.state, game, state)
+                .ok_or(EngineFault::ProgramEvaluation)?
+        } else {
+            0
+        };
     for payment in &spell.payment.payments {
-        if !payment
-            .riders
-            .contains(&crate::state::ManaRiderId::PLUS_ONE_COUNTER)
-        {
-            continue;
+        for (rider, each) in [
+            (ManaRiderId::PLUS_ONE_COUNTER, 1),
+            (ManaRiderId::COUNTER_PER_COMMAND_CAST, casts),
+        ] {
+            if each == 0 || !payment.riders.contains(&rider) {
+                continue;
+            }
+            let added = payment
+                .amount
+                .get()
+                .checked_mul(each)
+                .map(crate::state::GameInt::new)
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            let total = counters
+                .entry(super::PLUS_ONE_PLUS_ONE_COUNTER)
+                .or_insert(crate::state::GameInt::ZERO);
+            *total = total
+                .checked_add(added)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
         }
-        let total = counters
-            .entry(super::PLUS_ONE_PLUS_ONE_COUNTER)
-            .or_insert(crate::state::GameInt::ZERO);
-        *total = total
-            .checked_add(payment.amount)
-            .map_err(|_| EngineFault::ProgramEvaluation)?;
     }
     Ok(())
 }
