@@ -1346,16 +1346,12 @@ fn offers_plays(
 ) -> bool {
     offer_producer(graph, pack, source)
         .and_then(|(_, program)| pack.verified_program(program))
+        // The offer can be inside a branch, as after "if you do".
         .is_some_and(|(program, _)| {
-            program.operations.iter().any(|operation| {
-                matches!(
-                    operation,
-                    vizier_rules::Operation::ApplyAction {
-                        kind: vizier_rules::ActionKind::OfferPlays,
-                        ..
-                    }
-                )
-            })
+            crate::game::program_action::contains(
+                &program.operations,
+                vizier_rules::ActionKind::OfferPlays,
+            )
         })
 }
 
