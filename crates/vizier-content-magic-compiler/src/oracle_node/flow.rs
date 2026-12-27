@@ -1499,6 +1499,11 @@ pub(super) fn lower_condition(
     if let Some(value) = void_test(scope, condition) {
         return Ok(value);
     }
+    if let ir::Condition::Outcome(ir::PriorOutcome::NoVotes) = condition
+        && let Some(value) = super::voting::no_votes(scope)
+    {
+        return Ok(value);
+    }
     if let ir::Condition::MostVotes { option, tied } = condition {
         return super::voting::tally(lowering, scope, option, Some(*tied));
     }

@@ -108,7 +108,10 @@ fn schedule(
             answered.len()
         };
         for ballot in 0..ballots {
-            if ballot > must || ballot > 0 && answered.get(ballot) == Some(&&VoteChoice::Abstain) {
+            if matches!(domain, VoteDomain::SecretObjects { up_to_one: true })
+                || ballot > must
+                || ballot > 0 && answered.get(ballot) == Some(&&VoteChoice::Abstain)
+            {
                 optional.push(
                     u32::try_from(voters.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
                 );
@@ -132,7 +135,9 @@ fn electorate(
             engine.active_player().unwrap_or(request.controller),
             *opponents_only,
         ),
-        VoteDomain::Players { .. } => (engine.active_player().unwrap_or(request.controller), false),
+        VoteDomain::Players { .. } | VoteDomain::SecretObjects { .. } => {
+            (engine.active_player().unwrap_or(request.controller), false)
+        }
         VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Named(_) => {
             (request.controller, false)
         }
@@ -156,7 +161,7 @@ pub(in crate::game) fn rebind_ballots(
             .objects
             .iter()
             .any(|object| matches!(object, ObjectReference::LastKnown(_)))
-        || (!request.historical_objects.is_empty() && request.domain != VoteDomain::Objects)
+        || (!request.historical_objects.is_empty() && !request.domain.over_objects())
         || request.historical_objects.iter().any(|reference| {
             query
                 .reference_object(reference)
@@ -165,7 +170,7 @@ pub(in crate::game) fn rebind_ballots(
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    let choices_remain = request.domain != VoteDomain::Objects || !request.objects.is_empty();
+    let choices_remain = !request.domain.over_objects() || !request.objects.is_empty();
     let seats = electorate(engine, request)?;
     let (voters, optional_ballots) =
         schedule(engine, seats, history, &request.domain, choices_remain)?;

@@ -17,6 +17,11 @@ pub const VOTE_SECOND_COUNT_CAPTURE: u16 = 65_525;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VoteDomain {
     Objects,
+    /// An object that each voter names without sight of the other answers.
+    SecretObjects {
+        /// A voter may name none.
+        up_to_one: bool,
+    },
     Colors(u8),
     Named(Vec<String>),
     /// Words that each voter names without sight of the other answers. All
@@ -46,14 +51,23 @@ impl VoteDomain {
     pub const fn is_secret(&self) -> bool {
         matches!(
             self,
-            Self::Secret { .. } | Self::Number { .. } | Self::Players { .. }
+            Self::Secret { .. }
+                | Self::Number { .. }
+                | Self::Players { .. }
+                | Self::SecretObjects { .. }
         )
+    }
+
+    /// Whether each answer names one of the candidate objects.
+    #[must_use]
+    pub const fn over_objects(&self) -> bool {
+        matches!(self, Self::Objects | Self::SecretObjects { .. })
     }
 
     #[must_use]
     pub fn is_valid(&self) -> bool {
         match self {
-            Self::Objects | Self::Players { .. } => true,
+            Self::Objects | Self::SecretObjects { .. } | Self::Players { .. } => true,
             // The options and the hidden answer are at most 64.
             Self::Number {
                 lowest, highest, ..
@@ -111,6 +125,10 @@ impl vizier_core::CanonicalEncode for VoteDomain {
             Self::Players { others_only } => {
                 hash.tag(6);
                 hash.tag(u8::from(*others_only));
+            }
+            Self::SecretObjects { up_to_one } => {
+                hash.tag(7);
+                hash.tag(u8::from(*up_to_one));
             }
         }
     }

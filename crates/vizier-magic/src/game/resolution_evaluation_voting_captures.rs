@@ -151,3 +151,33 @@ pub(in crate::game::resolution_evaluation) fn votes_received(
         .insert(TALLIED_PLAYERS_CAPTURE, EvaluationValue::PlayerSet(named));
     Ok(())
 }
+
+/// How many ballots named an object. An empty ballot is no vote (rule
+/// 701.38), and a vote for an object that left stays one.
+pub(in crate::game::resolution_evaluation) fn cast_count(
+    engine: &crate::game::MagicEngine,
+    ballots: &Voting<PlayerId, VoteChoice>,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    let program = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?
+        .0;
+    if !program
+        .captures
+        .iter()
+        .any(|capture| capture.tag == VOTE_FIRST_COUNT_CAPTURE)
+    {
+        return Ok(());
+    }
+    let cast = ballots
+        .ballots()
+        .filter(|(_, answer)| matches!(answer, Some(VoteChoice::Object(_))))
+        .count();
+    evaluation.continuation.state.captures.insert(
+        VOTE_FIRST_COUNT_CAPTURE,
+        EvaluationValue::Int(i64::try_from(cast).map_err(|_| EngineFault::InvalidInFlightChoices)?),
+    );
+    Ok(())
+}

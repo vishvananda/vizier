@@ -34,7 +34,7 @@ pub(super) fn restore(
     let Some(EvaluationRequest::Vote(mut request)) = evaluation.requests.pop_front() else {
         return Err(Error);
     };
-    let expected_objects = if request.domain == vizier_rules::VoteDomain::Objects {
+    let expected_objects = if request.domain.over_objects() {
         request.objects.clone()
     } else {
         Vec::new()
@@ -70,7 +70,7 @@ pub(super) fn restore(
         })
         .collect::<Result<_, _>>()?;
     restore_ballots(engine, &request, choice)?.install(&mut request);
-    let values = if request.domain == vizier_rules::VoteDomain::Objects {
+    let values = if request.domain.over_objects() {
         Vec::new()
     } else {
         crate::game::resolution_evaluation::voting::values(engine, &request).map_err(|_| Error)?
@@ -78,7 +78,7 @@ pub(super) fn restore(
     if choice.values != values {
         return Err(Error);
     }
-    let stage = if request.domain == vizier_rules::VoteDomain::Objects {
+    let stage = if request.domain.over_objects() {
         let (_, group) =
             crate::game::resolution_evaluation::voting::group(object, &request).ok_or(Error)?;
         InFlightStage::ObjectGroupChoice {
