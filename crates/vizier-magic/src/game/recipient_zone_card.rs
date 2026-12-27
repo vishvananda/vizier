@@ -133,7 +133,7 @@ pub(crate) fn values(
                  current: &CurrentCharacteristics,
                  controller: PlayerId|
      -> Option<bool> {
-        let card = AsCast::card(pack, current, mana_value, owner);
+        let card = AsCast::card(pack, current, mana_value, owner, face.id);
         let source = ObjectReference::Live(ObjectId::from_parts(0, 2));
         let inputs = definition
             .inputs
