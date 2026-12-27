@@ -293,24 +293,18 @@ fn concede_reveal(
     go_on(engine, meta, departure, answered)
 }
 
-/// A player who leaves while a visit of a loop asks them does nothing more
-/// (rules 800.4a and 800.4f): they decline what they may do and pay no
-/// amount, and the loop goes on to the next player. `None` is another wait.
+/// A player who leaves while the resolution of another player asks them does
+/// nothing more (rules 800.4a and 800.4f): they decline what they may do and
+/// pay no amount, and the resolution goes on. A visit of a loop also ends
+/// without a choice of objects. `None` is another wait.
 fn loop_answer(
     engine: &MagicEngine,
     meta: MagicCommandMeta,
     cursor: &crate::game::in_flight::InFlightAction,
     evaluation: &ProgramEvaluation,
 ) -> Option<ProgramEvaluation> {
-    let in_loop = evaluation
-        .continuation
-        .cursor
-        .frames
-        .iter()
-        .any(|frame| frame.iteration.is_some());
     let visited = visited(evaluation);
-    if !in_loop
-        || cursor.decision_player != meta.player
+    if cursor.decision_player != meta.player
         || cursor.address != engine.state.active_flow_address()
         || engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {
@@ -319,6 +313,7 @@ fn loop_answer(
     // The visited player chooses no object. A search has a shuffle of its
     // own to end it.
     if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() {
+        // Only a loop visits a player, so `own` is false outside one.
         let own = visited == Some(&EvaluationValue::Player(meta.player))
             && request.player == meta.player
             && !request.search
