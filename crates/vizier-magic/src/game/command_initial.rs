@@ -169,18 +169,25 @@ impl super::MagicEngine {
             .map(|(state, events, _)| (state, events))
     }
 
-    pub(in crate::game) fn rule_boundary_would_trigger(
+    /// Whether an ability would trigger or a state-based action would be
+    /// performed after `plan` (rule 514.3a).
+    pub(in crate::game) fn rule_boundary_would_act(
         &self,
         rule: crate::state::RuleTag,
         plan: BoundaryPlan,
     ) -> Result<bool, EngineFault> {
-        self.preview_with_trigger_status(
+        let (state, _, observed) = self.preview_with_trigger_status(
             &self.state,
             RulesSource::Rule(rule),
             CauseRef::Rule(rule),
             initial_mutations(plan).mutations,
-        )
-        .map(|(_, _, observed)| observed)
+        )?;
+        Ok(observed
+            || crate::game::state_based::would_act(
+                &state,
+                self.query_environment(),
+                self.execution_mode == crate::game::ExecutionMode::Checked,
+            )?)
     }
 
     fn preview_with_trigger_status(
