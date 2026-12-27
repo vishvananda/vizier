@@ -573,6 +573,13 @@ pub(super) fn optional_group(scope: &mut Scope, object: &ir::ObjectRef) -> Optio
     }
 }
 
+/// The object of an announced target, as it is or as it last was (rule
+/// 608.2h).
+pub(super) fn target_information(scope: &mut Scope, target: Register) -> Register {
+    let object = target_object(scope, target);
+    read_information(scope, object, true)
+}
+
 fn target_object(scope: &mut Scope, target: Register) -> Register {
     let object = scope.emitter.register(ValueType::Object);
     scope.emitter.require(Capability::StateQuery);
