@@ -155,6 +155,10 @@ pub(super) fn one(
         scope.reads_attached_value = true;
         Input::Register(register)
     } else if inputs.reads.computed
+        && let Some(card) = super::super::payment_input::compared_hand_card(scope, object)
+    {
+        Input::Register(card)
+    } else if inputs.reads.computed
         || (inputs.reads.source && matches!(object, ir::ObjectRef::Source))
     {
         super::object_input(lowering, scope, inputs.reads.computed, object)?
