@@ -722,7 +722,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
+          "ability_clause": "change::colors at abilities[{number}].options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1550,6 +1550,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "change::colors at abilities[{number}].options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Mondo Gecko",
+          "oracle_id": "fa3ae120-756d-4c52-91f9-235767539d67"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mondo Gecko",
+          "oracle_id": "fa3ae120-756d-4c52-91f9-235767539d67"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].body.instructions[{number}][{number}].operation [engine:a counter removal of a kind the payer chooses]",
       "semantic_fragments": [
         "ability:activated",
@@ -1579,7 +1607,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
       "semantic_fragments": [
@@ -1607,7 +1635,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1631,34 +1659,6 @@
         {
           "name": "Koya, Death from Above",
           "oracle_id": "e7cd87d4-028c-49d9-9416-69f57e7dfec5"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mondo Gecko",
-          "oracle_id": "fa3ae120-756d-4c52-91f9-235767539d67"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mondo Gecko",
-          "oracle_id": "fa3ae120-756d-4c52-91f9-235767539d67"
         }
       ]
     },
@@ -1882,6 +1882,7 @@
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "attackdefenders::players at abilities[{number}].ability.levels[{number}].abilities[{number}].event [engine:counted group of attackers toward described defenders]",
+        "change::colors at abilities[{number}].options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry of several cards or with more state]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
@@ -1890,8 +1891,7 @@
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}] [engine:keyword cost that a permission gives to other cards]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-        "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]"
+        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",

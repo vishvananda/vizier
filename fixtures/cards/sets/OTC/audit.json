@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 280,
-    "unsupported": 26
+    "parsed": 282,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -408,19 +408,9 @@
     {
       "name": "Culling Ritual",
       "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cunning Rhetoric",
@@ -2272,19 +2262,9 @@
     {
       "name": "Trailblazer's Boots",
       "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Treasure Cruise",
@@ -2717,34 +2697,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Culling Ritual",
-          "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Culling Ritual",
-          "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}] [engine:a chosen x target count in one of several modes]",
       "semantic_fragments": [
         "ability:activated",
@@ -2774,7 +2726,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -2802,35 +2754,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Trailblazer's Boots",
-          "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Trailblazer's Boots",
-          "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2858,7 +2782,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2886,7 +2810,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
       "semantic_fragments": [
@@ -2914,7 +2838,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
       "semantic_fragments": [
@@ -2945,7 +2869,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -2973,7 +2897,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3001,7 +2925,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
@@ -3029,7 +2953,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3057,7 +2981,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
       "semantic_fragments": [
@@ -3085,7 +3009,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
       "semantic_fragments": [
@@ -3113,7 +3037,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -3144,7 +3068,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3170,7 +3094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3196,7 +3120,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3219,7 +3143,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3242,7 +3166,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -3265,7 +3189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3288,7 +3212,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3311,7 +3235,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3337,7 +3261,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3360,7 +3284,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3399,10 +3323,8 @@
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
-        "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::anyof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
-        "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
@@ -3420,9 +3342,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 22,
-      "complete_unlock_count": 21,
-      "score": 23224,
+      "blocked_count": 20,
+      "complete_unlock_count": 19,
+      "score": 21022,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -3437,11 +3359,6 @@
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Culling Ritual",
-          "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4",
           "remaining_blocker_count": 0
         },
         {
@@ -3528,11 +3445,6 @@
           "name": "Thieving Skydiver",
           "oracle_id": "f509ac02-f22e-4d1a-9fe1-afa96dd7806d",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Trailblazer's Boots",
-          "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3547,10 +3459,6 @@
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
-        },
-        {
-          "name": "Culling Ritual",
-          "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4"
         },
         {
           "name": "Discreet Retreat",
@@ -3615,10 +3523,6 @@
         {
           "name": "Thieving Skydiver",
           "oracle_id": "f509ac02-f22e-4d1a-9fe1-afa96dd7806d"
-        },
-        {
-          "name": "Trailblazer's Boots",
-          "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210"
         }
       ]
     },

@@ -2163,7 +2163,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "distinctproperty::manavalues at abilities[{number}].event.spells.anyof[{number}] [engine:shared number]",
+          "ability_clause": "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2855,29 +2855,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "distinctproperty::manavalues at abilities[{number}].event.spells.anyof[{number}] [engine:shared number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Thought Prison",
-          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
         "ability:activated"
@@ -2899,7 +2876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2922,7 +2899,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -2945,7 +2922,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -2968,7 +2945,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -2991,6 +2968,29 @@
         {
           "name": "Extraplanar Lens",
           "oracle_id": "e48f9fc7-72cf-4c3a-b3b3-d237edc01310"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Thought Prison",
+          "oracle_id": "da1ea03f-747f-46c9-8ff5-7e85996df804"
         }
       ],
       "unlocked_cards": []
@@ -3470,13 +3470,13 @@
         "condition::hadextreme at abilities[{number}].body.instructions[{number}].players.matching [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "condition::outcome at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
-        "distinctproperty::manavalues at abilities[{number}].event.spells.anyof[{number}] [engine:shared number]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "expr::asof at abilities[{number}].body.instructions[{number}].condition.left [engine:number at an earlier moment]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
+        "objectfilter::anyof at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
         "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",

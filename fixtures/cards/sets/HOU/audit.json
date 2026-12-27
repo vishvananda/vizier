@@ -8,8 +8,8 @@
   },
   "card_count": 199,
   "status_counts": {
-    "parsed": 197,
-    "unsupported": 2
+    "parsed": 198,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -1364,19 +1364,9 @@
     {
       "name": "Vizier of the Anointed",
       "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vizier of the True",
@@ -1439,34 +1429,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vizier of the Anointed",
-          "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vizier of the Anointed",
-          "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].objects.allof[{number}].not [engine:history of a combat or of the game]",
       "semantic_fragments": [
         "ability:activated"
@@ -1488,7 +1450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -1518,24 +1480,18 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "objectfilter::anyof at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
         "objectfilter::history at abilities[{number}].objects.allof[{number}].not [engine:history of a combat or of the game]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:no play permission reads this filter]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2203,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1102,
       "blocked_cards": [
         {
           "name": "Abandoned Sarcophagus",
           "oracle_id": "a051dee0-60c8-4f58-84cb-55460c097115",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vizier of the Anointed",
-          "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d",
           "remaining_blocker_count": 0
         }
       ],
@@ -1543,10 +1499,6 @@
         {
           "name": "Abandoned Sarcophagus",
           "oracle_id": "a051dee0-60c8-4f58-84cb-55460c097115"
-        },
-        {
-          "name": "Vizier of the Anointed",
-          "oracle_id": "cb5aa38e-6a76-4c0c-be14-3c546acd353d"
         }
       ]
     }

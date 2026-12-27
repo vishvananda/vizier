@@ -8,8 +8,8 @@
   },
   "card_count": 210,
   "status_counts": {
-    "parsed": 185,
-    "unsupported": 25
+    "parsed": 186,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -1373,19 +1373,9 @@
     {
       "name": "Sentinel Dispatch",
       "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shoreline Ranger",
@@ -2086,34 +2076,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
       "semantic_fragments": [
         "ability:activated"
@@ -2140,7 +2102,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2168,7 +2130,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2199,7 +2161,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -2227,7 +2189,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
       "semantic_fragments": [
@@ -2254,7 +2216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
       "semantic_fragments": [
@@ -2280,7 +2242,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2303,7 +2265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2329,7 +2291,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2352,7 +2314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -2375,7 +2337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -2398,7 +2360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -2421,7 +2383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2444,7 +2406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2470,7 +2432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2493,7 +2455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
       "semantic_fragments": [
@@ -2516,7 +2478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -2552,7 +2514,6 @@
         "an ability of a command zone card that no observer of the zone reads [engine:command zone]",
         "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
-        "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
         "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
@@ -2568,9 +2529,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 21,
-      "score": 23419,
+      "blocked_count": 23,
+      "complete_unlock_count": 20,
+      "score": 22318,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2660,11 +2621,6 @@
         {
           "name": "Scourge of the Throne",
           "oracle_id": "06496a05-7f1a-402c-9594-304cd82bfefd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58",
           "remaining_blocker_count": 0
         },
         {
@@ -2761,10 +2717,6 @@
         {
           "name": "Scourge of the Throne",
           "oracle_id": "06496a05-7f1a-402c-9594-304cd82bfefd"
-        },
-        {
-          "name": "Sentinel Dispatch",
-          "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58"
         },
         {
           "name": "Unexpected Potential",
