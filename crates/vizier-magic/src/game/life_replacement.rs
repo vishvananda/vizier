@@ -56,22 +56,35 @@ pub(super) fn plan<'a>(
     query: impl Into<RulesQuery<'a>>,
     plan: BoundaryPlan,
 ) -> Result<BoundaryPlan, EngineFault> {
+    let query = query.into();
     let mut affected = BTreeMap::new();
-    plan_with(query.into(), plan, |query, player, _, _| {
+    let cause =
+        super::counter_actor::resolving_controller(query).or_else(|| starting(query, &plan));
+    plan_with(query, plan, |query, player, _, _| {
         if let std::collections::btree_map::Entry::Vacant(entry) = affected.entry(player) {
             let outcome = if replaces_gain(query, player)? {
                 Some(GainOutcome::Draw)
             } else {
-                first_outcome(
-                    query,
-                    player,
-                    super::counter_actor::resolving_controller(query),
-                )?
+                first_outcome(query, player, cause)?
             };
             entry.insert(outcome);
         }
         Ok(affected[&player])
     })
+}
+
+/// The controller of the spell or ability that this plan starts to resolve.
+/// A preview of the first instruction is made before the state says that the
+/// object resolves. Work: one pass over the events before the instruction.
+fn starting(query: RulesQuery<'_>, plan: &BoundaryPlan) -> Option<PlayerId> {
+    let object = plan.before.iter().find_map(|event| {
+        if let MagicEventKind::StackResolvingChanged { after, .. } = event {
+            *after
+        } else {
+            None
+        }
+    })?;
+    query.controller(object)
 }
 
 pub(super) fn replaces_gain(query: RulesQuery<'_>, player: PlayerId) -> Result<bool, EngineFault> {
