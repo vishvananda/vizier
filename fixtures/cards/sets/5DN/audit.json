@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 154,
-    "unsupported": 11
+    "parsed": 155,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -36,34 +36,9 @@
     {
       "name": "All Suns' Dawn",
       "oracle_id": "a97d9a72-2e47-491b-b1db-9829a9abbbd7",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Anodet Lurker",
@@ -1735,32 +1710,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "All Suns' Dawn",
-          "oracle_id": "a97d9a72-2e47-491b-b1db-9829a9abbbd7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
         "ability:activated",
@@ -1785,7 +1734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -1811,7 +1760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payanyamount at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:any amount of life paid inside a mode]",
       "semantic_fragments": [
@@ -1829,32 +1778,6 @@
         {
           "name": "Plunge into Darkness",
           "oracle_id": "07a39452-f9d5-41ba-acbc-fc5e7f698f64"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "All Suns' Dawn",
-          "oracle_id": "a97d9a72-2e47-491b-b1db-9829a9abbbd7"
         }
       ],
       "unlocked_cards": []
@@ -1963,23 +1886,16 @@
       ],
       "ability_clauses": [
         "objectref::attachedto at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:mana cost of a target]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]"
+        "playerref::target at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "All Suns' Dawn",
-          "oracle_id": "a97d9a72-2e47-491b-b1db-9829a9abbbd7",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Disruption Aura",
           "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e",
@@ -1992,10 +1908,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "All Suns' Dawn",
-          "oracle_id": "a97d9a72-2e47-491b-b1db-9829a9abbbd7"
-        },
         {
           "name": "Disruption Aura",
           "oracle_id": "af8fba92-f7e5-485d-a1da-a30c46a3992e"

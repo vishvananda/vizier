@@ -722,7 +722,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
+          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group with other changes]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2439,7 +2439,7 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
+      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group with other changes]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3322,7 +3322,7 @@
       "ability_clauses": [
         "ability::costoptions at abilities[{number}] [engine:one resolution for each casting cost]",
         "ability::static at abilities[{number}].then[{number}] [engine:subtype change of this recipient]",
-        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
+        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group with other changes]",
         "duration::untilnext at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::countdistinct at abilities[{number}].body.instructions[{number}].condition.left [engine:distinct read of this set of types or names]",
