@@ -585,6 +585,9 @@ tagged_kinds! {
         /// Whether the protector of the battle, as it is now, is an opponent
         /// of the player (rule 310.9). False for a battle with no protector.
         ProtectedByOpponent = 208,
+        /// Whether an exchange of control of the two permanents of the set can
+        /// be made now (rules 701.12a and 701.12b). False for other sets.
+        ControlExchangePossible = 222,
         /// The colors of the object as the runtime color bits, read from the
         /// current or the last known object (rules 105.2 and 608.2h).
         ObjectColorMask = 122,

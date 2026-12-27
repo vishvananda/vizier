@@ -24,6 +24,12 @@ pub(in crate::game) struct AbilityTargetQueries<'a> {
 }
 
 impl RuntimeQueries for AbilityTargetQueries<'_> {
+    fn control_exchange_possible(&self, objects: &[ObjectReference]) -> Option<bool> {
+        crate::game::game_action::exchange_sides(self.query, objects)
+            .ok()
+            .map(|sides| sides.is_some())
+    }
+
     fn resolving_controller(&self) -> Option<vizier_core::PlayerId> {
         Some(self.source_controller)
     }
@@ -1383,7 +1389,21 @@ mod source_owner_tests;
 
 impl AbilityTargetQueries<'_> {
     /// CR 608.2b: check all selected groups before executing any instruction.
+    /// An ability that resolves with illegal targets is never removed.
     pub(in crate::game) fn all_selected_targets_illegal(&self) -> bool {
+        if self
+            .query
+            .pack
+            .catalog()
+            .ability(self.ability)
+            .is_some_and(|ability| {
+                ability
+                    .traits
+                    .contains(&vizier_content_magic::AbilityTrait::ResolvesWithIllegalTargets)
+            })
+        {
+            return false;
+        }
         // Each group reads what its targets hold together once.
         let mut selected = false;
         for group in &self.choices.target_groups {

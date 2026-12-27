@@ -79,6 +79,7 @@ pub(crate) fn departure(
         payment_capture: None,
         entry_subtype: None,
         trigger_optional: false,
+        resolves_with_illegal_targets: false,
         uses_attached_object: false,
         resolution_number_choice: None,
         resolution_subgame: None,

@@ -1611,6 +1611,15 @@
         "\"The number of times that spell was kicked\" in a cast trigger (`oracle_node/values.rs`).",
         "`SpellTimesKicked` takes no operand and reads only the spell of the resolving program."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ControlExchangePossible",
+      "operation": "Whether two permanents can exchange controllers now (rules 701.12a and 701.12b).",
+      "consumers": [
+        "\"If you don't or can't make an exchange\" (`oracle_node/exchange_payment.rs`).",
+        "`ExchangeControl` reports no result, and a comparison of controllers does not see a prohibited change of control."
+      ]
     }
   ]
 }

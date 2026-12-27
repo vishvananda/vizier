@@ -109,6 +109,9 @@ pub(super) fn lower(
     if let Some(offer) = super::super::play_cards::lower_payment(lowering, scope, pair) {
         return Some(offer);
     }
+    if let Some(exchange) = super::super::exchange_payment::lower(lowering, scope, pair) {
+        return Some(exchange);
+    }
     let terms = Terms {
         player: pair.player,
         optional: pair.optional,
@@ -665,7 +668,9 @@ pub(in crate::oracle_node) fn possible(
 }
 
 /// The programs that run after a paid and after an unpaid cost.
-fn outcomes<'a>(pair: &Payment<'a>) -> (&'a ir::Program, &'a ir::Program) {
+pub(in crate::oracle_node) fn outcomes<'a>(
+    pair: &Payment<'a>,
+) -> (&'a ir::Program, &'a ir::Program) {
     if pair.negated {
         (pair.otherwise, pair.then)
     } else {

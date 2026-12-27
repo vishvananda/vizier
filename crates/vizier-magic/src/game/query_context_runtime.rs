@@ -143,6 +143,12 @@ impl RulesQuery<'_> {
 }
 
 impl RuntimeQueries for RulesQuery<'_> {
+    fn control_exchange_possible(&self, objects: &[ObjectReference]) -> Option<bool> {
+        crate::game::game_action::exchange_sides(*self, objects)
+            .ok()
+            .map(|sides| sides.is_some())
+    }
+
     fn object_incarnation(&self, object: &ObjectReference) -> Option<vizier_core::ObjectId> {
         self.reference_object(object).map(|object| object.id)
     }

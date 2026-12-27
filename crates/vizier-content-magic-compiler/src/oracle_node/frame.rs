@@ -308,6 +308,8 @@ pub struct NodeBody {
     pub(crate) subgame: Option<crate::ResolutionSubgameDefinition>,
     pub(super) notes_paid_mana_kind: bool,
     pub(super) linked_payment: bool,
+    /// The ability resolves also when all its targets are illegal.
+    pub(super) resolves_with_illegal_targets: bool,
     pub(super) reads_noted_mana_kind: bool,
     pub(super) prior_casts: Option<crate::PriorCasts>,
     pub(super) restores_linked_exile_mana: bool,
@@ -413,6 +415,7 @@ impl NodeBody {
             subgame: None,
             notes_paid_mana_kind: false,
             linked_payment: false,
+            resolves_with_illegal_targets: false,
             reads_noted_mana_kind: false,
             prior_casts: None,
             restores_linked_exile_mana: false,
@@ -1017,7 +1020,32 @@ fn lower_event_body(
     body
 }
 
+/// Lower a triggered ability and keep its exception to rule 608.2b, which
+/// only a stacked triggered ability can have.
 fn lower_triggered(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    by_role: bool,
+) -> Lowered<NodeAbility> {
+    let mut node = lower_trigger_frame(lowering, ability, by_role)?;
+    if let ir::Ability::Triggered {
+        resolution_exception: Some(exception @ ir::ResolutionException::ResolveWithIllegalTargets),
+        ..
+    } = ability
+    {
+        let NodeAbility::Triggered(triggered) = &mut node else {
+            return Err(lowering.refuse(
+                "ResolutionException",
+                exception,
+                NodeCapability::Engine("trigger that resolves although its targets are illegal"),
+            ));
+        };
+        triggered.body.resolves_with_illegal_targets = true;
+    }
+    Ok(node)
+}
+
+fn lower_trigger_frame(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     by_role: bool,
@@ -1028,10 +1056,10 @@ fn lower_triggered(
         limits,
         announcement,
         body,
-        resolution_exception: None,
+        resolution_exception: _,
     } = ability
     else {
-        return Err(trigger::not_a_plain_trigger(lowering, ability));
+        return Err(lowering.refuse("Ability", ability, NodeCapability::Lowering));
     };
 
     let (event, cause) = super::event_cause::split(event);
@@ -2764,6 +2792,7 @@ fn lower_frame_once(
         subgame,
         notes_paid_mana_kind: scope.notes_paid_mana_kind,
         linked_payment: scope.linked_payment == Some(super::linked_payment::Stage::Complete),
+        resolves_with_illegal_targets: false,
         reads_noted_mana_kind: scope.reads_noted_mana_kind,
         prior_casts: scope.prior_casts.map(|read| read.casts),
         restores_linked_exile_mana: scope.restores_linked_exile_mana,

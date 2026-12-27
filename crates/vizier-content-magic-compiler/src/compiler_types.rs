@@ -78,6 +78,8 @@ pub struct CompiledAbility {
     pub(crate) payment_capture: Option<crate::compiler::keyword_procedures::PaymentCapture>,
     /// The controller may decline this trigger's resolution effect.
     pub trigger_optional: bool,
+    /// The ability resolves also when all its targets are illegal.
+    pub resolves_with_illegal_targets: bool,
     /// The node program takes its target parameter from the source's attachment.
     pub uses_attached_object: bool,
     /// Bound directly by a node whose program takes a resolution number.

@@ -1552,6 +1552,9 @@ fn announcement_traits(ability: &CompiledAbility) -> impl Iterator<Item = Abilit
         .then_some(AbilityTrait::DistributesUpToCountAmongTargets),
         ability.x_not_zero.then_some(AbilityTrait::XNotZero),
         ability
+            .resolves_with_illegal_targets
+            .then_some(AbilityTrait::ResolvesWithIllegalTargets),
+        ability
             .chosen_cost_objects
             .map(AbilityTrait::ChosenCostObjects),
     ]

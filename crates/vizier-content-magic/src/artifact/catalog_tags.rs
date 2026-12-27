@@ -93,6 +93,7 @@ pub(super) const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::ModesTargetDifferentPlayers => 27,
         AbilityTrait::OptionalResolution => 15,
         AbilityTrait::XNotZero => 28,
+        AbilityTrait::ResolvesWithIllegalTargets => 53,
         AbilityTrait::ChosenCostObjects(relation) => match relation {
             crate::CostObjectRelation::ShareName => 29,
             crate::CostObjectRelation::ShareColor => 30,
@@ -133,6 +134,7 @@ pub(super) fn decode_ability_trait(tag: u8) -> Result<AbilityTrait, ArtifactErro
         27 => AbilityTrait::ModesTargetDifferentPlayers,
         15 => AbilityTrait::OptionalResolution,
         28 => AbilityTrait::XNotZero,
+        53 => AbilityTrait::ResolvesWithIllegalTargets,
         29 => AbilityTrait::ChosenCostObjects(crate::CostObjectRelation::ShareName),
         30 => AbilityTrait::ChosenCostObjects(crate::CostObjectRelation::ShareColor),
         31 => AbilityTrait::ChosenCostObjects(crate::CostObjectRelation::ShareCreatureType),

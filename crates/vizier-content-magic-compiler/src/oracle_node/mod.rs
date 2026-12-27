@@ -215,6 +215,8 @@ mod gram59_tests;
 mod gram60_tests;
 #[cfg(test)]
 mod gram61_tests;
+#[cfg(test)]
+mod gram62_tests;
 mod granted_static;
 mod hand_size_rule;
 #[cfg(test)]
@@ -320,6 +322,7 @@ mod event_values_tests;
 #[cfg(test)]
 mod events_tests;
 mod excess_history;
+mod exchange_payment;
 #[cfg(test)]
 mod exile_links_tests;
 mod exile_record;

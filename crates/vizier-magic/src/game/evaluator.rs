@@ -1438,6 +1438,13 @@ fn evaluate_state_query(
         registers.insert(out.index, RuntimeValue::Bool(opposed));
         return Ok(());
     }
+    if let (QueryKind::ControlExchangePossible, [objects]) = (kind, inputs) {
+        let possible = queries
+            .control_exchange_possible(object_set_value(registers, objects.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?;
+        registers.insert(out.index, RuntimeValue::Bool(possible));
+        return Ok(());
+    }
     if let (QueryKind::TargetHasKeyword, [target, keyword]) = (kind, inputs) {
         let keyword = granted_keyword(int_value(registers, keyword.index)?)?;
         let has_keyword = queries

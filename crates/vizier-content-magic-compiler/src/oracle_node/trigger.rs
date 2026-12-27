@@ -9,7 +9,7 @@ mod intervening_if;
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::CardType;
 
-use super::context::{Host, Lowered, Lowering, NodeCapability, Refused};
+use super::context::{Host, Lowered, Lowering, NodeCapability};
 use super::vocabulary;
 use crate::{
     AbilityZone, PermanentType, SourceTapCondition, TargetSpecControllerRelation,
@@ -43,23 +43,6 @@ pub struct NodeTrigger {
     /// The kept player of an attack group is the attacked one, and "that
     /// player" is the active player.
     pub(super) attacker_is_active: bool,
-}
-
-/// Another ability, or a trigger that resolves although its targets are all
-/// illegal. The engine has no trigger that is exempt from rule 608.2b.
-pub(super) fn not_a_plain_trigger(lowering: &mut Lowering, ability: &ir::Ability) -> Refused {
-    if let ir::Ability::Triggered {
-        resolution_exception: Some(exception @ ir::ResolutionException::ResolveWithIllegalTargets),
-        ..
-    } = ability
-    {
-        return lowering.refuse(
-            "ResolutionException",
-            exception,
-            NodeCapability::Engine("trigger that resolves although its targets are illegal"),
-        );
-    }
-    lowering.refuse("Ability", ability, NodeCapability::Lowering)
 }
 
 /// A modal trigger announces a mode before it chooses that mode's

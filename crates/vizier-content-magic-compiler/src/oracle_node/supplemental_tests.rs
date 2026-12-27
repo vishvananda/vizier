@@ -140,12 +140,7 @@ fn paradigm_adds_the_first_main_phase_cast_to_the_face() {
 }
 
 #[test]
-fn a_keyword_action_without_its_engine_part_is_named() {
+fn a_forage_is_a_receipt_of_the_next_instruction() {
     let forage = "When this creature enters, you may forage. If you do, draw a card.";
     assert!(links("Creature — Squirrel", forage, &[]));
-    refuses_for(
-        "Creature — Drake",
-        "When this creature enters, exchange control of this creature and up to one target creature an opponent controls. If you don't or can't make an exchange, sacrifice this creature. This ability still resolves if its target becomes illegal.",
-        "no receipt of whether control was exchanged",
-    );
 }

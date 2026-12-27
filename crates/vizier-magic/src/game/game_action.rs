@@ -123,6 +123,32 @@ fn permanent_controller(
         .map(|controller| (*object, controller)))
 }
 
+/// The two sides of an exchange of control that can be made: two permanents
+/// with different controllers that may each change (rules 701.12a-b). `None`
+/// is an exchange that does nothing.
+pub(super) fn exchange_sides(
+    query: RulesQuery<'_>,
+    objects: &[ObjectReference],
+) -> Result<Option<[(ObjectId, PlayerId); 2]>, EngineFault> {
+    let [first, second] = objects else {
+        return Ok(None);
+    };
+    let (Some(first), Some(second)) = (
+        permanent_controller(query, first)?,
+        permanent_controller(query, second)?,
+    ) else {
+        return Ok(None);
+    };
+    if first.0 == second.0
+        || first.1 == second.1
+        || query.controller_change_prohibited(first.0, second.1)?
+        || query.controller_change_prohibited(second.0, first.1)?
+    {
+        return Ok(None);
+    }
+    Ok(Some([first, second]))
+}
+
 /// Both permanents change controller, or neither does (CR 701.12a-b). The
 /// work is constant: two permanents and two continuous effects.
 fn exchange_control(
@@ -131,22 +157,11 @@ fn exchange_control(
     objects: &[ObjectReference],
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    let [first, second] = objects else {
+    let Some([(first, first_controller), (second, second_controller)]) =
+        exchange_sides(query, objects)?
+    else {
         return Ok(());
     };
-    let (Some((first, first_controller)), Some((second, second_controller))) = (
-        permanent_controller(query, first)?,
-        permanent_controller(query, second)?,
-    ) else {
-        return Ok(());
-    };
-    if first == second
-        || first_controller == second_controller
-        || query.controller_change_prohibited(first, second_controller)?
-        || query.controller_change_prohibited(second, first_controller)?
-    {
-        return Ok(());
-    }
     for (object, controller) in [(first, second_controller), (second, first_controller)] {
         let effect_id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
         sink.mutations.push(query.controller_effect(

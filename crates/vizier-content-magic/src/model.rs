@@ -795,6 +795,9 @@ pub enum AbilityTrait {
     /// "This ability triggers only twice each turn": this many uses, two or
     /// more.
     TriggerTimesEachTurn(u32),
+    /// "This ability still resolves if its target becomes illegal": rule
+    /// 608.2b does not remove it. It still cannot act on an illegal target.
+    ResolvesWithIllegalTargets,
     /// "X can't be 0": the announced X of an activation is at least 1
     /// (rule 107.3a).
     XNotZero,
