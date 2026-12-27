@@ -1385,8 +1385,34 @@ impl AbilityTargetQueries<'_> {
                     && self.shares_chosen_type(group, target)
                     && self.attached_to_chosen(group, target)
                     && self.at_most_chosen(group, target)
+                    && self.keeps_a_class(group, target)
                     && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
             })
+    }
+
+    /// "One target card of each color", read for one target (rule 608.2b). A
+    /// target that has no class left is illegal by itself, and the others
+    /// keep theirs.
+    fn keeps_a_class(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        use vizier_content_magic::TargetRelation as Relation;
+        let crate::state::TargetRef::Object(object) = target else {
+            return true;
+        };
+        relations::stated(&definition.predicate).all(|relation| {
+            !matches!(
+                relation,
+                Relation::OneOfEachColor | Relation::OneOfEachCardType
+            ) || self
+                .query
+                .target_relation(relation, &[Target::Object(*object)], |_| None)
+                .members
+                .iter()
+                .all(|(_, values)| !values.is_empty())
+        })
     }
 
     /// "That player controls", read for one target (rule 608.2b). A chosen
@@ -1768,6 +1794,7 @@ impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for Abilit
     ) -> Result<bool, ()> {
         Ok(definition.2
             && self.target_matches(definition.1, target)
+            && self.keeps_a_class(definition.1, target)
             && crate::game::opponent_target_groups::legal(self.query, definition.0, target))
     }
 }
