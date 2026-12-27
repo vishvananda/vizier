@@ -188,6 +188,8 @@ fn zone_changes(
             };
             if to == HistoryZone::Stack {
                 cast_facts(query, &successor.object, &mut change)?;
+            } else if to == HistoryZone::Battlefield {
+                change.face_down = face_down(&successor.object);
             }
             change.from = from;
             change.to = Some(to);
