@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets61.xantcha-dies-in-response-and-her-last-controller-loses-life";
+case = "Xantcha dies in response to her ability and the player who controlled her last loses 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "persistence:sets61-xantcha-died"];
+covers = ["113.7a", "608.2h"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "0f0f3712-8d13-41a5-b332-2ab34e48d79d" as $x { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $x ability printed 3 hold;
+  A pass priority;
+  B cast $murder targeting $x hold;
+  checkpoint;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

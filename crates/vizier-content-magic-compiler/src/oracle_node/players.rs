@@ -609,6 +609,18 @@ fn controller_of(
             subject?,
         ));
     }
+    // The source can leave before the ability resolves. Its controller is
+    // then the last one that it had (rules 113.7a and 608.2h).
+    if matches!(object, ir::ObjectRef::Source)
+        && let Some(source) = scope.source_information_target()
+    {
+        return Ok(query_player(
+            scope,
+            QueryKind::TargetController,
+            Capability::StateQuery,
+            source,
+        ));
+    }
     let object = lowering.field("ControllerOf", |lowering| {
         super::objects::lower_object(lowering, scope, object)
     })?;
