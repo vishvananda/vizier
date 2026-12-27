@@ -481,7 +481,7 @@ pub(super) fn bind(
         .next()
         .ok_or(EngineFault::Arena)?;
     let reference = ObjectReference::Live(aura);
-    batch.entry_attachment = Some(RelationState {
+    batch.entry_attachment = Some(Box::new(RelationState {
         id,
         game: query.address().game,
         kind: RelationKind::Attachment,
@@ -490,6 +490,6 @@ pub(super) fn bind(
         source: RulesSource::Object(reference.clone()),
         created_at: state.next_timestamp,
         duration: Duration::WhileSource(reference),
-    });
+    }));
     Ok(EntryBinding::Continue)
 }

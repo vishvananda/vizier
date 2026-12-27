@@ -224,7 +224,7 @@ fn yield_work(engine: &mut MagicEngine, work: BoundaryWork) -> MagicOutcome {
         completed_iterations: work.completed_iterations,
         completed_slices: work.completed_slices,
     };
-    engine.boundary_work = Some(work);
+    engine.boundary_work = Some(Box::new(work));
     MagicOutcome::WorkYield(pending)
 }
 

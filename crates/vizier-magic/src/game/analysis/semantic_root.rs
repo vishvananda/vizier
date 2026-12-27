@@ -880,9 +880,9 @@ fn finish_recipient_root(
             })
             .transpose()?
     };
-    engine.resolution_progress = progress;
+    engine.resolution_progress = progress.map(Box::new);
     restore_pending_private_rows(&mut engine, graph, &bindings, &snapshots, ids, hypothesis)?;
-    let recorded = engine.resolution_progress.take();
+    let recorded = engine.resolution_progress.take().map(|record| *record);
     if recorded.is_some()
         && crate::game::analysis::semantic_references::resolution_progress(&engine) != recorded
     {

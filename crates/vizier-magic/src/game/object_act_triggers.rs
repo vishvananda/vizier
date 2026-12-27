@@ -466,7 +466,8 @@ fn moved<'a>(batch: &'a ZoneChangeBatch, acts: &mut SmallVec<[Act<'a>; 2]>) {
     acts.extend(
         batch
             .entry_attachment
-            .iter()
+            .as_deref()
+            .into_iter()
             .filter_map(attachment)
             .map(|(first, second)| Act::new(ObjectAct::BecomesAttached, first, second)),
     );

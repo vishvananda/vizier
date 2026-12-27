@@ -119,10 +119,10 @@ struct Metadata {
     had_committed_batch: bool,
     last_priority_grant_cause: PriorityGrantCause,
     in_flight: Option<InFlightAction>,
-    boundary_work: Option<BoundaryWork>,
+    boundary_work: Option<Box<BoundaryWork>>,
     work_budget: u32,
     assumed_unbounded_mana: BTreeMap<PlayerId, ManaLoopAssumption>,
-    resolution_progress: Option<super::resolution_evaluation::ResolutionRecord>,
+    resolution_progress: Option<Box<super::resolution_evaluation::ResolutionRecord>>,
     cost_query_regions: Option<Arc<super::cost_query_regions::CostQueryRegions>>,
     count_order: Vec<vizier_core::ObjectId>,
 }

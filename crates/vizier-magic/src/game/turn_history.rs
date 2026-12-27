@@ -54,15 +54,15 @@ impl GameObservations {
         self.entries.retain(|(_, facts)| !facts.is_empty());
     }
 
-    fn into_sorted(mut self) -> SmallVec<[(GameInstanceId, SmallVec<[HistoryObservation; 2]>); 1]> {
+    fn sort_in_place(&mut self) {
         if self.entries.len() > 1 {
             self.entries.sort_by_key(|(game, _)| *game);
         }
-        self.entries
     }
 
-    fn into_btree_map(self) -> BTreeMap<GameInstanceId, Vec<HistoryObservation>> {
-        self.into_sorted()
+    fn into_btree_map(mut self) -> BTreeMap<GameInstanceId, Vec<HistoryObservation>> {
+        self.sort_in_place();
+        self.entries
             .into_iter()
             .map(|(game, facts)| (game, facts.into_vec()))
             .collect()
@@ -100,7 +100,8 @@ pub(super) fn record(
     } else {
         Vec::new()
     };
-    let mut observed = observe_into(state, pack, rules, (event, excess))?;
+    let mut observed = GameObservations::default();
+    observe_into(state, pack, rules, (event, excess), &mut observed)?;
     // An authored position establishes what is where and each life total
     // without inventing an act of a player.
     if authored {
@@ -123,9 +124,10 @@ pub(super) fn record(
         }
         return Ok(resolution.into_iter().chain(payments).collect());
     }
+    observed.sort_in_place();
     observed
-        .into_sorted()
-        .into_iter()
+        .entries
+        .drain(..)
         .filter_map(|(game, observed)| {
             let current = &state.instances.get(game)?.rules_history;
             match current.plan_append(&observed) {
@@ -165,7 +167,9 @@ pub(super) fn observations(
 ) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
     // The excess damage of an event is read before the event and is not
     // here.
-    Ok(observe_into(state, pack, rules, (event, &Excess::new()))?.into_btree_map())
+    let mut observed = GameObservations::default();
+    observe_into(state, pack, rules, (event, &Excess::new()), &mut observed)?;
+    Ok(observed.into_btree_map())
 }
 
 fn observe_into(
@@ -173,8 +177,8 @@ fn observe_into(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     (event, excess): (&MagicEventKind, &Excess),
-) -> Result<GameObservations, EngineFault> {
-    let mut facts = GameObservations::default();
+    facts: &mut GameObservations,
+) -> Result<(), EngineFault> {
     // As a turn ends, the facts of the turn go, the game's stay, and the
     // player whose turn it was has completed it.
     if let MagicEventKind::TurnChanged {
@@ -202,7 +206,7 @@ fn observe_into(
                 facts.push(*game, fact);
             }
         }
-        return Ok(facts);
+        return Ok(());
     }
     if let MagicEventKind::CombatChanged {
         game,
@@ -218,7 +222,7 @@ fn observe_into(
             let ended = observation(*flow, turn, HistoryObservationKind::CombatEnded);
             facts.push(*game, ended);
         }
-        return Ok(facts);
+        return Ok(());
     }
     match event {
         MagicEventKind::LifeChanged {
@@ -250,19 +254,19 @@ fn observe_into(
             game,
             player,
             cards,
-        } => draw_facts(state, pack, rules, (*game, *player, cards), &mut facts)?,
+        } => draw_facts(state, pack, rules, (*game, *player, cards), facts)?,
         MagicEventKind::ObjectCreated { object, .. } => {
-            tapped_for_ability_facts(state, pack, rules, object, &mut facts)?;
-            super::celebration::created_entry(state, pack, rules, object, &mut facts)?;
+            tapped_for_ability_facts(state, pack, rules, object, facts)?;
+            super::celebration::created_entry(state, pack, rules, object, facts)?;
         }
         MagicEventKind::DamageDealt(damage) => {
-            damage_facts(state, pack, rules, damage, &mut facts)?;
+            damage_facts(state, pack, rules, damage, facts)?;
             if pack.records_excess_amounts() {
-                super::happenings::excess_damage(state, excess, &mut facts);
+                super::happenings::excess_damage(state, excess, facts);
             }
             if pack.tracks_player_acts() {
-                super::player_facts::excess_damage(state, pack, rules, excess, &mut facts)?;
-                super::player_facts::damage(state, damage, &mut facts)?;
+                super::player_facts::excess_damage(state, pack, rules, excess, facts)?;
+                super::player_facts::damage(state, damage, facts)?;
             }
         }
         MagicEventKind::LifeChanged {
@@ -272,7 +276,7 @@ fn observe_into(
             after,
         } if pack.tracks_player_acts() => {
             let change = (*before, *after);
-            super::player_facts::life_change(state, *game, *player, change, &mut facts)?;
+            super::player_facts::life_change(state, *game, *player, change, facts)?;
         }
         MagicEventKind::PlayerDesignationsChanged {
             game,
@@ -281,18 +285,18 @@ fn observe_into(
             ..
         } if pack.tracks_moves() => {
             let change = (before.as_slice(), after.as_slice());
-            super::pair_history::blocks(state, pack, rules, *game, change, &mut facts)?;
+            super::pair_history::blocks(state, pack, rules, *game, change, facts)?;
         }
         MagicEventKind::ZoneChanged(changes) => {
-            super::mayhem::discard_observations(state, changes, &mut facts);
-            death_facts(state, pack, rules, changes, &mut facts)?;
-            super::revolt::departure_facts(state, changes, &mut facts);
-            super::celebration::zone_entries(state, pack, rules, changes, &mut facts)?;
+            super::mayhem::discard_observations(state, changes, facts);
+            death_facts(state, pack, rules, changes, facts)?;
+            super::revolt::departure_facts(state, changes, facts);
+            super::celebration::zone_entries(state, pack, rules, changes, facts)?;
             if pack.tracks_player_acts() {
-                super::player_facts::zone_changes(state, pack, rules, changes, &mut facts)?;
+                super::player_facts::zone_changes(state, pack, rules, changes, facts)?;
             }
             if pack.counts_turn_events() {
-                super::event_tallies::zone_changes(state, pack, rules, changes, &mut facts)?;
+                super::event_tallies::zone_changes(state, pack, rules, changes, facts)?;
             }
         }
         _ => {}
@@ -307,27 +311,27 @@ fn observe_into(
             }
         )
     {
-        super::pair_history::declared(state, pack, rules, event, &mut facts)?;
+        super::pair_history::declared(state, pack, rules, event, facts)?;
     }
     if pack.counts_turn_events() {
-        super::event_tallies::die_rolls(state, event, &mut facts);
+        super::event_tallies::die_rolls(state, event, facts);
     }
     if pack.tracks_player_acts() {
-        super::player_facts::looks(state, event, &mut facts);
-        super::player_facts::turn_parts(state, event, &mut facts);
-        super::player_facts::counters(state, pack, rules, event, &mut facts)?;
+        super::player_facts::looks(state, event, facts);
+        super::player_facts::turn_parts(state, event, facts);
+        super::player_facts::counters(state, pack, rules, event, facts)?;
         if let MagicEventKind::ObjectCreated { object, .. } = event {
-            super::player_facts::activation(state, pack, object, &mut facts)?;
+            super::player_facts::activation(state, pack, object, facts)?;
         }
-        super::crime_history::observe(state, pack, rules, event, &mut facts)?;
-        super::starting_player::observe(state, event, &mut facts);
-        super::player_facts::game_totals(state, pack, event, &mut facts)?;
+        super::crime_history::observe(state, pack, rules, event, facts)?;
+        super::starting_player::observe(state, event, facts);
+        super::player_facts::game_totals(state, pack, event, facts)?;
     }
     if matches!(event, MagicEventKind::ZoneChanged(_)) {
-        super::void_history::observe(state, pack, rules, event, &mut facts)?;
+        super::void_history::observe(state, pack, rules, event, facts)?;
     }
     if pack.tracks_moves() {
-        super::filtered_history::observe(state, pack, rules, event, &mut facts)?;
+        super::filtered_history::observe(state, pack, rules, event, facts)?;
     }
     if matches!(
         event,
@@ -335,12 +339,12 @@ fn observe_into(
             | MagicEventKind::ObjectCreated { .. }
             | MagicEventKind::StackChoicesChanged { .. }
     ) {
-        super::targeting_history::observe(state, pack, rules, event, &mut facts)?;
+        super::targeting_history::observe(state, pack, rules, event, facts)?;
     }
     if pack.watches_object_happenings() {
-        super::happenings::observe(state, pack, rules, event, &mut facts)?;
+        super::happenings::observe(state, pack, rules, event, facts)?;
     }
-    Ok(facts)
+    Ok(())
 }
 
 pub(super) fn observation(

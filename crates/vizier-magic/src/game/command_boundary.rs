@@ -848,7 +848,7 @@ pub(super) struct BoundaryTransactionPlan {
 
 impl MagicEngine {
     pub(super) fn pending_work_receipt(&self) -> Option<&super::StoredOutcome> {
-        let work = self.boundary_work.as_ref()?;
+        let work = self.boundary_work.as_deref()?;
         let mut owners = self.idempotency.values().filter(|stored| {
             stored.outcome == MagicOutcome::WorkYield(pending_work(work))
                 && (MagicCommandMeta {
@@ -875,7 +875,7 @@ pub(super) fn validate_boundary_work(engine: &MagicEngine) -> Result<(), EngineF
     if engine.work_budget == 0 || engine.work_budget > MAXIMUM_BOUNDARY_WORK_BUDGET {
         return Err(EngineFault::ZeroStateBasedWorkBudget);
     }
-    let Some(work) = &engine.boundary_work else {
+    let Some(work) = engine.boundary_work.as_deref() else {
         return if engine
             .idempotency
             .values()

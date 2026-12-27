@@ -441,7 +441,7 @@ pub(super) fn history(engine: &MagicEngine, key: &str) -> Result<Option<String>>
             {
                 Some(relation)
             }
-            MagicEventKind::ZoneChanged(batch) => batch.entry_attachment.as_ref(),
+            MagicEventKind::ZoneChanged(batch) => batch.entry_attachment.as_deref(),
             _ => None,
         });
         if key == "Attached.Count" {

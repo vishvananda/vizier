@@ -345,7 +345,7 @@ pub struct ZoneChangeBatch {
     pub relations: Vec<RelationTransition>,
     pub records: Vec<RecordTransition>,
     /// A new attachment belonging to the battlefield arrival in this event.
-    pub entry_attachment: Option<super::RelationState>,
+    pub entry_attachment: Option<Box<super::RelationState>>,
 }
 
 impl ZoneChangeBatch {

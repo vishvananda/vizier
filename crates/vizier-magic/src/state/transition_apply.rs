@@ -36,7 +36,7 @@ pub(crate) fn apply_zone_change_batch_in_event(
             )?;
         }
     }
-    if let Some(attachment) = &batch.entry_attachment {
+    if let Some(attachment) = batch.entry_attachment.as_deref() {
         let id = state
             .relations_mut()
             .insert(attachment.clone())

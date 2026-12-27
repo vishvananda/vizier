@@ -366,7 +366,32 @@ impl MagicEngine {
     }
 
     pub fn submit(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
-        self.submit_completed_tracked(meta, command).outcome
+        let _fences = (self.execution_mode == crate::ExecutionMode::Search)
+            .then(super::in_flight::UnhashedFences::enter);
+        let _cached_fence = self
+            .cached_state_hash()
+            .map(|hash| super::in_flight::CachedFenceHash::enter(&self.state, hash));
+        let _verification = (self.execution_mode == crate::ExecutionMode::Checked)
+            .then(crate::state::MemoVerification::enter);
+        let _span = crate::state::profile::span("submit_once");
+        let outcome = self.submit_once(meta, command);
+        if matches!(outcome, MagicOutcome::WorkYield(_)) {
+            return self.finish_yielded_work();
+        }
+        outcome
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn finish_yielded_work(&mut self) -> MagicOutcome {
+        loop {
+            let Some(resumed) = self.resume_work_tracked() else {
+                return faulted(EngineFault::DecisionRouting);
+            };
+            if !matches!(resumed.outcome, MagicOutcome::WorkYield(_)) {
+                return resumed.outcome;
+            }
+        }
     }
 
     /// Run the ordinary synchronous submission while retaining its receipt owner.
@@ -425,7 +450,7 @@ impl MagicEngine {
     }
 
     pub(super) fn resume_work_untracked(&mut self) -> Option<(MagicCommandMeta, MagicOutcome)> {
-        let work = self.boundary_work.take()?;
+        let work = *self.boundary_work.take()?;
         let meta = work.meta;
         let outcome = self.resume_boundary_work(work);
         Some((meta, outcome))
@@ -466,6 +491,45 @@ impl MagicEngine {
     }
 
     fn submit_once(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
+        match &command {
+            MagicCommand::PassPriority
+            | MagicCommand::PlayLand { .. }
+            | MagicCommand::PlayBackFace { .. }
+            | MagicCommand::ActivateManaAbility { .. }
+            | MagicCommand::ActivateManaAbilityWithTriggeredMana { .. }
+            | MagicCommand::ActivateAbility { .. }
+            | MagicCommand::TakeSpecialAction { .. }
+            | MagicCommand::CastSpell { .. }
+            | MagicCommand::DeclareAttackers { .. }
+            | MagicCommand::DeclareBlockers { .. }
+            | MagicCommand::AssignCombatDamage { .. }
+            | MagicCommand::ChooseStartingPlayer { .. }
+            | MagicCommand::KeepOpeningHand
+            | MagicCommand::Mulligan
+            | MagicCommand::Concede => self.submit_action(meta, command),
+            MagicCommand::ChoosePayment { .. } => self.resume_payment(meta, command),
+            MagicCommand::ChooseTargets { .. }
+                if !self.in_flight.as_ref().is_some_and(|in_flight| {
+                    matches!(
+                        in_flight.stage,
+                        super::in_flight::InFlightStage::EntryValues(_)
+                            | super::in_flight::InFlightStage::PlayerChoice { .. }
+                    )
+                }) =>
+            {
+                self.resume_target(meta, command)
+            }
+            _ => self.submit_resume_slow(meta, command),
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn submit_resume_slow(
+        &mut self,
+        meta: MagicCommandMeta,
+        command: MagicCommand,
+    ) -> MagicOutcome {
         if matches!(command, MagicCommand::ChooseValue { .. })
             && !super::entry_values::is_pending(self)
         {
@@ -930,7 +994,7 @@ impl MagicEngine {
             BoundaryProgress::Complete(events) => self.accept_events(meta, base_revision, events),
             BoundaryProgress::Yielded(work) => {
                 let pending = pending_work(&work);
-                self.boundary_work = Some(*work);
+                self.boundary_work = Some(work);
                 MagicOutcome::WorkYield(pending)
             }
             BoundaryProgress::LegendChoice(work, group) => {
@@ -955,7 +1019,7 @@ impl MagicEngine {
             Err(error) => faulted(error),
             Ok(BoundaryAdvance::Yielded) => {
                 let pending = pending_work(&work);
-                self.boundary_work = Some(work);
+                self.boundary_work = Some(Box::new(work));
                 MagicOutcome::WorkYield(pending)
             }
             Ok(BoundaryAdvance::Complete(events)) => {

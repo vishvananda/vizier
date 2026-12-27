@@ -942,7 +942,7 @@ pub(crate) fn encode_zone_batch(value: &ZoneChangeBatch) -> wire::ZoneChangeBatc
         transitions: transitions.iter().map(encode_zone_transition).collect(),
         relations: relations.iter().map(encode_relation_transition).collect(),
         records: records.iter().map(encode_record_transition).collect(),
-        entry_attachment: entry_attachment.as_ref().map(encode_relation),
+        entry_attachment: entry_attachment.as_deref().map(encode_relation),
     }
 }
 pub(crate) fn decode_zone_batch(
@@ -972,7 +972,11 @@ pub(crate) fn decode_zone_batch(
             .into_iter()
             .map(decode_record_transition)
             .collect::<Result<_, _>>()?,
-        entry_attachment: value.entry_attachment.map(decode_relation).transpose()?,
+        entry_attachment: value
+            .entry_attachment
+            .map(decode_relation)
+            .transpose()?
+            .map(Box::new),
     })
 }
 pub(super) fn encode_zone_transition(value: &ZoneTransition) -> wire::ZoneTransition {

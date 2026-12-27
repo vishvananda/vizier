@@ -1197,7 +1197,7 @@ pub struct MagicEngine {
     pub(crate) had_committed_batch: bool,
     pub(crate) last_priority_grant_cause: PriorityGrantCause,
     pub(crate) in_flight: Option<in_flight::InFlightAction>,
-    pub(crate) boundary_work: Option<BoundaryWork>,
+    pub(crate) boundary_work: Option<Box<BoundaryWork>>,
     pub(crate) work_budget: u32,
     pub(crate) execution_mode: ExecutionMode,
     pub(crate) rules_text_cache: Arc<Mutex<RulesTextCache>>,
@@ -1207,7 +1207,7 @@ pub struct MagicEngine {
     pub(crate) assumed_unbounded_mana: BTreeMap<PlayerId, ManaLoopAssumption>,
     /// Where the resolution of a rebuilt view waits. It is present only while
     /// the rebuild restores that pause.
-    pub(in crate::game) resolution_progress: Option<resolution_evaluation::ResolutionRecord>,
+    pub(in crate::game) resolution_progress: Option<Box<resolution_evaluation::ResolutionRecord>>,
     /// Private cost-query inputs, excluded from authoritative records and the
     /// complete-state search constructor. Ordinary engines keep this absent.
     pub(in crate::game) cost_query_regions: Option<Arc<cost_query_regions::CostQueryRegions>>,
@@ -1695,7 +1695,7 @@ impl MagicEngine {
             had_committed_batch: *had_committed_batch,
             last_priority_grant_cause: *last_priority_grant_cause,
             in_flight: in_flight.clone(),
-            boundary_work: boundary_work.clone(),
+            boundary_work: boundary_work.as_deref().cloned(),
             work_budget: *work_budget,
         }
     }
@@ -1772,7 +1772,7 @@ impl MagicEngine {
             had_committed_batch: value.had_committed_batch,
             last_priority_grant_cause: value.last_priority_grant_cause,
             in_flight: value.in_flight,
-            boundary_work: value.boundary_work,
+            boundary_work: value.boundary_work.map(Box::new),
             work_budget: value.work_budget,
             execution_mode: ExecutionMode::Checked,
             rules_text_cache: Arc::new(Mutex::new(RulesTextCache::default())),

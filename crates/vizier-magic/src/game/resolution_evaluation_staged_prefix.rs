@@ -211,7 +211,7 @@ fn recorded(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<Reso
         .and_then(|cursor| cursor.evaluation.as_ref())
         .filter(|waiting| waiting.program == evaluation.program)
         .map_or_else(
-            || engine.resolution_progress.clone(),
+            || engine.resolution_progress.as_deref().cloned(),
             |waiting| evaluated_progress(engine, waiting),
         )
 }
