@@ -76,6 +76,7 @@ pub(super) fn plan(
             copied_from: copied.clone(),
             established_at: timestamp,
             beneath: Vec::new(),
+            other_face: None,
         };
         let after = if timed {
             layer.above(before.as_ref())

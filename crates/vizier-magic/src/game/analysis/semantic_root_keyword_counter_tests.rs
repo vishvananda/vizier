@@ -56,6 +56,7 @@ fn retain_counter_time(engine: &mut MagicEngine, template: ObjectId, copy: Objec
                     copied_from: ObjectReference::LastKnown(id),
                     established_at,
                     beneath: Vec::new(),
+                    other_face: None,
                 })),
             },
         ],

@@ -21,6 +21,7 @@ pub(super) fn copy(
                 .ok_or(EngineFault::Characteristics)?,
             copied_from: ObjectReference::Live(object),
             beneath: Vec::new(),
+            other_face: None,
         },
     };
     copy.copiable.power = Some(power);

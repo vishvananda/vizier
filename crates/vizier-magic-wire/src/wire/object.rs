@@ -358,12 +358,14 @@ pub(crate) fn encode_copy_state(value: &CopyState) -> wire::CopyState {
         copied_from,
         established_at,
         beneath,
+        other_face,
     } = value;
     wire::CopyState {
         copiable: Some(encode_copiable(copiable)),
         copied_from: Some(encode_reference(copied_from)),
         established_at: established_at.0,
         beneath: beneath.iter().map(encode_copy_state).collect(),
+        other_face: other_face.as_deref().map(encode_copiable),
     }
 }
 
@@ -386,6 +388,11 @@ pub(crate) fn decode_copy_state(value: wire::CopyState) -> Result<CopyState, Wir
         copied_from: decode_reference(required(value.copied_from, "copy.copied_from")?)?,
         established_at: Timestamp(value.established_at),
         beneath,
+        other_face: value
+            .other_face
+            .map(decode_copiable)
+            .transpose()?
+            .map(Box::new),
     })
 }
 

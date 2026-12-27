@@ -24,6 +24,7 @@ use crate::state::{
 struct CopyEntry {
     copy: CopyState,
     counters: CounterBag,
+    back_up: bool,
 }
 
 #[cfg(any(test, feature = "performance-harness"))]
@@ -552,20 +553,20 @@ fn plan_copy_count_after(
         .rules_query()
         .reference_object(target)
         .ok_or(EngineFault::Characteristics)?;
-    let mut copiable =
-        crate::state::values_to_copy(object, engine.pack.catalog(), &engine.characteristic_rules)
-            .map_err(|_| EngineFault::Characteristics)?;
+    let mut values = CopiedValues::of(engine, object)?;
     let token = engine
         .pack
         .catalog()
         .token(definition)
         .ok_or(EngineFault::AbilityDefinition)?;
-    copy_characteristics::apply_changes(
-        &mut copiable,
-        token,
-        engine.pack.catalog(),
-        &engine.characteristic_rules,
-    )?;
+    values.change_each_face(|copiable| {
+        copy_characteristics::apply_changes(
+            copiable,
+            token,
+            engine.pack.catalog(),
+            &engine.characteristic_rules,
+        )
+    })?;
     plan_with_copiable_values(
         engine,
         source,
@@ -573,8 +574,38 @@ fn plan_copy_count_after(
         definition,
         count,
         (pending, added),
-        (target, copiable),
+        (target, values),
     )
+}
+
+/// The values that a token copy takes: those of the face that is up, and for a
+/// double-faced object those of its other face too (rule 707.8a).
+struct CopiedValues {
+    up: CopiableValues,
+    other: Option<crate::state::OtherFace>,
+}
+
+impl CopiedValues {
+    fn of(engine: &MagicEngine, object: &ObjectState) -> Result<Self, EngineFault> {
+        let (catalog, rules) = (engine.pack.catalog(), &engine.characteristic_rules);
+        Ok(Self {
+            up: crate::state::values_to_copy(object, catalog, rules)
+                .map_err(|_| EngineFault::Characteristics)?,
+            other: crate::state::other_face_to_copy(object, catalog, rules)
+                .map_err(|_| EngineFault::Characteristics)?,
+        })
+    }
+
+    /// A change of the copy effect applies to both faces.
+    fn change_each_face(
+        &mut self,
+        mut change: impl FnMut(&mut CopiableValues) -> Result<(), EngineFault>,
+    ) -> Result<(), EngineFault> {
+        change(&mut self.up)?;
+        self.other
+            .iter_mut()
+            .try_for_each(|other| change(&mut other.values))
+    }
 }
 
 fn plan_with_copiable_values(
@@ -584,9 +615,15 @@ fn plan_with_copiable_values(
     definition: TokenDefId,
     count: u16,
     (pending, added): (&[MagicEventKind], Added),
-    values: (&ObjectReference, CopiableValues),
+    values: (&ObjectReference, CopiedValues),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let (target, copiable) = values;
+    let (
+        target,
+        CopiedValues {
+            up: copiable,
+            other,
+        },
+    ) = values;
     // A token has no object until it enters, so a condition program is given
     // the identity that the first token will take (rule 614.12).
     let entering = engine
@@ -608,14 +645,19 @@ fn plan_with_copiable_values(
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
     super::battle::add_entry_counters(&mut counters, copiable.defense);
+    // A copy of a double-faced object with its back face up enters so.
+    let back_up = other.as_ref().is_some_and(|other| other.back_up);
+    let other_face = other.map(|other| Box::new(other.values));
     let entry = CopyEntry {
         copy: CopyState {
             copiable,
             copied_from: target.clone(),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
+            other_face,
         },
         counters,
+        back_up,
     };
     let batch = plan_batch(
         engine,
@@ -713,6 +755,7 @@ fn create_token(
     own_counters: &CounterBag,
 ) -> MagicEventKind {
     let timestamp = engine.state.next_timestamp;
+    let back_up = entry.is_some_and(|entry| entry.back_up);
     MagicEventKind::ObjectCreated {
         object: Box::new(ObjectState {
             id,
@@ -727,9 +770,13 @@ fn create_token(
                     creation_x: None,
                 },
                 face: FaceState {
-                    face: FaceDefId::from_index(0),
+                    face: FaceDefId::from_index(u32::from(back_up)),
                     face_down: None,
-                    orientation: FaceOrientation::Normal,
+                    orientation: if back_up {
+                        FaceOrientation::Transformed
+                    } else {
+                        FaceOrientation::Normal
+                    },
                     cast_method: None,
                     mask_payment: None,
                 },

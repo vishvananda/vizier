@@ -78,6 +78,7 @@ pub(super) fn take_entry_profile(
             copied_from: ObjectReference::Live(entrant),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
+            other_face: None,
         }));
     }
     take_profile(engine, copy.as_mut()?, ordinal)
@@ -183,6 +184,7 @@ pub(super) fn prepared_copy(
             copied_from: ObjectReference::Live(stack_object),
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
+            other_face: None,
         },
     ))
 }

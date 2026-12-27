@@ -127,7 +127,9 @@ pub(in crate::state) fn validate_representation(
                             &layer.copied_from,
                         )
                         .is_err()
-                        || validate_copiable_shape(&layer.copiable).is_err()
+                        || std::iter::once(&layer.copiable)
+                            .chain(layer.other_face.as_deref())
+                            .any(|values| validate_copiable_shape(values).is_err())
                 })
             {
                 return Err(StateValidationError::InvalidObjectOwner);

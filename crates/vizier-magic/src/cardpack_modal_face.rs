@@ -69,13 +69,17 @@ impl CardPack {
     }
 
     pub(crate) fn is_permanent_face(&self, id: FaceDefId) -> bool {
-        self.catalog.face(id).is_some_and(|face| {
-            self.core_types
-                .permanent
-                .iter()
-                .flatten()
-                .any(|kind| face.type_line.card_types.contains(kind))
-        })
+        self.catalog
+            .face(id)
+            .is_some_and(|face| self.has_permanent_type(&face.type_line))
+    }
+
+    pub(crate) fn has_permanent_type(&self, type_line: &vizier_content_magic::TypeLine) -> bool {
+        self.core_types
+            .permanent
+            .iter()
+            .flatten()
+            .any(|kind| type_line.card_types.contains(kind))
     }
 
     pub(crate) fn is_aura_face(&self, id: FaceDefId) -> bool {

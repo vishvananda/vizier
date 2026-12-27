@@ -1603,7 +1603,15 @@ fn mutate_copy_state(
     if current.as_ref() != before || before == after {
         return Err(EventApplyError::Precondition);
     }
+    // A later copy effect leaves a token copy its two faces.
+    let two_faces = card_like
+        .copy
+        .as_ref()
+        .is_some_and(|copy| copy.other_face.is_some());
     card_like.copy = after.cloned().map(Box::new);
+    if two_faces && let Some(copy) = &mut card_like.copy {
+        super::keep_both_faces(copy);
+    }
     Ok(())
 }
 
@@ -1620,7 +1628,14 @@ fn mutate_face_state(
     let super::Representation::CardLike(card_like) = &mut object.representation else {
         return Err(EventApplyError::WrongObjectRole);
     };
-    replace_checked(&mut card_like.face, before, after)
+    replace_checked(&mut card_like.face, before, after)?;
+    // A token copy that turns over shows the values of its other face.
+    if before.orientation != after.orientation
+        && let Some(copy) = &mut card_like.copy
+    {
+        super::turn_over(copy);
+    }
+    Ok(())
 }
 
 fn mutate_stack_choices(

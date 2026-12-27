@@ -224,6 +224,7 @@ pub(crate) mod tests {
                 copied_from: ObjectReference::Live(from),
                 established_at: Timestamp(1),
                 beneath: Vec::new(),
+                other_face: None,
             }));
         };
         set_copy(&mut engine, copy, black_values.clone(), source);

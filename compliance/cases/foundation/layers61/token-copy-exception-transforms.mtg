@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers61.a_copy_with_an_exception_keeps_it_on_each_face";
+case = "A token copy of Duskwatch Recruiter that is also an artifact transforms and stays an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["layers61", "persistence:layers61-token_two_faces", "boundary:recipient-root-order"];
+covers = ["707.8a", "707.2", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, blue: 2, colorless: 8 };
+  card oracle "87c43776-dd98-4e12-9b95-82d2b8f4f1ab" as $recruiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "92b91910-9b65-4421-8eef-a33793161089" as $molten { owner = A; zone = hand; }
+  card oracle "2c306e87-e3c8-4066-9be5-570e2f2d6bad" as $moonmist { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $molten targeting $recruiter;
+  checkpoint;
+  A cast $moonmist;
+}

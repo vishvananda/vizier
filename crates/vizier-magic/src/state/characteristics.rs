@@ -2,6 +2,8 @@
 mod chosen_colors;
 #[path = "characteristics/copiable_abilities.rs"]
 mod copiable_abilities;
+#[path = "characteristics/double_faced.rs"]
+mod double_faced;
 use super::{
     CardSubstrate, Color, ComponentOwner, CopiableValues, CounterKindId, CurrentCharacteristics,
     DesignationKindId, Duration, EffectKindId, FaceState, GameInt, MagicState, ObjectReference,
@@ -9,6 +11,9 @@ use super::{
     VariableId,
 };
 pub(crate) use copiable_abilities::copiable_ability_ids;
+pub(crate) use double_faced::{
+    OtherFace, keep_both_faces, other_face_to_copy, token_has_two_faces, turn_over,
+};
 use std::collections::BTreeMap;
 #[path = "characteristics/ability_grant.rs"]
 mod ability_grant;

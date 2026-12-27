@@ -108,6 +108,7 @@ fn moved_values(view: &MagicEngine, request: &ZoneChangeRequest) -> Result<CopyS
         copiable: copy_entry::values(view, request.object).ok_or(EngineFault::Characteristics)?,
         copied_from: ObjectReference::Live(request.object),
         beneath: Vec::new(),
+        other_face: None,
     })
 }
 

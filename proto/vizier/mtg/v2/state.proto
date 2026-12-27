@@ -320,6 +320,8 @@ message CopyState {
   uint64 established_at = 3;
   // Older copy layers that this one hides, oldest first. A layer has none.
   repeated CopyState beneath = 4;
+  // The values of the other face of a double-faced token (CR 707.8a).
+  CopiableValues other_face = 165;
 }
 
 message AbilityRepresentation {
