@@ -48,3 +48,10 @@ fn the_mana_symbols_of_the_revealed_cards_lower() {
     let text = "Reveal the top ten cards of your library. For each blue mana symbol in the mana costs of the revealed cards, target opponent mills a card. Then put the cards you revealed this way on the bottom of your library in any order.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// A party counted again after a life loss lowers (CR 700.8).
+#[test]
+fn a_party_count_after_a_life_loss_lowers() {
+    let text = "Whenever Flow Probe attacks, defending player loses X life and you create X Treasure tokens, where X is the number of creatures in your party.";
+    compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{error}"));
+}
