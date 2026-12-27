@@ -650,6 +650,11 @@ fn hash_next_spell(hash: &mut CanonicalHasher, next: Option<&crate::NextSpell>) 
         hash.tag(standing.players.tag());
         hash.tag(standing.frequency.tag());
         hash.tag(standing.origin.map_or(0, crate::CastOrigin::tag));
+    } else if let Some(origin) = next.origin {
+        // Above the tags of the static rules.
+        hash.tag(5);
+        hash.bool(next.this_turn);
+        hash.tag(origin.tag());
     } else {
         hash.bool(next.this_turn);
     }
@@ -676,6 +681,7 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
             hash.tag(2);
             hash.u32(u32::from(*counters));
         }
+        crate::SpellChange::ResolvesInstead(crate::ResolveInstead::Hand) => hash.tag(3),
         crate::SpellChange::KeywordCost {
             cast,
             increase,

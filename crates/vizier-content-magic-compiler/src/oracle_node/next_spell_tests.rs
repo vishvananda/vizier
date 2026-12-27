@@ -130,10 +130,16 @@ fn next_spell_refuses_changes_it_does_not_apply() {
 }
 
 #[test]
-fn next_spell_refuses_a_hand_restriction_and_a_static_scope() {
+fn next_spell_keeps_a_hand_restriction_and_refuses_a_static_scope() {
     let mut from_hand = next(&creature());
     from_hand["Next"]["from_hand"] = json!(true);
-    assert!(run(&mut activated(), &from_hand, &protection()).is_err());
+    let mut scope = activated();
+    assert!(run(&mut scope, &from_hand, &protection()).is_ok());
+    assert!(verified(scope).operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ChangeSpell { next: Some(next), .. }
+            if next.origin == Some(vizier_rules::CastOrigin::Hand)
+    )));
 
     // A body without a frame has no resolution.
     assert!(run(&mut Scope::default(), &next(&creature()), &protection()).is_err());

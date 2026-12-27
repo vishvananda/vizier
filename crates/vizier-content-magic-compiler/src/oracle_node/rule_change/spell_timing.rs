@@ -97,6 +97,7 @@ fn flash(
                 origin: None,
                 span: StandingSpan::Static,
             }),
+            origin: None,
         }),
         changes: vec![SpellChange::AsThoughFlash],
     });
