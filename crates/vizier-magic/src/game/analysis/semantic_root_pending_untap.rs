@@ -23,7 +23,7 @@ pub(super) fn restore_optional_untap(
     use SimulationError as Error;
     if !players.contains(&choice.command_player)
         || !players.contains(&choice.decision_player)
-        || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
+        || engine.untap_authority(choice.decision_player) != graph.viewer
         || choice.turn_replacements.len() > 64
         || choice.prior_cleanup.len() > 64
         || choice.constrained_choices.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
@@ -114,7 +114,7 @@ pub(super) fn restore_constrained_untap(
     use SimulationError as Error;
     if !players.contains(&choice.command_player)
         || !players.contains(&choice.decision_player)
-        || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
+        || engine.untap_authority(choice.decision_player) != graph.viewer
         || choice.turn_replacements.len() > 64
         || choice.candidates.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
         || choice.chosen.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES

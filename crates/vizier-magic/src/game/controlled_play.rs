@@ -428,10 +428,12 @@ pub(super) fn decision_authority(engine: &MagicEngine, subject: PlayerId) -> Opt
                     return Some(context.controller);
                 }
             }
+            super::in_flight::InFlightSubject::TurnUntap(_) => {
+                return Some(engine.untap_authority(subject));
+            }
             super::in_flight::InFlightSubject::ActivatedAbility(_)
             | super::in_flight::InFlightSubject::ResolutionAbility(_)
             | super::in_flight::InFlightSubject::SpecialAction(_)
-            | super::in_flight::InFlightSubject::TurnUntap(_)
             | super::in_flight::InFlightSubject::CombatDamage
             | super::in_flight::InFlightSubject::CombatDamageAssignment
             | super::in_flight::InFlightSubject::CombatDeclaration

@@ -44,6 +44,7 @@ mod entity;
 pub mod keyword_counter_stamps;
 mod player_control;
 pub use keyword_counter_stamps::KeywordCounterStamps;
+pub(crate) use player_control::authority_as_turn_begins;
 pub use player_control::{ControlSpan, PlayerControl};
 #[path = "entity_splice.rs"]
 mod splice;

@@ -37,9 +37,7 @@ impl MagicEngine {
         let pending = PendingTapStateDecision {
             id: in_flight.decision,
             player,
-            authority: self
-                .decision_authority(player)
-                .expect("validated optional untap player"),
+            authority: self.untap_authority(player),
             source: target,
             target,
             expected_revision: in_flight.decision_revision,
@@ -74,9 +72,7 @@ impl MagicEngine {
             let pending = PendingTapStateDecision {
                 id: in_flight.decision,
                 player: plan.next,
-                authority: self
-                    .decision_authority(plan.next)
-                    .expect("validated optional untap player"),
+                authority: self.untap_authority(plan.next),
                 source: next,
                 target: next,
                 expected_revision: in_flight.decision_revision,
