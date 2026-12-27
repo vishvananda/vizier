@@ -601,7 +601,7 @@ pub use static_permission::{
     decode_static_mana_permission,
 };
 pub use static_play_permission::{
-    PlayPermissionSpec, StaticPlayPermission, contributed_play_permissions,
+    PlayPermissionSpec, StaticPlayPermission, arrival_play_predicate, contributed_play_permissions,
     decode_static_play_permissions, has_static_play_permission, marked_play_predicate,
     play_permission_program,
 };

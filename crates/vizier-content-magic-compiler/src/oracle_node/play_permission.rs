@@ -21,6 +21,8 @@ use vizier_rules::{
     PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, Program,
 };
 
+#[path = "play_permission_arrival.rs"]
+mod arrival;
 #[path = "play_permission_marked.rs"]
 mod marked;
 
@@ -299,6 +301,12 @@ fn permitted(
     } else {
         (conjuncts, None)
     };
+    let (conjuncts, arrived) =
+        if permitted == PlayPermissionCards::ZoneCards && zone == PlayZone::Graveyard {
+            arrival::split(conjuncts)
+        } else {
+            (conjuncts, Vec::new())
+        };
     if permitted == PlayPermissionCards::OwnCard && !conjuncts.is_empty() {
         return Err(refuse(
             lowering,
@@ -426,6 +434,7 @@ fn permitted(
         Some(mark) => Some(marked::predicate(lowering, mark, predicate)?),
         None => predicate,
     };
+    let predicate = arrival::joined(arrived, predicate);
     let program = play_permission_program(&[PlayPermissionSpec {
         permission,
         predicate,

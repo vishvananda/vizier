@@ -70,6 +70,6 @@ pub(super) fn face_predicate<'a>(row: &StaticPlayPermission<'a>) -> Option<&'a O
         PlayPermissionCards::OwnCard
         | PlayPermissionCards::ZoneCards
         | PlayPermissionCards::Granted
-        | PlayPermissionCards::ExiledWith => row.predicate,
+        | PlayPermissionCards::ExiledWith => super::arrival::face_predicate(row),
     }
 }
