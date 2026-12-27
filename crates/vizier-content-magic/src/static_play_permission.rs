@@ -5,8 +5,8 @@
 
 use vizier_rules::{
     CONTINUATION_VERSION, CounterKind, GrantMana, IR_VERSION, IntegerComparison, ObjectPredicate,
-    Operation, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms, PlayZone, Program,
-    ProgramKind, Register, ValueType,
+    ObjectStateFact, Operation, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms,
+    PlayZone, Program, ProgramKind, Register, ValueType,
 };
 
 use crate::{SpellFilterWords, spell_cost_predicate_is_supported};
@@ -188,12 +188,60 @@ pub fn marked_play_predicate(
         .then_some((*kind, face))
 }
 
-/// Whether a permission for these cards can read this predicate.
+/// The leading tests of how a graveyard card arrived this turn (rule 400.7),
+/// and the rest of the predicate, which reads the card's face. `None` for a
+/// predicate without such a test.
+#[must_use]
+pub fn arrival_play_predicate(
+    predicate: &ObjectPredicate,
+) -> Option<(&[ObjectPredicate], Option<&ObjectPredicate>)> {
+    let members = if let ObjectPredicate::All(members) = predicate {
+        members.as_slice()
+    } else {
+        std::slice::from_ref(predicate)
+    };
+    let tests = members
+        .iter()
+        .take_while(|member| is_arrival_test(member))
+        .count();
+    let (tests, face) = members.split_at(tests);
+    match face {
+        [] if !tests.is_empty() => Some((tests, None)),
+        [face] if !tests.is_empty() => Some((tests, Some(face))),
+        [] | [_, ..] => None,
+    }
+}
+
+fn is_arrival_test(predicate: &ObjectPredicate) -> bool {
+    let fact = if let ObjectPredicate::Not(inner) = predicate {
+        inner.as_ref()
+    } else {
+        predicate
+    };
+    matches!(
+        fact,
+        ObjectPredicate::State(
+            ObjectStateFact::PutIntoGraveyardThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
+        )
+    )
+}
+
+/// Whether a permission for these cards of this zone can read this predicate.
 fn predicate_fits(
     cards: PlayPermissionCards,
+    zone: PlayZone,
     predicate: Option<&ObjectPredicate>,
     no_words: bool,
 ) -> bool {
+    let arrived = predicate
+        .filter(|_| cards == PlayPermissionCards::ZoneCards && zone == PlayZone::Graveyard)
+        .and_then(arrival_play_predicate);
+    let predicate = match arrived {
+        Some((_, face)) => face,
+        None => predicate,
+    };
     let face = match cards {
         PlayPermissionCards::Marked(_) => match predicate.and_then(marked_play_predicate) {
             Some((_, face)) => face,
@@ -228,7 +276,12 @@ fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
                 })
                 || !permission.is_supported()
                 || matches!(permission.cards, PlayPermissionCards::Granted)
-                || !predicate_fits(permission.cards, predicate.as_ref(), words.is_empty())
+                || !predicate_fits(
+                    permission.cards,
+                    permission.zone,
+                    predicate.as_ref(),
+                    words.is_empty(),
+                )
             {
                 return None;
             }
