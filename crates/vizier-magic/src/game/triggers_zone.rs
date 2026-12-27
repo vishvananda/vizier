@@ -727,11 +727,16 @@ fn collect_catalog_triggers(
                                 .captures
                                 .contains(&vizier_content_magic::TriggerCapture::ZoneChangePredecessor)
                         }) {
-                            ObjectReference::LastKnown(
-                                observed_zone_change
-                                    .old_lki
-                                    .ok_or(EngineFault::ZoneTriggerMissingMetadata)?,
-                            )
+                            match (observed_zone_change.old_lki, observed_zone_change.from) {
+                                (Some(last_known), _) => ObjectReference::LastKnown(last_known),
+                                // A token that an effect creates on the
+                                // battlefield was no spell before. It answers
+                                // for itself that nothing was paid (707.2).
+                                (None, None) => observed_zone_change.reference.clone(),
+                                (None, Some(_)) => {
+                                    return Err(EngineFault::ZoneTriggerMissingMetadata);
+                                }
+                            }
                         } else if ability.trigger.as_ref().is_some_and(|trigger| {
                             trigger
                                 .captures
