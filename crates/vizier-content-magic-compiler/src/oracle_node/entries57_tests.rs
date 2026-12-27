@@ -68,3 +68,19 @@ fn instructions_can_run_in_place_of_damage() {
          opponent controls, put that many -1/-1 counters on that creature instead."
     ));
 }
+
+/// The amount that a rule adds can be the power of its source or the counters
+/// on it. A count of other things stays refused.
+#[test]
+fn a_damage_rule_can_add_a_number_of_its_source() {
+    assert!(lowers(
+        "If a source you control would deal damage to an opponent or a permanent an \
+         opponent controls, it deals that much damage plus an amount of damage equal \
+         to the number of fire counters on this creature instead."
+    ));
+    assert!(!lowers(
+        "If a source you control would deal damage to an opponent or a permanent an \
+         opponent controls, it deals that much damage plus an amount of damage equal \
+         to the number of creatures you control instead."
+    ));
+}

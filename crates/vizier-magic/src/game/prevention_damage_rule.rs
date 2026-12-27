@@ -62,31 +62,7 @@ impl<'r> Bound<'r> {
                 .controller(source)
                 .ok_or(EngineFault::Characteristics)?,
             host: query.attached_object(source),
-            change: match rule.change {
-                DamageChange::RaiseToSourcePower => query
-                    .characteristic_query(false)
-                    .derive_shared(source)
-                    .map_err(|_| EngineFault::Characteristics)?
-                    .power
-                    .and_then(|power| u32::try_from(power.get()).ok())
-                    .filter(|power| *power > 0)
-                    .map(DamageChange::Set),
-                change @ (DamageChange::PreventAll
-                | DamageChange::Prevent(_)
-                | DamageChange::PreventAllBut(_)
-                | DamageChange::PreventHalfRoundedUp
-                | DamageChange::PreventHalfRoundedDown
-                | DamageChange::Multiply(_)
-                | DamageChange::Add(_)
-                | DamageChange::Subtract(_)
-                | DamageChange::HalveRoundedUp
-                | DamageChange::HalveRoundedDown
-                | DamageChange::Cancel
-                | DamageChange::Set(_)
-                | DamageChange::PreventAllForBody
-                | DamageChange::PreventAllForBodyOfDamage
-                | DamageChange::CancelForBody) => Some(change),
-            },
+            change: bound_change(query, source, rule.change)?,
             substitutions: crate::game::text_words::substitutions(query, &reference),
             reference,
         })
@@ -185,6 +161,55 @@ impl<'r> Bound<'r> {
         }
         Ok(false)
     }
+}
+
+/// The change of a rule with the number that it reads from its source. A
+/// number that is not positive changes nothing.
+fn bound_change(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    change: DamageChange,
+) -> Result<Option<DamageChange>, EngineFault> {
+    let counters = |kind: u32| -> Result<Option<u32>, EngineFault> {
+        let kind =
+            kind_id_from_runtime_tag(i64::from(kind)).ok_or(EngineFault::ProgramEvaluation)?;
+        let count = query
+            .object(source)
+            .ok_or(EngineFault::Characteristics)?
+            .counters
+            .get(&kind)
+            .map_or(0, |count| count.get());
+        Ok(u32::try_from(count).ok().filter(|count| *count > 0))
+    };
+    let power = || -> Result<Option<u32>, EngineFault> {
+        Ok(query
+            .characteristic_query(false)
+            .derive_shared(source)
+            .map_err(|_| EngineFault::Characteristics)?
+            .power
+            .and_then(|power| u32::try_from(power.get()).ok())
+            .filter(|power| *power > 0))
+    };
+    Ok(match change {
+        DamageChange::RaiseToSourcePower => power()?.map(DamageChange::Set),
+        DamageChange::AddSourcePower => power()?.map(DamageChange::Add),
+        DamageChange::AddSourceCounters(kind) => counters(kind)?.map(DamageChange::Add),
+        DamageChange::PreventAll
+        | DamageChange::Prevent(_)
+        | DamageChange::PreventAllBut(_)
+        | DamageChange::PreventHalfRoundedUp
+        | DamageChange::PreventHalfRoundedDown
+        | DamageChange::Multiply(_)
+        | DamageChange::Add(_)
+        | DamageChange::Subtract(_)
+        | DamageChange::HalveRoundedUp
+        | DamageChange::HalveRoundedDown
+        | DamageChange::Cancel
+        | DamageChange::Set(_)
+        | DamageChange::PreventAllForBody
+        | DamageChange::PreventAllForBodyOfDamage
+        | DamageChange::CancelForBody => Some(change),
+    })
 }
 
 fn affected_by(recipient: &DamageRecipient) -> DamageAffected {
