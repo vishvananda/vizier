@@ -16,7 +16,7 @@ use vizier_rules::{
     ValueType,
 };
 
-use super::bindings::Scope;
+use super::bindings::{Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::filter;
 
@@ -135,6 +135,9 @@ pub(super) fn cast_ordinal_test(
     filter: &ir::ObjectFilter,
     spell: Register,
 ) -> Option<Lowered<Register>> {
+    if let Some(holds) = first_of_the_game(lowering, scope, filter, spell) {
+        return Some(holds);
+    }
     let ir::ObjectFilter::NthCast {
         ordinal: ir::Expr::Constant(ordinal @ 1..),
         spells,
@@ -156,6 +159,114 @@ pub(super) fn cast_ordinal_test(
         });
         Ok(holds)
     }))
+}
+
+/// The condition of a resolving spell about its own place among the casts of
+/// the game.
+pub(super) fn own_cast_of_the_game(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter,
+    } = condition
+    else {
+        return None;
+    };
+    if scope.resolution != Resolution::Spell {
+        return None;
+    }
+    let spell = scope
+        .spell_source_count()
+        .or_else(|| scope.source_object())?;
+    first_of_the_game(lowering, scope, filter, spell)
+}
+
+/// "If this spell is the first spell you've cast this game": the game total
+/// holds no cast before this turn, and the spell is the first of this turn.
+fn first_of_the_game(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    spell: Register,
+) -> Option<Lowered<Register>> {
+    let ir::ObjectFilter::NthCast {
+        ordinal: ir::Expr::Constant(1),
+        spells,
+        by: Some(by),
+        scope: ir::CastScope::Game,
+    } = filter
+    else {
+        return None;
+    };
+    if !matches!(spells.as_ref(), ir::ObjectFilter::Any) || !is_you(by) {
+        return None;
+    }
+    Some(lowering.field("filter", |lowering| {
+        let place = cast_position(lowering, scope, (spells, Some(by)), spell)?;
+        let of_turn = casts_of_turn(lowering, scope, spells, by)?;
+        let you = scope.controller();
+        let of_game =
+            super::player_facts::read(scope, you, vizier_rules::PlayerFact::SpellsCastThisGame);
+        // The spell is the first iff it is the first of this turn and no cast
+        // came before this turn: place + 2 * earlier == 1.
+        let earlier = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtract {
+            out: earlier,
+            left: of_game,
+            right: of_turn,
+        });
+        let mut sum = place;
+        for _ in 0..2 {
+            let out = scope.emitter.register(ValueType::Int);
+            scope.emitter.push(Operation::CheckedAdd {
+                out,
+                left: sum,
+                right: earlier,
+            });
+            sum = out;
+        }
+        let one = scope.emitter.constant(1);
+        let holds = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out: holds,
+            left: sum,
+            right: one,
+            comparison: IntegerComparison::Equal,
+        });
+        Ok(holds)
+    }))
+}
+
+/// The number of `spells` that `by` has cast this turn.
+fn casts_of_turn(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    spells: &ir::ObjectFilter,
+    by: &ir::PlayerSet,
+) -> Lowered<Register> {
+    let counted = Counted {
+        event: HistoryEvent::Move {
+            from: None,
+            to: Some(HistoryZone::Stack),
+            except: None,
+        },
+        objects: spells,
+        actor: Some(ir::ObjectFilter::ControlledBy(by.clone())),
+    };
+    let refused = |lowering: &mut Lowering, gap: &'static str| {
+        lowering.refuse("ObjectFilter", spells, NodeCapability::Engine(gap))
+    };
+    emit(
+        lowering,
+        scope,
+        &refused,
+        counted,
+        HistoryReduction::Count,
+        None,
+    )
 }
 
 fn is_you(players: &ir::PlayerSet) -> bool {

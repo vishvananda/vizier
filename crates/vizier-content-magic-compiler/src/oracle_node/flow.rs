@@ -1601,6 +1601,9 @@ pub(super) fn lower_condition(
     if let Some(out) = cast_in_own_main_phase(scope, condition) {
         return Ok(out);
     }
+    if let Some(holds) = super::filtered_history::own_cast_of_the_game(lowering, scope, condition) {
+        return holds;
+    }
     let optional = lowering.optional_cost();
     if let Some(out) = super::cast_facts::spell_condition(scope, condition, optional) {
         return Ok(out);
