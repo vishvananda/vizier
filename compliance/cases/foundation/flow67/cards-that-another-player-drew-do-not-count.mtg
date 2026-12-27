@@ -1,10 +1,10 @@
 compliance = 5;
-id = "fault.w47.malignant_growth_with_notion_thief";
+id = "foundation.flow67.cards_that_another_player_drew_do_not_count";
 case = "The cards that Malignant Growth gives are drawn by the player with Notion Thief, and the damage follows the draws of the other player";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["fault"];
+tags = ["boundary:recipient-root-order"];
 covers = ["614.6", "121.2"];
 
 state {

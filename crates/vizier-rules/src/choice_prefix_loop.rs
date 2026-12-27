@@ -16,7 +16,7 @@ use crate::{
     ActionKind, CaptureSpec, DIE_RESULT_CAPTURE, DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE,
     GATHERED_AMOUNT_CAPTURE, GATHERED_DISCARDS_CAPTURE, GATHERED_OBJECTS_CAPTURE,
     GATHERED_PLAYERS_CAPTURE, GATHERED_STEP_CAPTURE, GATHERED_STEP_CAPTURES, Operation, Register,
-    TALLIED_PLAYERS_CAPTURE, ValueType,
+    SACRIFICED_OBJECTS_CAPTURE, TALLIED_PLAYERS_CAPTURE, ValueType,
 };
 
 /// The loop that holds a position.
@@ -184,13 +184,17 @@ pub fn visit_captures(program: &crate::Program, position: &ChoicePosition) -> BT
     tags
 }
 
-/// The arrivals of the moves that a pass of a repeated process makes from the
-/// choice on. A pause holds those of the pass before. One is dead only if
-/// neither the rest of this pass nor the start of the next reads it before the
-/// pass writes it again (rule 608.2c). The work is linear in the program for
-/// each such move.
+/// What the actions and the moves that a pass of a repeated process makes from
+/// the choice on capture. A pause holds those of the pass before. One is dead
+/// only if neither the rest of this pass nor the start of the next reads it
+/// before the pass writes it again (rule 608.2c). The work is linear in the
+/// program for each such capture.
 fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut BTreeSet<u16>) {
-    if !position.branches.is_empty() || !program.operations.iter().any(restarts) {
+    let repeats = program
+        .operations
+        .iter()
+        .any(|operation| within(operation, &restarts));
+    if !position.branches.is_empty() || !repeats {
         return;
     }
     let rest = program.operations.get(position.at..).unwrap_or_default();
@@ -209,14 +213,33 @@ fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut
         })
         .map_or(0, |mark| mark + 1);
     let next = program.operations.get(start..).unwrap_or_default();
-    let mut arrivals = Vec::new();
+    let mut writes = Vec::new();
     for operation in rest {
-        arrival_captures(operation, &program.captures, &mut arrivals);
+        arrival_captures(operation, &program.captures, &mut writes);
+        writes.extend(
+            written_captures(operation)
+                .iter()
+                .map(|capture| capture.tag),
+        );
+        if sacrifices_batch(operation) {
+            writes.push(SACRIFICED_OBJECTS_CAPTURE);
+        }
     }
-    tags.extend(arrivals.into_iter().filter(|tag| {
+    tags.extend(writes.into_iter().filter(|tag| {
         !read_before_write(rest, *tag, &program.captures)
             && !read_before_write(next, *tag, &program.captures)
     }));
+}
+
+/// A batch of sacrifices also records what it took.
+const fn sacrifices_batch(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::BatchSacrifice,
+            ..
+        }
+    )
 }
 
 /// Whether an operation reads the capture before one of them writes it. A
@@ -236,6 +259,7 @@ fn read_before_write(operations: &[Operation], tag: u16, declared: &[CaptureSpec
             arrival_captures(operation, declared, &mut arrivals);
         }
         if arrivals.contains(&tag)
+            || tag == SACRIFICED_OBJECTS_CAPTURE && sacrifices_batch(operation)
             || matches!(operation, Operation::Capture { capture_tag, .. } if *capture_tag == tag)
             || written_captures(operation)
                 .iter()
