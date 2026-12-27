@@ -48,3 +48,13 @@ fn a_comparison_reads_the_card_that_a_cost_exiled_from_the_hand() {
          your hand if it shares a card type with the card exiled this way."
     ));
 }
+
+/// Two slots that share one count are one group of targets over two kinds of
+/// object (rule 115.1). A body that tells the slots apart stays refused.
+#[test]
+fn two_slots_with_one_limit_are_one_group_over_two_kinds() {
+    assert!(compiles(
+        "When this creature enters, you may exile up to three other target creatures from \
+         the battlefield and/or creature cards from graveyards."
+    ));
+}

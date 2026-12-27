@@ -32,6 +32,7 @@ mod event_frame;
 mod mana_frame;
 mod modal_trigger;
 mod noted_mana;
+mod shared_limit;
 mod staged;
 mod targeted;
 mod two_kinds;
@@ -1602,6 +1603,9 @@ fn lower_spell(
         return Ok(body);
     }
     if let Some(joined) = two_kinds::lower_union(lowering, frame, announcement, program) {
+        return joined;
+    }
+    if let Some(joined) = shared_limit::lower(lowering, frame, announcement, program) {
         return joined;
     }
     match &announcement.modes {
