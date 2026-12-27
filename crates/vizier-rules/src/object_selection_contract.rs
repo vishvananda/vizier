@@ -168,7 +168,8 @@ pub const SCHEDULED_SET_CAPTURE: u16 = 65_479;
 /// that a program only counts up to take stays below it.
 pub const FIRST_RESERVED_CAPTURE: u16 = 65_420;
 
-/// Every named capture of this crate is in the reserved range.
+/// Every named capture of this crate is in the reserved range, and no two of
+/// them have the same number.
 const _: () = {
     let named = [
         SELECTED_OBJECTS_CAPTURE,
@@ -208,6 +209,7 @@ const _: () = {
         PERFORMED_DEPARTURES_CAPTURE,
         PERFORMED_ARRIVALS_FROM_CAPTURE,
         PERFORMED_DEPARTURES_FROM_CAPTURE,
+        PERFORMED_DEPARTURES_TO_CAPTURE,
         SCHEDULED_REFERENCE_CAPTURE,
         SCHEDULED_SET_CAPTURE,
         crate::CLASH_WIN_CAPTURE,
@@ -232,6 +234,11 @@ const _: () = {
     let mut index = 0;
     while index < named.len() {
         assert!(named[index] >= FIRST_RESERVED_CAPTURE);
+        let mut other = index + 1;
+        while other < named.len() {
+            assert!(named[index] != named[other]);
+            other += 1;
+        }
         index += 1;
     }
 };
