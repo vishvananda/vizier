@@ -239,9 +239,13 @@ pub(super) fn evaluate_operation(
             let target = match require(registers, input.index, input.value_type)? {
                 RuntimeValue::Player(player) => TargetRef::Player(*player),
                 RuntimeValue::Object(ObjectReference::Live(object)) => TargetRef::Object(*object),
-                RuntimeValue::Object(ObjectReference::LastKnown(_)) => {
-                    state.invalid_registers.insert(out.index);
-                    return Ok(false);
+                RuntimeValue::Object(object @ ObjectReference::LastKnown(_)) => {
+                    if let Some(target) = queries.departed_target(object) {
+                        target
+                    } else {
+                        state.invalid_registers.insert(out.index);
+                        return Ok(false);
+                    }
                 }
                 value => {
                     return Err(EvaluationError::RegisterType {

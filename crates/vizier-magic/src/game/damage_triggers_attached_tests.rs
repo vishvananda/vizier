@@ -384,6 +384,7 @@ fn attached_controller_damage_keeps_the_observed_subject() {
         &stack,
         &mut evaluation,
         1000,
+        None,
     )
     .unwrap();
     assert_eq!(

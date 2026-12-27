@@ -381,6 +381,11 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn target_is_legal(&self, target_spec: u32, target: &TargetRef) -> bool;
+    /// A chosen target that this resolution itself moved. A later instruction
+    /// still names it and reads its last known information (rule 608.2h).
+    fn departed_target(&self, _object: &ObjectReference) -> Option<TargetRef> {
+        None
+    }
     fn selected_legal_targets(&self, _ability: AbilityDefId) -> Option<Vec<TargetRef>> {
         None
     }

@@ -372,6 +372,18 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn intensity_added(&self, card: &ObjectReference) -> Option<i64> {
         RuntimeQueries::intensity_added(&self.query, card)
     }
+    fn departed_target(&self, object: &ObjectReference) -> Option<crate::state::TargetRef> {
+        self.settled?;
+        self.choices.targets().find_map(|target| {
+            let crate::state::TargetRef::Object(chosen) = target else {
+                return None;
+            };
+            let mut departed = ObjectReference::Live(*chosen);
+            self.query.resume_information_reference(&mut departed)?;
+            (departed == *object).then(|| target.clone())
+        })
+    }
+
     fn target_is_legal(&self, target_spec: u32, target: &crate::state::TargetRef) -> bool {
         if let Some(legal) = self.legal_at_start(target_spec, target) {
             return legal;
@@ -1907,6 +1919,10 @@ impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for Abilit
         definition: &Self::Context,
         target: &crate::state::TargetRef,
     ) -> Result<bool, ()> {
+        // A later instruction reads the answer of the start (rule 608.2b).
+        if let Some(legal) = self.legal_at_start(definition.0, target) {
+            return Ok(legal);
+        }
         Ok(definition.2
             && self.target_matches(definition.1, target)
             && self.keeps_a_class(definition.1, target)

@@ -1,7 +1,7 @@
-//! Targets are tested once, as a resolution with several programs begins
-//! (CR 608.2b). A later program does not test them again: an earlier one can
-//! move a target or give it hexproof. Only the slots that were illegal at the
-//! start stay on the resolving object.
+//! Targets are tested once, as a resolution starts (CR 608.2b). A later
+//! program or a later instruction of the cursor does not test them again: an
+//! earlier one can move a target or give it hexproof. Only the slots that
+//! were illegal at the start stay on the resolving object.
 
 use super::context::Context;
 use crate::game::evaluator::RuntimeQueries;
@@ -30,18 +30,15 @@ fn slot(offset: u32, restriction: u32, index: usize) -> Option<u32> {
     Some((u32::from(group) << 16) | u32::from(u16::try_from(index).ok()?))
 }
 
-/// More than one program of this invocation can validate a target.
-fn several_programs(query: RulesQuery<'_>, context: &Context<'_>) -> bool {
+/// The invocation chose a target, so the start of its resolution decides
+/// which ones are legal.
+fn tests_targets(context: &Context<'_>) -> bool {
     let choices = match context {
         Context::Spell { spell, .. } => &spell.choices,
         Context::Ability(ability) => &ability.choices,
         Context::Inherent { .. } => return false,
     };
-    // A part before the modes is a program of its own.
-    let programs = choices.modes.len().max(1)
-        + choices.splices().len()
-        + usize::from(super::modal::has_prefix(query, context));
-    programs > 1 && choices.targets().next().is_some()
+    choices.targets().next().is_some()
 }
 
 /// The knowledge of the start for a program of the resolving `object` whose
@@ -53,11 +50,9 @@ pub(super) fn settled<'a>(
     context: &Context<'_>,
     offset: usize,
 ) -> Option<SettledTargets<'a>> {
-    (several_programs(query, context) && query.is_resolving_object(object)).then(|| {
-        SettledTargets {
-            illegal: &query.active_flow().stack.illegal_slots,
-            offset: u32::try_from(offset).unwrap_or(u32::MAX),
-        }
+    (tests_targets(context) && query.is_resolving_object(object)).then(|| SettledTargets {
+        illegal: &query.active_flow().stack.illegal_slots,
+        offset: u32::try_from(offset).unwrap_or(u32::MAX),
     })
 }
 
@@ -67,7 +62,7 @@ pub(in crate::game) fn illegal_slots(query: RulesQuery<'_>, object: ObjectId) ->
         return Vec::new();
     };
     let mut illegal = Vec::new();
-    if !several_programs(query, &context) {
+    if !tests_targets(&context) {
         return illegal;
     }
     let Ok(source) = context.source(query, object) else {

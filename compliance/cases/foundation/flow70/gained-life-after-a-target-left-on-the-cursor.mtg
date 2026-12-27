@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow70.gained_life_after_a_target_left_on_the_cursor";
+case = "Solitude gives life for the exiled creature while a rule with an event body is in the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+  card oracle "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71" as $kalitas { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366" as $solitude { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $solitude choosing { mode_group 1 = [mode 1]; };
+  A choose for $solitude choice 0 = [$giant];
+  A pass priority;
+  B pass priority;
+}

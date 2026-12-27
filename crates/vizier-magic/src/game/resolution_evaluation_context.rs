@@ -325,7 +325,10 @@ impl<'a> Context<'a> {
                     .map_err(|_| EngineFault::ProgramEvaluation)
             }
             Self::Ability(ability) => {
-                crate::game::triggers::resume_stack_evaluation(query, ability, evaluation, work)
+                let settled = super::settled::settled(query, object, self, 0);
+                crate::game::triggers::resume_stack_evaluation(
+                    query, ability, evaluation, work, settled,
+                )
             }
             Self::Spell {
                 spell, definition, ..
@@ -349,10 +352,12 @@ impl<'a> Context<'a> {
                         super::modal::mode_choices(&spell.choices, 0, definition.targets.len())
                             .ok_or(EngineFault::ProgramEvaluation)?;
                 }
+                let mut queries = spell_queries(query, definition, &bound, source.clone());
+                queries.settled = super::settled::settled(query, object, self, 0);
                 let mut chunk = evaluation
                     .continuation
                     .resume(
-                        &spell_queries(query, definition, &bound, source.clone()),
+                        &queries,
                         query.pack.ruleset(),
                         program,
                         crate::game::evaluator::sequence::Mode::SliceUntilEffect { work },

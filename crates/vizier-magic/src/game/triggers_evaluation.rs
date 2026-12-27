@@ -8,6 +8,7 @@ use crate::game::EngineFault;
 use crate::game::evaluator::sequence::{Chunk, Mode, Stop};
 use crate::game::evaluator::{ProgramEffect, RuntimeValue, evaluate_verified};
 use crate::game::query::{AbilityTargetQueries, RulesQuery};
+use crate::game::resolution_evaluation::settled::SettledTargets;
 use crate::game::resolve::{GroupReads, group_input, has_input};
 use crate::game::trigger_event_values;
 use crate::state::{
@@ -105,6 +106,7 @@ pub(in crate::game) fn resume_stack_evaluation(
     ability: &StackAbilityState,
     evaluation: &mut crate::state::ProgramEvaluation,
     work: u64,
+    settled: Option<SettledTargets<'_>>,
 ) -> Result<crate::game::evaluator::sequence::Chunk, EngineFault> {
     let definition = engine
         .pack
@@ -159,7 +161,7 @@ pub(in crate::game) fn resume_stack_evaluation(
                 source_controller: ability.controller,
                 source: ability.source.clone(),
                 variables: Some(&ability.choices.variables),
-                settled: None,
+                settled,
             },
             engine.pack.ruleset(),
             program,
