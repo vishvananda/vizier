@@ -38,3 +38,10 @@ fn a_cast_prohibition_can_name_spells_with_x() {
         "Noncreature spells with {X} in their mana costs can't be cast."
     ));
 }
+
+#[test]
+fn a_cast_trigger_can_compare_the_name_with_the_exiled_cards() {
+    assert!(admitted(
+        "Whenever an opponent casts a Vampire spell with the same name as a card exiled with this creature, you gain 2 life."
+    ));
+}

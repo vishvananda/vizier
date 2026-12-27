@@ -112,7 +112,7 @@ pub(super) fn spell_filter(
                     | vizier_rules::ObjectPredicate::OnStack(vizier_rules::StackFact::SingleTarget)
             );
         });
-        filter::spell_quality(predicate) && (!reads_targets || lowering.battlefield_only())
+        observed_quality(predicate) && (!reads_targets || lowering.battlefield_only())
     });
     on_stack
         .then(|| targets::matching(vizier_content_magic::TargetObjectDomain::Spell, filter))
@@ -127,6 +127,17 @@ pub(super) fn spell_filter(
                 ),
             )
         })
+}
+
+/// The qualities of a spell that the cast observer reads: those of the
+/// spell itself, and a comparison with the cards that its source exiled,
+/// which the collector reads from the source.
+fn observed_quality(predicate: &vizier_rules::ObjectPredicate) -> bool {
+    use vizier_rules::ObjectPredicate as P;
+    if let P::All(parts) | P::Any(parts) = predicate {
+        return parts.iter().all(observed_quality);
+    }
+    matches!(predicate, P::SharesWithExiled { .. }) || filter::spell_quality(predicate)
 }
 
 /// A single cast satisfies the disjunction once, including when it has
