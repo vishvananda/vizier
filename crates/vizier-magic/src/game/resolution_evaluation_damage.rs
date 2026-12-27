@@ -330,7 +330,15 @@ fn damage_source(
         .captures
         .get(&vizier_rules::DAMAGE_SOURCE_CAPTURE)
     {
-        Some(EvaluationValue::Object(source)) => Ok(source.clone()),
+        // A creature that an earlier mode moved still deals the damage, as
+        // it most recently existed (rule 608.2h).
+        Some(EvaluationValue::Object(source)) => {
+            let mut source = source.clone();
+            view.rules_query()
+                .resume_information_reference(&mut source)
+                .ok_or(EngineFault::InvalidResolutionEffect)?;
+            Ok(source)
+        }
         None if !program
             .captures
             .iter()
