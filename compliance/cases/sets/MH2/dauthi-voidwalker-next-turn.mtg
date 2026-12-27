@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.dauthi-voidwalker-next-turn";
+case = "The permission ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Dauthi Voidwalker"];
+covers = ["514.2", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = exile; counters = {"void": 1}; }
+}
+
+actions {
+  A activate $d ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $d choice 0 = $s;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $s targeting B hold;
+}
