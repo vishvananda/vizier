@@ -145,7 +145,8 @@ impl MagicEngine {
                 | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                 | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
                 | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
-                | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }),
+                | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
+                | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }),
             ] => {
                 zone_moves::append(
                     self,

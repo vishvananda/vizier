@@ -50,6 +50,8 @@ pub(super) mod discard_x;
 pub(super) mod exiled;
 #[path = "additional_cost_grantor.rs"]
 pub(super) mod granted;
+#[path = "additional_cost_library_bottom.rs"]
+mod library_bottom;
 #[path = "additional_cost_relation.rs"]
 mod relation;
 #[path = "additional_cost_source_counters.rs"]
@@ -265,6 +267,7 @@ impl MagicEngine {
                             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
                             | AdditionalCostDefinition::ExileTopTypedCardOfYourGraveyard(_)
+                            | AdditionalCostDefinition::GraveyardCardsToLibraryBottom { .. }
                             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
                             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
                             | AdditionalCostDefinition::TapPermanent(_)
@@ -679,6 +682,10 @@ impl MagicEngine {
                 [ObjectReference::Live(object)],
             ) => self.additional_cost_object_matches(player, subject, &costs[0], *object, choices),
             (
+                [AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source }],
+                objects,
+            ) => self.library_bottom_cost_satisfied(player, subject, (*count, *source), objects),
+            (
                 [AdditionalCostDefinition::SacrificeTokenSubtype(subtype)],
                 [ObjectReference::Live(object)],
             ) => {
@@ -1054,6 +1061,11 @@ impl MagicEngine {
                 .filter(|object| self.exile_graveyard_object_matches(*object, &[], None, None))
                 .into_iter()
                 .collect();
+        }
+        if let [AdditionalCostDefinition::GraveyardCardsToLibraryBottom { count, source }] =
+            costs.as_slice()
+        {
+            return self.library_bottom_cost_candidates(player, (*count, *source), choices);
         }
         if let [
             cost @ (AdditionalCostDefinition::DiscardPermanentsOfType { .. }
