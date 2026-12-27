@@ -12,7 +12,9 @@ use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     PendingReplacementOption, ReplacementChoiceKind,
 };
-use crate::state::{MagicEventKind, ObjectReference, ObjectRole, RulesSource, ZoneKind};
+use crate::state::{
+    MagicEventKind, ObjectReference, ObjectRole, PlayerParticipation, RulesSource, ZoneKind,
+};
 
 pub(super) struct PendingOrder {
     pub proposal: RuleReplacementProposal,
@@ -471,6 +473,16 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> Option<&InFlightAction> 
     })
 }
 
+/// The resolving object whose order question a departure interrupts, with the
+/// command that resolves it. Nothing of the plan is committed.
+pub(super) fn interrupted(engine: &MagicEngine) -> Option<(MagicCommandMeta, ObjectId)> {
+    let cursor = pending(engine)?;
+    if cursor.subject != InFlightSubject::TurnBoundary {
+        return None;
+    }
+    Some((cursor.meta, pending_stack_object(engine)?))
+}
+
 pub(super) fn validate(
     engine: &MagicEngine,
     cursor: &InFlightAction,
@@ -601,7 +613,14 @@ pub(super) fn resume(
     if let Err(error) = cursor.select_replacement(Some(selected), None) {
         return faulted(error);
     }
-    let outcome = engine.execute(original_meta, &original_command);
+    // The player whose pass began the resolution can have left the game since.
+    let gone = engine
+        .player(original_meta.player)
+        .is_none_or(|player| !matches!(player.participation, PlayerParticipation::Playing));
+    let outcome = match pending_stack_object(engine) {
+        Some(object) if gone => engine.resolve_top(original_meta, object),
+        Some(_) | None => engine.execute(original_meta, &original_command),
+    };
     if matches!(
         outcome,
         MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)

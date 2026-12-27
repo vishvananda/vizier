@@ -308,7 +308,7 @@ pub(in crate::game) fn declarations(
     object: ObjectId,
 ) -> Option<(PlayerId, Vec<EntryValueChoice>)> {
     if let Some(cursor) = &view.in_flight
-        && cursor.subject.object() == object
+        && cursor.subject.object_opt() == Some(object)
         && let Some(EvaluationRequest::EntryInteger(request)) =
             cursor.evaluation.as_ref().and_then(|e| e.requests.front())
         && let Some(choice) = choice(view, request)
