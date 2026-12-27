@@ -1583,6 +1583,8 @@ mod events62_tests;
 #[cfg(test)]
 mod events63_tests;
 #[cfg(test)]
+mod events64_tests;
+#[cfg(test)]
 mod forms43_tests;
 #[cfg(test)]
 mod moves53_tests;

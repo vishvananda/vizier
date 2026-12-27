@@ -772,13 +772,13 @@ fn the_attacking_player_is_named_behind_an_intervening_if() {
         ),
         Vec::<String>::new()
     );
-    // The condition itself cannot read the attacking player yet.
-    assert!(
-        !refusals(
+    // The condition itself reads the attacking player too.
+    assert_eq!(
+        refusals(
             "Enchantment",
             "Whenever a player attacks, if they aren't attacking you, that player draws a card."
-        )
-        .is_empty()
+        ),
+        Vec::<String>::new()
     );
 }
 
