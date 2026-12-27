@@ -1,0 +1,11 @@
+legal;
+$slaver.zone = A.graveyard;
+$land.zone = battlefield;
+$land.controller = B;
+$shock.zone = B.graveyard;
+B.life = 18;
+A.life = 20;
+B.decision_authority = A;
+A.decision_authority = A;
+turn.number = 3;
+turn.active_player = B;

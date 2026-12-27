@@ -802,6 +802,7 @@ mod play_permission;
 mod play_rider;
 mod player_action_triggers;
 mod player_choice;
+mod player_control;
 mod player_counter_cost;
 mod player_counter_payment;
 #[cfg(test)]

@@ -10,8 +10,8 @@ pub(super) fn event_subject_controller(player: &oracle_ir_grammar::model::ir::Pl
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, DecisionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, QueryKind,
-    Register, SelectorKind, ValueType,
+    ActionKind, Capability, DecisionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation,
+    QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{EventPlayer, Resolution, Scope};
@@ -39,13 +39,22 @@ pub(super) fn toward_player(
         ir::PlayerPairAction::Heist => {
             super::heist::lower(lowering, scope, operation, actor, player)
         }
-        // No decision authority lasts for a turn or a combat of another
-        // player (rules 723.1 and 723.2).
-        ir::PlayerPairAction::ControlNextTurn => Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("control of a player during their turn"),
-        )),
+        // No decision authority lasts for a combat of another player yet
+        // (rule 723).
+        ir::PlayerPairAction::ControlNextTurn => {
+            let actor = lowering.field("actor", |lowering| {
+                lower_single_player(lowering, scope, actor)
+            })?;
+            let player =
+                lowering.field("player", |lowering| lower_player(lowering, scope, player))?;
+            super::operation::apply(
+                scope,
+                ActionKind::ControlPlayerNextTurn,
+                vec![actor, player],
+                1,
+            );
+            Ok(())
+        }
         ir::PlayerPairAction::ControlNextCombat => Err(lowering.refuse(
             "Operation",
             operation,

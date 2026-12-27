@@ -401,12 +401,6 @@ pub(super) fn plan(
         CoreActionEffect::AttachmentTapState { tapped } => {
             attached_tapped::plan(engine, &query, source, *tapped, sink)?;
         }
-        CoreActionEffect::GrantExtraTurn { player } => super::turn::push_extra_turn(
-            sink.turn_after,
-            source.source.clone(),
-            *player,
-            query.next_timestamp(),
-        ),
         CoreActionEffect::InspectObject { viewer, target } => {
             plan_inspect_object(query, source, *viewer, target, sink)?;
         }
@@ -461,6 +455,8 @@ pub(super) fn plan(
         }
         CoreActionEffect::WinGame { .. }
         | CoreActionEffect::EndTheTurn
+        | CoreActionEffect::GrantExtraTurn { .. }
+        | CoreActionEffect::ControlPlayer { .. }
         | CoreActionEffect::ExchangeControl { .. }
         | CoreActionEffect::SkipTurnPart { .. }
         | CoreActionEffect::AddTurnPhases { .. } => {

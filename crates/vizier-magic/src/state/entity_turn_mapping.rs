@@ -121,6 +121,26 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                 resume_phase: schedule.resume_phase,
                 pending_skips: schedule.pending_skips.clone(),
                 phase_upkeep_only: schedule.phase_upkeep_only,
+                controls: schedule
+                    .controls
+                    .iter()
+                    .map(|control| {
+                        let crate::state::PlayerControl {
+                            controller,
+                            controlled,
+                            span,
+                            source,
+                            active,
+                        } = control;
+                        Ok(crate::state::PlayerControl {
+                            controller: *controller,
+                            controlled: *controlled,
+                            span: *span,
+                            source: mapper.reference(source)?,
+                            active: *active,
+                        })
+                    })
+                    .collect::<Result<_, M::Error>>()?,
             };
             (!extras.is_empty()).then(|| Box::new(extras))
         } else {

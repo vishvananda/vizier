@@ -69,6 +69,8 @@ pub fn observe(
             .get(id)
             .ok_or_else(|| ComplianceError::fault("engine player disappeared"))?;
         player.life = current.life.get();
+        let authority = engine.decision_authority_for(*id).unwrap_or(*id);
+        label(&labels, authority)?.clone_into(&mut player.decision_authority);
         player.participation = participation(&current.participation).into();
         player.counters = current
             .counters

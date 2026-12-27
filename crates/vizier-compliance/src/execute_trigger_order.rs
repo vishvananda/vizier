@@ -2,7 +2,7 @@ use vizier_core::PlayerId;
 use vizier_magic::{MagicCommand, MagicEngine, OpenDecision};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver, answered, taken_over};
+use super::{ActionStatus, ComplianceError, Driver, acts_for, answered, taken_over};
 
 impl Driver {
     pub(super) fn choose_trigger_order(
@@ -13,7 +13,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         pending: &vizier_magic::PendingTriggerOrderDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor || action.occurrence != 0 {
+        if !acts_for(engine, pending.authority, actor) || action.occurrence != 0 {
             return Ok(ActionStatus::Rejected(
                 "trigger-order authority or occurrence is invalid".to_owned(),
             ));

@@ -1548,6 +1548,9 @@ fn apply_turn_change(
     mutate_flow(state, game, flow, |value| {
         replace_checked(&mut value.turn, before, after)
     })?;
+    if let Some(instance) = state.instances.get_mut(game) {
+        super::player_control::apply(instance, before, after);
+    }
     super::forecast_reveal::expire(state, game, flow, before, after);
     Ok(())
 }

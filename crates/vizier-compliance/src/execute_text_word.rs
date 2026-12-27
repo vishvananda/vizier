@@ -1,7 +1,9 @@
 use vizier_content_magic::BasicLandType;
 use vizier_magic::state::{Color, TextWordSubstitution};
 
-use super::{ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, proto, taken_over};
+use super::{
+    ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, acts_for, proto, taken_over,
+};
 
 impl Driver {
     pub(super) fn choose_text_word(
@@ -11,7 +13,7 @@ impl Driver {
         action: &proto::GeneralChoiceAction,
         pending: &vizier_magic::PendingTextWordDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if pending.authority != actor {
+        if !acts_for(engine, pending.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));

@@ -1,6 +1,8 @@
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver, MagicEngine, require_answer, taken_over};
+use super::{
+    ActionStatus, ComplianceError, Driver, MagicEngine, acts_for, require_answer, taken_over,
+};
 
 impl Driver {
     pub(super) fn choose_component(
@@ -11,7 +13,7 @@ impl Driver {
         next: Option<&proto::action::Kind>,
         decision: &vizier_magic::PendingComponentDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        if decision.authority != actor {
+        if !acts_for(engine, decision.authority, actor) {
             return Ok(ActionStatus::Rejected(
                 "component choice actor is not the decision authority".to_owned(),
             ));

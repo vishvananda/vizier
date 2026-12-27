@@ -1154,6 +1154,21 @@ message TurnMachineState {
   repeated TurnSkip pending_skips = 18;
   // The phase in progress holds only its upkeep step.
   bool phase_upkeep_only = 19;
+  // Control of a player (rule 723), in the order of creation.
+  repeated PlayerControl player_controls = 200;
+}
+
+enum PlayerControlSpan {
+  PLAYER_CONTROL_SPAN_UNSPECIFIED = 0;
+  PLAYER_CONTROL_SPAN_NEXT_TURN = 1;
+}
+
+message PlayerControl {
+  vizier.core.v1.PlayerId controller = 1;
+  vizier.core.v1.PlayerId controlled = 2;
+  PlayerControlSpan span = 3;
+  bool active = 4;
+  ObjectReference source = 5;
 }
 
 enum TurnSkipPart {

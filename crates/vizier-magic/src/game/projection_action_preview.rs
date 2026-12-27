@@ -18,6 +18,11 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
         actions: &mut [ActionOffer],
     ) {
+        // The offers of a controlled player are previewed as that player's.
+        let holder = self
+            .priority_holder()
+            .filter(|seat| self.authority_over(*seat) == viewer)
+            .unwrap_or(viewer);
         for action in actions {
             let mut preview = VisibleActionPreview::default();
             let source = action.source.and_then(|handle| projection.resolve(handle));
@@ -78,7 +83,7 @@ impl MagicEngine {
                 };
                 if variable {
                     preview.variables = self
-                        .payable_variable_range(viewer, subject)
+                        .payable_variable_range(holder, subject)
                         .ok()
                         .flatten()
                         .into_iter()
@@ -145,12 +150,24 @@ impl MagicEngine {
             }
             if action.kind == VisibleActionKind::DeclareAttackers {
                 let _span = crate::state::profile::span("preview_attacks");
+                let attacker = self
+                    .active_player()
+                    .filter(|seat| self.authority_over(*seat) == viewer)
+                    .unwrap_or(viewer);
                 (preview.attacks, preview.limits) =
-                    self.project_attack_options(viewer, projection, &action.player_candidates);
+                    self.project_attack_options(attacker, projection, &action.player_candidates);
             }
             if action.kind == VisibleActionKind::DeclareBlockers {
                 let _span = crate::state::profile::span("preview_blocks");
-                preview.blocks = self.project_block_options(viewer, projection);
+                let blocker =
+                    self.seats_of(viewer)
+                        .find(|seat| {
+                            self.active_flow().combat.as_ref().is_some_and(|combat| {
+                                !self.blocks_offered_to(combat, *seat).is_empty()
+                            })
+                        })
+                        .unwrap_or(viewer);
+                preview.blocks = self.project_block_options(blocker, projection);
                 preview.limits.blockers = self.blockers_left();
             }
             action.preview = Some(preview);
