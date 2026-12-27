@@ -755,7 +755,9 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
         return false;
     };
     if !matches!(effect.source, ir::ObjectRef::Source)
-        || !matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
+        || !(matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
+            || matches!(scope.choice, Some(Choice::CreatureType { .. }))
+                && matches!(effect.changes, [ir::Change::Rule(_)]))
     {
         return false;
     }

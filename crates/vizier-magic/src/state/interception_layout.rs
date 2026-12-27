@@ -35,6 +35,9 @@ pub enum CaptureSlot {
     Bool,
     /// A locked player or object, or a number that names a selection.
     Operand,
+    /// An operand of a live rule: also a creature type chosen as the effect
+    /// resolved.
+    LiveOperand,
 }
 
 impl CaptureSlot {
@@ -46,9 +49,10 @@ impl CaptureSlot {
                 | (Self::Object | Self::Recipient, TypedValue::Object(_))
                 | (Self::Integer, TypedValue::Integer(_))
                 | (
-                    Self::Operand,
+                    Self::Operand | Self::LiveOperand,
                     TypedValue::Player(_) | TypedValue::Object(_) | TypedValue::Integer(_)
                 )
+                | (Self::LiveOperand, TypedValue::CreatureType(_))
                 | (Self::Bool, TypedValue::Bool(_))
                 | (Self::AbilityDefinition, TypedValue::AbilityDefinition(_))
                 | (Self::Component, TypedValue::Component(_))

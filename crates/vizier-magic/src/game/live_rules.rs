@@ -40,9 +40,9 @@ fn captured_value(captures: &[ProgramCapture], tag: u16) -> Result<TypedValue, E
             Ok(TypedValue::Integer(vizier_core::CheckedI64::new(*number)))
         }
         ProgramCaptureValue::Target(TargetRef::Team(_)) => Err(EngineFault::UnsupportedTeamTarget),
+        ProgramCaptureValue::CreatureType(subtype) => Ok(TypedValue::CreatureType(*subtype)),
         ProgramCaptureValue::Ability(_)
         | ProgramCaptureValue::ObjectSet(_)
-        | ProgramCaptureValue::CreatureType(_)
         | ProgramCaptureValue::Color(_)
         | ProgramCaptureValue::BasicLandType(_) => Err(EngineFault::Characteristics),
     }
@@ -205,13 +205,13 @@ fn describes(
                 TypedValue::Player(player) => Some(PredicateInput::Player(*player)),
                 TypedValue::Object(reference) => Some(PredicateInput::Object(reference)),
                 TypedValue::Integer(number) => Some(PredicateInput::Int(number.get())),
+                TypedValue::CreatureType(subtype) => Some(PredicateInput::Subtype(*subtype)),
                 TypedValue::Bool(_)
                 | TypedValue::Component(_)
                 | TypedValue::AbilityDefinition(_)
                 | TypedValue::BasicLandType(_)
                 | TypedValue::CardDefinition(_)
                 | TypedValue::CardName(_)
-                | TypedValue::CreatureType(_)
                 | TypedValue::CardType(_)
                 | TypedValue::Color(_)
                 | TypedValue::KeywordAbility(_)

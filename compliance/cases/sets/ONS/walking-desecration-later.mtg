@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ONS.walking-desecration-later";
+case = "A Goblin that enters after the ability resolved attacks too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Walking Desecration"];
+covers = ["611.2c", "508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1 };
+  mana B = { red: 1 };
+  card oracle "dab6de91-29c1-4bbc-987f-b0e613999d7f" as $wd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $wd ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $wd choice 0 = Goblin;
+  B cast $goblin;
+  B attack [$goblin] at A;
+}

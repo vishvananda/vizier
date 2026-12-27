@@ -652,9 +652,12 @@ fn load(
             let player = objects::as_target(scope, value);
             (captured.add(ValueType::Target, player), ValueType::Target)
         }
-        // An object and a number are captured as they are.
+        // An object, a number and a chosen subtype are captured as they are.
         filter::Input::Register(value)
-            if matches!(value.value_type, ValueType::Object | ValueType::Int) =>
+            if matches!(
+                value.value_type,
+                ValueType::Object | ValueType::Int | ValueType::Subtype
+            ) =>
         {
             (captured.add(value.value_type, value), value.value_type)
         }

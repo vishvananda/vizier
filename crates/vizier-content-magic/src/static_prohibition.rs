@@ -614,7 +614,7 @@ pub(crate) fn captured_matching_rule(
             capture.kind == CaptureKind::ChosenValue
                 && matches!(
                     capture.value_type,
-                    ValueType::Target | ValueType::Object | ValueType::Int
+                    ValueType::Target | ValueType::Object | ValueType::Int | ValueType::Subtype
                 )
         })
         || !matching_predicate_is_supported(members)
