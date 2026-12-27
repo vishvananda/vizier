@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LCI.nicanzil-current-conductor-opponent";
+case = "A creature of an opponent that explores does not count, and yours does in the turn of that opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Nicanzil, Current Conductor"];
+covers = ["603.2", "701.44a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 2, colorless: 1, red: 1 };
+  card oracle "4cb86fb6-3e06-4c67-aee0-d5952178f664" as $nic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eb161d0b-e534-463c-b1d1-7210bfba5d28" as $wing { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b5d174c-7d4d-4c31-a582-8169d3bc932a" as $branch { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; zone = library; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $branch hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $branch choice 0 = [];
+  B cast $shock choosing { target_group 1 = [$wing]; };
+  A choose for $wing choice 0 = [$nic];
+  B pass priority;
+  A pass priority;
+  A choose for $wing choice 0 = [];
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events63.countered-crew-ability-does-not-crew";
+case = "A countered crew ability does not make Mobilizer Mech become crewed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "events63"];
+covers = ["702.122e", "701.6a"];
+
+state {
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $mech { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $stifle { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $mech ability printed 3 creating $crew hold choosing { sacrifice = $bears; sacrifice = $goblin; };
+  A pass priority;
+  B cast $stifle targeting $crew;
+}

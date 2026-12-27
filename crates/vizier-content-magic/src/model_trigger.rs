@@ -127,10 +127,28 @@ pub enum ObjectAct {
     Evolves,
     /// A permanent becomes saddled (CR 702.171b). The act has one object.
     BecomesSaddled,
+    /// A crew ability of a permanent resolves (CR 702.122e). The act has one
+    /// object.
+    BecomesCrewed,
+    /// A resolving training ability puts counters on a creature (CR 702.149c).
+    /// The act has one object.
+    Trains,
+    /// The echo cost of a permanent is paid (CR 702.30a). The act has one
+    /// object.
+    EchoPaid,
+    /// A creature is tapped to pay a teamwork cost (CR 702.194a). The act has
+    /// one object.
+    TappedForTeamwork,
+    /// A permanent explores and reveals a land card (CR 701.44a). The act has
+    /// one object.
+    ExploresLand,
+    /// A permanent explores and reveals a nonland card (CR 701.44a). The act
+    /// has one object.
+    ExploresNonland,
 }
 
 impl ObjectAct {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 17] = [
         Self::Crews,
         Self::Saddles,
         Self::Enlists,
@@ -142,6 +160,12 @@ impl ObjectAct {
         Self::Fights,
         Self::Evolves,
         Self::BecomesSaddled,
+        Self::BecomesCrewed,
+        Self::Trains,
+        Self::EchoPaid,
+        Self::TappedForTeamwork,
+        Self::ExploresLand,
+        Self::ExploresNonland,
     ];
 
     /// Whether the act has no second object: the one object is both.
@@ -153,7 +177,13 @@ impl ObjectAct {
             | Self::Connives
             | Self::Fights
             | Self::Evolves
-            | Self::BecomesSaddled => true,
+            | Self::BecomesSaddled
+            | Self::BecomesCrewed
+            | Self::Trains
+            | Self::EchoPaid
+            | Self::TappedForTeamwork
+            | Self::ExploresLand
+            | Self::ExploresNonland => true,
             Self::Crews
             | Self::Saddles
             | Self::Enlists
@@ -176,6 +206,12 @@ impl ObjectAct {
             Self::Fights => 28,
             Self::Evolves => 29,
             Self::BecomesSaddled => 49,
+            Self::BecomesCrewed => 69,
+            Self::Trains => 70,
+            Self::EchoPaid => 71,
+            Self::TappedForTeamwork => 72,
+            Self::ExploresLand => 73,
+            Self::ExploresNonland => 74,
         }
     }
 

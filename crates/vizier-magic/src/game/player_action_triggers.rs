@@ -309,6 +309,9 @@ fn performed(
                 | PerformedKeywordAction::Connive
                 | PerformedKeywordAction::Fight
                 | PerformedKeywordAction::Evolve
+                | PerformedKeywordAction::Teamwork
+                | PerformedKeywordAction::Train
+                | PerformedKeywordAction::PayEcho
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::PlayLandElsewhere

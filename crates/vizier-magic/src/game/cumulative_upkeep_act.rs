@@ -1,4 +1,5 @@
-//! The act of paying or not paying a cumulative upkeep (rule 702.24).
+//! The act of paying or not paying a cumulative upkeep (rule 702.24), and of
+//! paying an echo cost (rule 702.30a).
 
 use vizier_content_magic::{AbilityDefinition, ResolutionPaymentOutcome};
 
@@ -20,14 +21,20 @@ pub(super) fn performed(
         .registries
         .mechanics
         .get(definition.mechanic)?;
-    if !matches!(
-        mechanic.external_id.as_str(),
+    let action = match mechanic.external_id.as_str() {
         "upkeep.cumulative_payment"
-            | "upkeep.cumulative_life_payment"
-            | "upkeep.cumulative_sacrifice_land_payment"
-    ) {
-        return None;
-    }
+        | "upkeep.cumulative_life_payment"
+        | "upkeep.cumulative_sacrifice_land_payment" => match outcome {
+            ResolutionPaymentOutcome::Paid => PerformedKeywordAction::PayCumulativeUpkeep,
+            ResolutionPaymentOutcome::Declined => PerformedKeywordAction::DeclineCumulativeUpkeep,
+        },
+        "echo.pay_or_sacrifice"
+            if outcome == ResolutionPaymentOutcome::Paid && engine.pack.watches_object_acts() =>
+        {
+            PerformedKeywordAction::PayEcho
+        }
+        _ => return None,
+    };
     let ObjectReference::Live(source) = ability.source else {
         return None;
     };
@@ -35,10 +42,7 @@ pub(super) fn performed(
     Some(MagicEventKind::KeywordActionPerformed {
         game: engine.state.active_game_id(),
         player: ability.controller,
-        action: match outcome {
-            ResolutionPaymentOutcome::Paid => PerformedKeywordAction::PayCumulativeUpkeep,
-            ResolutionPaymentOutcome::Declined => PerformedKeywordAction::DeclineCumulativeUpkeep,
-        },
+        action,
         amount: 0,
         object: Some(source),
         other: None,

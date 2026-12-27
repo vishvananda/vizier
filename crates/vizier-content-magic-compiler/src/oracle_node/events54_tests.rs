@@ -61,10 +61,10 @@ fn an_act_of_one_creature_has_an_observer_that_names_it() {
     }
 }
 
-/// An act that the engine commits no record for still refuses.
+/// The act of a pair that has no observer still refuses.
 #[test]
 fn an_act_without_a_record_is_refused() {
-    let text = "Whenever this creature trains, draw a card.";
+    let text = "Whenever this creature mentors a creature, draw a card.";
     assert!(compile("Creature — Mutant", text).is_err());
 }
 

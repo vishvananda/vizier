@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FUT.shah-of-naar-isle-unpaid";
+case = "Shah of Naar Isle that is not paid for is sacrificed and no one draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Shah of Naar Isle"];
+covers = ["702.30a"];
+
+state {
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "31c978b4-06d7-4e9d-82da-bfa4ef16f470" as $shah { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adraw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4 { owner = B; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = C; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2 { owner = C; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3 { owner = C; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4 { owner = C; zone = library; }
+}
+
+actions {
+  C attack [] at A;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment cancel;
+}
