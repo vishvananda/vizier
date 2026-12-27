@@ -79,6 +79,11 @@ impl Driver {
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
         if let MagicOutcome::SuspendedPayment(payment) = outcome {
+            if nonzero_x(cast.choices.as_ref())
+                && self.player_views.offered_cast_x(engine, &payment)? == Some(0)
+            {
+                return self.reject_unused_x(engine, actor, command_id, &payment);
+            }
             if self.hands_over(engine, &payment, false) {
                 self.keep_named_sacrifices(engine, &payment, cast.choices.as_ref())?;
                 self.settle_after_payment = !cast.hold;
@@ -194,6 +199,30 @@ impl Driver {
         }
     }
 
+    fn reject_unused_x(
+        &mut self,
+        engine: &mut MagicEngine,
+        actor: PlayerId,
+        command_id: vizier_core::ClientCommandId,
+        payment: &vizier_magic::PendingManaPaymentDecision,
+    ) -> Result<ActionStatus, ComplianceError> {
+        let outcome = self.submit(
+            engine,
+            Self::meta(engine, actor, command_id),
+            MagicCommand::ChoosePayment {
+                decision_id: payment.id,
+                decision_revision: payment.expected_revision,
+                choice: ManaPaymentChoice::Cancel,
+            },
+        )?;
+        if !matches!(outcome, MagicOutcome::DecisionAborted) || engine.open_decision().is_some() {
+            return Err(ComplianceError::fault("could not cancel invalid cast"));
+        }
+        Ok(ActionStatus::Rejected(
+            "X was not announced by this cast".to_owned(),
+        ))
+    }
+
     /// Resolve the spell. A choice of the resolution itself leaves the cast
     /// committed; every other open choice suspends it.
     fn settle_cast(
@@ -237,4 +266,13 @@ impl Driver {
             }
         }
     }
+}
+
+fn nonzero_x(choices: Option<&proto::ChoiceSet>) -> bool {
+    choices.is_some_and(|choices| {
+        choices
+            .variables
+            .iter()
+            .any(|choice| choice.variable.eq_ignore_ascii_case("x") && choice.value != 0)
+    })
 }

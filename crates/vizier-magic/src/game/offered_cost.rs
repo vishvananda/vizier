@@ -41,6 +41,30 @@ const FIRST_OFFER: u32 = 701_600;
 /// The first permission that the caster can name. The others follow.
 const FIRST_PERMISSION: u32 = 701_700;
 
+impl MagicEngine {
+    /// Return the announced X of a payer's currently offered casting cost.
+    #[must_use]
+    pub fn pending_offered_cast_x(&self, player: PlayerId) -> Option<i64> {
+        let cursor = self.in_flight.as_ref()?;
+        if cursor.decision_player != player
+            || !matches!(
+                cursor.subject,
+                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+            )
+        {
+            return None;
+        }
+        let InFlightStage::Payment(choices) = &cursor.stage else {
+            return None;
+        };
+        choices.offered?;
+        choices
+            .variables
+            .get(&VariableId(0))
+            .map(|value| value.get())
+    }
+}
+
 /// One offered cost: the permanent and its ability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Offer {
