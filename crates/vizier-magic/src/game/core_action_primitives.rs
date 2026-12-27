@@ -70,7 +70,7 @@ pub(super) fn plan(
             .extend(super::speed::increase_event(engine, *player)),
         CoreActionEffect::BecomeMonarch { player } => sink.mutations.extend(super::monarch::acquire(engine, *player)?),
         CoreActionEffect::TakeAbilityAction { ability } => {
-            super::trigger_once_each_turn::take_action(engine, &source.source, *ability, sink.mutations)?;
+            super::trigger_once_each_turn::take_action(engine, &source.source, source.controller, *ability, sink.mutations)?;
         }
         CoreActionEffect::MakeDayOrNight { night } => sink.mutations.extend(super::day_night::designate(engine.active_game(), *night)),
         CoreActionEffect::OpenAttraction { player, count } => {

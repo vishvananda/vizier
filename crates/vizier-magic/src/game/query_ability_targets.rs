@@ -160,6 +160,7 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         Some(!crate::game::trigger_once_each_turn::action_taken(
             self.query,
             &self.source,
+            self.source_controller,
             ability,
         ))
     }
