@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules59.an_opponents_planeswalker_dies_beside_the_lurker";
+case = "The planeswalker of an opponent at zero loyalty goes to the graveyard while the Lurker stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Sanctum Lurker"];
+covers = ["704.5i"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "3ebd64d2-c178-45a2-a51f-9869754baa0f" as $lurker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 1}; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  B activate $jace ability printed 2 targeting B;
+  B pass priority; C pass priority; A pass priority;
+}

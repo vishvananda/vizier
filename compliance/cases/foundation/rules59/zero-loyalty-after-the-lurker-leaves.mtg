@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules59.zero_loyalty_after_the_lurker_leaves";
+case = "A planeswalker kept at zero loyalty goes to the graveyard when the Lurker leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Sanctum Lurker"];
+covers = ["704.5i", "704.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1 };
+  card oracle "3ebd64d2-c178-45a2-a51f-9869754baa0f" as $lurker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 1}; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $jace ability printed 2 targeting B;
+  A cast $bolt targeting $lurker;
+}
