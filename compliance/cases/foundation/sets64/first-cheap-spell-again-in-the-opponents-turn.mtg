@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.sets64.first_cheap_spell_again_in_the_opponents_turn";
+case = "The first instant spell of a player is cheaper in the turn of the opponent although one was cheaper in the own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["102.1", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { }
+  mana A = {};
+  mana B = {  };
+  card oracle "23140c6f-c674-4d13-9b78-bce0ffcb981f" as $melek { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $insp { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $insp2 { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A activate $isl ability printed 1;
+  A cast $insp targeting A;
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A activate $isl2 ability printed 1;
+  A cast $insp2 targeting A;
+}
