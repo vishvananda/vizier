@@ -1302,3 +1302,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A search for "a Forest card and a Plains card"** (*Krosan Verge*): one line for each kind, `B choose for $verge choice 0 = $forest;` and then `= $plains;`.
 - **Two triggers of one permanent for two objects that enter at once** (*Confounding Conundrum*): the controller of the triggers orders them, `A choose for $card choice 0 = ordered [1, 2];`, also when the other player makes the choices as they resolve.
 - **"The next time you would draw a card" inside a sequence** (*Urabrask, Heretic Praetor* with *Quick Study*): the engine draws first and replaces afterwards (parked, number 14 of W36). Use an effect that draws one card.
+- **"committed command opened a ... choice with no following choice action"** names the action *before* passes that are too many. First count the passes and try the answer straight after the action. It is a fault only if no answer works there.
+- **"You may pay {X}. If you do"** (*Halo Forager*): there is no line for X. The lands or the mana that the payment uses set it.
+- **A land on the back of a card from the graveyard or from exile**: `A play $sf face back;`. A fused split card in a cast during a resolution is face `264003`.
+- **X of a spell that is cast from the graveyard for its mana cost** (*Toshiro Umezawa*): `A choose for $x choice 0 = 2;`, then the target.
+- **The order of two effects on the same damage**: `B choose for $card choice 0 = 1;` applies the effect of `$card` first, `= 2` the other one. With a shield of *Healing Salve* the question comes right after the cast of the source.
+- **"Instead that player draws" for each of several draws** (*Notion Thief* with *Bard, King of Dale*): one line for each draw, `A choose for $card choice 0 = true;`.
+- **Rooms**: the unlock of the second door is `ability printed 2` for the first half and `ability printed 4` for the second half when each half has one ability.
+- **A Siege with three players**: first `A choose for $s choice 0 = C;` for the protector, then `choice 0` and `choice 1` for the targets of its trigger. With two players the protector is not asked.
+- **A search spell with a kicker that changes the search** (*Reclaim the Wastes*) cast by cascade: `A choose for $l choice 0 = 1;` casts it without the kicker and `= 2` with it; the lands pay by themselves. *Dreadhorde Arcanist* and *Diluvian Primordial* do not offer such a card (parked, number 5 of W37).
+- **Proliferate by an ability** (*Karn's Bastion*): `A choose for $k choice 0 = [$ring, $bear];`. An untapped Sol Ring may pay for it: write its tapped state as a fact.
+- **A counter on a permanent that is no creature**: *Animation Module*, `A activate $m ability printed 2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$ring]; };` and `A choose for $m choice 0 = "+1/+1";`. The counter that is there already stands in the state block.
+- **First strike**: a combat with a first striker has two damage steps also when nothing else fights, so the way to the second main phase needs one more pair of passes.
+- **An artifact token of each player in one case** (*Worldwalker Helm*): *Prismari Command* with `[mode 1, mode 3]` gives the Treasure to the player in `target_group 2`.

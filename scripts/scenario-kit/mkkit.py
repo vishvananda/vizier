@@ -164,9 +164,11 @@ def main():
     if any("the Power Nine" in text for text in prints.values()):
         partners += [o for o in map(by_print.get, POWER_NINE) if o in listed or o in verified]
     # "Create a Black Lotus token": the token is a copy of a card, so the pack needs that card
+    def token_cards(text):
+        found = re.findall(r"\b[Cc]reates? (?:(?:[a-z]+|X) ){1,3}([A-Z][^.\n]*?) tokens?\b", text)    # any count: "ten", "that many tapped"
+        return [o for o in map(by_print.get, found) if o in listed or o in verified]
     for text in prints.values():
-        for n in re.findall(r"\b[Cc]reates? (?:(?:[a-z]+|X) ){1,3}([A-Z][^.\n]*?) tokens?\b", text):    # any count: "ten", "that many tapped"
-            partners += [o for o in [by_print.get(n)] if o in listed or o in verified]
+        partners += token_cards(text)
     helpers = list(dict.fromkeys([*helpers, *basics, *extra, *sorted(written), *partners]))
     # A keyword that a card of the wave prints ("target creature with horsemanship", "if it has toxic"), or the card type battle, and that no helper has: the two
     # simplest cards with it, verified ones first. The card data name the keywords, so a new keyword needs no list here.
@@ -219,6 +221,7 @@ def main():
             fits = lambda h: word in front.get(h, "") and value(h) > int(most)
             if not any(map(fits, helpers)):
                 helpers += [h for h in order if fits(h)][:1]
+    helpers += [o for h in helpers for o in token_cards(text_of(h))]    # a helper can make such a token too (Feroz, Ulgrotha's Warden)
     helpers = list(dict.fromkeys(helpers))
     (kit / "taken-ids.txt").write_text("\n".join(sorted(taken)) + "\n")
     with open(kit / "wave.jsonl", "w") as f:
