@@ -1,0 +1,34 @@
+compliance = 5;
+id = "fault.w46.oblivion_ring_returns_an_aura_to_the_graveyard";
+case = "Oblivion Ring is destroyed, and the exiled Pacifism enters attached to the creature that its owner chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["303.4f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 3, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura { owner = A; zone = hand;  }
+  card oracle "bd9b9772-f5f9-4c6b-913e-7193bea5d0a7" as $ring { owner = A; zone = hand;  }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $d { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $aura targeting $x;
+  A cast $ring;
+  A choose for $ring choice 0 = $aura;
+  A pass priority;
+  B pass priority;
+  A cast $d targeting $ring hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $ring choice 0 = $y;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w53.bre_reads_the_mana_value_of_the_spell";
+case = "A gained 3 life, so Bre lets A cast Expensive Taste of mana value 3 from a card of mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["715.3a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $below; card oracle "5df44b8d-b337-49d8-8427-34253f52cb47" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "59384481-3ca0-49dd-b94f-d3680b336f1e" as $bre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $bre choice 0 = $top;
+  A choose for $top choice 0 = B;
+  A pass priority; B pass priority;
+}

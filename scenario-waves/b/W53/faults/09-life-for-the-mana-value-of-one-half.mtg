@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w53.life_for_the_mana_value_of_one_half";
+case = "A casts Stomp with Access Maze and pays 2 life, the mana value of Stomp and not of the Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["715.3a", "715.3b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; }
+  card oracle "1e847d69-e527-4bb9-a624-17c25ac4fed4" as $maze { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $stomp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $maze choosing { mode_group 1 = [mode 2]; };
+  A cast $stomp choosing { mode_group 1 = [mode 701600]; mode_group 2 = [mode 2]; target_group 1 = [B]; };
+}
