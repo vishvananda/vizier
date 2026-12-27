@@ -76,6 +76,7 @@ pub(in crate::oracle_node) fn admits_targets(payment: &crate::ResolutionPaymentS
         | Cost::PerSelectedPermanent { .. }
         | Cost::MoveSelectedCards { .. }
         | Cost::PerSourceCounter { .. }
+        | Cost::SourcePowerLife
         | Cost::PerSourceCounterLife { .. }
         | Cost::PerSourceCounterPlacement { .. }
         | Cost::PerSourceCounterAndLife { .. }

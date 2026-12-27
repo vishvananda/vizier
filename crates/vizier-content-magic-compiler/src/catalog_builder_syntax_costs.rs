@@ -126,6 +126,7 @@ fn payment_cost(cost: &ResolutionPaymentCostSpec) -> Option<&ManaCostExpr> {
         | ResolutionPaymentCostSpec::SourceCounters { .. }
         | ResolutionPaymentCostSpec::MoveSelectedPermanents { .. }
         | ResolutionPaymentCostSpec::MoveSelectedCards { .. }
+        | ResolutionPaymentCostSpec::SourcePowerLife
         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
         | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCostSpec::DiscardCards { .. }
@@ -151,6 +152,7 @@ fn payment_id(cost: &ResolutionPaymentCost) -> Option<CostExprId> {
         | ResolutionPaymentCost::SourceCounters { .. }
         | ResolutionPaymentCost::MoveSelectedPermanents { .. }
         | ResolutionPaymentCost::MoveSelectedCards { .. }
+        | ResolutionPaymentCost::SourcePowerLife
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCost::DiscardCards { .. }

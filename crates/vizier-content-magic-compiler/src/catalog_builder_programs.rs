@@ -435,6 +435,9 @@ pub(super) fn push_resolution_payment_cost(
                 counter: *counter,
             }
         }
+        crate::ability_spec::ResolutionPaymentCostSpec::SourcePowerLife => {
+            ResolutionPaymentCost::SourcePowerLife
+        }
         crate::ability_spec::ResolutionPaymentCostSpec::PerSourceCounterLife {
             amount,
             counter,

@@ -85,7 +85,7 @@ fn ward_names_the_part_that_no_payment_has() {
     );
     refuses(
         "Artifact Creature — Phyrexian Wurm",
-        "Ward—Pay life equal to this creature's power.",
+        "Ward—Pay life equal to this creature's toughness.",
         NodeCapability::Engine("a cost amount that reads the source's power"),
     );
 }

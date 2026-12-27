@@ -169,6 +169,7 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
+                        | ResolutionPaymentCostSpec::SourcePowerLife
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
@@ -352,6 +353,7 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
+                        | ResolutionPaymentCostSpec::SourcePowerLife
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
@@ -386,6 +388,7 @@ impl AbilitySpec {
                     | ResolutionPaymentCostSpec::AnyLife { .. }
                     | ResolutionPaymentCostSpec::DynamicGeneric(_)
                     | ResolutionPaymentCostSpec::PerSourceCounter { .. }
+                    | ResolutionPaymentCostSpec::SourcePowerLife
                     | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
                     | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
                     | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
@@ -539,6 +542,7 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
+                        | ResolutionPaymentCostSpec::SourcePowerLife
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }

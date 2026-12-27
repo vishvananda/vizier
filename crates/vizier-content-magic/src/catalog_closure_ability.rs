@@ -266,6 +266,7 @@ fn payment_cost(value: &ResolutionPaymentCost, add: &mut impl FnMut(DefinitionRo
             count: _,
             destination: _,
         }
+        | ResolutionPaymentCost::SourcePowerLife
         | ResolutionPaymentCost::PerSourceCounterLife {
             amount: _,
             counter: _,

@@ -785,6 +785,7 @@ pub(super) fn hash_resolution_payment(
             super::types::hash_mana_cost(hash, cost);
             hash.i64(counter.runtime_tag());
         }
+        crate::ability_spec::ResolutionPaymentCostSpec::SourcePowerLife => hash.tag(49),
         crate::ability_spec::ResolutionPaymentCostSpec::PerSourceCounterLife {
             amount,
             counter,

@@ -111,6 +111,41 @@ fn prepare<'a>(
                 event: None,
             })
         }
+        // The power is read as the ability resolves, or as the source last
+        // had it (rule 608.2h).
+        ResolutionPaymentCost::SourcePowerLife => {
+            let amount = super::resolution_number::evaluate(
+                engine,
+                &vizier_content_magic::ResolutionNumberExpression::SourcePower,
+                super::resolution_number::NumberInputs {
+                    choices,
+                    activation_choices: Some(&ability.choices),
+                    source: Some(&ability.source),
+                    captured: Some(&ability.captured),
+                },
+            )?
+            .max(0);
+            let affordable =
+                super::life_paid_mana::can_pay_life(engine, player, u64::try_from(amount).ok()?);
+            let before = engine.player(player)?.life;
+            Some(PreparedPayment {
+                player,
+                amount,
+                counter: None,
+                player_counter: None,
+                places_counter: false,
+                mills_cards: false,
+                affordable,
+                event: (affordable && amount > 0).then(|| MagicEventKind::LifeChanged {
+                    game: engine.address().game,
+                    player,
+                    before,
+                    after: before
+                        .checked_sub(CheckedI64::new(amount))
+                        .expect("affordable life payment"),
+                }),
+            })
+        }
         ResolutionPaymentCost::PerSourceCounterLife { amount, counter } => {
             let source = match ability.source {
                 ObjectReference::Live(source) => engine.object(source).filter(|source| {
