@@ -60,6 +60,8 @@ pub enum AddedPhaseSet {
     /// Upkeep steps that "you get": each is a beginning phase after this
     /// phase that holds only the upkeep step (CR 500.10).
     Upkeep,
+    /// One beginning phase after this phase: untap, upkeep and draw.
+    Beginning,
 }
 
 impl AddedPhaseSet {
@@ -71,6 +73,7 @@ impl AddedPhaseSet {
             Self::CombatAfterMain => 3,
             Self::End => 4,
             Self::Upkeep => 5,
+            Self::Beginning => 6,
         }
     }
 
@@ -82,6 +85,7 @@ impl AddedPhaseSet {
             3 => Some(Self::CombatAfterMain),
             4 => Some(Self::End),
             5 => Some(Self::Upkeep),
+            6 => Some(Self::Beginning),
             _ => None,
         }
     }

@@ -1130,6 +1130,8 @@ pub(super) struct TurnStartPlan {
     pub(super) untap_expirations: Vec<MagicEventKind>,
     pub(super) phasing: Vec<MagicEventKind>,
     pub(super) after: Vec<MagicEventKind>,
+    /// Whether a turn starts with this boundary.
+    pub(super) turn_starts: bool,
 }
 
 struct StagedInitial {

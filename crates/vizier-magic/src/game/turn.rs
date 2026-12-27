@@ -419,6 +419,14 @@ impl MagicEngine {
             Ok(value) => value,
             Err(code) => return faulted(code),
         };
+        self.run_untap_step(meta, plan)
+    }
+
+    pub(super) fn run_untap_step(
+        &mut self,
+        meta: MagicCommandMeta,
+        plan: UntapStepPlan,
+    ) -> MagicOutcome {
         let progress = match self.untap_selection_progress(&plan, Vec::new()) {
             Ok(value) => value,
             Err(code) => return faulted(code),
@@ -443,6 +451,9 @@ impl MagicEngine {
         &self,
         cursor: Option<&super::in_flight::InFlightAction>,
     ) -> Result<UntapStepPlan, EngineFault> {
+        if self.added_beginning_pending() {
+            return self.added_untap_plan();
+        }
         let answers = super::skip_replacement::TurnAnswers::of(cursor);
         let (sources, advance) = super::skip_replacement::completed_turn_advance(self, answers)?;
         self.untap_step_plan_after_advance(&sources, advance)
@@ -531,6 +542,7 @@ impl MagicEngine {
             skip_untap,
             limits,
             optional_sources,
+            added: false,
             advance,
         })
     }
@@ -669,12 +681,19 @@ impl MagicEngine {
         let mut after_turn_start = Vec::new();
         if plan.skip_untap {
             let transition = BoundaryTransition::between(&plan.cleanup_turn, &plan.upkeep_turn);
+            let leaves_combat = plan.cleanup_turn.phase == PhaseKind::Combat;
             after_turn_start.push(MagicEventKind::TurnChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
                 before: plan.cleanup_turn,
                 after: plan.upkeep_turn,
             });
+            if plan.added {
+                after_turn_start.extend(self.expired_mana(&transition));
+            }
+            if leaves_combat {
+                self.leave_combat(&transition, &mut after_turn_start);
+            }
             self.append_duration_expirations(
                 plan.advance.query_state.as_deref().unwrap_or(&self.state),
                 &transition,
@@ -687,14 +706,17 @@ impl MagicEngine {
             ) {
                 return faulted(error);
             }
-            after_turn_start.extend(super::schedule::turn_gate::open(
-                self.rules_query(),
-                plan.turn_id,
-                plan.next,
-                plan.granted.as_ref(),
-            ));
-            self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+            if !plan.added {
+                after_turn_start.extend(super::schedule::turn_gate::open(
+                    self.rules_query(),
+                    plan.turn_id,
+                    plan.next,
+                    plan.granted.as_ref(),
+                ));
+                self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+            }
         } else {
+            let leaves_combat = plan.cleanup_turn.phase == PhaseKind::Combat;
             let transition = BoundaryTransition::between(&plan.cleanup_turn, &plan.untap_turn);
             after_turn_start.push(MagicEventKind::TurnChanged {
                 game: self.state.active_game_id(),
@@ -702,6 +724,13 @@ impl MagicEngine {
                 before: plan.cleanup_turn,
                 after: plan.untap_turn.clone(),
             });
+            // The cleanup step before a new turn has emptied the pools.
+            if plan.added {
+                after_turn_start.extend(self.expired_mana(&transition));
+            }
+            if leaves_combat {
+                self.leave_combat(&transition, &mut after_turn_start);
+            }
             self.append_duration_expirations(
                 plan.advance.query_state.as_deref().unwrap_or(&self.state),
                 &transition,
@@ -714,12 +743,14 @@ impl MagicEngine {
             ) {
                 return faulted(error);
             }
-            after_turn_start.extend(super::schedule::turn_gate::open(
-                self.rules_query(),
-                plan.turn_id,
-                plan.next,
-                plan.granted.as_ref(),
-            ));
+            if !plan.added {
+                after_turn_start.extend(super::schedule::turn_gate::open(
+                    self.rules_query(),
+                    plan.turn_id,
+                    plan.next,
+                    plan.granted.as_ref(),
+                ));
+            }
             if let Err(code) =
                 super::turn_queries::UntapQuery::new(self, plan.advance.query_state.as_deref())
                     .untap_active_permanents(
@@ -733,7 +764,9 @@ impl MagicEngine {
             {
                 return faulted(code);
             }
-            self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+            if !plan.added {
+                self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
+            }
             let transition = BoundaryTransition::between(&plan.untap_turn, &plan.upkeep_turn);
             // One-shot untap restrictions survive untap and expire at upkeep.
             self.append_duration_expirations(
@@ -766,6 +799,7 @@ impl MagicEngine {
                 untap_expirations: plan.advance.untap_expirations,
                 phasing: plan.advance.phasing,
                 after: after_turn_start,
+                turn_starts: !plan.added,
             },
             plan.next,
         );
@@ -811,13 +845,7 @@ impl MagicEngine {
         }
         let transition = BoundaryTransition::between(&before, &after);
         self.clear_first_draws(&before, &after, mutations);
-        let rules = std::cell::OnceCell::new();
-        let expiration = mana_expiration_mutations(&self.state, &transition, |player, pool| {
-            let rules = rules.get_or_init(|| self.live_static_restrictions().unwrap_or_default());
-            self.pool_after_emptying(player, pool, rules, |unit| {
-                transition.expires_mana(unit.expires)
-            })
-        });
+        let expiration = self.expired_mana(&transition);
         mutations.push(MagicEventKind::TurnChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
@@ -826,6 +854,17 @@ impl MagicEngine {
         });
         mutations.extend(expiration);
         transition
+    }
+
+    /// The pools that empty as a step or phase ends (rules 106.4 and 500.5).
+    fn expired_mana(&self, transition: &BoundaryTransition) -> Vec<MagicEventKind> {
+        let rules = std::cell::OnceCell::new();
+        mana_expiration_mutations(&self.state, transition, |player, pool| {
+            let rules = rules.get_or_init(|| self.live_static_restrictions().unwrap_or_default());
+            self.pool_after_emptying(player, pool, rules, |unit| {
+                transition.expires_mana(unit.expires)
+            })
+        })
     }
 
     /// A second draw step of one turn has its own first draw. A new turn
@@ -1216,6 +1255,9 @@ pub(super) struct UntapStepPlan {
     pub(super) skip_untap: bool,
     pub(super) limits: Vec<UntapMaximum>,
     pub(super) optional_sources: Vec<ObjectId>,
+    /// The untap step of a beginning phase that was added to the turn: no
+    /// turn starts with it (rule 500.8).
+    added: bool,
     advance: super::turn_preparation::PreparedTurnAdvance,
 }
 

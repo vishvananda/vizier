@@ -29,11 +29,15 @@ impl TurnStartPlan {
     ) -> (Vec<Vec<InitialMutation>>, Vec<InitialMutation>) {
         let mut groups = Vec::new();
         let needs_cleanup = has_cleanup_work(&self.before, &self.cleanup);
-        let mut prefix = vec![InitialMutation::Events(self.before)];
+        // An added untap step has no cleanup transition before it.
+        let mut prefix = Vec::new();
+        if !self.before.is_empty() {
+            prefix.push(InitialMutation::Events(self.before));
+        }
         if !self.cleanup.is_empty() {
             prefix.push(InitialMutation::ZoneChanges(self.cleanup));
         }
-        if needs_cleanup {
+        if needs_cleanup && !prefix.is_empty() {
             groups.push(std::mem::take(&mut prefix));
         }
         for events in [self.after_cleanup, self.untap_expirations, self.phasing] {
@@ -42,7 +46,9 @@ impl TurnStartPlan {
                 groups.push(std::mem::take(&mut prefix));
             }
         }
-        prefix.push(InitialMutation::CaptureTurnStart(active_player));
+        if self.turn_starts {
+            prefix.push(InitialMutation::CaptureTurnStart(active_player));
+        }
         prefix.push(InitialMutation::Events(self.after));
         (groups, prefix)
     }

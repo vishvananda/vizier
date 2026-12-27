@@ -309,7 +309,8 @@ fn additional_phase(
     let phases = match phases {
         ir::AddedPhases::Combat => AddedPhaseSet::Combat,
         ir::AddedPhases::CombatAndMain => AddedPhaseSet::CombatAndMain,
-        ir::AddedPhases::Beginning | ir::AddedPhases::Upkeep | ir::AddedPhases::End => {
+        ir::AddedPhases::Beginning => AddedPhaseSet::Beginning,
+        ir::AddedPhases::Upkeep | ir::AddedPhases::End => {
             return Err(lowering.refuse(
                 "Operation",
                 operation,
