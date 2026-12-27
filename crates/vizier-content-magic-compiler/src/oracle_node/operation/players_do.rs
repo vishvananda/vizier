@@ -37,6 +37,9 @@ pub(super) fn lower(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operati
         let gap = NodeCapability::Engine("an action of several players beside its operands");
         return Err(lowering.refuse("Operation", op, gap));
     };
+    if *any_one && *optional && otherwise.is_empty() && !chooses_objects(program) {
+        return chosen_offer(lowering, scope, op, players, program);
+    }
     if !matches!(
         players,
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
@@ -67,6 +70,61 @@ pub(super) fn lower(lowering: &mut Lowering, scope: &mut Scope, op: &ir::Operati
     }
     scope.unpaid_opponent_control = true;
     Ok(())
+}
+
+/// Whether the body begins with a choice of objects by the accepting player,
+/// which the control offer to opponents lowers.
+fn chooses_objects(program: &ir::Program) -> bool {
+    matches!(
+        program.instructions.first(),
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::ChooseObjects { .. },
+            ..
+        })
+    )
+}
+
+/// "Another player of your choice may [act]." The controller names the player
+/// on resolution (rule 608.2d), and that player accepts or declines.
+fn chosen_offer(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    op: &ir::Operation,
+    players: &ir::PlayerSet,
+    program: &ir::Program,
+) -> Lowered<()> {
+    let among = matches!(
+        players,
+        ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+            | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    );
+    if !among
+        || !matches!(
+            scope.resolution,
+            Resolution::Spell | Resolution::Activated | Resolution::Triggered
+        )
+        || scope.loop_player.is_some()
+        || scope.acting_player.is_some()
+    {
+        let gap = NodeCapability::Engine("an offer to other players outside a control choice");
+        return Err(lowering.refuse("Operation", op, gap));
+    }
+    let chosen = super::super::chosen::ask_among(lowering, scope, ("Operation", op), players)?;
+    let accepted = super::super::flow::accepted_payment::ask(scope, chosen);
+    scope.emitter.open_block();
+    scope.acting_player = Some(chosen);
+    let result = lowering.field("body", |lowering| {
+        super::super::body::lower_program(lowering, scope, program)
+    });
+    scope.acting_player = None;
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(super::super::flow::conditional(
+        accepted,
+        false,
+        operations,
+        Vec::new(),
+    ));
+    result
 }
 
 /// "You may [act]. Do this only once each turn." (rule 603.2h).
