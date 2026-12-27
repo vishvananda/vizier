@@ -32,6 +32,25 @@ pub(super) fn lower(
         return Some(revealed_by(lowering, scope, expr, by));
     }
     if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Revealed,
+        measure: ir::ObjectMeasure::Total(ir::Property::ManaValue),
+        // The program has one reveal, so a named result is that one.
+        result: _,
+        filter: None,
+        by: None,
+    } = expr
+        && let Some(cards) = scope.revealed_tops
+        && one_reveal(scope)
+    {
+        // Rule 202.3. Work: one pass over the revealed cards.
+        return Some(Ok(super::aggregate::total(
+            scope,
+            cards,
+            vizier_rules::ObjectNumber::ManaValue,
+            vizier_rules::ObjectReduction::Sum,
+        )));
+    }
+    if let ir::Expr::Earlier {
         what,
         measure: ir::ObjectMeasure::Of(property),
         result: None,
@@ -118,6 +137,21 @@ fn of_event(scope: &Scope, expr: &ir::Expr) -> Option<ir::Expr> {
     })
 }
 
+/// Whether the program revealed once, so "revealed this way" names that
+/// reveal.
+fn one_reveal(scope: &Scope) -> bool {
+    let reveals = scope.emitter.effects().filter(|operation| {
+        matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Reveal,
+                ..
+            }
+        )
+    });
+    reveals.count() == 1
+}
+
 /// "For each card they revealed this way": the cards of the player of this
 /// visit among those that the players of an earlier loop revealed. A second
 /// reveal of the program would be the nearer referent. Work: one pass over
@@ -128,16 +162,7 @@ fn revealed_by(
     expr: &ir::Expr,
     by: &ir::PlayerRef,
 ) -> Lowered<Register> {
-    let reveals = scope.emitter.effects().filter(|operation| {
-        matches!(
-            operation,
-            Operation::ProposeEvent {
-                kind: ProposalKind::Reveal,
-                ..
-            }
-        )
-    });
-    let one = reveals.count() == 1;
+    let one = one_reveal(scope);
     let visited = scope
         .loop_player
         .filter(|(binding, _)| matches!(by, ir::PlayerRef::Bound(id) if id.0 == *binding));

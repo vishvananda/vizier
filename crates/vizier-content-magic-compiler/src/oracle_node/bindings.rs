@@ -685,6 +685,9 @@ pub struct Scope {
     /// The cards that the players of a loop revealed from their own hands.
     /// The owner of each card is the player who revealed it.
     pub(super) revealed_by_each: Option<Register>,
+    /// The top cards of libraries that an instruction of this resolution
+    /// revealed.
+    pub(super) revealed_tops: Option<Register>,
     /// Last-known members of a committed destruction, available to counts.
     pub(super) destroyed: Option<DestroyedSet>,
     /// A battlefield exile awaiting its previous-controller draw consumer.

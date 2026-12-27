@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C13.naya-soulbeast-tramples";
+case = "It tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Naya Soulbeast"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "5ea0c608-2c56-4889-a5d3-d435df515950" as $n { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$n] at B hold;
+  B block [$g -> $n];
+  A assign combat_damage from $n = [$g: 3, B: 2];
+}

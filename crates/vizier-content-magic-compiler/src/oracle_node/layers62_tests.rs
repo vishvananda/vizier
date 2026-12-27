@@ -80,3 +80,13 @@ fn a_static_ability_describes_spells_by_a_spell_subtype() {
         "Lesson creatures you control have lifelink."
     ));
 }
+
+/// "The total mana value of all cards revealed this way" sums the cards that
+/// the reveal of this resolution showed (rules 202.3 and 701.20a).
+#[test]
+fn a_trigger_sums_the_mana_value_of_the_cards_that_it_revealed() {
+    assert!(compiles(
+        "Creature — Beast",
+        "When you cast this spell, each player reveals the top card of their library. This creature enters with X +1/+1 counters on it, where X is the total mana value of all cards revealed this way."
+    ));
+}

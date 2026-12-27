@@ -1111,6 +1111,9 @@ pub(super) fn reveal(
         let cards = read(lowering, scope, revealed)?;
         return Some(cards.map(|cards| {
             show(scope, cards);
+            if matches!(revealed, ir::ObjectSet::LibraryTops(_)) {
+                scope.revealed_tops = Some(cards);
+            }
             if let ir::ObjectSet::Observed(result) = revealed
                 && let Some(set) = scope.card_sets.sets.get_mut(&result.0)
             {
@@ -1134,6 +1137,7 @@ pub(super) fn reveal(
         let cards = top_of_each(scope, recipients, count);
         show(scope, cards);
         record(scope, None, RegionKind::Library, cards, false, false);
+        scope.revealed_tops = Some(cards);
         return Some(Ok(()));
     }
     let (owner, count) = top_segment(revealed)?;
