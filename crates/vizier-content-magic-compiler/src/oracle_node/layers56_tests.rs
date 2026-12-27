@@ -30,3 +30,18 @@ fn a_granted_trigger_names_the_object_that_grants_it() {
         "{refusal}"
     );
 }
+
+#[test]
+fn a_dies_trigger_returns_its_card_transformed_and_attached() {
+    let attached = "When this creature dies, return it to the battlefield transformed under \
+                    your control attached to target creature or planeswalker an opponent \
+                    controls.";
+    compiles("Creature — Spirit", attached).unwrap();
+    // A flipped return still has no face of its own.
+    let flipped = "When this creature dies, return it to the battlefield flipped.";
+    let refusal = compiles("Creature — Spirit", flipped).unwrap_err();
+    assert!(
+        refusal.contains("entry face by a resolving move"),
+        "{refusal}"
+    );
+}

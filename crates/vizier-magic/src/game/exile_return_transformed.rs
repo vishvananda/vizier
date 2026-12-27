@@ -52,6 +52,7 @@ pub(super) fn plan_from_graveyard(
     target: &TargetRef,
     controller: PlayerId,
     tapped: bool,
+    host: Option<&TargetRef>,
 ) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
     let TargetRef::Object(card) = target else {
         return Ok(None);
@@ -60,14 +61,23 @@ pub(super) fn plan_from_graveyard(
         return Ok(None);
     };
     let graveyard = query.location(ZoneKind::Graveyard, Some(owner));
-    Ok(
-        transformed_entry_request(query, *card, graveyard, controller, tapped)?.map(|request| {
-            ConditionalZoneMovePlan::Single {
-                request,
-                then: Vec::new(),
-            }
-        }),
-    )
+    let Some(mut request) = transformed_entry_request(query, *card, graveyard, controller, tapped)?
+    else {
+        return Ok(None);
+    };
+    if let Some(host) = host {
+        // An Aura that cannot enchant its host stays where it is (303.4i).
+        let Some(attached) =
+            super::aura_entry::entering_attached(query, vec![request], Some(host))?.pop()
+        else {
+            return Ok(None);
+        };
+        request = attached;
+    }
+    Ok(Some(ConditionalZoneMovePlan::Single {
+        request,
+        then: Vec::new(),
+    }))
 }
 
 pub(super) fn return_request(

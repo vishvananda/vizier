@@ -217,12 +217,14 @@ pub(super) fn plan_attached(
         Some(ObjectReference::Live(host)) => query
             .object(*host)
             .is_some_and(|state| state.location == battlefield)
-            .then_some(*host),
+            .then_some(TargetRef::Object(*host)),
         Some(ObjectReference::LastKnown(_)) | None => None,
     };
     sink.requests
         .extend(crate::game::aura_entry::entering_attached(
-            query, requests, host,
+            query,
+            requests,
+            host.as_ref(),
         )?);
     Ok(())
 }
