@@ -59,7 +59,7 @@ pub(super) fn face_allowed(
                 face,
                 &crate::state::StackChoices::default(),
             )
-            .allows_one()
+            .allows_cast()
     }
 }
 

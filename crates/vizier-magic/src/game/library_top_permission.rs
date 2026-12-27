@@ -93,7 +93,9 @@ pub(super) fn can_cast(
         let grants =
             super::graveyard_spell_permission::grants(engine, player, object, face, &choices);
         grants.allows_one()
-            || super::graveyard_spell_permission::gifts_only(engine, player, object, face, &choices)
+            || super::graveyard_spell_permission::permission_choice_only(
+                engine, player, object, face, &choices,
+            )
     })
 }
 

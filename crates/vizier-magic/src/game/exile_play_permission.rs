@@ -72,7 +72,7 @@ enum Use {
 fn permission_allows(engine: &MagicEngine, player: PlayerId, object: ObjectId, back: bool) -> bool {
     super::play_permission::announced_face(engine, object, back).is_some_and(|face| {
         super::play_permission::cast_grants(engine, player, object, face, &StackChoices::default())
-            .allows_one()
+            .allows_cast()
     })
 }
 
