@@ -629,9 +629,13 @@ impl ReleaseFlags {
                     && trigger.from_zone == Some(crate::AbilityZone::Battlefield),
             );
             for event in std::iter::once(&trigger.event).chain(&trigger.additional_events) {
-                if trigger.observation_condition
-                    == Some(crate::TriggerObservationCondition::FirstForObjectThisTurn)
-                {
+                if matches!(
+                    trigger.observation_condition,
+                    Some(
+                        crate::TriggerObservationCondition::FirstForObjectThisTurn
+                            | crate::TriggerObservationCondition::FriendlyTargetOrdinal(_)
+                    )
+                ) {
                     self.player_actions |= OBJECT_HAPPENINGS;
                 }
                 if matches!(event, TriggerEventKind::ObjectAct(_)) {

@@ -280,6 +280,7 @@ fn collect_target(
                     || !super::targeting_history::matches(
                         query,
                         target,
+                        controller,
                         trigger.observation_condition.as_ref(),
                     )
                 {

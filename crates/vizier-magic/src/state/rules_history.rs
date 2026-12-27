@@ -66,12 +66,17 @@ pub enum Happening {
     /// object, which holds the sum of the turn. It is kept only for a pack
     /// that asks for the amount.
     ExcessDamaged(u32),
+    /// It became the target of a spell or ability that this player
+    /// controlled, whoever controlled the permanent then.
+    TargetedBy(vizier_core::PlayerId),
 }
 
 /// The largest excess that a code holds.
 pub const EXCESS_DAMAGE_LIMIT: u32 = FIRST_EXCESS_CODE - 1;
 
 const FIRST_COUNTER_CODE: u32 = 16;
+/// The codes from this one up to those of the excess damage name who targeted.
+const FIRST_TARGETER_CODE: u32 = 1 << 28;
 /// The codes from this one up to those of the counter actors hold an amount of
 /// excess damage.
 const FIRST_EXCESS_CODE: u32 = 1 << 29;
@@ -93,6 +98,7 @@ impl Happening {
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
             Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
             Self::ExcessDamaged(amount) => FIRST_EXCESS_CODE + amount,
+            Self::TargetedBy(player) => FIRST_TARGETER_CODE + player.0,
         }
     }
 
@@ -111,6 +117,9 @@ impl Happening {
                 kind: super::CounterKindId((code - FIRST_ACTOR_CODE) & 0xffff),
             }),
             FIRST_EXCESS_CODE.. => Some(Self::ExcessDamaged(code - FIRST_EXCESS_CODE)),
+            FIRST_TARGETER_CODE.. => Some(Self::TargetedBy(vizier_core::PlayerId(
+                code - FIRST_TARGETER_CODE,
+            ))),
             _ => code
                 .checked_sub(FIRST_COUNTER_CODE)
                 .map(|kind| Self::CountersPut(super::CounterKindId(kind))),

@@ -1,8 +1,8 @@
 //! Event-time friendly targeting, retained even when the permanent has no trigger yet.
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{
-    HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicEventKind, MagicState,
-    ObjectReference, ObjectRole,
+    HistoryObservation, HistoryObservationKind, MagicEventKind, MagicState, ObjectReference,
+    ObjectRole,
 };
 use vizier_content_magic::TriggerObservationCondition;
 use vizier_core::ObjectId;
@@ -64,17 +64,22 @@ pub(super) fn was_targeted_before(
         })
 }
 
+/// Whether this is the first spell or ability of the source's controller that
+/// targets the permanent in this turn (rule 603.2). Who controlled the
+/// permanent at an earlier targeting does not matter. The compiler makes no
+/// other ordinal than the first.
 pub(super) fn matches(
     query: RulesQuery<'_>,
     target: ObjectId,
+    controller: vizier_core::PlayerId,
     condition: Option<&TriggerObservationCondition>,
 ) -> bool {
     let Some(TriggerObservationCondition::FriendlyTargetOrdinal(ordinal)) = condition else {
         return condition.is_none();
     };
     // Trigger observation precedes recording this event's history marker.
-    *ordinal > 0 && query.active_game().rules_history.facts.iter().filter(|fact| {
-        fact.flow == query.address().flow && fact.turn == query.active_flow().turn.turn
-            && matches!(&fact.kind, HistoryFactKind::FriendlyTargeted { object } if *object == ObjectReference::Live(target))
-    }).count() == (*ordinal as usize - 1)
+    *ordinal == 1
+        && !super::happenings::happened(query, target, |known| {
+            known == crate::state::Happening::TargetedBy(controller)
+        })
 }
