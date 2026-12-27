@@ -29,10 +29,10 @@ fn an_emblem_grants_an_ability_to_described_permanents() {
     let bytes = crate::artifact::encode_structured_fixture_artifact(vec![card], &rules).unwrap();
     crate::load_cardpack(&bytes).unwrap();
 
-    // A second change beside the granted ability has no command-zone reader.
+    // Another change can stand beside the granted ability.
     let mixed = "−6: You get an emblem with \"Creatures you control have haste \
                  and '{T}: Draw a card.'\"";
-    assert!(compiles("Legendary Planeswalker — Koth", mixed).is_err());
+    compiles("Legendary Planeswalker — Koth", mixed).unwrap();
 }
 
 #[test]
