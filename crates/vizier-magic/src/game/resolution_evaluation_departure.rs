@@ -310,11 +310,18 @@ fn loop_answer(
     {
         return None;
     }
-    // The visited player chooses no object. A search has a shuffle of its
+    // The asked player chooses no object. A search has a shuffle of its
     // own to end it.
     if let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() {
         // Only a loop visits a player, so `own` is false outside one.
-        let own = visited == Some(&EvaluationValue::Player(meta.player))
+        // A loop over objects asks its payer to name the object that they
+        // pay for, which is the only candidate.
+        let paid_for = matches!(
+            (visited, request.candidates.as_slice()),
+            (Some(EvaluationValue::Object(crate::state::ObjectReference::Live(object))), [only])
+                if object == only
+        );
+        let own = (visited == Some(&EvaluationValue::Player(meta.player)) || paid_for)
             && request.player == meta.player
             && !request.search
             && !request.by_chance;

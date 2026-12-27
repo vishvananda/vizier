@@ -233,19 +233,23 @@ fn offered(
         otherwise: offer.otherwise,
     };
     let none = accepted_payment::Taken::default();
-    let lowered = accepted_payment::gathering(
-        lowering,
-        scope,
-        &pair,
-        none,
-        (&|_, _| Ok(()), &|_, scope| {
-            scope.emitter.push(Operation::Capture {
-                capture_tag: skipped,
-                value: item,
-            });
-            Ok(())
-        }),
-    );
+    let skip = |_: &mut Lowering, scope: &mut Scope| {
+        scope.emitter.push(Operation::Capture {
+            capture_tag: skipped,
+            value: item,
+        });
+        Ok(())
+    };
+    // Mana and what a payer gives up are gathered. Life is paid in the visit,
+    // so each later visit reads the life total that is left (rule 119.4).
+    let lowered =
+        accepted_payment::gathering(lowering, scope, &pair, none, (&|_, _| Ok(()), &skip)).or_else(
+            || {
+                let visit = (&pair, item);
+                accepted_payment::for_object(lowering, scope, visit, (&|_, _| Ok(()), &skip))
+                    .map(|lowered| lowered.map(|()| accepted_payment::Taken::default()))
+            },
+        );
     scope.loop_player = None;
     let operations = scope.emitter.close_block();
     let Some(lowered) = lowered else {
