@@ -21,7 +21,7 @@ use vizier_rules::{
     ScheduleStep, ValueType,
 };
 
-use super::super::bindings::{Bindings, Resolution, Scope};
+use super::super::bindings::{Bindings, Extent, Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::delayed_captures::Reference;
 use super::super::trigger::NodeTrigger;
@@ -201,6 +201,23 @@ fn frame_gap(scope: &Scope) -> Option<&'static str> {
     }
 }
 
+/// "You may return that card ... at the beginning of the next end step": the
+/// delayed ability asks as it resolves (rule 603.7), so its program holds the
+/// question and no whole ability does.
+fn body_extent(body: &ir::Program, stated: Extent) -> Extent {
+    if matches!(
+        body.instructions.as_slice(),
+        [ir::Instruction::Optional {
+            decider: ir::PlayerRef::AbilityController,
+            ..
+        }]
+    ) {
+        Extent::Branch
+    } else {
+        stated
+    }
+}
+
 /// Lower the body in its own scope and schedule it. The work is one walk of
 /// the body and of its program.
 pub(super) fn lower(
@@ -265,6 +282,7 @@ pub(super) fn lower(
         ..Scope::default()
     };
     later.emitter.begin_body();
+    later.extent = body_extent(body, later.extent);
     let reference = if held {
         None
     } else {
@@ -305,14 +323,11 @@ pub(super) fn lower(
     if names_card {
         // A branch can hold the capture and the registration only as the
         // last step of the resolution.
-        let linear = scope.extent != super::super::bindings::Extent::Branch || scope.final_step;
+        let linear = scope.extent != Extent::Branch || scope.final_step;
         let bound = !unbound_facts
             && continuous.is_empty()
             && tokens.is_empty()
             && Inputs::of(&program, controller, 0).is_some()
-            && !program
-                .required_capabilities
-                .contains(&Capability::PlayerDecision)
             && !program
                 .required_capabilities
                 .contains(&Capability::CostPayment);
@@ -330,6 +345,15 @@ pub(super) fn lower(
         lowering.field("body", |lowering| {
             super::super::frame::ordered(lowering, body, &program)
         })?;
+        if program
+            .required_capabilities
+            .contains(&Capability::PlayerDecision)
+        {
+            let gap = NodeCapability::Engine("delayed trigger body with a decision or payment");
+            lowering.field("body", |lowering| {
+                super::super::frame::delayed_waits(lowering, body, &program, awaits, gap)
+            })?;
+        }
         super::super::event_successor::capture_for_later(scope);
         let step = crate::TriggerStep::from(boundary.step);
         scope.scheduled = Some(Box::new(super::super::group::scheduled_part(step, program)));
