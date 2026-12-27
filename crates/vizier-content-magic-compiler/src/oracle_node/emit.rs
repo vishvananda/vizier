@@ -879,6 +879,7 @@ impl Emitter {
                         | vizier_rules::ActionKind::DiscardChosen
                         | vizier_rules::ActionKind::AddResource
                         | vizier_rules::ActionKind::AddValidatedResource
+                        | vizier_rules::ActionKind::CreateDelayedTriggeredAbility
                 );
             }
             if matches!(operation, Operation::ProposeEvent { .. }) {
