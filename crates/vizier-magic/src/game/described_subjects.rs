@@ -321,6 +321,7 @@ impl<'a> Watcher<'a> {
                 // The defending player of an attacked planeswalker is its
                 // controller (rule 508.5).
                 AttackGroupDefenders::Controller
+                | AttackGroupDefenders::ControllerTogether
                 | AttackGroupDefenders::ControllersPlaneswalkers
                 | AttackGroupDefenders::ControllersPlaneswalkersTogether => {
                     self.controller == player
@@ -338,6 +339,7 @@ impl<'a> Watcher<'a> {
                 defenders,
                 AttackGroupDefenders::OpponentsTogether
                     | AttackGroupDefenders::ControllersPlaneswalkersTogether
+                    | AttackGroupDefenders::ControllerTogether
             );
             match groups
                 .iter_mut()

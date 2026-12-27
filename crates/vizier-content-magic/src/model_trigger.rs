@@ -202,6 +202,10 @@ pub enum AttackGroupDefenders {
     OpponentsTogether,
     /// One group for every attacked planeswalker of the controller together.
     ControllersPlaneswalkersTogether,
+    /// One group for the controller and every attacked planeswalker of the
+    /// controller together: "attacks you and/or one or more planeswalkers
+    /// you control" (rule 603.2c).
+    ControllerTogether,
 }
 
 impl AttackGroupDefenders {
@@ -215,6 +219,7 @@ impl AttackGroupDefenders {
             Self::ControllersPlaneswalkers => 23,
             Self::OpponentsTogether => 24,
             Self::ControllersPlaneswalkersTogether => 25,
+            Self::ControllerTogether => 26,
         }
     }
 
@@ -228,6 +233,7 @@ impl AttackGroupDefenders {
             23 => Some(Self::ControllersPlaneswalkers),
             24 => Some(Self::OpponentsTogether),
             25 => Some(Self::ControllersPlaneswalkersTogether),
+            26 => Some(Self::ControllerTogether),
             _ => None,
         }
     }
