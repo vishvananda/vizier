@@ -708,7 +708,7 @@ impl MagicEngine {
                 .collect();
         } else if self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
-            && let covered = self.blocks_offered_to(combat, viewer)
+            && let covered = self.blocks_declarable_by(combat, viewer)
             && !covered.is_empty()
         {
             // A player declares only the blocks that are theirs to declare.
