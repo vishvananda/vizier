@@ -22,9 +22,20 @@ enum Kept {
     /// opponent pays its tribute. It asks before it starts to resolve and has
     /// no program that could ask again.
     SpellEntry,
+    /// The "may" of an ability is asked before the ability starts to resolve
+    /// (rule 603.5), and the answer starts it.
+    UnstartedMay,
 }
 
 fn kept(engine: &MagicEngine, cursor: &InFlightAction) -> Option<Kept> {
+    if cursor.evaluation.is_none() {
+        let InFlightSubject::ResolutionAbility(object) = cursor.subject else {
+            return None;
+        };
+        return (engine.active_flow().stack.resolving.is_none()
+            && crate::game::optional_resolution::is_pending(engine, object))
+        .then_some(Kept::UnstartedMay);
+    }
     let request = cursor.evaluation.as_ref()?.requests.front()?;
     if super::discover::instruction(engine).is_some() {
         return matches!(cursor.stage, InFlightStage::ObjectChoice { .. })
@@ -65,11 +76,15 @@ pub(super) fn reask(
         return None;
     }
     let cursor = cursor.clone();
-    let mut evaluation = cursor.evaluation.clone()?;
-    forget_departed(engine, &mut evaluation, meta.player);
+    let mut evaluation = cursor.evaluation.clone();
+    if let Some(evaluation) = &mut evaluation {
+        forget_departed(engine, evaluation, meta.player);
+    }
     Some(match wait {
         Kept::Discover => offer_again(engine, meta, departure, object, cursor, evaluation),
-        Kept::SpellEntry => ask_spell_again(engine, meta, departure, cursor, evaluation),
+        Kept::SpellEntry | Kept::UnstartedMay => {
+            ask_unstarted_again(engine, meta, departure, cursor, evaluation)
+        }
     })
 }
 
@@ -88,7 +103,7 @@ fn offer_again(
     departure: &[MagicEventKind],
     object: ObjectId,
     cursor: InFlightAction,
-    evaluation: ProgramEvaluation,
+    evaluation: Option<ProgramEvaluation>,
 ) -> MagicOutcome {
     let mut plan: BoundaryPlan = super::resolution_prefix(engine, object);
     plan.before.extend_from_slice(departure);
@@ -114,19 +129,19 @@ fn offer_again(
         mana_abilities: Vec::new(),
         special_mana: Vec::new(),
         answers: ResolutionAnswers::from_cursor(&cursor),
-        evaluation: Some(evaluation),
+        evaluation,
     };
     engine.commit_resolution_pause(meta, RulesSource::Rule(RuleTag(104)), plan, decision)
 }
 
 /// Nothing resolves yet, so the departure commits by itself and the same
 /// question opens on the new state.
-fn ask_spell_again(
+fn ask_unstarted_again(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
     cursor: InFlightAction,
-    evaluation: ProgramEvaluation,
+    evaluation: Option<ProgramEvaluation>,
 ) -> MagicOutcome {
     let interrupted = engine.in_flight.take();
     let committed = engine.commit(meta, RulesSource::Rule(RuleTag(104)), departure.to_vec());
@@ -147,30 +162,27 @@ fn reopened(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     cursor: InFlightAction,
-    mut evaluation: ProgramEvaluation,
+    mut evaluation: Option<ProgramEvaluation>,
 ) -> Result<MagicOutcome, EngineFault> {
-    // The entry of a tribute is planned after the boundary that asks, with
-    // the answers that were given.
-    evaluation = super::entry_integer::departed::replayed(engine, cursor.subject, evaluation)?;
-    let devour = if let Some(EvaluationRequest::EntryDevour(request)) = evaluation.requests.front()
-    {
-        let (_, group) = super::devour::current(engine, cursor.subject.object(), request)?
-            .ok_or(EngineFault::InvalidInFlightChoices)?;
-        Some(group)
-    } else {
-        None
-    };
-    let stage = devour.map_or_else(
-        || cursor.stage.clone(),
-        |group| InFlightStage::ObjectGroupChoice {
-            source: group.source,
-            kind: group.kind,
-            minimum: group.minimum,
-            maximum: group.maximum,
-            ordered: group.ordered,
-            candidates: group.candidates,
-        },
-    );
+    let mut stage = cursor.stage;
+    if let Some(waiting) = evaluation.take() {
+        // The entry of a tribute is planned after the boundary that asks, with
+        // the answers that were given.
+        let waiting = super::entry_integer::departed::replayed(engine, cursor.subject, waiting)?;
+        if let Some(EvaluationRequest::EntryDevour(request)) = waiting.requests.front() {
+            let (_, group) = super::devour::current(engine, cursor.subject.object(), request)?
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
+            stage = InFlightStage::ObjectGroupChoice {
+                source: group.source,
+                kind: group.kind,
+                minimum: group.minimum,
+                maximum: group.maximum,
+                ordered: group.ordered,
+                candidates: group.candidates,
+            };
+        }
+        evaluation = Some(waiting);
+    }
     let mut next = InFlightAction::after_boundary(
         &engine.state,
         meta,
@@ -178,12 +190,17 @@ fn reopened(
         cursor.decision_player,
         stage,
     )?;
-    next.evaluation = Some(evaluation);
+    next.evaluation = evaluation;
     next.refresh_hash();
     engine.in_flight = Some(next);
     engine
         .pending_object_group_decision()
         .map(MagicOutcome::SuspendedObjectGroup)
+        .or_else(|| {
+            engine
+                .pending_object_choice_decision()
+                .map(MagicOutcome::SuspendedObjectChoice)
+        })
         .or_else(|| {
             engine
                 .pending_variable_decision()
