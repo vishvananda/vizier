@@ -58,6 +58,7 @@ impl RuntimeQueries for NoQueries {
         &self,
         _source: &TargetRef,
         permanent_types: &[PermanentType],
+        _next_only: bool,
     ) -> Option<i64> {
         permanent_types
             .contains(&PermanentType::Creature)

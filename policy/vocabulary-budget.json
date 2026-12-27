@@ -741,6 +741,15 @@
     },
     {
       "vocabulary": "QueryKind",
+      "variant": "ObjectDirectlyAboveSourceByCardTypeCount",
+      "operation": "Count the graveyard card one place nearer the top than the target card when it has a listed card type, at both checks of an intervening condition.",
+      "consumers": [
+        "Return a card from the graveyard when a creature card lies directly above it (Death Spark, Krovikan Horror).",
+        "Any later text that reads the neighbor of a card in an ordered graveyard."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
       "variant": "AbilityActionUntaken",
       "operation": "Whether the source of the resolving ability has not yet taken its once-each-turn action (rule 603.2h).",
       "consumers": [

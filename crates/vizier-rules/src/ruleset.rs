@@ -402,6 +402,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ObjectContinuouslyControlledBySinceTurnStart
         | QueryKind::ObjectContinuouslyControlledSinceTimestamp
         | QueryKind::ObjectsAboveSourceByCardTypeCount
+        | QueryKind::ObjectDirectlyAboveSourceByCardTypeCount
         | QueryKind::ObjectInRegion
         | QueryKind::ObjectInSet
         | QueryKind::TargetManaValue

@@ -519,6 +519,9 @@ tagged_kinds! {
         /// Whether the source of the resolving ability has not yet taken the
         /// action that the ability limits to once each turn (rule 603.2h).
         AbilityActionUntaken = 220,
+        /// Whether the graveyard card directly above the target card, one
+        /// place nearer the top, has a card type in the mask: one or zero.
+        ObjectDirectlyAboveSourceByCardTypeCount = 221,
         /// How often the resolving ability of this object has resolved this
         /// turn, the current resolution included (rule 608.2h).
         AbilityResolutionsThisTurn = 196,

@@ -2077,6 +2077,7 @@ impl RuntimeQueries for RulesQuery<'_> {
         &self,
         source: &crate::state::TargetRef,
         permanent_types: &[vizier_content_magic::PermanentType],
+        next_only: bool,
     ) -> Option<i64> {
         let crate::state::TargetRef::Object(object) = source else {
             return None;
@@ -2094,6 +2095,7 @@ impl RuntimeQueries for RulesQuery<'_> {
             self.characteristic_rules,
             source,
             permanent_types,
+            next_only,
         )
         .ok()
     }

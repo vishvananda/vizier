@@ -529,6 +529,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::PlayerCounterExtreme, 192),
         (QueryKind::ChosenAnchorWord, 193),
         (QueryKind::AbilityActionUntaken, 220),
+        (QueryKind::ObjectDirectlyAboveSourceByCardTypeCount, 221),
         (QueryKind::AbilityResolutionsThisTurn, 196),
         (QueryKind::AnnouncedShare, 147),
         (QueryKind::PermanentCastingMana, 197),

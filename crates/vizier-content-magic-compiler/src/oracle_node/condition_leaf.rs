@@ -643,6 +643,16 @@ pub(super) fn read(
             lowering, scope, value,
         ));
     }
+    if let ir::Condition::GraveyardDirectlyAbove {
+        card,
+        player,
+        above,
+    } = condition
+    {
+        return Some(super::graveyard_neighbor::directly_above(
+            lowering, scope, condition, card, player, above,
+        ));
+    }
     if matches!(condition, ir::Condition::ItsNight) {
         return Some(player_facts::night(lowering, scope, condition));
     }
