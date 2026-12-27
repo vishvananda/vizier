@@ -321,6 +321,9 @@ impl<'a> UntapQuery<'a> {
                     && !super::live_rules::keeps_tapped_in_named_step(self.rules, *object, active)
             };
             if untaps {
+                // "During its controller's untap step": an untap in the
+                // step of another player is not replaced.
+                let controllers_step = self.rules.controller(*object) == Some(active);
                 let replacement = restrictions.iter().find_map(|restriction| {
                     let StaticRestriction::DoesNotUntapDuringControllersUntapStep {
                         subject: UntapRestrictionSubject::PermanentsWithCounter { counter },
@@ -334,7 +337,7 @@ impl<'a> UntapQuery<'a> {
                         .object(*object)
                         .and_then(|value| value.counters.get(&kind).copied())
                         .unwrap_or(CheckedI64::ZERO);
-                    (count.get() > 0).then_some((kind, count))
+                    (controllers_step && count.get() > 0).then_some((kind, count))
                 });
                 if let Some((counter, count)) = replacement {
                     mutations.push(MagicEventKind::ObjectCounterChanged {
