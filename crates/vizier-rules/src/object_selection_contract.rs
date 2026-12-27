@@ -83,6 +83,11 @@ pub const PERFORMED_COUNTERS_PUT_CAPTURE: u16 = 65_461;
 /// number that a move of counters took with it (rule 122.5).
 pub const PERFORMED_COUNTERS_TAKEN_CAPTURE: u16 = 65_462;
 
+/// The players who were dealt damage, and the players who gained life,
+/// during this resolution. Each set names a player once.
+pub const PERFORMED_DAMAGED_PLAYERS_CAPTURE: u16 = 65_437;
+pub const PERFORMED_GAINERS_CAPTURE: u16 = 65_438;
+
 /// The objects that were put into a library, and into a hand.
 pub const PERFORMED_LIBRARY_ARRIVALS_CAPTURE: u16 = 65_446;
 pub const PERFORMED_HAND_ARRIVALS_CAPTURE: u16 = 65_447;
@@ -142,6 +147,8 @@ pub const fn performed_total_capture(tag: u16) -> bool {
                 | PERFORMED_COUNTERED_CAPTURE
                 | PERFORMED_COUNTERS_PUT_CAPTURE
                 | PERFORMED_COUNTERS_TAKEN_CAPTURE
+                | PERFORMED_DAMAGED_PLAYERS_CAPTURE
+                | PERFORMED_GAINERS_CAPTURE
                 | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
                 | PERFORMED_HAND_ARRIVALS_CAPTURE
         )
@@ -193,6 +200,8 @@ const _: () = {
         PERFORMED_COUNTERED_CAPTURE,
         PERFORMED_COUNTERS_PUT_CAPTURE,
         PERFORMED_COUNTERS_TAKEN_CAPTURE,
+        PERFORMED_DAMAGED_PLAYERS_CAPTURE,
+        PERFORMED_GAINERS_CAPTURE,
         PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
         PERFORMED_HAND_ARRIVALS_CAPTURE,
         PERFORMED_ARRIVALS_CAPTURE,
