@@ -102,6 +102,28 @@ fn a_hand_that_nobody_revealed_is_not_a_public_choice() {
 }
 
 #[test]
+fn a_named_chooser_sees_their_own_hand_but_two_opponents_are_not_one() {
+    let opponent = serde_json::json!({"kind":"OneOf","args":{
+        "kind":"OpponentsOf","args":{"kind":"AbilityController"}}});
+    let offered = |player: serde_json::Value| {
+        let hand: ir::ObjectSet = serde_json::from_value(serde_json::json!({
+            "kind":"Zone","args":{
+                "scope":{"Players":{"players":{"kind":"One","args":player},"zone":"Hand"}},
+                "kind":"Card","filter":{"kind":"Any"}}}))
+        .unwrap();
+        let player: ir::PlayerRef = serde_json::from_value(player).unwrap();
+        let mut lowering = Lowering::default();
+        let mut scope = Scope::default();
+        let Ok(chooser) = choose_domain::chooser(&mut lowering, &mut scope, &player) else {
+            return false;
+        };
+        choose_domain::candidates(&mut lowering, &mut scope, chooser, &hand).is_ok()
+    };
+    assert!(offered(serde_json::json!({"kind":"Active"})));
+    assert!(!offered(opponent));
+}
+
+#[test]
 fn a_random_choice_is_drawn_by_the_game() {
     let text = "{T}: Choose a creature card at random from target opponent's graveyard. Put that card onto the battlefield under your control.";
     let card = compiled("Creature \u{2014} Angel", text);
