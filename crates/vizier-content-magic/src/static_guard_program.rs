@@ -8,7 +8,8 @@
 
 use vizier_rules::{
     KeywordFamilyFact, ObjectMeasure, ObjectNumber, ObjectPredicate, ObjectRelationKind,
-    ObjectStateFact, Operation, Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
+    ObjectStateFact, Operation, Program, ProgramKind, QueryKind, RegionKind, Register,
+    SelectorKind, ValueType,
 };
 
 use crate::StaticOperation;
@@ -323,6 +324,8 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
                 // the guard is public, not the card that it reads.
                 | SelectorKind::TopObjectsInRegion
                 | SelectorKind::ObjectsInGraveyardsOfPlayers
+                // A union of sets that the guard already reads.
+                | SelectorKind::ObjectSetUnion
                 | SelectorKind::PlayersInTurnOrder
                 // The record of exiled cards is game state.
                 | SelectorKind::ObjectsExiledWithObject
@@ -337,7 +340,8 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
                     // A card outside the battlefield has its power and
                     // toughness whatever the layers of a permanent say.
                     || matches!(number, ObjectNumber::Power | ObjectNumber::Toughness)
-                        && of_the_record(operations, *objects)
+                        && (of_the_record(operations, *objects)
+                            || in_graveyards(operations, *objects))
             }
             // Layers 1 to 5 set names, types and colors (rule 613.1), and
             // counters are game state.
@@ -350,6 +354,42 @@ fn settled(operations: &[Operation], reading: Reading) -> bool {
         } => settled(then_operations, reading) && settled(else_operations, reading),
         Operation::ForEach { operations, .. } => settled(operations, reading),
         _ => false,
+    })
+}
+
+/// Whether every object of `set` is a card in a graveyard.
+fn in_graveyards(operations: &[Operation], set: Register) -> bool {
+    operations.iter().any(|operation| match operation {
+        Operation::Select {
+            out,
+            selector,
+            inputs,
+            ..
+        } => {
+            *out == set
+                && (*selector == SelectorKind::ObjectsInGraveyardsOfPlayers
+                    || *selector == SelectorKind::ObjectsInRegion
+                        && inputs
+                            .first()
+                            .is_some_and(|region| is_graveyard(operations, *region)))
+        }
+        Operation::SelectMatching { out, objects, .. } => {
+            *out == set && in_graveyards(operations, *objects)
+        }
+        _ => false,
+    })
+}
+
+fn is_graveyard(operations: &[Operation], region: Register) -> bool {
+    operations.iter().any(|operation| {
+        matches!(
+            operation,
+            Operation::ResolveRegion {
+                out,
+                kind: RegionKind::Graveyard,
+                ..
+            } if *out == region
+        )
     })
 }
 
@@ -370,7 +410,8 @@ fn of_the_record(operations: &[Operation], set: Register) -> bool {
                             .is_some_and(|part| of_the_record(operations, *part)))
         }
         Operation::SelectMatching { out, objects, .. } => {
-            *out == set && of_the_record(operations, *objects)
+            *out == set
+                && (of_the_record(operations, *objects) || in_graveyards(operations, *objects))
         }
         _ => false,
     })
