@@ -520,18 +520,20 @@ pub(super) fn validate(
 ) -> Result<(), EngineFault> {
     validate_instruction(engine, request)?;
     group(engine, cursor)?;
-    let rebuilt = rebuild(
+    let mut rebuilt = rebuild(
         engine,
         cursor.subject.object(),
         cursor.decision_player,
         &cursor.object_group_selections,
     )?
     .0;
-    if !cursor
-        .evaluation
-        .as_ref()
-        .is_some_and(|waiting| super::same_pending(engine, &rebuilt, waiting))
-    {
+    let Some(waiting) = cursor.evaluation.as_ref() else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    // A replaced draw asks from a body, and the answers do not change what
+    // called the body.
+    rebuilt.caller.clone_from(&waiting.caller);
+    if !super::same_pending(engine, &rebuilt, waiting) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(())
@@ -671,6 +673,7 @@ fn surviving(
         .map(|answer| (answer.player, answer.objects.clone()))
         .collect::<BTreeMap<_, _>>();
     let mut evaluation = initial(view, object, waiting.mode_ordinal)?;
+    evaluation.caller.clone_from(&waiting.caller);
     // The permanents and cards of the player who left are no candidates (rule
     // 800.4a).
     if let Some(EvaluationRequest::PlayersObjectSelection(request)) =
