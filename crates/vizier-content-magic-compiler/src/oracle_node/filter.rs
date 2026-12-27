@@ -1774,10 +1774,12 @@ fn same_object(
             input: inputs.index(Input::Register(set)),
         });
     }
-    // An unattached source has no "equipped creature", and the candidate is
-    // then none of it.
-    // A static value and a live condition read the host themselves.
+    // An unattached source has no "equipped creature". A conjunction with
+    // that test then selects nothing, but an alternative or a negation must
+    // still test the candidate. A static value and a live condition read the
+    // host themselves.
     if inputs.reads.computed
+        && !inputs.conjunctive
         && !scope.static_value
         && !scope.live_condition
         && let ir::ObjectRef::AttachedTo(attachment)
