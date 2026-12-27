@@ -1,9 +1,12 @@
 //! A bound discover action suspends the interpreter during ordinary casting.
 use super::Step;
-use crate::game::command::{BoundaryPlan, InitialPlan};
+use crate::game::command::{BoundaryPlan, InitialPlan, ResolutionAnswers, ResolutionDecision};
 use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{CauseRef, DiscoverInstruction, EvaluationRequest, ProgramEvaluation};
+use crate::state::{
+    CauseRef, DiscoverInstruction, EvaluationRequest, MagicEventKind, ProgramEvaluation, RuleTag,
+    RulesSource,
+};
 use vizier_core::ObjectId;
 use vizier_rules::{ActionKind, Operation};
 
@@ -239,4 +242,53 @@ fn rebuild_staged(
             limit: *limit,
         }));
     Ok(Some(evaluation))
+}
+
+/// A player leaves while the discovered card of another player is offered.
+/// The cards are exiled already, so the departure commits and the same card
+/// is offered again. To run the instruction again would exile more cards and
+/// lose the offer (rules 701.57a and 800.4a). Work: one staged departure.
+pub(super) fn offer_stays(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+) -> Option<MagicOutcome> {
+    instruction(engine)?;
+    let cursor = engine.in_flight.as_ref()?;
+    let object = engine.active_flow().stack.live_resolving()?;
+    if cursor.decision_player == meta.player
+        || engine.rules_query().controller(object) == Some(meta.player)
+        || cursor.address != engine.state.active_flow_address()
+        || !matches!(cursor.stage, InFlightStage::ObjectChoice { .. })
+    {
+        return None;
+    }
+    let cursor = cursor.clone();
+    let mut plan = super::resolution_prefix(engine, object);
+    plan.before.extend_from_slice(departure);
+    let cause = CauseRef::Command(meta.command_id);
+    let candidates =
+        super::departure::preview_departure(engine, object, cause, &plan).and_then(|state| {
+            engine.query_staged_state(state, |view| {
+                crate::game::cascade::current_candidates(view, object)
+                    .ok_or(EngineFault::ProgramEvaluation)
+            })
+        });
+    let candidates = match candidates {
+        Ok(candidates) => candidates,
+        Err(error) => return Some(crate::game::command::faulted(error)),
+    };
+    let decision = ResolutionDecision {
+        subject: cursor.subject,
+        player: cursor.decision_player,
+        stage: InFlightStage::ObjectChoice {
+            candidates,
+            chosen: Vec::new(),
+        },
+        mana_abilities: Vec::new(),
+        special_mana: Vec::new(),
+        answers: ResolutionAnswers::from_cursor(&cursor),
+        evaluation: cursor.evaluation,
+    };
+    Some(engine.commit_resolution_pause(meta, RulesSource::Rule(RuleTag(104)), plan, decision))
 }

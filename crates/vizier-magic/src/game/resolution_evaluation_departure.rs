@@ -18,8 +18,9 @@ pub(in crate::game) fn concede(
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
 ) -> Option<MagicOutcome> {
-    if let Some(outcome) =
-        copy_departure(engine, meta, departure).or_else(|| concede_reveal(engine, meta, departure))
+    if let Some(outcome) = copy_departure(engine, meta, departure)
+        .or_else(|| concede_reveal(engine, meta, departure))
+        .or_else(|| super::discover::offer_stays(engine, meta, departure))
     {
         return Some(outcome);
     }
