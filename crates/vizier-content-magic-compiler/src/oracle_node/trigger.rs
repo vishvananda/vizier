@@ -975,7 +975,16 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             condition,
         } => match event_state::filtered_attack(inner, condition) {
             Some(trigger) => Ok(trigger),
-            None => super::event_condition::filtered(lowering, event, inner, condition),
+            None => match own_turn(inner, condition) {
+                // "At end of combat on your turn" is that step of the turns
+                // whose active player is the controller.
+                Some(point) => turn(
+                    lowering,
+                    point,
+                    &ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                ),
+                None => super::event_condition::filtered(lowering, event, inner, condition),
+            },
         },
         ir::EventSpec::ZoneChangeFromElsewhere {
             objects,
@@ -2440,6 +2449,23 @@ fn caster_scope(lowering: &Lowering, players: &ir::PlayerSet) -> Option<TriggerC
 pub(super) fn observes_attached_step(trigger: &NodeTrigger) -> bool {
     trigger.spec.event == crate::TriggerEventKind::StepOrPhase
         && trigger.spec.subject == crate::TriggerSubject::AttachedObject
+}
+
+/// The step or phase of every turn that `condition` narrows to the turns of
+/// the ability's controller.
+fn own_turn<'a>(event: &'a ir::EventSpec, condition: &ir::Condition) -> Option<&'a ir::TurnPoint> {
+    if let ir::EventSpec::Turn {
+        point,
+        players: ir::PlayerSet::All,
+    } = event
+        && matches!(
+            condition,
+            ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController)
+        )
+    {
+        return Some(point);
+    }
+    None
 }
 
 fn turn(
