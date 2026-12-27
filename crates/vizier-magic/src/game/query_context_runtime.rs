@@ -639,6 +639,14 @@ impl RuntimeQueries for RulesQuery<'_> {
         RuntimeLookup::Present(able.cloned().collect())
     }
 
+    fn attached_to_departed(
+        &self,
+        candidate: &ObjectReference,
+        host: &ObjectReference,
+    ) -> Option<bool> {
+        RulesQuery::attached_to_departed(self, candidate, host)
+    }
+
     fn attached_object(&self, source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         let Some(attached) = attached_object_for_reference(*self, source) else {
             return RuntimeLookup::from_complete(self.retired_attached_object(source));

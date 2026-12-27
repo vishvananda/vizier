@@ -722,10 +722,10 @@ fn described_host(
     Ok(all([controller, described]))
 }
 
-/// The engine reads an attachment as it is now. When a program performs the
-/// read, a source that left, or a target that an earlier instruction moved,
-/// needs the attachments it had as it left (rule 608.2h). A static count
-/// reads a source that is on the battlefield.
+/// The engine reads an attachment as it is now. A target that an earlier
+/// instruction moved needs the attachments it had as it left (rule 608.2h),
+/// which no reader of a target gives. A static count reads a source that is
+/// on the battlefield.
 fn host_object_is_current(
     lowering: &mut Lowering,
     scope: &Scope,
@@ -746,6 +746,11 @@ fn host_object_is_current(
             .loop_object
             .is_some_and(|(binding, _)| binding == id.0)
     {
+        return Ok(());
+    }
+    // The engine reads what a departed source, or the other creature of a
+    // block, had attached as it left.
+    if matches!(object, ir::ObjectRef::Source | ir::ObjectRef::BlockPair(_)) {
         return Ok(());
     }
     if !matches!(object, ir::ObjectRef::Target { .. }) {

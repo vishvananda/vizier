@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.kitsune-mystic-one-aura";
+case = "With one Aura Kitsune Mystic does not flip at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kitsune Mystic // Autumn-Tail, Kitsune Sage"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "b269770d-2b48-4314-a1b8-0d79beb879a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $one { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one targeting $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

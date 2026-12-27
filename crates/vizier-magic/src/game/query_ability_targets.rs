@@ -193,6 +193,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::attached_object(&self.query, source)
     }
 
+    fn attached_to_departed(
+        &self,
+        candidate: &ObjectReference,
+        host: &ObjectReference,
+    ) -> Option<bool> {
+        RuntimeQueries::attached_to_departed(&self.query, candidate, host)
+    }
+
     fn chosen_object(
         &self,
         source: &ObjectReference,
