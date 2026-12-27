@@ -471,7 +471,19 @@ const fn arrival_effect(operation: &Operation) -> bool {
 
 /// Whether an entry begins at this instruction.
 fn enters(operation: &Operation) -> bool {
-    arrival_effect(operation) || proposes(operation)
+    arrival_effect(operation) || proposes(operation) || enters_attacking(operation)
+}
+
+/// A move that puts a permanent onto the battlefield attacking. Its
+/// controller chooses the defender when there are several (rule 508.4).
+fn enters_attacking(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::PutAttackingWithChoice,
+            ..
+        }
+    )
 }
 
 /// Whether the resolution proposes an event at this instruction. A group of
