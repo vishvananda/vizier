@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.sets67.token_copy_of_nissa";
+case = "A token that is a copy of Nissa was not cast and has no loyalty, so it is gone also when its controller keeps it under the legend rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["107.3", "306.5b", "704.3", "704.5i", "704.5j", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fdb96b5c-ecac-4db3-8b9a-24f824149f91" as $n { owner = A; zone = hand; }
+  card oracle "3a646245-b8b7-4f91-a312-d5eea9a9e49a" as $rep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A cast $n choosing { variable x = 3; };
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $rep choice 0 = $n;
+  A pass priority;
+  B pass priority;
+  A choose for $n choice 0 = $created_token_1;
+}

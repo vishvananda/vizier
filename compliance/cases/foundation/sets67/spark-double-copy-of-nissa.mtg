@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets67.spark_double_copy_of_nissa";
+case = "A Spark Double that copies Nissa was not cast with X, so Nissa has only the added loyalty counter and no legend rule removes her";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["107.3", "306.5b", "707.2", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "fdb96b5c-ecac-4db3-8b9a-24f824149f91" as $n { owner = A; zone = hand; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $spark { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $n choosing { variable x = 2; };
+  A cast $spark;
+  A choose for $spark choice 0 = $n;
+}
