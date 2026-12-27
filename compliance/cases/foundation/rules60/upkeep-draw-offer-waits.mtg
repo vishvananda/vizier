@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules60.upkeep_draw_offer_waits";
+case = "The offer to draw for two age counters waits while a third player concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60", "persistence:rules60-upkeep_draw_offer_waits"];
+covers = ["702.24a", "800.4a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B, C]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player C { life = 20; }
+  card oracle "451e35dd-e0b5-4157-8511-bacb315e19bd" as $vortex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"age": 1}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; }
+}
+
+actions {
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  C concede;
+  A choose for $vortex choice 0 = true;
+}

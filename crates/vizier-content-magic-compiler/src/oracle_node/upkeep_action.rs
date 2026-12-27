@@ -152,14 +152,19 @@ fn at_least_one(scope: &mut Scope, value: Register) -> Register {
     out
 }
 
-/// "Cumulative upkeep—Discard a card": one discard of as many cards as the
-/// permanent has age counters, paid as a whole or not at all (rules 118.3
-/// and 702.24a). The count is read once, so it is stated as one payment.
-pub(super) fn discard(
-    lowering: &mut Lowering,
-    count: i64,
-    filter: &ir::ObjectFilter,
-) -> Lowered<NodeAbility> {
+/// A cumulative upkeep that is a number of cards.
+#[derive(Clone, Copy)]
+pub(super) enum Cards<'a> {
+    Discard(&'a ir::ObjectFilter),
+    /// A draw can be chosen also with an empty library (rule 121.3).
+    Draw,
+}
+
+/// "Cumulative upkeep—Discard a card" or "Draw a card": one payment of as
+/// many cards as the permanent has age counters, paid as a whole or not at
+/// all (rules 118.3 and 702.24a). The count is read once, so it is stated as
+/// one payment.
+pub(super) fn cards(lowering: &mut Lowering, count: i64, act: Cards<'_>) -> Lowered<NodeAbility> {
     let mut scope = Scope {
         resolution: Resolution::Triggered,
         bindings: Bindings::with_source(),
@@ -190,10 +195,13 @@ pub(super) fn discard(
         operation: ir::Operation::PayCost {
             player: ir::PlayerRef::AbilityController,
             cost: ir::Cost {
-                parts: vec![ir::CostPart::Discard {
-                    count: cards,
-                    filter: filter.clone(),
-                    random: false,
+                parts: vec![match act {
+                    Cards::Discard(filter) => ir::CostPart::Discard {
+                        count: cards,
+                        filter: filter.clone(),
+                        random: false,
+                    },
+                    Cards::Draw => ir::CostPart::Draw { count: cards },
                 }],
             },
             optional: true,
