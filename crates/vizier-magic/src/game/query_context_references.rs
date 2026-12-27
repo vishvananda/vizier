@@ -1,5 +1,7 @@
 use super::RulesQuery;
-use crate::state::ObjectReference;
+use crate::state::{LastKnownId, ObjectReference, RelationEndpoint, RelationKind};
+use vizier_core::PlayerId;
+use vizier_rules::AttackedKind;
 
 impl<'a> RulesQuery<'a> {
     /// Recover an attachment lost while reducing the same simultaneous departure.
@@ -55,6 +57,36 @@ impl<'a> RulesQuery<'a> {
             to: crate::state::RelationEndpoint::Object(snapshot.object.id),
         };
         Some(snapshot.relations.contains(&kept))
+    }
+
+    /// Whether a departed creature was attacking the player that `defender`
+    /// names (rule 608.2h). Its snapshot keeps the player that it attacked and
+    /// its defending player. It keeps no planeswalker or battle, so those
+    /// kinds are not held.
+    pub(in crate::game) fn departed_attacked_player(
+        &self,
+        departed: LastKnownId,
+        defender: AttackedKind,
+        player: PlayerId,
+    ) -> Option<bool> {
+        let mut relations = self.last_known(departed)?.relations.iter();
+        Some(relations.any(|relation| {
+            let RelationEndpoint::Player(to) = relation.to else {
+                return false;
+            };
+            let attacked = relation.kind == RelationKind::AttackingPlayer;
+            match defender {
+                AttackedKind::Player => attacked && to == player,
+                AttackedKind::AnyPlayer => attacked,
+                AttackedKind::OpponentPlayer => attacked && self.players_are_opponents(player, to),
+                AttackedKind::DefendingPlayer => {
+                    relation.kind == RelationKind::CombatAttacking && to == player
+                }
+                AttackedKind::PlayerOrPlaneswalker
+                | AttackedKind::OpponentPlayerOrPlaneswalker
+                | AttackedKind::Battle => false,
+            }
+        }))
     }
 
     pub(in crate::game) fn controlled_snow_land_count(

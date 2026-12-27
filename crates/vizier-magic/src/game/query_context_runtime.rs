@@ -1137,8 +1137,11 @@ impl RuntimeQueries for RulesQuery<'_> {
         use crate::state::DefenderRef;
         use vizier_rules::AttackedKind;
         self.reference_object(object)?;
-        let ObjectReference::Live(object) = object else {
-            return Some(false);
+        let object = match object {
+            ObjectReference::Live(object) => object,
+            ObjectReference::LastKnown(id) => {
+                return self.departed_attacked_player(*id, defender, player);
+            }
         };
         let Some(assignment) = self.active_flow().combat.as_ref().and_then(|combat| {
             combat
