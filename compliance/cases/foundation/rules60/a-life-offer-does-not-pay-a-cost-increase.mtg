@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules60.a_life_offer_does_not_pay_a_cost_increase";
+case = "A spell cast for life cannot leave a cost increase unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60"];
+covers = ["118.9d", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $anthem choosing { mode_group 1 = [mode 701600]; };
+}

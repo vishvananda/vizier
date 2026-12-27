@@ -130,10 +130,13 @@ impl MagicEngine {
         } else {
             super::play_grant::life_price(self, subject).unwrap_or(0)
         };
+        // An offered cost has one way to pay, and its life is part of it
+        // (rule 118.9).
+        let offered = super::offered_cost::cost_of(&self.pack, choices).is_some();
         Some(
             self.spell_payment_options(subject, choices)?
                 .into_iter()
-                .filter(|option| option.life == mandatory_life)
+                .filter(|option| offered || option.life == mandatory_life)
                 .map(|option| option.requirements)
                 .collect(),
         )

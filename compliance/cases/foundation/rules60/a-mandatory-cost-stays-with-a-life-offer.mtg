@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules60.a_mandatory_cost_stays_with_a_life_offer";
+case = "A spell cast for life still pays its additional cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rules60"];
+covers = ["118.9d", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4fb97b5-0d4a-4c9a-bd51-42ff723b5854" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura choosing { mode_group 1 = [mode 701600]; sacrifice = $mine; target_group 1 = [$theirs]; };
+}
