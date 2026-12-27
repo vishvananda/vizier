@@ -494,6 +494,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::ImmediateSuccessor, 93),
         (QueryKind::AttachedObject, 94),
         (QueryKind::AttachedObjects, 124),
+        (QueryKind::SacrificeableObjects, 125),
         (QueryKind::ObjectReferenceCounterCount, 95),
         (QueryKind::ImmediateSuccessorInRegion, 96),
         (QueryKind::ResolvingSourceCounterCount, 97),

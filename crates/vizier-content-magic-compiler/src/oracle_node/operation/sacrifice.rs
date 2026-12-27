@@ -5,7 +5,7 @@ use super::{
 };
 use crate::oracle_node::each_player_choice::{self, CountBound};
 use crate::oracle_node::{filter, object_refs};
-use vizier_rules::{ChoosingPlayers, ObjectPredicate};
+use vizier_rules::{Capability, ChoosingPlayers, ObjectPredicate, Operation, QueryKind, ValueType};
 
 pub(super) fn sacrifice(
     lowering: &mut Lowering,
@@ -904,7 +904,7 @@ fn chosen_sacrifice(
     // Rule 701.21a. A player sacrifices only a permanent they control, and a
     // player with none is not asked.
     let candidates = if group.is_some() {
-        matching
+        sacrificeable(scope, matching)
     } else {
         under_control(lowering, scope, chooser, (matching, maximum))?
     };
@@ -953,7 +953,25 @@ fn under_control(
         inputs: vec![filter::Input::Register(player)],
         zone: None,
     };
-    objects::select_matching(lowering, scope, matching, maximum, controlled)
+    let able = sacrificeable(scope, matching);
+    objects::select_matching(lowering, scope, able, maximum, controlled)
+}
+
+/// The members that the resolving spell or ability can make their
+/// controllers sacrifice. A permanent that can't be sacrificed is no choice
+/// (rule 101.2).
+pub(in crate::oracle_node) fn sacrificeable(
+    scope: &mut Scope,
+    objects: super::Register,
+) -> super::Register {
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::SacrificeableObjects,
+        inputs: vec![objects],
+    });
+    out
 }
 
 /// The same choice and batch by a described set of players, such as those

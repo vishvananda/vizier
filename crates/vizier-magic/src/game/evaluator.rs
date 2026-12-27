@@ -626,6 +626,15 @@ fn evaluate_query(
                 return Err(EvaluationError::UnavailableStateQuery(kind));
             }
         }
+    } else if kind == QueryKind::SacrificeableObjects {
+        let [objects] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        let objects = object_set_value(registers, objects.index)?;
+        let RuntimeLookup::Present(able) = queries.sacrificeable(objects) else {
+            return Err(EvaluationError::UnavailableStateQuery(kind));
+        };
+        registers.insert(out.index, RuntimeValue::ObjectSet(able));
     } else if kind == QueryKind::AttachedObject
         || kind == QueryKind::ChosenObject
         || kind == QueryKind::AttachedObjects

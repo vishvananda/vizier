@@ -1452,6 +1452,15 @@
     },
     {
       "vocabulary": "QueryKind",
+      "variant": "SacrificeableObjects",
+      "operation": "The permanents of a set that the resolving spell or ability can make their controllers sacrifice (rules 101.2 and 701.21a).",
+      "consumers": [
+        "A choice of what to sacrifice offers these permanents alone (`oracle_node/operation/sacrifice.rs`).",
+        "\"Each opponent who can't\" gathers the players who have none of them (`oracle_node/accepted_payment.rs`)."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
       "variant": "AttachedObjects",
       "operation": "The permanent that a permanent is attached to, as a set of at most one that is empty while it is attached to nothing (rules 608.2h and 609.3).",
       "consumers": [

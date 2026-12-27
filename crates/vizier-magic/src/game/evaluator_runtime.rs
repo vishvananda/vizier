@@ -551,6 +551,12 @@ pub(in crate::game) trait RuntimeQueries {
     fn cards_exiled_with(&self, _source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         None
     }
+    /// The permanents that the resolving spell or ability can make their
+    /// controllers sacrifice (rule 101.2).
+    fn sacrificeable(&self, _objects: &[ObjectReference]) -> RuntimeLookup<Vec<ObjectReference>> {
+        RuntimeLookup::Unavailable
+    }
+
     fn attached_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
     }
