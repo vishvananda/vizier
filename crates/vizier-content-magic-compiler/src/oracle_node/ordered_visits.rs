@@ -23,7 +23,10 @@ pub(super) fn lower(
     binding: u32,
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
-    if !(takes_a_shared_card(body) || draws_up_to(body, binding)) {
+    if !(takes_a_shared_card(body)
+        || draws_up_to(body, binding)
+        || counts_on_own_new_token(body, binding))
+    {
         return None;
     }
     // A move of a visit can report its arrival to that visit.
@@ -63,4 +66,31 @@ fn draws_up_to(body: &ir::Program, binding: u32) -> bool {
             ..
         }] if player.0 == binding
     )
+}
+
+/// The visited player creates tokens, and counters go on those. Nobody
+/// chooses between the visits, so no player sees one creation without the
+/// others, and each visit reads the number of its own player.
+fn counts_on_own_new_token(body: &ir::Program, binding: u32) -> bool {
+    let [
+        ir::Instruction::Effect {
+            result: created,
+            operation:
+                ir::Operation::CreateTokens {
+                    players: ir::PlayerSet::One(ir::PlayerRef::Bound(player)),
+                    ..
+                },
+        },
+        ir::Instruction::Effect {
+            operation: ir::Operation::PutCounters { placements },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return false;
+    };
+    player.0 == binding
+        && matches!(placements.as_slice(), [placement]
+            if matches!(&placement.recipients,
+                ir::Recipients::Objects(ir::ObjectSet::Created(set)) if set.0 == created.0))
 }
