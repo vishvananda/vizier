@@ -137,3 +137,13 @@ fn a_sacrificed_permanent_is_measured_beside_a_target() {
         );
     }
 }
+
+#[test]
+fn a_declaration_of_an_exact_number_of_attackers_is_read() {
+    for text in [
+        "When you attack with exactly two creatures, draw a card.",
+        "When you attack with exactly three creatures, draw a card.",
+    ] {
+        assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
+    }
+}

@@ -357,7 +357,7 @@ fn unchanged_by_event(condition: &ir::Condition) -> bool {
     )
 }
 
-fn attach(spec: &mut TriggerSpec, condition: Box<Program>) {
+pub(super) fn attach(spec: &mut TriggerSpec, condition: Box<Program>) {
     let observation = spec.observation_condition.take().map(Box::new);
     spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
         condition,
@@ -365,7 +365,7 @@ fn attach(spec: &mut TriggerSpec, condition: Box<Program>) {
     });
 }
 
-fn take(spec: &mut TriggerSpec) -> Option<Box<Program>> {
+pub(super) fn take(spec: &mut TriggerSpec) -> Option<Box<Program>> {
     let Some(TriggerObservationCondition::AtEvent {
         condition,
         observation,
