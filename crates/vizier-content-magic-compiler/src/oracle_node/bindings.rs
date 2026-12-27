@@ -857,6 +857,8 @@ pub struct Scope {
     pub(super) searched_owners: BTreeMap<u32, ir::PlayerRef>,
     /// The one card that each result moved to a hidden zone, as it was.
     pub(super) hidden_moves: BTreeMap<u32, Register>,
+    /// A choice of one of two targets, and the move of the chosen one.
+    pub(super) pairs: super::target_pair::Pairs,
     /// The results that exiled an announced permanent or spell.
     pub(super) moved_permanents: std::collections::BTreeSet<u32>,
     pub(super) moved_targets: BTreeMap<u32, super::object_condition::Moved>,

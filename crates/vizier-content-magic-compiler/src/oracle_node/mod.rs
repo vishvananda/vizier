@@ -706,6 +706,7 @@ mod target_count_gap;
 mod target_division;
 mod target_groups;
 mod target_offers;
+mod target_pair;
 mod target_player;
 mod target_relations;
 mod targeted_players;

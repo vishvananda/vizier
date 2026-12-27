@@ -234,6 +234,7 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         scope.swept.insert(result, count);
     }
     note_departure(scope, operation, mark);
+    super::target_pair::note(scope, result, operation);
     // "Return that card to your hand": a later number about the chosen card
     // reads it as it was, also under the result of the choice.
     if let ir::Operation::Move {
@@ -329,7 +330,8 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
                 found_to_hand: true,
                 ..
             }
-        ) && chosen_hand_cards(&made).is_some_and(|(_, maximum)| maximum == 1);
+        ) && chosen_hand_cards(&made).is_some_and(|(_, maximum)| maximum == 1)
+        || super::target_pair::one_left(scope, operation);
     let before_one = matches!(
         operation,
         ir::Operation::Move { objects, .. } | ir::Operation::Destroy { objects, .. }
