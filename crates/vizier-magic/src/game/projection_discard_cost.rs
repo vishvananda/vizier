@@ -485,8 +485,11 @@ impl MagicEngine {
         };
         let selected = &ability.choices.ordered_objects;
         match cost {
+            // An exiled card is face up (rule 406.3), so it is as public as a
+            // discarded one.
             AdditionalCostDefinition::DiscardChosenCard
-            | AdditionalCostDefinition::DiscardCard { .. } => {
+            | AdditionalCostDefinition::DiscardCard { .. }
+            | AdditionalCostDefinition::ExileCardFromHand { count: 1, .. } => {
                 selected == &[ObjectReference::LastKnown(id)]
             }
             AdditionalCostDefinition::DiscardPermanentsOfType {

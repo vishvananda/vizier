@@ -26,6 +26,9 @@ pub(super) enum PaidObject {
     /// One controlled creature exiled as the named casting cost.
     CastingExileCreature(u32),
     ExiledCard,
+    /// The card that the activation cost exiled from the hand, by the part of
+    /// the cost. Only a comparison reads it, as it was paid.
+    HandCard(u32),
     Discard(u32),
     /// One object that a cost chooses and that only a characteristic read
     /// consumes: tapped, discarded by card type, or exiled from a graveyard.
@@ -139,6 +142,9 @@ impl PaidObject {
             && matches!(cost.parts.as_slice(), [ir::CostPart::Move { .. }])
         {
             return Some(Self::ExiledCard);
+        }
+        if let Some(index) = hand_card(activation, cost) {
+            return Some(Self::HandCard(index));
         }
         if let Some(index) = value_only(activation, cost) {
             return Some(Self::ValueOnly(index));
@@ -430,6 +436,52 @@ fn activation_set(activation: &NodeActivation, cost: &ir::Cost) -> Option<PaidOb
     })
 }
 
+/// The component of the part that exiles one card of any kind from the hand.
+fn hand_card(activation: &NodeActivation, cost: &ir::Cost) -> Option<u32> {
+    let [
+        AdditionalCostSpec::Extension(crate::AdditionalCostExtension::ExileCardFromHand {
+            color: None,
+            mana_value_x: false,
+        }),
+    ] = activation.additional_costs.as_slice()
+    else {
+        return None;
+    };
+    let mut parts = cost
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, part)| matches!(part, ir::CostPart::Move { .. }));
+    let (index, _) = parts.next()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    u32::try_from(index).ok()
+}
+
+/// "The card exiled this way" in a comparison of characteristics, which the
+/// card keeps as it moves (rules 400.7j and 608.2h). It is no recipient of an
+/// action, so no other reader gets it.
+pub(super) fn compared_hand_card(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register> {
+    let CostObjectInput {
+        payment: ir::PaymentRef::Activation,
+        component,
+        view: ir::CostObjectView::Performed,
+        phase: ir::ObjectPhase::After,
+    } = cost_object_input(object)?
+    else {
+        return None;
+    };
+    let Some(PaidObject::HandCard(index)) = scope.payment_input else {
+        return None;
+    };
+    (component == [index]).then(|| {
+        *scope
+            .paid_object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))
+    })
+}
+
 /// The component of the one part that chooses the object of a value-only
 /// cost. Each of these payments locks its single object as the first ordered
 /// choice of the ability.
@@ -522,6 +574,7 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         PaidObject::AttachedTap(_)
         | PaidObject::SacrificeSet { .. }
         | PaidObject::Set { .. }
+        | PaidObject::HandCard(_)
         | PaidObject::CastingWitness => return None,
         // Nothing moves, so each view and phase names the same card.
         PaidObject::CastingRevealed => true,
@@ -566,7 +619,10 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
             ir::PaymentRef::Casting { ability },
         ) if declaration == *ability => 0,
         (
-            PaidObject::AttachedTap(_) | PaidObject::SacrificeSet { .. } | PaidObject::Set { .. },
+            PaidObject::AttachedTap(_)
+            | PaidObject::SacrificeSet { .. }
+            | PaidObject::Set { .. }
+            | PaidObject::HandCard(_),
             _,
         )
         | (
