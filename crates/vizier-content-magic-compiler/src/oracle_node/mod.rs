@@ -674,6 +674,7 @@ mod spell_cost_tests;
 mod spell_rule_effect;
 mod spell_self;
 pub(crate) mod spell_tail;
+mod spell_terms;
 mod spell_trigger_grant;
 pub(crate) mod spell_union;
 pub(crate) mod spent_mana;
