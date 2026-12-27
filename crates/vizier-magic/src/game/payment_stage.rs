@@ -74,17 +74,19 @@ impl MagicEngine {
         };
         let allowed = match part {
             PaymentPart::Source(activation) => {
-                if in_flight.activated_mana_abilities.iter().any(|selected| {
-                    super::payment::delve::source_key(*selected)
-                        == super::payment::delve::source_key(activation)
-                }) || !self
-                    .payable_mana_abilities_for_subject(
-                        in_flight.decision_player,
-                        in_flight.subject,
-                        &in_flight.activated_mana_abilities,
-                    )
-                    .into_iter()
-                    .any(|offer| self.mana_source_selection_matches(offer, activation))
+                if !self.mana_source_repeats(activation)
+                    && in_flight.activated_mana_abilities.iter().any(|selected| {
+                        super::payment::delve::source_key(*selected)
+                            == super::payment::delve::source_key(activation)
+                    })
+                    || !self
+                        .payable_mana_abilities_for_subject(
+                            in_flight.decision_player,
+                            in_flight.subject,
+                            &in_flight.activated_mana_abilities,
+                        )
+                        .into_iter()
+                        .any(|offer| self.mana_source_selection_matches(offer, activation))
                 {
                     return Err(Refusal::Rejected(CommandRejection::UnknownPaymentSource));
                 }
@@ -119,13 +121,17 @@ impl MagicEngine {
         if !allowed {
             return Err(Refusal::Rejected(CommandRejection::CannotPay));
         }
+        let repeats = matches!(
+            part,
+            PaymentPart::Source(activation) if self.mana_source_repeats(activation)
+        );
         let in_flight = self
             .in_flight
             .as_mut()
             .ok_or(Refusal::Faulted(EngineFault::InvalidInFlightSource))?;
         let sacrificed = matches!(part, PaymentPart::Sacrifice(_));
         match part {
-            PaymentPart::Source(activation) => in_flight.record_source(activation),
+            PaymentPart::Source(activation) => in_flight.record_source(activation, repeats),
             PaymentPart::Special(effect) => in_flight.record_special_source(effect),
             PaymentPart::Sacrifice(object) => in_flight.record_sacrifice(object),
             PaymentPart::Counter(pick) => in_flight.record_counter_pick(pick),

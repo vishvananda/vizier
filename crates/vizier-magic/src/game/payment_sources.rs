@@ -27,6 +27,8 @@ struct Rules<'a, 'b> {
     departed: Option<BTreeSet<ObjectId>>,
     count_prefix: Option<count_prefix::Prefix<'b>>,
     record_order: bool,
+    /// The uses so far of abilities that one payment can use again.
+    repeats: std::cell::Cell<u32>,
 }
 
 #[derive(Default)]
@@ -88,6 +90,7 @@ impl<'a, 'b> Rules<'a, 'b> {
             life,
             count_prefix,
             record_order,
+            repeats: std::cell::Cell::new(0),
         })
     }
     fn mana_units(
@@ -274,12 +277,19 @@ impl<'a, 'b> Rules<'a, 'b> {
     }
 }
 impl SourceRules for Rules<'_, '_> {
-    type Source = delve::SourceKey;
+    type Source = (delve::SourceKey, u32);
     type Selection = ManaAbilityActivation;
     type Unit = ManaUnit;
     type Error = CommandRejection;
     fn source(&self, activation: &ManaAbilityActivation) -> Self::Source {
-        delve::source_key(*activation)
+        // Each use of a repeatable ability is a source of its own.
+        let use_number = if self.engine.mana_source_repeats(*activation) {
+            self.repeats.set(self.repeats.get().saturating_add(1));
+            self.repeats.get()
+        } else {
+            0
+        };
+        (delve::source_key(*activation), use_number)
     }
     fn duplicate(&self) -> CommandRejection {
         CommandRejection::ManaSourceUnavailable

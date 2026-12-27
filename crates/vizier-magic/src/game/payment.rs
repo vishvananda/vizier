@@ -1029,6 +1029,7 @@ impl MagicEngine {
     ) -> bool {
         !selected.iter().any(|prior| {
             delve::source_key(*prior) == delve::source_key(activation)
+                && !self.mana_source_repeats(activation)
                 || !nested_sacrifice::may_share_source(self, *prior, activation)
                 // A creature or artifact that pays by being tapped is not
                 // also sacrificed: the tap comes after the mana abilities

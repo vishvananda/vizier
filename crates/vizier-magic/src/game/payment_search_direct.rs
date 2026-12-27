@@ -124,7 +124,7 @@ pub(super) fn plan(
         return None;
     }
     let mut plan = request.selected.to_vec();
-    plan.extend(order.iter().map(|option| option.activation));
+    plan.extend(order.iter().flat_map(|option| option.activations()));
     let plan = super::completed_sources(plan, &record);
     let mut counted = crate::game::payment::sources::CountedPlanProbe::for_offers(
         request.engine,
