@@ -589,6 +589,9 @@ pub struct Scope {
     pub(super) unread_choice: Option<Register>,
     /// The player that this resolution chose (CR 608.2d): "that player".
     pub(super) resolution_player: Option<Register>,
+    /// The players that this resolution chose, in the order of the choices:
+    /// "the second player" is the second entry.
+    pub(super) named_players: Vec<Register>,
     /// The set that a prepared selection chose, for the operation that
     /// consumes it.
     pub(super) prepared_set: Option<Prepared>,
