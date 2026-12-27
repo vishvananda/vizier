@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SPM.multiversal-passage-declined";
+case = "Multiversal Passage chosen as a Forest and not paid for enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Multiversal Passage"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17770eeb-ecbf-4510-af2d-acececfbe146" as $p { owner = A; zone = hand; }
+}
+
+actions {
+  A play $p;
+  A choose for $p choice 0 = forest;
+  A choose for $p choice 0 = 1;
+}

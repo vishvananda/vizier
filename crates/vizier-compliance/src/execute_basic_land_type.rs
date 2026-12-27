@@ -19,7 +19,9 @@ impl Driver {
             ));
         }
         let source = self.object(engine, &action.source)?;
-        if !engine.resolution_choice_source_matches(pending.source, source) {
+        // A land that is played asks before it is a permanent: the source is
+        // the card that is played.
+        if !super::object_choice::choice_source_matches(engine, pending.source, source) {
             return Ok(ActionStatus::Rejected(
                 "choice source does not match the resolving spell".to_owned(),
             ));
