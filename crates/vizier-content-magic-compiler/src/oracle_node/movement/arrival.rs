@@ -164,12 +164,13 @@ pub(super) fn lower(
     }
     // Only the captured graveyard card has a known zone to return from.
     if arrival.counters.is_empty()
-        && matches!(
-            arrival.states.as_slice(),
-            [ir::BattlefieldState::Transformed]
-        )
+        && let Some(host) = transformed_host(&arrival.states)
         && let Some(owner) = successor_owner
     {
+        let host = match announced_host(lowering, scope, host) {
+            Ok(host) => host,
+            Err(refusal) => return Some(Err(refusal)),
+        };
         let controller = if under_owner(controller)? {
             owner
         } else {
@@ -181,12 +182,55 @@ pub(super) fn lower(
         super::super::operation::apply(
             scope,
             ActionKind::ReturnCardTransformed,
-            vec![object, controller, tapped],
+            [object, controller, tapped]
+                .into_iter()
+                .chain(host)
+                .collect(),
             1,
         );
         return Some(Ok(()));
     }
     None
+}
+
+/// The announced object or player that a transformed card enters attached to,
+/// if there is one.
+#[derive(Clone, Copy)]
+enum CardHost<'a> {
+    Nothing,
+    Object(&'a ir::ObjectRef),
+    Player(&'a ir::PlayerRef),
+}
+
+/// "Transformed", alone or attached to one announced target.
+fn transformed_host(states: &[ir::BattlefieldState]) -> Option<CardHost<'_>> {
+    use ir::BattlefieldState as State;
+    let [State::Transformed, rest @ ..] = states else {
+        return None;
+    };
+    if rest.is_empty() {
+        return Some(CardHost::Nothing);
+    }
+    if let [State::AttachedTo(host @ ir::ObjectRef::Target { .. })] = rest {
+        return Some(CardHost::Object(host));
+    }
+    if let [State::AttachedToPlayer(host @ ir::PlayerRef::Target { .. })] = rest {
+        return Some(CardHost::Player(host));
+    }
+    None
+}
+
+fn announced_host(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    host: CardHost<'_>,
+) -> Lowered<Option<Register>> {
+    let host = match host {
+        CardHost::Nothing => return Ok(None),
+        CardHost::Object(host) => super::super::objects::lower_object(lowering, scope, host)?,
+        CardHost::Player(host) => super::super::players::lower_player(lowering, scope, host)?,
+    };
+    Ok(Some(super::super::objects::as_target(scope, host)))
 }
 
 /// "Tapped and attacking" with no player or permanent that the effect names:

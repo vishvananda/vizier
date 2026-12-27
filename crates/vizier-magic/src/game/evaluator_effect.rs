@@ -328,6 +328,8 @@ pub(in crate::game) enum CoreActionEffect {
         target: TargetRef,
         controller: PlayerId,
         tapped: bool,
+        /// The object or player the card enters attached to.
+        host: Option<TargetRef>,
     },
     Renown {
         target: TargetRef,

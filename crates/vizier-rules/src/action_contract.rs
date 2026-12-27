@@ -104,6 +104,8 @@ impl ProgramAction for ActionKind {
             // tapped. Without them the cards are manifested. Then whether
             // each card enters under the control of its owner.
             Self::ManifestCards => &[ValueType::Int, ValueType::Bool, ValueType::Bool],
+            // The object or player that the card enters attached to.
+            Self::ReturnCardTransformed => &[ValueType::Target],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
