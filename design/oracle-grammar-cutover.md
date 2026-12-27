@@ -11,9 +11,25 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.35.1
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.1-r4)
+keeps AST schema 247, Oracle IR 0.24.0 and Oracle IR Contract 0.27.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.35.0, 14 of 34,896 faces have a changed
+reading. The release closes the issues
+[160](https://github.com/vishvananda/oracle-grammar/issues/160) to
+[172](https://github.com/vishvananda/oracle-grammar/issues/172).
+
+- Arthur, Marigold Knight and Shredder, Shadow Master return or sacrifice
+  at the end of combat without a second duration.
+- Dog Umbra gives umbra armor to the Aura and not to its host.
+- Trove of Temptation keeps the number of creatures that must attack.
+- Vindictive Triumph exiles the permanent that came back.
+
 ## Oracle Grammar 0.35.0
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.0-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.0-r4)
 uses AST schema 247, Oracle IR 0.24.0 and Oracle IR Contract 0.27.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.34.1, 5 of 34,896 faces have a changed
