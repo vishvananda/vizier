@@ -2058,7 +2058,18 @@ impl DefinitionCatalog {
 
     #[must_use]
     pub fn face_mana_value(&self, face: FaceDefId, chosen_x: i64) -> Option<i64> {
-        self.cost_mana_value(self.face(face)?.mana_cost, chosen_x)
+        let face = self.face(face)?;
+        // The back face of a transforming card, as a spell or a permanent,
+        // has the value of the front face (rule 202.3b). A copy of it does
+        // not ask here.
+        let front = self
+            .card(face.card)
+            .filter(|card| card.layout == Layout::Transform);
+        let cost = match front {
+            Some(card) => self.face(card.default_face)?.mana_cost,
+            None => face.mana_cost,
+        };
+        self.cost_mana_value(cost, chosen_x)
     }
 }
 

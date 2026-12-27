@@ -896,7 +896,7 @@ impl MagicEngine {
             let mana_value = if variable {
                 None
             } else {
-                catalog.cost_mana_value(face.mana_cost, 0)
+                catalog.face_mana_value(*face_id, 0)
             };
             let spell = AsCast::face(&self.pack, *face_id, mana_value)
                 .ok_or(EngineFault::Characteristics)?
