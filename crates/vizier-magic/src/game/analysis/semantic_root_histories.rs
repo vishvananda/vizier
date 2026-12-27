@@ -848,8 +848,20 @@ fn ready_live_tokens(
     binder: &mut RootBinder<'_>,
 ) -> Result<(), SimulationError> {
     while let Some(&(index, row)) = pending.front() {
+        // A record of the token can name the token, such as the mark of an
+        // ability that triggers only once each turn (rule 603.2h).
+        let next = setup
+            .engine()
+            .state
+            .objects()
+            .next_ids_with_limit(1, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
+            .map_err(|_| SimulationError::WorkBudget)?[0];
+        binder.objects.insert(row.handle, next);
         match token_object(setup.engine(), row, locations, binder) {
-            Err(SimulationError::IncompleteKnowledge) => break,
+            Err(SimulationError::IncompleteKnowledge) => {
+                binder.objects.remove(&row.handle);
+                break;
+            }
             result => {
                 result?;
             }
@@ -882,11 +894,20 @@ fn stand_departed_derived_objects<'a>(
     while index < pending.len() {
         let snapshot = pending[index];
         let initial = super::standing_damage::initial_row(snapshot);
+        // As a live token, it can carry a record that names itself.
+        let next = setup
+            .engine()
+            .state
+            .objects()
+            .next_ids_with_limit(1, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
+            .map_err(|_| SimulationError::WorkBudget)?[0];
+        binder.standing.insert(snapshot.handle, next);
         let result = if initial.representation.is_token() {
             create_token(setup, &initial, RegionPlacement::Top, locations, binder)
         } else {
             super::derived::create_departed(setup, &initial, locations, binder)
         };
+        binder.standing.clear();
         let object = match result {
             Err(SimulationError::IncompleteKnowledge) => {
                 index += 1;

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules59.a_token_copy_triggered_once_then_autopay";
+case = "A token copy whose ability triggers once each turn has triggered and a spell is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Moonstone Harbinger", "Chaplain's Blessing"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g1 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g2 { owner = A; zone = hand; }
+  mana A = { white: 4, blue: 4, colorless: 4 };
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $h;
+  A cast $g1;
+  A cast $g2;
+}
