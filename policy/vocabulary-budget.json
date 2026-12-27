@@ -1451,6 +1451,15 @@
       ]
     },
     {
+      "vocabulary": "QueryKind",
+      "variant": "AttachedObjects",
+      "operation": "The permanent that a permanent is attached to, as a set of at most one that is empty while it is attached to nothing (rules 608.2h and 609.3).",
+      "consumers": [
+        "\"Equipped creature or a creature you control named Vecna\" compares each candidate with the host of the Equipment (`oracle_node/filter.rs`).",
+        "AttachedObject gives no value without a host, and a selection that reads it is then skipped as a whole."
+      ]
+    },
+    {
       "vocabulary": "SelectorKind",
       "variant": "ObjectsInSetAbleToHost",
       "operation": "The members of a set that can take every attachment of another set, so that a chooser is offered only a legal host (rules 301.5c, 303.4c and 701.3a).",

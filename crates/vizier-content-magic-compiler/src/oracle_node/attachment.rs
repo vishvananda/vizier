@@ -981,12 +981,48 @@ pub(super) fn current_host(
     Ok(super::objects::as_target(scope, host))
 }
 
+/// The host that a filter compares a candidate with, as a set of at most
+/// one: a source that is attached to nothing names no candidate, and the
+/// other parts of the filter still do (rule 609.3).
+pub(super) fn attached_host_set(
+    lowering: &mut Lowering,
+    scope: &mut super::bindings::Scope,
+    object: &ir::ObjectRef,
+    attachment: &ir::ObjectRef,
+) -> Lowered<vizier_rules::Register> {
+    let kind = vizier_rules::QueryKind::AttachedObjects;
+    host_query(
+        lowering,
+        scope,
+        object,
+        attachment,
+        (kind, ValueType::ObjectSet),
+    )
+}
+
 /// The same host as an object value for actions that consume objects.
 pub(super) fn attached_host_object(
     lowering: &mut Lowering,
     scope: &mut super::bindings::Scope,
     object: &ir::ObjectRef,
     attachment: &ir::ObjectRef,
+) -> Lowered<vizier_rules::Register> {
+    let kind = vizier_rules::QueryKind::AttachedObject;
+    host_query(
+        lowering,
+        scope,
+        object,
+        attachment,
+        (kind, ValueType::Object),
+    )
+}
+
+fn host_query(
+    lowering: &mut Lowering,
+    scope: &mut super::bindings::Scope,
+    object: &ir::ObjectRef,
+    attachment: &ir::ObjectRef,
+    (kind, value): (vizier_rules::QueryKind, ValueType),
 ) -> Lowered<vizier_rules::Register> {
     if !matches!(attachment, ir::ObjectRef::Source) {
         return Err(lowering.refuse("ObjectRef", object, NodeCapability::Slot("attachment")));
@@ -1004,10 +1040,10 @@ pub(super) fn attached_host_object(
         ));
     };
     scope.emitter.require(vizier_rules::Capability::StateQuery);
-    let host = scope.emitter.register(ValueType::Object);
+    let host = scope.emitter.register(value);
     scope.emitter.push(Operation::Query {
         out: host,
-        kind: vizier_rules::QueryKind::AttachedObject,
+        kind,
         inputs: vec![source],
     });
     Ok(host)
