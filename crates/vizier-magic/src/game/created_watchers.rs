@@ -183,17 +183,39 @@ pub(in crate::game) fn next_steps(
     Ok(())
 }
 
+/// Remove each watcher of the next declaration of attackers that observed
+/// this one (rule 603.7b). The work is linear in the watchers of attacks, and
+/// for each one in the observed triggers.
+pub(in crate::game) fn next_attacks(
+    query: RulesQuery<'_>,
+    observed: &[ObservedTrigger],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    Ok(watching(query, TriggerEventKind::AttackersDeclared)?
+        .into_iter()
+        .filter(|created| {
+            created.once()
+                && observed.iter().any(|trigger| {
+                    trigger.ability.id == created.ability.id && trigger.source == *created.source
+                })
+        })
+        .map(|created| MagicEventKind::EffectRemoved {
+            effect: created.effect,
+            before: Box::new(created.state.clone()),
+        })
+        .collect())
+}
+
 /// Whether a watcher of this event can exist. Nothing removes a watcher that
 /// fires once of the events that answer `!once`.
 pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> bool {
     match event {
         TriggerEventKind::ZoneChange
         | TriggerEventKind::SpellCast
-        | TriggerEventKind::StepOrPhase => true,
+        | TriggerEventKind::StepOrPhase
+        | TriggerEventKind::AttackersDeclared => true,
         TriggerEventKind::Damage
         | TriggerEventKind::PermanentTapped
         | TriggerEventKind::BecomesUntapped
-        | TriggerEventKind::AttackersDeclared
         | TriggerEventKind::BecomesBlocking
         | TriggerEventKind::BecomesBlocked
         | TriggerEventKind::LifeGain
