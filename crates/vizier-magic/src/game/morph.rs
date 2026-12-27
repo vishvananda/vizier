@@ -493,7 +493,10 @@ pub(super) fn turn_face_up(
     };
     // A cost with other components is paid by the activation procedure,
     // which offers their choices (rules 116.2b and 702.37e).
-    if !ability.additional_costs.is_empty() {
+    // An X of the cost is announced there too (rule 702.37f).
+    if !ability.additional_costs.is_empty()
+        || engine.pack.activation_has_variable_mana_cost(ability)
+    {
         let ordinal = ability.ordinal;
         return engine.begin_activation(
             meta,
@@ -542,7 +545,9 @@ pub(super) fn turn_face_up(
             after: after_face,
         },
     ];
-    if let Err(error) = super::core_action_face_up::as_turned_face_up(engine, object, &mut before) {
+    if let Err(error) =
+        super::core_action_face_up::as_turned_face_up(engine, object, 0, &mut before)
+    {
         return faulted(error);
     }
     let plan = BoundaryPlan {

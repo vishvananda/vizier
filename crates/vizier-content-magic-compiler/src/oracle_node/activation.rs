@@ -288,7 +288,13 @@ pub(super) fn with_variable_mana(
         } else if crew {
             crew_cost(lowering, cost)
         } else {
-            cost_with_variable_mana(lowering, cost, ordinary && allow_x, forecast && ordinary, ordinary)
+            cost_with_variable_mana(
+                lowering,
+                cost,
+                (ordinary || cycling) && allow_x,
+                forecast && ordinary,
+                ordinary,
+            )
         }
     });
     let printed_limits = limits;

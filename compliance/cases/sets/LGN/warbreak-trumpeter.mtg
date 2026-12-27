@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LGN.warbreak-trumpeter";
+case = "Warbreak Trumpeter turned face up with X equal to 2 makes two Goblins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Warbreak Trumpeter"];
+covers = ["702.37e", "702.37f", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "40e5c7fe-4d7a-41c0-8b90-ea0b46a01c9d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 choosing { variable x = 2; };
+}

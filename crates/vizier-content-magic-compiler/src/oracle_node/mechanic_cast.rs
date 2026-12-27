@@ -1014,7 +1014,7 @@ fn mana_activation(
     // The resolution program does not consume a separate X parameter.
     let allow_x = matches!(
         keyword,
-        "Web-slinging" | "Blitz" | "Disguise" | "Emerge" | "Megamorph" | "Surge"
+        "Web-slinging" | "Blitz" | "Disguise" | "Emerge" | "Megamorph" | "Morph" | "Surge"
     );
     let mut activation = lowering.field("cost", |lowering| {
         activation::cost_with_variable_mana(lowering, cost, allow_x, false, false)

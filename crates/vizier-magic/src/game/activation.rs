@@ -643,6 +643,7 @@ impl MagicEngine {
             activation,
             &ability,
             requirements,
+            choices,
             &mut source_plan,
         ) {
             Ok(cost) => cost,
@@ -960,8 +961,13 @@ impl MagicEngine {
             random_discards,
             suspended,
             program,
+            choices,
             ..
         } = commit;
+        let paid_x = choices
+            .variables
+            .get(&crate::state::VariableId(0))
+            .map_or(0, |value| value.get());
         let Some(reveal) = super::face_down_cast::turn_face_up_mutation(self, source) else {
             self.in_flight = suspended;
             return rejected(CommandRejection::UnknownAbility);
@@ -984,7 +990,8 @@ impl MagicEngine {
             self.in_flight = suspended;
             return faulted(error);
         }
-        if let Err(error) = super::core_action_face_up::as_turned_face_up(self, source, &mut turned)
+        if let Err(error) =
+            super::core_action_face_up::as_turned_face_up(self, source, paid_x, &mut turned)
         {
             self.in_flight = suspended;
             return faulted(error);
@@ -1355,6 +1362,7 @@ impl MagicEngine {
         activation: AbilityActivation,
         ability: &vizier_content_magic::AbilityDefinition,
         requirements: Vec<ManaRequirement>,
+        choices: &StackChoices,
         source_plan: &mut super::payment::ManaSourcePaymentPlan,
     ) -> Result<(LockedCost, ObjectReference), ActivationSourceCostError> {
         let source_disposition = ability
@@ -1388,10 +1396,12 @@ impl MagicEngine {
             .checked_add(source_plan.zone_change_batches.iter().map(Vec::len).sum())
             .and_then(|index| u32::try_from(index).ok())
             .ok_or(ActivationSourceCostError::Fault(EngineFault::ZoneChange))?;
-        let request = self
+        let mut request = self
             .activation_source_disposition_request(activation.source, source_disposition)
             .map_err(ActivationSourceCostError::Fault)?
             .ok_or(ActivationSourceCostError::CannotPay)?;
+        super::kicker_record::cycled_x(&mut request, choices, self.state.next_timestamp)
+            .map_err(ActivationSourceCostError::Fault)?;
         source_plan.zone_change_batches.push(vec![request]);
         Ok((
             cost,

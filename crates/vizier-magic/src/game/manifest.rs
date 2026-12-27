@@ -394,7 +394,9 @@ pub(super) fn turn_face_up(
     ];
     // A manifested card has its "as turned face up" abilities too (rule
     // 708.8).
-    if let Err(error) = super::core_action_face_up::as_turned_face_up(engine, object, &mut before) {
+    if let Err(error) =
+        super::core_action_face_up::as_turned_face_up(engine, object, 0, &mut before)
+    {
         return faulted(error);
     }
     engine.commit_with_state_based_plan(

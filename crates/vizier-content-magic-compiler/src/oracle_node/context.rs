@@ -374,6 +374,9 @@ pub struct Lowering<'a> {
     pub(super) guards: StaticGuards,
     /// The mana cost or a mandatory additional cost binds X (rule 107.3a).
     pub spell_x: bool,
+    /// The triggered ability reads the X that a keyword cost of its source
+    /// announced: turned face up or cycling.
+    pub(super) paid_x: bool,
     /// A previously lowered face declaration supplies a freerunning X.
     pub(super) freerunning_x_costs: usize,
     /// Only a chapter nested directly under a Saga may subscribe to lore.

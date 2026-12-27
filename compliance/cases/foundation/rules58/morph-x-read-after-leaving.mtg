@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules58.morph_x_read_after_leaving";
+case = "The trigger reads the paid X after the permanent has left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:rules58-morph_x_read_after_leaving"];
+covers = ["702.37f", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = { red: 1 };
+  card oracle "40e5c7fe-4d7a-41c0-8b90-ea0b46a01c9d" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 choosing { variable x = 2; };
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $card;
+  A pass priority;
+  B pass priority;
+}

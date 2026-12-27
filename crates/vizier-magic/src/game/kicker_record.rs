@@ -57,6 +57,54 @@ pub(crate) fn cast_x(object: &ObjectState) -> i64 {
     value.map_or(0, GameInt::get)
 }
 
+/// The X of a permanent that was turned face up: the X that was paid, or none.
+pub(super) fn turned_up_x(
+    engine: &super::MagicEngine,
+    object: vizier_core::ObjectId,
+    x: i64,
+) -> Result<Option<crate::state::MagicEventKind>, EngineFault> {
+    let Some(state) = engine.state.objects().get(object) else {
+        return Ok(None);
+    };
+    let before = state.designations.clone();
+    let mut after = before.clone();
+    after.retain(|designation| designation.kind != CAST_X_DESIGNATION);
+    record(
+        &mut after,
+        CAST_X_DESIGNATION,
+        CAST_X_RULE,
+        x,
+        engine.state.next_timestamp,
+    )?;
+    Ok(
+        (before != after).then(|| crate::state::MagicEventKind::ObjectDesignationsChanged {
+            object,
+            before,
+            after,
+        }),
+    )
+}
+
+/// The card that cycling discards keeps the X that its cycling cost announced,
+/// for the abilities that trigger as it is cycled (rule 702.29c).
+pub(super) fn cycled_x(
+    request: &mut crate::state::ZoneChangeRequest,
+    choices: &crate::state::StackChoices,
+    created_at: Timestamp,
+) -> Result<(), EngineFault> {
+    let cycling = crate::state::ZoneMoveReason::Discard(crate::state::DiscardCause::Cycling);
+    match choices.variables.get(&VariableId(0)) {
+        Some(x) if request.reason == cycling => record(
+            &mut request.entering_designations,
+            CAST_X_DESIGNATION,
+            CAST_X_RULE,
+            x.get(),
+            created_at,
+        ),
+        Some(_) | None => Ok(()),
+    }
+}
+
 /// The records that the permanent of `spell` enters with.
 pub(super) fn entry(
     spell: &ObjectState,
