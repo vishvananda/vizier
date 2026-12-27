@@ -737,7 +737,13 @@ fn check_watcher(
         )
     } else if spec.event == TriggerEventKind::ZoneChange {
         (
-            !zoneless && spec.observation_condition.is_none(),
+            // "Your graveyard" is that of the player who controls the
+            // created ability, which the collector tests.
+            !zoneless
+                && matches!(
+                    spec.observation_condition,
+                    None | Some(TriggerObservationCondition::ToSourceControllersZone)
+                ),
             matches!(
                 captures,
                 [] | [TriggerCapture::ZoneChangeSuccessor | TriggerCapture::ZoneChangePredecessor]

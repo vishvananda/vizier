@@ -3,6 +3,7 @@
 use super::CompilePath;
 
 const RETURNS: &str = "At the beginning of your end step, you may exile this creature. If you do, return it to the battlefield under its owner's control at the beginning of your next upkeep. It gains haste.";
+const YOURS: &str = "Sacrifice this creature: When target creature is put into your graveyard this turn, return that card to the battlefield.";
 const WATCHES: &str = "Destroy all tapped creatures. Until your next turn, whenever a creature becomes tapped, destroy it.";
 const AFTER_A_TAP: &str = "Tap all creatures you control. Until your next turn, whenever a creature becomes tapped, destroy it.";
 
@@ -27,4 +28,11 @@ fn a_paid_card_returns_with_a_keyword() {
 fn a_tap_watcher_may_follow_a_destruction_only() {
     assert!(lowers("Sorcery", WATCHES));
     assert!(!lowers("Sorcery", AFTER_A_TAP));
+}
+
+/// "Your graveyard" is a condition that the collector of a created trigger
+/// reads.
+#[test]
+fn a_created_trigger_watches_your_graveyard() {
+    assert!(lowers("Creature — Human", YOURS));
 }
