@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant";
+case = "Cast as the only red spell of the turn it enters with two counters and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Hotheaded Giant"];
+covers = ["614.12", "702.10b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $la; }
+  zone B.library bottom_to_top { card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $lb; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}
