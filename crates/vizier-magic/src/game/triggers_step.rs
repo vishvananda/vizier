@@ -40,7 +40,7 @@ fn collect_boundary_triggers_inner(
     let BoundaryTriggerObservation {
         transition,
         caused_by,
-        turn_start,
+        turn_start: _,
     } = observation;
     let Some(boundary) = super::step_boundary::started(transition) else {
         if !query.magic_state().effects().is_empty() {
@@ -49,6 +49,41 @@ fn collect_boundary_triggers_inner(
         return Ok(());
     };
     let active = boundary.active_player;
+    collect_source_triggers(query, &boundary, observation, output)?;
+    if (query.pack.has_suspend() || !query.magic_state().effects().is_empty())
+        && let Some(active) = active
+        && super::step_boundary::matches(vizier_content_magic::TriggerStep::Upkeep, boundary.part)
+    {
+        crate::game::gained_suspend::collect_upkeep(query, active, caused_by, output);
+    }
+    if !query.magic_state().effects().is_empty() {
+        collect_created(query, &boundary, caused_by, output)?;
+        schedule::collect_boundary_triggers(query, transition, caused_by, output)?;
+    }
+    if output.len() > earlier {
+        crate::game::granted_grantor::bind(
+            query.magic_state(),
+            query.pack.catalog(),
+            query.characteristic_rules,
+            &mut output[earlier..],
+        )?;
+    }
+    Ok(())
+}
+
+/// Scan active sources in their existing order for this step boundary.
+fn collect_source_triggers(
+    query: RulesQuery<'_>,
+    boundary: &crate::game::boundary::BoundaryOccurrence,
+    observation: BoundaryTriggerObservation<'_>,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let active = boundary.active_player;
+    let BoundaryTriggerObservation {
+        caused_by,
+        turn_start,
+        ..
+    } = observation;
     if query.pack.has_step_triggers() || !query.magic_state().effects().is_empty() {
         for source in super::step_sources::iter(query) {
             let Some(object) = query.object(source) else {
@@ -268,24 +303,6 @@ fn collect_boundary_triggers_inner(
                 )?;
             }
         }
-    }
-    if (query.pack.has_suspend() || !query.magic_state().effects().is_empty())
-        && let Some(active) = active
-        && super::step_boundary::matches(vizier_content_magic::TriggerStep::Upkeep, boundary.part)
-    {
-        crate::game::gained_suspend::collect_upkeep(query, active, caused_by, output);
-    }
-    if !query.magic_state().effects().is_empty() {
-        collect_created(query, &boundary, caused_by, output)?;
-        schedule::collect_boundary_triggers(query, transition, caused_by, output)?;
-    }
-    if output.len() > earlier {
-        crate::game::granted_grantor::bind(
-            query.magic_state(),
-            query.pack.catalog(),
-            query.characteristic_rules,
-            &mut output[earlier..],
-        )?;
     }
     Ok(())
 }
