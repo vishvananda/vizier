@@ -35,3 +35,34 @@ fn a_card_type_of_the_cards_that_a_move_exiled() {
     let (_, result) = compile("a tapped");
     assert!(result.is_err(), "{result:?}");
 }
+
+/// Lower one text as a creature.
+fn creature(text: &str) {
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(
+            &serde_json::from_value(serde_json::json!({
+                "oracle_id": "00000000-0000-4000-8000-000000000059",
+                "name": "Node Probe",
+                "layout": "normal",
+                "mana_cost": "{G}",
+                "type_line": "Creature — Beast",
+                "power": "1",
+                "toughness": "1",
+                "oracle_text": text,
+            }))
+            .unwrap(),
+            &crate::default_ruleset().unwrap(),
+        );
+    assert!(result.is_ok(), "{text}: {path:?} {result:?}");
+}
+
+/// "That creature" of a block names the other creature of the pair, whose
+/// attachments the instruction reads (rule 608.2h).
+#[test]
+fn the_auras_of_a_blocker() {
+    creature(
+        "Whenever this creature blocks or becomes blocked by a creature, destroy all Auras \
+         attached to that creature.",
+    );
+}

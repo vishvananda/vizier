@@ -1554,6 +1554,14 @@ impl<'a> Host<'a> {
         {
             return Some(Self::Source);
         }
+        // "Attached to that creature" of a block names the other creature of
+        // the pair, which can have left the battlefield (rule 608.2h).
+        if let ir::ObjectFilter::AttachedTo(host) = part
+            && let ir::ObjectFilter::SameObject(object @ ir::ObjectRef::BlockPair(..)) =
+                host.as_ref()
+        {
+            return Some(Self::Event(object));
+        }
         let ir::ObjectFilter::WasAttachedTo(object) = part else {
             return None;
         };
@@ -1572,6 +1580,9 @@ impl<'a> Host<'a> {
                     scope,
                     target.register,
                 ))
+            }
+            Self::Event(ir::ObjectRef::BlockPair(role)) => {
+                super::object_refs::pair_object(scope, role)
             }
             Self::Event(object) => super::object_refs::event_object(scope, object),
         }
