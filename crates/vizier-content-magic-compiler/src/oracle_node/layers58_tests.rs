@@ -71,3 +71,14 @@ fn two_removed_keywords_compile() {
         "All creatures lose flying and islandwalk."
     ));
 }
+
+/// Three constants state an animation as well as a change by counters. The
+/// power 8 names no counter, and the program is still an animation.
+#[test]
+fn an_animation_is_not_read_as_a_counter_change() {
+    let program = crate::compiler_effects::constant_contribution_program(
+        vec![8, 8, -1],
+        vizier_rules::ContributionKind::Animate,
+    );
+    assert!(vizier_content_magic::decode_static_operations(&program).is_ok());
+}
