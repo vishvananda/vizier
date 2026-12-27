@@ -109,11 +109,17 @@ pub(super) fn symbol(
         let node = static_ability::source_contribution(program, Vec::new(), false);
         parts.push(gated(node, minimum, "station.creature"));
     }
+    // A symbol with power and toughness makes the source a creature at its
+    // threshold (rule 721.2b), so a change in it can read the source as one.
+    let had_power = lowering.source_has_power;
+    lowering.source_has_power |= stats.is_some();
     let children = lowering.field("stages", |lowering| {
         lowering.at(super::PathStep::Index(0), |lowering| {
             lowering.each("abilities", &stage.abilities, stage_child)
         })
-    })?;
+    });
+    lowering.source_has_power = had_power;
+    let children = children?;
     let mut flags = Vec::new();
     for child in children {
         match child {
