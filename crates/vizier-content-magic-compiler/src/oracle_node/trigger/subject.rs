@@ -302,6 +302,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::SameObject(_)
         // The history follows an object that left.
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::CountersPut { .. }
         | ObjectPredicate::SharesWithExiled { .. } => None,
         // The reader of a departed object finds no present objects.
         ObjectPredicate::SharesWithPresent { .. }

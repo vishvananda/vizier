@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.TRC.la-forge-thoughtful-as-ever";
+case = "An entry counter and a Battlegrowth of A count, a Battlegrowth of the opponent does not, and the Faeries fly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "La Forge, Thoughtful as Ever"];
+covers = ["122.6", "122.6a", "111.1", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = { green: 1 };
+  card oracle "d5e2ca35-053e-4155-97e7-73f75ae87d52" as $forge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d404420-e3de-47a8-a159-2f634a73f2c9" as $scale { owner = A; zone = hand; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $g1 { owner = A; zone = hand; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $g2 { owner = B; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib5; }
+}
+
+actions {
+  A cast $scale;
+  A cast $g1 targeting $bears;
+  A pass priority;
+  B cast $g2 targeting $giant;
+  A activate $forge ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$crow] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_2 -> $crow];
+}

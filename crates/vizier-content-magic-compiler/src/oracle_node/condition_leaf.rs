@@ -125,6 +125,9 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
     if let ir::Condition::ObjectMatches { object, filter } = condition {
         return of_object(object, filter);
     }
+    if let Some(test) = super::counters_put::of_source(condition) {
+        return Some(test);
+    }
     // "Your first, second or third turn": one comparison for each number.
     if let ir::Condition::Compare {
         left,

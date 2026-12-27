@@ -725,6 +725,7 @@ impl Context<'_> {
                     .object_convoked(object, source)
                     .ok_or_else(missing)?
             }
+            ObjectPredicate::CountersPut { by, kind } => self.counters_put(object, *by, *kind)?,
             ObjectPredicate::DamagedPlayerThisTurn(input) => {
                 let player = self.player(*input)?;
                 queries
@@ -904,6 +905,20 @@ impl Context<'_> {
             }
         }
         Ok(false)
+    }
+
+    /// Whether counters were put on the object this turn, by the player in
+    /// the input if one is named.
+    fn counters_put(
+        &self,
+        object: &ObjectReference,
+        by: Option<u16>,
+        kind: Option<vizier_content_magic::CounterKind>,
+    ) -> Result<bool, EvaluationError> {
+        let by = by.map(|input| self.player(input)).transpose()?;
+        self.queries
+            .object_counters_put(object, by, kind)
+            .ok_or(EvaluationError::MissingPredicateQuery)
     }
 
     fn acted_with(

@@ -540,6 +540,7 @@ fn before_abilities(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::CountersPut { .. }
         | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }
@@ -584,7 +585,9 @@ fn readable(
         | ObjectPredicate::Blocking
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::HasCounter
-        | ObjectPredicate::CounterCount { .. } => UNCHANGED,
+        | ObjectPredicate::CounterCount { .. }
+        // The history of the turn is no characteristic of any layer.
+        | ObjectPredicate::CountersPut { .. } => UNCHANGED,
         ObjectPredicate::Compare { number, .. } => match number {
             ObjectNumber::ManaValue => COPIABLE,
             ObjectNumber::ColorCount => COLOR,

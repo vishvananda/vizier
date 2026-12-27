@@ -358,6 +358,14 @@ impl RuntimeQueries for Queries<'_> {
     ) -> Option<bool> {
         self.query.object_convoked(object, source)
     }
+    fn object_counters_put(
+        &self,
+        object: &crate::state::ObjectReference,
+        by: Option<vizier_core::PlayerId>,
+        kind: Option<vizier_content_magic::CounterKind>,
+    ) -> Option<bool> {
+        self.query.object_counters_put(object, by, kind)
+    }
     fn object_damaged_player(
         &self,
         object: &crate::state::ObjectReference,

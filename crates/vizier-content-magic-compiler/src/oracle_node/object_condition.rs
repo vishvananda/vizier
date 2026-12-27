@@ -929,6 +929,7 @@ pub(super) fn lasting(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::CountersPut { .. }
         | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::SharesWithPresent { .. }
         | ObjectPredicate::ExtremeAmongPresent { .. }

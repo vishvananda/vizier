@@ -925,6 +925,12 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
         }
         ObjectPredicate::NonManaActivatedAbility => hash.tag(48),
         ObjectPredicate::HasBasicLandType => hash.tag(56),
+        ObjectPredicate::CountersPut { by, kind } => {
+            hash.tag(201);
+            hash.tag(u8::from(by.is_some()));
+            hash.u32(u32::from(by.unwrap_or_default()));
+            hash.tag(kind.map_or(0, crate::CounterKind::tag));
+        }
         ObjectPredicate::DamagedPlayerThisTurn(input) => {
             hash.tag(44);
             hash.u32(u32::from(*input));

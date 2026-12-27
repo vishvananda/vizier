@@ -917,6 +917,7 @@ pub(super) fn last_known(
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::CountersPut { .. }
             | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::SharesWithPresent { .. }
             | ObjectPredicate::ExtremeAmongPresent { .. }
@@ -1028,7 +1029,7 @@ fn finish(
     clippy::struct_excessive_bools,
     reason = "each flag is one independent fact about the place of the filter"
 )]
-struct Inputs {
+pub(super) struct Inputs {
     values: Vec<Input>,
     reads: Reads,
     /// A named zone constrains the whole match. It can only be lifted
@@ -1071,7 +1072,7 @@ impl Inputs {
 
     /// The input of a player reference: the ability's controller stays
     /// symbolic.
-    fn player(
+    pub(super) fn player(
         &mut self,
         lowering: &mut Lowering,
         scope: &mut Scope,
@@ -2100,6 +2101,7 @@ fn candidate_condition(
             ObjectPredicate::DamagedPlayerThisTurn(inputs.player(lowering, scope, player)?)
         }
         Record::Acted(acts) => attacks::acted(lowering, scope, inputs, filter, &acts)?,
+        Record::CountersPut(puts) => puts.predicate(lowering, scope, inputs)?,
     })
 }
 
@@ -2112,6 +2114,8 @@ enum Record<'a> {
     DamagedPlayer(&'a ir::PlayerRef),
     /// The candidate took one side of one of these acts.
     Acted(Vec<attacks::Act<'a>>),
+    /// Counters were put on the candidate.
+    CountersPut(super::counters_put::Puts<'a>),
 }
 
 /// Whether a predicate atom answers this condition about a candidate.
@@ -2128,6 +2132,11 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
     use ir::{EventSpec as E, ObjectEvent as O, ObjectFilter as F, ObjectRef as R};
     if super::turn_history::has_dealt_damage(condition) {
         return Ok(Record::Fact(ObjectStateFact::HasDealtDamage));
+    }
+    if let Some(puts) =
+        super::counters_put::read(condition, |object| matches!(object, R::Candidate))
+    {
+        return Ok(Record::CountersPut(puts));
     }
     if let Some(event) = super::turn_history::history_at_least_one_combat(condition) {
         return history::combat_record(event);
@@ -2659,6 +2668,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
+            | ObjectPredicate::CountersPut { .. }
             | ObjectPredicate::SharesWithExiled { .. }
             | ObjectPredicate::SharesWithPresent { .. }
             | ObjectPredicate::ExtremeAmongPresent { .. }

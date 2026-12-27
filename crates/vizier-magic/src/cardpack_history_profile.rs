@@ -25,6 +25,11 @@ impl CardPack {
         self.flags.watches_object_happenings()
     }
 
+    /// Whether a program asks who put counters on a permanent this turn.
+    pub(crate) fn watches_counter_actors(&self) -> bool {
+        self.flags.watches_counter_actors()
+    }
+
     pub(crate) fn watches_counter_placement(&self) -> bool {
         self.flags.watches_counter_placement()
     }
