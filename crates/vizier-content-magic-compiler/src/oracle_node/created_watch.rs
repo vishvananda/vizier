@@ -30,7 +30,7 @@ use vizier_rules::{
     ValueType,
 };
 
-use crate::oracle_node::bindings::{Extent, Resolution, Scope};
+use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
 use crate::oracle_node::{damage_results, group, group_trigger, objects, performed};
@@ -631,8 +631,6 @@ fn check_creation(
             "modal created trigger"
         } else if lowering.origin == AbilityOrigin::Granted {
             "granted created trigger"
-        } else if scope.extent == Extent::Branch {
-            "conditional created trigger"
         } else if scope.mana_productions != 0 && scope.resolution != Resolution::Activated {
             // Only the payment of an activated mana ability creates one.
             "created trigger in a mana ability"
