@@ -335,6 +335,9 @@ const EXCESS_DAMAGE_AMOUNTS: u16 = 1 << 9;
 const EVENT_TALLIES: u16 = 1 << 10;
 /// A trigger asks whether a permanent became tapped earlier in this turn.
 const TAP_ORDINALS: u16 = 1 << 11;
+/// A program asks how a card came into a graveyard this turn: by a discard, a
+/// cycling.
+const ARRIVAL_CAUSES: u16 = 1 << 12;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
@@ -346,6 +349,7 @@ const MORE: u16 = PREVENTION_PROHIBITIONS
     | COUNTER_ACTORS
     | EXCESS_DAMAGE_AMOUNTS
     | TAP_ORDINALS
+    | ARRIVAL_CAUSES
     | EVENT_TALLIES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -574,6 +578,7 @@ impl ReleaseFlags {
             any_operation(operations, &asks_excess_amount),
         );
         self.set(MOVES, any_operation(operations, &reads_moves));
+        self.watch_arrival_causes(operations);
         if any_operation(operations, &|operation| {
             matches!(
                 operation,
@@ -691,6 +696,10 @@ impl ReleaseFlags {
             counts_from_graveyard(catalog, ability),
         );
         self.set(MOVES, targets_read_arrival(ability));
+        self.set_more(
+            ARRIVAL_CAUSES,
+            a_target_or_trigger_tests(ability, reads_arrival_cause),
+        );
         if a_target_or_trigger_tests(ability, asks_combat)
             || a_target_or_trigger_tests(ability, reads_mill)
         {
@@ -740,8 +749,20 @@ impl ReleaseFlags {
     }
 
     #[must_use]
+    pub const fn watches_arrival_causes(self) -> bool {
+        self.more & ARRIVAL_CAUSES != 0
+    }
+
+    #[must_use]
     pub const fn watches_tap_ordinals(self) -> bool {
         self.more & TAP_ORDINALS != 0
+    }
+
+    fn watch_arrival_causes(&mut self, operations: &[Operation]) {
+        self.set_more(
+            ARRIVAL_CAUSES,
+            any_operation(operations, &asks_arrival_causes),
+        );
     }
 
     fn watch_counter_puts(&mut self, on: bool) {
@@ -1103,7 +1124,7 @@ fn reads_player_fact(operations: &[Operation], fact: PlayerFact) -> bool {
     })
 }
 
-/// Whether an operation selects or allows cards that were milled.
+/// Whether an operation selects or allows cards that were milled, or discarded.
 fn asks_mills(operation: &Operation) -> bool {
     matches!(operation, Operation::SelectMatching { predicate, .. }
                 | Operation::SelectEntering { predicate, .. }
@@ -1112,10 +1133,28 @@ fn asks_mills(operation: &Operation) -> bool {
             if reads_mill(predicate))
 }
 
+/// Whether an operation selects or allows cards by a discard.
+fn asks_arrival_causes(operation: &Operation) -> bool {
+    matches!(operation, Operation::SelectMatching { predicate, .. }
+                | Operation::SelectEntering { predicate, .. }
+            if reads_arrival_cause(predicate))
+        || matches!(operation, Operation::EmitPlayPermission { predicate: Some(predicate), .. }
+            if reads_arrival_cause(predicate))
+}
+
+fn reads_arrival_cause(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(ObjectStateFact::DiscardedThisTurn)
+    ) || predicate.children().iter().any(reads_arrival_cause)
+}
+
 fn reads_mill(predicate: &ObjectPredicate) -> bool {
     matches!(
         predicate,
-        ObjectPredicate::State(ObjectStateFact::MilledThisTurn)
+        ObjectPredicate::State(
+            ObjectStateFact::MilledThisTurn | ObjectStateFact::DiscardedThisTurn
+        )
     ) || predicate.children().iter().any(reads_mill)
 }
 
@@ -1263,6 +1302,7 @@ fn reads_arrival(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
                 | ObjectStateFact::MilledThisTurn
+                | ObjectStateFact::DiscardedThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         )
     ) || matches!(predicate, ObjectPredicate::ActedWith { .. })

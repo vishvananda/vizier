@@ -30,6 +30,10 @@ impl CardPack {
         self.flags.counts_turn_events()
     }
 
+    pub(crate) fn watches_arrival_causes(&self) -> bool {
+        self.flags.watches_arrival_causes()
+    }
+
     pub(crate) fn watches_tap_ordinals(&self) -> bool {
         self.flags.watches_tap_ordinals()
     }

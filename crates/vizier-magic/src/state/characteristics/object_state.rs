@@ -12,6 +12,7 @@ use vizier_rules::ObjectStateFact;
 use super::static_selector::{is_enchanted_by_any_aura, is_equipped};
 use super::turn_record;
 use super::{CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState};
+use crate::state::Happening;
 use crate::state::{
     BlockStatus, CombatStage, DesignationKindId, ObjectReference, ObjectRole, ObjectState,
 };
@@ -77,6 +78,7 @@ pub(crate) fn recorded_object_state(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::DiscardedThisTurn
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::AttackingAlone
         | ObjectStateFact::Kicked
@@ -192,6 +194,7 @@ pub(crate) fn settled_object_state(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::DiscardedThisTurn
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => {
             turn_object_state(state, record, &ObjectReference::Live(object), fact)
         }
@@ -309,6 +312,7 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::DiscardedThisTurn
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::EnteredThisTurn => {}
         ObjectStateFact::Commander
@@ -384,7 +388,12 @@ pub(crate) fn turn_object_state(
         ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn => {
             turn_record::put_into_graveyard_from_battlefield(facts, flow, turn, reference)
         }
-        ObjectStateFact::MilledThisTurn => turn_record::milled(facts, flow, turn, reference),
+        ObjectStateFact::MilledThisTurn => {
+            turn_record::arrived(facts, flow, turn, reference, Happening::Milled)
+        }
+        ObjectStateFact::DiscardedThisTurn => {
+            turn_record::arrived(facts, flow, turn, reference, Happening::Discarded)
+        }
         ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => {
             turn_record::put_into_graveyard_from_library(facts, flow, turn, reference)
         }

@@ -116,6 +116,9 @@ pub enum ObjectStateFact {
     AlternativeCostPaid,
     /// The object has no abilities after layer 6 (rules 113.1 and 613.1f).
     NoAbilities,
+    /// Its owner discarded the graveyard card in this turn, to cycle it or
+    /// for another reason (rules 701.9a and 702.29a).
+    DiscardedThisTurn,
 }
 
 impl ObjectStateFact {
@@ -173,6 +176,7 @@ impl ObjectStateFact {
             Self::NoAbilities => 52,
             Self::MilledThisTurn => 74,
             Self::OnBattlefield => 75,
+            Self::DiscardedThisTurn => 164,
         }
     }
 
@@ -229,6 +233,7 @@ impl ObjectStateFact {
             51 => Some(Self::HasDealtDamage),
             52 => Some(Self::NoAbilities),
             74 => Some(Self::MilledThisTurn),
+            164 => Some(Self::DiscardedThisTurn),
             75 => Some(Self::OnBattlefield),
             _ => None,
         }
@@ -259,6 +264,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::DiscardedThisTurn
             | Self::OnBattlefield
             | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::AttackingAlone => true,
@@ -345,6 +351,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::DiscardedThisTurn
             | Self::OnBattlefield
             | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::ControlledSinceTurnBegan
@@ -400,6 +407,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::DiscardedThisTurn
             | Self::OnBattlefield
             | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::ControlledSinceTurnBegan
@@ -457,6 +465,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::DiscardedThisTurn
             | Self::OnBattlefield
             | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::AttackingAlone

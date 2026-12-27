@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AKH.shadow-of-the-grave";
+case = "The cycled card and the discarded card return, an older graveyard card stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Shadow of the Grave"];
+covers = ["702.29a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, black: 1, colorless: 2 };
+  card oracle "f33d1132-064d-42f1-8814-95d27fde8bf8" as $sg { owner = A; zone = hand; }
+  card oracle "6ad18589-ece4-4809-80f6-6764d2822372" as $c { owner = A; zone = hand; }
+  card oracle "f307b5b4-e949-4f69-8dc7-856e33a45a16" as $v { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0 { owner = B; } }
+}
+
+actions {
+  A activate $c ability printed 1;
+  A cast $v choosing { discard = $d; };
+  A cast $sg;
+}

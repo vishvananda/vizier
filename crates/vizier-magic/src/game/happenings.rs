@@ -65,27 +65,49 @@ pub(super) fn observe(
         )?;
     }
     if let MagicEventKind::ZoneChanged(changes) = event {
-        milled(state, pack, rules, changes, facts)?;
+        arrivals(state, pack, rules, changes, facts)?;
     }
     Ok(())
 }
 
-/// The cards that a mill put into a graveyard, or into exile when a
-/// replacement sent them there. A hidden zone takes no record.
-fn milled(
+/// How each card of the change came into a graveyard. A card that a mill moves
+/// keeps the record in exile also (rule 701.17c). A hidden zone takes no record
+/// (rule 400.2), and the card that leaves takes none with it (rule 400.7). A
+/// discard is kept only for a pack that asks.
+fn arrivals(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     changes: &ZoneChangeBatch,
     facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
-    let mut arrivals = changes
+    let asked = pack.watches_arrival_causes();
+    let mut moved = changes
         .transitions
         .iter()
-        .filter(|transition| transition.reason == ZoneMoveReason::Mill)
-        .flat_map(|transition| &transition.successors)
+        .filter_map(|transition| {
+            let happening = match transition.reason {
+                ZoneMoveReason::Mill => Happening::Milled,
+                // Rule 702.35a: a discarded card with madness that its owner
+                // does not cast was discarded where it arrives.
+                ZoneMoveReason::Discard(_) | ZoneMoveReason::DeclinedMadness if asked => {
+                    Happening::Discarded
+                }
+                ZoneMoveReason::Ordinary
+                | ZoneMoveReason::Discard(_)
+                | ZoneMoveReason::DeclinedMadness
+                | ZoneMoveReason::Sacrifice
+                | ZoneMoveReason::Exploit(_) => return None,
+            };
+            Some((happening, &transition.successors))
+        })
+        .flat_map(|(happening, successors)| {
+            successors
+                .iter()
+                .map(move |successor| (happening, successor))
+        })
         .peekable();
-    if arrivals.peek().is_none() {
+    if moved.peek().is_none() {
         return Ok(());
     }
     let Some(context) = state.active_or_enclosing_flow(changes.game) else {
@@ -93,12 +115,14 @@ fn milled(
     };
     let query = RulesQuery::for_flow(state, context.address(), pack, rules)
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-    for successor in arrivals {
-        let public = query
+    for (happening, successor) in moved {
+        let kind = query
             .active_game()
             .regions
             .get(successor.to.location.region)
-            .is_some_and(|region| matches!(region.kind, ZoneKind::Graveyard | ZoneKind::Exile));
+            .map(|region| region.kind);
+        let public = kind == Some(ZoneKind::Graveyard)
+            || kind == Some(ZoneKind::Exile) && happening == Happening::Milled;
         if public && query.object(successor.object.id).is_some() {
             facts.push(
                 changes.game,
@@ -107,7 +131,7 @@ fn milled(
                     turn: context.flow().turn.turn,
                     kind: HistoryObservationKind::Happened {
                         object: ObjectReference::Live(successor.object.id),
-                        happening: Happening::Milled,
+                        happening,
                     },
                 },
             );
@@ -239,6 +263,7 @@ pub(super) fn counters_put(
         Happening::Targeted
         | Happening::Tapped
         | Happening::Milled
+        | Happening::Discarded
         | Happening::AttackedPlayer(_)
         | Happening::ExcessDamaged(_)
         | Happening::TargetedBy(_) => false,

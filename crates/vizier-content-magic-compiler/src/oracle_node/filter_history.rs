@@ -132,9 +132,9 @@ fn fact(arrivals: bool, event: &ir::ObjectHistory) -> Result<ObjectStateFact, &'
         H::Regenerated => Err("regeneration record"),
         H::AbilityActivated => Err("activation record of an object"),
         H::Drawn(..) => Err("draw record of a card"),
-        H::Discarded | H::Cycled | H::CycledOrDiscarded => {
-            Err("discard or cycling record of a card")
-        }
+        // A card that was cycled was discarded (rule 702.29a).
+        H::CycledOrDiscarded | H::Discarded => graveyard(ObjectStateFact::DiscardedThisTurn),
+        H::Cycled => Err("cycling record of a card"),
         // The engine records a mill wherever it put the card (rule 701.17c),
         // so the zone of the candidate does not matter.
         H::Milled => Ok(ObjectStateFact::MilledThisTurn),

@@ -90,6 +90,7 @@ impl CanonicalEncode for ZoneChangeRequest {
             ZoneMoveReason::Ordinary => hash.tag(0),
             ZoneMoveReason::Sacrifice => hash.tag(1),
             ZoneMoveReason::Mill => hash.tag(4),
+            ZoneMoveReason::DeclinedMadness => hash.tag(5),
             ZoneMoveReason::Exploit(source) => {
                 hash.tag(3);
                 hash.value(&source);

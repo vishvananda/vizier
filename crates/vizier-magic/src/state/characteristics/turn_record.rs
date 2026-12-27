@@ -41,7 +41,8 @@ struct Index {
     damaged_players: BTreeSet<(ObjectReference, PlayerId)>,
     buried: BTreeSet<ObjectReference>,
     buried_from_battlefield: BTreeSet<ObjectReference>,
-    milled: BTreeSet<ObjectReference>,
+    /// Each card with the code of how it came where it is.
+    arrivals: BTreeSet<(ObjectReference, u32)>,
     buried_from_library: BTreeSet<ObjectReference>,
 }
 
@@ -54,7 +55,7 @@ impl Index {
         let mut ever_dealers = BTreeSet::new();
         let mut buried = BTreeSet::new();
         let mut buried_from_battlefield = BTreeSet::new();
-        let mut milled = BTreeSet::new();
+        let mut arrivals = BTreeSet::new();
         let mut buried_from_library = BTreeSet::new();
         for fact in facts.iter() {
             if let HistoryFactKind::DamagedThisGame { source, .. } = &fact.kind
@@ -84,12 +85,19 @@ impl Index {
                     }
                 }
             }
-            if let HistoryFactKind::Happened {
-                object,
-                happening: Happening::Milled,
-            } = &fact.kind
-            {
-                milled.insert(object.clone());
+            if let HistoryFactKind::Happened { object, happening } = &fact.kind {
+                match happening {
+                    Happening::Milled | Happening::Discarded => {
+                        arrivals.insert((object.clone(), happening.code()));
+                    }
+                    Happening::Targeted
+                    | Happening::Tapped
+                    | Happening::CountersPut(_)
+                    | Happening::AttackedPlayer(_)
+                    | Happening::CountersPutBy { .. }
+                    | Happening::ExcessDamaged(_)
+                    | Happening::TargetedBy(_) => {}
+                }
             }
             // The arrival names the new object; the departure of a move
             // names the old one.
@@ -121,7 +129,7 @@ impl Index {
             ever_dealers,
             buried,
             buried_from_battlefield,
-            milled,
+            arrivals,
             buried_from_library,
         }
     }
@@ -222,14 +230,18 @@ pub(super) fn put_into_graveyard(
     read(facts, flow, turn, |index| index.buried.contains(object))
 }
 
-/// Whether a mill put the card `object` where it is, in this turn.
-pub(super) fn milled(
+/// Whether the card `object` came where it is in this turn in the way that
+/// `how` names: by a mill or a discard.
+pub(super) fn arrived(
     facts: &Arc<Vec<HistoryFact>>,
     flow: FlowId,
     turn: TurnId,
     object: &ObjectReference,
+    how: Happening,
 ) -> bool {
-    read(facts, flow, turn, |index| index.milled.contains(object))
+    read(facts, flow, turn, |index| {
+        index.arrivals.contains(&(object.clone(), how.code()))
+    })
 }
 
 /// Whether the graveyard card `object` was put there from a library in this

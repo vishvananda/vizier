@@ -301,6 +301,7 @@ fn state_adjective(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::DiscardedThisTurn
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::AttackingAlone
         | ObjectStateFact::Kicked

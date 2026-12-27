@@ -244,13 +244,16 @@ fn finish_decline(
         let Some(owner) = engine.owner(card) else {
             return faulted(EngineFault::SpellOwner);
         };
-        requests.push(ZoneChangeRequest::move_to(
-            card,
-            engine.state.active_game_id(),
-            engine.location(ZoneKind::Graveyard, Some(owner)),
-            RegionPlacement::Top,
-            ObjectRole::ZoneCard,
-        ));
+        requests.push(
+            ZoneChangeRequest::move_to(
+                card,
+                engine.state.active_game_id(),
+                engine.location(ZoneKind::Graveyard, Some(owner)),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            )
+            .with_reason(ZoneMoveReason::DeclinedMadness),
+        );
     }
     engine.commit_with_state_based_plan(
         meta,

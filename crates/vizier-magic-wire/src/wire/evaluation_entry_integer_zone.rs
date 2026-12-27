@@ -51,6 +51,7 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             ZoneMoveReason::Discard(_) => 2,
             ZoneMoveReason::Exploit(_) => 3,
             ZoneMoveReason::Mill => 4,
+            ZoneMoveReason::DeclinedMadness => 5,
         }
         .max(value.used_rule.map_or(0, |_| UNCARRIED)),
         discard_cause: match value.reason {
@@ -58,14 +59,16 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             ZoneMoveReason::Ordinary
             | ZoneMoveReason::Sacrifice
             | ZoneMoveReason::Exploit(_)
-            | ZoneMoveReason::Mill => 0,
+            | ZoneMoveReason::Mill
+            | ZoneMoveReason::DeclinedMadness => 0,
         },
         exploit_source: match value.reason {
             ZoneMoveReason::Exploit(source) => Some(encode_object_id(source)),
             ZoneMoveReason::Ordinary
             | ZoneMoveReason::Sacrifice
             | ZoneMoveReason::Discard(_)
-            | ZoneMoveReason::Mill => None,
+            | ZoneMoveReason::Mill
+            | ZoneMoveReason::DeclinedMadness => None,
         },
         library_placement: value
             .library_placement
@@ -155,6 +158,7 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
                 "entry.exploit_source",
             )?)?),
             4 => ZoneMoveReason::Mill,
+            5 => ZoneMoveReason::DeclinedMadness,
             _ => return Err(super::invalid()),
         },
         library_placement: value

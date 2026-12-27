@@ -75,6 +75,9 @@ pub enum ZoneMoveReason {
     /// A mill instruction or cost moved the card (rule 701.17). A replacement
     /// of the destination keeps the reason (701.17c).
     Mill,
+    /// The card with madness that its owner did not cast went from exile to
+    /// the graveyard (rule 702.35a).
+    DeclinedMadness,
 }
 
 /// The precise static permission elected for a successful cast, if any.

@@ -69,6 +69,8 @@ pub enum Happening {
     /// It became the target of a spell or ability that this player
     /// controlled, whoever controlled the permanent then.
     TargetedBy(vizier_core::PlayerId),
+    /// Its owner discarded the card where it is (rule 701.9a).
+    Discarded,
 }
 
 /// The largest excess that a code holds.
@@ -94,6 +96,7 @@ impl Happening {
             Self::Targeted => 1,
             Self::Tapped => 2,
             Self::Milled => 3,
+            Self::Discarded => 12,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
             Self::CountersPutBy { player, kind } => FIRST_ACTOR_CODE + (player.0 << 16) + kind.0,
@@ -109,6 +112,7 @@ impl Happening {
             1 => Some(Self::Targeted),
             2 => Some(Self::Tapped),
             3 => Some(Self::Milled),
+            12 => Some(Self::Discarded),
             FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
                 code - FIRST_PLAYER_CODE,
             ))),
