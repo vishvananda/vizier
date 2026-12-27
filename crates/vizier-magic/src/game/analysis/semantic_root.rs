@@ -867,7 +867,8 @@ fn finish_recipient_root(
     {
         return Err(SimulationError::InvalidObservation);
     }
-    let waiting = super::caller_frames::import(&graph.caller_frames, waiting_since, |named| {
+    let frames = &graph.caller_frames;
+    let waiting = super::caller_frames::import(&engine, frames, waiting_since, |named| {
         resolved_reference(&bindings, &snapshots, named)
     })?;
     if waiting.is_some() {

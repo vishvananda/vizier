@@ -1530,6 +1530,15 @@
         "\"Unattach Elbrus, then transform it\" and \"If it's an Equipment, unattach it\" after another instruction (`oracle_node/keyword_action.rs`).",
         "DetachSource and DetachAttachedObject are the whole resolution of their ability and take no object."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectAsTarget",
+      "operation": "The object of an event as the target value of an action, also once it left (rules 701.44c and 701.50b).",
+      "consumers": [
+        "\"Whenever a creature you control enters, it explores\" and \"it connives\" on a creature of the event (`oracle_node/event_subject.rs`).",
+        "AsTarget gives no value for an object that left, and TargetObject reads the other direction."
+      ]
     }
   ]
 }

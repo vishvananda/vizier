@@ -269,10 +269,12 @@ impl ProgramEvaluation {
 
     /// Map each object that this evaluation holds in a register or a capture,
     /// with the targets and the damage results that name one. A viewer's graph
-    /// uses it to name the objects of a waiting resolution.
+    /// uses it to name the objects of a waiting resolution. A target holds the
+    /// object that a mapped record is of, as `recorded` gives it.
     pub(crate) fn try_map_held_objects<E>(
         &mut self,
         mut map: impl FnMut(&mut ObjectReference) -> Result<(), E>,
+        recorded: impl Fn(super::LastKnownId) -> Result<ObjectId, E>,
     ) -> Result<(), E> {
         let continuation = &mut self.continuation;
         let values = continuation
@@ -294,9 +296,10 @@ impl ProgramEvaluation {
          -> Result<(), E> {
             let mut reference = ObjectReference::Live(*object);
             map(&mut reference)?;
-            if let ObjectReference::Live(mapped) = reference {
-                *object = mapped;
-            }
+            *object = match reference {
+                ObjectReference::Live(mapped) => mapped,
+                ObjectReference::LastKnown(departed) => recorded(departed)?,
+            };
             Ok(())
         };
         for value in values {

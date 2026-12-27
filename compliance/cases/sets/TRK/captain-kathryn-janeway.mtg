@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TRK.captain-kathryn-janeway";
+case = "Janeway and your other creature explore after two land plays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Captain Kathryn Janeway"];
+covers = ["305.2", "701.44a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = { green: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t2 { owner = A; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; } }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; zone = hand; }
+  card oracle "d77d1895-ce02-4302-87c9-649e852fd0ea" as $janeway { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+}
+
+actions {
+  A play $f1;
+  A cast $janeway;
+  A choose for $janeway choice 0 = [$t1];
+  A play $f2;
+  A cast $bears;
+  A choose for $janeway choice 0 = [$t2];
+  A pass priority;
+  B cast $viper;
+}

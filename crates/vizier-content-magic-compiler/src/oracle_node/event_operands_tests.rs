@@ -79,11 +79,6 @@ fn each_instruction_takes_the_entering_permanent_for_itself() {
 
 #[test]
 fn a_permanent_operand_refuses_what_its_event_cannot_supply() {
-    // Rule 701.44c: a permanent that has left still explores.
-    refused(
-        "Enchantment",
-        "Whenever a creature you control enters, it explores.",
-    );
     // An observer with a turn limit stores the permanent and not its
     // controller.
     let limited = super::tests::audit(

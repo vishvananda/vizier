@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.events59.connive_left_and_returned";
+case = "A Villain that left and came back is not the one that connives first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events59"];
+covers = ["400.7", "701.50b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {  };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $drawn { owner = A; } }
+  card oracle "c91e64d4-e687-4ccd-a56e-796cff6e052c" as $strucker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "976db753-9887-448a-8e67-ec7937b6505c" as $cats { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cats hold;
+  A pass priority;
+  B pass priority;
+  A cast $spell targeting $cats;
+  A choose for $strucker choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A choose for $strucker choice 0 = true;
+  A choose for $strucker choice 0 = $drawn;
+}

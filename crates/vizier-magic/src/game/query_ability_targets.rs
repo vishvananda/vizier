@@ -28,6 +28,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         Some(self.source_controller)
     }
 
+    fn object_incarnation(&self, object: &ObjectReference) -> Option<ObjectId> {
+        self.query.object_incarnation(object)
+    }
+
     fn target_object_reference(&self, object: ObjectId) -> ObjectReference {
         // Untargeted source effects can have a Target parameter. Recover only
         // the retained incarnation of that source for information queries.

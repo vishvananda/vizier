@@ -133,6 +133,10 @@ impl RulesQuery<'_> {
 }
 
 impl RuntimeQueries for RulesQuery<'_> {
+    fn object_incarnation(&self, object: &ObjectReference) -> Option<vizier_core::ObjectId> {
+        self.reference_object(object).map(|object| object.id)
+    }
+
     fn object_cast_test(
         &self,
         object: &ObjectReference,

@@ -47,19 +47,22 @@ pub(super) fn export(
         evaluation.caller = None;
         next = frame.evaluation.caller.as_deref();
         let mut objects = Vec::new();
-        evaluation.try_map_held_objects(|held| {
-            let named = closure.reference(held)?;
-            let position = objects
-                .iter()
-                .position(|candidate| *candidate == named)
-                .unwrap_or_else(|| {
-                    objects.push(named);
-                    objects.len() - 1
-                });
-            let slot = u32::try_from(position).map_err(|_| SimulationError::WorkBudget)?;
-            *held = ObjectReference::Live(ObjectId::from_parts(slot, 1));
-            Ok::<_, SimulationError>(())
-        })?;
+        evaluation.try_map_held_objects(
+            |held| {
+                let named = closure.reference(held)?;
+                let position = objects
+                    .iter()
+                    .position(|candidate| *candidate == named)
+                    .unwrap_or_else(|| {
+                        objects.push(named);
+                        objects.len() - 1
+                    });
+                let slot = u32::try_from(position).map_err(|_| SimulationError::WorkBudget)?;
+                *held = ObjectReference::Live(ObjectId::from_parts(slot, 1));
+                Ok(())
+            },
+            |_| Err(SimulationError::InvalidObservation),
+        )?;
         frames.push(SemanticCallerFrame {
             object: closure.reference(&ObjectReference::Live(frame.object))?,
             since: frame
@@ -76,6 +79,7 @@ pub(super) fn export(
 
 /// The waiting resolutions of a root, with the objects that `object` binds.
 pub(super) fn import(
+    engine: &crate::MagicEngine,
     frames: &[SemanticCallerFrame],
     since: Vec<Option<Timestamp>>,
     mut object: impl FnMut(SemanticObjectReference) -> Result<ObjectReference, SimulationError>,
@@ -83,20 +87,31 @@ pub(super) fn import(
     if frames.len() > MAXIMUM_CALLER_FRAMES || since.len() != frames.len() {
         return Err(SimulationError::InvalidObservation);
     }
+    // A target that left, such as a creature that explores after it left.
+    let recorded = |departed| {
+        engine
+            .rules_query()
+            .last_known(departed)
+            .map(|snapshot| snapshot.object.id)
+            .ok_or(SimulationError::InvalidObservation)
+    };
     let mut waiting = None;
     for (frame, since) in frames.iter().zip(since).rev() {
         let mut evaluation = frame.evaluation.as_ref().clone();
-        evaluation.try_map_held_objects(|held| {
-            let ObjectReference::Live(slot) = held else {
-                return Err(SimulationError::InvalidObservation);
-            };
-            let named = usize::try_from(slot.slot)
-                .ok()
-                .and_then(|position| frame.objects.get(position))
-                .ok_or(SimulationError::InvalidObservation)?;
-            *held = object(*named)?;
-            Ok(())
-        })?;
+        evaluation.try_map_held_objects(
+            |held| {
+                let ObjectReference::Live(slot) = held else {
+                    return Err(SimulationError::InvalidObservation);
+                };
+                let named = usize::try_from(slot.slot)
+                    .ok()
+                    .and_then(|position| frame.objects.get(position))
+                    .ok_or(SimulationError::InvalidObservation)?;
+                *held = object(*named)?;
+                Ok(())
+            },
+            recorded,
+        )?;
         evaluation.caller = waiting;
         let ObjectReference::Live(resolving) = object(frame.object)? else {
             return Err(SimulationError::InvalidObservation);
