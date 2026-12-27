@@ -293,6 +293,16 @@ fn root<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<&'a CardSet> {
             .get(&result.0)
             .filter(|set| matches!(set.zone, RegionKind::Hand) || !set.private);
     }
+    // "Cards revealed this way" after the only reveal of a hand.
+    if let ir::ObjectSet::Earlier {
+        what: ir::EarlierObjects::Revealed,
+        by: None,
+    } = objects
+    {
+        let mut shown = scope.card_sets.sets.values().filter(|set| !set.private);
+        let only = shown.next()?;
+        return (shown.next().is_none() && matches!(only.zone, RegionKind::Hand)).then_some(only);
+    }
     if let ir::ObjectSet::InZone { objects, zone } = objects {
         return root(scope, objects).filter(|set| is_zone(set.zone, zone));
     }
@@ -381,6 +391,15 @@ fn narrow(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lo
             set,
             NodeCapability::Engine("cards that one branch moved"),
         ));
+    }
+    if let ir::ObjectSet::Earlier { .. } = set
+        && scope.card_sets.moved.is_empty()
+        && let Some(&CardSet {
+            cards: Cards::Held(cards),
+            ..
+        }) = root(scope, set)
+    {
+        return Ok(cards);
     }
     if let ir::ObjectSet::Observed(result) | ir::ObjectSet::Recorded(result) = set {
         if scope.card_sets.spent.contains(&result.0) || scope.card_sets.departed.contains(&result.0)
