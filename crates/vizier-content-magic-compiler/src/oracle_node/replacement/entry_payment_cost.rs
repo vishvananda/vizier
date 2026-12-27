@@ -64,6 +64,13 @@ fn paid(part: &ir::CostPart) -> Option<Paid<'_>> {
             count,
         });
     }
+    if let ir::CostPart::Move {
+        destination: ir::MovementDestination::OwnersHand(..),
+        selections,
+    } = part
+    {
+        return returned(selections);
+    }
     let (set, count) = if let ir::CostPart::Repeated { part, times } = part
         && let ir::CostPart::ExiledToGraveyard(set) = part.as_ref()
     {
@@ -83,6 +90,29 @@ fn paid(part: &ir::CostPart) -> Option<Paid<'_>> {
     };
     Some(Paid {
         act: EntryAct::ExiledToGraveyard,
+        filter,
+        count,
+    })
+}
+
+/// "return a nonland permanent you control to its owner's hand".
+fn returned(selections: &[ir::CostObjectSelection]) -> Option<Paid<'_>> {
+    let [selection] = selections else {
+        return None;
+    };
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    } = &selection.objects
+    else {
+        return None;
+    };
+    let Some(ir::Count::Exactly(count)) = &selection.choose else {
+        return None;
+    };
+    fixed(count).map(|count| Paid {
+        act: EntryAct::ReturnToHand,
         filter,
         count,
     })
@@ -135,10 +165,12 @@ impl Steps {
             })
             .gather::<Lowered<Vec<_>>>()?;
         let region = self.register(ValueType::Region);
-        let (kind, owner) = if paid.act == EntryAct::ExiledToGraveyard {
-            (RegionKind::Exile, None)
-        } else {
-            (RegionKind::Hand, Some(CONTROLLER))
+        let (kind, owner) = match paid.act {
+            EntryAct::ExiledToGraveyard => (RegionKind::Exile, None),
+            EntryAct::ReturnToHand => (RegionKind::Battlefield, None),
+            EntryAct::Discard | EntryAct::Reveal | EntryAct::Behold => {
+                (RegionKind::Hand, Some(CONTROLLER))
+            }
         };
         let all = self.register(ValueType::ObjectSet);
         let matching = self.register(ValueType::ObjectSet);

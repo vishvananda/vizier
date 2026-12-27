@@ -1,7 +1,7 @@
 //! An entry offer paid with objects: discard or reveal cards from hand,
-//! behold, or put exiled cards into their owners' graveyards (CR 614.1c,
-//! 614.12a). The payer names the objects before the permanent enters, and
-//! they move with the entry.
+//! behold, put exiled cards into their owners' graveyards, or return
+//! permanents to their owners' hands (CR 614.1c, 614.12a). The payer names
+//! the objects before the permanent enters, and they move with the entry.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -50,7 +50,22 @@ pub(super) fn candidates(
         })
         .collect::<Vec<_>>();
     let query = engine.rules_query();
-    let leaves = matches!(objects.act, EntryAct::Discard | EntryAct::ExiledToGraveyard);
+    let leaves = matches!(
+        objects.act,
+        EntryAct::Discard | EntryAct::ExiledToGraveyard | EntryAct::ReturnToHand
+    );
+    let controlled = || {
+        engine
+            .objects_in(engine.location(ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .filter(|id| {
+                matches!(
+                    query.object(*id).map(|object| &object.role),
+                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out
+                ) && query.current_controller(*id) == Ok(Some(player))
+            })
+    };
     let matches = |card: &ObjectId| {
         *card != entrant
             && !(leaves && moved.contains(card))
@@ -65,19 +80,8 @@ pub(super) fn candidates(
     };
     let mut found = match objects.act {
         EntryAct::Discard | EntryAct::Reveal => hand().filter(matches).collect::<Vec<_>>(),
-        EntryAct::Behold => engine
-            .objects_in(engine.location(ZoneKind::Battlefield, None))
-            .iter()
-            .copied()
-            .filter(|id| {
-                matches!(
-                    query.object(*id).map(|object| &object.role),
-                    Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out
-                ) && query.current_controller(*id) == Ok(Some(player))
-            })
-            .chain(hand())
-            .filter(matches)
-            .collect(),
+        EntryAct::Behold => controlled().chain(hand()).filter(matches).collect(),
+        EntryAct::ReturnToHand => controlled().filter(matches).collect(),
         EntryAct::ExiledToGraveyard => engine
             .objects_in(engine.location(ZoneKind::Exile, None))
             .iter()
@@ -112,7 +116,7 @@ pub(super) fn skips(engine: &MagicEngine, by: Payer<'_>, objects: &EntryObjects)
     match objects.act {
         EntryAct::Discard | EntryAct::Reveal => empty_hand(),
         EntryAct::Behold => empty_hand() && options() == 0,
-        EntryAct::ExiledToGraveyard => !payable(objects, options()),
+        EntryAct::ExiledToGraveyard | EntryAct::ReturnToHand => !payable(objects, options()),
     }
 }
 
@@ -128,7 +132,11 @@ fn named(value: i64, count: Option<u8>) -> Option<u32> {
 /// cards of a hidden hand, so it keeps the recorded one.
 pub(super) fn admits(objects: &EntryObjects, options: u32, hidden: bool, value: i64) -> bool {
     named(value, objects.count).is_some()
-        && ((hidden && objects.act != EntryAct::ExiledToGraveyard)
+        && ((hidden
+            && matches!(
+                objects.act,
+                EntryAct::Discard | EntryAct::Reveal | EntryAct::Behold
+            ))
             || (options < u64::BITS && value >> options == 0))
 }
 
@@ -206,8 +214,18 @@ pub(super) fn labels(
         {
             return Some("a face-down card".to_owned());
         }
-        let face = engine.pack.default_face(engine.card_definition(card)?)?;
-        let name = engine.pack.catalog().registries.card_names.get(face.name)?;
+        // A token has no card face.
+        let id = match engine.card_definition(card) {
+            Some(definition) => engine.pack.default_face(definition)?.name,
+            None => {
+                engine
+                    .rules_query()
+                    .current_characteristics_shared(card)
+                    .ok()?
+                    .name
+            }
+        };
+        let name = engine.pack.catalog().registries.card_names.get(id)?;
         Some(name.external_id.clone())
     };
     let verb = |card: ObjectId| match objects.act {
@@ -226,6 +244,7 @@ pub(super) fn labels(
             }
         }
         EntryAct::ExiledToGraveyard => "Move",
+        EntryAct::ReturnToHand => "Return",
     };
     std::iter::once((DECLINE, "Decline".to_owned()))
         .chain(
@@ -241,6 +260,7 @@ pub(super) fn labels(
 pub(super) struct ObjectPayments {
     pub discards: Vec<ObjectId>,
     pub unexiled: Vec<ObjectId>,
+    pub returned: Vec<ObjectId>,
 }
 
 /// Pay with the recorded objects. Returns how many were named.
@@ -271,11 +291,12 @@ pub(super) fn take(
             }));
         }
         EntryAct::ExiledToGraveyard => payments.unexiled.extend(picked),
+        EntryAct::ReturnToHand => payments.returned.extend(picked),
     }
     Ok(number)
 }
 
-/// The movements of the accepted payments, each into its owner's graveyard.
+/// The movements of the accepted payments, each into a zone of its owner.
 pub(super) fn requests(
     engine: &MagicEngine,
     payments: &ObjectPayments,
@@ -283,14 +304,25 @@ pub(super) fn requests(
     payments
         .discards
         .iter()
-        .map(|card| (*card, true))
-        .chain(payments.unexiled.iter().map(|card| (*card, false)))
-        .map(|(card, discard)| {
+        .map(|card| (*card, ZoneKind::Graveyard, true))
+        .chain(
+            payments
+                .unexiled
+                .iter()
+                .map(|card| (*card, ZoneKind::Graveyard, false)),
+        )
+        .chain(
+            payments
+                .returned
+                .iter()
+                .map(|card| (*card, ZoneKind::Hand, false)),
+        )
+        .map(|(card, zone, discard)| {
             let owner = engine.owner(card).ok_or(EngineFault::SpellOwner)?;
             let request = ZoneChangeRequest::move_to(
                 card,
                 engine.state.active_game_id(),
-                engine.location(ZoneKind::Graveyard, Some(owner)),
+                engine.location(zone, Some(owner)),
                 RegionPlacement::Top,
                 ObjectRole::ZoneCard,
             );

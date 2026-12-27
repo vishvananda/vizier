@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLU.rescuer-sphinx-flies";
+case = "A creature with reach can block Rescuer Sphinx";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Rescuer Sphinx"];
+covers = ["702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d4c4ad11-7e71-4ad0-aee7-58ac7b1b38f8" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$sphinx] at B hold;
+  A pass priority; B pass priority;
+  B block [$theirs -> $sphinx];
+}

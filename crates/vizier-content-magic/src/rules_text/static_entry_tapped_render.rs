@@ -131,6 +131,9 @@ fn paid_with(objects: &crate::EntryObjects) -> String {
         crate::EntryAct::ExiledToGraveyard => {
             format!("put {number} {kind} {noun} from exile into their owners' graveyards")
         }
+        crate::EntryAct::ReturnToHand => {
+            format!("return {number} {kind} permanent you control to its owner's hand")
+        }
     };
     if objects.otherwise_graveyard {
         format!("you may {what} or else it goes to its owner's graveyard")
