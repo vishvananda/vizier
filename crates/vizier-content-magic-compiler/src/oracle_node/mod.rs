@@ -705,6 +705,8 @@ mod sets61_tests;
 #[cfg(test)]
 mod sets62_tests;
 #[cfg(test)]
+mod sets63_tests;
+#[cfg(test)]
 mod shared_filters_tests;
 pub(crate) mod shared_objects;
 pub(crate) mod siege;
