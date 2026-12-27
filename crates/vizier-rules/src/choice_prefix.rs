@@ -12,8 +12,9 @@ use crate::{
     ActionKind, ActionSuspension, CaptureSpec, DIE_RESULT_CAPTURE, DISCARDED_CARDS_CAPTURE,
     DISCARDED_COUNT_CAPTURE, DecisionKind, FIRST_RESULT_CAPTURE, ObjectMeasure,
     ObjectSetZoneChangeMode, Operation, Program, ProgramAction, ProposalKind, QueryKind,
-    RegionKind, Register, SELECTED_OBJECTS_CAPTURE, SelectorKind, UNSELECTED_OBJECTS_CAPTURE,
-    ValueType, graveyard_departures_capture, zone_move_arrivals_capture,
+    REPEAT_COUNT_CAPTURE, RegionKind, Register, SELECTED_OBJECTS_CAPTURE, SelectorKind,
+    UNSELECTED_OBJECTS_CAPTURE, ValueType, graveyard_departures_capture,
+    zone_move_arrivals_capture,
 };
 
 #[path = "choice_prefix_loop.rs"]
@@ -579,6 +580,10 @@ fn rebuild(
             arrival_captures(operation, &program.captures, &mut kept_captures);
         }
     }
+    // The number of passes that are done bounds a repeated process.
+    if repeats {
+        kept_captures.push(REPEAT_COUNT_CAPTURE);
+    }
     if unrepeated {
         completed_captures(program, &before, repeats, overwritten, &mut kept_captures)
             .ok_or(StagedGap::CompletedCapture)?;
@@ -714,7 +719,7 @@ fn rebuild(
             // A total that was read before a completed instruction: the
             // state after it holds what that instruction added.
             || matches!(operation, Operation::LoadCapture { capture_tag, .. }
-                if crate::performed_total_capture(*capture_tag)
+                if running_total(*capture_tag)
                     && last_change.is_some_and(|last| order < last))
             // The state after a die roll does not hold its result.
             || matches!(
@@ -801,6 +806,13 @@ fn dice_captures(program: &Program, before: &[(usize, usize, &Operation)], kept:
                 .filter(|tag| die_capture(*tag)),
         );
     }
+}
+
+/// A total that completed instructions of the resolution add to.
+fn running_total(tag: u16) -> bool {
+    crate::performed_total_capture(tag)
+        || tag == DISCARDED_COUNT_CAPTURE
+        || tag == DISCARDED_CARDS_CAPTURE
 }
 
 /// A number of a die roll that only its capture holds.

@@ -542,8 +542,14 @@ pub(super) fn reach(
         .iter()
         .map(|(index, _)| *index)
         .chain([position.at]);
-    // A position that records a value takes it from the record.
-    let records = staged_choice(program, &position).is_some_and(|staged| !staged.kept.is_empty());
+    // A position that records a value takes it from the record. So does a
+    // repeated process, whose count of passes only the record holds.
+    let records = staged_choice(program, &position).is_some_and(|staged| {
+        !staged.kept.is_empty()
+            || staged
+                .kept_captures
+                .contains(&vizier_rules::REPEAT_COUNT_CAPTURE)
+    });
     let from_start = !records
         && !position.in_loop()
         && blocks
