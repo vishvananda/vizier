@@ -704,6 +704,7 @@ fn departure(
         | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
         | AdditionalCostDefinition::SacrificeTokenSubtype(_)
         | AdditionalCostDefinition::SacrificeAttachedCreature
+        | AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(_)
         | AdditionalCostDefinition::SacrificePermanents { .. } => engine
             .additional_cost_move(object, owner)
             .with_reason(ZoneMoveReason::Sacrifice),
@@ -749,7 +750,6 @@ fn departure(
         | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker
         | AdditionalCostDefinition::ReturnUnblockedAttacker
         | AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken
-        | AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(_)
         | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPay { .. }

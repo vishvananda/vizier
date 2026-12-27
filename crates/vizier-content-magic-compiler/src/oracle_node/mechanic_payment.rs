@@ -251,6 +251,17 @@ pub(super) fn replicate(
     ))
 }
 
+/// The trigger of a casualty that a rule gives to spells: the casting
+/// election pays it, and each payment makes one copy (rule 702.153a).
+pub(in crate::oracle_node) fn granted_casualty(power: u16) -> NodeAbility {
+    cast_copy(
+        "Casualty",
+        "keyword.casualty",
+        None,
+        Some(PaymentCapture::Replicate(ReplicateCost::Casualty(power))),
+    )
+}
+
 fn entry_copy(
     cost: Option<ManaCostExpr>,
     payment: Option<PaymentCapture>,

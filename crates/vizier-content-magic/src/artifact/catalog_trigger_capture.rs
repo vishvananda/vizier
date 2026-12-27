@@ -8,7 +8,9 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
     match capture {
         TriggerCapture::ReplicatePayments(ReplicateCost::Mana(cost))
         | TriggerCapture::SquadPayments(SquadCost::Mana(cost)) => encoder.u32(cost.index()),
-        TriggerCapture::ReplicatePayments(ReplicateCost::Energy(count))
+        TriggerCapture::ReplicatePayments(
+            ReplicateCost::Energy(count) | ReplicateCost::Casualty(count),
+        )
         | TriggerCapture::SquadPayments(SquadCost::ExileGraveyard(count)) => encoder.u16(*count),
         TriggerCapture::PriorQualifiedCasts(casts) => encoder.u8(casts.qualifier.tag()),
         TriggerCapture::ReplicatePayments(ReplicateCost::SpellMana)
@@ -55,6 +57,9 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, Artifa
             crate::SquadCost::ExileGraveyard(decoder.u16()?),
         )),
         17 => Ok(crate::TriggerCapture::ConspirePaid),
+        135 => Ok(crate::TriggerCapture::ReplicatePayments(
+            crate::ReplicateCost::Casualty(decoder.u16()?),
+        )),
         94 => Ok(crate::TriggerCapture::ReplicatePayments(
             crate::ReplicateCost::SpellMana,
         )),

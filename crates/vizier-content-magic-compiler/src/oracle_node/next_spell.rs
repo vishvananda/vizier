@@ -599,11 +599,19 @@ pub(super) fn linked_trigger(lowering: &mut Lowering, ability: &ir::Ability) -> 
     let zones = lowering.zones.take();
     let lowered = super::frame::lower_ability(lowering, ability);
     lowering.zones = zones;
-    let NodeAbility::Group(mut group) = lowered? else {
+    let Some(child) = linked_part(lowered?) else {
         return Err(refused(lowering));
     };
+    Ok(child)
+}
+
+/// The one triggered part of `lowered`, as the ability that a rule links.
+pub(super) fn linked_part(lowered: NodeAbility) -> Option<NodePart> {
+    let NodeAbility::Group(mut group) = lowered else {
+        return None;
+    };
     if group.parts.len() != 1 || !matches!(group.parts[0].ability, NodeAbility::Triggered(_)) {
-        return Err(refused(lowering));
+        return None;
     }
     let mut child = group.parts.remove(0);
     // The linked ability is not the keyword of a face.
@@ -611,7 +619,7 @@ pub(super) fn linked_trigger(lowering: &mut Lowering, ability: &ir::Ability) -> 
     child.mechanic_id = None;
     child.syntax_form = None;
     child.role = PartRole::CreatedWatch(GRANTED_SPELL_LINK_ROLE);
-    Ok(child)
+    Some(child)
 }
 
 fn lower_change(

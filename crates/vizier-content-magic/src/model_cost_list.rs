@@ -59,7 +59,9 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         Cost::SacrificePermanent(_)
         | Cost::SacrificeAnotherPermanent(_)
         | Cost::SacrificeTokenSubtype(_)
-        | Cost::SacrificeAttachedCreature => objects(1, CostListAct::Depart),
+        | Cost::SacrificeAttachedCreature
+        // Two casualties of one spell are two parts (rule 702.153b).
+        | Cost::SacrificeCreaturePowerAtLeast(_) => objects(1, CostListAct::Depart),
         Cost::SacrificePermanents { count, .. } => {
             objects(usize::from(*count), CostListAct::Depart)
         }
@@ -122,7 +124,6 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         | Cost::RevealSourceReturnUnblockedAttacker
         | Cost::ReturnUnblockedAttacker
         | Cost::SacrificeArtifactEnchantmentOrToken
-        | Cost::SacrificeCreaturePowerAtLeast(_)
         | Cost::SacrificePermanentWithManaValue { .. }
         | Cost::SacrificePermanentOrPayMana { .. }
         | Cost::SacrificePermanentOrPay { .. }

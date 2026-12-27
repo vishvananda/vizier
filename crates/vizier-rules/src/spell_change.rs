@@ -124,6 +124,9 @@ pub enum SpellAbility {
     Ripple,
     /// Rule 702.88a. The linked ability casts the card from exile.
     Rebound,
+    /// Rule 702.153a, with the least power of the sacrificed creature. The
+    /// linked trigger makes the copy.
+    Casualty(u16),
 }
 
 /// The permanents that an affinity counts.
@@ -152,6 +155,7 @@ impl SpellAbility {
             Self::Demonstrate => 10,
             Self::Ripple => 11,
             Self::Rebound => 12,
+            Self::Casualty(_) => 32,
         }
     }
 
@@ -165,7 +169,8 @@ impl SpellAbility {
             | Self::Replicate
             | Self::Demonstrate
             | Self::Ripple
-            | Self::Rebound => true,
+            | Self::Rebound
+            | Self::Casualty(_) => true,
             Self::Convoke
             | Self::Improvise
             | Self::Undaunted
@@ -267,6 +272,7 @@ impl SpellChange {
                 | SpellAbility::Rebound
                 // The casting elections read the rule.
                 | SpellAbility::Replicate
+                | SpellAbility::Casualty(_)
                 | SpellAbility::Emerge => true,
             },
             Self::ReduceGeneric(_)
@@ -309,6 +315,7 @@ impl SpellChange {
                 | SpellAbility::Demonstrate
                 | SpellAbility::Ripple
                 | SpellAbility::Rebound => true,
+                SpellAbility::Casualty(power) => *power > 0,
             },
         }
     }

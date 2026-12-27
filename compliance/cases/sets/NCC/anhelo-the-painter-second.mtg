@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NCC.anhelo-the-painter-second";
+case = "The second instant of a turn has no casualty after a first one that did not pay it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Anhelo, the Painter"];
+covers = ["601.2b", "702.153a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 2 };
+  mana B = {};
+  card oracle "d3c3f293-6790-4dce-900a-8af0464c2572" as $anhelo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting B;
+  A cast $second targeting B hold choosing { choice 0 = 1; sacrifice = $bear; };
+}

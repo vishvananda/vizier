@@ -45,6 +45,8 @@ pub(super) fn face(
 pub(super) mod energy;
 
 enum CastingCost {
+    /// The least power, and the number of instances that rules give.
+    Casualty(u16, u32),
     Conspire(u32),
     Energy(u16),
     Flash(vizier_content_magic::ManaCostExpr),
@@ -90,9 +92,39 @@ fn cost(engine: &MagicEngine, subject: InFlightSubject, id: AbilityDefId) -> Opt
                 vizier_content_magic::SquadCost::Mana(face.mana_cost),
             ))
         }
+        [
+            TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::Casualty(power)),
+        ] => {
+            let instances = super::replicate_grant::grants(engine, subject)
+                .iter()
+                .filter(|granted| **granted == id)
+                .count();
+            (instances > 0).then(|| {
+                CastingCost::Casualty(*power, u32::try_from(instances).unwrap_or(u32::MAX))
+            })
+        }
         [TriggerCapture::SquadPayments(cost)] => Some(CastingCost::Repeated(*cost)),
         _ => None,
     }
+}
+
+/// The creatures that the caster could sacrifice for a casualty of `power`.
+/// One pass over the battlefield.
+fn casualty_creatures(engine: &MagicEngine, power: u16) -> u32 {
+    let Some(player) = engine
+        .in_flight
+        .as_ref()
+        .map(|cursor| cursor.decision_player)
+    else {
+        return 0;
+    };
+    let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
+    let count = engine
+        .objects_in(battlefield)
+        .iter()
+        .filter(|object| super::casualty::matches(engine, player, power, **object))
+        .count();
+    u32::try_from(count).unwrap_or(u32::MAX)
 }
 
 pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> Vec<AbilityDefId> {
@@ -122,6 +154,9 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> Vec<A
             count
                 < match cost(engine, subject, *id) {
                     Some(CastingCost::Conspire(limit)) => limit,
+                    Some(CastingCost::Casualty(power, instances)) => {
+                        instances.min(casualty_creatures(engine, power))
+                    }
                     Some(CastingCost::Flash(_)) => 1,
                     Some(CastingCost::Repeated(_) | CastingCost::Energy(_)) => {
                         u32::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
@@ -187,8 +222,21 @@ pub(super) fn append_parts(
         let times = u16::try_from(*count)
             .ok()
             .filter(|times| *times <= vizier_rules::MAXIMUM_BOUNDED_ITEMS)?;
-        for part in &engine.pack.catalog().ability(*id)?.additional_costs {
+        let ability = engine.pack.catalog().ability(*id)?;
+        for part in &ability.additional_costs {
             repeated(part, times, costs)?;
+        }
+        if let Some(trigger) = &ability.trigger
+            && let [
+                TriggerCapture::ReplicatePayments(vizier_content_magic::ReplicateCost::Casualty(
+                    power,
+                )),
+            ] = trigger.captures.as_slice()
+        {
+            costs.extend(std::iter::repeat_n(
+                AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(*power),
+                usize::from(times),
+            ));
         }
     }
     Some(())
@@ -280,6 +328,7 @@ pub(super) fn add_costs(
                 .pack
                 .locked_cost_payment_options(cost, &choices.variables)?,
             CastingCost::Energy(_)
+            | CastingCost::Casualty(..)
             | CastingCost::Conspire(_)
             | CastingCost::Repeated(vizier_content_magic::SquadCost::ExileGraveyard(_)) => continue,
         };

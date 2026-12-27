@@ -51,6 +51,13 @@ fn changes(abilities: &ir::Operand) -> Option<Vec<SpellChange>> {
             changes.push(SpellChange::GrantAbility(SpellAbility::Ripple));
             continue;
         }
+        if form == "Casualty"
+            && let [ir::Operand::Number(ir::Expr::Constant(power))] = operands.as_slice()
+        {
+            let power = u16::try_from(*power).ok().filter(|power| *power > 0)?;
+            changes.push(SpellChange::GrantAbility(SpellAbility::Casualty(power)));
+            continue;
+        }
         if !operands.is_empty() {
             return None;
         }
@@ -179,14 +186,12 @@ pub(super) fn lower(
             "no granted spell ability for this set of players",
         ));
     };
-    // The turn's history can already hold the spell that is being paid for.
-    if nth_each_turn.is_some() {
-        return Err(refuse(
-            lowering,
-            rule,
-            "no granted spell ability for one spell by its ordinal",
-        ));
-    }
+    let ordinal = "no granted spell ability for one spell by its ordinal";
+    let frequency = match nth_each_turn {
+        None => SpellFrequency::Every,
+        Some(ir::Expr::Constant(1)) => SpellFrequency::FirstEachTurn,
+        Some(_) => return Err(refuse(lowering, rule, ordinal)),
+    };
     let Some(changes) = changes(abilities) else {
         return Err(refuse(lowering, rule, "no rule grants spells this ability"));
     };
@@ -201,6 +206,13 @@ pub(super) fn lower(
     let (predicate, inputs) = described(lowering, &mut scope, &spells, |lowering| {
         refuse(lowering, rule, "no granted spell ability reads this filter")
     })?;
+    // A recorded cast keeps fewer facts than the spell that is cast, and not
+    // the zone that it was cast from.
+    if frequency == SpellFrequency::FirstEachTurn
+        && (origin.is_some() || !predicate.as_ref().is_none_or(history_predicate))
+    {
+        return Err(refuse(lowering, rule, ordinal));
+    }
     scope.emitter.push(Operation::ChangeSpell {
         inputs,
         next: Some(NextSpell {
@@ -208,7 +220,7 @@ pub(super) fn lower(
             this_turn: false,
             standing: Some(StandingSpells {
                 players: named,
-                frequency: SpellFrequency::Every,
+                frequency,
                 origin,
                 span: StandingSpan::Static,
             }),

@@ -5,6 +5,9 @@ pub enum ReplicateCost<M> {
     Energy(u16),
     /// The mana cost of the spell that has the ability.
     SpellMana,
+    /// The sacrifice of a creature with this power or greater, for a
+    /// casualty that a rule gives to a spell (rule 702.153a).
+    Casualty(u16),
 }
 
 /// A triggered ability has additional costs only as the parts that one
