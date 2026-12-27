@@ -33,6 +33,9 @@ impl RuntimeQueries for ActivationCountQueries {
         None
     }
 
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
+        Some(self.players_in_turn_order())
+    }
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         Vec::new()
     }

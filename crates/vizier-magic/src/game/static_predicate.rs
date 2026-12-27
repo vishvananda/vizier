@@ -524,7 +524,7 @@ impl RuntimeQueries for LayerView<'_> {
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         self.raw.players_in_turn_order()
     }
-    fn players_of_the_game(&self) -> Vec<PlayerId> {
+    fn players_of_the_game(&self) -> Option<Vec<PlayerId>> {
         self.raw.players_of_the_game()
     }
     fn target_controller(&self, _: &TargetRef) -> Option<PlayerId> {
