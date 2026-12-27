@@ -161,7 +161,7 @@ use captures::{
     singleton_color,
 };
 pub use effect_capture_shape::CharacteristicCaptureKind;
-pub(crate) use type_change::set_card_types;
+pub(crate) use type_change::{retain_subtypes_of, set_card_types};
 mod errors;
 pub use errors::{CharacteristicError, CharacteristicRuleError};
 mod memo;

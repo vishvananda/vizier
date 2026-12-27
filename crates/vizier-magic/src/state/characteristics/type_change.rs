@@ -256,7 +256,7 @@ pub(crate) fn set_card_types(
 
 /// Keep the subtypes that one of these card types can have (CR 205.3).
 /// The work is linear in the subtypes of the object.
-pub(super) fn retain_subtypes_of(
+pub(crate) fn retain_subtypes_of(
     catalog: &DefinitionCatalog,
     line: &mut TypeLine,
     types: &[CardTypeId],

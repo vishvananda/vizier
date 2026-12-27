@@ -631,7 +631,7 @@ fn apply_exception(
                 .extend([CopyChange::AddCardTypes, CopyChange::SetCreatureTypes]);
         }
         E::Subtypes(ir::SubtypeEdit::Add(subtypes)) => {
-            spec.subtypes = creature_types(lowering, subtypes)?;
+            spec.subtypes = added_subtypes(lowering, subtypes)?;
             spec.copy_changes.push(CopyChange::AddCreatureTypes);
         }
         E::Colors {
@@ -800,11 +800,31 @@ fn artifact_types(
     })
 }
 
+/// "In addition to its other types" may name a type of any card type that
+/// the copy has (rule 205.1b).
+fn added_subtypes(
+    lowering: &mut Lowering,
+    subtypes: &[oracle_ir_grammar::model::mtg_types::SubType],
+) -> Lowered<Vec<String>> {
+    Ok(lowering
+        .each(
+            "subtypes",
+            subtypes,
+            |lowering, kind| match vocabulary::permanent_subtype_name(kind) {
+                Some(name) => Ok(name),
+                None => vocabulary::creature_type(lowering, kind),
+            },
+        )?
+        .into_iter()
+        .map(str::to_owned)
+        .gather())
+}
+
 fn creature_types(
     lowering: &mut Lowering,
     subtypes: &[oracle_ir_grammar::model::mtg_types::SubType],
 ) -> Lowered<Vec<String>> {
-    // A copy change adds or sets creature types only (rule 205.1).
+    // A copy change that sets types sets creature types (rule 205.1a).
     Ok(lowering
         .each("subtypes", subtypes, |lowering, kind| {
             if vocabulary::creature_type_name(kind).is_none()

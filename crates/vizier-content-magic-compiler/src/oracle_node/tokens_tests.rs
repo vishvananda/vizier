@@ -225,10 +225,11 @@ fn a_copy_of_each_member_of_a_set_is_one_proposal() {
 fn a_copy_exception_with_another_subtype_names_its_engine_gap() {
     use super::context::{Lowering, NodeCapability};
     use oracle_ir_grammar::model::{ir, mtg_types::SubType};
-    // Brenard, Ginger Sculptor adds Food, which is an artifact type.
-    let exceptions = [ir::CopyException::Subtypes(ir::SubtypeEdit::Add(vec![
-        SubType::Food,
-    ]))];
+    // A set type replaces creature types, and Food is an artifact type.
+    let exceptions = [ir::CopyException::SetTypes {
+        card_types: vec![oracle_ir_grammar::model::mtg_types::CardType::Creature],
+        subtypes: vec![SubType::Food],
+    }];
     let mut lowering = Lowering::default();
     let mut definition = crate::compiler_token_copy::creature_copy_token();
     assert!(
