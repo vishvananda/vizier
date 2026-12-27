@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w54.copy_enchantment_of_a_saga_with_read_ahead";
+case = "Copy Enchantment enters as a copy of The Elder Dragon War with three lore counters, and only the third chapter triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.5", "702.155b", "702.155a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "4945f03b-ff99-4923-b62d-3cdb60275ef1" as $saga { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87bc0b1f-49ef-4c06-9049-2c148b467882" as $copy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $copy;
+  A choose for $copy choice 0 = $saga;
+  A choose for $copy choice 0 = 3;
+  A pass priority; B pass priority;
+}
