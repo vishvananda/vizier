@@ -1,6 +1,7 @@
 //! "Exile that spell instead of putting it into your graveyard as it
 //! resolves" (rules 608.2m and 614.6). A record of the spell names where it
-//! goes. The exiled card then becomes plotted or gains suspend. A spell that
+//! goes. An exiled card then becomes plotted or gains suspend; a record can
+//! also send the card to its owner's hand. A spell that
 //! is countered or fizzles does not resolve, so no record moves it.
 //!
 //! Work: one pass over the effects for each resolving spell, and one for each
@@ -41,6 +42,15 @@ pub(super) fn replacement_move(
         return Ok(None);
     };
     let (marker, counters) = match instead {
+        ResolveInstead::Hand => {
+            return Ok(Some(ZoneChangeRequest::move_to(
+                object,
+                query.address().game,
+                query.location(ZoneKind::Hand, query.owner(object)),
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            )));
+        }
         ResolveInstead::Plotted => (PLOTTED_AS_RESOLVED, 0),
         ResolveInstead::Suspended(counters) => (SUSPENDED_AS_RESOLVED, counters),
     };

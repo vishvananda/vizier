@@ -60,6 +60,8 @@ pub enum ResolveInstead {
     /// Exile with this many time counters, and the card gains suspend if it
     /// does not have it (rule 702.62).
     Suspended(u16),
+    /// The owner's hand (Soulfire Grand Master).
+    Hand,
 }
 
 /// The keyword cost that a spell is cast for.
@@ -286,7 +288,7 @@ impl SpellChange {
             | Self::EntersTapped
             | Self::ReduceGenericRead
             | Self::EntersWithCountersRead { .. }
-            | Self::ResolvesInstead(ResolveInstead::Plotted) => true,
+            | Self::ResolvesInstead(ResolveInstead::Plotted | ResolveInstead::Hand) => true,
             Self::ResolvesInstead(ResolveInstead::Suspended(counters)) => *counters > 0,
             Self::ReduceGeneric(amount)
             | Self::IncreaseGeneric(amount)
@@ -352,6 +354,9 @@ pub struct NextSpell {
     /// The effect ends with the turn (rule 514.2).
     pub this_turn: bool,
     pub standing: Option<StandingSpells>,
+    /// "The next spell you cast from your hand": the zone of the awaited
+    /// cast. A static rule names its zone in `standing`.
+    pub origin: Option<CastOrigin>,
 }
 
 /// Whose spells a rule changes, which of them and for how long.

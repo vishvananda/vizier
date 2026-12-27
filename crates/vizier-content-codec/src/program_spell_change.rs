@@ -10,6 +10,10 @@ use vizier_rules::{
     SpellAbility, SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells,
 };
 
+/// The tag of an awaiting effect whose cast is from one zone. It is above the
+/// tags of the two Boolean values and of the static rules.
+const AWAITED_FROM_A_ZONE: u8 = 5;
+
 pub(super) fn encode_next_spell<E: From<CodecError>>(
     encoder: &mut Encoder<E>,
     next: Option<&NextSpell>,
@@ -25,6 +29,10 @@ pub(super) fn encode_next_spell<E: From<CodecError>>(
             encoder.u8(standing.players.tag());
             encoder.u8(standing.frequency.tag());
             encoder.u8(standing.origin.map_or(0, CastOrigin::tag));
+        } else if let Some(origin) = next.origin {
+            encoder.u8(AWAITED_FROM_A_ZONE);
+            encoder.bool(next.this_turn);
+            encoder.u8(origin.tag());
         } else {
             encoder.bool(next.this_turn);
         }
@@ -37,9 +45,18 @@ pub(super) fn decode_next_spell<E: From<CodecError>>(
 ) -> Result<Option<NextSpell>, E> {
     decoder.option(|decoder| {
         let predicate = decoder.option(decode_predicate)?;
+        let mut awaited_origin = None;
         let (this_turn, standing) = match decoder.u8()? {
             0 => (false, None),
             1 => (true, None),
+            AWAITED_FROM_A_ZONE => {
+                let this_turn = decoder.bool()?;
+                let tag = decoder.u8()?;
+                awaited_origin = Some(
+                    CastOrigin::from_tag(tag).ok_or_else(|| unknown::<E>("spell_origin", tag))?,
+                );
+                (this_turn, None)
+            }
             tag @ 2..=4 => {
                 let span = StandingSpan::from_tag(tag)
                     .ok_or_else(|| unknown::<E>("next_spell_span", tag))?;
@@ -70,6 +87,7 @@ pub(super) fn decode_next_spell<E: From<CodecError>>(
             predicate,
             this_turn,
             standing,
+            origin: awaited_origin,
         })
     })
 }
@@ -108,6 +126,7 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
                 encoder.u8(2);
                 encoder.u16(*counters);
             }
+            SpellChange::ResolvesInstead(ResolveInstead::Hand) => encoder.u8(3),
         }
         Ok(())
     })
@@ -211,6 +230,7 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
         11 => SpellChange::ResolvesInstead(match decoder.u8()? {
             1 => ResolveInstead::Plotted,
             2 => ResolveInstead::Suspended(decoder.u16()?),
+            3 => ResolveInstead::Hand,
             tag => return Err(unknown::<E>("resolve_instead", tag)),
         }),
         tag => return Err(unknown::<E>("spell_change", tag)),

@@ -212,6 +212,7 @@ pub(super) fn lower(
                 origin,
                 span: StandingSpan::Static,
             }),
+            origin: None,
         }),
         changes,
     });
@@ -437,6 +438,7 @@ pub(in crate::oracle_node) fn lower_set(
                 origin,
                 span: StandingSpan::Static,
             }),
+            origin: None,
         }),
         changes,
     });
