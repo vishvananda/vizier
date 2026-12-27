@@ -1110,9 +1110,7 @@ impl MagicEngine {
         let pending = PendingObjectChoiceDecision {
             id: in_flight.decision,
             player,
-            authority: self
-                .decision_authority(player)
-                .expect("validated untap decision player"),
+            authority: self.untap_authority(player),
             source: choice.limit.source,
             expected_revision: in_flight.decision_revision,
             candidates: choice.candidates,
@@ -1225,9 +1223,7 @@ impl MagicEngine {
                 MagicOutcome::SuspendedObjectChoice(PendingObjectChoiceDecision {
                     id: in_flight.decision,
                     player: plan.next,
-                    authority: self
-                        .decision_authority(plan.next)
-                        .expect("validated untap decision player"),
+                    authority: self.untap_authority(plan.next),
                     source: choice.limit.source,
                     expected_revision: in_flight.decision_revision,
                     candidates: choice.candidates,
