@@ -113,3 +113,11 @@ fn a_forage_cost_is_one_activated_ability_for_each_way() {
         "{T}, Forage: Add two mana in any combination of colors.",
     );
 }
+
+#[test]
+fn a_target_kept_from_opponents_for_the_turn_is_a_live_rule() {
+    lowers(
+        "Instant",
+        "Target creature can't be the target of spells or abilities your opponents control this turn.",
+    );
+}

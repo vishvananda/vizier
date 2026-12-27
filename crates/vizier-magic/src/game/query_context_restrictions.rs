@@ -315,6 +315,13 @@ impl RulesQuery<'_> {
         if self.prevents_keyword_targeting(target, source, context) {
             return false;
         }
+        if context
+            .source_controller
+            .or_else(|| self.source_controller_for_targeting(source))
+            .is_some_and(|player| targeting_restriction::kept_out(self, target, player))
+        {
+            return false;
+        }
         if context.ability_kind == Some(vizier_content_magic::AbilityKind::Spell) {
             protection::protected_from_announced_spell(
                 self.state,
