@@ -15,6 +15,8 @@ pub(crate) const ATTACKED_PLAYER: DesignationKindId = DesignationKindId(36);
 
 pub const CLASS_LEVEL_DESIGNATION: DesignationKindId = DesignationKindId(14);
 pub const CHOSEN_BASIC_LAND_TYPE_DESIGNATION: DesignationKindId = DesignationKindId(3);
+/// A permanent that owes its choice as it was turned face up (rule 708.11).
+pub const FACE_UP_CHOICE_DESIGNATION: DesignationKindId = DesignationKindId(708_011);
 pub const CHOSEN_PLAYER_DESIGNATION: DesignationKindId = DesignationKindId(4);
 pub const CHOSEN_INTEGER_DESIGNATION: DesignationKindId = DesignationKindId(5);
 pub const LAST_AVAILABLE_INFORMATION_DESIGNATION: DesignationKindId = DesignationKindId(6);

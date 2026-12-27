@@ -914,6 +914,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::EndTheTurn,
     vizier_rules::ActionKind::AttachedEntry,
     vizier_rules::ActionKind::AttachedEntryAmongSet,
+    vizier_rules::ActionKind::AttachAsTurnedFaceUp,
     vizier_rules::ActionKind::MoveResolvingSpell,
     vizier_rules::ActionKind::ConditionalEntry,
     vizier_rules::ActionKind::EntryExileCards,

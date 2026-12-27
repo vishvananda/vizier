@@ -1114,11 +1114,12 @@
       {
         "id": "ActionKind::prefix:Attach",
         "members": [
+          "AttachAsTurnedFaceUp",
           "AttachObjects",
           "AttachSourceToTarget",
           "AttachTargetToTarget"
         ],
-        "reason": "AttachSourceToTarget moves the source and AttachTargetToTarget moves one announced attachment. AttachObjects attaches a set to one host as one event (rules 701.3a and 701.3b). A set of one could express the two older kinds, so they are candidates to merge into it."
+        "reason": "AttachSourceToTarget moves the source and AttachTargetToTarget moves one announced attachment. AttachObjects attaches a set to one host as one event (rules 701.3a and 701.3b). A set of one could express the two older kinds, so they are candidates to merge into it. AttachAsTurnedFaceUp asks the controller for a host as the permanent is turned face up (rules 614.1e and 708.11)."
       },
       {
         "id": "ActionKind::prefix:Become",
@@ -1620,6 +1621,7 @@
       "ActionKind::AdvanceClassLevel",
       "ActionKind::ApplySourceAmountDamageToTarget",
       "ActionKind::ArmDelayedTriggerAfterTargetDestruction",
+      "ActionKind::AttachAsTurnedFaceUp",
       "ActionKind::BatchOptionalSacrificeOrDamage",
       "ActionKind::BatchSacrifice",
       "ActionKind::BecomeSaddled",

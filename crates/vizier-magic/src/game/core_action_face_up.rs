@@ -80,6 +80,10 @@ pub(super) fn as_turned_face_up(
         else {
             continue;
         };
+        if operation == StaticOperation::TurnedFaceUpAttach {
+            mutations.push(super::face_up_choice::owed(&engine.state, object)?);
+            continue;
+        }
         let (counter, count) = if let StaticOperation::TurnedFaceUpCounters { counter, count } =
             operation
         {

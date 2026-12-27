@@ -29,3 +29,16 @@ pub(super) const fn counters() -> ActionContract {
         per_item_work: 1,
     }
 }
+
+/// The permanent that may be attached as it is turned face up.
+pub(super) const fn attach() -> ActionContract {
+    ActionContract {
+        inputs: &[super::ValueType::Target],
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Replacement],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}

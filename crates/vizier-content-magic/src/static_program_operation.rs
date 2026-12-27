@@ -265,6 +265,8 @@ pub enum StaticOperation {
         counter: crate::CounterKind,
         register: u16,
     },
+    /// "As this Aura is turned face up, you may attach it to a creature."
+    TurnedFaceUpAttach,
     EntersPrepared,
     InitializeDayAsEnters,
     EntersTapped,

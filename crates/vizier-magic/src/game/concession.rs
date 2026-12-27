@@ -164,7 +164,8 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
             super::in_flight::InFlightStage::ObjectChoice { .. }
                 | super::in_flight::InFlightStage::PlayerChoice { .. }
                 | super::in_flight::InFlightStage::ObjectGroupChoice {
-                    kind: super::ObjectGroupChoiceKind::MiracleReveal,
+                    kind: super::ObjectGroupChoiceKind::MiracleReveal
+                        | super::ObjectGroupChoiceKind::FaceUpHost,
                     ..
                 }
         ),

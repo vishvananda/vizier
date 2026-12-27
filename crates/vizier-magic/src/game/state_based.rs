@@ -490,6 +490,16 @@ pub(super) fn prepared_actions(
             },
         ));
     }
+    // A permanent that was just turned face up makes its choice first.
+    if let Some((controller, choice)) = super::face_up_choice::choice(state, queries) {
+        return Ok(super::state_based_choice::Derived::Pending(
+            super::state_based_choice::Choice {
+                controller,
+                anchor: choice.candidates[0],
+                action: super::state_based_choice::Action::FaceUpHost(choice),
+            },
+        ));
+    }
     // Preparation already handled conditional effects and designations.
     // With only stable permanents and no nonbattlefield candidates, the
     // only remaining actions are player and team outcomes. Checked still

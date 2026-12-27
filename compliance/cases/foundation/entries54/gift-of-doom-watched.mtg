@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entries54.gift_of_doom_watched";
+case = "A trigger of the turn face up waits for the choice and then uses the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["708.11", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "2dd1450e-902e-480a-9c42-1c47549d2eeb" as $gift { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "7d0d7480-fddf-4841-bc2a-239e03f97f60" as $plans { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A activate $gift ability printed 3;
+  A activate $gift ability printed 3 choosing { sacrifice = $fodder; };
+  A choose for $gift choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

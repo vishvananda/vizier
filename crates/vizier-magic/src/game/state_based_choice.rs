@@ -32,6 +32,8 @@ pub(super) enum Action {
         options: Vec<crate::PendingReplacementOption>,
     },
     CommanderReturn(ObjectGroupChoiceSpec),
+    /// The host of a permanent that owes its choice as it turned face up.
+    FaceUpHost(ObjectGroupChoiceSpec),
     /// A card that returns from temporary exile asks as it enters. The entry
     /// questions own the stage.
     ReturnEntry,
@@ -57,7 +59,9 @@ impl Choice {
                 proposal: proposal.clone(),
                 options: options.clone(),
             },
-            Action::CommanderReturn(choice) => super::commander_return::stage(choice.clone()),
+            Action::CommanderReturn(choice) | Action::FaceUpHost(choice) => {
+                super::commander_return::stage(choice.clone())
+            }
             Action::ReturnEntry => return Err(EngineFault::InvalidInFlightCursor),
             Action::Death {
                 choice,

@@ -288,7 +288,10 @@ pub(super) fn root_designations(
                             && designation.source == SemanticCostSource::Rule(PHASING_RULE))
                 }
                 TypedValue::Bool(prepared) => {
-                    (designation.kind == crate::state::commander::COMMANDER_RETURN_ARRIVAL
+                    (designation.kind == crate::state::FACE_UP_CHOICE_DESIGNATION && *prepared
+                        && designation.slot == 0 && designation.duration == Duration::Permanent
+                        && designation.source == SemanticCostSource::Rule(crate::game::face_up_choice::RULE))
+                    || (designation.kind == crate::state::commander::COMMANDER_RETURN_ARRIVAL
                         && designation.slot == 0
                         && designation.duration == Duration::Permanent
                         && designation.source == SemanticCostSource::Rule(crate::state::commander::COMMANDER_RETURN_RULE))

@@ -86,7 +86,8 @@ pub(in crate::game) fn rebuild(
         Kind::CostPayment
         | Kind::OpeningHandBottom
         | Kind::PutPermanentFromHand
-        | Kind::CommanderReturn => Err(EngineFault::InvalidInFlightChoices),
+        | Kind::CommanderReturn
+        | Kind::FaceUpHost => Err(EngineFault::InvalidInFlightChoices),
     }
 }
 

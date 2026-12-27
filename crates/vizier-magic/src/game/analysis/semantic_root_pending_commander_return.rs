@@ -1,4 +1,5 @@
-//! A commander return is public even while only its owner can answer.
+//! A commander return and the host of a permanent turned face up are public
+//! even while only one player can answer.
 use super::{pending_meta, record_pending_command};
 use crate::game::in_flight::{InFlightAction, InFlightSubject};
 use crate::{
@@ -14,9 +15,12 @@ pub(super) fn restore(
     group: &SemanticPendingObjectGroup,
 ) -> Result<(), SimulationError> {
     use SimulationError::InvalidObservation as Invalid;
-    let (player, expected) =
-        crate::game::commander_return::choice(&engine.state, engine.query_environment())
-            .ok_or(Invalid)?;
+    let choose = if group.kind == crate::ObjectGroupChoiceKind::FaceUpHost {
+        crate::game::face_up_choice::choice
+    } else {
+        crate::game::commander_return::choice
+    };
+    let (player, expected) = choose(&engine.state, engine.query_environment()).ok_or(Invalid)?;
     let candidates = group
         .candidates
         .iter()

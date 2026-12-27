@@ -1212,6 +1212,7 @@ tagged_kinds! {
         /// Counters that a permanent's "as turned face up" ability puts on
         /// it (rules 614.1e and 708.11).
         PutTurnedFaceUpCounters = 864 => face_up_action_contract::counters(),
+        AttachAsTurnedFaceUp = 1140 => face_up_action_contract::attach(),
         ConjureDuplicate = 609 => crate::conjure_action_contract::duplicate(),
         PerpetualAnyMana = 605 => crate::perpetual_action_contract::contract(kind),
         PerpetualSubtype = 606 => crate::perpetual_action_contract::contract(kind),

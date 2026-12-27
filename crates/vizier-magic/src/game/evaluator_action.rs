@@ -193,7 +193,9 @@ fn read_from_the_program(kind: ActionKind) -> bool {
     kind.is_resolving_spell_exit()
         || matches!(
             kind,
-            ActionKind::PutEntryCounters | ActionKind::PutTurnedFaceUpCounters
+            ActionKind::PutEntryCounters
+                | ActionKind::PutTurnedFaceUpCounters
+                | ActionKind::AttachAsTurnedFaceUp
         )
 }
 

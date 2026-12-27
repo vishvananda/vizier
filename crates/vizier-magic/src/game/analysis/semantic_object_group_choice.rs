@@ -63,8 +63,10 @@ pub(super) fn export(
         || crate::game::exert_attack::is_pending(engine, cursor);
     let evidence = crate::game::collect_evidence_cast::pending(engine);
     let miracle = *kind == crate::ObjectGroupChoiceKind::MiracleReveal;
-    let commander = *kind == crate::ObjectGroupChoiceKind::CommanderReturn
-        && cursor.subject == InFlightSubject::TurnBoundary;
+    let commander = matches!(
+        kind,
+        crate::ObjectGroupChoiceKind::CommanderReturn | crate::ObjectGroupChoiceKind::FaceUpHost
+    ) && cursor.subject == InFlightSubject::TurnBoundary;
     if !(evidence
         || (miracle && cursor.subject == InFlightSubject::TurnBoundary)
         || combat
