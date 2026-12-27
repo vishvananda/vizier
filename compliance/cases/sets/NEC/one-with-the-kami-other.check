@@ -1,0 +1,10 @@
+legal;
+$peace.zone = A.graveyard;
+$small.zone = A.graveyard;
+$created_token_1.name = "Spirit Token";
+$created_token_1.power = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Spirit"];
+$theirs.zone = B.graveyard;
+battlefield.objects = [$created_token_1, $host, $kami];
+$pac.zone = B.graveyard;

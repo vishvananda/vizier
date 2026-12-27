@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NEC.one-with-the-kami-other";
+case = "A counter modifies your creature, but neither an Aura of another player nor their creature counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "One with the Kami"];
+covers = ["700.9", "603.10a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { white: 1, red: 3, colorless: 1 };
+  card oracle "006f4a62-8590-4ca0-9f51-3aea26cd1a54" as $kami { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $peace { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; counters = {"-1/-1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; counters = {"-1/-1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $kami targeting $host;
+  B cast $pac targeting $peace;
+  B cast $s1 targeting $peace;
+  B cast $s2 targeting $small;
+  B cast $s4 targeting $theirs;
+}
