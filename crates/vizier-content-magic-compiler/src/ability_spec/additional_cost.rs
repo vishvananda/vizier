@@ -91,6 +91,8 @@ pub enum AdditionalCostExtension {
     },
     SacrificeGrantingObject,
     UnattachGrantingObject,
+    TapGrantingObject,
+    ExileGrantingObject,
     PutOpponentExiledCardIntoGraveyard,
     /// One card that is exiled with the source, to its owner's graveyard.
     PutExiledWithSourceIntoGraveyard {

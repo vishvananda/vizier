@@ -150,6 +150,8 @@ impl MagicEngine {
             | AdditionalCostDefinition::DiscardMatching { .. }
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject
             | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
             | AdditionalCostDefinition::BlightX
             | AdditionalCostDefinition::DiscardXCards(_)

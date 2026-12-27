@@ -265,6 +265,8 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::EachOtherPlayerGainsLife(1..)
             | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }

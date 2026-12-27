@@ -139,6 +139,12 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::SacrificeGrantingObject => {
             output.text("Sacrifice the object that grants this ability");
         }
+        crate::AdditionalCostDefinition::TapGrantingObject => {
+            output.text("Tap the object that grants this ability");
+        }
+        crate::AdditionalCostDefinition::ExileGrantingObject => {
+            output.text("Exile the object that grants this ability");
+        }
         crate::AdditionalCostDefinition::UnattachGrantingObject => {
             output.text("Unattach the object that grants this ability");
         }

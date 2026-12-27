@@ -567,6 +567,8 @@ impl MagicEngine {
             | AdditionalCostDefinition::RevealCardsFromHand { .. }
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject
             | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
             | AdditionalCostDefinition::SacrificePermanents { .. }
             | AdditionalCostDefinition::SacrificeAnyNumber(_)
@@ -672,7 +674,9 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::SacrificeGrantingObject
-            | AdditionalCostDefinition::UnattachGrantingObject => (0, false),
+            | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::TapGrantingObject
+            | AdditionalCostDefinition::ExileGrantingObject => (0, false),
             AdditionalCostDefinition::SacrificePermanent(_)
             | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
             | AdditionalCostDefinition::SacrificeTokenSubtype(_)

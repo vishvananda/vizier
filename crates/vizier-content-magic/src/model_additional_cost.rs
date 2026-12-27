@@ -294,6 +294,12 @@ pub enum AdditionalCostDefinition {
     /// Unattach the object that granted this ability from the object that has
     /// it (rule 701.3d).
     UnattachGrantingObject,
+    /// Tap the object that granted the ability, whoever controls it (rules
+    /// 118.1 and 701.26a).
+    TapGrantingObject,
+    /// Exile the object that granted the ability, whoever controls it
+    /// (rules 118.1 and 701.13a).
+    ExileGrantingObject,
     /// Put one card that an opponent owns from exile into that player's
     /// graveyard (rules 118.3 and 601.2h).
     PutOpponentExiledCardIntoGraveyard,
@@ -394,6 +400,8 @@ impl AdditionalCostDefinition {
             | Self::GraveyardCardsToLibraryBottom { .. }
             | Self::SacrificeGrantingObject
             | Self::UnattachGrantingObject
+            | Self::TapGrantingObject
+            | Self::ExileGrantingObject
             | Self::PutOpponentExiledCardIntoGraveyard
             | Self::PutExiledWithSourceIntoGraveyard { .. }
             | Self::TapPermanent(_)

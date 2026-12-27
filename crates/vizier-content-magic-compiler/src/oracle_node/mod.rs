@@ -1449,6 +1449,8 @@ mod rules57_tests;
 #[cfg(test)]
 mod rules58_tests;
 #[cfg(test)]
+mod rules59_tests;
+#[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]
 mod static_count_tests;
