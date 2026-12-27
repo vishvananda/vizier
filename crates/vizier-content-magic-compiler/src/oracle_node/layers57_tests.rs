@@ -26,3 +26,12 @@ fn affinity_names_any_permanent_subtype() {
     }
     assert!(!compiles("Creature — Ogre", "Affinity for Lessons"));
 }
+
+/// A level bar prints each rule of its level on its own line (rule 716.2a).
+#[test]
+fn class_level_holds_two_player_rules() {
+    let class = "{1}{G}: Level 2\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.\n{3}{G}: Level 3\nYou have no maximum hand size.";
+    assert!(compiles("Enchantment — Class", class));
+    let keyword = "{1}{G}: Level 2\nFlying\n{3}{G}: Level 3\nYou have no maximum hand size.";
+    assert!(!compiles("Enchantment — Class", keyword));
+}
