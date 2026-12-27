@@ -25,7 +25,5 @@ actions {
   A attack [] at B;
   B attack [] at A;
   A attack [$spell -> B] at B;
-  A pass priority;
-  B pass priority;
   A choose for $spell choice 0 = [$mine];
 }
