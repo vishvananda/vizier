@@ -3,6 +3,7 @@
 use super::{Wired, encode_pending_subject, invalid, nonzero, proto, semantic_pending_subject};
 use vizier_core::PlayerId;
 use vizier_magic::{AnalysisHandle, SemanticPendingProliferate, SemanticPendingSubject};
+use vizier_protocol::MAXIMUM_PLAYER_VIEW_PARTICIPANTS;
 
 pub(super) fn encode(value: &SemanticPendingProliferate) -> Wired<proto::PendingProliferate> {
     if value
@@ -45,7 +46,7 @@ pub(super) fn decode(value: proto::PendingProliferate) -> Wired<SemanticPendingP
         SemanticPendingSubject::ResolutionSpell(_) | SemanticPendingSubject::ResolutionAbility(_)
     ) || value.remaining <= 0
         || value.objects.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
-        || value.players.len() > 2
+        || value.players.len() > MAXIMUM_PLAYER_VIEW_PARTICIPANTS
         || value.command_player == 0
         || value.decision_player == 0
         || value
