@@ -314,6 +314,8 @@ fn restriction_place(
         | R::ControllerDamageKeepsLife
         | R::ControllerHasHexproof
         | R::PlayersHaveHexproof
+        // Each land play asks the live rules.
+        | R::PlayersCantPlayLands
         | R::ControllerIgnoresOpponentsHexproof
         | R::ControllerIgnoresOpponentsCreatureHexproof
         | R::CountRule(_)
@@ -438,7 +440,6 @@ fn restriction_place(
                     crate::StaticRuleEffect::SpellCantBeCountered
                 )]
         )),
-        R::PlayersCantPlayLands => Err("guarded land prohibition"),
         R::TriggerRule => on_ability(matches!(
             effects,
             [EffectSpec::StaticEffectDiscardMayTopdeck(

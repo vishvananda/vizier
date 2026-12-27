@@ -1,6 +1,5 @@
 //! Rules of a static ability that hold only under a condition.
 
-use crate::gather::Gather as _;
 use vizier_content_magic::{
     AbilityDefinition, DefinitionCatalog, PermanentSetQuantifier, StaticLandPlayPermission,
     StaticOperation, StaticRestriction, UntapRestrictionSubject, decode_static_cost_modifier,
@@ -8,7 +7,7 @@ use vizier_content_magic::{
 };
 use vizier_rules::Program;
 
-use super::{CompilePath, NodeCapability};
+use super::CompilePath;
 
 fn source(type_line: &str, text: &str) -> crate::CardSource {
     super::tests::probe_source(type_line, text)
@@ -24,17 +23,6 @@ fn catalog(type_line: &str, text: &str) -> DefinitionCatalog {
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     catalog
-}
-
-fn refusals(type_line: &str, text: &str) -> Vec<NodeCapability> {
-    crate::OracleGrammarCompiler::shared()
-        .unwrap()
-        .audit_nodes(&source(type_line, text))
-        .expect("readable faces")
-        .iter()
-        .flat_map(|audit| &audit.refusals)
-        .map(|refusal| refusal.capability)
-        .gather()
 }
 
 /// The one rule that a contribution with a guard program selects the source
@@ -167,18 +155,13 @@ fn a_guarded_damage_rule_stays_on_its_ability() {
 }
 
 #[test]
-fn a_rule_whose_reader_asks_no_guard_is_refused_by_name() {
-    {
-        let (text, slot) = (
-            "Players can't play lands as long as ten or more lands are on the battlefield.",
-            "guarded land prohibition",
-        );
-        let refusals = refusals("Creature", text);
-        assert!(
-            refusals.contains(&NodeCapability::Engine(slot)),
-            "{text}: {refusals:?}"
-        );
-    }
+fn a_guarded_land_prohibition_stays_on_its_ability() {
+    let text = "Players can't play lands as long as ten or more lands are on the battlefield.";
+    let prohibition = catalog("Enchantment", text);
+    assert_eq!(
+        decode_static_restriction(guarded_ability(&prohibition, text)),
+        Ok(StaticRestriction::PlayersCantPlayLands)
+    );
 }
 
 #[test]
