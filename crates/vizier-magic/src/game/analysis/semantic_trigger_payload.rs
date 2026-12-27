@@ -500,7 +500,14 @@ fn check(
         .rules_query()
         .reference_object(&ability.source)
         .and_then(|source| crate::state::emblem::object_template(&engine.pack, source));
-    if trigger_emblem != source_emblem {
+    // An ability of an emblem card that functions outside the command zone is
+    // one that the emblem grants, so its source is the object that has it.
+    let granted = source_emblem.is_none()
+        && !definition
+            .active_zones
+            .zones
+            .contains(&vizier_content_magic::AbilityZone::Command);
+    if trigger_emblem != source_emblem && !granted {
         return Err(SimulationError::InvalidObservation);
     }
     face_down_source::validate_source(engine, ability)?;
