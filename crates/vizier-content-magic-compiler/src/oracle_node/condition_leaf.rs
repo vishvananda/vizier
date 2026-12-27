@@ -232,20 +232,8 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
         condition,
     } = condition
     {
-        // "You or a player you're attacking has it": some player of a union
-        // passes when some player of one of its sets does.
-        if let ir::PlayerSet::Union(sets) = players {
-            return Some(ir::Condition::AnyOf(
-                sets.iter()
-                    .map(|set| ir::Condition::ExistsPlayer {
-                        players: set.clone(),
-                        binding: binding.clone(),
-                        condition: condition.clone(),
-                    })
-                    .gather(),
-            ));
-        }
-        return some_player(players, binding.0, condition);
+        return some_player(players, binding.0, condition)
+            .or_else(|| one_set_of_a_union(players, binding, condition));
     }
     // Only a set that the player count reads is a count of one player.
     if let ir::Condition::PlayerIn { player, players } = condition
@@ -270,6 +258,27 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
         });
     }
     None
+}
+
+/// "You or a player you're attacking has it": some player of a union passes
+/// when some player of one of its sets does.
+fn one_set_of_a_union(
+    players: &ir::PlayerSet,
+    binding: &ir::LoopBinding,
+    condition: &ir::Condition,
+) -> Option<ir::Condition> {
+    let ir::PlayerSet::Union(sets) = players else {
+        return None;
+    };
+    Some(ir::Condition::AnyOf(
+        sets.iter()
+            .map(|set| ir::Condition::ExistsPlayer {
+                players: set.clone(),
+                binding: binding.clone(),
+                condition: Box::new(condition.clone()),
+            })
+            .gather(),
+    ))
 }
 
 /// "An opponent cast a blue spell": some member of a set did it exactly when
