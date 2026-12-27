@@ -172,3 +172,33 @@ fn block_controller_melee_observer_requires_the_event_object_and_combat_duration
         assert!(lower(changed).is_err(), "{path}");
     }
 }
+
+#[test]
+fn a_choice_for_opposing_creatures_covers_no_other_blockers() {
+    let mut value = serde_json::to_value(operation()).unwrap();
+    value["args"]["changes"][0]["args"] = serde_json::to_value(ir::PlayerRule::Decides(
+        ir::GameDecision::HowCreaturesBlock(ir::ObjectFilter::AllOf(vec![
+            ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+                ir::PlayerRef::AbilityController,
+            )),
+        ])),
+    ))
+    .unwrap();
+    let operation: ir::Operation = serde_json::from_value(value).unwrap();
+    let mut scope = Scope {
+        resolution: Resolution::Spell,
+        ..Scope::default()
+    };
+    scope.emitter.begin_body();
+    super::super::operation::lower_operation(&mut Lowering::default(), &mut scope, &operation)
+        .unwrap();
+    let program = scope.emitter.finish(ProgramKind::Resolution);
+    assert!(program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ConstCapturedRule {
+            value: CapturedRuleKind::ControlOpposingBlockers,
+            ..
+        }
+    )));
+}

@@ -423,21 +423,9 @@ impl MagicEngine {
         let Some(before) = self.active_flow().combat.clone() else {
             return faulted(EngineFault::CombatMissing);
         };
-        // While another player chooses this combat's blocks, the defending
-        // players no longer declare them.
-        let chooser = super::rule_query_effect::blocker_controller(&*self);
-        let declares_blocks = match chooser {
-            Some(player) => player == meta.player,
-            // A player that can block nothing may say so at any time.
-            None => {
-                before.defending_players.contains(&meta.player)
-                    && !before.declared_defenders.contains(&meta.player)
-                    && self.blocker_due(&before).is_none_or(|due| {
-                        due == meta.player || !self.can_block_any(&before, meta.player)
-                    })
-            }
-        };
-        if before.stage != CombatStage::AttackersDeclared || !declares_blocks {
+        // The defending players whose blocks this player declares now.
+        let covered = self.blocks_declarable_by(&before, meta.player);
+        if before.stage != CombatStage::AttackersDeclared || covered.is_empty() {
             return rejected(CommandRejection::NotDefendingPlayer);
         }
         let attacks = AttackIndex::new(&before);
@@ -449,7 +437,7 @@ impl MagicEngine {
                 return rejected(CommandRejection::IllegalBlocker);
             };
             // Nobody declares for another defending player.
-            if (chooser.is_none() && defender != meta.player)
+            if !covered.contains(&defender)
                 || !self.can_block(block.blocker, defender)
                 || !self.can_block_attacker(block.blocker, block.attacker)
             {
@@ -497,7 +485,7 @@ impl MagicEngine {
                 origin: BlockOrigin::Declared,
                 declared_at: self.state.next_event,
             }));
-        let declaring = |player: &PlayerId| chooser.is_some() || *player == meta.player;
+        let declaring = |player: &PlayerId| covered.contains(player);
         if !super::attack_cap::Caps::read(self).is_some_and(|caps| {
             caps.blockers
                 .is_none_or(|limit| after.blockers.len() <= limit)
@@ -573,9 +561,9 @@ impl MagicEngine {
                 && !before.declared_defenders.contains(player)
                 && self.can_block_any(&before, *player)
         });
-        let declared_by = waiting.then_some(meta.player);
+        let declared_by = if waiting { covered.clone() } else { Vec::new() };
         let Some(payment) = payment else {
-            return match self.block_declaration_mutations(after.blockers, declared_by) {
+            return match self.block_declaration_mutations(after.blockers, &declared_by) {
                 Ok(mutations) => self.commit(meta, source, mutations),
                 Err(error) => faulted(error),
             };
@@ -591,7 +579,7 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         };
         match self.query_staged_state(staged, |engine| {
-            engine.block_declaration_mutations(after.blockers, declared_by)
+            engine.block_declaration_mutations(after.blockers, &declared_by)
         }) {
             Ok(mutations) => boundary.middle = mutations,
             Err(error) => return faulted(error),
@@ -609,6 +597,39 @@ impl MagicEngine {
                 && !combat.declared_defenders.contains(player)
                 && self.can_block_any(combat, *player)
         })
+    }
+
+    /// The defending players whose blocks `player` can declare now: their own,
+    /// or those that an effect gave to `player` (rule 509.1). A declarer who
+    /// is not the next one can only say that there is nothing to block. The
+    /// work is one walk of the defending players.
+    pub(super) fn blocks_declarable_by(
+        &self,
+        combat: &CombatState,
+        player: PlayerId,
+    ) -> Vec<PlayerId> {
+        let covered = combat
+            .defending_players
+            .iter()
+            .copied()
+            .filter(|defender| {
+                !combat.declared_defenders.contains(defender)
+                    && self.rules_query().player_is_playing(*defender)
+                    && super::rule_query_effect::block_declarer(self, *defender) == player
+            })
+            .collect::<Vec<_>>();
+        let in_turn = self
+            .blocker_due(combat)
+            .is_none_or(|due| super::rule_query_effect::block_declarer(self, due) == player);
+        if in_turn
+            || !covered
+                .iter()
+                .any(|defender| self.can_block_any(combat, *defender))
+        {
+            covered
+        } else {
+            Vec::new()
+        }
     }
 
     /// Whether the player has a creature that could block a creature which
@@ -659,7 +680,7 @@ impl MagicEngine {
         match self.query_staged_state(staged, |engine| {
             let combat = engine.active_flow().combat.as_ref();
             let blockers = combat.map(|combat| combat.blockers.clone());
-            engine.block_declaration_mutations(blockers.unwrap_or_default(), None)
+            engine.block_declaration_mutations(blockers.unwrap_or_default(), &[])
         }) {
             Ok(mutations) => boundary.middle = mutations,
             Err(error) => return faulted(error),
@@ -667,13 +688,13 @@ impl MagicEngine {
         self.commit_plan(meta, source, boundary)
     }
 
-    /// What a declaration does. While `waiting_after` names a player, another
-    /// has still to declare, and only the blocks are recorded: what observes
+    /// What a declaration does. While `waiting_after` names the players who
+    /// have declared, another has still to declare, and only the blocks are recorded: what observes
     /// them sees all of them together, after the last declaration.
     fn block_declaration_mutations(
         &self,
         declared: Vec<BlockerAssignment>,
-        waiting_after: Option<PlayerId>,
+        waiting_after: &[PlayerId],
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
         let before = self
             .active_flow()
@@ -683,8 +704,8 @@ impl MagicEngine {
         let mut after = before.clone();
         let event = self.state.next_event;
         after.blockers = declared;
-        if let Some(player) = waiting_after {
-            after.declared_defenders.insert(player);
+        if !waiting_after.is_empty() {
+            after.declared_defenders.extend(waiting_after);
             super::combat_blocker_count::mark_blocked(&mut after, event);
             after.record_blockers();
             return Ok(vec![MagicEventKind::CombatChanged {

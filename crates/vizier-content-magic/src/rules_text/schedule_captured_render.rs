@@ -339,7 +339,9 @@ fn append_rule_immediate(
         | CapturedRuleKind::BlankPlanarRollsAreChaos => {
             return Err(invalid("unsupported captured rule rendering"));
         }
-        CapturedRuleKind::ControlBlockers => return Err(invalid("schedule.captured_rule")),
+        CapturedRuleKind::ControlBlockers | CapturedRuleKind::ControlOpposingBlockers => {
+            return Err(invalid("schedule.captured_rule"));
+        }
     }
     Ok(())
 }

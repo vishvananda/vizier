@@ -584,7 +584,10 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
             matches!(effect.captured.as_slice(), [TypedValue::Player(player)]
                 if effect.controller == Some(*player))
         }
-        (RuleQueryKind::Permission, rule_query_effect::CONTROL_BLOCKERS)
+        (
+            RuleQueryKind::Permission,
+            rule_query_effect::CONTROL_BLOCKERS | rule_query_effect::CONTROL_OPPOSING_BLOCKERS,
+        )
         | (
             RuleQueryKind::Restriction,
             rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED

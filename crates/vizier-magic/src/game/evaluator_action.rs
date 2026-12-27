@@ -1712,6 +1712,7 @@ fn evaluate_effect_action(
                         *rule,
                         vizier_rules::CapturedRuleKind::AttackIfAble
                             | vizier_rules::CapturedRuleKind::ControlBlockers
+                            | vizier_rules::CapturedRuleKind::ControlOpposingBlockers
                             | vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash
                             | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked
                             | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything

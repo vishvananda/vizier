@@ -511,11 +511,11 @@ mod conditional_grant;
 use conditional_grant::conditional_ability_grant;
 
 /// "You choose which creatures block and how", or how the creatures of
-/// your opponents block. The declaration of your own creatures is yours
-/// already, so both name one player for every block (rule 509.1).
-fn chooses_blocks(decision: &ir::GameDecision) -> bool {
+/// your opponents block. The first covers every creature, the second only
+/// those of your opponents (rule 509.1).
+fn chooses_blocks(decision: &ir::GameDecision) -> Option<CapturedRuleKind> {
     match decision {
-        ir::GameDecision::WhichCreaturesBlock => true,
+        ir::GameDecision::WhichCreaturesBlock => Some(CapturedRuleKind::ControlBlockers),
         ir::GameDecision::HowCreaturesBlock(blockers) => matches!(
             blockers,
             ir::ObjectFilter::AllOf(members) if matches!(
@@ -527,11 +527,12 @@ fn chooses_blocks(decision: &ir::GameDecision) -> bool {
                     )),
                 ]
             )
-        ),
+        )
+        .then_some(CapturedRuleKind::ControlOpposingBlockers),
         ir::GameDecision::WhichCreaturesAttack
         | ir::GameDecision::HowPlayersVote
         | ir::GameDecision::CombatDamageOf(_)
-        | ir::GameDecision::SearchesOf(_) => false,
+        | ir::GameDecision::SearchesOf(_) => None,
     }
 }
 
@@ -541,6 +542,7 @@ fn control_of_blocks(
     lowering: &mut Lowering,
     scope: &mut Scope,
     effect: &Effect<'_>,
+    rule: CapturedRuleKind,
 ) -> Lowered<()> {
     if !matches!(effect.source, ir::ObjectRef::Source)
         || !matches!(
@@ -563,7 +565,7 @@ fn control_of_blocks(
     let subject = objects::as_target(scope, controller);
     apply_rule(
         scope,
-        CapturedRuleKind::ControlBlockers,
+        rule,
         subject,
         if matches!(effect.duration, ir::Duration::EndOfTurn) {
             DurationKind::UntilEndOfTurn
@@ -581,9 +583,9 @@ fn ordinary_effect(
     effect: &Effect<'_>,
 ) -> Lowered<()> {
     if let [ir::Change::PlayerRule(ir::PlayerRule::Decides(decision))] = effect.changes
-        && chooses_blocks(decision)
+        && let Some(rule) = chooses_blocks(decision)
     {
-        return control_of_blocks(lowering, scope, effect);
+        return control_of_blocks(lowering, scope, effect, rule);
     }
     if matches!(effect.source, ir::ObjectRef::Source)
         && matches!(
