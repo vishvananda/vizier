@@ -99,7 +99,7 @@ fn undaunted_is_a_keyword_of_the_spell() {
 #[test]
 fn recover_pays_to_return_the_card_or_exiles_it() {
     lowers("Instant", "You gain 4 life.\nRecover {1}{W}");
-    refuses(
+    lowers(
         "Instant",
         "You gain 4 life.\nRecover\u{2014}Pay half your life, rounded up.",
     );

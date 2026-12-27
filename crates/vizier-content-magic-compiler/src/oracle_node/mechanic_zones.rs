@@ -395,13 +395,8 @@ pub(super) fn recover(
     else {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("keyword parameter")));
     };
-    let mana = mana_only(lowering, ability, cost)?;
-    let hand = graveyard_move(crate::ZoneMoveDestination::OwnerHand);
-    // Exile is one shared region (rule 406.1).
-    let exile = graveyard_move(crate::ZoneMoveDestination::SharedRegion {
-        region: vizier_rules::RegionKind::Exile,
-        placement: crate::ZoneMovePlacement::Top,
-    });
+    // A cost of life is offered by the program; mana by the payment stage.
+    let life = matches!(cost.parts.as_slice(), [ir::CostPart::Life(..)]);
     let mut trigger = spec(TriggerEventKind::ZoneChange, TriggerSubject::Any);
     trigger.from_zone = Some(AbilityZone::Battlefield);
     trigger.to_zone = Some(AbilityZone::Graveyard);
@@ -412,16 +407,27 @@ pub(super) fn recover(
     ]));
     // The ability does not function until the card is in the graveyard.
     trigger.exclude_source = true;
-    trigger.resolution_payment = Some(crate::ResolutionPaymentSpec {
-        cost: crate::ResolutionPaymentCostSpec::Fixed(mana),
-        payer: crate::TriggerPlayer::AbilityController,
-        effect_on: crate::ResolutionPaymentOutcome::Paid,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    });
-    let mut body = NodeBody::from_program(hand);
-    body.payment_alternate = Some(exile);
+    let body = if life {
+        NodeBody::from_program(crate::oracle_node::recover_life::program(lowering, cost)?)
+    } else {
+        let mana = mana_only(lowering, ability, cost)?;
+        trigger.resolution_payment = Some(crate::ResolutionPaymentSpec {
+            cost: crate::ResolutionPaymentCostSpec::Fixed(mana),
+            payer: crate::TriggerPlayer::AbilityController,
+            effect_on: crate::ResolutionPaymentOutcome::Paid,
+            repetition: crate::ResolutionPaymentRepetition::Once,
+            preparation_effects: Vec::new(),
+            alternate_effects: Vec::new(),
+        });
+        let mut body =
+            NodeBody::from_program(graveyard_move(crate::ZoneMoveDestination::OwnerHand));
+        // Exile is one shared region (rule 406.1).
+        body.payment_alternate = Some(graveyard_move(crate::ZoneMoveDestination::SharedRegion {
+            region: vizier_rules::RegionKind::Exile,
+            placement: crate::ZoneMovePlacement::Top,
+        }));
+        body
+    };
     let node = NodeAbility::Triggered(Box::new(NodeTriggered {
         condition: None,
         trigger: NodeTrigger::single(trigger, false),
