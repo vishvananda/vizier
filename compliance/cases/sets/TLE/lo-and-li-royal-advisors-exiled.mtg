@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLE.lo-and-li-royal-advisors-exiled";
+case = "Cards exiled by Leyline of the Void as they are milled were still milled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b5018037-cf4e-46d2-86c3-fb8eec6e44d1" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $ley { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

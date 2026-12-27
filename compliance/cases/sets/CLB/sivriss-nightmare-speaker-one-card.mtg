@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.sivriss-nightmare-speaker-one-card";
+case = "With one card in the library nothing is milled for the second opponent, and the card that B paid for stays in the graveyard.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sivriss, Nightmare Speaker"];
+covers = ["701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "ed15a3c4-110e-4f08-bf09-fabbf5b4eeb9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $only;
+  }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+  B choose for $card choice 0 = true;
+  C choose for $card choice 0 = false;
+}

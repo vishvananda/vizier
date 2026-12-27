@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.the-master-transcendent-copied";
+case = "A copy of the returned creature has the printed color, types and size";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "40262ae5-1472-4777-b759-d1752c0b0148" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand;  }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x8; card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle; }
+}
+
+actions {
+  A cast $gl targeting A;
+  A activate $card ability printed 2 targeting $turtle;
+  A cast $cc targeting $turtle;
+}

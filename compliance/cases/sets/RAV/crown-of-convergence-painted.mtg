@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RAV.crown-of-convergence-painted";
+case = "With Painter's Servant a colorless creature and a colorless top card share a color; the creature of the opponent gets nothing.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Crown of Convergence"];
+covers = ["105.3", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "316c265b-67e2-48b3-aac8-07a898dbb20f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "baf93873-35e6-4bf2-bdcc-78a5206422fb" as $ps { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top;
+  }
+}
+
+actions {
+  A cast $ps;
+  A choose for $ps choice 0 = 4;
+}

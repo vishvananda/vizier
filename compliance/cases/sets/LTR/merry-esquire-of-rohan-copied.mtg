@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.merry-esquire-of-rohan-copied";
+case = "A Spark Double of Merry is not legendary: attacking with both draws one card, from the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR"];
+covers = ["201.5", "707.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4dce1f49-ddad-4748-893a-e10d831ee7d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sp { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; }
+}
+
+actions {
+  A cast $sp;
+  A choose for $sp choice 0 = $card;
+  A attack [$card, $sp] at B hold;
+  A pass priority;
+  B pass priority;
+}

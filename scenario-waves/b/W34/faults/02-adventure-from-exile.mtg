@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w34.adventure_from_exile";
+case = "The Adventure of a card that may be played from exile is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["715.3", "715.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 1 };
+  mana B = {};
+  card oracle "78c423ad-1f8b-4262-b64f-a98899da9372" as $e { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g;
+  }
+}
+
+actions {
+  A cast $e choosing { mode_group 1 = [mode 1]; };
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

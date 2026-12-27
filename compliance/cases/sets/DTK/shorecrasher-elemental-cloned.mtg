@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DTK.shorecrasher-elemental-cloned";
+case = "A Clone of it returns face down as a 2/2 and the original stays.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Shorecrasher Elemental"];
+covers = ["707.2", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "5eb0d8dc-be4b-4a20-b480-f70514ffb299" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A activate $clone ability printed 1;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.EXO.mogg-assassin-conceded";
+case = "The opponent who chose leaves the game; the lost flip still destroys the creature that B chose, one of C.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Mogg Assassin"];
+covers = ["800.4a", "608.2b"];
+seed = 4;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "36a6925a-621e-47d6-8cb3-1b2886e1986e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cee { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6" as $okaun { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $theirs hold;
+  B choose for $card choice 0 = $cee;
+  B concede;
+  A pass priority;
+  C pass priority;
+  A choose for $card choice 0 = true;
+}

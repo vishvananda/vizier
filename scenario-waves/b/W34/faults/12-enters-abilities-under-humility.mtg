@@ -1,0 +1,20 @@
+compliance = 5;
+id = "fault.w34.enters_abilities_under_humility";
+case = "Under Humility a creature that would enter tapped enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $h { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "549a3f53-f90e-4af0-bbc5-2c4b9df30008" as $x { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $x;
+}

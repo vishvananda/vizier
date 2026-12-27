@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMC.jared-carthalion-painted";
+case = "The counters count the colors that the creatures have as the ability resolves, also a color from Painter's Servant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jared Carthalion"];
+covers = ["105.3", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "f9485c76-122d-4faf-9194-b84ed9c41378" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "baf93873-35e6-4bf2-bdcc-78a5206422fb" as $painter { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $painter;
+  A choose for $painter choice 0 = 2;
+  A activate $card ability printed 2 choosing { target_group 1 = [$bear, $painter]; };
+}

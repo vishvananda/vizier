@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.PIP.screeching-scorchbeast-copied";
+case = "A copy of the mill trigger takes the once each turn action and the original cannot take it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP"];
+covers = ["603.2h", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g1 { owner = A; zone = hand; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $st { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n0;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2;
+  }
+}
+
+actions {
+  A cast $g1 targeting B hold;
+  A pass priority; B pass priority;
+  A activate $st ability printed 1 targeting $created_ability_1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+}

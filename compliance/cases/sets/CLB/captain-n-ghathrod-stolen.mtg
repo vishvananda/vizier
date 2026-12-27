@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.captain-n-ghathrod-stolen";
+case = "Taken with Act of Treason, the Captain gives its new controller the end step trigger for a card milled from the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["109.5", "603.3a", "513.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, black: 1, red: 1, colorless: 2 };
+  card oracle "cfb23c6b-6e4a-4fc9-b3bb-a3ddc2ba06b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $tr { owner = B; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f8; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $gi; }
+}
+
+actions {
+  B cast $gl targeting A;
+  B cast $tr targeting $card;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = $gi;
+  B pass priority;
+  A pass priority;
+}

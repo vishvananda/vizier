@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C20.kalamax-the-stormsire-bounced";
+case = "Kalamax returned in response to its trigger: the last known information says it was tapped and the copy is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20"];
+covers = ["603.4", "113.7a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 1 };
+  card oracle "b8501a37-23e4-4873-80cb-d1c0f6c95155" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s targeting B hold;
+  A pass priority;
+  B cast $u targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

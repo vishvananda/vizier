@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.flame-discharge-hound-pays";
+case = "The only modified creature is sacrificed for the mana of Flame Discharge, so it deals only X damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Flame Discharge"];
+covers = ["601.2i", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fa4755c2-e573-45c3-bd6a-61b2b35fbd24" as $card { owner = A; zone = hand; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; target_group 1 = [$victim]; };
+}

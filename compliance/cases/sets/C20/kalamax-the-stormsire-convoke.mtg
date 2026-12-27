@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C20.kalamax-the-stormsire-convoke";
+case = "Kalamax tapped for convoke while you cast your first instant makes the ability trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20"];
+covers = ["603.2", "603.4", "702.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b8501a37-23e4-4873-80cb-d1c0f6c95155" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ff192482-3808-4291-a31e-3dfaeb49cda2" as $ref { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+  }
+}
+
+actions {
+  A cast $ref choosing { mode_group 1 = [mode 2]; };
+  A choose for $ref choice 0 = $a4;
+  A pass priority; B pass priority;
+  A choose for $ref choice 0 = $a2;
+}

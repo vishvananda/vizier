@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MRD.culling-scales-face-down";
+case = "A face-down creature has mana value 0 and is the lowest, so a Sol Ring is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD"];
+covers = ["708.2a", "202.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "ec4f2266-3e8e-4194-8f06-d95ebc543661" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $r { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $w { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $w ability printed 1;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $w;
+  A pass priority;
+  B pass priority;
+}

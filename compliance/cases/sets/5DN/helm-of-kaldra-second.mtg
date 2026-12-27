@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.5DN.helm-of-kaldra-second";
+case = "A second Kaldra takes the Equipment, and the legend rule keeps the new one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Helm of Kaldra"];
+covers = ["704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "38a3c87f-006e-4fc2-8c67-77b5bbb0471f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "35f63c60-b0a1-459d-bf51-a8549fb06930" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4fdd570f-dbe0-486f-9843-f77f80956307" as $sh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $created_token_2;
+  A choose for $created_token_1 choice 0 = $created_token_2;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NEO.invoke-justice-copy";
+case = "The original still distributes four counters when a copy has already returned its graveyard target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Invoke Justice"];
+covers = ["608.2b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 1, red: 2 };
+  mana B = {};
+  card oracle "3e5cd60f-8fef-4152-a957-0a803997b3da" as $card { owner = A; zone = hand; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $hydra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$hydra]; target_group 2 = [A]; };
+  A cast $fork hold targeting $card;
+  A pass priority;
+  B pass priority;
+  A choose for $fork choice 0 = $hydra;
+  A choose for $fork choice 1 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $created_copy_1 choice 0 = division [$hydra: 1, $bear: 3];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = division [$hydra: 2, $bear: 2];
+}

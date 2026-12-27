@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EOE.close-encounter-copied";
+case = "A copy of the spell counts the same chosen creature, so two times its power is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Close Encounter"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "032fdd08-2ea7-442e-8162-0a8e5a585253" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $arm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { sacrifice = $arm; target_group 1 = [$crab]; };
+  A cast $tw targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tw choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

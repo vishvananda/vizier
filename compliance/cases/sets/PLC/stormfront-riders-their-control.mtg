@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.stormfront-riders-their-control";
+case = "B controls the Riders that A owns: a creature of B that returns gives B a token and the Riders returning to the hand of A give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC"];
+covers = ["109.5", "603.10a", "108.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 2 };
+  card oracle "9df318b9-16c6-42f1-9f81-6f73ca01e5c1" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u1 { owner = B; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $u1 targeting $b;
+  B cast $u2 targeting $card;
+}

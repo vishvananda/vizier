@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.KTK.anafenza-the-foremost-stolen";
+case = "Under the control of the other player Anafenza exiles the creatures of its owner and no longer those of the new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Anafenza, the Foremost"];
+covers = ["109.5", "614.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 3, colorless: 2 };
+  card oracle "ebfafabc-5255-4024-be59-7403bdb16ee4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $steal { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $z1 { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $z2 { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl1; }
+}
+
+actions {
+  B cast $steal targeting $card;
+  B cast $z1 targeting $mine;
+  B cast $z2 targeting $theirs;
+}

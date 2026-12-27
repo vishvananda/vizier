@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.UNF.slight-malfunction-twincast";
+case = "A copy of the die mode by an opponent lets that opponent name the creatures of its own reflexive ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Slight Malfunction"];
+seed = 1;
+covers = ["707.10", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card oracle "d1f36c19-ef39-4204-b126-8ea051bde0d2" as $card { owner = A; zone = hand;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $t { owner = B; zone = hand;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $t targeting $card hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  B choose for $created_ability_1 choice 0 = [$c3, $c4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$c1, $c2];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.plargg-dean-of-chaos-brkadv";
+case = "The revealed creature card with an adventure may be cast as its adventure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Plargg, Dean of Chaos // Augusta, Dean of Order"];
+covers = ["715.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a0e85762-e433-4a23-bbee-69daeebb5898" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $g;
+  A choose for $g choice 0 = 264002;
+  A choose for $g choice 0 = $t;
+  A pass priority; B pass priority;
+}

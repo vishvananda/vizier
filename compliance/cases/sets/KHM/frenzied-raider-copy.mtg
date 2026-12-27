@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KHM.frenzied-raider-copy";
+case = "A copy of a boast ability is not activated and gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1207881c-4c03-48e1-9ca7-a2330e8053d1" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "b9227f38-7db7-4ea1-9482-94e5de3984fe" as $dusk { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $lith { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$dusk] at B hold;
+  A activate $dusk ability printed 1 hold targeting B;
+  A pass priority; B pass priority;
+  A activate $lith ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $lith choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

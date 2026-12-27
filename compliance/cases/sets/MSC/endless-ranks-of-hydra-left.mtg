@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.endless-ranks-of-hydra-left";
+case = "A player who concedes before the spell resolves is no opponent and only one Villain is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Endless Ranks of HYDRA"];
+covers = ["800.4a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "2fb76cdf-438b-48f5-aceb-db637381d052" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card hold;
+  B concede;
+  A pass priority;
+  C pass priority;
+}

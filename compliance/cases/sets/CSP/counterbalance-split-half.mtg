@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CSP.counterbalance-split-half";
+case = "Demand on the stack has mana value three, so revealing Supply and Demand with combined mana value five does not counter it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Counterbalance"];
+covers = ["202.3d", "709.4b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1, blue: 1, colorless: 1 };
+  card oracle "088dfd02-c0e0-41d1-9923-efe023fb2ad1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "d7158101-f6ac-4d61-9570-a3adc3c8b583" as $ev; }
+  card oracle "d7158101-f6ac-4d61-9570-a3adc3c8b583" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+
+}

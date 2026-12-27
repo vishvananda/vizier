@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DTK.foe-razer-regent-target-gone";
+case = "The target leaves in response: the Regent does not fight and no counters come at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK"];
+covers = ["608.2b", "701.14b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = { blue: 1 };
+  card oracle "e7dd3e2c-34a5-4097-b6d1-2ccd097fe57f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $t;
+  A pass priority;
+  B cast $u targeting $t;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

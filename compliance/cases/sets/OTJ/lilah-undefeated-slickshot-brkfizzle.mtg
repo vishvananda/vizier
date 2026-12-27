@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTJ.lilah-undefeated-slickshot-brkfizzle";
+case = "A multicolored spell whose target left never resolves and is not plotted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Lilah, Undefeated Slickshot"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = { blue: 1 };
+  card oracle "0757c5a7-e51b-4c39-bb4d-b32657c10cb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $t { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $t targeting $b hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $u targeting $b hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

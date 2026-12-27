@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.STH.invasion-plans-two-defenders";
+case = "With two attacked players the attacking player chooses the blocks of both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Invasion Plans"];
+covers = ["509.1a", "509.1c", "802.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = {};
+  mana B = {};
+  card oracle "db9c0d94-9fa5-4f07-be48-23e19d2f3d68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cb { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a -> B, $a2 -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A block [$bb -> $a, $cb -> $a2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

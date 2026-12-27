@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.muerra-trash-tactician-stolen";
+case = "B takes control of Muerra with a three mana spell and the fourth mana of B gains B 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["700.14", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4 };
+  card oracle "c115159c-6991-4812-b3b6-6ed80221cab4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $t targeting $card;
+  B cast $s targeting A;
+}

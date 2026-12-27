@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.5DN.all-suns-dawn-copied";
+case = "A copy of All Suns' Dawn returns the card and exiles only itself, so the original finds no target and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "All Suns' Dawn"];
+covers = ["707.10", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4, blue: 2 };
+  mana B = {};
+  card oracle "a97d9a72-2e47-491b-b1db-9829a9abbbd7" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$green]; };
+  A cast $tw targeting $card;
+  A choose for $tw choice 0 = [$green];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

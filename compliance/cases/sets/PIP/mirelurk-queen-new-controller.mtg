@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.PIP.mirelurk-queen-new-controller";
+case = "This ability triggers only once each turn for the object, also after the control of the Queen changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP"];
+covers = ["603.2h", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 2, black: 2, red: 1, colorless: 2 };
+  card oracle "116ef9ea-d199-49b8-89c7-d61dd92711f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g1 { owner = B; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g2 { owner = B; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n3;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $q1;
+  }
+}
+
+actions {
+  B cast $g1 targeting A;
+  B cast $t targeting $card;
+  B cast $g2 targeting A;
+}

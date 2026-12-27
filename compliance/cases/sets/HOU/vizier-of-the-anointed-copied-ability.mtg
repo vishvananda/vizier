@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.HOU.vizier-of-the-anointed-copied-ability";
+case = "Copying the eternalize ability is no activation: two tokens come and only one card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU"];
+covers = ["602.2", "707.10", "702.129a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "cb5aa38e-6a76-4c0c-be14-3c546acd353d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $le { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "24ce3dbe-2b61-43a6-ab16-32b37e385127" as $pc { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+  }
+}
+
+actions {
+  A activate $pc ability printed 1 hold;
+  A activate $le ability printed 1 targeting $created_ability_1;
+}

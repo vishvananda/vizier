@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.IKO.insatiable-hemophage-target-gone";
+case = "The mutate target is destroyed in response: Hemophage enters as a creature and does not count as mutated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO"];
+covers = ["702.140b", "608.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "46bfdcec-7cdc-413e-aa77-ed98b64f147b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$h]; };
+  A pass priority;
+  B cast $m targeting $h;
+  A pass priority;
+  B pass priority;
+}

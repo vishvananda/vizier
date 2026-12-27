@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.pharika-s-spawn-changeling";
+case = "A creature with changeling is a Gorgon and is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Pharika's Spawn"];
+covers = ["702.73a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a44955e7-f1ad-41b9-b93d-0a980ac341d8" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3 { owner = A; zone = graveyard; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $cl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { exile = $e1; exile = $e2; exile = $e3; };
+}

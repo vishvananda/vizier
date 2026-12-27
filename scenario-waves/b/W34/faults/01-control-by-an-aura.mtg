@@ -1,0 +1,21 @@
+compliance = 5;
+id = "fault.w34.control_by_an_aura";
+case = "A permanent taken with an Aura gives its bonus to the creatures of its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.1b", "109.5"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { blue: 2, colorless: 4 };
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $take { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B cast $take targeting $anthem;
+}

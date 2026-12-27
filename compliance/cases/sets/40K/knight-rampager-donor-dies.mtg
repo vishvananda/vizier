@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.knight-rampager-donor-dies";
+case = "The Rampager that A owns dies under the control of B and deals 4 damage to A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K"];
+covers = ["603.10a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2fa681b2-ca94-4f0c-83a4-98f00b8e1af8" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mu targeting $card;
+}

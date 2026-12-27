@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SNC.spara-s-adjudicators-blood-moon";
+case = "A nonbasic land that is a Mountain keeps the mana ability that the card gave it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Spara's Adjudicators"];
+covers = ["305.7", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "02718076-4c71-4bf5-988f-e6f94fbf0aef" as $card { owner = A; zone = hand;  }
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "94fac5fe-97d5-4c12-a80c-8efff9d853ae" as $moon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl1; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $vista;
+  A activate $vista ability printed 1 producing blue;
+}

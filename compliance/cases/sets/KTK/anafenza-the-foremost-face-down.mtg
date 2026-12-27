@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KTK.anafenza-the-foremost-face-down";
+case = "A land card of the opponent that is a face-down creature is exiled instead of dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Anafenza, the Foremost"];
+covers = ["614.1a", "708.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "ebfafabc-5255-4024-be59-7403bdb16ee4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $summon { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  B cast $summon;
+  B pass priority;
+  A cast $zap targeting $f;
+}

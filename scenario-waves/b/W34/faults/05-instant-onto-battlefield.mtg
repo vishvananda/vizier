@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w34.instant_onto_battlefield";
+case = "A face-down instant card that is exiled does not return to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["304.4", "400.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = {};
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $s { owner = A; zone = hand;  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $f { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g;
+  }
+}
+
+actions {
+  A cast $s;
+  A cast $f targeting $g;
+}

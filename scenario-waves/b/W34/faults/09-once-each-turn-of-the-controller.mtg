@@ -1,0 +1,48 @@
+compliance = 5;
+id = "fault.w34.once_each_turn_of_the_controller";
+case = "A new controller has not yet done what a permanent lets do once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["603.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 2, black: 2, red: 1, colorless: 2 };
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g1 { owner = B; zone = hand;  }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g2 { owner = B; zone = hand;  }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = B; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c8;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1;
+  }
+}
+
+actions {
+  B cast $g1 targeting A;
+  A choose for $card choice 0 = true;
+  B cast $t targeting $card;
+  B cast $g2 targeting A;
+  B choose for $card choice 0 = true;
+}

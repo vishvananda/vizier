@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSC.glorious-purpose-overshoot";
+case = "Doubling Season puts the sixth and seventh plan counter at once and the sixth counter ability triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["122.7", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "182baad0-ec6e-4e93-9dfc-7c80b37005de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"plan": 5}; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d;
+  }
+}
+
+actions {
+  A cast $m hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $m choice 0 = $d;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

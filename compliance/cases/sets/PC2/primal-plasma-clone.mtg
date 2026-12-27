@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PC2.primal-plasma-clone";
+case = "A Clone of a flying Primal Plasma that chooses 3/3 is a 3/3 with flying and takes no damage from Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Primal Plasma"];
+covers = ["706.2", "707.2", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "540c5225-845e-4498-baae-0fbb836c1f38" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A choose for $clone choice 0 = 1;
+  A cast $tremor;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WHO.the-face-of-boe-living-end";
+case = "Living End has no mana cost and is cast for its suspend cost.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Face of Boe"];
+covers = ["118.6a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "acef7666-53b1-43c5-8107-236bea22a8b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $le { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $live { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $le;
+  A pass priority;
+  B pass priority;
+}

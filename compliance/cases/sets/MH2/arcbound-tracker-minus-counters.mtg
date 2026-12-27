@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.arcbound-tracker-minus-counters";
+case = "Black Sun's Zenith kills it with two -1/-1 counters, and modular still moves the two +1/+1 counters it had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2"];
+covers = ["704.5f", "704.5q", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ff86f385-dc3e-4bfe-83e7-9229afab4aa9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $go { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "038c0165-32b6-4e81-8180-604b49905207" as $z { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $z choosing { variable x = 2; };
+  A choose for $card choice 0 = $go;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

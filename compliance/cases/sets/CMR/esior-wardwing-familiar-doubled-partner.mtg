@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.esior-wardwing-familiar-doubled-partner";
+case = "With Spark Double as a second Esior, a Shock at the commander is cast for {6} more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR"];
+covers = ["601.2f", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 1, colorless: 6 };
+  card oracle "ddf38a32-302a-4658-9eaf-b813ebe275c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sp { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $sp;
+  A choose for $sp choice 0 = $card;
+  A pass priority;
+  B cast $s targeting $card;
+}

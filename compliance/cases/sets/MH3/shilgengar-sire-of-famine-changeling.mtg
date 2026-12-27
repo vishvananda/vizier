@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.shilgengar-sire-of-famine-changeling";
+case = "A sacrificed changeling is an Angel, and its raised toughness counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Shilgengar, Sire of Famine"];
+covers = ["702.73a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1};
+  mana B = {};
+  card oracle "71ac4d8c-5b58-4ea8-996b-f0289717c4bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $ch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $g targeting $ch;
+  A activate $card ability printed 2 choosing { sacrifice = $ch; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SHM.glamer-spinners-protection";
+case = "A creature with protection from white cannot receive Pacifism and is no choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM"];
+covers = ["702.16c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $card { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $p { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $new { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $p targeting $old;
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bk;
+}

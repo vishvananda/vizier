@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.corrupted-shapeshifter-clone";
+case = "A Clone of a 0/12 Shapeshifter that chooses the flying values is 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Corrupted Shapeshifter"];
+covers = ["706.2", "614.1c", "613.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "5c4cbf1c-95ee-4555-8351-ea962e17ae1f" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A choose for $clone choice 0 = 1;
+}

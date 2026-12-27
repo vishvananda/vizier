@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MMQ.cornered-market-face-down";
+case = "A morph card is cast face down while a nontoken permanent has its name, because the face-down spell has no name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ"];
+covers = ["708.4", "702.37c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1784bbaa-67b1-4bd1-bf77-53da2bfbf7fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mine ability printed 1;
+}

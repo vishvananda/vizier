@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.thieving-amalgam-wrath";
+case = "Amalgam destroyed together with a creature that another player owns still drains that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Thieving Amalgam"];
+covers = ["603.10a", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f60cd1d8-eeb6-41a3-af32-3e2a54937ca2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $w { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl1; }
+}
+
+actions {
+  A cast $w;
+}

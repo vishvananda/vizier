@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.lilah-undefeated-slickshot-brkdies";
+case = "The spell is exiled although Lilah dies with the trigger on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Lilah, Undefeated Slickshot"];
+covers = ["603.3", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "0757c5a7-e51b-4c39-bb4d-b32657c10cb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $t { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $t targeting $b hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $m targeting $card;
+}

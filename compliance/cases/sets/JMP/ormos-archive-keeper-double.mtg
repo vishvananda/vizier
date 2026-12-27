@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JMP.ormos-archive-keeper-double";
+case = "Of two replacements for one draw only one applies.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Ormos, Archive Keeper"];
+covers = ["616.1", "614.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $spark { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spark;
+  A choose for $spark choice 0 = $card;
+  A cast $opt;
+  A choose for $card choice 0 = true;
+}

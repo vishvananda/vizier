@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEC.imposter-mech-changeling";
+case = "The copy of a changeling is a Vehicle with no creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Imposter Mech"];
+covers = ["205.3d", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 1};
+  mana B = {};
+  card oracle "f434e266-d9d6-4058-96ff-a1bd4029d8dc" as $card { owner = A; zone = hand;  }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $gob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gob;
+}

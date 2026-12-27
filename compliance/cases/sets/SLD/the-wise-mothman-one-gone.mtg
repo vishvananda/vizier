@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.SLD.the-wise-mothman-one-gone";
+case = "One of two targets is destroyed in response and the other still gets its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD"];
+covers = ["608.2b", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "7656f93b-336f-49cb-b8fe-c2b5c014258f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n0;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2;
+  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $gl targeting B;
+  A choose for $card choice 0 = [$bear, $wall];
+  A pass priority;
+  B cast $mu targeting $bear;
+}

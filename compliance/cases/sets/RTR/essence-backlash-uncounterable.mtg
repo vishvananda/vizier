@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RTR.essence-backlash-uncounterable";
+case = "A creature spell that cannot be countered still deals its power to its controller and then resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Essence Backlash"];
+covers = ["101.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = { green: 1, white: 1, colorless: 4 };
+  card oracle "f51ed0b4-c144-458e-b97c-618b9e1cf25d" as $card { owner = A; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $dro { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $dro hold;
+  B pass priority;
+  A cast $card targeting $dro;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.PIP.screeching-scorchbeast-shifted";
+case = "A Scorchbeast that left and returned is a new object and can make tokens again in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP"];
+covers = ["603.2h", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, white: 1 };
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g1 { owner = A; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $g2 { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n3;
+  }
+}
+
+actions {
+  A cast $g1 targeting B;
+  A choose for $card choice 0 = true;
+  A cast $cs targeting $card;
+  A cast $g2 targeting B;
+  A choose for $card choice 0 = true;
+}

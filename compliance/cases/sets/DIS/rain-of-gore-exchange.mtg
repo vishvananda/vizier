@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DIS.rain-of-gore-exchange";
+case = "In an exchange of life totals the controller of the ability that would gain life loses that much instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Rain of Gore"];
+covers = ["701.12c", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  player A { life = 15; }
+  player B { life = 20; }
+  card oracle "d12b4b66-9453-4494-9547-c737f48277ed" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $conduit { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $conduit ability printed 1 choosing { target_group 1 = [A, B]; };
+}

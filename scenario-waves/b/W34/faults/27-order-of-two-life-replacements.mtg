@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w34.order_of_two_life_replacements";
+case = "The player who would gain life applies Rain of Gore before Rhox Faithmender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["616.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "d12b4b66-9453-4494-9547-c737f48277ed" as $rain { owner = A; controller = A; zone = battlefield; }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $rhox { owner = A; controller = A; zone = battlefield; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $blessing;
+  A choose for $blessing choice 0 = 1;
+}

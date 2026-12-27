@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.esior-wardwing-familiar-stolen-commander";
+case = "A commander of the opponent that the Esior player controls is a commander you control: the own Shock of its owner costs {3} more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR"];
+covers = ["903.3d", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "ddf38a32-302a-4658-9eaf-b813ebe275c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $i { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $tr { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $tr targeting $i;
+  A pass priority;
+  B cast $s targeting $i;
+}

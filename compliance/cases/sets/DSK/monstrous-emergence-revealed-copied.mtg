@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DSK.monstrous-emergence-revealed-copied";
+case = "A copy of the spell counts the card that was revealed for the original";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Monstrous Emergence"];
+covers = ["707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "5542ea4d-34ab-4f89-8894-793a7038f501" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { sacrifice = $angel; target_group 1 = [$crab]; };
+  A cast $tw targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tw choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

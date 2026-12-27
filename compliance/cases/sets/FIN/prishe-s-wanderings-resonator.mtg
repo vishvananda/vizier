@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FIN.prishe-s-wanderings-resonator";
+case = "A copy of the reflexive ability of Prishe's Wanderings puts its own counter on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Prishe's Wanderings"];
+covers = ["603.12", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "bc92988c-d628-45ea-8606-516a1211cef3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+  A choose for $created_ability_1 choice 0 = $bear;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority;
+  B pass priority;
+  A choose for $res choice 0 = $lady;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

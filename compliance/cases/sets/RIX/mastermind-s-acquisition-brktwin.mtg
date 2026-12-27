@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RIX.mastermind-s-acquisition-brktwin";
+case = "A copy of the outside mode brings a second card from outside the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Mastermind's Acquisition"];
+covers = ["400.11b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "6aec5b1f-cea6-4ec3-9759-e4544da8c52b" as $card { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $l3; }
+  player A { life = 20; outside_game = [oracle "6ad8011d-3471-4369-9d68-b264cc027487", oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0"]; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A cast $tw targeting $card;
+  A choose for $created_copy_1 choice 0 = component "Sol Ring";
+  A choose for $card choice 0 = component "Grizzly Bears";
+}

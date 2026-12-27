@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.STX.plargg-dean-of-chaos-brksplit";
+case = "A split card is revealed past because the mana values of its halves add up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Plargg, Dean of Chaos // Augusta, Dean of Order"];
+covers = ["709.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a0e85762-e433-4a23-bbee-69daeebb5898" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "98a5bf1a-1088-4339-9a9b-6ee5e4956cf1" as $cut; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.steel-exemplar-cloned";
+case = "A Clone paid with one color that copies a Steel Exemplar enters with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO"];
+covers = ["707.2", "614.12", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ab3b72e3-9a49-4c95-8016-22fa02ad7663" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cl;
+  A choose for $cl choice 0 = $card;
+}

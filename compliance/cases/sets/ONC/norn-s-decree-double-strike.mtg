@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONC.norn-s-decree-double-strike";
+case = "A creature with double strike deals combat damage twice and its controller gets two poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC"];
+covers = ["603.2", "510.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92c43ee1-0f7d-4993-8d3a-689cc87d7480" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $r { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$r] at A;
+}

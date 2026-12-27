@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.SOC.plargg-and-nassari-twincast";
+case = "A spell that was cast through the ability is the target of a later spell cast through the same ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Plargg and Nassari"];
+covers = ["608.2g", "707.10"];
+
+state {
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "9e769a65-7aa5-484d-9493-badb485b5964" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $adeep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bdeep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cdeep; card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = $bear;
+  A choose for $card choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A choose for $card choice 0 = $twin;
+  A choose for $twin choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $twin choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

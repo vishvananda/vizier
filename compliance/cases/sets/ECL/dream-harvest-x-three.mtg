@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECL.dream-harvest-x-three";
+case = "A card with X cast without paying its mana cost may not take X equal to three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Dream Harvest"];
+covers = ["107.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 5, red: 4 };
+  mana B = {};
+  card oracle "70b9497f-0dd6-4b66-9675-57c7041fe3c0" as $card { owner = A; zone = hand;  }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bnext; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb1; card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A cast $quake choosing { variable x = 3; };
+}

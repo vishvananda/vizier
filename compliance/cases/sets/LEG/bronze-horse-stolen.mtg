@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LEG.bronze-horse-stolen";
+case = "Taken with Act of Treason by a player with no other creature, the Horse takes the damage of a Shock although its owner has a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG"];
+covers = ["109.5", "613.1b", "615.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s0 { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 5 };
+  card oracle "a7887b24-977d-4a40-bb30-4bf467e5dba6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $tr { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s0 targeting $card;
+  B cast $tr targeting $card;
+  B cast $s targeting $card;
+}

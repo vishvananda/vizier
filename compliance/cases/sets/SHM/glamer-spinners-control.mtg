@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SHM.glamer-spinners-control";
+case = "Control Magic moves to another creature of its current controller and the stolen creature goes home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM"];
+covers = ["701.3a", "613.1b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4, blue: 2 };
+  mana B = {};
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $card { owner = A; zone = hand; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $new { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cm targeting $old;
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $new;
+}

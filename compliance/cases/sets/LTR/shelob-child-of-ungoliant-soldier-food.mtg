@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTR.shelob-child-of-ungoliant-soldier-food";
+case = "A creature token that a Spider killed comes back as a Food artifact copy of that token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shelob, Child of Ungoliant"];
+covers = ["707.2", "111.10b", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8372115d-c963-4a41-8759-72f7f6a8935a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl1; }
+}
+
+actions {
+  A pass priority;
+  B cast $alarm;
+  A attack [$spider] at B hold;
+  A pass priority; B pass priority;
+  B block [$created_token_1 -> $spider];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

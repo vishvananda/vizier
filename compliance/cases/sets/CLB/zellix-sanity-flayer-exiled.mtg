@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.zellix-sanity-flayer-exiled";
+case = "Creature cards exiled by Leyline of the Void as they are milled were still milled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "4dde484a-8d5b-4eb6-ab4a-e30cc370431c" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "f4e32fc1-1b8d-441e-8e76-71f19f98e925" as $ley { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mb; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mf; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mg; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

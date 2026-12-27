@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.C16.manifold-insights-chooser-leaves";
+case = "The card that an opponent chose still goes to the hand when that player concedes while the next opponent chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Manifold Insights"];
+covers = ["800.4a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "9c793037-6ba8-400a-b24d-6032141e8dae" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $bear;
+  B concede;
+  C choose for $card choice 0 = $drake;
+}

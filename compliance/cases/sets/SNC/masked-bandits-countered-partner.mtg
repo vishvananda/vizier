@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SNC.masked-bandits-countered-partner";
+case = "Without the Stifle the ability resolves and the exiled Bandits is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC"];
+covers = ["602.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "84ac3096-098a-477a-8907-fc30ac15f00f" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $st { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $p hold;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+}

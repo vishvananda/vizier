@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PLS.planeswalker-s-mischief-left";
+case = "A leaves the game; the delayed trigger is never put on the stack and the card of B stays in exile.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Planeswalker's Mischief"];
+covers = ["800.4a", "800.4d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "78e87805-19e3-415b-ad0b-3275183d7297" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A concede;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+}

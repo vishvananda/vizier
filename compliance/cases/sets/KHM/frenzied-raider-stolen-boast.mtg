@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.KHM.frenzied-raider-stolen-boast";
+case = "The Raider of the new controller counts a boast of a stolen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1207881c-4c03-48e1-9ca7-a2330e8053d1" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "1207881c-4c03-48e1-9ca7-a2330e8053d1" as $braider { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "b9227f38-7db7-4ea1-9482-94e5de3984fe" as $dusk { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "b80d2841-03b0-42d3-ac9b-51e793b1dc24" as $word { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m6 { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$dusk] at B hold;
+  A pass priority;
+  B cast $word targeting $dusk hold;
+  B pass priority; A pass priority;
+  A pass priority;
+  B activate $dusk ability printed 1 targeting A;
+}

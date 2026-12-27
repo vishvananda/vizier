@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2X2.scab-clan-giant-ward";
+case = "The creature chosen at random becomes the target, so its ward triggers and the fight does not happen when the payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Scab-Clan Giant"];
+covers = ["702.21a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1c2c2329-fdae-4894-a43f-41fd91cfd2a8" as $card { owner = A; zone = hand; }
+  card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A payment cancel;
+}

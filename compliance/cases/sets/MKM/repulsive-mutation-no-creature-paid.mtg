@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MKM.repulsive-mutation-no-creature-paid";
+case = "With no creature left the controller of the spell pays zero and keeps the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Repulsive Mutation"];
+covers = ["608.2b", "118.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = { red: 1, black: 2, colorless: 1 };
+  card oracle "611bfaa6-b098-48d9-9e49-1e7dc8687f15" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock hold targeting A;
+  B pass priority;
+  A cast $card hold choosing { variable x = 2; target_group 1 = [$mine]; target_group 2 = [$shock]; };
+  A pass priority;
+  B cast $kill targeting $mine hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

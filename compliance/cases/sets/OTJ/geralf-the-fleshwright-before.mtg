@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.geralf-the-fleshwright-before";
+case = "Geralf is the first spell of the turn and the next spell makes one Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "a62e6cf4-1adb-4c28-b24b-91287bb23e96" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s targeting B;
+}

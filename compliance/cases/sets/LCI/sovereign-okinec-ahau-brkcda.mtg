@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.sovereign-okinec-ahau-brkcda";
+case = "A characteristic-defining ability is part of the base power, so only the counter counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Sovereign Okinec Ahau"];
+covers = ["613.4a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "087b2490-e415-44e2-a674-3b5619a0fad5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8aaa2217-012e-4e34-ba44-4986d7ee9ece" as $sc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

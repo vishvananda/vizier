@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.INV.teferi-s-response-source-new";
+case = "A source that left and returned after it activated the ability is a new permanent and is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Teferi's Response"];
+covers = ["400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "b2faa8b6-e433-4171-9774-9170484530c4" as $card { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = B; zone = hand; }
+  card oracle "53929852-6359-4e7a-8f2c-a5954c76ffcc" as $dryad { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+
+actions {
+  A pass priority;
+  B activate $dryad ability printed 1 hold targeting $land;
+  B pass priority;
+  A cast $card hold targeting $created_ability_1;
+  A pass priority;
+  B cast $cs targeting $dryad hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

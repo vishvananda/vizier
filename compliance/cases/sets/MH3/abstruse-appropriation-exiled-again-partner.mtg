@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.abstruse-appropriation-exiled-again-partner";
+case = "The card cast from exile can be exiled again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Abstruse Appropriation"];
+covers = ["400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "61a23402-3244-4b5e-9134-98e1f82eda65" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $sw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $bear;
+  A cast $sw targeting $bear;
+}
