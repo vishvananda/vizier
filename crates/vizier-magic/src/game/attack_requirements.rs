@@ -3,6 +3,7 @@ use super::ATTACK_IF_ABLE;
 use crate::game::MagicEngine;
 use crate::game::attack_cap::{Capped, Caps, Choice};
 use crate::game::attack_drag::Drags;
+use crate::game::combat_companion::{self, Declared, Need};
 use crate::state::{
     DefenderRef, EffectKind, ObjectReference, RuleQueryEffect, RuleQueryKind, TypedValue, ZoneKind,
     duration_active,
@@ -52,7 +53,7 @@ pub(in crate::game) struct AttackConditions {
     /// The creatures that attack only alone.
     alone: Vec<ObjectId>,
     /// The creatures that attack only beside this many other creatures.
-    accompanied: Vec<(ObjectId, usize)>,
+    accompanied: Vec<(ObjectId, Vec<Need>)>,
     /// "Attacks each combat if able", without an attack cap.
     each_combat: BTreeSet<ObjectId>,
     caps: Caps,
@@ -108,10 +109,13 @@ impl AttackConditions {
                 alone.push(object);
             }
             for restriction in engine.static_restrictions(object)? {
+                if let Some(need) =
+                    combat_companion::need(engine, object, Declared::Attack, &restriction)
+                {
+                    accompanied.push((object, vec![need]));
+                    continue;
+                }
                 match restriction {
-                    StaticRestriction::CantAttackUnlessOtherCreaturesAttack { minimum } => {
-                        accompanied.push((object, usize::from(minimum)));
-                    }
                     StaticRestriction::AttacksEachCombatIfAble => {
                         if !caps.attackers.is_empty() {
                             // Under a cap it competes for the places with the
@@ -172,7 +176,7 @@ impl AttackConditions {
         required: BTreeMap<ObjectId, Requirements>,
         caps: Caps,
         alone: Vec<ObjectId>,
-        accompanied: Vec<(ObjectId, usize)>,
+        accompanied: Vec<(ObjectId, Vec<Need>)>,
         each_combat: BTreeSet<ObjectId>,
         dragging: &[(ObjectId, crate::game::attack_drag::DragRule)],
     ) -> Self {
@@ -203,6 +207,8 @@ impl AttackConditions {
         let required = required
             .into_iter()
             .filter(|(object, _)| engine.controller(*object) == Some(player))
+            // A creature that no declaration can accompany obeys nothing.
+            .filter(|(object, _)| accompaniable(engine, player, *object, &accompanied))
             .map(|(object, requirements)| {
                 let has_cost = has_cost(engine, object);
                 let maximum = choices
@@ -298,8 +304,12 @@ impl AttackConditions {
                     .alone
                     .iter()
                     .any(|object| declarations.contains_key(object)))
-            || self.accompanied.iter().any(|(object, minimum)| {
-                declarations.contains_key(object) && declarations.len() - 1 < *minimum
+            || self.accompanied.iter().any(|(object, needs)| {
+                declarations.contains_key(object)
+                    && !combat_companion::met(
+                        needs,
+                        declarations.keys().filter(|other| *other != object),
+                    )
             })
             || !self
                 .each_combat
@@ -395,6 +405,29 @@ impl AttackConditions {
             )
         })
     }
+}
+
+/// Whether the creatures that can attack hold the companions that `object`
+/// needs.
+fn accompaniable(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    accompanied: &[(ObjectId, Vec<Need>)],
+) -> bool {
+    let mut restricted = accompanied
+        .iter()
+        .filter(|(other, _)| *other == object)
+        .peekable();
+    if restricted.peek().is_none() {
+        return true;
+    }
+    let others = engine
+        .objects_in(engine.location(ZoneKind::Battlefield, None))
+        .iter()
+        .filter(|other| **other != object && engine.can_attack(**other, player))
+        .collect::<Vec<_>>();
+    restricted.all(|(_, needs)| combat_companion::met(needs, others.iter().copied()))
 }
 
 fn has_cost(engine: &MagicEngine, object: ObjectId) -> bool {
