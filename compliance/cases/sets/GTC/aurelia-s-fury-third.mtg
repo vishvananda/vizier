@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GTC.aurelia-s-fury-third";
+case = "A third player who was not dealt damage casts the instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Aurelia's Fury"];
+covers = ["601.2d", "608.2c", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana C = { white: 2, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ceaa0e02-2dec-412d-86aa-c1129fd0fb08" as $fury { owner = A; zone = hand; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $fury choosing {
+    target_group 1 = [B, $bear];
+    divisions 1 = [1, 1];
+    variable x = 2;
+  };
+  A pass priority;
+  B pass priority;
+  C cast $mercy;
+}

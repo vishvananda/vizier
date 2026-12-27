@@ -11,7 +11,8 @@
 
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
-    CaptureKind, CaptureSpec, DurationKind, LiveRule, Operation, Register, ValueType,
+    CaptureKind, CaptureSpec, DurationKind, IterationAuthority, LiveRule, MAXIMUM_BOUNDED_ITEMS,
+    Operation, Register, ValueType,
 };
 
 use super::live::Stated;
@@ -299,9 +300,23 @@ fn create(
     // The ability parameter precedes the values, as in every effect the
     // engine creates for an ability.
     let ability = scope.ability();
-    let (named, player) = lowering.field("affected", |lowering| {
-        relative(lowering, scope, affected, rules[0])
-    })?;
+    // "Players dealt damage this way": one effect for each of them, whom
+    // the relation calls "you" (rule 608.2c).
+    let damaged = if matches!(affected, ir::PlayerSet::DamagedBy(..)) {
+        Some(lowering.field("affected", |lowering| {
+            players::affected(lowering, scope, affected)
+        })?)
+    } else {
+        None
+    };
+    let (named, player) = if damaged.is_some() {
+        let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+        (you, scope.emitter.register(ValueType::Player))
+    } else {
+        lowering.field("affected", |lowering| {
+            relative(lowering, scope, affected, rules[0])
+        })?
+    };
     let mut programs = Vec::with_capacity(rules.len());
     if let Some(program) = stated {
         programs.push(program);
@@ -328,7 +343,6 @@ fn create(
         };
         contributions.push(contribution);
     }
-    let player = objects::as_target(scope, player);
     scope.continuous_repeatable = false;
     scope.continuous.extend(contributions);
     scope.emitter.capture(CaptureSpec {
@@ -341,6 +355,11 @@ fn create(
     {
         scope.emitter.capture_source(source);
     }
+    if damaged.is_some() {
+        scope.emitter.open_block();
+    }
+    let item = player;
+    let player = objects::as_target(scope, player);
     scope.emitter.push(Operation::Capture {
         capture_tag: tag,
         value: player,
@@ -367,6 +386,16 @@ fn create(
         return Err(refuse(lowering, rules[0], "player rule duration"));
     };
     create_effect(scope, ability, duration, None);
+    if let Some(collection) = damaged {
+        let operations = scope.emitter.close_block();
+        scope.emitter.push(Operation::ForEach {
+            collection,
+            item,
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            authority: IterationAuthority::FiniteCollection,
+            operations,
+        });
+    }
     Ok(())
 }
 
