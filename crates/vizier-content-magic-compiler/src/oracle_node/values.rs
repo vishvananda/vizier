@@ -1119,7 +1119,7 @@ fn event_amount(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> 
         EventAmount::Prevented { .. } => {
             Err(lowering.refuse("Expr", expr, NodeCapability::Binding("event amount")))
         }
-        EventAmount::SeveralPlayers => Err(lowering.refuse(
+        EventAmount::SeveralPlayers | EventAmount::PlayerCount(_) => Err(lowering.refuse(
             "Expr",
             expr,
             NodeCapability::Engine("amount of one damage event with several damaged players"),
@@ -1136,6 +1136,22 @@ fn count_players(
 ) -> Lowered<Register> {
     if let Some(count) = super::joint_step::opponents_who_could_not(scope, players) {
         return Ok(count);
+    }
+    if matches!(players, ir::PlayerSet::DamageRecipients) {
+        match scope.damage_amount {
+            EventAmount::SeveralPlayers => {
+                let count = scope.emitter.parameter(ValueType::Int);
+                scope.damage_amount = EventAmount::PlayerCount(count);
+                return Ok(count);
+            }
+            EventAmount::PlayerCount(count) => return Ok(count),
+            EventAmount::Unavailable
+            | EventAmount::Available
+            | EventAmount::Counted
+            | EventAmount::Unstored(_)
+            | EventAmount::Read(_)
+            | EventAmount::Prevented { .. } => {}
+        }
     }
     let ir::PlayerSet::OpponentsOf(player) = players else {
         return super::player_count::count(lowering, scope, players);

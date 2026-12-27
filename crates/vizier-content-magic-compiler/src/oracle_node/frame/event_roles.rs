@@ -69,7 +69,7 @@ impl Bound {
             replaced_object: scope.replaced_object,
             rider_target: scope.rider_target,
             amount: match scope.damage_amount {
-                EventAmount::Read(amount) => Some(amount),
+                EventAmount::Read(amount) | EventAmount::PlayerCount(amount) => Some(amount),
                 EventAmount::Prevented { read, .. } => read,
                 EventAmount::Unavailable
                 | EventAmount::Available
