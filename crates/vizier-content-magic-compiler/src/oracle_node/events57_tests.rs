@@ -176,3 +176,10 @@ fn a_lone_attack_of_a_creature_on_a_player_is_observed() {
                 until end of turn.";
     assert_eq!(refusals("Creature", text), Vec::<String>::new());
 }
+
+#[test]
+fn a_mode_of_an_attack_or_block_trigger_reads_no_value_of_the_event() {
+    let text = "Whenever you attack, choose one \u{2014}\n\u{2022} Create a 1/1 white Vampire \
+                creature token.\n\u{2022} You gain 2 life.";
+    assert_eq!(refusals("Creature", text), Vec::<String>::new());
+}
