@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.events65.for_mirrodin_twice_with_panharmonicon";
+case = "The second For Mirrodin trigger equips its own Rebel after the first is marked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["702.163a", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; }
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $pan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e6a24be-8281-41c1-a5ba-b68f0ef1d7b8" as $veil { owner = A; zone = hand; }
+  card oracle "93c2b91d-7d4e-483c-a11f-4a525f881503" as $chakrams { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $chakrams;
+  A choose for $chakrams choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A cast $veil targeting $created_token_1;
+  A pass priority; B pass priority; C pass priority;
+}
