@@ -2109,7 +2109,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3720,7 +3720,7 @@
     {
       "rank": 34,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4210,7 +4210,7 @@
         "ability::mechanic at abilities[{number}].ability.otherwise[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "ability::mechanic at abilities[{number}].changes[{number}].grantability [engine:keyword without an owner]",
         "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
-        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
         "condition::compare at abilities[{number}].body.instructions[{number}].operation [engine:intervening condition of this observed event]",
         "condition::not at abilities[{number}].ability.intervening_if.filter [slot:negated condition]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:last known attachment]",

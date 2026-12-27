@@ -214,6 +214,13 @@
       "ruleset_hash": "bb671a4785f206c9fca751476a0199de9f365414122898ad672ac214f424c0bb"
     },
     {
+      "oracle_id": "7c39639e-c611-46ee-beda-aef466170ba2",
+      "structured_import_hash": "e3994b8d980284134cd532926938eadcaff3b460c21ccfb5fe9c307cf63afdf2",
+      "catalog_hash": "3b04fa72f4570329a09d4ed295abed6ef2c346cb92afc41b4d3c2714aed6c8db",
+      "semantic_catalog_hash": "addb8942dde728884db5d7aa451711f2ea84bb060dde0ca0619c1ffc73d5b0b7",
+      "ruleset_hash": "ea1e9c2bf8a1145ea42a9b9970e0689c6f984561233eecb7873d9f111915ab8a"
+    },
+    {
       "oracle_id": "7de34763-6d81-4bec-92cf-61a0d15ad45f",
       "structured_import_hash": "37c18cbe72e7b5257cdcde479e156f3bac745f740158eb3bf110496b4d314f76",
       "catalog_hash": "5877727618412ac4893b943066b130224316e0f873719db21c5c0422464c72c4",
@@ -436,6 +443,13 @@
       "catalog_hash": "7a1d8cc59bffbef05eb37dbccfb766851ed00febd2725239c801b7bbe08b8b69",
       "semantic_catalog_hash": "8c5db9cde898a00fe401df9410b4fab95d01112ee5dff45ff281700a9ca7d9e1",
       "ruleset_hash": "d5477e8f414b547f4832eac4efe695128aff217e534858cec02350a78c43a5d6"
+    },
+    {
+      "oracle_id": "f4a64308-5f24-47c0-83f9-ee16a3b4f143",
+      "structured_import_hash": "0e265a4df7e054e9e29e5844188aaeab34402c506658dbd3e7af20c304bef535",
+      "catalog_hash": "d956bf459748b0417ea21f12b42a47db8c4e11c92d1608fbcb92ab84cd97d048",
+      "semantic_catalog_hash": "1f8253fc642e518c95a0b5d0948b0e7cff6489b6e32c982fe9952702c61749f1",
+      "ruleset_hash": "90e1e4e3fbc6953082b9f3d7b147cad36866e40190b8f36d8eb2a433e665fc51"
     },
     {
       "oracle_id": "f5f2fa96-8e87-44bc-8c82-e217706d3cab",
@@ -1028,6 +1042,27 @@
           "start": 0,
           "end": 111,
           "text": "Rulebreaker — A deck with this commander can have Angel cards of any color identity and any basic land cards."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "f4a64308-5f24-47c0-83f9-ee16a3b4f143",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "d956bf459748b0417ea21f12b42a47db8c4e11c92d1608fbcb92ab84cd97d048",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 383,
+          "end": 432,
+          "text": "Venser, Visionary Traveler can be your commander."
         }
       },
       {

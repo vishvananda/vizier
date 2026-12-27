@@ -6,7 +6,18 @@
     "207"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.object_operations.exchange_with_empty_graveyard",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.TDC.tree-of-redemption",
+    "set.TDC.tree-of-redemption-counter",
+    "set.TDC.tree-of-redemption-defender",
+    "set.TDC.tree-of-redemption-defender-mate",
+    "set.TDC.tree-of-redemption-down",
+    "set.TDC.tree-of-redemption-gone",
+    "set.TDC.tree-of-redemption-tapped"
+  ]
 }

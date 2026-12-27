@@ -963,6 +963,13 @@
       "ruleset_hash": "c3df82241b6656b45db297c7eb88b9281d5150d99963b35a7065fb5af18c6a6d"
     },
     {
+      "oracle_id": "800cfd70-6a97-40eb-8dc0-40b762e4db76",
+      "structured_import_hash": "244930f3df88f8a9dd1d0d7f89c5b3e914be055dcccb26cdd0834f07395479c7",
+      "catalog_hash": "08b123b0bb0115029073b002b57c274659c1634915bff3ef7fb243bf7ac02935",
+      "semantic_catalog_hash": "f9f1c3d33a6e8a86a23a7e5925ae03db1b5f3637055664a0c9a21f361028668d",
+      "ruleset_hash": "5005e75c55da7aec43f50f618665da420a686bd956c6513b39cab4c57fa5e6ff"
+    },
+    {
       "oracle_id": "8164b1e8-3350-465e-8a17-75f57d326344",
       "structured_import_hash": "643bc1c8c8b06d22e8c0939fda1d8a48227bcd207d71a996ec057fea46507239",
       "catalog_hash": "30bdb020d2a548508f5a39469274940fb079bfda15767c70460e37764c627c52",
@@ -1017,6 +1024,13 @@
       "catalog_hash": "b191a6be679600364006a2cb4e447e93d17034e74d06e3ee12437be96aa16b5a",
       "semantic_catalog_hash": "f7a085f92bac72e46db7a2c607a3d16819dd9d02bba2f95a12b3e522da61cb29",
       "ruleset_hash": "ebfbd92224db63f204779f847cdb86279eae4babe46ebbfc3410b7107146a252"
+    },
+    {
+      "oracle_id": "891c6ca5-d238-4ac2-8df4-c6dc9a807562",
+      "structured_import_hash": "12b93f0a4b185162a39cff4531f8dcdf8698158d028c424f947530d0b5e9f0df",
+      "catalog_hash": "c214c9b7399f062de18f9f621986e6be73335701a0e6961c901c5862f91c96fb",
+      "semantic_catalog_hash": "d91736e4e65ca4213122ff7e15dca333d83aa8b1e16e7ff2748017ba54200be4",
+      "ruleset_hash": "7e9f902e4d591baef52d191e418880430e3041a26557d6801dee54e036d1377d"
     },
     {
       "oracle_id": "89f43e27-790b-4ca1-8ba7-0882b31e0783",
@@ -2309,6 +2323,27 @@
           "start": 0,
           "end": 33,
           "text": "Partner with Alphinaud Leveilleur"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "891c6ca5-d238-4ac2-8df4-c6dc9a807562",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "c214c9b7399f062de18f9f621986e6be73335701a0e6961c901c5862f91c96fb",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 16,
+          "text": "Kicker {3}{R}{R}"
         }
       },
       {

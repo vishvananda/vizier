@@ -1040,6 +1040,13 @@
       "ruleset_hash": "a28b3f9d2f4c9222c588a44aa904bef26439ef1c808d25bfc600b4cb9d20e83d"
     },
     {
+      "oracle_id": "a0f25ffa-0e53-4e38-8001-d595fd2c2045",
+      "structured_import_hash": "6c338a68a29a496cd2f78c83f538bcdae967b81462891ddb5a2086f6d858dfd4",
+      "catalog_hash": "1bbf06e3652f8e7a7ba5c80781befb50c7212d2cf0216f4cf460107ca2451623",
+      "semantic_catalog_hash": "a0fb387775b392609f5a0fcbee5702abca885c639824d23aaa696795bdd4c4a0",
+      "ruleset_hash": "1e553ffe0d4a0f5549caace48150c3e76102656302c75d8ba58c05cc920a566e"
+    },
+    {
       "oracle_id": "a3e4d14b-818a-4a4b-8462-1de9ad844941",
       "structured_import_hash": "e345c544cbc6d26624b51e741046f77acc6f6e29815b33211014ce318dccfa8b",
       "catalog_hash": "d4413a9b7107aec756e0fbefc08e8fdcc2e083cd62d591355a0d5bee96150a5d",
@@ -1334,6 +1341,13 @@
       "ruleset_hash": "79c5d4cb2473eeb197e1f2219100d1d229f6cf9bc2a7d22dbf886220629683a8"
     },
     {
+      "oracle_id": "c5e817f9-a003-45b5-8e16-1746e6096166",
+      "structured_import_hash": "33de4802659e0044f04a030870c73595d322155be5fdb8b0e06c553c710a2d65",
+      "catalog_hash": "47378664bb2556634c6fac3cdc6495fabbd6713e5dc6abd198d7293f7245ae13",
+      "semantic_catalog_hash": "08f6752f37ad9faf6a596298580479116181353ff6dff8738294d829054f4e1a",
+      "ruleset_hash": "5b37b0ef1e92e9cf57b5d86cfbd0c36e5e2cca44cf8ecc3be20859fff655ebbd"
+    },
+    {
       "oracle_id": "c6106021-08ae-49c8-b32c-fdc7397522e7",
       "structured_import_hash": "f773dd2d7e28881cefbaed8aed15454028830a509720c2c4b92dccec69717470",
       "catalog_hash": "6cccd2f1bf789823bb168794e1e99175c235d6f011bbfb3e10245a1f0e084251",
@@ -1542,6 +1556,13 @@
       "catalog_hash": "eb437ef455a7bb3772f0ad945b5e9aa8e345cb833e709ae48c940aed43031185",
       "semantic_catalog_hash": "584b60581318561327a4e4c2cd76814ce56c32dbaa4213779a834518e6b17a90",
       "ruleset_hash": "fb76b6c63274ac46c6b1aac67ab1bd98d6f18f46288f3a035761282e8ea9e3f9"
+    },
+    {
+      "oracle_id": "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c",
+      "structured_import_hash": "95c0933637830f841d2ff87d29cf91c6f51e7ab43f933ccb2cdbdc36eff6c11d",
+      "catalog_hash": "f35bc25a60c5e81b4268a3fcefb4a93708698250a9d8ae0e2c8f9760770a11e3",
+      "semantic_catalog_hash": "beffa3ffaa8f9c10867bea9162724db44e9819055071e495d13fae7dc796e52e",
+      "ruleset_hash": "437c27ae6a32f0ee5fd1cd833ee358ed79d832f91ec0654ce756217c740e94dc"
     },
     {
       "oracle_id": "ecff46b9-fcc9-4895-8b6f-c697fd15d01a",
@@ -2519,6 +2540,27 @@
           "start": 0,
           "end": 10,
           "text": "Kicker {B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "a0f25ffa-0e53-4e38-8001-d595fd2c2045",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "1bbf06e3652f8e7a7ba5c80781befb50c7212d2cf0216f4cf460107ca2451623",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 27,
+          "text": "Kicker {1}{W} and/or {1}{U}"
         }
       },
       {

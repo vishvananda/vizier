@@ -8,8 +8,8 @@
   },
   "card_count": 1818,
   "status_counts": {
-    "parsed": 1614,
-    "unsupported": 204
+    "parsed": 1615,
+    "unsupported": 203
   },
   "cards": [
     {
@@ -6907,34 +6907,9 @@
     {
       "name": "Kaya, Bane of the Dead",
       "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Kaya, Ghost Assassin",
@@ -23195,32 +23170,6 @@
     {
       "rank": 270,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kaya, Bane of the Dead",
-          "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 271,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -23242,7 +23191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 272,
+      "rank": 271,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].event.event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -23265,7 +23214,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 273,
+      "rank": 272,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -23288,7 +23237,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 274,
+      "rank": 273,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -23314,7 +23263,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 275,
+      "rank": 274,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -23337,7 +23286,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 276,
+      "rank": 275,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -23360,7 +23309,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 277,
+      "rank": 276,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -23383,7 +23332,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 278,
+      "rank": 277,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -23406,7 +23355,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 279,
+      "rank": 278,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -23429,33 +23378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 280,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kaya, Bane of the Dead",
-          "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 281,
+      "rank": 279,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -23481,7 +23404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 282,
+      "rank": 280,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -23509,7 +23432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 283,
+      "rank": 281,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -25201,18 +25124,16 @@
         "objectset::targetsof at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone [engine:targets of a stack object]",
         "objectset::zone at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of each creature of a set that no target group names]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
-        "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
         "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
         "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 15,
-      "complete_unlock_count": 10,
-      "score": 11524,
+      "blocked_count": 14,
+      "complete_unlock_count": 9,
+      "score": 10422,
       "blocked_cards": [
         {
           "name": "Admiral Beckett Brass",
@@ -25248,11 +25169,6 @@
           "name": "Hunter's Insight",
           "oracle_id": "cf8a0782-f545-445e-abac-d9063dad696b",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Kaya, Bane of the Dead",
-          "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Lethal Scheme",
@@ -25310,10 +25226,6 @@
         {
           "name": "Gale, Waterdeep Prodigy",
           "oracle_id": "cca15007-2faf-4696-a4c5-2d7b6c1ec5b5"
-        },
-        {
-          "name": "Kaya, Bane of the Dead",
-          "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e"
         },
         {
           "name": "Lethal Scheme",

@@ -1790,7 +1790,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+          "ability_clause": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -5246,7 +5246,7 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+      "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -7004,7 +7004,7 @@
       ],
       "ability_clauses": [
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
-        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions in a countered group entry]",
+        "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:entry questions of a countered group outside a spell]",
         "change::colors at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color word snapshot of a modal ability]",
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
         "cost at abilities[{number}] [engine:a flash cost beyond mana or a behold]",

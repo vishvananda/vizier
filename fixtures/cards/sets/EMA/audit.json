@@ -8,8 +8,8 @@
   },
   "card_count": 249,
   "status_counts": {
-    "parsed": 243,
-    "unsupported": 6
+    "parsed": 244,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -361,19 +361,9 @@
     {
       "name": "Diminishing Returns",
       "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dismal Backwater",
@@ -1890,34 +1880,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Diminishing Returns",
-          "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Diminishing Returns",
-          "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
       "semantic_fragments": [
         "ability:activated"
@@ -1944,7 +1906,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -1972,7 +1934,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
       "semantic_fragments": [
@@ -2008,25 +1970,19 @@
       ],
       "ability_clauses": [
         "expr::aggregate at abilities[{number}].changes[{number}] [engine:two counts in one static change]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
         "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5505,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4404,
       "blocked_cards": [
         {
           "name": "Dack Fayden",
           "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Diminishing Returns",
-          "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193",
           "remaining_blocker_count": 0
         },
         {
@@ -2049,10 +2005,6 @@
         {
           "name": "Dack Fayden",
           "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
-        },
-        {
-          "name": "Diminishing Returns",
-          "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193"
         },
         {
           "name": "Eight-and-a-Half-Tails",

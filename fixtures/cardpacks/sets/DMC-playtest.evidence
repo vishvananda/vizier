@@ -424,6 +424,13 @@
       "ruleset_hash": "cf5566fa9b7d18a534685cddda87d9e70c0276c74c73f5875381f88ecb982277"
     },
     {
+      "oracle_id": "5cf86603-cc47-4644-890a-0997c694817f",
+      "structured_import_hash": "599c7fb44bf6d9aa15057d0a9caf240d9f3b35306f7074b022fb414dcc57115a",
+      "catalog_hash": "cd19cb58fc377e9a460db3ebb92c9700d18598ddccb7ab525db97b530741a894",
+      "semantic_catalog_hash": "ee07dbbb586d7981f03f0f1532272db1f941787f20015270f0ccfe336ee2199a",
+      "ruleset_hash": "b57eb177323e2a02874de7b22cdec2cd44fe0f73a859a202c6e45181a99061bc"
+    },
+    {
       "oracle_id": "609d13dc-c850-4877-8ad3-e84171b58069",
       "structured_import_hash": "12c481a60a90c2f316342bb86e711bf7da17548f72db605f0e8b0f507433b30e",
       "catalog_hash": "fbf5c1ebbb5ce07439aa25989f53e6048f8b0d1691cd9afe9862ad677d1f4816",
@@ -1504,6 +1511,27 @@
           "start": 40,
           "end": 56,
           "text": "Flashback {2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "5cf86603-cc47-4644-890a-0997c694817f",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "cd19cb58fc377e9a460db3ebb92c9700d18598ddccb7ab525db97b530741a894",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 280,
+          "end": 325,
+          "text": "Sivitri, Dragon Master can be your commander."
         }
       },
       {

@@ -8,8 +8,8 @@
   },
   "card_count": 336,
   "status_counts": {
-    "parsed": 308,
-    "unsupported": 28
+    "parsed": 309,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -2036,19 +2036,9 @@
     {
       "name": "Stonespeaker Crystal",
       "oracle_id": "a494fcee-6885-434c-aad5-6f83640c4472",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:decision within a sequence]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stratagem Emulator",
@@ -3319,34 +3309,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:decision within a sequence]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Stonespeaker Crystal",
-          "oracle_id": "a494fcee-6885-434c-aad5-6f83640c4472"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Stonespeaker Crystal",
-          "oracle_id": "a494fcee-6885-434c-aad5-6f83640c4472"
-        }
-      ]
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::tappowermultiplier at abilities[{number}].changes[{number}].rule [engine:tap cost paid with another value than power plus a bonus]",
       "semantic_fragments": [
         "ability:activated",
@@ -3377,7 +3339,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -3400,7 +3362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::assimilatedwith at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:assimilation record]",
       "semantic_fragments": [
@@ -3423,7 +3385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3446,7 +3408,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3469,7 +3431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -3492,7 +3454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3515,7 +3477,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:looked-at cards after a move]",
       "semantic_fragments": [
@@ -3538,7 +3500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3561,7 +3523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3584,7 +3546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -3607,7 +3569,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:random choice of a value]",
       "semantic_fragments": [
@@ -3633,7 +3595,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -3656,7 +3618,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
       "semantic_fragments": [
@@ -3679,7 +3641,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3739,14 +3701,13 @@
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:reflexive performed result]",
         "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
-        "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]",
-        "program at abilities[{number}].body [engine:decision within a sequence]"
+        "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 25,
-      "complete_unlock_count": 24,
-      "score": 26532,
+      "blocked_count": 24,
+      "complete_unlock_count": 23,
+      "score": 25431,
       "blocked_cards": [
         {
           "name": "Alexander, Ship's Fool",
@@ -3831,11 +3792,6 @@
         {
           "name": "Promise of Loyalty",
           "oracle_id": "e1d294e8-67b1-4a4a-86b8-f98f28a327d9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stonespeaker Crystal",
-          "oracle_id": "a494fcee-6885-434c-aad5-6f83640c4472",
           "remaining_blocker_count": 0
         },
         {
@@ -3938,10 +3894,6 @@
         {
           "name": "Promise of Loyalty",
           "oracle_id": "e1d294e8-67b1-4a4a-86b8-f98f28a327d9"
-        },
-        {
-          "name": "Stonespeaker Crystal",
-          "oracle_id": "a494fcee-6885-434c-aad5-6f83640c4472"
         },
         {
           "name": "T'Pring, Never Parted",

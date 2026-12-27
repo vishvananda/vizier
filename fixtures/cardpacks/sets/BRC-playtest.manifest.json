@@ -1,8 +1,14 @@
 {
-  "-20": {
+  "-21": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-20": {
+    "name": "Thopter Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Thopter",
     "rules_text": ""
   },
   "-19": {
@@ -12,87 +18,87 @@
     "rules_text": ""
   },
   "-18": {
-    "name": "Thopter Token",
-    "cost": "",
-    "type": "Token Artifact Creature — Thopter",
-    "rules_text": ""
-  },
-  "-17": {
     "name": "Servo Token",
     "cost": "",
     "type": "Token Artifact Creature — Servo",
     "rules_text": ""
   },
-  "-16": {
+  "-17": {
     "name": "Scrap",
     "cost": "",
     "type": "Token Artifact",
     "rules_text": ""
   },
-  "-15": {
+  "-16": {
     "name": "Powerstone Token",
     "cost": "",
     "type": "Token Artifact — Powerstone",
     "rules_text": ""
   },
-  "-14": {
+  "-15": {
     "name": "Phyrexian Myr Token",
     "cost": "",
     "type": "Token Artifact Creature — Phyrexian Myr",
     "rules_text": ""
   },
-  "-13": {
+  "-14": {
     "name": "Phyrexian Horror Token",
     "cost": "",
     "type": "Token Artifact Creature — Phyrexian Horror",
     "rules_text": ""
   },
-  "-12": {
+  "-13": {
     "name": "Myr Token",
     "cost": "",
     "type": "Token Artifact Creature — Myr",
     "rules_text": ""
   },
-  "-11": {
+  "-12": {
     "name": "Mishra's Warform",
     "cost": "",
     "type": "Token Artifact Creature — Construct",
     "rules_text": ""
   },
-  "-10": {
+  "-11": {
     "name": "Inkling Token",
     "cost": "",
     "type": "Token Creature — Inkling",
     "rules_text": ""
   },
-  "-9": {
+  "-10": {
     "name": "Goat Token",
     "cost": "",
     "type": "Token Creature — Goat",
     "rules_text": ""
   },
-  "-8": {
+  "-9": {
     "name": "Forest Dryad Token",
     "cost": "",
     "type": "Token Land Creature — Forest Dryad",
     "rules_text": ""
   },
-  "-7": {
+  "-8": {
     "name": "Faerie Token",
     "cost": "",
     "type": "Token Creature — Faerie",
     "rules_text": ""
   },
-  "-6": {
+  "-7": {
     "name": "Elemental Token",
     "cost": "",
     "type": "Token Creature — Elemental",
     "rules_text": ""
   },
-  "-5": {
+  "-6": {
     "name": "Eldrazi Token",
     "cost": "",
     "type": "Token Creature — Eldrazi",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
     "rules_text": ""
   },
   "-4": {
@@ -104,7 +110,7 @@
   "-3": {
     "name": "Copy Token",
     "cost": "",
-    "type": "Token Creature",
+    "type": "Token Artifact",
     "rules_text": ""
   },
   "-2": {
@@ -504,594 +510,606 @@
     "rules_text": "Destroy target permanent."
   },
   "64": {
+    "name": "Machine God's Effigy",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "You may have this artifact enter as a copy of any creature on the battlefield, except it's an artifact and it has \"{T}: Add {U}.\"\n{T}: Add {U}."
+  },
+  "65": {
     "name": "Metalwork Colossus",
     "cost": "11",
     "type": "Artifact Creature — Construct",
     "rules_text": "This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.\nSacrifice two artifacts: Return this card from your graveyard to your hand."
   },
-  "65": {
+  "66": {
     "name": "Skullclamp",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/-1.\nWhenever equipped creature dies, draw two cards.\nEquip {1}"
   },
-  "66": {
+  "67": {
     "name": "Relic of Progenitus",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Target player exiles a card from their graveyard.\n{1}, Exile this artifact: Exile all graveyards. Draw a card."
   },
-  "67": {
+  "68": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "68": {
+  "69": {
     "name": "Servo Schematic",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters or is put into a graveyard from the battlefield, create a 1/1 colorless Servo artifact creature token."
   },
-  "69": {
+  "70": {
     "name": "Razortide Bridge",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "This land enters tapped.\nIndestructible\n{T}: Add {W} or {U}."
   },
-  "70": {
+  "71": {
     "name": "Sardian Avenger",
     "cost": "1R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "First strike, Trample\nWhenever this creature attacks, it gets +X/+0 until end of turn, where X is the number of artifacts your opponents control.\nWhenever an artifact an opponent controls is put into a graveyard from the battlefield, this creature deals 1 damage to that player."
   },
-  "71": {
+  "72": {
+    "name": "Steel Hellkite",
+    "cost": "6",
+    "type": "Artifact Creature — Dragon",
+    "rules_text": "Flying\n{2}: This creature gets +1/+0 until end of turn.\n{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn."
+  },
+  "73": {
     "name": "Phyrexian Rebirth",
     "cost": "4WW",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures, then create an X/X colorless Phyrexian Horror artifact creature token, where X is the number of creatures destroyed this way."
   },
-  "72": {
+  "74": {
     "name": "Whirler Rogue",
     "cost": "2UU",
     "type": "Creature — Human Rogue Artificer",
     "rules_text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.\nTap two untapped artifacts you control: Target creature can't be blocked this turn."
   },
-  "73": {
+  "75": {
     "name": "Urza's Workshop",
     "cost": "",
     "type": "Land — Urza's",
     "rules_text": "{T}: Add {C}.\nMetalcraft — {T}: Add {C} for each Urza's land you control. Activate only if you control three or more artifacts."
   },
-  "74": {
+  "76": {
     "name": "Crumbling Necropolis",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}, {B}, or {R}."
   },
-  "75": {
+  "77": {
     "name": "Smelting Vat",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{1}, {T}, Sacrifice another artifact: Reveal the top eight cards of your library. Put up to two noncreature artifact cards with total mana value less than or equal to the sacrificed artifact's mana value from among them onto the battlefield and the rest on the bottom of your library in a random order."
   },
-  "76": {
+  "78": {
     "name": "Sphinx's Revelation",
     "cost": "XWUU",
     "type": "Instant",
     "rules_text": "You gain X life and draw X cards."
   },
-  "77": {
+  "79": {
     "name": "Cranial Plating",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+0 for each artifact you control.\n{B}{B}: Attach this Equipment to target creature you control.\nEquip {1}"
   },
-  "78": {
+  "80": {
     "name": "One with the Machine",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Draw cards equal to the greatest mana value among artifacts you control."
   },
-  "79": {
+  "81": {
     "name": "Skycloud Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "{1}, {T}: Add {W}{U}."
   },
-  "80": {
+  "82": {
     "name": "Temple of Epiphany",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {U} or {R}."
   },
-  "81": {
+  "83": {
     "name": "Blasphemous Act",
     "cost": "8R",
     "type": "Sorcery",
     "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
   },
-  "82": {
+  "84": {
     "name": "Temple of Malice",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {B} or {R}."
   },
-  "83": {
+  "85": {
     "name": "Etched Champion",
     "cost": "3",
     "type": "Artifact Creature — Soldier",
     "rules_text": "Metalcraft — This creature has protection from each color as long as you control three or more artifacts."
   },
-  "84": {
+  "86": {
     "name": "Arcane Sanctum",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}, {U}, or {B}."
   },
-  "85": {
+  "87": {
     "name": "Dimir Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {U}{B}."
   },
-  "86": {
+  "88": {
     "name": "Farid, Enterprising Salvager",
     "cost": "2R",
     "type": "Legendary Creature — Human Soldier",
     "rules_text": "Whenever a nontoken artifact you control is put into a graveyard from the battlefield, create a colorless artifact token named Scrap.\n{1}{R}, Sacrifice an artifact: Choose one —\n• Put a +1/+1 counter on Farid. It gains menace until end of turn.\n• Goad target creature.\n• Discard a card, then draw a card."
   },
-  "87": {
+  "89": {
     "name": "Temple of Enlightenment",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {U}."
   },
-  "88": {
+  "90": {
     "name": "River of Tears",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {U}. If you played a land this turn, add {B} instead."
   },
-  "89": {
+  "91": {
     "name": "Darksteel Citadel",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "Indestructible\n{T}: Add {C}."
   },
-  "90": {
+  "92": {
     "name": "Bronze Guardian",
     "cost": "4W",
     "type": "Artifact Creature — Golem",
     "rules_text": "Double strike\nWard {2}\nOther artifacts you control have ward {2}.\nBronze Guardian's power is equal to the number of artifacts you control."
   },
-  "91": {
+  "93": {
     "name": "Alela, Artful Provocateur",
     "cost": "1WUB",
     "type": "Legendary Creature — Faerie Warlock",
     "rules_text": "Flying, Deathtouch, lifelink\nOther creatures you control with flying get +1/+0.\nWhenever you cast an artifact or enchantment spell, create a 1/1 blue Faerie creature token with flying."
   },
-  "92": {
+  "94": {
     "name": "Thirst for Knowledge",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Draw three cards. Then discard two cards unless you discard an artifact card."
   },
-  "93": {
+  "95": {
     "name": "Fellwar Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "94": {
+  "96": {
     "name": "Etherium Sculptor",
     "cost": "1U",
     "type": "Artifact Creature — Vedalken Artificer",
     "rules_text": "Artifact spells you cast cost {1} less to cast."
   },
-  "95": {
+  "97": {
     "name": "Unbreakable Formation",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Creatures you control gain indestructible until end of turn.\nAddendum — If you cast this spell during your main phase, put a +1/+1 counter on each of those creatures and they gain vigilance until end of turn."
   },
-  "96": {
+  "98": {
     "name": "Urza's Ruinous Blast",
     "cost": "4W",
     "type": "Legendary Sorcery",
     "rules_text": "Exile all nonland permanents that aren't legendary."
   },
-  "97": {
+  "99": {
     "name": "Herald of Anguish",
     "cost": "5BB",
     "type": "Creature — Demon",
     "rules_text": "Improvise, Flying\nAt the beginning of your end step, each opponent discards a card.\n{1}{B}, Sacrifice an artifact: Target creature gets -2/-2 until end of turn."
   },
-  "98": {
+  "100": {
     "name": "Steel Overseer",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{T}: Put a +1/+1 counter on each artifact creature you control."
   },
-  "99": {
+  "101": {
     "name": "Thought Vessel",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "You have no maximum hand size.\n{T}: Add {C}."
   },
-  "100": {
+  "102": {
     "name": "Urza, Chief Artificer",
     "cost": "3WUB",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "Affinity for artifact creatures\nArtifact creatures you control have menace.\nAt the beginning of your end step, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\""
   },
-  "101": {
+  "103": {
     "name": "Thought Monitor",
     "cost": "6U",
     "type": "Artifact Creature — Construct",
     "rules_text": "Affinity for artifacts\nFlying\nWhen this creature enters, draw two cards."
   },
-  "102": {
+  "104": {
     "name": "Workshop Elders",
     "cost": "6U",
     "type": "Creature — Human Artificer",
     "rules_text": "Artifact creatures you control have flying.\nAt the beginning of combat on your turn, you may have target noncreature artifact you control become a 0/0 artifact creature. If you do, put four +1/+1 counters on it."
   },
-  "103": {
+  "105": {
     "name": "Sharding Sphinx",
     "cost": "4UU",
     "type": "Artifact Creature — Sphinx",
     "rules_text": "Flying\nWhenever an artifact creature you control deals combat damage to a player, you may create a 1/1 blue Thopter artifact creature token with flying."
   },
-  "104": {
+  "106": {
     "name": "Mycosynth Wellspring",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters or is put into a graveyard from the battlefield, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "105": {
+  "107": {
     "name": "Armix, Filigree Thrasher",
     "cost": "2B",
     "type": "Legendary Artifact Creature — Golem",
     "rules_text": "Whenever Armix attacks, you may discard a card. When you do, target creature defending player controls gets -X/-X until end of turn, where X is the number of artifacts you control plus the number of artifact cards in your graveyard.\nPartner"
   },
-  "106": {
+  "108": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "107": {
+  "109": {
     "name": "Thran Dynamo",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}{C}."
   },
-  "108": {
+  "110": {
     "name": "Evolving Wilds",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "109": {
+  "111": {
     "name": "Brudiclad, Telchor Engineer",
     "cost": "4UR",
     "type": "Legendary Artifact Creature — Phyrexian Artificer",
     "rules_text": "Creature tokens you control have haste.\nAt the beginning of combat on your turn, create a 2/1 blue Phyrexian Myr artifact creature token. Then you may choose a token you control. If you do, each other token you control becomes a copy of that token."
   },
-  "110": {
+  "112": {
     "name": "Orzhov Basilica",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {W}{B}."
   },
-  "111": {
+  "113": {
     "name": "Filigree Attendant",
     "cost": "2UU",
     "type": "Artifact Creature — Homunculus",
     "rules_text": "Flying\nFiligree Attendant's power is equal to the number of artifacts you control."
   },
-  "112": {
+  "114": {
     "name": "Preordain",
     "cost": "U",
     "type": "Sorcery",
     "rules_text": "Scry 2, then draw a card."
   },
-  "113": {
+  "115": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "114": {
+  "116": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "115": {
+  "117": {
     "name": "Thopter Shop",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Whenever one or more artifact creatures you control die, draw a card. This ability triggers only once each turn.\n{2}{W}, {T}: Create a 1/1 colorless Thopter artifact creature token with flying."
   },
-  "116": {
+  "118": {
     "name": "Nihil Spellbomb",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}, Sacrifice this artifact: Exile target player's graveyard.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {B}. If you do, draw a card."
   },
-  "117": {
+  "119": {
     "name": "Liquimetal Torque",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Target nonland permanent becomes an artifact in addition to its other types until end of turn."
   },
-  "118": {
+  "120": {
     "name": "Hexavus",
     "cost": "6",
     "type": "Artifact Creature — Construct",
     "rules_text": "Flying\nThis creature enters with six +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from this creature: Put a flying counter on another target creature.\n{1}, Remove a counter from another creature you control: Put a +1/+1 counter on this creature."
   },
-  "119": {
+  "121": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "120": {
+  "122": {
     "name": "Bedevil",
     "cost": "BBR",
     "type": "Instant",
     "rules_text": "Destroy target artifact, creature, or planeswalker."
   },
-  "121": {
+  "123": {
     "name": "Despark",
     "cost": "WB",
     "type": "Instant",
     "rules_text": "Exile target permanent with mana value 4 or greater."
   },
-  "122": {
+  "124": {
     "name": "Oni-Cult Anvil",
     "cost": "BR",
     "type": "Artifact",
     "rules_text": "Whenever one or more artifacts you control leave the battlefield during your turn, create a 1/1 colorless Construct artifact creature token. This ability triggers only once each turn.\n{T}, Sacrifice an artifact: This artifact deals 1 damage to each opponent. You gain 1 life."
   },
-  "123": {
+  "125": {
     "name": "Blast-Furnace Hellkite",
     "cost": "7RR",
     "type": "Creature — Dragon",
     "rules_text": "Artifact offering\nFlying, Double strike\nCreatures attacking your opponents have double strike."
   },
-  "124": {
+  "126": {
     "name": "Traxos, Scourge of Kroog",
     "cost": "4",
     "type": "Legendary Artifact Creature — Dragon Construct",
     "rules_text": "Trample\nTraxos enters tapped and doesn't untap during your untap step.\nWhenever you cast a historic spell, untap Traxos."
   },
-  "125": {
+  "127": {
     "name": "Idol of Oblivion",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Draw a card. Activate only if you created a token this turn.\n{8}, {T}, Sacrifice this artifact: Create a 10/10 colorless Eldrazi creature token."
   },
-  "126": {
+  "128": {
     "name": "Reliquary Tower",
     "cost": "",
     "type": "Land",
     "rules_text": "You have no maximum hand size.\n{T}: Add {C}."
   },
-  "127": {
+  "129": {
     "name": "Wire Surgeons",
     "cost": "4BB",
     "type": "Creature — Human Artificer",
     "rules_text": "Fear\nEach artifact creature card in your graveyard has encore. Its encore cost is equal to its mana cost."
   },
-  "128": {
+  "130": {
     "name": "Myr Battlesphere",
     "cost": "7",
     "type": "Artifact Creature — Myr Construct",
     "rules_text": "When this creature enters, create four 1/1 colorless Myr artifact creature tokens.\nWhenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking."
   },
-  "129": {
+  "131": {
     "name": "Expressive Iteration",
     "cost": "UR",
     "type": "Sorcery",
     "rules_text": "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your library, and exile one of them. You may play the exiled card this turn."
   },
-  "130": {
+  "132": {
     "name": "Jhoira, Weatherlight Captain",
     "cost": "2UR",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "Whenever you cast a historic spell, draw a card."
   },
-  "131": {
+  "133": {
     "name": "Swiftfoot Boots",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has hexproof and haste.\nEquip {1}"
   },
-  "132": {
+  "134": {
     "name": "Mind Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
   },
-  "133": {
+  "135": {
     "name": "Goldmire Bridge",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "This land enters tapped.\nIndestructible\n{T}: Add {W} or {B}."
   },
-  "134": {
+  "136": {
     "name": "Executioner's Capsule",
     "cost": "B",
     "type": "Artifact",
     "rules_text": "{1}{B}, {T}, Sacrifice this artifact: Destroy target nonblack creature."
   },
-  "135": {
+  "137": {
     "name": "Ethersworn Adjudicator",
     "cost": "4U",
     "type": "Artifact Creature — Vedalken Knight",
     "rules_text": "Flying\n{1}{W}{B}, {T}: Destroy target creature or enchantment.\n{2}{U}: Untap this creature."
   },
-  "136": {
+  "138": {
     "name": "Thoughtcast",
     "cost": "4U",
     "type": "Sorcery",
     "rules_text": "Affinity for artifacts\nDraw two cards."
   },
-  "137": {
+  "139": {
     "name": "Sunken Hollow",
     "cost": "",
     "type": "Land — Island Swamp",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {U} or {B}.)"
   },
-  "138": {
+  "140": {
     "name": "Strionic Resonator",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{2}, {T}: Copy target triggered ability you control. You may choose new targets for the copy."
   },
-  "139": {
+  "141": {
     "name": "Wondrous Crucible",
     "cost": "7",
     "type": "Artifact",
     "rules_text": "Permanents you control have ward {2}.\nAt the beginning of your end step, mill two cards, then exile a nonland card at random from your graveyard. Copy it. You may cast the copy without paying its mana cost."
   },
-  "140": {
+  "142": {
     "name": "Geth, Lord of the Vault",
     "cost": "4BB",
     "type": "Legendary Creature — Phyrexian Zombie",
     "rules_text": "Intimidate\n{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards."
   },
-  "141": {
+  "143": {
     "name": "Mishra, Eminent One",
     "cost": "2UBR",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "At the beginning of combat on your turn, create a token that's a copy of target noncreature artifact you control, except its name is Mishra's Warform and it's a 4/4 Construct artifact creature in addition to its other types. It gains haste until end of turn. Sacrifice it at the beginning of the next end step."
   },
-  "142": {
+  "144": {
     "name": "Teshar, Ancestor's Apostle",
     "cost": "3W",
     "type": "Legendary Creature — Bird Cleric",
     "rules_text": "Flying\nWhenever you cast a historic spell, return target creature card with mana value 3 or less from your graveyard to the battlefield."
   },
-  "143": {
+  "145": {
     "name": "Scavenged Brawler",
     "cost": "6",
     "type": "Artifact Creature — Construct",
     "rules_text": "Flying, Vigilance, Trample, lifelink\n{5}, Exile this card from your graveyard: Choose target creature. Put four +1/+1 counters, a flying counter, a vigilance counter, a trample counter, and a lifelink counter on that creature. Activate only as a sorcery."
   },
-  "144": {
+  "146": {
     "name": "Emry, Lurker of the Loch",
     "cost": "2U",
     "type": "Legendary Creature — Merfolk Wizard",
     "rules_text": "Affinity for artifacts\nWhen Emry enters, mill four cards.\n{T}: Choose target artifact card in your graveyard. You may cast that card this turn."
   },
-  "145": {
+  "147": {
     "name": "Master Transmuter",
     "cost": "3U",
     "type": "Artifact Creature — Human Artificer",
     "rules_text": "{U}, {T}, Return an artifact you control to its owner's hand: You may put an artifact card from your hand onto the battlefield."
   },
-  "146": {
+  "148": {
     "name": "Marionette Master",
     "cost": "4BB",
     "type": "Creature — Human Artificer",
     "rules_text": "Fabricate 3\nWhenever an artifact you control is put into a graveyard from the battlefield, target opponent loses life equal to this creature's power."
   },
-  "147": {
+  "149": {
     "name": "March of Progress",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Choose target artifact creature you control. For each creature chosen this way, create a token that's a copy of it.\nOverload {6}{U}"
   },
-  "148": {
+  "150": {
     "name": "Shimmer Dragon",
     "cost": "4UU",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nAs long as you control four or more artifacts, this creature has hexproof.\nTap two untapped artifacts you control: Draw a card."
   },
-  "149": {
+  "151": {
     "name": "Orzhov Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {W}{B}."
   },
-  "150": {
+  "152": {
     "name": "Azorius Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {W}{U}."
   },
-  "151": {
+  "153": {
     "name": "Glint Raker",
     "cost": "3U",
     "type": "Creature — Drake",
     "rules_text": "Flying\nThis creature gets +X/+0, where X is the greatest mana value among artifacts you control.\nWhenever this creature deals combat damage to a player, you may reveal that many cards from the top of your library. Put an artifact card revealed this way into your hand and the rest into your graveyard."
   },
-  "152": {
+  "154": {
     "name": "Bident of Thassa",
     "cost": "2UU",
     "type": "Legendary Enchantment Artifact",
     "rules_text": "Whenever a creature you control deals combat damage to a player, you may draw a card.\n{1}{U}, {T}: Creatures your opponents control attack this turn if able."
   },
-  "153": {
+  "155": {
     "name": "Tempered Steel",
     "cost": "1WW",
     "type": "Enchantment",
     "rules_text": "Artifact creatures you control get +2/+2."
   },
-  "154": {
+  "156": {
     "name": "Digsite Engineer",
     "cost": "2W",
     "type": "Creature — Dwarf Artificer",
     "rules_text": "Whenever you cast an artifact spell, you may pay {2}. If you do, create a 0/0 colorless Construct artifact creature token with \"This token gets +1/+1 for each artifact you control.\""
   },
-  "155": {
+  "157": {
     "name": "The Archimandrite",
     "cost": "2URW",
     "type": "Legendary Creature — Human Advisor",
     "rules_text": "At the beginning of your upkeep, you gain X life, where X is the number of cards in your hand minus 4.\nWhenever you gain life, each Advisor, Artificer, and Monk you control gains vigilance and gets +X/+0 until end of turn, where X is the amount of life you gained.\nTap three untapped Advisors, Artificers, and/or Monks you control: Draw a card."
   },
-  "156": {
+  "158": {
     "name": "Temple of Silence",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {B}."
   },
-  "157": {
+  "159": {
     "name": "Great Furnace",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {R}."
   },
-  "158": {
+  "160": {
     "name": "Losheel, Clockwork Scholar",
     "cost": "2W",
     "type": "Legendary Creature — Elephant Artificer",
     "rules_text": "Prevent all combat damage that would be dealt to attacking artifact creatures you control.\nWhenever one or more artifact creatures you control enter, draw a card. This ability triggers only once each turn."
   },
-  "159": {
+  "161": {
     "name": "Staff of Titania",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +X/+X, where X is the number of Forests you control.\nWhenever equipped creature attacks, create a 1/1 green Forest Dryad land creature token.\nEquip {3}"
   },
-  "160": {
+  "162": {
     "name": "Abrade",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact."
   },
-  "161": {
+  "163": {
     "name": "Muzzio, Visionary Architect",
     "cost": "1UU",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "{3}{U}, {T}: Look at the top X cards of your library, where X is the greatest mana value among artifacts you control. You may put an artifact card from among them onto the battlefield. Put the rest on the bottom of your library in any order."
   },
-  "162": {
+  "164": {
     "name": "Mirrorworks",
     "cost": "5",
     "type": "Artifact",

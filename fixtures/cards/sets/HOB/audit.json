@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 180,
-    "unsupported": 13
+    "parsed": 181,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -736,19 +736,9 @@
     {
       "name": "Key to the Side-Door",
       "oracle_id": "76c036df-44f5-4021-b7fc-656147351341",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::shareswithany at abilities[{number}].cost.parts[{number}].allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kíli the Resourceful",
@@ -1661,34 +1651,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::shareswithany at abilities[{number}].cost.parts[{number}].allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Key to the Side-Door",
-          "oracle_id": "76c036df-44f5-4021-b7fc-656147351341"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Key to the Side-Door",
-          "oracle_id": "76c036df-44f5-4021-b7fc-656147351341"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.attachments [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -1720,7 +1682,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -1751,7 +1713,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].ability.body.instructions[{number}].operation [engine:computed amass by another player after another instruction]",
       "semantic_fragments": [
@@ -1779,7 +1741,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -1807,7 +1769,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].event.spells.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -1830,7 +1792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -1853,7 +1815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}].amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -1876,7 +1838,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].power [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -1899,7 +1861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].toughness [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -1922,7 +1884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.value.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -1945,7 +1907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -1968,7 +1930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -1991,7 +1953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2014,7 +1976,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2040,7 +2002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -2063,7 +2025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2106,7 +2068,6 @@
         "expr::countplayers at abilities[{number}].changes[{number}].toughness [engine:count that a static value cannot read]",
         "expr::objectproperty at abilities[{number}].amount [engine:no operand for the one matching card of an earlier instruction]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
-        "objectfilter::shareswithany at abilities[{number}].cost.parts[{number}].allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.value.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
@@ -2117,9 +2078,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 9,
-      "score": 10116,
+      "blocked_count": 10,
+      "complete_unlock_count": 8,
+      "score": 9015,
       "blocked_cards": [
         {
           "name": "Azog, Moria's Ruin",
@@ -2145,11 +2106,6 @@
           "name": "Gollum, Riddle Master",
           "oracle_id": "514b451b-814d-45fb-a2ba-8fe6f0bdad60",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Key to the Side-Door",
-          "oracle_id": "76c036df-44f5-4021-b7fc-656147351341",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Master's Councillors",
@@ -2193,10 +2149,6 @@
         {
           "name": "Glamdring, Foe-hammer // Gleam of Death",
           "oracle_id": "2802069f-201e-43a7-b5d3-43a95951a2ec"
-        },
-        {
-          "name": "Key to the Side-Door",
-          "oracle_id": "76c036df-44f5-4021-b7fc-656147351341"
         },
         {
           "name": "Master's Councillors",

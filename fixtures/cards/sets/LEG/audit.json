@@ -8,8 +8,8 @@
   },
   "card_count": 310,
   "status_counts": {
-    "parsed": 274,
-    "unsupported": 36
+    "parsed": 275,
+    "unsupported": 35
   },
   "cards": [
     {
@@ -1333,28 +1333,9 @@
     {
       "name": "Invoke Prejudice",
       "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharescolorwithany at abilities[{number}].event.spells.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ivory Guardians",
@@ -3486,33 +3467,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Ichneumon Druid",
-          "oracle_id": "6aba2a04-0117-429e-a5df-6ba4645129d8"
-        },
-        {
-          "name": "Invoke Prejudice",
-          "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
         "ability:activated"
@@ -3534,7 +3488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::physicalflip at abilities[{number}].body.instructions[{number}].condition [engine:no action at the physical table]",
       "semantic_fragments": [
@@ -3557,7 +3511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::counters at abilities[{number}].event [engine:last counter removal of another subject or cause]",
       "semantic_fragments": [
@@ -3580,7 +3534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::damageby at abilities[{number}].body.instructions[{number}].operation.amount.numerator [engine:damage that one object dealt]",
       "semantic_fragments": [
@@ -3608,7 +3562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.test [engine:trigger on other than one ordinal of a turn]",
       "semantic_fragments": [
@@ -3631,7 +3585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].body.instructions[{number}].operation.anyof[{number}].allof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -3654,7 +3608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -3682,7 +3636,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3705,30 +3659,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharescolorwithany at abilities[{number}].event.spells.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Invoke Prejudice",
-          "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharestypefrom at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -3754,7 +3685,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:object history]",
       "semantic_fragments": [
@@ -3777,7 +3708,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -3800,7 +3731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].member [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3826,7 +3757,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -3852,7 +3783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
@@ -3878,7 +3809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3904,7 +3835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.zone.filter.allof[{number}].anyof[{number}].attachedto [engine:attachments of an object after it moved]",
       "semantic_fragments": [
@@ -3930,7 +3861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::fromhistory at abilities[{number}].body.instructions[{number}].operation.objects [engine:objects of past events]",
       "semantic_fragments": [
@@ -3953,7 +3884,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients.objects [engine:physical contact]",
       "semantic_fragments": [
@@ -3976,7 +3907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3999,7 +3930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4022,7 +3953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:chosen ability that is no keyword]",
       "semantic_fragments": [
@@ -4048,7 +3979,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -4074,7 +4005,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a created set that waits for an event]",
       "semantic_fragments": [
@@ -4100,7 +4031,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -4128,7 +4059,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
       "semantic_fragments": [
@@ -4151,7 +4082,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ichneumon Druid",
+          "oracle_id": "6aba2a04-0117-429e-a5df-6ba4645129d8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4174,7 +4128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::putontobattlefield at abilities[{number}].event [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4197,7 +4151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::counterlimit at abilities[{number}].changes[{number}].rule [engine:limit on counters]",
       "semantic_fragments": [
@@ -4220,7 +4174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::unpicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4243,7 +4197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -4284,7 +4238,6 @@
         "objectfilter::history at abilities[{number}].condition.filter [engine:history of another turn or since one]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::sameobject at abilities[{number}].objects [engine:no zone replacement slot for this subject]",
-        "objectfilter::sharescolorwithany at abilities[{number}].event.spells.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:object history]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "objectref::blockpair at abilities[{number}].ability.intervening_if.allof.left.countobjects.filter [engine:no record of the opposite creature of a block pair in this frame]",
@@ -4306,9 +4259,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 16,
-      "score": 18330,
+      "blocked_count": 22,
+      "complete_unlock_count": 15,
+      "score": 17229,
       "blocked_cards": [
         {
           "name": "Arboria",
@@ -4368,11 +4321,6 @@
         {
           "name": "Ichneumon Druid",
           "oracle_id": "6aba2a04-0117-429e-a5df-6ba4645129d8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invoke Prejudice",
-          "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c",
           "remaining_blocker_count": 0
         },
         {
@@ -4450,10 +4398,6 @@
         {
           "name": "Ichneumon Druid",
           "oracle_id": "6aba2a04-0117-429e-a5df-6ba4645129d8"
-        },
-        {
-          "name": "Invoke Prejudice",
-          "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c"
         },
         {
           "name": "Land Equilibrium",

@@ -8,8 +8,8 @@
   },
   "card_count": 210,
   "status_counts": {
-    "parsed": 184,
-    "unsupported": 26
+    "parsed": 185,
+    "unsupported": 25
   },
   "cards": [
     {
@@ -692,28 +692,9 @@
     {
       "name": "Grenzo's Rebuttal",
       "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grenzo, Dungeon Warden",
@@ -2373,29 +2354,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo's Rebuttal",
-          "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2417,7 +2375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -2440,7 +2398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -2463,7 +2421,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2486,30 +2444,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grenzo's Rebuttal",
-          "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2535,7 +2470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2558,7 +2493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
       "semantic_fragments": [
@@ -2581,7 +2516,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -2620,14 +2555,12 @@
         "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
-        "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
         "manaproduction::draftnotedcolor at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
         "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
         "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
         "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
@@ -2635,9 +2568,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 25,
-      "complete_unlock_count": 22,
-      "score": 24521,
+      "blocked_count": 24,
+      "complete_unlock_count": 21,
+      "score": 23419,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2692,11 +2625,6 @@
         {
           "name": "Deal Broker",
           "oracle_id": "1269f7dc-a5d6-48e9-8887-b581ce38c204",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grenzo's Rebuttal",
-          "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142",
           "remaining_blocker_count": 0
         },
         {
@@ -2809,10 +2737,6 @@
         {
           "name": "Deal Broker",
           "oracle_id": "1269f7dc-a5d6-48e9-8887-b581ce38c204"
-        },
-        {
-          "name": "Grenzo's Rebuttal",
-          "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142"
         },
         {
           "name": "Lore Seeker",

@@ -7,7 +7,26 @@
     "81"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.LTR.bilbo-s-ring",
+    "set.LTR.bilbo-s-ring-block",
+    "set.LTR.bilbo-s-ring-equip-land",
+    "set.LTR.bilbo-s-ring-equip-theirs",
+    "set.LTR.bilbo-s-ring-halfling",
+    "set.LTR.bilbo-s-ring-halfling-bear",
+    "set.LTR.bilbo-s-ring-halfling-theirs",
+    "set.LTR.bilbo-s-ring-hexproof",
+    "set.LTR.bilbo-s-ring-hexproof-other",
+    "set.LTR.bilbo-s-ring-no-block",
+    "set.LTR.bilbo-s-ring-not-alone",
+    "set.LTR.bilbo-s-ring-other-attacks",
+    "set.LTR.bilbo-s-ring-own-target",
+    "set.LTR.bilbo-s-ring-short",
+    "set.LTR.bilbo-s-ring-their-turn"
+  ]
 }

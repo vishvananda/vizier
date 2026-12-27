@@ -543,6 +543,13 @@
       "ruleset_hash": "cfd1e271a846873014c5a4bb1c646ab57dfb6ff422e77ceaa9264b0c2c5f2af1"
     },
     {
+      "oracle_id": "4fd061f2-7269-4eea-bc7c-95a123893efa",
+      "structured_import_hash": "e39a0c96ad7b844055a57f79b9207d1188a65f4e9c4486e5a846e95e919a914f",
+      "catalog_hash": "e4653efbeef77ddbffeca6e4a3cab82c74a24d79f52e6e898cc03cc53167d695",
+      "semantic_catalog_hash": "c8a85a427d551e18ee6bd21620bae740e5fcdcf32a5caf5c2d17ff8a507d7424",
+      "ruleset_hash": "15811a3b2eb01a3dd8cd34916991cb670dcf2079b23667fc7dab146572f640e7"
+    },
+    {
       "oracle_id": "4ff8c359-430f-434e-ac1e-822abdc28360",
       "structured_import_hash": "eefeba0742819dd9ce80f84f524ebf3a974aea6e00bed7cb0fb3d4621c54612a",
       "catalog_hash": "2d2b68e52ed8efb0e16b3d4eb1ada5da1a985080c3ffd497a3d7c0b50ded02d1",
@@ -604,6 +611,13 @@
       "catalog_hash": "6a556e74919a2689a79532b3fbdac7aca5a65890e1e28a0a7dd2ce9835587dac",
       "semantic_catalog_hash": "e448616441f42aa50ffbe0a142c40728d16bad3da9ce0ec538fe12285a087ea6",
       "ruleset_hash": "bdd39159f4b6f0a57485b961255fea594fd656b2a9136ec94e4cd83557a0d110"
+    },
+    {
+      "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
+      "structured_import_hash": "0957221492c2268b9605a6237954f2a2ec18ef825bb5a236afa71c82d8497b7f",
+      "catalog_hash": "b939ba88e7a6392730e290e4aab2ae07bf80c59112e37a6abb16668d6797a469",
+      "semantic_catalog_hash": "7fc25897a3b20587f1ea7f638b687d3802d639b4fd9ef517cbc7e2aefd53e196",
+      "ruleset_hash": "b67e3d6da430c51b8a1902b7b1946504d941d705a9c566e93e5ed96e264c42e3"
     },
     {
       "oracle_id": "5b7abe71-0be3-4dd4-880e-88b65b47ea4d",
@@ -1677,6 +1691,13 @@
       "ruleset_hash": "2af3223cf24d69fb4c4e9e45fa743228790f2695f6cb2f4dcd29053409c82954"
     },
     {
+      "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649",
+      "structured_import_hash": "a4e4a0e4fdadb2efd2fb4fa27a82acd41c8686e2a79907c3bf8a90eba965d69b",
+      "catalog_hash": "38719dd2560a4fc97e5f9baa56d3c608ba637a0cdf296cb2b6a2e4874b599b28",
+      "semantic_catalog_hash": "fe7ea39ee6d64c2cb89bf2d134a70944d3ebd6e6071971745f949c26f47eb10d",
+      "ruleset_hash": "d1b6280fbb30d443aee1da592f17e994db9430b6532bdecef112e7b95a93912c"
+    },
+    {
       "oracle_id": "f3654fbd-16a5-4953-84ac-534e8421032f",
       "structured_import_hash": "118b43011696c5bb753d82ed64f9168f3c21d973f9377956ca20aea2e9068f24",
       "catalog_hash": "fb4a79c667b4ff365fbf7443ae935cadd36f1145e74cf2d31f6a0dce80826ec2",
@@ -2302,6 +2323,27 @@
           "start": 168,
           "end": 184,
           "text": "Flashback {3}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "b939ba88e7a6392730e290e4aab2ae07bf80c59112e37a6abb16668d6797a469",
+        "location": "cost.flashback",
+        "span": {
+          "start": 197,
+          "end": 216,
+          "text": "Flashback {3}{U}{B}"
         }
       },
       {

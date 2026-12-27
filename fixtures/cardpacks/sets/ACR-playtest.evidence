@@ -165,6 +165,13 @@
       "ruleset_hash": "e5d4a49b22a87dca1cc93188b3e7d2c212343d75f2a5da6f8c4d594b9e022076"
     },
     {
+      "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
+      "structured_import_hash": "7f2ae03607bcc7331ef3683c26b74730964d0fca33aff6768a41cd3f264feddd",
+      "catalog_hash": "7f29266247729525f048ffc161c75602d7d1128317cae95702e129ba956ef88b",
+      "semantic_catalog_hash": "f0e3cc787988ed9d687142473628f762c2dc9680dc5a38e8e06f491aecce5e2c",
+      "ruleset_hash": "2a94e71daa0de28e347a45f7dd335fb28c8d8236298d878fd6cbf01bb29820bf"
+    },
+    {
       "oracle_id": "37ec9b95-8c9a-4dd5-9ff2-3d6527984126",
       "structured_import_hash": "4572c568db56dc6b59f6eb06c2fffa5fd1a8f7ec7b803c7eb6ef71db56f5a582",
       "catalog_hash": "f5e2b50fc088a2c7f7854bdf2af3f453e788a39b86df05d08a7fcf146bf04388",
@@ -359,6 +366,13 @@
       "catalog_hash": "3ebce8daf7a4bb8675f7eecdf7f4b05dd2c7a396790629a1cbee5c5c5a96b2fc",
       "semantic_catalog_hash": "9ea6b36138e16af11dbc69036ba9ce517ce6ae0522426b67340c0b2aec82cf9d",
       "ruleset_hash": "7a186400f234cd465c915f82bcb24d6029512c8bdd808f47c362492639889a33"
+    },
+    {
+      "oracle_id": "85d06533-3c0b-46a8-8fdb-379db9ae7e2e",
+      "structured_import_hash": "211eb6101146914adf23d20ab7f3ff0cac371a0c8e043164808c616fab694ae5",
+      "catalog_hash": "73a2068b96a1d74e999e5acf6b5b21a857d89bc0a4fc1401676aed7c9a5fbca2",
+      "semantic_catalog_hash": "5a6fdf63e923757663a17c2700dfbb364b69208493c75dfd9884df575bd9cfb0",
+      "ruleset_hash": "43675fe2addfa1ee758ed67276948e4bc82e71cea5bb8b0b5d071b22a06f0d37"
     },
     {
       "oracle_id": "8a05ec32-7b0c-4f23-a4f7-413301c2a70a",
@@ -1189,6 +1203,27 @@
           "start": 0,
           "end": 22,
           "text": "Partner with Evie Frye"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.freerunning",
+        "carrier_hash": "7f29266247729525f048ffc161c75602d7d1128317cae95702e129ba956ef88b",
+        "location": "cost.freerunning",
+        "span": {
+          "start": 0,
+          "end": 18,
+          "text": "Freerunning {1}{B}"
         }
       },
       {

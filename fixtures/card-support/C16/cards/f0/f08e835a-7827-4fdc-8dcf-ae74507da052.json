@@ -6,7 +6,19 @@
     "17"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CMM.divergent-transformations",
+    "set.CMM.divergent-transformations-controller",
+    "set.CMM.divergent-transformations-noncreature",
+    "set.CMM.divergent-transformations-one-target",
+    "set.CMM.divergent-transformations-three-players",
+    "set.CMM.divergent-transformations-three-targets",
+    "set.CMM.divergent-transformations-twice",
+    "set.CMM.divergent-transformations-undaunted"
+  ]
 }
