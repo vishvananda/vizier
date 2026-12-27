@@ -20,4 +20,11 @@ state {
 
 actions {
   A activate $bell ability printed 1;
+  A choose for $zellix choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
 }
