@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VIS.city-of-solitude-own-cycling";
+case = "The active player cycles a card from their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "City of Solitude"];
+covers = ["602.5", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = { black: 1 };
+  card oracle "671458ac-7441-4332-9e59-a42ec8b62f31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "326ba371-124c-4949-a048-3a0c8962e567" as $mine { owner = A; zone = hand; }
+  card oracle "326ba371-124c-4949-a048-3a0c8962e567" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $mine ability printed 3;
+}
