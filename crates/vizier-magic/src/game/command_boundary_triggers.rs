@@ -1,7 +1,7 @@
 //! Deferred observations and one APNAP trigger-placement pass.
 use super::{
-    BoundaryContext, BoundaryTail, BoundaryTransition, CauseRef, EngineFault, EventTransaction,
-    MAXIMUM_BOUNDARY_EVENTS, MagicEventKind, RulesEnvironment, RulesSource,
+    BoundaryContext, BoundaryTail, BoundaryTransition, CauseRef, Creations, EngineFault,
+    EventTransaction, MAXIMUM_BOUNDARY_EVENTS, MagicEventKind, RulesEnvironment, RulesSource,
     can_place_boundary_triggers, stage_boundary_events, state_based, triggers,
 };
 use crate::game::trigger_rule;
@@ -132,6 +132,7 @@ pub(super) fn enqueue_observed_triggers(
         let mut ignored_triggers = Vec::new();
         let mut context = BoundaryContext {
             opened_draw_step: None,
+            creations: Creations::default(),
             pack,
             rules,
             queries,
@@ -183,6 +184,7 @@ fn place_boundary_triggers(
         let mut observed = Vec::new();
         let mut context = BoundaryContext {
             opened_draw_step: None,
+            creations: Creations::default(),
             pack,
             rules,
             queries,
@@ -214,6 +216,7 @@ fn place_boundary_triggers(
             let mut ignored = Vec::new();
             let mut context = BoundaryContext {
                 opened_draw_step: None,
+                creations: Creations::default(),
                 pack,
                 rules,
                 queries,

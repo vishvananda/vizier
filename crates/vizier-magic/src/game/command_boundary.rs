@@ -1,6 +1,7 @@
 use super::super::ExecutionMode;
 use std::collections::BTreeMap;
 
+use super::created_together::Creations;
 use super::{
     BoundaryContext, BoundaryObservedTrigger, BoundaryStage, BoundaryTurnStart, BoundaryWork,
     CauseRef, CheckedI64, CommittedEvent, EngineFault, EventSeq, EventTransaction, InitialMutation,
@@ -697,6 +698,7 @@ pub(super) fn stage_player_departures(
                 transaction,
                 &mut BoundaryContext {
                     opened_draw_step: None,
+                    creations: Creations::default(),
                     pack: context.pack,
                     rules: context.rules,
                     queries: context.queries,
@@ -740,6 +742,7 @@ pub(super) fn stage_combat_membership(
         transaction,
         &mut BoundaryContext {
             opened_draw_step: None,
+            creations: Creations::default(),
             pack: context.pack,
             rules: context.rules,
             queries: context.queries,
@@ -935,6 +938,7 @@ pub(super) fn advance_boundary_work(
     );
     let mut context = BoundaryContext {
         opened_draw_step: None,
+        creations: Creations::default(),
         pack,
         rules,
         queries,
@@ -1211,6 +1215,7 @@ pub(super) fn run_state_based_transaction(
     let span_state_based = crate::state::profile::span("tx_state_based");
     let mut context = BoundaryContext {
         opened_draw_step: None,
+        creations: Creations::default(),
         pack,
         rules,
         queries,
@@ -1358,6 +1363,7 @@ pub(super) fn commit_state_based_choice(
             let mut ignored = Vec::new();
             let mut context = BoundaryContext {
                 opened_draw_step: None,
+                creations: Creations::default(),
                 pack: &engine.pack,
                 rules: &engine.characteristic_rules,
                 queries: engine.query_environment(),
@@ -1488,6 +1494,7 @@ pub(super) fn run_resolution_pause_transaction(
     if !adjustments.is_empty() {
         let mut context = BoundaryContext {
             opened_draw_step: None,
+            creations: Creations::default(),
             pack: queries.pack,
             rules: queries.rules,
             queries,
@@ -1615,6 +1622,7 @@ fn complete_boundary_transaction(
             let mut ignored_triggers = Vec::new();
             let mut context = BoundaryContext {
                 opened_draw_step: None,
+                creations: Creations::default(),
                 pack,
                 rules,
                 queries,
