@@ -320,6 +320,9 @@ impl MagicEngine {
         let mut choices = announced_choices.clone();
         choices.target_groups.extend(target_choices.target_groups);
         choices.divisions.extend(target_choices.divisions);
+        if in_flight.decision_player != origin_player {
+            choices.set_target_chooser(Some(in_flight.decision_player));
+        }
         let opponent_groups = self.target_groups_with_chooser(
             subject,
             &choices,
@@ -423,6 +426,9 @@ impl MagicEngine {
         let mut choices = announced_choices;
         choices.target_groups.extend(target_choices.target_groups);
         choices.divisions.extend(target_choices.divisions);
+        if decision_player != origin_player {
+            choices.set_target_chooser(Some(decision_player));
+        }
         let opponent_groups = self.target_groups_with_chooser(
             subject,
             &choices,

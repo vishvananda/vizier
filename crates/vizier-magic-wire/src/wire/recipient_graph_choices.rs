@@ -46,6 +46,7 @@ pub(super) fn decode(
             .collect::<Wired<_>>()?,
         gift: super::decode_gift(choices.gift)?,
         mode_chooser: choices.mode_chooser.map(vizier_core::PlayerId),
+        target_chooser: choices.target_chooser.map(vizier_core::PlayerId),
         main_phase_caster: choices.main_phase_caster.map(vizier_core::PlayerId),
         held_as_cast: choices.held_as_cast,
         cast_outside_sorcery_timing: crate::wire::cast_timing::decode(
@@ -144,6 +145,7 @@ pub(super) fn encode(choices: &SemanticAnnouncementChoices) -> Wired<proto::Choi
         kicked: choices.times_kicked > 0,
         teamwork_paid: choices.teamwork_paid.tag(),
         mode_chooser: choices.mode_chooser.map(|player| player.0),
+        target_chooser: choices.target_chooser.map(|player| player.0),
         main_phase_caster: choices.main_phase_caster.map(|player| player.0),
         held_as_cast: choices.held_as_cast,
         cast_outside_sorcery_timing: crate::wire::cast_timing::encode(

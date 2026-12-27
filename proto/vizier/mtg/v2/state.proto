@@ -403,6 +403,8 @@ message StackChoices {
   // The condition that the card reads "as you cast this spell" held when the
   // casting was completed (rule 601.2i).
   bool held_as_cast = 125;
+  // The opponent who chose targets of this object (rule 601.2c).
+  optional uint32 target_chooser = 126;
 }
 
 message CounterPick {

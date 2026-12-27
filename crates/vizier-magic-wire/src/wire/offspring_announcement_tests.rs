@@ -23,6 +23,7 @@ pub(in crate::wire) fn paid_election_roundtrips_and_unknown_recipient_tag_refuse
                 spectacle: crate::state::SpectacleCost::Unpaid,
                 splices: Vec::new(),
                 mode_chooser: None,
+                target_chooser: None,
                 gift: GiftPromise::Unannounced,
                 main_phase_caster: None,
                 held_as_cast: false,

@@ -70,6 +70,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
     let crate::state::StackChoiceExtras {
         collect_evidence,
         mode_chooser,
+        target_chooser,
         splices,
         main_phase_caster,
         replicate_payments,
@@ -104,6 +105,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         second_kicker: crate::wire::second_kicker::encode(*second_kicker),
         offspring: crate::wire::offspring_cost::encode(*offspring),
         mode_chooser: mode_chooser.map(|player| player.0),
+        target_chooser: target_chooser.map(|player| player.0),
         buyback_paid: *buyback_paid,
         bargained: bargained.is_paid(),
         teamwork_paid: teamwork_paid.tag(),
@@ -234,6 +236,7 @@ pub(crate) fn decode_choices_for_execution(
             })
             .collect::<Result<_, WireError>>()?,
         mode_chooser: value.mode_chooser.map(vizier_core::PlayerId),
+        target_chooser: value.target_chooser.map(vizier_core::PlayerId),
         collect_evidence: value
             .collect_evidence
             .map(|election| {
