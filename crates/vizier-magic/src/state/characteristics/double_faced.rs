@@ -19,6 +19,9 @@ pub(crate) struct OtherFace {
     pub(crate) values: CopiableValues,
     /// Whether the face that is up is the back face.
     pub(crate) back_up: bool,
+    /// Whether the two faces are those of a nonmodal card, so that the back
+    /// face has the mana value of the front (rules 712.8e and 712.8f).
+    pub(crate) nonmodal: bool,
 }
 
 /// Whether the token has two faces (rule 712.9).
@@ -74,7 +77,14 @@ pub(crate) fn other_face_to_copy(
                     None,
                 )?,
             };
-            Ok(Some(OtherFace { values, back_up }))
+            Ok(Some(OtherFace {
+                values,
+                back_up,
+                nonmodal: card
+                    .copy
+                    .as_ref()
+                    .is_none_or(|copy| copy.other_face_nonmodal),
+            }))
         }
         CardSubstrate::Components {
             definition,
@@ -104,7 +114,13 @@ pub(crate) fn other_face_to_copy(
                 };
                 values_for_card_like(&other, catalog, rules, role_chosen_x(&object.role))?
             };
-            Ok(Some(OtherFace { values, back_up }))
+            // A copy effect states one set of values for both faces.
+            let nonmodal = card.copy.is_none() && definition.layout == Layout::Transform;
+            Ok(Some(OtherFace {
+                values,
+                back_up,
+                nonmodal,
+            }))
         }
         CardSubstrate::Opaque { .. }
         | CardSubstrate::Components {

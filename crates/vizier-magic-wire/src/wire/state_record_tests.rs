@@ -206,6 +206,7 @@ fn card_like_face_and_copy_state_round_trip() {
         established_at: Timestamp(1),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
 
     let restored = round_trip(&state);

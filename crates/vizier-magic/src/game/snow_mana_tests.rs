@@ -619,6 +619,7 @@ fn token_representation_preserves_snow_provenance() {
         established_at: w.engine.state.next_timestamp,
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
     committed(&w.engine.commit(
         meta(&w.engine, A, w.command),

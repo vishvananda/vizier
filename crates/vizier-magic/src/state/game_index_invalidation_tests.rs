@@ -290,6 +290,7 @@ fn representation_rollback_discards_speculatively_rebuilt_static_candidates() {
                 established_at: f.state.next_timestamp,
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             })),
         },
     ];

@@ -21,6 +21,7 @@ impl<O, T> CopyState<O, T> {
                     established_at: timestamp(&layer.established_at)?,
                     beneath: Vec::new(),
                     other_face: layer.other_face.clone(),
+                    other_face_nonmodal: layer.other_face_nonmodal,
                 })
             })
             .collect::<Result<Vec<_>, E>>()?;
@@ -30,6 +31,7 @@ impl<O, T> CopyState<O, T> {
             established_at: timestamp(&self.established_at)?,
             beneath,
             other_face: self.other_face.clone(),
+            other_face_nonmodal: self.other_face_nonmodal,
         })
     }
 }

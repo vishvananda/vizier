@@ -136,6 +136,7 @@ fn check_printed_reduction(oracle_text: &str) {
         established_at: crate::state::Timestamp(1),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
     assert!(
         IntrinsicSpellCosts::for_card(&pack, &copied)

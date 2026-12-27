@@ -322,6 +322,8 @@ message CopyState {
   repeated CopyState beneath = 4;
   // The values of the other face of a double-faced token (CR 707.8a).
   CopiableValues other_face = 165;
+  // Those faces are nonmodal: the back has the front's mana value (CR 712.8e).
+  bool other_face_nonmodal = 166;
 }
 
 message AbilityRepresentation {

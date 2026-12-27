@@ -420,6 +420,7 @@ fn semantic_representation_mapper_preserves_all_substrates_and_face_fields() {
                         established_at: 9,
                         beneath: Vec::new(),
                         other_face: None,
+                        other_face_nonmodal: false,
                     })
                 }),
             };

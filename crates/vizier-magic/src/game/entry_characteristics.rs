@@ -79,6 +79,7 @@ pub(super) fn take_entry_profile(
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         }));
     }
     take_profile(engine, copy.as_mut()?, ordinal)
@@ -185,6 +186,7 @@ pub(super) fn prepared_copy(
             established_at: engine.state.next_timestamp,
             beneath: Vec::new(),
             other_face: None,
+            other_face_nonmodal: false,
         },
     ))
 }

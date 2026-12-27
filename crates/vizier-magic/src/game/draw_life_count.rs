@@ -225,6 +225,7 @@ pub(crate) mod tests {
                 established_at: Timestamp(1),
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             }));
         };
         set_copy(&mut engine, copy, black_values.clone(), source);

@@ -348,6 +348,7 @@ pub(super) fn land_copy(
         copied_from: ObjectReference::Live(source),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     })
 }
 
@@ -409,6 +410,7 @@ pub(super) fn prepare_entrant(
                 copied_from: ObjectReference::Live(source),
                 beneath: Vec::new(),
                 other_face: None,
+                other_face_nonmodal: false,
             });
         }
         used.push(ability);
@@ -475,6 +477,7 @@ fn prepare(
         copied_from: ObjectReference::Live(source),
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     });
     let mut host_pending = false;
     if next.is_none()

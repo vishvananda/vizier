@@ -79,6 +79,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
         established_at: engine.state.next_timestamp,
         beneath: Vec::new(),
         other_face: None,
+        other_face_nonmodal: false,
     }));
     let copy_choice = EntryOperand::Created(&mut created)
         .choice(&engine)
