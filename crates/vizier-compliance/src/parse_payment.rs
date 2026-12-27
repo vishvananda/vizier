@@ -22,10 +22,20 @@ pub(super) fn parse_payment(
             let source = cursor.object_ref()?;
             if cursor.peek_word() == Some("sacrificing") {
                 cursor.expect_word("sacrificing")?;
+                let permanent = cursor.object_ref()?;
+                let mut choices = None;
+                if cursor.peek_word() == Some("producing") {
+                    cursor.expect_word("producing")?;
+                    choices = Some(proto::ChoiceSet {
+                        choices: super::action_values::produced_kinds(cursor)?,
+                        ..proto::ChoiceSet::default()
+                    });
+                }
                 proto::choose_payment_action::Choice::ActivateSacrificing(
                     proto::SacrificingManaPayment {
                         source,
-                        permanent: cursor.object_ref()?,
+                        permanent,
+                        choices,
                     },
                 )
             } else {

@@ -676,6 +676,8 @@ message CounterPayment {
 message SacrificingManaPayment {
   string source = 1;
   string permanent = 2;
+  // The mana that "producing" names, as for an activation.
+  ChoiceSet choices = 170;
 }
 
 message SplicePayment {

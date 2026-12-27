@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.rules59.phyrexian_names_each_color";
+case = "Phyrexian Altar pays white and then blue for one spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.2g", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9a484eb3-ae4a-465b-9dbc-f7a42a036e07" as $knight { owner = A; zone = hand; }
+  card oracle "8d02b297-97c4-4379-9862-0a462400f66f" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $knight hold;
+  A payment activate $altar sacrificing $first producing white;
+  A payment activate $altar sacrificing $second producing blue;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}
