@@ -1,4 +1,5 @@
-//! CR 514.3: triggers during cleanup require priority and another cleanup.
+//! CR 514.3: a trigger or a state-based action during cleanup requires
+//! priority and another cleanup.
 use super::command::{BoundaryPlan, faulted};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{EffectKind, PhaseKind, RuleTag, RulesSource, StepKind};
@@ -57,7 +58,10 @@ fn plan(
     let requests = super::hand_size::cleanup_zone_changes(engine, cleanup)?;
     // A discard of the hand size can trigger too (rules 514.1 and 514.3a).
     let unscheduled = scheduled.observed.is_empty();
-    if unscheduled && !watches_control && !waiting && requests.is_empty() {
+    // An effect that ends can leave a state-based action to perform.
+    let mut ended = Vec::new();
+    engine.append_duration_expirations(&engine.state, &transition, &mut ended);
+    if unscheduled && !watches_control && !waiting && requests.is_empty() && ended.is_empty() {
         return Ok(None);
     }
     engine.cleanup_turn_facts(&transition, &mut events);
@@ -71,7 +75,7 @@ fn plan(
     };
     if unscheduled
         && !waiting
-        && !engine.rule_boundary_would_trigger(CLEANUP_PRIORITY_RULE, plan.clone())?
+        && !engine.rule_boundary_would_act(CLEANUP_PRIORITY_RULE, plan.clone())?
     {
         return Ok(None);
     }
