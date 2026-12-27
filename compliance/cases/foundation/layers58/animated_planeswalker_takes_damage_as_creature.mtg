@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers58.animated_planeswalker_takes_damage_as_creature";
+case = "A planeswalker that is only a creature keeps its loyalty when damage is dealt to it, across a checkpoint";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:layers58-animated_planeswalker_takes_damage_as_creature"];
+covers = ["613.1d", "205.1a", "120.3c", "120.3e"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "fa43077b-5d8b-4fb1-8dda-2a9185e6715e" as $kaito { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; } card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } }
+}
+
+actions {
+  A cast $mine targeting $kaito hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

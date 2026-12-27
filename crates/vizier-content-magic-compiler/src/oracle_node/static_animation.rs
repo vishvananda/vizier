@@ -102,6 +102,7 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     let mut types = Vec::new();
     let mut names = Vec::new();
     let mut replaces = false;
+    let mut sets_type = false;
     let mut removes = false;
     let mut pump = None;
     let mut base = None;
@@ -112,6 +113,14 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
         match change {
             Change::Replace(Replacement::AddCardType(kind)) if !types.contains(kind) => {
                 types.push(*kind);
+            }
+            // "He's a 7/7 Dragon God creature": the object has no other card
+            // type, and no subtype of one (rule 205.1a).
+            Change::Replace(Replacement::CardTypes(mask))
+                if *mask == PermanentType::Creature.runtime_bit() && types.is_empty() =>
+            {
+                types.push(PermanentType::Creature);
+                sets_type = true;
             }
             Change::Replace(Replacement::Base(power, toughness)) if base.is_none() => {
                 base = Some((*power, *toughness));
@@ -180,6 +189,10 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     if types.is_empty() && names.is_empty() {
         return None;
     }
+    // A new card type keeps no creature subtype, so the text names them.
+    if sets_type && (!replaces || types != [PermanentType::Creature]) {
+        return None;
+    }
     // Every permanent has a type line, so an added card type needs no type
     // predicate. Another change of an untyped selection is not admitted.
     if untyped
@@ -218,7 +231,9 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     effects.push(Effect::ChangeCardTypes {
         card_types: types,
         subtype: names.next().map(str::to_owned),
-        type_change: if replaces {
+        type_change: if sets_type {
+            CardTypeChangeMode::Replace
+        } else if replaces {
             CardTypeChangeMode::RetainCardTypesReplaceCreatureSubtypes
         } else {
             CardTypeChangeMode::RetainExisting

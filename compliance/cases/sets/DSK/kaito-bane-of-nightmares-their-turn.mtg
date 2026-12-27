@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.kaito-bane-of-nightmares-their-turn";
+case = "Kaito is a planeswalker without hexproof on the turn of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Kaito, Bane of Nightmares"];
+covers = ["613.1d", "702.11a", "120.3c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "fa43077b-5d8b-4fb1-8dda-2a9185e6715e" as $kaito { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; controller = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; } card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } }
+}
+
+actions {
+  B cast $shock targeting $kaito;
+}
