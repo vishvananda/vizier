@@ -58,7 +58,8 @@ pub struct MemoEpoch {
     /// True once another `MemoEpoch` may observe `characteristics` (cloned from
     /// or into this epoch). When false, no other state or memo layer references
     /// `characteristics`, so an object/board change can update the current memo
-    /// in place instead of inserting and evicting another inheritance layer.
+    /// in place, under its next epoch, instead of inserting and evicting
+    /// another inheritance layer.
     shared: AtomicBool,
 }
 
@@ -521,19 +522,34 @@ impl Memos {
         exclusive: bool,
         mut objects: ChangedObjects,
     ) -> u64 {
-        if exclusive {
-            if let Some(memo) = self.get_mut(before) {
-                if !objects.is_empty() {
-                    objects.sort_unstable();
-                    objects.dedup();
-                }
-                memo.prune_in_place(&objects);
-                return before;
+        if !exclusive {
+            self.inherit(next, before, Change::Objects(objects));
+        } else if let Some(memo) = self.get_mut(before) {
+            if !objects.is_empty() {
+                objects.sort_unstable();
+                objects.dedup();
             }
-            return next;
+            memo.prune_in_place(&objects);
+            self.rekey(before, next);
         }
-        self.inherit(next, before, Change::Objects(objects));
         next
+    }
+
+    /// Gives the memo of `before` the epoch `next`. The tables belong to one
+    /// thread and a state can move between threads, so a table that another
+    /// thread keeps under `before` must not answer for the changed state.
+    fn rekey(&mut self, before: u64, next: u64) {
+        match &mut self.current {
+            Some((current, _)) if *current == before => *current = next,
+            _ => {
+                if let Some(memo) = self.by_epoch.remove(&before) {
+                    self.by_epoch.insert(next, memo);
+                }
+            }
+        }
+        if let Some(epoch) = self.order.iter_mut().rev().find(|epoch| **epoch == before) {
+            *epoch = next;
+        }
     }
 
     fn inherit(&mut self, next: u64, before: u64, change: Change) {
