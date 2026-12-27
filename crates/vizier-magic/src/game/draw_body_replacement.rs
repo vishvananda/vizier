@@ -30,14 +30,16 @@ pub(super) fn plan(
     let mut records = Vec::new();
     let mut taken = Vec::new();
     for instruction in &mut plan.draws {
-        // A draw that can't happen is not replaced (rule 614.17c).
-        if instruction.count <= 0 || super::skip_replacement::cant_draw(engine, instruction.player)?
-        {
+        if instruction.count <= 0 {
             continue;
         }
         let Some((id, effect)) = next(engine, instruction.player, &used) else {
             continue;
         };
+        // A draw that can't happen is not replaced (rule 614.17c).
+        if super::skip_replacement::cant_draw(engine, instruction.player)? {
+            continue;
+        }
         // The ability, and the target that its body names.
         let [TypedValue::AbilityDefinition(ability), named @ ..] = effect.captured.as_slice()
         else {
