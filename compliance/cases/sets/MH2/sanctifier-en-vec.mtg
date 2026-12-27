@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MH2.sanctifier-en-vec";
+case = "Black and red cards leave the graveyards and later go to exile, a green creature still dies to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sanctifier en-Vec"];
+seed = 2;
+covers = ["614.1a", "406.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 2, red: 2 };
+  mana B = {};
+  card oracle "810d3afe-c644-444f-a4d9-88b323f0b581" as $sanct { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $corpse { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $oldbear { owner = B; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $dead { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $sanct;
+  A cast $bolt targeting $dead;
+  A cast $second targeting $bear;
+}
