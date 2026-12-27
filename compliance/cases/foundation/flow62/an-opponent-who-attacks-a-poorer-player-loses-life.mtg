@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow62.an_opponent_who_attacks_a_poorer_player_loses_life";
+case = "The player who attacks a player with less life loses 3 life and the controller proliferates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow62-poorer-defender"];
+covers = ["603.2", "508.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player C { life = 10; }
+  card oracle "8bf954ad-c855-48b2-bbf7-63b45e7d2bc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at C hold;
+  checkpoint;
+  B pass priority; C pass priority; A pass priority;
+  A choose for $card choice 0 = [$card];
+}
