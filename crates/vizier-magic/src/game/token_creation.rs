@@ -149,6 +149,11 @@ fn plan_batch(
     pending: &[MagicEventKind],
     (entry, added, given): (Option<&CopyEntry>, Added, Given),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    // No token is created under the control of a player who has left (rule
+    // 800.4b): a creation of a waiting block can name one.
+    if !engine.rules_query().player_is_playing(controller) {
+        return Ok(Vec::new());
+    }
     let asked = Batch {
         definition,
         count: i64::from(count),
