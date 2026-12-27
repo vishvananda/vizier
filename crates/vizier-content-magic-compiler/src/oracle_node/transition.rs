@@ -272,19 +272,21 @@ pub(super) fn return_transformed(
         && let Some(target) = scope.source()
     {
         let controller = scope.controller();
-        let tapped = scope.emitter.register(ValueType::Bool);
-        scope.emitter.push(Operation::ConstBool {
-            out: tapped,
-            value: false,
-        });
-        scope.keyword_actions.insert("Transform");
         scope.emitter.mark_departure(target);
-        super::operation::apply(
-            scope,
-            ActionKind::ReturnCardTransformed,
-            vec![target, controller, tapped],
-            1,
-        );
+        graveyard_return(scope, target, controller);
+        return Ok(());
+    }
+    // "Return it transformed": the card that the event put into a graveyard.
+    // A card that moved again is another object and stays (rule 400.7).
+    if resolves && let ir::ObjectSet::One(object @ ir::ObjectRef::EventDestination) = source {
+        let card = objects::lower_object(lowering, scope, object)?;
+        let controller = if under_owner {
+            let owner = ir::PlayerRef::OwnerOf(Box::new(object.clone()));
+            super::players::lower_single_player(lowering, scope, &ir::PlayerSet::One(owner))?
+        } else {
+            scope.controller()
+        };
+        graveyard_return(scope, card, controller);
         return Ok(());
     }
     Err(lowering.refuse(
@@ -292,4 +294,24 @@ pub(super) fn return_transformed(
         source,
         NodeCapability::Engine("transformed return apart from the exile of its source"),
     ))
+}
+
+fn graveyard_return(
+    scope: &mut Scope,
+    card: vizier_rules::Register,
+    controller: vizier_rules::Register,
+) {
+    use vizier_rules::ActionKind;
+    let tapped = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: tapped,
+        value: false,
+    });
+    scope.keyword_actions.insert("Transform");
+    super::operation::apply(
+        scope,
+        ActionKind::ReturnCardTransformed,
+        vec![card, controller, tapped],
+        1,
+    );
 }
