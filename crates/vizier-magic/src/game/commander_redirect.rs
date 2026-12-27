@@ -205,14 +205,6 @@ pub(super) fn ask_in_work(
     object: ObjectId,
     initial: &InitialPlan,
 ) -> Result<Option<MagicOutcome>, EngineFault> {
-    // Most resolutions move no commander. They copy no plan.
-    let moves_a_commander = initial.mutations.iter().any(|mutation| {
-        matches!(mutation, ResolutionMutation::ZoneChanges(requests)
-            if requests.iter().any(|request| redirected(engine, request).is_some()))
-    });
-    if !moves_a_commander {
-        return Ok(None);
-    }
     let source = RulesSource::Object(ObjectReference::Live(object));
     Ok(match plan(engine, &source, &mut initial.clone())? {
         Redirect::Complete => None,
