@@ -442,14 +442,12 @@ impl ObservedPermanent {
         let targeted_host = spec.event == TriggerEventKind::AttackersDeclared
             && spec.subject == TriggerSubject::AttachedObject;
         // The announced target and the permanent seen just before it
-        // died are independent inputs. Let the ordinary triggered body
+        // left are independent inputs. Let the ordinary triggered body
         // read the predecessor without a live battlefield test (603.10a).
         let targeted_death = spec.event == TriggerEventKind::ZoneChange
             && spec.from_zone == Some(AbilityZone::Battlefield)
-            // A sacrificed permanent is one too, wherever it went.
-            && (spec.to_zone == Some(AbilityZone::Graveyard)
-                || spec.to_zone.is_none()
-                    && spec.zone_change_reason == crate::ZoneChangeReasonFilter::Sacrifice)
+            // Any departure is read the same way, wherever it went.
+            && spec.to_zone != Some(AbilityZone::Battlefield)
             && spec.additional_events.is_empty()
             && announcement.targets.len() == 1;
         // The zone successor contract binds announced targets beside the

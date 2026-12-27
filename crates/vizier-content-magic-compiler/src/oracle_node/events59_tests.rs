@@ -32,3 +32,10 @@ fn a_death_of_the_host_or_another_creature_gives_its_power() {
         "Whenever enchanted creature or another creature you control dies, draw cards equal to that creature's power."
     ));
 }
+
+#[test]
+fn a_permanent_that_left_gives_its_counters_to_a_target() {
+    assert!(admitted(
+        "Whenever a permanent you control leaves the battlefield, if it had counters on it, put those counters on target permanent you control."
+    ));
+}
