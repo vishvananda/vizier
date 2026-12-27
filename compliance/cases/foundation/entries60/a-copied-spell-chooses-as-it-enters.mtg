@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries60.a_copied_spell_chooses_as_it_enters";
+case = "A copy of a creature spell that chooses something as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["707.10f", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, green: 1, colorless: 2};
+  mana B = {white: 1, blue: 1, green: 1, colorless: 2};
+  card oracle "ea66ffa3-d084-434f-91a6-fdff49806285" as $card { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $major { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A cast $major targeting $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 2;
+}
