@@ -920,8 +920,10 @@ fn arrived_itself(
     source: &TriggerSource,
     observation: &ObservedZoneChange,
 ) -> bool {
-    matches!(trigger.from_zone, None | Some(AbilityZone::Library))
-        && trigger.to_zone == Some(AbilityZone::Graveyard)
+    matches!(
+        trigger.from_zone,
+        None | Some(AbilityZone::Hand | AbilityZone::Library)
+    ) && trigger.to_zone == Some(AbilityZone::Graveyard)
         && matches!(source.reference, ObjectReference::Live(object)
             if observation.successor == Some(object))
 }
