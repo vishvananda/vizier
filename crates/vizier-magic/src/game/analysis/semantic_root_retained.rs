@@ -391,6 +391,13 @@ pub(super) fn token_object<H>(
         .objects()
         .next_ids_with_limit(1, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
         .map_err(|_| Error::WorkBudget)?[0];
+    // The records of a token can name the token, but no token makes itself.
+    if matches!(
+        &representation.substrate,
+        crate::state::CardSubstrate::Token { created_by, .. } if *created_by == crate::state::ObjectReference::Live(id)
+    ) {
+        return Err(Error::IncompleteKnowledge);
+    }
     let timestamp = engine.state.next_timestamp;
     Ok(crate::state::ObjectState {
         id,
