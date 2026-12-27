@@ -38,6 +38,14 @@ pub(super) fn apply(
     super::controller::apply_control(state, object, current, recipient)
 }
 
+/// Whether the operation is one of layer 2 (rule 613.1b).
+pub(super) const fn sets_controller(operation: &StaticOperation) -> bool {
+    matches!(
+        operation,
+        StaticOperation::SetControllerToSourceController | StaticOperation::SetControllerToMonarch
+    )
+}
+
 /// Control-layer dispatch shares the same controller validation for both rules.
 pub(super) fn apply_contribution(
     state: &MagicState,
@@ -84,13 +92,10 @@ pub(super) fn apply_in_timestamp_order(
         }
     }
     let mut native = native.into_iter().peekable();
-    for contribution in contributions.iter().filter(|contribution| {
-        matches!(
-            contribution.operation,
-            StaticOperation::SetControllerToSourceController
-                | StaticOperation::SetControllerToMonarch
-        )
-    }) {
+    for contribution in contributions
+        .iter()
+        .filter(|contribution| sets_controller(&contribution.operation))
+    {
         while native
             .peek()
             .is_some_and(|part| part.timestamp <= contribution.timestamp)

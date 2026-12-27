@@ -1,14 +1,17 @@
 //! Match typed static contributions in the zones where their source functions.
+use std::sync::Arc;
+use vizier_core::PlayerId;
+
 use super::{
     AbilityKind, AbilityZone, CardSubstrate, CharacteristicError, CharacteristicRules,
     CurrentCharacteristics, DefinitionCatalog, MagicState, MatchingStaticContribution, ObjectId,
     ObjectRole, StaticOperation, card_owner, condition_text, derive_before_power_toughness,
-    derive_before_power_toughness_without_static, static_granted, static_selector,
+    derive_before_power_toughness_without_static, source_control, static_granted, static_selector,
     static_selector_matches, static_source_abilities, substitute_permanent_condition,
     substitute_static_operation,
 };
 use crate::state::{ObjectState, Timestamp, ZoneKind};
-use vizier_content_magic::StaticObjectFilter;
+use vizier_content_magic::{AbilityDefinition, StaticContribution, StaticObjectFilter};
 
 #[path = "retained_static_matching.rs"]
 pub(super) mod retained;
@@ -70,6 +73,16 @@ pub(super) struct MatchingScope {
     /// each object has there (rule 613.8a). Every other reader passes the
     /// characteristics after the layer.
     pub(super) defer_keywords: bool,
+    /// The layers that read the contributions.
+    pub(super) layers: LayersRead,
+}
+
+/// Which layers read the contributions that a match returns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum LayersRead {
+    /// Layer 2 alone, to find the controller of the matched object.
+    Control,
+    Any,
 }
 
 /// The grants whose selector can read a keyword of the same layer. A static
@@ -108,6 +121,7 @@ pub(super) fn matching_static_contributions<'a>(
             include_retained: true,
             granted: true,
             defer_keywords: false,
+            layers: LayersRead::Any,
         },
     )
 }
@@ -168,6 +182,48 @@ fn filtered_keyword(
     }
 }
 
+/// What the source of static abilities has, and its "you": none for a source
+/// without a controller and an owner.
+fn source_facts(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    source: ObjectId,
+    matched: Option<ObjectId>,
+) -> Result<Option<(Arc<CurrentCharacteristics>, PlayerId)>, CharacteristicError> {
+    let current = derive_before_power_toughness_without_static(state, catalog, rules, source)?;
+    let stated = current.controller;
+    let controller =
+        source_control::source_controller(state, catalog, rules, source, stated, matched)?
+            .or_else(|| card_owner(state, source));
+    Ok(controller.map(|controller| (current, controller)))
+}
+
+/// Whether the ability is a static ability that functions in `zone`.
+fn functions_in(ability: &AbilityDefinition, zone: AbilityZone) -> bool {
+    ability.kind == AbilityKind::Static
+        && ability
+            .active_zones
+            .zones
+            .iter()
+            .any(|active| *active == zone || *active == AbilityZone::Any)
+}
+
+/// Whether the contribution belongs to layer 2, which settles the controller
+/// before any other ability is read (rule 613.1b). The selector of another
+/// contribution can ask for that controller, so a read of layer 2 leaves it
+/// out.
+fn sets_controller(
+    catalog: &DefinitionCatalog,
+    contribution: &StaticContribution,
+) -> Result<bool, CharacteristicError> {
+    Ok(catalog
+        .static_operations(contribution.program)
+        .map_err(|_| CharacteristicError::UnknownEffectOperation)?
+        .iter()
+        .any(super::static_monarch_control::sets_controller))
+}
+
 pub(super) fn matching_static_contributions_for_scope<'a>(
     state: &MagicState,
     catalog: &'a DefinitionCatalog,
@@ -179,6 +235,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
         include_retained,
         granted: from_abilities,
         defer_keywords,
+        layers,
     }: MatchingScope,
 ) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
     #[cfg(any(test, feature = "runtime-profiling"))]
@@ -196,6 +253,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
         None
     };
 
+    let matched = (layers == LayersRead::Control).then_some(object);
     let mut contributions = Vec::new();
     let mut no_abilities_gated = Vec::new();
     let granted = if from_abilities {
@@ -222,11 +280,8 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
         }) else {
             continue;
         };
-        let source_current =
-            derive_before_power_toughness_without_static(state, catalog, rules, source_id)?;
-        let Some(source_controller) = source_current
-            .controller
-            .or_else(|| card_owner(state, source_id))
+        let Some((source_current, source_controller)) =
+            source_facts(state, catalog, rules, source_id, matched)?
         else {
             continue;
         };
@@ -251,19 +306,16 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
             let ability = catalog
                 .ability(ability_id)
                 .ok_or(CharacteristicError::UnknownAbility)?;
-            if ability.kind != AbilityKind::Static
-                || !ability
-                    .active_zones
-                    .zones
-                    .iter()
-                    .any(|zone| *zone == source_zone || *zone == AbilityZone::Any)
-            {
+            if !functions_in(ability, source_zone) {
                 continue;
             }
             // So does a card whose ability states its zone (rule 113.6b). An
             // ability of every zone supplies only its own card there.
             let supplies_others = in_play || ability.active_zones.zones.contains(&source_zone);
             for (ordinal, contribution) in ability.static_contributions.iter().enumerate() {
+                if layers == LayersRead::Control && !sets_controller(catalog, contribution)? {
+                    continue;
+                }
                 let mut selector = condition_text::substitute_static_selector(
                     catalog,
                     &contribution.selector,

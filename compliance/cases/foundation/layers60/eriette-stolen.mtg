@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers60.eriette-stolen";
+case = "The stolen Eriette drains for the Auras of its new controller at that player's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Eriette of the Charmed Apple", "Control Magic"];
+covers = ["613.1b", "613.1f"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "f43f5855-f297-4433-984b-18263b734cfc" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn;  }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = B; zone = hand;  }
+}
+
+actions {
+  B cast $cm targeting $card;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}
