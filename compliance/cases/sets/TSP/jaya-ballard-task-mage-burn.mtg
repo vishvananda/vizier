@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TSP.jaya-ballard-task-mage-burn";
+case = "Three damage kills a creature whose regeneration shield cannot be used";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Jaya Ballard, Task Mage"];
+covers = ["701.19a", "701.8b", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { black: 1 };
+  card oracle "cbbad3da-695e-4527-9678-0942f3751287" as $jaya { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $junk { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skeletons { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; }
+}
+
+actions {
+  A activate $jaya ability printed 2 hold choosing { target_group 1 = [$skeletons]; discard = $junk; };
+  A pass priority;
+  B activate $skeletons ability printed 1;
+  A pass priority;
+  B pass priority;
+}
