@@ -525,7 +525,7 @@ impl MagicEngine {
             }
         }
         mutations.push(stop_resolving(self, object));
-        entry_exile.commit(
+        entry_exile.commit_ordered(
             self,
             meta,
             (object, successor_id),

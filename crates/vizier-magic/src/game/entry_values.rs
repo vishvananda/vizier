@@ -222,7 +222,10 @@ pub(super) fn start(
     let Some((player, choices)) = declarations(engine, object, copy.as_ref()) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
-    if player != controller || engine.in_flight.is_some() {
+    // The resolution runs again after an answer to a counter order question.
+    let other_cursor =
+        engine.in_flight.is_some() && super::life_replacement::pending(engine).is_none();
+    if player != controller || other_cursor {
         return faulted(EngineFault::InvalidInFlightCursor);
     }
     if choices.is_empty() {

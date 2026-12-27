@@ -861,7 +861,8 @@ impl MagicEngine {
                 &self.pack,
                 &self.characteristic_rules,
                 self.cost_query_regions.as_deref(),
-            ),
+            )
+            .ordering(&self.count_order),
             BoundaryTransactionPlan {
                 meta,
                 source,
