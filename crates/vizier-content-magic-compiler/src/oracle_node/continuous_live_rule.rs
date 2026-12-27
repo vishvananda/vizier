@@ -9,7 +9,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::gather::Gather as _;
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
     CaptureKind, CaptureSpec, CombatCostUnit, CombatTax, DurationKind, IntegerComparison,
     IterationAuthority, LiveRule, LiveWindow, ObjectPredicate, Operation, ProgramKind,
@@ -238,6 +238,55 @@ pub(super) fn create_attack_requirement(
     state(lowering, scope, operation, effect, stated, second)
 }
 
+/// "Each creature those players control attacks the other chosen player":
+/// one effect for each pair of two different players of the group, which
+/// captures the attacked one and describes the creatures of the other one
+/// (rules 508.1d and 611.2c). Work: the square of the number of players.
+pub(super) fn create_other_player_requirement(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    group: &ir::PlayerSet,
+) -> Lowered<()> {
+    let creatures = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::CardType(CardType::Creature),
+    });
+    let effect = Effect {
+        source: effect.source,
+        affected: &creatures,
+        changes: effect.changes,
+        duration: effect.duration,
+        evaluation: effect.evaluation,
+    };
+    let attacked = players::visited_players(lowering, scope, group)?;
+    let attackers = players::visited_players(lowering, scope, group)?;
+    let order = players::Timing::TurnOrder;
+    players::each_player(scope, attacked, order, |scope, attacked| {
+        players::each_player(scope, attackers, order, |scope, attacker| {
+            let same = scope.emitter.register(ValueType::Bool);
+            scope.emitter.push(Operation::Query {
+                out: same,
+                kind: QueryKind::SamePlayer,
+                inputs: vec![attacked, attacker],
+            });
+            scope.emitter.open_block();
+            let stated = Stated::Rule(LiveRule::AttacksCapturedPlayerIfAble);
+            let second = Second::Directed { attacked, attacker };
+            let created = state(lowering, scope, operation, &effect, stated, second);
+            let else_operations = scope.emitter.close_block();
+            scope.emitter.push(Operation::If {
+                condition: same,
+                then_operations: Vec::new(),
+                else_operations,
+            });
+            created
+        })
+    })
+}
+
 /// "This creature can be the target of spells and abilities controlled by
 /// that player as though it didn't have shroud": the effect captures the
 /// player (rules 702.18a and 608.2h).
@@ -406,6 +455,11 @@ enum Second<'a> {
     Player(&'a ir::PlayerRef),
     /// One permanent, already in a register, that the description leaves out.
     Except(Register),
+    /// The permanents of one player, and the player that they attack.
+    Directed {
+        attacked: Register,
+        attacker: Register,
+    },
 }
 
 fn state(
@@ -479,6 +533,11 @@ fn state(
         predicate = ObjectPredicate::All(vec![predicate, ObjectPredicate::Not(Box::new(same))]);
         inputs.push(filter::Input::Register(excepted));
     }
+    if let Second::Directed { attacker, .. } = second {
+        let index = u16::try_from(inputs.len()).map_err(|_| unsupported(lowering, operation))?;
+        predicate = ObjectPredicate::All(vec![predicate, ObjectPredicate::ControlledBy(index)]);
+        inputs.push(filter::Input::Register(attacker));
+    }
     let tag = if scope.continuous.is_empty() {
         AFFECTED.tag
     } else {
@@ -523,6 +582,13 @@ fn state(
         let player = objects::as_target(scope, player);
         captured.add(ValueType::Target, player);
     }
+    if let Second::Directed { attacked, .. } = second {
+        if captured.captures.len() != 1 {
+            return Err(unsupported(lowering, operation));
+        }
+        let player = objects::as_target(scope, attacked);
+        captured.add(ValueType::Target, player);
+    }
     if let Second::Amount(amount) = second {
         if captured.captures.len() != 1 {
             return Err(unsupported(lowering, operation));
@@ -539,7 +605,8 @@ fn state(
         | Second::Item(..)
         | Second::Amount(..)
         | Second::Player(..)
-        | Second::Except(..) => None,
+        | Second::Except(..)
+        | Second::Directed { .. } => None,
     };
     let mut contribution = Scope::default();
     let mut registers = Vec::with_capacity(inputs.len());

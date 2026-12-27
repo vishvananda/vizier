@@ -10,7 +10,7 @@ use super::{
     Effect, apply_rule, guarded, lower_duration, prohibition, source_presence,
     stable_attack_rule_subject,
 };
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
     ActionKind, CapturedRuleKind, DurationKind, IterationAuthority, LiveRule, Operation, Register,
     ValueType,
@@ -283,6 +283,14 @@ pub(super) fn rule_effect(
     if let Some((slot, index)) = super::super::rule_change::directed_attack_target(rule) {
         return directed_attack(lowering, scope, operation, effect, slot, index);
     }
+    if let Some(group) = other_player_requirement(rule, effect.affected)
+        && let Some(players) = scope.bindings.player_targets
+        && players.0 == group
+        && players.2 == 2
+    {
+        let group = ir::PlayerSet::Targets(ir::TargetSlot(group));
+        return live::create_other_player_requirement(lowering, scope, operation, effect, &group);
+    }
     // One permanent attacks a player that the effect names (rule 508.1d).
     // The effect controller has a rule of its own.
     if let ir::RuleChange::RequireCombat {
@@ -399,6 +407,35 @@ pub(super) fn directed_attack(
         operation,
         NodeCapability::Binding("directed attack targets"),
     ))
+}
+
+/// "Each creature they control attacks the other chosen player": the creatures
+/// of the players of one target slot attack those players. The answer is the
+/// slot.
+fn other_player_requirement(rule: &ir::RuleChange, affected: &ir::EffectSubjects) -> Option<u16> {
+    let ir::RuleChange::RequireCombat {
+        action: ir::ObjectAction::Attack(ir::AttackDefenders::Players(ir::PlayerSet::Targets(at))),
+        amount: ir::RequirementAmount::AtLeast(ir::Expr::Constant(1)),
+    } = rule
+    else {
+        return None;
+    };
+    let ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    }) = affected
+    else {
+        return None;
+    };
+    matches!(
+        parts.as_slice(),
+        [
+            ir::ObjectFilter::CardType(CardType::Creature),
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::Targets(of))
+        ] if of.0 == at.0
+    )
+    .then_some(at.0)
 }
 
 /// Rule 502.3. The next untap step belongs to the affected object's
