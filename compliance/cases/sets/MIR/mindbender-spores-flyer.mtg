@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIR.mindbender-spores-flyer";
+case = "Its flying lets it block a flying creature which then gets the counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Mindbender Spores"];
+covers = ["702.9b", "509.1b", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "0e3b7ec1-3760-4ac4-81ef-1ab389392f1b" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$angel] at A hold;
+  A block [$s -> $angel];
+  B pass priority; A pass priority;
+}

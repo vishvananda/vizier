@@ -1067,7 +1067,10 @@ fn check_static_grant(
         let ir::Change::GrantAbility(ability) = change else {
             continue;
         };
-        if !matches!(ability.as_ref(), ir::Ability::Static { .. }) {
+        if !matches!(
+            ability.as_ref(),
+            ir::Ability::Static { .. } | ir::Ability::Conditional { .. }
+        ) {
             continue;
         }
         let snapshot = matches!(effect.evaluation, ir::EffectEvaluation::Snapshot);
@@ -1961,8 +1964,10 @@ fn lower_change(
             multiple::enchant_grant(lowering, scope, change, ability)
         }
         ir::Change::GrantAbility(ability)
-            if matches!(unscoped(ability), ir::Ability::Replacement { .. })
-                && triggered_grant::is_rule(lowering, ability) =>
+            if matches!(
+                unscoped(ability),
+                ir::Ability::Replacement { .. } | ir::Ability::Conditional { .. }
+            ) && triggered_grant::is_rule(lowering, ability) =>
         {
             triggered_grant::lower(lowering, scope, change, ability)
         }
