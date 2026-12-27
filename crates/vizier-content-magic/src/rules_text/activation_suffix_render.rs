@@ -314,7 +314,16 @@ fn append_cost_adjustment(output: &mut TokenBuilder, adjustment: crate::Activati
         crate::ActivationCostCount::OfTarget(crate::ActivationTargetNumber::ColorCount) => {
             " for each color of the target."
         }
+        crate::ActivationCostCount::OfTarget(crate::ActivationTargetNumber::Counters(_)) => {
+            " for each "
+        }
     });
+    if let crate::ActivationCostCount::OfTarget(crate::ActivationTargetNumber::Counters(counter)) =
+        adjustment.count
+    {
+        output.text(super::token::counter_text(counter));
+        output.text(" counter on the target.");
+    }
 }
 
 fn append_mana_spend_restrictions(

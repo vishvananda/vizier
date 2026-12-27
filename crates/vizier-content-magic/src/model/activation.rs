@@ -148,6 +148,8 @@ pub enum ActivationCostCount {
 pub enum ActivationTargetNumber {
     Power,
     ColorCount,
+    /// Its counters of one kind (rule 122.1).
+    Counters(vizier_rules::CounterKind),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

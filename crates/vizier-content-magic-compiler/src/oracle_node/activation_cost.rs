@@ -129,6 +129,17 @@ fn change<'a>(
 /// "Where X is the power of the creature it targets": a number of the only
 /// target of the ability.
 fn of_target(value: &ir::Expr) -> Option<ActivationTargetNumber> {
+    if let ir::Expr::CountCounters {
+        kind: Some(kind),
+        recipients,
+        ..
+    } = value
+        && let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 })) =
+            recipients.as_ref()
+        && slot.0 == 0
+    {
+        return super::vocabulary::resolved_counter(kind).map(ActivationTargetNumber::Counters);
+    }
     let ir::Expr::ObjectProperty {
         object: ir::ObjectRef::Target { slot, index: 0 },
         property,

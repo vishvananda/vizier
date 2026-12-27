@@ -839,10 +839,14 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
             }
             crate::ActivationCostCount::OfTarget(number) => {
                 hash.tag(3);
-                hash.tag(match number {
-                    crate::ActivationTargetNumber::Power => 1,
-                    crate::ActivationTargetNumber::ColorCount => 2,
-                });
+                match number {
+                    crate::ActivationTargetNumber::Power => hash.tag(1),
+                    crate::ActivationTargetNumber::ColorCount => hash.tag(2),
+                    crate::ActivationTargetNumber::Counters(counter) => {
+                        hash.tag(3);
+                        hash.tag(counter.tag());
+                    }
+                }
             }
         }
         hash.u32(adjustment.per);
