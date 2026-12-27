@@ -91,3 +91,14 @@ fn a_nonland_or_creature_card_discarded_this_way_has_defined_characteristics() {
         assert!(!refused(&source), "{:?}", source.oracle_text);
     }
 }
+
+#[test]
+fn the_granted_ability_reads_the_counters_of_the_aura_that_granted_it() {
+    let source = printed(
+        "Enchantment — Aura",
+        "Enchant creature\nThis Aura enters with four task counters on it.\nEnchanted \
+         creature can't attack or block. It loses all abilities and has \"{T}: Remove a task \
+         counter from this Aura. Then if it has no task counters on it, destroy this Aura.\"",
+    );
+    assert!(!refused(&source), "{:?}", source.oracle_text);
+}
