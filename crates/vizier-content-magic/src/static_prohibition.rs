@@ -12,8 +12,8 @@ use vizier_rules::{
 };
 
 use crate::{
-    GrantedKeyword, StaticOperation, StaticProgramError, StaticRestriction, StaticRestrictionError,
-    Supertype,
+    EntryValueKind, GrantedKeyword, StaticOperation, StaticProgramError, StaticRestriction,
+    StaticRestrictionError, Supertype,
 };
 
 /// Whether every atom of `predicate` reads what a blocking creature has. An
@@ -501,7 +501,13 @@ pub fn entry_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
     }
     matches!(
         predicate,
-        ObjectPredicate::SameObject(_) | ObjectPredicate::State(ObjectStateFact::FaceDown)
+        ObjectPredicate::SameObject(_)
+            | ObjectPredicate::State(ObjectStateFact::FaceDown)
+            // The parity of the mana value that the source chose.
+            | ObjectPredicate::ChosenBySource {
+                kind: EntryValueKind::Parity,
+                ..
+            }
     ) || blocker_predicate_is_supported(predicate)
 }
 

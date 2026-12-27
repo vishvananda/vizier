@@ -42,3 +42,14 @@ fn a_sacrificed_card_returns_transformed_at_a_later_step() {
     );
     assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
 }
+
+#[test]
+fn the_parity_that_the_source_chose_reads_both_ways() {
+    let audit = super::tests::audit(
+        "Enchantment",
+        "As this enchantment enters, choose odd or even. (Zero is even.)\n\
+         Each creature with mana value of the chosen quality has haste.\n\
+         Each creature without mana value of the chosen quality enters tapped.",
+    );
+    assert!(audit.iter().all(|ability| ability.refusals.is_empty()));
+}
