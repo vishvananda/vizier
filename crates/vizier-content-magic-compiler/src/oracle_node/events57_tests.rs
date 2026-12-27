@@ -81,3 +81,27 @@ fn your_activation_is_observed_beside_another_event() {
     let text = "Whenever a creature you control enters and whenever you activate a power-up ability, you gain 1 life.";
     assert_eq!(refusals("Creature", text), Vec::<String>::new());
 }
+
+#[test]
+fn an_attached_permanent_sacrifices_itself_or_its_host_controller_chooses() {
+    let knife = "Equipped creature gets +2/+0.\nWhenever equipped creature attacks, you may \
+                 sacrifice this Equipment. If you do, this Equipment deals 2 damage to any \
+                 target.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a \
+                 sorcery.)";
+    assert_eq!(refusals("Artifact — Equipment", knife), Vec::<String>::new());
+    let march = "Enchant creature\nWhen enchanted creature leaves the battlefield, its \
+                 controller sacrifices a creature of their choice.";
+    assert_eq!(refusals("Enchantment — Aura", march), Vec::<String>::new());
+    // The controller of a host that stays is read by another frame.
+    let attacks = refusals(
+        "Enchantment — Aura",
+        "Enchant creature\nWhenever enchanted creature attacks, its controller sacrifices a \
+         creature of their choice.",
+    );
+    assert!(
+        attacks
+            .iter()
+            .any(|refusal| refusal.contains("resolution sacrifice in this trigger")),
+        "{attacks:?}"
+    );
+}
