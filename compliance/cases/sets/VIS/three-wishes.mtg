@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VIS.three-wishes";
+case = "Three cards are exiled face down, two of them are played, and the unplayed one goes to the graveyard at the next upkeep of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Three Wishes"];
+covers = ["406.3", "406.3a", "603.7a", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6b3110a5-fd38-4d09-9073-c8a6f3f17840" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A play $l;
+  A cast $s targeting B;
+  A pass priority; B pass priority;
+}

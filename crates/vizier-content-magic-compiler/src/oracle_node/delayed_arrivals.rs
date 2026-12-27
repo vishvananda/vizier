@@ -268,6 +268,14 @@ fn arrivals(
                 .then_some(RegionKind::Exile)
         }
     });
+    // Exile face down is no public zone, but the set names its new objects
+    // there and the trigger takes all of them (rules 406.3 and 603.7c).
+    let region = region.or_else(|| {
+        scope
+            .face_down_moves
+            .contains_key(&result)
+            .then_some(RegionKind::Exile)
+    });
     let invalid = |lowering: &mut Lowering, gap: &'static str| {
         lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
     };
