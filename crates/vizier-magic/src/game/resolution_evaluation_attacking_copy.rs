@@ -319,16 +319,12 @@ fn plan(
                     .map_err(|_| EngineFault::InvalidResolutionEffect)?,
                 value: ProgramCaptureValue::Object(ObjectReference::Live(object.id)),
             });
-            let is_creature = object
-                .representation
-                .card_like()
-                .and_then(|card| card.copy.as_ref())
-                .is_some_and(|copy| {
-                    engine
-                        .pack
-                        .creature_type()
-                        .is_some_and(|kind| copy.copiable.type_line.card_types.contains(&kind))
-                });
+            // A token that a replacement put in place of the copy is no copy.
+            let is_creature = engine
+                .rules_query()
+                .with_prospective_created_permanent(object, |query, id| {
+                    crate::game::damage_interception_policy::is_creature(&query, id)
+                })?;
             if let Some(after) = after.as_mut().filter(|_| is_creature) {
                 after.had_attackers = true;
                 let defender = match target {
