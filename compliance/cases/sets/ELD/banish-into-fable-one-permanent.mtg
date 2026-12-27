@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ELD.banish-into-fable-one-permanent";
+case = "One permanent that is an artifact and an enchantment gives Banish into Fable two copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Banish into Fable"];
+covers = ["608.2c", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1f18e63d-ab1f-426c-afd5-ce89433394ca" as $banish { owner = A; zone = hand; }
+  card oracle "53987a39-c18c-4c13-b1ea-fd1b2a369f9e" as $whip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $banish targeting $x hold;
+  A pass priority;
+  B pass priority;
+  A choose for $banish choice 0 = $y;
+  A choose for $banish choice 0 = $z;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
