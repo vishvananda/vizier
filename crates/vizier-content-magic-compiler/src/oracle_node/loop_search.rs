@@ -21,7 +21,7 @@ use vizier_rules::{
 use super::bindings::{Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability, Refused};
 use super::flow::accepted_payment;
-use super::{flow, operation, players, receipt, search, values};
+use super::{card_sets, flow, operation, players, receipt, search, values};
 
 /// The search that begins each visit.
 struct Search<'a> {
@@ -34,8 +34,16 @@ struct Search<'a> {
 enum After {
     Reveal,
     Hand,
-    Battlefield { tapped: bool },
-    Shuffle,
+    Battlefield {
+        tapped: bool,
+    },
+    /// Each searcher shuffles. `around` leaves the found card out (rule
+    /// 701.24c).
+    Shuffle {
+        around: bool,
+    },
+    /// Each searcher puts the found card on top.
+    Top,
 }
 
 /// The lowering of a loop whose body begins with a search of the loop
@@ -113,10 +121,26 @@ fn after(instruction: &ir::Instruction, binding: u32, result: u32) -> Option<Aft
     }
     if let ir::Operation::Shuffle {
         players: ir::PlayerSet::One(player),
-        excluding: None,
+        excluding,
     } = operation
     {
-        return loop_player(player).then_some(After::Shuffle);
+        let around = match excluding {
+            None => false,
+            Some(left) if found(left) => true,
+            Some(_) => return None,
+        };
+        return loop_player(player).then_some(After::Shuffle { around });
+    }
+    if let ir::Operation::ReorderLibrary {
+        chooser,
+        library_owner,
+        objects,
+        end: ir::SequenceEnd::Top,
+        order: ir::CardOrder::Chosen,
+    } = operation
+    {
+        return (loop_player(chooser) && loop_player(library_owner) && found(objects))
+            .then_some(After::Top);
     }
     let ir::Operation::Move {
         objects,
@@ -199,6 +223,16 @@ fn searched(
         {
             return refuse(lowering, "unrevealed card of a searched quality");
         }
+        // Cards of one player would need an order among them.
+        if matches!(action, After::Top)
+            && !matches!(
+                search.choice.count,
+                ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+                    | ir::Count::Exactly(ir::Expr::Constant(1))
+            )
+        {
+            return refuse(lowering, "order of several cards of each searcher");
+        }
         actions.push(action);
     }
     let (filter, amount) = quality(scope, search.choice).map_or_else(
@@ -216,7 +250,7 @@ fn searched(
     })?;
     let shuffles = actions
         .iter()
-        .any(|action| matches!(action, After::Shuffle));
+        .any(|action| matches!(action, After::Shuffle { .. } | After::Top));
     let chosen_x = if filter
         .mana_value
         .as_ref()
@@ -226,38 +260,60 @@ fn searched(
     } else {
         None
     };
-    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
-        let accepted = offered.then(|| accepted_payment::ask(scope, item));
-        if accepted.is_some() {
-            scope.emitter.open_block();
-        }
-        scope.loop_player = Some((binding, item));
-        // The number is read before any card moves (rule 608.2h).
-        let count = amount.map(|amount| {
-            lowering.field("body", |lowering| {
-                values::nonnegative(lowering, scope, amount)
-            })
-        });
-        scope.loop_player = None;
-        let lowered = match count {
-            Some(Ok(count)) => visit(scope, &filter, item, chosen_x, Some(count)),
-            None => visit(scope, &filter, item, chosen_x, None),
-            Some(Err(refusal)) => Err(Some(refusal)),
+    // A visit can wait only in the outermost loop, and a loop over targets
+    // nests one in another, so the targeted players are read first.
+    let mut order = None;
+    let mut visited = visited;
+    if matches!(domain, ir::PlayerSet::Targets(_)) {
+        let Some(tag) =
+            receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
+        else {
+            return refuse(lowering, receipt::GATHERED_SETS_SPENT);
         };
-        let found = lowered.map(|found| {
-            gather(scope, found_set, found);
-            if shuffles {
-                gather(scope, searcher_set, item);
-            }
+        players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+            gather(scope, tag, item);
         });
-        if let Some(accepted) = accepted {
-            let operations = scope.emitter.close_block();
-            scope
-                .emitter
-                .push(flow::conditional(accepted, false, operations, Vec::new()));
-        }
-        found
-    })
+        order = Some(receipt::load(scope, tag, ValueType::PlayerSet));
+        visited = players::Visited::gathered();
+    }
+    players::each_player_with_order(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        order,
+        |scope, item| {
+            let accepted = offered.then(|| accepted_payment::ask(scope, item));
+            if accepted.is_some() {
+                scope.emitter.open_block();
+            }
+            scope.loop_player = Some((binding, item));
+            // The number is read before any card moves (rule 608.2h).
+            let count = amount.map(|amount| {
+                lowering.field("body", |lowering| {
+                    values::nonnegative(lowering, scope, amount)
+                })
+            });
+            scope.loop_player = None;
+            let lowered = match count {
+                Some(Ok(count)) => visit(scope, &filter, item, chosen_x, Some(count)),
+                None => visit(scope, &filter, item, chosen_x, None),
+                Some(Err(refusal)) => Err(Some(refusal)),
+            };
+            let found = lowered.map(|found| {
+                gather(scope, found_set, found);
+                if shuffles {
+                    gather(scope, searcher_set, item);
+                }
+            });
+            if let Some(accepted) = accepted {
+                let operations = scope.emitter.close_block();
+                scope
+                    .emitter
+                    .push(flow::conditional(accepted, false, operations, Vec::new()));
+            }
+            found
+        },
+    )
     .or_else(|refusal| match refusal {
         Some(refusal) => Err(refusal),
         None => refuse(lowering, "library selection"),
@@ -274,7 +330,10 @@ fn searched(
                 search::emit_move(scope, found, MAXIMUM_BOUNDED_ITEMS, Destination::OwnersHand);
             }
             After::Battlefield { tapped } => enter_under_owners(scope, found, tapped),
-            After::Shuffle => shuffle(scope, searchers.unwrap_or(found)),
+            After::Shuffle { around } => {
+                shuffle(scope, searchers.unwrap_or(found), around.then_some(found));
+            }
+            After::Top => put_on_top(scope, searchers.unwrap_or(found), found),
         }
     }
     Ok(())
@@ -403,16 +462,42 @@ fn enter_under_owners(scope: &mut Scope, cards: Register, tapped: bool) {
     });
 }
 
-/// Each searcher shuffles, in turn order.
-fn shuffle(scope: &mut Scope, searchers: Register) {
+/// Each searcher shuffles, in turn order. `left` holds the found cards that
+/// stay out of the shuffle.
+fn shuffle(scope: &mut Scope, searchers: Register, left: Option<Register>) {
+    each_searcher(scope, searchers, |scope, item| {
+        let mut inputs = vec![item];
+        if let Some(cards) = left {
+            inputs.push(card_sets::in_zone(scope, RegionKind::Library, item, cards));
+        }
+        let maximum = if left.is_some() {
+            1
+        } else {
+            MAXIMUM_BOUNDED_ITEMS
+        };
+        operation::apply(scope, ActionKind::ShuffleLibrary, inputs, maximum);
+    });
+}
+
+/// Each searcher puts the own found card on top (rule 401.4).
+fn put_on_top(scope: &mut Scope, searchers: Register, found: Register) {
+    each_searcher(scope, searchers, |scope, item| {
+        let cards = card_sets::in_zone(scope, RegionKind::Library, item, found);
+        let bottom = card_sets::boolean(scope, false);
+        let random = card_sets::boolean(scope, false);
+        operation::apply(
+            scope,
+            ActionKind::ReorderLibraryObjects,
+            vec![item, cards, bottom, random],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+    });
+}
+
+fn each_searcher(scope: &mut Scope, searchers: Register, body: impl FnOnce(&mut Scope, Register)) {
     let item = scope.emitter.register(ValueType::Player);
     scope.emitter.open_block();
-    operation::apply(
-        scope,
-        ActionKind::ShuffleLibrary,
-        vec![item],
-        MAXIMUM_BOUNDED_ITEMS,
-    );
+    body(scope, item);
     let operations = scope.emitter.close_block();
     scope.emitter.push(Operation::ForEach {
         collection: searchers,
