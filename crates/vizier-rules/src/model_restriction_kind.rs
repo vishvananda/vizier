@@ -375,6 +375,9 @@ tagged_kinds! {
         /// A commander that the controller designated costs {1} less for each
         /// time it was cast from the command zone this game.
         CommanderSpellCostReductionPerCast = 252,
+        /// The controller of the source assigns the combat damage of each
+        /// creature that attacks them (rules 510.1c and 802.4).
+        DefenderAssignsAttackersDamage = 253,
     }
 }
 
@@ -531,6 +534,7 @@ impl RestrictionKind {
             }
             Self::MayAssignCombatDamageAsUnblocked
             | Self::AttackingPlayerChoosesBlocks
+            | Self::DefenderAssignsAttackersDamage
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness
             | Self::AttacksAttachedControllerEachCombatIfAble

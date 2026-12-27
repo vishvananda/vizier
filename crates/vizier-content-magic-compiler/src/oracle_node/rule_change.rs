@@ -2990,6 +2990,8 @@ fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<P
     ) && matches!(players, ir::PlayerSet::One(ir::PlayerRef::AttackingPlayer))
     {
         (vec![], RestrictionKind::AttackingPlayerChoosesBlocks)
+    } else if defender_assigns(players, rule) {
+        (vec![], RestrictionKind::DefenderAssignsAttackersDamage)
     } else if matches!(rule, ir::PlayerRule::Skip(ir::TurnSection::Untap)) && everyone {
         (vec![], RestrictionKind::PlayersSkipUntapSteps)
     } else {
@@ -2998,6 +3000,30 @@ fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<P
     Some(crate::compiler_effects::constant_restriction_program(
         operands, kind,
     ))
+}
+
+/// "Rather than the attacking player, you assign the combat damage of each
+/// creature attacking you" (rule 510.1c).
+fn defender_assigns(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> bool {
+    let ir::PlayerRule::Decides(ir::GameDecision::CombatDamageOf(ir::ObjectFilter::AllOf(members))) =
+        rule
+    else {
+        return false;
+    };
+    let [
+        ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+        ir::ObjectFilter::AttackingDefender(defenders),
+    ] = members.as_slice()
+    else {
+        return false;
+    };
+    matches!(
+        (players, defenders.as_ref()),
+        (
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            ir::AttackDefenders::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+        )
+    )
 }
 
 /// A rule of the maximum hand size, which only a permanent states here.
