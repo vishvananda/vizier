@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.sets64.each_equipped_blocker_of_corrosive_ooze";
+case = "Corrosive Ooze blocked by two equipped creatures triggers for each and destroys both Equipments";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["509.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { }
+  player B { }
+  mana A = {};
+  mana B = { colorless: 2 };
+  card oracle "416cca4a-b1b2-49d5-9cac-ec347056bdb0" as $ooze { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib; }
+}
+
+actions {
+  B activate $sword ability printed 2 targeting $host;
+  B activate $blade ability printed 2 targeting $other;
+  B attack [] at A;
+  A attack [$ooze] at B hold;
+  B block [$host -> $ooze, $other -> $ooze];
+  A choose for $ooze choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $ooze = [$host: 1, $other: 1];
+  A choose for $ooze choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
