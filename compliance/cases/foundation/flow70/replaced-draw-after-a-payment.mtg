@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow70.replaced_draw_after_a_payment";
+case = "A draw that is replaced after a sacrifice leaves the next instruction in force";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow70-replaced_draw_after_a_payment"];
+covers = ["614.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+  card oracle "f1fad5ab-d087-4912-b1b9-42733fa34707" as $words { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc8d8c51-428c-4b2f-965d-c43ec94997c3" as $kor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $words ability printed 1;
+  A attack [$kor] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $kor choice 0 = [$food];
+}

@@ -757,7 +757,10 @@ impl MagicEngine {
             ))
             && super::resolution_evaluation::supports_invocation(&definition, program)
             && (super::resolution_evaluation::handles_ability(program)
-                || super::miracle::draw::needed(self))
+                || super::miracle::draw::needed(self)
+                // A later instruction follows an event that a body
+                // replaces (rule 614.6), so each one commits on its own.
+                || super::event_body::needs_cursor(self.rules_query(), program))
         {
             match resolution_condition_holds(self.rules_query(), &ability, &definition) {
                 Ok(true) => {
