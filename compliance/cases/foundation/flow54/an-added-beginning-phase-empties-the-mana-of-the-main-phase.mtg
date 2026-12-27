@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.flow54.an-added-beginning-phase-empties-the-mana-of-the-main-phase";
+case = "Mana of the postcombat main phase is gone in the upkeep of an added beginning phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["106.4", "500.5", "500.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {  };
+  card oracle "516101be-be39-4d84-8fee-d8a79930dd0a" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A pass priority;
+  B pass priority;
+}

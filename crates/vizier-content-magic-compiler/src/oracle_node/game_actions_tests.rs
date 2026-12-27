@@ -124,18 +124,14 @@ fn a_skip_states_its_part_and_a_fixed_count() {
 }
 
 #[test]
-fn only_combat_and_main_phases_can_be_added() {
+fn upkeep_and_end_steps_need_a_counted_form() {
     let add = |phases| ir::KeywordAction::AdditionalPhase { phases };
     for phases in [ir::AddedPhases::Combat, ir::AddedPhases::CombatAndMain] {
         let mut scope = triggered();
         assert!(lower(&mut scope, &add(phases)));
         assert_eq!(applied(scope), [(ActionKind::AddTurnPhases, 2)]);
     }
-    for phases in [
-        ir::AddedPhases::Beginning,
-        ir::AddedPhases::Upkeep,
-        ir::AddedPhases::End,
-    ] {
+    for phases in [ir::AddedPhases::Upkeep, ir::AddedPhases::End] {
         assert!(!lower(&mut triggered(), &add(phases)), "{phases:?}");
     }
 }
@@ -167,6 +163,10 @@ fn printed_forms_reach_their_actions() {
             "Artifact",
             "{4}, {T}: Time travel. Activate only as a sorcery.",
         ),
+        (
+            "Enchantment",
+            "At the beginning of each of your postcombat main phases, there is an additional beginning phase after this phase.",
+        ),
     ] {
         let source = probe_source(type_line, text);
         let (path, result) = compiler.compile_with_path(&source, &rules);
@@ -176,19 +176,8 @@ fn printed_forms_reach_their_actions() {
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     }
-    for (type_line, text) in [
-        // The exchange would name the spell, which is not a permanent.
-        (
-            "Sorcery",
-            "Exchange control of Node Probe and target creature.",
-        ),
-        (
-            "Enchantment",
-            "At the beginning of each of your postcombat main phases, there is an additional beginning phase after this phase.",
-        ),
-    ] {
-        let source = probe_source(type_line, text);
-        let (path, result) = compiler.compile_with_path(&source, &rules);
-        assert!(result.is_err(), "{text}: {path:?}");
-    }
+    // The exchange would name the spell, which is not a permanent.
+    let text = "Exchange control of Node Probe and target creature.";
+    let (path, result) = compiler.compile_with_path(&probe_source("Sorcery", text), &rules);
+    assert!(result.is_err(), "{text}: {path:?}");
 }

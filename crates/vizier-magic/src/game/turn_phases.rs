@@ -5,8 +5,11 @@
 use vizier_core::PlayerId;
 use vizier_rules::{AddedPhaseSet, TurnSkipPart};
 
-use super::with_part;
+use super::{UntapStepPlan, with_part};
+use crate::game::boundary::BoundaryTransition;
 use crate::game::command::faulted;
+use crate::game::turn_preparation::PreparedTurnAdvance;
+use crate::game::turn_queries::UntapQuery;
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     CombatId, CombatStage, CombatState, MagicEventKind, ObjectReference, PhaseGrant, PhaseKind,
@@ -143,6 +146,10 @@ fn next_phase(
             .and_then(|schedule| schedule.extra_phases.pop_front());
         if let Some(grant) = extra {
             turn.schedule_mut().resume_phase.get_or_insert(normal);
+            // A departed player has no untap step or draw step to take.
+            if grant.phase == PhaseKind::Beginning && !grant.upkeep_only && active.is_none() {
+                continue;
+            }
             if grant.phase != PhaseKind::Combat || !skips_combat(turn, active) {
                 turn.normalize_schedule();
                 return (grant.phase, grant.upkeep_only);
@@ -178,7 +185,7 @@ pub(in crate::game) fn add_phases(
     // Later entries of this list occur first.
     let added: &[PhaseKind] = match phases {
         // No transition leads from the ending phase to a combat phase.
-        AddedPhaseSet::Combat if in_ending_phase => {
+        AddedPhaseSet::Combat | AddedPhaseSet::Beginning if in_ending_phase => {
             return Err(EngineFault::UnsupportedTurnBoundary);
         }
         AddedPhaseSet::Combat => &[PhaseKind::Combat],
@@ -190,7 +197,7 @@ pub(in crate::game) fn add_phases(
         // The entry stands for an end step; `leave_end_step` takes it.
         AddedPhaseSet::End if turn.step == Some(StepKind::End) => &[PhaseKind::Ending],
         AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain | AddedPhaseSet::End => &[],
-        AddedPhaseSet::Upkeep => &[PhaseKind::Beginning],
+        AddedPhaseSet::Upkeep | AddedPhaseSet::Beginning => &[PhaseKind::Beginning],
     };
     // The schedule is bounded state; a larger count faults.
     let total = added.len().saturating_mul(count as usize);
@@ -211,6 +218,95 @@ pub(in crate::game) fn add_phases(
 }
 
 impl MagicEngine {
+    pub(super) fn leave_combat(
+        &self,
+        transition: &BoundaryTransition,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        self.cleanup_combat_effects(transition, mutations);
+        mutations.push(MagicEventKind::CombatChanged {
+            game: self.state.active_game_id(),
+            flow: self.active_flow_id(),
+            before: self.active_flow().combat.clone().map(Box::new),
+            after: None,
+        });
+    }
+
+    /// Whether the phase that is ending is followed by an added beginning
+    /// phase that has its untap step.
+    pub(super) fn added_beginning_pending(&self) -> bool {
+        let turn = &self.active_flow().turn;
+        turn.step != Some(StepKind::Cleanup)
+            && self.active_player().is_some()
+            && turn
+                .schedule()
+                .and_then(|schedule| schedule.extra_phases.front())
+                .is_some_and(|grant| grant.phase == PhaseKind::Beginning && !grant.upkeep_only)
+    }
+
+    /// The untap step of an added beginning phase: phasing and the rules
+    /// that stop untapping apply again (rules 502.1 to 502.3), and no turn
+    /// starts.
+    pub(super) fn added_untap_plan(&self) -> Result<UntapStepPlan, EngineFault> {
+        let before = self.active_flow().turn.clone();
+        let player = self
+            .active_player()
+            .ok_or(EngineFault::UnsupportedTurnBoundary)?;
+        // The phase of the turn order that follows the added phases.
+        let normal = match before.phase {
+            PhaseKind::PrecombatMain => PhaseKind::Combat,
+            PhaseKind::Combat => PhaseKind::PostcombatMain,
+            PhaseKind::PostcombatMain => PhaseKind::Ending,
+            PhaseKind::Beginning => PhaseKind::PrecombatMain,
+            PhaseKind::Ending => return Err(EngineFault::UnsupportedTurnBoundary),
+        };
+        let mut scheduled = before.clone();
+        next_phase(&mut scheduled, normal, Some(player));
+        let mut step_removed = false;
+        if let Some(schedule) = scheduled.schedule.as_deref_mut() {
+            step_removed = take_skip(&mut schedule.pending_skips, player, TurnSkipPart::UntapStep);
+            schedule.phase_upkeep_only = false;
+        }
+        scheduled.normalize_schedule();
+        let untap_turn = with_part(&scheduled, PhaseKind::Beginning, Some(StepKind::Untap))?;
+        let mut upkeep_turn = with_part(&untap_turn, PhaseKind::Beginning, Some(StepKind::Upkeep))?;
+        upkeep_turn.record_upkeep_start(self.state.next_timestamp);
+        let mut advance = PreparedTurnAdvance {
+            before: Vec::new(),
+            cleanup: Vec::new(),
+            between: Vec::new(),
+            untap_expirations: Vec::new(),
+            phasing: Vec::new(),
+            query_state: None,
+            event_count: 0,
+        };
+        let (skip_untap, restrictions) =
+            self.prepare_untap_advance(&mut advance, player, step_removed)?;
+        let query = UntapQuery::new(self, advance.query_state.as_deref());
+        let (limits, optional_sources) = if skip_untap {
+            (Vec::new(), Vec::new())
+        } else {
+            (
+                self.untap_limits(&restrictions, player),
+                query.optional_untap_sources(player, &restrictions)?,
+            )
+        };
+        Ok(UntapStepPlan {
+            turn_id: before.turn,
+            cleanup_turn: before,
+            untap_turn,
+            upkeep_turn,
+            restrictions,
+            next: player,
+            granted: None,
+            skip_untap,
+            limits,
+            optional_sources,
+            added: true,
+            advance,
+        })
+    }
+
     fn set_in_motion_events(
         &self,
         player: vizier_core::PlayerId,
@@ -293,6 +389,14 @@ impl MagicEngine {
             scheduled.normalize_schedule();
         }
         let (next, upkeep_only) = next_phase(&mut scheduled, normal, active);
+        // A whole beginning phase starts with its untap step, which can ask
+        // for choices before anything changes.
+        if next == PhaseKind::Beginning && !upkeep_only {
+            return match self.added_untap_plan() {
+                Ok(plan) => self.run_untap_step(meta, plan),
+                Err(error) => faulted(error),
+            };
+        }
         // A fact of the phase that starts, so that it ends with the phase.
         if upkeep_only || scheduled.schedule().is_some() {
             scheduled.schedule_mut().phase_upkeep_only = upkeep_only;
@@ -333,13 +437,7 @@ impl MagicEngine {
         let leaves_combat = before_turn.phase == PhaseKind::Combat;
         let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
         if leaves_combat {
-            self.cleanup_combat_effects(&transition, &mut mutations);
-            mutations.push(MagicEventKind::CombatChanged {
-                game: self.state.active_game_id(),
-                flow: self.active_flow_id(),
-                before: self.active_flow().combat.clone().map(Box::new),
-                after: None,
-            });
+            self.leave_combat(&transition, &mut mutations);
         } else if matches!(next, PhaseKind::Ending | PhaseKind::Beginning) {
             // "Until your next end step" or upkeep ends as that step begins.
             self.append_duration_expirations(&self.state, &transition, &mut mutations);
