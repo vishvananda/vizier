@@ -14,7 +14,16 @@ pub(super) fn plan(
     engine: &MagicEngine,
     effects: &mut [ProgramEffect],
 ) -> Result<bool, EngineFault> {
-    let [effect] = effects else { return Ok(false) };
+    // The arrival effects of the moved objects stand before their move.
+    let Some((effect, earlier)) = effects.split_last_mut() else {
+        return Ok(false);
+    };
+    if !earlier
+        .iter()
+        .all(|effect| matches!(effect, ProgramEffect::EntryContinuousEffect { .. }))
+    {
+        return Ok(false);
+    }
     let ProgramEffect::MoveObjectsWithResult {
         objects,
         destination,

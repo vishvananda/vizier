@@ -224,6 +224,12 @@ impl<'a> Context<'a> {
         evaluation: &mut ProgramEvaluation,
         work: u64,
     ) -> Result<Chunk, EngineFault> {
+        // Only an effect of an arrival can send the slice back, so no other
+        // program pays for the copy.
+        let before = query
+            .pack
+            .creates_arrival_effects(evaluation.program)
+            .then(|| evaluation.clone());
         let mut chunk = self.resume_one(query, object, evaluation, work)?;
         let Some(arrival) = arrival_of(&chunk) else {
             return Ok(chunk);
@@ -238,13 +244,44 @@ impl<'a> Context<'a> {
                 [ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(
                     EvaluatedZoneMove { target, .. },
                 )) | ProgramEffect::RelocateObject { target, .. }] if *target == arrival
+            ) || matches!(
+                next.effects.as_slice(),
+                [ProgramEffect::Proposal(EvaluatedProposal::ZoneMoveBatch { moves })]
+                    if moves.iter().any(|movement| movement.target == arrival)
+            ) || matches!(
+                next.effects.as_slice(),
+                [ProgramEffect::MoveObjectsWithResult { objects, .. }]
+                    if objects.iter().any(|object| matches!(
+                        (object, &arrival),
+                        (ObjectReference::Live(moved), TargetRef::Object(entering))
+                            if moved == entering
+                    ))
             );
-            let again = !next.complete && arrival_of(&next).as_ref() == Some(&arrival);
+            // The members of a set have their arrival effects one by one.
+            let again = !next.complete && arrival_of(&next).is_some();
             if !moves && !again {
                 return Ok(chunk);
             }
             effects.extend(next.effects);
             if moves {
+                // A set has one arrival effect for each member, so the whole
+                // can cost more than this slice has. Then the next slice
+                // evaluates it from the start.
+                if let Some(before) = before {
+                    let required = before
+                        .continuation
+                        .state
+                        .remaining_work
+                        .saturating_sub(ahead.continuation.state.remaining_work);
+                    if required > work {
+                        *evaluation = before;
+                        chunk.effects.clear();
+                        chunk.complete = false;
+                        chunk.fizzled = false;
+                        chunk.stop = Stop::Work { required };
+                        return Ok(chunk);
+                    }
+                }
                 chunk.effects.extend(effects);
                 chunk.complete = next.complete;
                 chunk.fizzled = next.fizzled;

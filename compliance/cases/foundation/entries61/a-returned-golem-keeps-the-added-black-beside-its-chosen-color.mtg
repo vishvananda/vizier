@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries61.a_returned_golem_keeps_the_added_black_beside_its_chosen_color";
+case = "Alloy Golem returned by Rise from the Grave is white by its own choice and black by the later effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "persistence:entries61-golem_color"];
+covers = ["613.7", "613.7a", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4e769107-0f32-4181-9e57-ffebc2228d3a" as $rise { owner = A; zone = hand; }
+  card oracle "410b7faf-365c-4b73-a64d-bddbe49cfded" as $golem { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $rise targeting $golem;
+  checkpoint;
+  A choose for $rise choice 0 = 1;
+}

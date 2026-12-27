@@ -13,8 +13,9 @@ use super::effect_creation::{ContinuousEffectContext, ContinuousEffectRequest};
 use super::evaluator::{ProgramCapture, ProgramCaptureValue};
 use super::query::RulesQuery;
 use crate::state::{
-    CauseRef, EffectId, EffectState, EvaluatedZoneMove, MagicEventKind, ObjectReference,
-    ObjectRole, RuleTag, RulesSource, TargetRef, Timestamp, ZoneChangeRequest, ZoneDestination,
+    CauseRef, EffectId, EffectKind, EffectState, EvaluatedZoneMove, MagicEventKind,
+    ObjectReference, ObjectRole, ResolutionMutation, RuleTag, RulesSource, TargetRef, Timestamp,
+    ZoneChangeRequest, ZoneDestination,
 };
 
 const RULE: RuleTag = RuleTag(611_200);
@@ -74,6 +75,32 @@ pub(super) fn plan(
         }
     }));
     Ok(())
+}
+
+/// An entry that waited for an answer commits effects that its plan made where
+/// the arrival was staged, which is later than the game now is. Such an effect
+/// takes the time of the game (rule 613.7). A plan that commits at once keeps
+/// its times, so this changes no order there.
+pub(super) fn made_by_now(mutations: &mut [ResolutionMutation], now: Timestamp) {
+    for mutation in mutations {
+        let ResolutionMutation::Events(events) = mutation else {
+            continue;
+        };
+        for event in events {
+            let MagicEventKind::EffectCreated(effect) = event else {
+                continue;
+            };
+            if effect.created_at <= now {
+                continue;
+            }
+            effect.created_at = now;
+            if let EffectKind::Continuous(continuous) = &mut effect.kind {
+                for part in &mut continuous.parts {
+                    part.timestamp = now;
+                }
+            }
+        }
+    }
 }
 
 /// The captured values, with the moved object replaced by its arrival.
