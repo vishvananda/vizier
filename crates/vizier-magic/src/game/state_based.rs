@@ -301,7 +301,11 @@ pub(super) fn mutations_with_choices(
         let face = object_state
             .representation
             .card_like()
-            .and_then(|card| card.card_definition().map(|_| card.face.face));
+            // A token copy of an Aura enchants as the card does (rule 707.2).
+            // Other tokens that are Auras are Roles.
+            .and_then(|card| {
+                (card.card_definition().is_some() || card.copy.is_some()).then_some(card.face.face)
+            });
         if let Some(face) = face
             && aura_type.is_some_and(|aura| characteristics.type_line.subtypes.contains(&aura))
             && !valid_aura_attachment(state, queries, *object, face)?

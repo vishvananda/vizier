@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow67.token_copy_hellkite_colorless_x";
+case = "A token copy of Crimson Hellkite cannot spend colorless mana on X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["107.3", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 5 };
+  card oracle "37a1f340-10d5-407e-bf2b-cbbbb6cab985" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  card oracle "4500131b-7417-4f30-a1b0-97d51b2e6458" as $mh { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $m targeting $h;
+  A activate $created_token_1 ability printed 2 choosing { variable x = 3; target_group 1 = [$w]; };
+}

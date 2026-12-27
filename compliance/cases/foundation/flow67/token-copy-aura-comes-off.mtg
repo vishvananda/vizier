@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow67.token_copy_aura_comes_off";
+case = "A token copy of an Aura goes to the graveyard when its creature becomes a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow67-token-copy-aura-comes-off"];
+covers = ["303.4c", "704.5m", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 7, colorless: 6, white: 2 };
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $x { owner = A; zone = hand; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "339a7418-9a29-4eae-a3c2-ea590d175936" as $i { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x targeting $h;
+  A cast $m targeting $x;
+  checkpoint;
+  A cast $i targeting $h;
+}

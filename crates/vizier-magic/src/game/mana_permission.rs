@@ -261,14 +261,16 @@ impl MagicEngine {
     ) -> Option<(usize, super::mana::ManaKindSet)> {
         let ability = self.ability_for_subject(subject)?;
         let kinds = ability.variable_mana_requirement?;
-        let definition = self.card_definition(subject.object())?;
         let kinds = kinds.kinds().into_iter().map(mana_kind).collect::<Vec<_>>();
-        // The X of an activation cost is in that cost, not in the card's.
+        // The X of an activation cost is in that cost, not in the card's. A
+        // token copy has the ability and no card (rule 707.2).
         let requirement = match &ability.activation {
             Some(activation) => self
                 .pack
                 .variable_requirement_index_of(activation.mana_cost?)?,
-            None => self.pack.variable_mana_requirement_index(definition)?,
+            None => self
+                .pack
+                .variable_mana_requirement_index(self.card_definition(subject.object())?)?,
         };
         Some((requirement, super::mana::ManaKindSet::from_kinds(&kinds)))
     }

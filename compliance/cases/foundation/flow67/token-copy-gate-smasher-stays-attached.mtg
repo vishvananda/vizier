@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.flow67.token_copy_gate_smasher_stays_attached";
+case = "A token copy of Gate Smasher comes off a creature whose toughness falls to 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:flow67-token-copy-gate-smasher-stays-attached"];
+covers = ["704.5n", "707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 2, colorless: 5 };
+  card oracle "3425598f-d51c-4f92-8fda-42e96e4c537a" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $m { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $m targeting $x;
+  A activate $created_token_1 ability printed 3 targeting $h;
+  checkpoint;
+  A pass priority;
+  B activate $d ability printed 1 targeting $h;
+}
