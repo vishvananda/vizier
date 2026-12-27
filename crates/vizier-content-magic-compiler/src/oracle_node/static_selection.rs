@@ -375,7 +375,7 @@ fn with_predicate(
     {
         return Err(refuse(lowering, "predicate in a static selector"));
     }
-    let predicate = predicate_of(lowering, &filter, changes)?;
+    let predicate = predicate_of(lowering, &filter, changes, false)?;
     if atoms.relation.is_none() {
         atoms.relation = Some(atoms.source_relation());
     }
@@ -390,6 +390,7 @@ pub(super) fn predicate_of(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
     changes: &[ir::Change],
+    card_subtypes: bool,
 ) -> Lowered<Option<Box<SelectionPredicateSpec>>> {
     let block_rule = matches!(
         changes,
@@ -400,6 +401,7 @@ pub(super) fn predicate_of(
     let reads = Reads {
         source: true,
         names: true,
+        card_subtypes,
         rule_bounds: first_layer(changes) == RULES && !block_rule,
         ..Reads::default()
     };

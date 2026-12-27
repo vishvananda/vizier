@@ -287,10 +287,16 @@ fn lower_parsed(
             "controller of a card outside the battlefield",
         ));
     }
+    // Outside the battlefield the described objects are cards and spells,
+    // which have spell subtypes too (rule 205.3k).
+    let spells = !zones.contains(StaticZones::BATTLEFIELD);
     let predicate = match residual.len() {
         0 => None,
-        1 => selection::predicate_of(lowering, &residual.remove(0), changes)?,
-        _ => selection::predicate_of(lowering, &ir::ObjectFilter::AllOf(residual), changes)?,
+        1 => selection::predicate_of(lowering, &residual.remove(0), changes, spells)?,
+        _ => {
+            let filter = ir::ObjectFilter::AllOf(residual);
+            selection::predicate_of(lowering, &filter, changes, spells)?
+        }
     };
     let types = std::mem::take(&mut atoms.types);
     atoms.relation = Some(StaticObjectRelation::InZones(StaticZoneDomain {
