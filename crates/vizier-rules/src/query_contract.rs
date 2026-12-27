@@ -254,7 +254,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::Int,
             Some(Capability::StateQuery),
         ),
-        QueryKind::ObjectCounterCount | QueryKind::ObjectsAboveSourceByCardTypeCount => (
+        QueryKind::ObjectCounterCount
+        | QueryKind::ObjectsAboveSourceByCardTypeCount
+        | QueryKind::ObjectDirectlyAboveSourceByCardTypeCount => (
             &[ValueType::Target, ValueType::Int],
             ValueType::Int,
             Some(Capability::StateQuery),

@@ -385,6 +385,7 @@ mod held_as_cast;
 pub(crate) use held_as_cast::{MECHANIC as HELD_AS_CAST_MECHANIC, spell_body};
 #[cfg(test)]
 mod granted_trigger_tests;
+mod graveyard_neighbor;
 #[cfg(test)]
 mod graveyard_take_tests;
 mod group;

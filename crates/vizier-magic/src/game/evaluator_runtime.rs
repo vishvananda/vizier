@@ -989,6 +989,7 @@ pub(in crate::game) trait RuntimeQueries {
         &self,
         _source: &TargetRef,
         _permanent_types: &[PermanentType],
+        _next_only: bool,
     ) -> Option<i64> {
         None
     }

@@ -9,6 +9,7 @@ pub(super) fn objects_above_source_in(
     rules: &CharacteristicRules,
     source: &TargetRef,
     permanent_types: &[vizier_content_magic::PermanentType],
+    next_only: bool,
 ) -> Result<i64, super::EngineFault> {
     let TargetRef::Object(source) = source else {
         return Ok(0);
@@ -29,9 +30,17 @@ pub(super) fn objects_above_source_in(
     else {
         return Ok(0);
     };
+    // The nearest card above is the first one toward the top.
+    let reach = if next_only { 1 } else { usize::MAX };
     let candidates = match region.order {
-        RegionOrder::TopAtEnd => &region.loose_objects[position + 1..],
-        RegionOrder::TopAtStart => &region.loose_objects[..position],
+        RegionOrder::TopAtEnd => {
+            let above = &region.loose_objects[position + 1..];
+            &above[..above.len().min(reach)]
+        }
+        RegionOrder::TopAtStart => {
+            let above = &region.loose_objects[..position];
+            &above[above.len().saturating_sub(reach)..]
+        }
         _ => return Ok(0),
     };
     let required = permanent_types
