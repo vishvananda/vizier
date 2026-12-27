@@ -518,7 +518,8 @@ pub(super) fn note_countered(
             ..
         }
     );
-    if exiles && result != u32::MAX && permits_later(result, later) {
+    if exiles && result != u32::MAX && (permits_later(result, later) || casts_later(result, later))
+    {
         scope.countered = Some(Countered {
             result,
             spell: None,
@@ -566,6 +567,33 @@ pub(super) fn permits_later(result: u32, later: &[ir::Instruction]) -> bool {
         instruction.walk(&mut permits);
     }
     permits.1
+}
+
+/// Whether a later instruction casts the card that this one moved, as it
+/// resolves.
+fn casts_later(result: u32, later: &[ir::Instruction]) -> bool {
+    struct Casts(u32, bool);
+    impl Visitor for Casts {
+        fn operation(&mut self, operation: &ir::Operation) -> bool {
+            if let ir::Operation::PlayCards { cards, .. } = operation {
+                self.1 |= moved_by(cards) == Some(self.0);
+            }
+            !self.1
+        }
+    }
+    let mut casts = Casts(result, false);
+    for instruction in later {
+        instruction.walk(&mut casts);
+    }
+    casts.1
+}
+
+/// The card of the spell that was countered into exile, when `cards` names
+/// it. It is empty when the spell was not countered into exile.
+pub(super) fn countered_card(scope: &mut Scope, cards: &ir::ObjectSet) -> Option<Register> {
+    let Countered { result, spell } = scope.countered?;
+    let spell = spell?;
+    (moved_by(cards) == Some(result)).then(|| exiled_successor(scope, spell))
 }
 
 /// What a grant states. The origins are absent where the set of cards alone

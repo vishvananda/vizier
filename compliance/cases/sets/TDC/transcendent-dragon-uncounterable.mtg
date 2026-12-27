@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TDC.transcendent-dragon-uncounterable";
+case = "A spell that cannot be countered is not exiled and is not cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Transcendent Dragon"];
+covers = ["101.2", "701.6a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { green: 2, colorless: 4 };
+  card oracle "e83a629e-2d74-48e2-ad4d-f390067cc51a" as $dragon { owner = A; zone = hand; }
+  card oracle "8c411f4e-a091-447c-9450-d895b10b4985" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; }
+  }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $dragon hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dragon choice 0 = $spell;
+  B pass priority;
+  A pass priority;
+}

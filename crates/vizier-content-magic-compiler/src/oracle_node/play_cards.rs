@@ -635,6 +635,10 @@ fn offered_cards<'a>(
             return revealed;
         }
     }
+    // "Counter target spell ... exile it instead ... you may cast it".
+    if let Some(card) = play_grant::countered_card(scope, cards) {
+        return Ok(card);
+    }
     // "Those cards" of an exile are read where they arrived: the engine leaves
     // out a card that a play can no longer take.
     if !matches!(cards, ir::ObjectSet::One(_))
