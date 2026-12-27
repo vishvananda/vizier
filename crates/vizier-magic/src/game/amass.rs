@@ -237,19 +237,27 @@ fn create_army(
                 Ok(is_army(engine, &current, army))
             })?
         {
-            made = Some(object.id);
+            // The token can enter with counters of this kind already.
+            let held = object
+                .counters
+                .get(&super::PLUS_ONE_PLUS_ONE_COUNTER)
+                .copied()
+                .unwrap_or(GameInt::ZERO);
+            made = Some((object.id, held));
         }
     }
     sink.mutations.append(&mut created);
     // Amass 0 still makes the Army (rule 701.47a).
-    if let Some(token_id) = made
+    if let Some((token_id, held)) = made
         && amount > 0
     {
         sink.mutations.push(MagicEventKind::ObjectCounterChanged {
             object: token_id,
             kind: super::PLUS_ONE_PLUS_ONE_COUNTER,
-            before: GameInt::ZERO,
-            after: GameInt::from(i64::from(amount)),
+            before: held,
+            after: held
+                .checked_add(GameInt::from(i64::from(amount)))
+                .map_err(|_| EngineFault::ProgramEvaluation)?,
             by: None,
         });
     }

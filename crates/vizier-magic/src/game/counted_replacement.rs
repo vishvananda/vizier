@@ -1442,6 +1442,11 @@ fn replace(
         }
     } else if let MagicEventKind::ObjectCreated { object, .. } = event {
         entry_counters(rules, query, object, first)?;
+        // A later event of the batch was planned without the counters that a
+        // rule gives here, so it starts from the number that the token has.
+        for kind in object.counters.keys() {
+            touched.insert(Held::Object(object.id, *kind));
+        }
     } else if let MagicEventKind::ZoneChanged(batch) = event {
         for successor in batch
             .transitions
