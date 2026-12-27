@@ -527,7 +527,6 @@ pub use region_card_selection::{RegionCardSelection, decode_region_card_selectio
 pub use remove_all_counters::{
     is_remove_all_counters_program, remove_all_counters_program, target_remove_all_counters_program,
 };
-pub use rules_text::announced_division_total;
 pub use rules_text::chosen_damage_division;
 pub use rules_text::decode_attacks_self_pump;
 pub use rules_text::decode_bushido;
@@ -554,6 +553,7 @@ pub use rules_text::{
     parse_color_name, parse_mana_kind_name, parse_nonnegative_cardinal,
     validate_rules_text_coverage, variable_maximum_text,
 };
+pub use rules_text::{announced_division_total, divides_counted_total};
 pub use rules_text::{basic_land_type_spelling, color_spelling};
 pub use rules_text::{decode_entry_mill, source_sacrifice_mill_cost};
 pub use rules_text::{

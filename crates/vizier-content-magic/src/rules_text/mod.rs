@@ -289,8 +289,8 @@ mod suspend_render;
 mod target_counter_bundle_render;
 mod target_counter_pair_render;
 mod web_slinging_render;
-pub use numeric_render::announced_division_total;
 pub use numeric_render::decode_chosen_damage_division;
+pub use numeric_render::{announced_division_total, divides_counted_total};
 
 /// The mana kinds in an object-mana-value split, in variable and remainder order.
 #[must_use]

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KTK.abzan-charm-exile";
+case = "The first mode exiles a creature with power three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Abzan Charm"];
+covers = ["700.2a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, green: 1 };
+  mana B = {};
+  card oracle "4137a22c-f793-4e27-a9b2-72740a6e2121" as $charm { owner = A; zone = hand; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $charm choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; };
+  A pass priority;
+  B pass priority;
+}

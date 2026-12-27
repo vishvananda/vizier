@@ -90,6 +90,32 @@ impl ProgramDecoder<'_> {
     /// The group and the total of the damage that the program divides among
     /// the targets of one group.
     fn divided_amount(&self, ability: Register) -> Result<(u32, NumberExpr), RulesTextErrorKind> {
+        let (group, amount) = self.divided_group_amount(ability)?;
+        if matches!(amount, NumberExpr::Constant(value) if crate::counted_division(value)) {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "division of a counted number",
+            ));
+        }
+        Ok((group, amount))
+    }
+
+    /// Whether the program divides all of a number that the announcement
+    /// counts.
+    pub(in crate::rules_text) fn divides_counted_total(&self) -> bool {
+        self.program
+            .parameters
+            .first()
+            .filter(|parameter| parameter.value_type == ValueType::Ability)
+            .and_then(|ability| self.divided_group_amount(*ability).ok())
+            .is_some_and(|(_, amount)| {
+                amount == NumberExpr::Constant(crate::COUNTED_DIVISION_TOTAL)
+            })
+    }
+
+    fn divided_group_amount(
+        &self,
+        ability: Register,
+    ) -> Result<(u32, NumberExpr), RulesTextErrorKind> {
         let group = self
             .program
             .operations
@@ -126,13 +152,7 @@ impl ProgramDecoder<'_> {
             .ok_or(RulesTextErrorKind::InvalidProgramShape(
                 "divided-damage group id",
             ))?;
-        let amount = self.number_expression(amount)?;
-        if matches!(amount, NumberExpr::Constant(value) if crate::counted_division(value)) {
-            return Err(RulesTextErrorKind::InvalidProgramShape(
-                "division of a counted number",
-            ));
-        }
-        Ok((group_id, amount))
+        Ok((group_id, self.number_expression(amount)?))
     }
 
     /// The total that the announcement of this program divides (rule 601.2d).
