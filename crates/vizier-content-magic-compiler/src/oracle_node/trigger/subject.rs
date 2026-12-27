@@ -298,6 +298,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
         | ObjectPredicate::Tapped
         // Last known information keeps the identity of the object.
         | ObjectPredicate::SameObject(_)
@@ -313,9 +314,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::State(fact) => (!fact.last_known()).then(|| state_gap(*fact)),
         ObjectPredicate::HasCardNameInput(_) => Some("last known chosen card name"),
         ObjectPredicate::AttackingPlayer { .. } => Some("last known attack"),
-        ObjectPredicate::Blocking | ObjectPredicate::BlockRelation { .. } => {
-            Some("last known block")
-        }
+        ObjectPredicate::BlockRelation { .. } => Some("last known block"),
         ObjectPredicate::AttachedTo(_) | ObjectPredicate::AttachedToPlayer { .. } => {
             Some("last known attachment")
         }

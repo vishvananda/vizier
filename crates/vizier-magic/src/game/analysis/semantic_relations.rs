@@ -107,5 +107,6 @@ pub(super) const fn kind_order(kind: crate::state::RelationKind) -> u8 {
         RelationKind::CombatOpponent => 5,
         RelationKind::CombatBandmate => 6,
         RelationKind::CombatAttacking => 7,
+        RelationKind::CombatBlocking => 8,
     }
 }

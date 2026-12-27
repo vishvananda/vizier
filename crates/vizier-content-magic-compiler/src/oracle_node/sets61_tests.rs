@@ -30,7 +30,7 @@ fn a_damaged_death_observer_tests_the_creature_as_it_was() {
         "Whenever a creature with flying dealt damage by this creature this turn dies, put \
          a +1/+1 counter on this creature."
     ));
-    assert!(!compiles(
+    assert!(compiles(
         "Whenever a blocking creature dealt damage by this creature this turn dies, put a \
          +1/+1 counter on this creature."
     ));
@@ -47,5 +47,18 @@ fn a_discard_observer_reads_a_printed_keyword_family() {
     assert!(compiles(
         "Whenever you discard a Spirit card or a card with disturb, put a +1/+1 counter \
          on this creature."
+    ));
+}
+
+/// Last known information keeps that a creature was blocking (rules 509.1g
+/// and 603.10a). It does not keep the block pairs.
+#[test]
+fn a_departed_creature_answers_whether_it_was_blocking() {
+    assert!(compiles(
+        "When this creature dies, if it wasn't blocking, draw a card."
+    ));
+    assert!(compiles(
+        "Whenever an attacking creature you control or a blocking creature an opponent \
+         controls dies, draw a card."
     ));
 }

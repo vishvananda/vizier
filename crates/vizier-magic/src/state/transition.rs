@@ -857,7 +857,7 @@ pub(crate) fn relation_snapshots(state: &MagicState, object: ObjectId) -> Vec<Re
 }
 
 /// The relations that last known information keeps: those of the object now,
-/// and the player that it was attacking.
+/// the player that it was attacking and whether it was blocking.
 pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<RelationSnapshot> {
     let mut snapshots = relation_snapshots(state, object);
     let attacked = state
@@ -876,7 +876,28 @@ pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<
         from: RelationEndpoint::Object(object),
         to: RelationEndpoint::Player(player),
     }));
+    snapshots.extend(blocking_snapshot(state, object));
     snapshots
+}
+
+fn blocking_snapshot(state: &MagicState, object: ObjectId) -> Option<RelationSnapshot> {
+    let found = state.objects().get(object)?;
+    let super::ObjectRole::Permanent(permanent) = &found.role else {
+        return None;
+    };
+    let blocks = state
+        .instances
+        .get(found.game)?
+        .flows
+        .iter()
+        .filter_map(|(_, flow)| flow.combat.as_ref())
+        .flat_map(|combat| combat.blockers.iter())
+        .any(|assignment| assignment.blocker == object);
+    blocks.then_some(RelationSnapshot {
+        kind: super::RelationKind::CombatBlocking,
+        from: RelationEndpoint::Object(object),
+        to: RelationEndpoint::Player(permanent.base_controller),
+    })
 }
 
 fn relation_touches(relation: &super::RelationState, object: ObjectId) -> bool {
