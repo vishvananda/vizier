@@ -1376,8 +1376,9 @@ fn stage_boundary_events_with_buffer(
         for mutation in inherent.into_iter().rev() {
             remaining.push_front(mutation);
         }
-        let tap_removals =
+        let mut tap_removals =
             boundary_work::observe_permanent_tap(transaction.state(), context, &event)?;
+        remove_after_creations(&mut remaining, &mut tap_removals);
         boundary_work::observe_land_play(transaction.state(), context, &event, &events)?;
         boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
         let mut release_parent = Some(
@@ -1663,6 +1664,24 @@ fn stage_phasing_releases(
         )?;
     }
     Ok(())
+}
+
+/// A watch that has fired leaves after the effects that the same changes
+/// create: their identities are allocated before the first change.
+fn remove_after_creations(
+    remaining: &mut VecDeque<MagicEventKind>,
+    removals: &mut Vec<MagicEventKind>,
+) {
+    if removals.is_empty() {
+        return;
+    }
+    let creation = |kind: &MagicEventKind| matches!(kind, MagicEventKind::EffectCreated(_));
+    let Some(last) = remaining.iter().rposition(creation) else {
+        return;
+    };
+    for (offset, removal) in removals.drain(..).enumerate() {
+        remaining.insert(last + 1 + offset, removal);
+    }
 }
 
 /// Stages an observation's removals after the release chain and advances the
