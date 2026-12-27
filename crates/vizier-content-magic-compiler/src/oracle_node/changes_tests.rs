@@ -161,11 +161,6 @@ fn changes_that_no_engine_part_holds_refuse() {
             "Enchantment",
             "{1}: Choose a creature type other than Goblin. Target creature becomes that type until end of turn.",
         ),
-        // No effect adds a chosen type to the other types.
-        (
-            "Creature — Bird",
-            "{T}: Choose a creature type. Target creature becomes that type in addition to its other types until end of turn.",
-        ),
         // A cost change holds one constant amount.
         (
             "Enchantment",

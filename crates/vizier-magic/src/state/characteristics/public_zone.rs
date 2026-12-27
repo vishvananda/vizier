@@ -431,6 +431,7 @@ fn perform(
         | StaticOperation::AddManaOnTap { .. }
         | StaticOperation::SetCapturedController { .. }
         | StaticOperation::SetCapturedCreatureType { .. }
+        | StaticOperation::AddCapturedSubtype { .. }
         | StaticOperation::ChangeCapturedCardTypes { .. }
         | StaticOperation::SetCapturedBasePowerToughnessToManaValue { .. }
         | StaticOperation::AuraAttachmentRestriction { .. }

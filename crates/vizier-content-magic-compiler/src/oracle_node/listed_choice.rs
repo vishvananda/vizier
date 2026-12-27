@@ -515,13 +515,6 @@ pub(super) fn chosen_type(
             ));
         }
     };
-    let gap = match mode {
-        ir::ChangeMode::Set => None,
-        ir::ChangeMode::Add => Some("chosen type in addition to the other types"),
-    };
-    if let Some(gap) = gap {
-        return Err(lowering.refuse("Change", change, NodeCapability::Engine(gap)));
-    }
     let Some(answer) = answer else {
         return Err(lowering.refuse(
             "Change",
@@ -530,6 +523,10 @@ pub(super) fn chosen_type(
         ));
     };
     read(scope, answer);
+    let contribution = match mode {
+        ir::ChangeMode::Set => contribution,
+        ir::ChangeMode::Add => ContributionKind::AddChosenSubtype,
+    };
     Ok((contribution, answer))
 }
 

@@ -114,10 +114,13 @@ pub enum ContributionKind {
     /// The activated abilities of the selected objects, each usable once
     /// each turn.
     GrantOnceActivatedAbilitiesFromSet,
+    /// The affected object gains the creature type or the basic land type
+    /// that its creation captured, and keeps its other types (rule 205.1b).
+    AddChosenSubtype,
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -182,6 +185,7 @@ impl ContributionKind {
         Self::SetCreatureTypesFromSet,
         Self::GrantNonManaActivatedAbilitiesFromSet,
         Self::GrantOnceActivatedAbilitiesFromSet,
+        Self::AddChosenSubtype,
     ];
 
     #[must_use]
@@ -251,6 +255,7 @@ impl ContributionKind {
             Self::SetCreatureTypesFromSet => 59,
             Self::GrantNonManaActivatedAbilitiesFromSet => 60,
             Self::GrantOnceActivatedAbilitiesFromSet => 61,
+            Self::AddChosenSubtype => 182,
         }
     }
 
@@ -321,6 +326,7 @@ impl ContributionKind {
             59 => Some(Self::SetCreatureTypesFromSet),
             60 => Some(Self::GrantNonManaActivatedAbilitiesFromSet),
             61 => Some(Self::GrantOnceActivatedAbilitiesFromSet),
+            182 => Some(Self::AddChosenSubtype),
             _ => None,
         }
     }
@@ -383,7 +389,8 @@ impl ContributionKind {
             | Self::GrantActivatedAbilitiesFromCraftedExile
             | Self::SetControllerToMonarch
             | Self::SwitchPowerToughness
-            | Self::SetChosenBasicLandType => &[],
+            | Self::SetChosenBasicLandType
+            | Self::AddChosenSubtype => &[],
             Self::GrantAbility | Self::GrantAbilityInstance => &[ValueType::Int, ValueType::Bool],
             Self::ProtectionFromColor | Self::AnimateNoncreatureArtifactManaValue => {
                 &[ValueType::Int, ValueType::Bool]

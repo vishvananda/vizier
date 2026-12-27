@@ -799,6 +799,12 @@ pub enum StaticOperation {
         target_capture: u16,
         subtype_capture: u16,
     },
+    /// The recipient gains the captured creature type or basic land type and
+    /// keeps its other types (rule 205.1b).
+    AddCapturedSubtype {
+        target_capture: u16,
+        subtype_capture: u16,
+    },
     ChangeCapturedCardTypes {
         target_capture: u16,
         card_types: [Option<PermanentType>; 4],

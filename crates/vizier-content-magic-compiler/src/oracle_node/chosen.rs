@@ -797,7 +797,18 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
                     change,
                     ir::Change::ChosenType {
                         kind: ir::ValueKind::CreatureType,
+                        ..
+                    }
+                )
+            });
+            // A type that stays beside the printed ones has no program of
+            // its own.
+            let replaces_type = effect.changes.iter().any(|change| {
+                matches!(
+                    change,
+                    ir::Change::ChosenType {
                         mode: ir::ChangeMode::Set,
+                        ..
                     }
                 )
             });
@@ -811,7 +822,7 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
                 && scope.resolution == Resolution::Activated
                 && matches!(effect.duration, ir::Duration::EndOfTurn)
                 && effect.changes.len() == 1
-                && changes_type
+                && replaces_type
                 && !scope.bindings.announces()
                 && matches!(
                     objects,
