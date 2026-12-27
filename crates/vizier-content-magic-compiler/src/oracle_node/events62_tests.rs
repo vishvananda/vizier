@@ -42,3 +42,15 @@ fn a_death_trigger_pays_with_the_card_and_copies_the_creature() {
         "Whenever another nontoken creature you control dies, you may pay 2 life and exile it. If you do, create a token that's a copy of that creature, except it's 1/1 and has toxic 1."
     ));
 }
+
+#[test]
+fn a_first_act_of_a_turn_counts_the_player_who_acts() {
+    assert!(admitted(
+        "Creature",
+        "Whenever an opponent loses life for the first time during each of their turns, put a +1/+1 counter on this creature and draw a card."
+    ));
+    assert!(admitted(
+        "Creature",
+        "Whenever you gain life for the first time during each of your turns, create a 1/1 white Cat creature token."
+    ));
+}

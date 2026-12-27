@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.FDN.cat-collector-other-turn";
+case = "Cast during the turn of another player it still makes a Food, and a life gain then creates no Cat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Cat Collector"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "52f1b5a4-62ff-44de-80da-503d4e52d312" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; }
+}
+
+actions {
+  B pass priority;
+  A activate $p1 ability printed 1;
+  A activate $p2 ability printed 1;
+  A activate $p3 ability printed 1;
+  A cast $card;
+  B pass priority;
+  A activate $g1 ability printed 1;
+}
