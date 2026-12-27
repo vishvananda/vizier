@@ -1,8 +1,24 @@
 //! Magic's active-source and controller qualification for larger life gains.
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{ObjectRole, ZoneKind};
-use vizier_content_magic::StaticRestriction;
+use vizier_content_magic::{AbilityDefinition, StaticRestriction};
 use vizier_core::PlayerId;
+
+/// Whether the ability changes how much life a player gains. Only then is its
+/// condition a static guard: a triggered ability keeps its own condition in
+/// the same place, and that program needs the event.
+fn states_a_larger_gain(query: RulesQuery<'_>, ability: &AbilityDefinition) -> bool {
+    query
+        .pack
+        .ability_static_restrictions(ability)
+        .any(|(_, restriction)| {
+            matches!(
+                restriction,
+                StaticRestriction::IncreaseLifeGain { .. }
+                    | StaticRestriction::MultiplyLifeGain { .. }
+            )
+        })
+}
 
 pub(super) fn amount(
     query: RulesQuery<'_>,
@@ -35,6 +51,11 @@ pub(super) fn amount(
             .iter()
             .filter_map(|id| query.pack.catalog().ability(*id))
         {
+            if !states_a_larger_gain(query, ability)
+                || !query.static_guard_holds(*source, ability.programs.condition)?
+            {
+                continue;
+            }
             for (_, restriction) in query.pack.ability_static_restrictions(ability) {
                 if let StaticRestriction::IncreaseLifeGain { amount } = restriction {
                     increases.push(*amount);

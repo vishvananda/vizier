@@ -320,7 +320,10 @@ fn restriction_place(
         | R::MaximumHandSize { .. }
         // The engine asks the guard of the ability that states it.
         | R::ReplaceGameLossWithBody
-        | R::ReplaceActionWithBody { .. } => on_ability(effects.is_empty()),
+        | R::ReplaceActionWithBody { .. }
+        // "While you have 5 or less life, you gain twice that much".
+        | R::IncreaseLifeGain { .. }
+        | R::MultiplyLifeGain { .. } => on_ability(effects.is_empty()),
         R::DoesNotUntapDuringControllersUntapStep { subject } => on_ability(matches!(
             (subject, effects),
             (
@@ -383,9 +386,7 @@ fn restriction_place(
         | R::RevealFirstDraw { .. }
         | R::ReplaceDrawWithRevealTopCreature
         | R::RevealedDrawDeniableForLife { .. } => Err("guarded turn or draw rule"),
-        R::IncreaseLifeGain { .. }
-        | R::MultiplyLifeGain { .. }
-        | R::CantLoseForLifeTotal
+        R::CantLoseForLifeTotal
         | R::PlayersCantGainLife
         | R::ReplaceLifeGainWithDraw => Err("guarded life rule"),
         R::PlayWithHandRevealed
