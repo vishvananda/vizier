@@ -830,7 +830,7 @@ impl MagicEngine {
             .location;
         let additional_cost_count = self
             .additional_costs_for_subject(subject, choices)
-            .map_or(0, |costs| costs.len());
+            .map_or(0, |costs| object_cost_groups(&costs));
         let Some(locked_cost) = self.locked_cast_cost(
             subject,
             choices,
@@ -1652,6 +1652,22 @@ impl MagicEngine {
 
 #[path = "actions_helpers.rs"]
 mod helpers;
+/// The groups of objects that a payment of `costs` records. Counters that
+/// leave a permanent are none beside the other parts of a list.
+fn object_cost_groups(costs: &[vizier_content_magic::AdditionalCostDefinition]) -> usize {
+    let alone = costs.len() == 1;
+    costs
+        .iter()
+        .filter(|cost| {
+            alone
+                || !matches!(
+                    cost,
+                    vizier_content_magic::AdditionalCostDefinition::RemoveAnyCounters { .. }
+                )
+        })
+        .count()
+}
+
 #[allow(
     clippy::wildcard_imports,
     reason = "the private action shard preserves established game-module entry points"

@@ -439,6 +439,16 @@ fn resource_is_payable(
         AdditionalCostDefinition::PayLife(amount) => {
             life::satisfied(engine, player, subject, amount, choices)
         }
+        // The payer names these counters while other parts are chosen.
+        cost @ AdditionalCostDefinition::RemoveAnyCounters { .. } => {
+            super::any_counters::has_capacity(
+                engine,
+                player,
+                subject,
+                cost,
+                choices.counter_picks(),
+            )
+        }
         cost => resource_mutations(
             engine,
             player,
@@ -528,6 +538,17 @@ fn resource_mutations(
             }
         }
         AdditionalCostDefinition::Flash(_) | AdditionalCostDefinition::Waterbend(_) => {}
+        cost @ AdditionalCostDefinition::RemoveAnyCounters { .. } => {
+            super::any_counters::append(
+                engine,
+                player,
+                subject,
+                cost,
+                choices.counter_picks(),
+                &prior,
+                mutations,
+            )?;
+        }
         AdditionalCostDefinition::SacrificePermanent(_)
         | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
         | AdditionalCostDefinition::SacrificeTokenSubtype(_)
@@ -572,7 +593,6 @@ fn resource_mutations(
         | AdditionalCostDefinition::DiscardHand
         | AdditionalCostDefinition::Alternatives { .. }
         | AdditionalCostDefinition::RemoveCountersExact { .. }
-        | AdditionalCostDefinition::RemoveAnyCounters { .. }
         | AdditionalCostDefinition::TapAttachedPermanent
         | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
         | AdditionalCostDefinition::BlightX
@@ -597,6 +617,16 @@ pub(super) fn satisfied(
     list(costs).is_some_and(|list| {
         choices.ordered_objects.len() == list.slots.len()
             && prefix_is_legal(engine, player, subject, &list, choices)
+            && list.costs.iter().all(|cost| {
+                !matches!(cost, AdditionalCostDefinition::RemoveAnyCounters { .. })
+                    || super::any_counters::satisfied(
+                        engine,
+                        player,
+                        subject,
+                        cost,
+                        choices.counter_picks(),
+                    )
+            })
     })
 }
 

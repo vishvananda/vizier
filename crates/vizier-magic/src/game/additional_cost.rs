@@ -1766,15 +1766,13 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
     ) -> Vec<crate::state::CounterPick> {
-        match self
-            .additional_costs_for_subject(subject, choices)
-            .as_deref()
-        {
-            Some([cost]) => {
+        self.additional_costs_for_subject(subject, choices)
+            .iter()
+            .flatten()
+            .find(|cost| matches!(cost, AdditionalCostDefinition::RemoveAnyCounters { .. }))
+            .map_or_else(Vec::new, |cost| {
                 any_counters::offers(self, player, subject, cost, choices.counter_picks())
-            }
-            Some(_) | None => Vec::new(),
-        }
+            })
     }
 
     /// The counter picks that complete a payment without a choice.
@@ -1784,14 +1782,12 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
     ) -> Vec<crate::state::CounterPick> {
-        match self
-            .additional_costs_for_subject(subject, choices)
-            .as_deref()
-        {
-            Some([cost]) => {
+        self.additional_costs_for_subject(subject, choices)
+            .iter()
+            .flatten()
+            .find(|cost| matches!(cost, AdditionalCostDefinition::RemoveAnyCounters { .. }))
+            .map_or_else(Vec::new, |cost| {
                 any_counters::forced(self, player, subject, cost, choices.counter_picks())
-            }
-            Some(_) | None => Vec::new(),
-        }
+            })
     }
 }
