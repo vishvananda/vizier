@@ -1,0 +1,71 @@
+compliance = 5;
+id = "set.KLD.midnight-oil";
+case = "Midnight Oil makes the maximum hand size its hour counters and each discard costs life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Midnight Oil"];
+covers = ["122.1", "402.2", "514.1", "514.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "26bfc19c-8122-4e95-9a62-2b5418429db2" as $oil { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a7 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a8 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; }
+}
+
+actions {
+  A cast $oil;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $oil choice 0 = [$a1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $oil choice 0 = [$a2, $a3, $a4, $a5];
+  A choose for $oil choice 0 = ordered [1, 2, 3, 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

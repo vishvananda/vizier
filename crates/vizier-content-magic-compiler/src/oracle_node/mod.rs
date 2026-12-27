@@ -202,6 +202,7 @@ mod gram56_tests;
 #[cfg(test)]
 mod gram57_tests;
 mod granted_static;
+mod hand_size_rule;
 #[cfg(test)]
 mod hand_symbols_tests;
 mod heist;
@@ -1425,6 +1426,8 @@ mod rules54_tests;
 mod rules55_tests;
 #[cfg(test)]
 mod rules56_tests;
+#[cfg(test)]
+mod rules57_tests;
 #[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]
