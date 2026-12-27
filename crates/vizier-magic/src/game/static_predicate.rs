@@ -493,6 +493,10 @@ impl RuntimeQueries for LayerView<'_> {
                 .filter(|kind| current.type_line.subtypes.contains(kind))
                 .map(|kind| QualityValue::CreatureType(*kind))
                 .collect(),
+            ObjectQuality::ColorSet => vec![QualityValue::ColorSet(current.colors.bits())],
+            ObjectQuality::CardTypeSet => {
+                vec![QualityValue::card_type_set(&current.type_line.card_types)?]
+            }
             ObjectQuality::CounterKind => return None,
         })
     }

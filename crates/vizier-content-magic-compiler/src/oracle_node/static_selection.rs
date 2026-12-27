@@ -662,8 +662,12 @@ fn readable(
             }
             match quality {
                 SharedQuality::Of(ObjectQuality::Name) => TEXT,
-                SharedQuality::Of(ObjectQuality::Color) => COLOR,
-                SharedQuality::Of(ObjectQuality::CardType | ObjectQuality::CreatureType)
+                SharedQuality::Of(ObjectQuality::Color | ObjectQuality::ColorSet) => COLOR,
+                SharedQuality::Of(
+                    ObjectQuality::CardType
+                    | ObjectQuality::CreatureType
+                    | ObjectQuality::CardTypeSet,
+                )
                 | SharedQuality::CardTypeAmong(_) => TYPE_LAYER,
                 SharedQuality::Of(ObjectQuality::CounterKind) => return Err(UNSUPPORTED),
             }
