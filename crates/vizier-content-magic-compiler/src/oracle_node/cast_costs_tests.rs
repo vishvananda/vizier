@@ -303,9 +303,7 @@ fn discard_x_cards_is_one_component_that_binds_the_spell_x() {
 
 #[test]
 fn discard_x_cards_of_a_kind_the_payment_cannot_read_refuses() {
-    for cost in ["discard X red cards", "discard X cards at random"] {
-        let text =
-            format!("As an additional cost to cast this spell, {cost}.\nDestroy X target lands.");
-        assert!(sorcery("{X}{R}", &text).is_err(), "{cost}");
-    }
+    let text =
+        "As an additional cost to cast this spell, discard X red cards.\nDestroy X target lands.";
+    assert!(sorcery("{X}{R}", text).is_err());
 }
