@@ -10,7 +10,7 @@ use vizier_rules::{
     SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells, history_predicate,
 };
 
-use super::prohibition::{described, prohibited};
+use super::prohibition::{described_for, prohibited};
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
 use crate::oracle_node::mechanic_cast;
@@ -203,7 +203,10 @@ pub(super) fn lower(
         ));
     };
     let mut scope = Scope::default();
-    let (predicate, inputs) = described(lowering, &mut scope, &spells, |lowering| {
+    let reads_it = |predicate: &_| {
+        vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
+    };
+    let (predicate, inputs) = described_for(lowering, &mut scope, &spells, reads_it, |lowering| {
         refuse(lowering, rule, "no granted spell ability reads this filter")
     })?;
     // A recorded cast keeps fewer facts than the spell that is cast. It keeps
@@ -429,7 +432,11 @@ pub(in crate::oracle_node) fn lower_set(
         )
     };
     let mut scope = Scope::default();
-    let (predicate, inputs) = match described(lowering, &mut scope, &spells, refuse) {
+    let reads_it = |predicate: &_| {
+        vizier_content_magic::granted_spell_predicate_is_supported(predicate, &changes)
+    };
+    let described = described_for(lowering, &mut scope, &spells, reads_it, refuse);
+    let (predicate, inputs) = match described {
         Ok(described) => described,
         Err(refused) => return Some(Err(refused)),
     };

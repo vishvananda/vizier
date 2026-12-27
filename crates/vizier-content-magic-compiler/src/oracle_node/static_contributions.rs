@@ -367,7 +367,13 @@ pub(super) fn selected(
                     ..Atoms::default()
                 },
             );
-    if by_state && (pump.is_some() || !state_permanents) {
+    // Being a commander is no characteristic (rule 903.3), so power and
+    // toughness can follow that state.
+    let commanders = selector.object_filter
+        == Some(vizier_content_magic::StaticObjectFilter::State(
+            vizier_rules::ObjectStateFact::Commander,
+        ));
+    if by_state && (pump.is_some() && !commanders || !state_permanents) {
         let gap = "pump or nonpermanent group that is selected by state";
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Engine(gap)));
     }
@@ -385,7 +391,7 @@ pub(super) fn selected(
             || selector.object_relation == StaticObjectRelation::ChosenColor
             || other_controlled_permanents
             || countered_permanents
-            || state_permanents);
+            || state_permanents && pump.is_none());
     let keyword_only = pump.is_none();
     let pump = if bare { None } else { pump.or(Some((0, 0))) };
     contributions(&mut emitter, pump, &keywords);

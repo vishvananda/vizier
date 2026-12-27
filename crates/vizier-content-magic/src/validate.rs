@@ -1088,6 +1088,9 @@ fn valid_untyped_selected_effects(
     })
 }
 
+const COMMANDERS: crate::StaticObjectFilter =
+    crate::StaticObjectFilter::State(vizier_rules::ObjectStateFact::Commander);
+
 /// A selection by a state alone names permanents of every card type. It
 /// changes only what each permanent can have: keywords, supertypes, colors,
 /// card types and limits on the creatures that can block it (rule 509.1b).
@@ -1115,6 +1118,13 @@ fn valid_state_selection(
             !operations.is_empty()
                 && operations.iter().all(|operation| {
                     changes_shared_characteristic(operation)
+                        // Being a commander is no characteristic (rule
+                        // 903.3), so power and toughness can select by it.
+                        || selector.object_filter == Some(COMMANDERS)
+                            && matches!(
+                                operation,
+                                crate::StaticOperation::ModifyPowerToughness { .. }
+                            )
                         || matches!(
                             operation,
                             crate::StaticOperation::GrantSelectedKeyword(_)
