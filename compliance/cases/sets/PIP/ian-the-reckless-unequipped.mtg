@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PIP.ian-the-reckless-unequipped";
+case = "Ian is no longer modified as his ability resolves, so nobody is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "0727ce6a-aae2-4ddc-9e6c-b18011c5bd37" as $ian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $bone ability printed 2 targeting $ian;
+  A attack [$ian] at B hold;
+  A choose for $ian choice 0 = B;
+  A pass priority;
+  B cast $dis targeting $bone hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

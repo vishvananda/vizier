@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH3.birthing-ritual-clone";
+case = "A sacrificed Clone of Serra Angel gives X of six, and a Craw Wurm enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Birthing Ritual"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "37a5ab64-12e4-4aad-9a09-46a26fe9953b" as $ritual { owner = A; controller = A; zone = battlefield; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $angel;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ritual choice 0 = true;
+  A choose for $ritual choice 0 = $clone;
+  A choose for $ritual choice 0 = [$wurm];
+}

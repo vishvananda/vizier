@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EVE.hotheaded-giant-double-major";
+case = "The token of a copied Hotheaded Giant has no counters, and the Giant that was cast enters with two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3, green: 1, blue: 1 };
+  mana B = {};
+  card oracle "f90b2cc6-9edb-4666-849a-7c1f6d669daa" as $card { owner = A; zone = hand;  }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card hold;
+  A cast $dm targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

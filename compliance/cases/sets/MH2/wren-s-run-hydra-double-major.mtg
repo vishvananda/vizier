@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.wren-s-run-hydra-double-major";
+case = "The token that a Double Major makes of the Hydra spell enters with X counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Wren's Run Hydra"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, blue: 1 };
+  card oracle "a2196bc3-2fe6-49d4-8c79-d6beb3d6c5d8" as $hydra { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $dm { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A cast $hydra hold choosing { variable x = 3; };
+  A cast $dm targeting $hydra;
+}

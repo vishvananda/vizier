@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M3C.hourglass-of-the-lost-clone";
+case = "A Clone cannot copy the creature that returns together with it and dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Hourglass of the Lost"];
+covers = ["614.12", "704.5f"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf89bd6d-aa6c-4fd8-9278-151529ab0e62" as $glass { owner = A; controller = A; zone = battlefield; counters = {"time": 4}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = graveyard; }
+}
+actions {
+  A activate $glass ability printed 2 choosing { variable x = 4; };
+}

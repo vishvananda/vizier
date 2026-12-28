@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SLD.jurin-leading-the-charge-two-players-attacked";
+case = "Each attacker counts the creatures of the player whom it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "de384867-8bb4-4edf-b542-970538718fdd" as $j { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$j -> B, $bear -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

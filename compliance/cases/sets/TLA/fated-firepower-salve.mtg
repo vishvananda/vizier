@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.fated-firepower-salve";
+case = "The damaged player applies Fated Firepower before the prevention of Healing Salve and takes 1 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Fated Firepower"];
+covers = ["616.1", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { white: 1 };
+  card oracle "13daa21c-278d-45bd-9a6e-a77d6a558453" as $ff { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fire": 2}; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $shock targeting B;
+  B choose for $ff choice 0 = 2;
+}

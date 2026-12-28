@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.navigator-s-compass-blood-moon";
+case = "A land under Blood Moon that becomes an Island too taps for blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Navigator's Compass"];
+covers = ["613.1d", "613.7", "305.6"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c994e148-1bb5-4113-a9f2-73e6dab8f72d" as $compass { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94fac5fe-97d5-4c12-a80c-8efff9d853ae" as $moon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6587a463-a108-4854-b6d1-944e89b8c8a4" as $wf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sail { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $compass ability printed 2 targeting $wf;
+  A choose for $compass choice 0 = Island;
+  A cast $sail;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C21.sapling-of-colfenor-cda";
+case = "A revealed Scion of the Wild counts creatures in the library, and the doubled life gain leaves a gain of three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Sapling of Colfenor"];
+covers = ["604.3", "614.1a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0c1e2bb8-0629-466c-b435-c4c71cdc755d" as $sap { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $rhox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "8aaa2217-012e-4e34-ba44-4986d7ee9ece" as $scion; }
+}
+
+actions {
+  A attack [$sap] at B hold;
+  A pass priority;
+  B pass priority;
+}

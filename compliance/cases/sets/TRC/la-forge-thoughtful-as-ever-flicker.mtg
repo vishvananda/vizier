@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.la-forge-thoughtful-as-ever-flicker";
+case = "A countered creature that is taken counts and one that was flickered does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "La Forge, Thoughtful as Ever"];
+covers = ["400.7", "122.6"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 4, white: 1 };
+  mana B = {};
+  card oracle "d5e2ca35-053e-4155-97e7-73f75ae87d52" as $forge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "91edf44a-0f46-4936-909a-934e2c4fe176" as $g1 { owner = A; zone = hand; }
+  card oracle "91edf44a-0f46-4936-909a-934e2c4fe176" as $g2 { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = A; zone = hand; }
+}
+actions {
+  A activate $g1 ability printed 2 targeting $mine;
+  A cast $shift targeting $mine;
+  A activate $g2 ability printed 2 targeting $theirs;
+  A cast $treason targeting $theirs;
+  A activate $forge ability printed 1;
+}

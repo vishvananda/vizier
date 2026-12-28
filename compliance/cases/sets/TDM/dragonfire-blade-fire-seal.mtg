@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.dragonfire-blade-fire-seal";
+case = "Seal of Fire of the opponent cannot target the creature equipped with Dragonfire Blade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "e809b847-b712-4558-95ea-9bb7356cde91" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $b ability printed 2 targeting $bear;
+  A pass priority;
+  B activate $seal ability printed 1 targeting $bear;
+}

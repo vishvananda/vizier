@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.THB.skophos-maze-warden-copied";
+case = "A copy of the Labyrinth ability targets the creature again and the Warden fights it twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Skophos Maze-Warden"];
+covers = ["707.10", "701.14a", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7d9b7fca-9514-4aea-be51-b6c8debb3de4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9ec5a487-d8ed-459a-8f58-56f6e9a2dfe8" as $lab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $lith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $ox { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B attack [$ox] at A hold;
+  B pass priority;
+  A activate $lab ability printed 2 hold targeting $ox;
+  A activate $lith ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $lith choice 0 = [$ox];
+  B pass priority; A pass priority;
+  A choose for $w choice 0 = true;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $w choice 0 = true;
+}

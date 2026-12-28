@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LGN.mistform-sliver-changeling";
+case = "A changeling of the opponent is a Sliver and has the ability, which its controller activates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Mistform Sliver"];
+covers = ["702.73a", "602.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "d29f59a4-b956-40e0-acd4-c2560e538baf" as $mist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $ch { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $ch ability granted $mist slot 1;
+  B choose for $ch choice 0 = Goblin;
+}

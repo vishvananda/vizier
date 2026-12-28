@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.THB.heliod-s-punishment-later-of-two";
+case = "With two Punishments the creature uses the ability that the later one gives, and only the later one loses a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Heliod's Punishment"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "ac5d5133-6f5c-43b7-82da-24802246e5a4" as $first { owner = A; zone = hand; }
+  card oracle "ac5d5133-6f5c-43b7-82da-24802246e5a4" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $second targeting $bear;
+  A pass priority;
+  B activate $bear ability printed 1;
+}

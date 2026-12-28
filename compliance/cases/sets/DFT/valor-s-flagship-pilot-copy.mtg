@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.valor-s-flagship-pilot-copy";
+case = "A token copy of a Pilot crews a Vehicle with crew three by itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Valor's Flagship"];
+covers = ["707.2", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a3023de2-61e7-4f46-aa4a-09d08ee7d939" as $card { owner = A; zone = hand; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $sent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { variable x = 1; discard = $card; };
+  A cast $cc targeting $created_token_1;
+  A activate $sent ability printed 1 choosing { sacrifice = $created_token_2; };
+}

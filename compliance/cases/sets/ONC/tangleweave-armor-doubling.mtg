@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONC.tangleweave-armor-doubling";
+case = "With Doubling Season two Germs are made and only the equipped one lives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Tangleweave Armor"];
+covers = ["702.92a", "704.5f"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b9cec31a-9891-414f-b528-954612168832" as $armor { owner = A; zone = hand; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $ds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; zone = command; commander = A; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; }
+}
+
+actions {
+  A cast $armor;
+}

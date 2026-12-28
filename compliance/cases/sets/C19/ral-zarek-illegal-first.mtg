@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C19.ral-zarek-illegal-first";
+case = "The second permanent is still untapped when the first target has returned to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Ral Zarek"];
+covers = ["608.2b"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "75ed6946-e7b1-4bf8-a05c-62a2ba5a6c79" as $ral { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = B; zone = hand; }
+}
+actions {
+  A activate $ral ability printed 1 hold choosing { target_group 1 = [$first]; target_group 2 = [$second]; };
+  A pass priority;
+  B cast $u targeting $first;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.riveteers-ascendancy-clone";
+case = "A sacrificed Clone of Serra Angel counts with mana value five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Riveteers Ascendancy"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "71f3168d-9eeb-4570-8437-a3ffc39667e9" as $riv { owner = A; controller = A; zone = battlefield; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $angel;
+  A activate $seer ability printed 1 hold choosing { sacrifice = $clone; };
+  A choose for $riv choice 0 = [$giant];
+  A pass priority; B pass priority;
+  A choose for $riv choice 0 = true;
+}

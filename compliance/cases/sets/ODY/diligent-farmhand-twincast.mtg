@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.diligent-farmhand-twincast";
+case = "A copy of Muscle Burst counts the Farmhand in a graveyard as the original does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Diligent Farmhand"];
+covers = ["707.10", "201.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "97487ea5-2bbd-4ef6-a870-7e9f2db5e5e0" as $mb { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.graveyard bottom_to_top { card oracle "5f6aa548-0ab3-451f-b291-10cac3f3ea1a" as $f; }
+}
+
+actions {
+  A cast $mb hold targeting $bear;
+  A cast $tw hold targeting $mb;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

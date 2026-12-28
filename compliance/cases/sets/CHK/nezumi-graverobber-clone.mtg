@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.nezumi-graverobber-clone";
+case = "A Clone of the flipped Nighteyes is an unflipped Nezumi Graverobber";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Nezumi Graverobber // Nighteyes the Desecrator"];
+covers = ["710.2", "707.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1373fa8d-0a39-4451-a482-ce2071438dc8" as $rat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; }
+}
+
+actions {
+  A activate $rat ability printed 1 targeting $b;
+  A cast $clone;
+  A choose for $clone choice 0 = $rat;
+}

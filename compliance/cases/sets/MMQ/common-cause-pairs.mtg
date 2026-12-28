@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.common-cause-pairs";
+case = "Three creatures that share colors only in pairs get no bonus, so two Shocks kill one, and then the other two share blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Common Cause"];
+covers = ["105.2", "611.3a"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "d1dac139-de12-46ba-94b1-42e107c2c95f" as $cause { owner = A; controller = A; zone = battlefield; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $wu { owner = A; controller = A; zone = battlefield; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $ub { owner = A; controller = A; zone = battlefield; }
+  card oracle "619e0686-e88c-4238-8364-75395e733533" as $wb { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+actions {
+  A cast $s1 targeting $wb;
+  A cast $s2 targeting $wb;
+}

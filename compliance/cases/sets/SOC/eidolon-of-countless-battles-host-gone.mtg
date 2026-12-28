@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.eidolon-of-countless-battles-host-gone";
+case = "The target of the bestow spell leaves in response and Eidolon enters as a creature that counts itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["702.103e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "441b51b0-ecd0-466d-9ca8-e754eb563aec" as $e { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  A cast $e hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A pass priority;
+  B cast $un targeting $bear;
+  A pass priority;
+  B pass priority;
+}

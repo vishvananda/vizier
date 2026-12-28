@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMU.anointed-peacekeeper-adventure-name";
+case = "The name of an Adventure may be chosen, and the Adventure spell then costs two more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Anointed Peacekeeper"];
+covers = ["201.4b", "715.3a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 3 };
+  card oracle "a67f78be-8fbe-414a-9574-bb11ac50e1a5" as $card { owner = A; zone = hand; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $bone { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = "Stomp";
+  A pass priority;
+  B cast $bone choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+}

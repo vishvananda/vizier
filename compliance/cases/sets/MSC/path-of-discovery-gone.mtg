@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MSC.path-of-discovery-gone";
+case = "A creature returned in response still explores and the nonland card goes to the graveyard without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC"];
+covers = ["701.44c"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = { blue: 1 };
+  card oracle "52714c3c-6821-44dd-88ba-813554df9914" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; }
+  }
+}
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $un targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$top];
+}

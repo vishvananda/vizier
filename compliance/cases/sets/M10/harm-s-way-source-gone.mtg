@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M10.harm-s-way-source-gone";
+case = "A sacrificed Pyromancer whose ability waits can be chosen as the source and its damage is redirected";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Harm's Way"];
+covers = ["609.7a"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [ A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "4c34a882-3786-4d3c-9ca4-04fa85d5e51b" as $harm { owner = A; zone = hand; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  B activate $pyro ability printed 1 hold targeting A;
+  B pass priority;
+  A cast $harm hold targeting B;
+  A pass priority;
+  B activate $seer ability printed 1 hold choosing { sacrifice = $pyro; };
+  B pass priority;
+  A pass priority;
+  B choose for $seer choice 0 = [];
+  B pass priority;
+  A pass priority;
+  A choose for $harm choice 0 = $pyro;
+  B pass priority;
+  A pass priority;
+}

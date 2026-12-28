@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EOE.systems-override-loading-zone";
+case = "Loading Zone doubles the ten counters and only ten are removed again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Systems Override"];
+covers = ["614.1a", "603.7"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c9d9d47-1eb6-4981-ba83-d5ec04906e71" as $override { owner = A; zone = hand; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "16156274-8dc0-439c-94c4-e8c89bbb5687" as $lz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A cast $override targeting $target;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

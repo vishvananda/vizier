@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BLB.whiskervale-forerunner-token";
+case = "A token copy of Forerunner triggers for the first spell that targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["707.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "861e427f-cbb4-4ed5-8356-747ac638ac34" as $wv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  A cast $cc targeting $wv;
+  A choose for $wv choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $g1 targeting $created_token_1;
+  A choose for $created_token_1 choice 0 = [$second];
+  A choose for $created_token_1 choice 0 = [$second];
+  A pass priority;
+  B pass priority;
+}

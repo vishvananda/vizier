@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRC.la-forge-thoughtful-as-ever-lore";
+case = "The lore counter that a Saga gets in the main phase is a counter that you put on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "La Forge, Thoughtful as Ever"];
+covers = ["714.3c", "122.6"];
+state {
+  turn { number = 3; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5e2ca35-053e-4155-97e7-73f75ae87d52" as $forge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $forge ability printed 1;
+}

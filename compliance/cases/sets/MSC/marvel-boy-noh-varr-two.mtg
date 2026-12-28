@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.marvel-boy-noh-varr-two";
+case = "Two tokens that enter together give Marvel Boy two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Marvel Boy, Noh-Varr"];
+covers = ["603.2c"];
+state {
+turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { white: 1, colorless: 1 };
+mana B = {};
+card oracle "7a315db3-e66c-4648-b7a0-5aef2ce9b580" as $mb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r { owner = A; zone = hand; }
+}
+actions {
+A cast $r;
+A choose for $mb choice 0 = ordered [1, 2];
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+}

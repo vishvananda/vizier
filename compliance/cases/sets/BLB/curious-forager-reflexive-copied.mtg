@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLB.curious-forager-reflexive-copied";
+case = "A copy of the reflexive ability returns a second permanent card after one forage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Curious Forager"];
+covers = ["603.12", "707.10", "115.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "30af656a-99ab-4e0a-81fe-3cdb0ea6a0cc" as $card { owner = A; zone = hand; }
+  card oracle "cf751552-156f-4f81-ac94-9814dce099f9" as $res { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = A.graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$g1, $g2, $g3];
+  A choose for $card choice 0 = $bear;
+  A activate $res ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $res choice 0 = $mem;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

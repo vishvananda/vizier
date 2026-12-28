@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLB.whiskervale-forerunner-new-object";
+case = "A flickered Forerunner triggers again for the next spell of the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB"];
+covers = ["400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1 };
+  mana B = {};
+  card oracle "861e427f-cbb4-4ed5-8356-747ac638ac34" as $wv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g2 { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  A cast $g1 targeting $wv;
+  A choose for $wv choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $cs targeting $wv;
+  A cast $g2 targeting $wv;
+  A choose for $wv choice 0 = [$second];
+  A choose for $wv choice 0 = [$second];
+  A pass priority;
+  B pass priority;
+}

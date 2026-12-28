@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.black-panther-wakandan-king-solemnity";
+case = "With Solemnity the counters cannot move, so they stay on the land and no life is gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Black Panther, Wakandan King"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "48deff27-b421-430b-a484-55b4a593010a" as $panther { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "f0b4331b-ddd3-4f11-ba16-67c651c8954c" as $sol { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A activate $panther ability printed 3 choosing { target_group 1 = [$forest]; target_group 2 = [$bear]; };
+}

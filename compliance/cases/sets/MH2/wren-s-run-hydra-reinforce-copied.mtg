@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH2.wren-s-run-hydra-reinforce-copied";
+case = "A copy of the reinforce ability has the same X, so two counters come twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Wren's Run Hydra"];
+covers = ["608.2"];
+
+state {
+  mana B = {};
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  card oracle "a2196bc3-2fe6-49d4-8c79-d6beb3d6c5d8" as $hydra { owner = A; zone = hand; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $eng { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ax3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bx3; }
+}
+
+actions {
+  A activate $hydra ability printed 3 hold choosing { variable x = 2; target_group 1 = [$bear]; };
+  A activate $eng ability printed 1 hold targeting $created_ability_1;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.demonic-covenant-rip";
+case = "Under Rest in Peace the two milled lands go to exile and Demonic Covenant is still sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Demonic Covenant"];
+covers = ["701.17c", "614.1a"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "393b9d9e-9d71-43e7-aede-eac7f85d2365" as $covenant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $liba2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $liba3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

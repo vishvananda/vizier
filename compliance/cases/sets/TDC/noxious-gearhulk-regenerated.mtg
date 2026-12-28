@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.noxious-gearhulk-regenerated";
+case = "A target that regenerates is not destroyed and gives no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Noxious Gearhulk"];
+covers = ["701.19a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a77b5be2-f361-4135-ba25-670a74d268ac" as $hulk { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; }
+}
+
+actions {
+  A cast $hulk hold;
+  A pass priority; B pass priority;
+  A choose for $hulk choice 0 = [$skel];
+  A pass priority;
+  B activate $skel ability printed 1;
+  A choose for $hulk choice 0 = true;
+}

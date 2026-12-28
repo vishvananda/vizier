@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSH.baron-strucker-hydra-overlord-gone";
+case = "A Villain that was returned to hand still connives, so its controller draws and discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Baron Strucker, HYDRA Overlord"];
+covers = ["701.50b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "c91e64d4-e687-4ccd-a56e-796cff6e052c" as $strucker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $drawn; }
+}
+
+actions {
+  A cast $auto hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $un hold targeting $auto;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $strucker choice 0 = true;
+  A choose for $strucker choice 0 = $drawn;
+}

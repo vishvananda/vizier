@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.everybody-lives-life-cost";
+case = "After Everybody Lives a player cannot pay 1 life for Wooded Foothills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Everybody Lives!"];
+covers = ["119.4", "119.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "39213de3-6a4a-4879-a7f9-70f45013765e" as $el { owner = A; zone = hand; }
+  card oracle "6587a463-a108-4854-b6d1-944e89b8c8a4" as $wf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; }
+}
+
+actions {
+  A cast $el;
+  A activate $wf ability printed 1;
+}

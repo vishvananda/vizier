@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.exploration-broodship-adventure-refused";
+case = "The Adventure half is not a permanent spell and cannot be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Exploration Broodship"];
+covers = ["715.3a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8a83ecee-092b-456c-803f-a9aaa17c4da9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $bone { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $bone choosing { mode_group 1 = [mode 2]; sacrifice = $land; target_group 1 = [B]; };
+}

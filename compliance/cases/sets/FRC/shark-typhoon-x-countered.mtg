@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRC.shark-typhoon-x-countered";
+case = "A countered Mind Spring with X equal to 3 still gives a 5/5 Shark";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Shark Typhoon"];
+covers = ["202.3e", "608.2h", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "8c0520fa-276b-4d21-b4a9-dce1fce59f6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3428287b-cfd5-45bc-b5f9-1e3f5a425a68" as $blaze { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $blaze hold choosing { variable x = 3; };
+  A pass priority;
+  B cast $cs hold targeting $blaze;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

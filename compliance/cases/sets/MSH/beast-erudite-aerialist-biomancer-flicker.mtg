@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.beast-erudite-aerialist-biomancer-flicker";
+case = "Beast that returns with the counters of Master Biomancer flies and blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH"];
+covers = ["122.6", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "191ba5f0-45f4-4b7f-910d-4bd4d2d28b33" as $beast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "afeba4d7-b659-4fb1-84dd-27704fbb2621" as $bio { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  B pass priority;
+  A cast $cs targeting $beast;
+  B attack [$crow] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$beast -> $crow];
+}

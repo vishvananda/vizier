@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.gift-of-doom-cloudshift";
+case = "A face-down Gift of Doom returned by Cloudshift is an Aura attached to the chosen creature, which Murder does not destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19"];
+covers = ["608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, white: 1, black: 2 };
+  mana B = {};
+  card oracle "2dd1450e-902e-480a-9c42-1c47549d2eeb" as $gift { owner = A; zone = hand;  }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cs { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mur { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $gift ability printed 3;
+  A cast $cs targeting $gift;
+  A choose for $cs choice 0 = [$bear];
+  A cast $mur targeting $bear;
+}

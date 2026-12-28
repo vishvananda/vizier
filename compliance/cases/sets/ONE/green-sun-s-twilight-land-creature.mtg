@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONE.green-sun-s-twilight-land-creature";
+case = "Dryad Arbor may be the chosen creature beside a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Green Sun's Twilight"];
+covers = ["608.2d", "205.1"];
+state {
+turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { green: 1, colorless: 1 };
+mana B = {};
+card oracle "0221330a-3e7a-40aa-9c78-85c88a4c1a53" as $card { owner = A; zone = hand; }
+zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; }
+}
+actions {
+A cast $card choosing { variable x = 1; };
+A choose for $card choice 0 = [$arbor, $forest];
+}

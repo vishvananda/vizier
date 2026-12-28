@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.nezumi-graverobber-fizzles";
+case = "Two Graverobbers exile the only card, and only the one whose ability resolves flips";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Nezumi Graverobber // Nighteyes the Desecrator"];
+covers = ["608.2b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "1373fa8d-0a39-4451-a482-ce2071438dc8" as $rat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1373fa8d-0a39-4451-a482-ce2071438dc8" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; }
+}
+
+actions {
+  A activate $rat ability printed 1 hold targeting $b;
+  A activate $two ability printed 1 hold targeting $b;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.ringskipper-taken";
+case = "A Ringskipper that another player controls returns to its owner when its controller wins the clash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Ringskipper"];
+covers = ["608.2"];
+
+state {
+  mana A = { red: 1 };
+  mana B = { blue: 2, colorless: 2 };
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "8e353b5f-0692-430e-9558-59818275b13b" as $ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $btop; }
+}
+
+actions {
+  B cast $cm targeting $ring;
+  B pass priority;
+  A cast $shock targeting $ring;
+  B choose for $ring choice 0 = [];
+  A choose for $ring choice 0 = [];
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ZEN.vines-of-vastwood-stolencopy";
+case = "An opposing copy of a kicked Vines gives +4/+4 and leaves the original with an illegal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN"];
+covers = ["608.2b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = { blue: 2 };
+  card oracle "8998d211-5ca6-41d2-bc64-f51f70bd41e5" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; }
+  }
+}
+actions {
+  A cast $card targeting $bear hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $tw targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B cancel decision;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

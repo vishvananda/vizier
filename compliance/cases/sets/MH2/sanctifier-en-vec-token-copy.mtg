@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.sanctifier-en-vec-token-copy";
+case = "A token copy of Sanctifier empties the red cards from a graveyard, and a red spell cast later is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sanctifier en-Vec"];
+covers = ["707.2", "614.6"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1, white: 1, red: 1 };
+  mana B = {};
+  card oracle "810d3afe-c644-444f-a4d9-88b323f0b581" as $san { owner = A; controller = A; zone = battlefield; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $late { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $cc targeting $san;
+  A cast $swords targeting $san;
+  A cast $late targeting $mine;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FDN.fishing-pole-destroyed";
+case = "Fishing Pole is destroyed with its untap trigger waiting and no Fish is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Fishing Pole"];
+covers = ["608.2c", "400.7"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, blue: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "2c1d3e9e-213e-492a-ad5a-91139d70bc0f" as $pole { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $pole ability printed 3 targeting $bear;
+  A activate $bear ability granted $pole slot 1;
+  A cast $tw hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $tw choice 0 = untap;
+  A pass priority;
+  B cast $sh hold targeting $pole;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

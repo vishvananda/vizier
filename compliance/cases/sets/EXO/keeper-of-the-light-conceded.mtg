@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.keeper-of-the-light-conceded";
+case = "No life is gained when the targeted opponent concedes with the ability on the stack, although another opponent has more life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Keeper of the Light"];
+covers = ["608.2b", "800.4a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  mana B = {};
+  mana C = {};
+  player A { life = 15; }
+  player B { life = 20; }
+  player C { life = 25; }
+  card oracle "62d1300f-2b76-42b9-8e6c-f920712cd547" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 hold targeting B;
+  B concede;
+  A pass priority; C pass priority;
+}

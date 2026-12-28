@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BRO.phyrexian-fleshgorger-ward-after-growth";
+case = "Ward asks for the power that the Fleshgorger has as it resolves, six after Giant Growth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Phyrexian Fleshgorger"];
+covers = ["702.21a", "608.2h"];
+state {
+turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { black: 2, colorless: 1, green: 1 };
+mana B = { red: 1 };
+card oracle "d3a5a830-cd14-49da-9412-c50049c74c92" as $g { owner = A; zone = hand; }
+card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+actions {
+A cast $g face back;
+A pass priority;
+B cast $shock targeting $g hold;
+B pass priority;
+A cast $gg targeting $g hold;
+A pass priority;
+B pass priority;
+A pass priority;
+B pass priority;
+B choose for $g choice 0 = true;
+A pass priority;
+B pass priority;
+}

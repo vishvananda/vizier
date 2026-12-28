@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSC.carrion-grub-stolen";
+case = "A stolen Grub reads the graveyard of its new controller, where a creature card has its power from the lands of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Carrion Grub"];
+covers = ["604.3", "109.5", "613.4c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c54b375d-a456-4886-96f2-8dc7a0024a5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05e910aa-cf84-468c-8a48-256588cbbf08" as $amine { owner = A; zone = graveyard; }
+  card oracle "8b205480-b1fb-490c-b1c9-cf5cc3c5acdb" as $sand { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $treason targeting $card;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRK.captain-kathryn-janeway-stolen-explorer";
+case = "A creature that another player takes before it explores uses the library of its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Captain Kathryn Janeway"];
+covers = ["701.44a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "d77d1895-ce02-4302-87c9-649e852fd0ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $amountain; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $atop; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmountain; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $ray targeting $bears;
+}

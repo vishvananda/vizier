@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.INV.breaking-wave-stun";
+case = "A tapped creature with stun counters loses one and stays tapped, and an untapped one with a stun counter is tapped and keeps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Breaking Wave"];
+covers = ["122.1d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f455b731-6ff9-4acb-9447-f524faa49b27" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stuck { owner = A; controller = A; zone = battlefield; tapped = true; counters = {"stun": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = B; controller = B; zone = battlefield; counters = {"stun": 1}; }
+}
+
+actions {
+  A cast $card;
+}

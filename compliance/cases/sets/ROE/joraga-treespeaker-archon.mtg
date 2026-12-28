@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ROE.joraga-treespeaker-archon";
+case = "The level band of a Treespeaker that entered after Archon of the Wild Rose sets its size over the Archon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Joraga Treespeaker"];
+covers = ["613.4b", "613.7"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "180efbd4-0f77-41cc-8ae2-2e6ccf853d10" as $archon { owner = A; zone = hand; }
+  card oracle "a011aefe-5853-4435-b686-179e931ba897" as $j { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $archon;
+  A cast $j;
+  A activate $j ability printed 1;
+  A cast $pac targeting $j;
+}

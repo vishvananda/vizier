@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FDN.sorcerous-spyglass-cycling-other";
+case = "The same card can be cycled when another name was chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN"];
+covers = ["702.29a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { green: 2 };
+  card oracle "b2187f45-80ae-4ac4-9f83-5eb7a00978e2" as $card { owner = A; zone = hand;  }
+  card oracle "48a1d55e-0b71-4724-ab2a-6d2c87e86b5b" as $elite { owner = B; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; }
+  }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = "Grizzly Bears";
+  A pass priority;
+  B activate $elite ability printed 2 choosing { variable x = 0; };
+  B choose for $elite choice 0 = [];
+}

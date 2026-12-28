@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.VIS.city-of-solitude-suspend";
+case = "A suspended Kraken whose last counter leaves during an opponent's turn cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "City of Solitude"];
+covers = ["702.62a", "101.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "671458ac-7441-4332-9e59-a42ec8b62f31" as $city { owner = A; controller = A; zone = battlefield; }
+  card oracle "54de4a7f-86f4-4029-80f7-bc25d6509cc8" as $kraken { owner = A; zone = exile; counters = {"time": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FUT.riftsweeper-commander-zone";
+case = "The owner of an exiled commander may put it into the command zone instead of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT"];
+covers = ["903.9b"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $general { owner = B; zone = exile; commander = B; }
+  card oracle "1ba0dce5-e767-47cc-9967-174e52bce120" as $rift { owner = A; zone = hand;  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1 { owner = B; }
+  }
+}
+actions {
+  A cast $rift;
+  A choose for $rift choice 0 = $general;
+  A pass priority;
+  B pass priority;
+  B choose for $general choice 0 = [$general];
+}

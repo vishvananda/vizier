@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.MKM.deadly-cover-up-twincast";
+case = "A Twincast copy of Deadly Cover-Up with evidence exiles from the graveyard of its caster's opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Deadly Cover-Up"];
+covers = ["707.10", "701.59a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { blue: 2 };
+  mana C = {};
+  card oracle "04e2afbe-0c08-42bc-93e6-662066a958bf" as $card { owner = A; zone = hand; }
+  card oracle "a6649a99-c9cd-474e-91f2-cc8e75496864" as $six { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $hi { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $tw { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ah { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cgy { owner = C; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ch { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; exile = $six; };
+  A pass priority;
+  B cast $tw hold targeting $card;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $created_copy_1 choice 0 = [$mine];
+  B choose for $created_copy_1 choice 0 = [$own, $ah];
+}

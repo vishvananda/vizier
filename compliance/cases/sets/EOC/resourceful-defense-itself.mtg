@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOC.resourceful-defense-itself";
+case = "Counters on Resourceful Defense itself move to a creature when it is returned to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Resourceful Defense"];
+covers = ["603.10a"];
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "83e78565-e61f-4bbc-b834-f47941f7e3ec" as $defense { owner = A; controller = A; zone = battlefield; counters = {"charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+}
+actions {
+  A cast $boom targeting $defense;
+  A choose for $defense choice 0 = [$mine];
+  A pass priority;
+  B pass priority;
+}

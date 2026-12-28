@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AVR.killing-wave-concede";
+case = "A player concedes while Killing Wave asks them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Killing Wave"];
+covers = ["800.4a", "608.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { colorless: 3, black: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "69d6b906-5461-4eba-8667-dbb8c0ce3fcb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = [$abear];
+  B concede;
+  C choose for $card choice 0 = [$cbear];
+}

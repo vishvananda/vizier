@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PLC.molten-firebird-dies-in-upkeep";
+case = "A token copy of Molten Firebird that dies in the upkeep never returns and its controller skips the draw step of that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Molten Firebird"];
+covers = ["111.7", "614.10", "603.7c"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e91ed165-b86f-45e8-95b4-bce79da4ab5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  A cast $cc targeting $card;
+  A cast $shock targeting $created_token_1;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EOC.resourceful-defense-owner-left";
+case = "The counters of a taken creature move when its owner concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Resourceful Defense"];
+covers = ["603.6c", "800.4a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "83e78565-e61f-4bbc-b834-f47941f7e3ec" as $defense { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $taken { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $treason { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $treason targeting $taken;
+  B concede;
+  A choose for $defense choice 0 = [$mine];
+  A pass priority;
+  C pass priority;
+}

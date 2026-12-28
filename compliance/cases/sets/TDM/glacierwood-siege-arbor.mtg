@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDM.glacierwood-siege-arbor";
+case = "Sultai lets a land creature be played from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Glacierwood Siege"];
+covers = ["305.1", "400.7"];
+state {
+turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+mana A = { green: 1, blue: 1, colorless: 1 };
+mana B = {};
+card oracle "295a831c-490e-42ba-afc1-dab3524a4f0c" as $siege { owner = A; zone = hand; }
+card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = graveyard; }
+}
+actions {
+A cast $siege;
+A choose for $siege choice 0 = 2;
+A play $arbor;
+}

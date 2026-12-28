@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.echoing-deeps-dark-depths";
+case = "Echoing Deeps that copies Dark Depths enters tapped with ten ice counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Echoing Deeps"];
+covers = ["707.5", "614.12", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ef88214-f46d-473e-a55b-795a647e2f03" as $card { owner = A; zone = hand; }
+  card oracle "c9b82110-7dfd-4617-9399-9510be449043" as $dd { owner = B; zone = graveyard; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = $dd;
+}

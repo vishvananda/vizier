@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AVR.divine-deflection-furnace";
+case = "With Furnace of Rath the player prevents first and Divine Deflection deals twice the prevented amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR"];
+covers = ["616.1", "615.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "fe4a9464-1581-40a3-a50f-fc4df8f91444" as $defl { owner = A; zone = hand; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $f { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $defl hold choosing { variable x = 2; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $shock choice 0 = 1;
+}

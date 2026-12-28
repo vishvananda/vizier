@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.anointed-peacekeeper-face-down";
+case = "A face down spell has no name, so it is not taxed although its card has the chosen name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Anointed Peacekeeper"];
+covers = ["708.4", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { colorless: 3 };
+  card oracle "a67f78be-8fbe-414a-9574-bb11ac50e1a5" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = B; controller = B; zone = battlefield; }
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $bender { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = "Willbender";
+  A pass priority;
+  B activate $bender ability printed 1;
+}

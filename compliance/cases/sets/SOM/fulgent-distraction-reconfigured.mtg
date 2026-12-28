@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOM.fulgent-distraction-reconfigured";
+case = "Unattaching turns an attached Rabbit Battery back into a creature and the germ of Flayer Husk dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Fulgent Distraction"];
+covers = ["701.3d", "702.151b", "704.5f"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "7996904a-1d7c-4d95-8fd8-431272c7c7e0" as $fd { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5cfdfcac-57fb-4507-a97a-cccbac2d1327" as $husk { owner = B; zone = hand; }
+  card oracle "c739e180-2f14-41ed-8e7e-50b7df985f35" as $rab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $husk;
+  B activate $rab ability printed 3 targeting $bear;
+  B pass priority;
+  A cast $fd choosing { target_group 1 = [$created_token_1, $bear]; };
+}
