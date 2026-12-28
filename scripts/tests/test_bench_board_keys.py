@@ -125,13 +125,17 @@ class BenchBoardKeysTests(unittest.TestCase):
         # Batch 39b3bb68: a pack-selected second record left this one stale, so
         # every later batch's refresh compared the target's pack with old keys.
         import re
-        source = Path(__file__).resolve().parents[2] / "crates" / "vizier-magic" / "src"
+        crates = Path(__file__).resolve().parents[2] / "crates"
+        state = crates / "vizier-magic-state" / "src" / "state"
         profile = int(re.search(r"pub const MTG_STATE_HASH_PROFILE: u32 = (\d+);",
-                                (source / "state" / "topology.rs").read_text()).group(1))
-        owner = (source / "state" / "hash_key.rs").read_text()
-        self.assertIn('#[path = "hash_key_tests.rs"]', owner)
-        self.assertIn("mod tests;", owner)
-        gate = (source / "state" / "hash_key_tests.rs").read_text()
+                                (state / "topology.rs").read_text()).group(1))
+        engine = crates / "vizier-magic" / "src"
+        owner = (engine / "state.rs").read_text()
+        self.assertIn("pub use vizier_magic_state::state::*;", owner)
+        self.assertIn('#[path = "state_tests/mod.rs"]\nmod state_tests;', owner)
+        tests = engine / "state_tests"
+        self.assertIn("mod hash_key_tests;", (tests / "mod.rs").read_text())
+        gate = (tests / "hash_key_tests.rs").read_text()
         body = gate[gate.index("fn the_bench_boards_keys_are_what_they_were"):]
         match = body[body.index("match super::super::MTG_STATE_HASH_PROFILE"):body.index("};")]
         arms = match.split("{", 1)[1]
