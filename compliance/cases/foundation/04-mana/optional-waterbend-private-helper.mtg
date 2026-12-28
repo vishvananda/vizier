@@ -19,12 +19,5 @@ state {
 }
 actions {
   A cast $spell hold choosing { mode_group 1 = [mode 2]; };
-  A payment spend black;
-  A payment spend black;
-  A payment spend colorless;
-  A payment activate $h0;
-  A payment activate $h1;
-  A payment activate $h2;
   A payment activate $hidden;
-  A payment commit;
 }

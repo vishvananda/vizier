@@ -8,7 +8,7 @@ tags = ["set:WAR", "Chandra, Fire Artisan"];
 covers = ["606.4", "603.2", "120.3", "611.2a"];
 
 state {
-  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   mana A = { red: 2 };
   mana B = { red: 2 };
   card oracle "2867d539-6a63-4fae-aae2-a7fdd4dd9f28" as $chandra { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
@@ -18,11 +18,6 @@ state {
 }
 
 actions {
-  A attack [] at B;
-  A pass priority; B pass priority;
-  A pass priority; B pass priority;
-  B pass priority; A pass priority;
-  B pass priority; A pass priority;
-  B attack [] at A;
+  B pass priority;
   A activate $chandra ability printed 2;
 }
