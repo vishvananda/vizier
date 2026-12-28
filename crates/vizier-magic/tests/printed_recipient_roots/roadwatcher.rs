@@ -67,23 +67,12 @@ fn game() -> (MagicEngine, u64) {
     (game, id)
 }
 
-#[test]
-fn printed_roadwatcher_mill_then_reflexive_target_survives_recipient_roots() {
-    let (mut game, mut id) = game();
-    for viewer in [A, B] {
-        view_roundtrip_and_root(&game, viewer, "roadwatcher", "initial");
-        root(&game, viewer).expect("initial independent root");
-    }
-    let library_before = region(&game, A, ZoneKind::Library).len();
-    tap_mana(&mut game, &mut id, A, PLAINS, 2);
-    tap_mana(&mut game, &mut id, A, SWAMP, 1);
-    tap_mana(&mut game, &mut id, A, FOREST, 1);
-
+fn check_issued_cast(game: &MagicEngine, library_before: usize) {
     // Reconstruct both views before casting. The observer's hypothetical
     // knowledge does not grant authority to issue the caster's action.
     for viewer in [A, B] {
-        view_roundtrip_and_root(&game, viewer, "roadwatcher", "before issued cast");
-        let mut branch = root(&game, viewer).expect("pre-cast independent root");
+        view_roundtrip_and_root(game, viewer, "roadwatcher", "before issued cast");
+        let mut branch = root(game, viewer).expect("pre-cast independent root");
         let card = object_in(&branch, Some(A), ZoneKind::Hand, ROADWATCHER);
         let command = MagicCommand::CastSpell { object: card };
         if viewer == B {
@@ -179,6 +168,21 @@ fn printed_roadwatcher_mill_then_reflexive_target_survives_recipient_roots() {
             view_roundtrip_and_root(&branch, observer, "roadwatcher", "issued cast completed");
         }
     }
+}
+
+#[test]
+fn printed_roadwatcher_mill_then_reflexive_target_survives_recipient_roots() {
+    let (mut game, mut id) = game();
+    for viewer in [A, B] {
+        view_roundtrip_and_root(&game, viewer, "roadwatcher", "initial");
+        root(&game, viewer).expect("initial independent root");
+    }
+    let library_before = region(&game, A, ZoneKind::Library).len();
+    tap_mana(&mut game, &mut id, A, PLAINS, 2);
+    tap_mana(&mut game, &mut id, A, SWAMP, 1);
+    tap_mana(&mut game, &mut id, A, FOREST, 1);
+
+    check_issued_cast(&game, library_before);
 
     let card = object_in(&game, Some(A), ZoneKind::Hand, ROADWATCHER);
     let outcome = submit(

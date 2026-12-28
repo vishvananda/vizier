@@ -130,76 +130,81 @@ fn mana(game: &MagicEngine, kind: ManaKind) -> i64 {
         .sum()
 }
 
+fn enter_as_monarch(initial: &MagicEngine, viewer: PlayerId) -> (MagicEngine, u64) {
+    view_roundtrip_and_root(initial, viewer, "Regal Behemoth", "initial");
+    let mut control = root(initial, viewer).expect("pre-entry control root");
+    let mut control_id = 900;
+    tap_mana(&mut control, &mut control_id, A, FOREST, 1);
+    assert_eq!(
+        mana(&control, ManaKind::Green),
+        1,
+        "no Behemoth and no crown"
+    );
+    let mut game = root(initial, viewer).expect("initial independent recipient root");
+    let mut id = 1000;
+    // Float exactly six lands, leaving the seventh for the printed trigger.
+    tap_mana(&mut game, &mut id, A, FOREST, 6);
+    let behemoth = object_in(&game, Some(A), ZoneKind::Hand, BEHEMOTH);
+    let outcome = dispatch(
+        &mut game,
+        &mut id,
+        &MagicCommand::CastSpell { object: behemoth },
+    );
+    let MagicOutcome::SuspendedPayment(_) = outcome else {
+        panic!("cast payment: {outcome:?}")
+    };
+    for recipient in [A, B] {
+        view_roundtrip_and_root(&game, recipient, "Regal Behemoth", "cast payment");
+    }
+    let mut game = root(&game, A).expect("payer's pending root");
+    let payment = game.pending_payment().unwrap();
+    id = game.pending_command_id().unwrap().0;
+    let outcome = dispatch(
+        &mut game,
+        &mut id,
+        &MagicCommand::ChoosePayment {
+            decision_id: payment.id,
+            decision_revision: payment.expected_revision,
+            choice: ManaPaymentChoice::Pay(PaymentSelection {
+                floating: vec![0, 1, 2, 3, 4, 5],
+                ..Default::default()
+            }),
+        },
+    );
+    assert!(
+        matches!(outcome, MagicOutcome::Committed(_)),
+        "payment: {outcome:?}"
+    );
+    resolve(&mut game, &mut id); // creature resolves
+    resolve(&mut game, &mut id); // entry trigger makes A the monarch
+    object_in(&game, None, ZoneKind::Battlefield, BEHEMOTH);
+    let view = game.project(A);
+    assert!(
+        view.players
+            .iter()
+            .find(|player| player.id == A)
+            .unwrap()
+            .monarch
+    );
+    assert!(
+        !view
+            .players
+            .iter()
+            .find(|player| player.id == B)
+            .unwrap()
+            .monarch
+    );
+    for recipient in [A, B] {
+        view_roundtrip_and_root(&game, recipient, "Regal Behemoth", "entry resolved");
+    }
+    (game, id)
+}
+
 #[test]
 fn regal_behemoth_printed_entry_and_chosen_mana_survive_recipient_roots() {
     let initial = fixture();
     for viewer in [A, B] {
-        view_roundtrip_and_root(&initial, viewer, "Regal Behemoth", "initial");
-        let mut control = root(&initial, viewer).expect("pre-entry control root");
-        let mut control_id = 900;
-        tap_mana(&mut control, &mut control_id, A, FOREST, 1);
-        assert_eq!(
-            mana(&control, ManaKind::Green),
-            1,
-            "no Behemoth and no crown"
-        );
-        let mut game = root(&initial, viewer).expect("initial independent recipient root");
-        let mut id = 1000;
-        // Float exactly six lands, leaving the seventh for the printed trigger.
-        tap_mana(&mut game, &mut id, A, FOREST, 6);
-        let behemoth = object_in(&game, Some(A), ZoneKind::Hand, BEHEMOTH);
-        let outcome = dispatch(
-            &mut game,
-            &mut id,
-            &MagicCommand::CastSpell { object: behemoth },
-        );
-        let MagicOutcome::SuspendedPayment(_) = outcome else {
-            panic!("cast payment: {outcome:?}")
-        };
-        for recipient in [A, B] {
-            view_roundtrip_and_root(&game, recipient, "Regal Behemoth", "cast payment");
-        }
-        let mut game = root(&game, A).expect("payer's pending root");
-        let payment = game.pending_payment().unwrap();
-        id = game.pending_command_id().unwrap().0;
-        let outcome = dispatch(
-            &mut game,
-            &mut id,
-            &MagicCommand::ChoosePayment {
-                decision_id: payment.id,
-                decision_revision: payment.expected_revision,
-                choice: ManaPaymentChoice::Pay(PaymentSelection {
-                    floating: vec![0, 1, 2, 3, 4, 5],
-                    ..Default::default()
-                }),
-            },
-        );
-        assert!(
-            matches!(outcome, MagicOutcome::Committed(_)),
-            "payment: {outcome:?}"
-        );
-        resolve(&mut game, &mut id); // creature resolves
-        resolve(&mut game, &mut id); // entry trigger makes A the monarch
-        object_in(&game, None, ZoneKind::Battlefield, BEHEMOTH);
-        let view = game.project(A);
-        assert!(
-            view.players
-                .iter()
-                .find(|player| player.id == A)
-                .unwrap()
-                .monarch
-        );
-        assert!(
-            !view
-                .players
-                .iter()
-                .find(|player| player.id == B)
-                .unwrap()
-                .monarch
-        );
-        for recipient in [A, B] {
-            view_roundtrip_and_root(&game, recipient, "Regal Behemoth", "entry resolved");
-        }
+        let (mut game, mut id) = enter_as_monarch(&initial, viewer);
         // Another player's land must not produce a Behemoth reward for A.
         let mut other = root(&game, viewer).expect("opponent land root");
         let mut other_id = 7000;
