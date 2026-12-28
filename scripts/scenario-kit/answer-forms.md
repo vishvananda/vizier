@@ -1509,7 +1509,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - A commander spell that is exiled by "end the turn": `A choose for $commander choice 0 = [$commander];` puts it into the command zone, `= [];` leaves it.
 - A state that starts at `step = upkeep` does not trigger "at the beginning of your upkeep". Start in the turn before and pass, or start in the upkeep for the draw step.
 - `hold` stands before `choosing` and before `targeting`: `A cast $card hold choosing { … };`. `B block [...]` takes no `hold`.
-- *Fight with Fire* with kicker: `mode_group 1 = [mode 1]; target_group 1 = [$x];`. New targets for a copy with divided damage are one list: `A choose for $card choice 0 = [B, A];`
+- *Fight with Fire*: `mode_group 1 = [mode 1]; target_group 1 = [$x];` is the spell without kicker, `mode_group 1 = [mode 2]; target_group 1 = [B]; divisions 1 = [10];` is the kicked one. New targets for a copy with divided damage are one list: `A choose for $card choice 0 = [B, A];`
 - *Conspiracy Unraveler*: `A cast $card hold choosing { mode_group 1 = [mode 701592]; };`, then `A choose for $card choice 0 = [$x, $y];` for the evidence, then the target if there is one.
 - "Pay any amount of life" on resolution (*Plague of Vermin*): the number in `choice 0` is a position, so `1` pays 0 and `4` pays 3. As a permanent enters (*Phyrexian Processor*) it is the amount.
 - Reveal cards until a nonland card, "the rest on the bottom in any order" (*Goblin Machinist*, *Erratic Explosion*): `A choose for $card choice 0 = ordered [$x, $y];`
@@ -1540,3 +1540,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Reflecting Pool* when it can produce only colorless mana: `A activate $pool ability printed 1 producing colorless;`.
 - *Kozilek, the Great Distortion*: `choosing { variable x = 3; target_group 1 = [$spell]; discard = $x; }`.
 - Improvise, convoke or delve that a static ability gives (*Inspiring Statuary*, *Chief Engineer*, *Teval, Arbiter of Virtue*) works only when a card of the pack has the keyword printed. If the payment is refused in a small pack, add such a card to the pack before you call it a fault.
+- Meld, where the objects are: after `A choose for $rats choice 0 = $scavengers;` the melded permanent is `$scavengers`. The other card is `$materialized_component_1` when the permanent has left the battlefield. The result of the meld must be in the pack, or the trigger asks nothing.
+- **A melded creature attacks**: it is there from the beginning of combat, so `A attack [$scavengers] at B hold;` follows two pairs of passes, the choice, and one more pair.
+- **Damage that a shield of a fixed size prevents** (*Remedy* with two attackers): `A choose for $card choice 0 = 1;` or `= 2;` directly before the damage. Beside *Furnace of Rath*, `A choose for $furnace choice 0 = 1;` prevents first and `= 2;` doubles first.
+- *Arena* with three players: `A activate $card ability printed 1 hold targeting $x; A choose for $card choice 0 = C; C choose for $card choice 0 = $y;`. With one opponent who has a creature, A is not asked.
+- *The Tale of Tamiyo*, last chapter: `A choose for $card choice 0 = $created_copy_1;`, then X, the targets and `A payment auto;` on `$created_copy_1`.
+- New targets for a copy with two targets, or *Redirect* on such a spell: one list, `A choose for $card choice 0 = [$x, B];`.
+- A card name with spaces needs quotes, `choice 0 = "Lightning Bolt";`. A split card is named by one half, `choice 0 = Cut;`. *Time Lord* as a creature type needs quotes as well.
+- *Plague Boiler*, *Jinxed Choker*: `A choose for $card choice 0 = 1;` puts a counter on it, `= 2;` removes one.
+- **Emerge that another permanent gives** (*Herigast, Erupting Nullkite*): `A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $x; };`, and `mode 1` is the mana cost.
+- A permanent of the state block without `controlled_since` is not summoning sick. Cast it when the sickness matters.
