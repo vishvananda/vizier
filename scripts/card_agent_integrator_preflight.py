@@ -35,13 +35,13 @@ def semantic_risks(root, request):
     """Name diff shapes that need model reasoning before the expensive gate."""
     changed = staging.git(root, 'diff', '--no-renames', '--name-only', request['target'], '--').splitlines()
     engine = [path for path in changed if path.startswith((
-        'crates/vizier-magic/src/game/', 'crates/vizier-magic/src/state/',
+        'crates/vizier-magic/src/game/', 'crates/vizier-magic-state/src/state/',
         'crates/vizier-rules/src/', 'crates/vizier-content-magic/src/',
         'crates/vizier-content-magic-compiler/src/'))]
     serialized = [path for path in changed if (
         path in ('crates/vizier-rules/src/model.rs', 'crates/vizier-rules/src/action_kind_tags.rs',
                  'crates/vizier-rules/src/captured_rule.rs', 'crates/vizier-content-magic/src/artifact.rs',
-                 'crates/vizier-magic/src/state/topology.rs')
+                 'crates/vizier-magic-state/src/state/topology.rs')
         or path.startswith(('crates/vizier-content-magic/src/artifact/', 'crates/vizier-magic-wire/src/')))]
     lifecycle_words = ('permission', 'exile', 'effect', 'zone', 'transition', 'duration')
     lifecycle = [path for path in engine if any(word in path.lower() for word in lifecycle_words)]

@@ -301,15 +301,7 @@ pub struct MagicCommandMeta {
     pub origin: CommandOrigin,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CommandOrigin {
-    Player,
-    System,
-    PriorityPolicy {
-        profile_revision: u64,
-        yield_id: Option<u64>,
-    },
-}
+pub use vizier_magic_state::CommandOrigin;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingTargetDecision {
@@ -774,11 +766,7 @@ pub enum DamageInterceptionKind {
     Replacement,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum DamageAffected {
-    Player(PlayerId),
-    Object(ObjectId),
-}
+pub use vizier_magic_state::DamageAffected;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DamageInterceptionOption {

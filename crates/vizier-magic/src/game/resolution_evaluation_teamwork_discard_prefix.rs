@@ -1,4 +1,5 @@
 //! Rebuild a cast-history branch without repeating the already committed draw.
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluationRequest, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};

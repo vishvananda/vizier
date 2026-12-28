@@ -56,7 +56,7 @@ PRIORITY_HINTS = {
         "crates/vizier-content-magic/src/artifact/catalog_values.rs",
         "crates/vizier-content-magic/src/rules_text/static_render.rs",
         "crates/vizier-content-magic/src/rules_text/decode.rs",
-        "crates/vizier-magic/src/state/characteristics.rs",
+        "crates/vizier-magic-state/src/state/characteristics.rs",
     ),
     "forestwalk": (
         "crates/vizier-content-magic-compiler/src/compiler_static_power_toughness.rs",

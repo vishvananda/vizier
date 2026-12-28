@@ -16,7 +16,7 @@
           "crates/vizier-engine/src/damage.rs",
           "crates/vizier-magic/src/game/command_draw.rs",
           "crates/vizier-magic/src/game/draw.rs",
-          "crates/vizier-magic/src/state/event_damage_completion.rs"
+          "crates/vizier-magic-state/src/state/event_damage_completion.rs"
         ]
       },
       "port": "Keep the existing primitives. Treat remaining draw staging as a separate runtime seam with suspension and recipient-root proof."
@@ -37,8 +37,8 @@
         "note": "Checked counter/stat arithmetic is shared. Continuous-effect creation, selection, duration and Magic layer application remain game-owned; layer order stays a Magic rule.",
         "evidence": [
           "crates/vizier-engine/src/counter.rs",
-          "crates/vizier-magic/src/state/characteristics/counter_designation.rs",
-          "crates/vizier-magic/src/state/characteristics/effect_application.rs",
+          "crates/vizier-magic-state/src/state/characteristics/counter_designation.rs",
+          "crates/vizier-magic-state/src/state/characteristics/effect_application.rs",
           "crates/vizier-magic/src/game/effect_creation_continuous.rs"
         ]
       },
@@ -122,9 +122,9 @@
         "status": "partial",
         "note": "The zone transition kernel is shared. Magic retains zone names, replacement hooks, follow-up execution and source/attachment selection.",
         "evidence": [
-          "crates/vizier-magic/src/state/transition.rs",
-          "crates/vizier-magic/src/state/transition_kernel.rs",
-          "crates/vizier-magic/src/state/transition_apply.rs",
+          "crates/vizier-magic-state/src/state/transition.rs",
+          "crates/vizier-magic-state/src/state/transition_kernel.rs",
+          "crates/vizier-magic-state/src/state/transition_apply.rs",
           "crates/vizier-magic/src/game/zone_move.rs"
         ]
       },
@@ -140,7 +140,7 @@
         "status": "game_owned",
         "note": "Life changes and replacement/trigger policy currently remain Magic-owned. A neutral resource delta must not erase gain-versus-loss semantics or treat another game's resource as health.",
         "evidence": [
-          "crates/vizier-magic/src/state/event.rs",
+          "crates/vizier-magic-state/src/state/event.rs",
           "crates/vizier-magic/src/game/life_replacement.rs",
           "crates/vizier-magic/src/game/life_change_triggers.rs"
         ]

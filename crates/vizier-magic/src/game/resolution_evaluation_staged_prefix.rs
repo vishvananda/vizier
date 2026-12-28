@@ -7,6 +7,7 @@
 //! which programs permit this, for the compiler and for this module.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     Operation, Program, ProposalKind,

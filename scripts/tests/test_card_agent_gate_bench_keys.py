@@ -89,7 +89,7 @@ class GateTests(unittest.TestCase):
             self.assertEqual(held, [True])
 
         output = io.StringIO()
-        with mock.patch.object(tools, "changed_paths", return_value=["crates/vizier-magic/src/state/topology.rs"]), \
+        with mock.patch.object(tools, "changed_paths", return_value=["crates/vizier-magic-state/src/state/topology.rs"]), \
                 mock.patch.object(tools, "checked"), \
                 mock.patch.object(tools, "run_package_tests", side_effect=package_tests) as run_tests, \
                 mock.patch.object(tools.gate_characterization, "rerecorded", return_value=nullcontext()), \

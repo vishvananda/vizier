@@ -3,6 +3,7 @@
 use super::super::{pending_meta, record_pending};
 use crate::game::in_flight::{InFlightStage, InFlightSubject, RandomDiscardWitness};
 use crate::game::random_discard::RandomDiscardInstruction;
+use crate::game::random_discard::RandomDiscardWitnessExt as _;
 use crate::state::{DiscardCause, ZoneKind};
 use crate::{
     AnalysisHandle, MagicCommand, MagicEngine, MagicOutcome, SemanticPendingDiscardPlacement,

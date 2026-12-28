@@ -17,6 +17,8 @@ VALID = """0vizier-compliance v0.1.0 (/work tree)
 1vizier-content-magic-compiler v0.1.0
 2vizier-content-magic v0.1.0
 1vizier-magic v0.1.0
+2vizier-magic-state v0.1.0
+3vizier-content-magic v0.1.0
 2vizier-content-magic v0.1.0
 1vizier-magic-wire v0.1.0
 2vizier-magic v0.1.0

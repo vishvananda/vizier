@@ -735,6 +735,21 @@ dependencies = [
  "vizier-content-magic",
  "vizier-core",
  "vizier-engine",
+ "vizier-magic-state",
+ "vizier-rules",
+ "vizier-search",
+]
+
+[[package]]
+name = "vizier-magic-state"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "smallvec",
+ "vizier-content-magic",
+ "vizier-core",
+ "vizier-engine",
  "vizier-rules",
  "vizier-search",
 ]

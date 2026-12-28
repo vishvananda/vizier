@@ -32,7 +32,7 @@ class IntegrationCharacterizationTests(unittest.TestCase):
         self.write(legacy.CHARACTERIZATION, '// retained instrumentation\n')
         for name in legacy.baseline_case_paths(self.baseline):
             self.write(name, 'retained case or assertion\n')
-        self.state = 'crates/vizier-magic/src/state/serialization.rs'
+        self.state = 'crates/vizier-magic-state/src/state/serialization.rs'
         self.write(self.state, 'pub const MTG_STATE_CODEC_VERSION: u32 = 1;\n')
         self.boundaries = [{'id': 'state', 'path': self.state, 'constant': 'MTG_STATE_CODEC_VERSION',
                             'baseline': 1, 'owner': 'engine', 'decision': 'Stored state meaning'}]

@@ -1,5 +1,6 @@
 //! Rederive a linear repetition continuation without recommitting its prefix.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluationRequest, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};

@@ -2,6 +2,7 @@
 //! Earlier mutations belong to the observed state, never to this reconstruction.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::context::Context;
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluationRequest, ProgramEvaluation, VotingInstruction};
 use crate::{SemanticVotingPayoff, VotingPayoffStage};

@@ -193,7 +193,7 @@ def export(root, output, *, commit):
                'template_sha256': legacy.digest(TEMPLATE.read_bytes()),
                'helper_sha256': legacy.digest(Path(__file__).read_bytes()),
                'protected_sources': legacy.git(root, 'ls-tree', '-r', commit, '--',
-                   'crates/vizier-core/src', 'crates/vizier-magic/src/state',
+                   'crates/vizier-core/src', 'crates/vizier-magic-state/src/state',
                    'crates/vizier-magic-wire', 'crates/vizier-protocol',
                    legacy.CHARACTERIZATION, 'Cargo.lock', 'Cargo.toml')}
     (output / 'baseline.json').write_bytes(legacy.blob(root, commit, legacy.BASELINE))

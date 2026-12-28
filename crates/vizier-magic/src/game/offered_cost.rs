@@ -271,6 +271,7 @@ fn computed_bound(engine: &MagicEngine, player: PlayerId, offer: Offer) -> Optio
         .filter_map(|id| catalog.program(*id))
         .find_map(offer_bound)?;
     super::condition_program::count_inline(
+        &engine.pack,
         &engine.state,
         &engine.characteristic_rules,
         &program,

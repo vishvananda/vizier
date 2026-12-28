@@ -1,5 +1,6 @@
 use super::*;
 use crate::game::{evaluator::RuntimeQueries, test_support};
+use crate::state::ObjectRole;
 use vizier_core::{CheckedI64, MatchId};
 
 pub(crate) fn count_uses_current_control_type_counter_kind_and_phasing() {

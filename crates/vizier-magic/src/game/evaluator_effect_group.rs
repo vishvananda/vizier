@@ -6,8 +6,19 @@ use vizier_rules::Register;
 use super::{EvaluationError, ProgramEffect, RegisterFile, TokenAttack, evaluate_zone_move};
 pub(super) use crate::state::EvaluationGroup as Group;
 
-impl Group {
-    pub(super) fn zone_move_then(
+pub(super) trait EvaluationGroupExt: Sized {
+    fn zone_move_then(
+        inputs: &[Register],
+        registers: &RegisterFile,
+    ) -> Result<Self, EvaluationError>;
+    fn effects_mut(&mut self) -> &mut Vec<EvaluatedProposal>;
+    fn push(&mut self, effect: ProgramEffect) -> Result<(), EvaluationError>;
+    fn terminator_error(&self) -> EvaluationError;
+    fn finish(self) -> Result<Vec<ProgramEffect>, EvaluationError>;
+}
+
+impl EvaluationGroupExt for Group {
+    fn zone_move_then(
         inputs: &[Register],
         registers: &RegisterFile,
     ) -> Result<Self, EvaluationError> {
@@ -17,13 +28,13 @@ impl Group {
         })
     }
 
-    pub(super) fn effects_mut(&mut self) -> &mut Vec<EvaluatedProposal> {
+    fn effects_mut(&mut self) -> &mut Vec<EvaluatedProposal> {
         match self {
             Self::Simultaneous { effects, .. } | Self::ZoneMoveThen { effects, .. } => effects,
         }
     }
 
-    pub(super) fn push(&mut self, effect: ProgramEffect) -> Result<(), EvaluationError> {
+    fn push(&mut self, effect: ProgramEffect) -> Result<(), EvaluationError> {
         let proposal = match effect {
             ProgramEffect::CounterChange {
                 target,
@@ -105,7 +116,7 @@ impl Group {
         Ok(())
     }
 
-    pub(super) const fn terminator_error(&self) -> EvaluationError {
+    fn terminator_error(&self) -> EvaluationError {
         EvaluationError::UnsupportedOperation(match self {
             Self::Simultaneous { .. } => "Simultaneous terminator",
             Self::ZoneMoveThen { .. } => "ProposeZoneMoveThen terminator",
@@ -114,7 +125,7 @@ impl Group {
 
     /// The effects of a finished group. They are emitted together, so they
     /// commit as one event.
-    pub(super) fn finish(self) -> Result<Vec<ProgramEffect>, EvaluationError> {
+    fn finish(self) -> Result<Vec<ProgramEffect>, EvaluationError> {
         match self {
             Self::ZoneMoveThen { movement, effects } => {
                 Ok(vec![ProgramEffect::ZoneMoveThen { movement, effects }])

@@ -1,17 +1,11 @@
 //! Shared counter qualification for continuous selectors and counted draws.
 use super::{EngineFault, query::RulesQuery};
-use crate::state::{ObjectRole, ObjectState, ZoneKind};
+use crate::state::ZoneKind;
 use vizier_content_magic::CounterKind;
 use vizier_core::PlayerId;
 use vizier_engine::query_aggregate::{self, Error, Reduction};
 
-pub(crate) fn has_counter(object: &ObjectState, counter: CounterKind) -> bool {
-    !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
-        && object
-            .counters
-            .get(&super::source_counter::kind_id(counter))
-            .is_some_and(|amount| amount.get() > 0)
-}
+pub(crate) use vizier_magic_state::primitives::has_counter;
 
 pub(super) fn count(
     query: RulesQuery<'_>,

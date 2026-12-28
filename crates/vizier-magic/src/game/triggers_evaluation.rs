@@ -1,5 +1,6 @@
 //! Scoped inputs and evaluation for a resolving stack ability.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::attached_entry_power_damage_program;
 use vizier_content_magic::{AbilityDefinition, AbilityLinkRole, ProgramId};
 use vizier_rules::ValueType;

@@ -10,7 +10,7 @@ use vizier_content_magic::{
     SelectionPredicateDefinition, SubtypeId, Supertype, TargetPredicateInput, TypeLine,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ObjectPredicate, ObjectStateFact, RegionKind};
+use vizier_rules::{ObjectStateFact, RegionKind};
 
 use super::evaluator::{
     ChosenQuality, EvaluationError, PredicateInput, QualityValue, RuntimeQueries, predicate_holds,
@@ -20,7 +20,7 @@ use crate::CardPack;
 use crate::state::characteristics::{derive_before_abilities, is_modified, settled_object_state};
 use crate::state::{
     CharacteristicError, CharacteristicRules, CurrentCharacteristics, MagicState, ObjectLocation,
-    ObjectReference, ObjectRole, TargetRef, TextWordSubstitution,
+    ObjectReference, ObjectRole, TargetRef,
 };
 
 #[cfg(test)]
@@ -31,6 +31,7 @@ mod tests;
 /// describes. Each atom costs one fact of one object, or one walk of its
 /// attachments.
 pub(crate) fn selector_predicate_holds(
+    pack: &crate::CardPack,
     state: &MagicState,
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
@@ -38,10 +39,6 @@ pub(crate) fn selector_predicate_holds(
     (source, controller): (ObjectId, PlayerId),
     definition: &SelectionPredicateDefinition,
 ) -> Result<bool, CharacteristicError> {
-    let pack = rules
-        .pack
-        .as_ref()
-        .ok_or(CharacteristicError::UnknownDefinition)?;
     crate::state::note_board_read();
     let game = state
         .objects()
@@ -116,83 +113,6 @@ pub(crate) fn selector_predicate_holds(
         &[],
     )
     .map_err(|_| CharacteristicError::ConditionProgram)
-}
-
-/// Respell the color words of a predicate (rule 612.2).
-pub(crate) fn respell_colors(
-    predicate: &mut ObjectPredicate,
-    substitutions: &[TextWordSubstitution],
-) {
-    match predicate {
-        ObjectPredicate::Colors(mask) => {
-            *mask = super::text_words::color_bits(*mask, substitutions);
-        }
-        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
-            for member in members {
-                respell_colors(member, substitutions);
-            }
-        }
-        ObjectPredicate::Not(member)
-        | ObjectPredicate::AttachedTo(member)
-        | ObjectPredicate::HasAttached(member)
-        | ObjectPredicate::InBlockWith { member, .. }
-        | ObjectPredicate::ActedWith {
-            partner: member, ..
-        }
-        | ObjectPredicate::PairedWith(member)
-        | ObjectPredicate::TargetsPermanent(member)
-        | ObjectPredicate::AbilityOf(member)
-        | ObjectPredicate::ManaSpentFrom { source: member, .. }
-        | ObjectPredicate::SharesWithPresent { member, .. }
-        | ObjectPredicate::ExtremeAmongPresent { member, .. } => {
-            respell_colors(member, substitutions);
-        }
-        ObjectPredicate::SharesWithExiled { .. }
-        | ObjectPredicate::CardTypes(_)
-        | ObjectPredicate::Supertype(_)
-        | ObjectPredicate::Subtype(_)
-        | ObjectPredicate::Colorless
-        | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
-        | ObjectPredicate::ControlledByMonarch
-        | ObjectPredicate::OwnedBy(_)
-        | ObjectPredicate::OwnedByOpponentOf(_)
-        | ObjectPredicate::SameObject(_)
-        | ObjectPredicate::Compare { .. }
-        | ObjectPredicate::CompareInput { .. }
-        | ObjectPredicate::ParityInput { .. }
-        | ObjectPredicate::Modified
-        | ObjectPredicate::HasCounter
-        | ObjectPredicate::CounterCount { .. }
-        | ObjectPredicate::Token
-        | ObjectPredicate::Tapped
-        | ObjectPredicate::Attacking
-        | ObjectPredicate::Blocking
-        | ObjectPredicate::CardName(_)
-        | ObjectPredicate::CountsAsNamed(_)
-        | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
-        | ObjectPredicate::HasColorInput(_)
-        | ObjectPredicate::CardProperty(_)
-        | ObjectPredicate::HasCardNameInput(_)
-        | ObjectPredicate::HasCardTypeInput(_)
-        | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::KeywordFamily(_)
-        | ObjectPredicate::AttackingPlayer { .. }
-        | ObjectPredicate::BlockRelation { .. }
-        | ObjectPredicate::InSet { .. }
-        | ObjectPredicate::AttachedToPlayer { .. }
-        | ObjectPredicate::TargetsPlayer(_)
-        | ObjectPredicate::OnStack(_)
-        | ObjectPredicate::CastFrom { .. }
-        | ObjectPredicate::DamagedThisTurnBy(_)
-        | ObjectPredicate::ConvokedSource(_)
-        | ObjectPredicate::DamagedPlayerThisTurn(_)
-        | ObjectPredicate::CountersPut { .. }
-        | ObjectPredicate::NonManaActivatedAbility
-        | ObjectPredicate::HasBasicLandType => {}
-    }
 }
 
 /// The facts of one object that the layers settle before its abilities.

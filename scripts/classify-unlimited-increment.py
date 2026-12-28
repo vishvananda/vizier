@@ -64,14 +64,14 @@ MTG_SYSTEMIC_PATHS = (
     "crates/vizier-magic/src/game/command.rs",
     "crates/vizier-magic/src/game/in_flight.rs",
     "crates/vizier-magic/src/game/types.rs",
-    "crates/vizier-magic/src/state/build.rs",
-    "crates/vizier-magic/src/state/topology.rs",
+    "crates/vizier-magic-state/src/state/build.rs",
+    "crates/vizier-magic-state/src/state/topology.rs",
 )
 
 MTG_SYSTEMIC_PREFIXES = (
     "crates/vizier-magic/src/game/projection",
-    "crates/vizier-magic/src/state/hash",
-    "crates/vizier-magic/src/state/validate",
+    "crates/vizier-magic-state/src/state/hash",
+    "crates/vizier-magic-state/src/state/validate",
 )
 
 CARD_INPUT_PREFIXES = ("compliance/cases/",)

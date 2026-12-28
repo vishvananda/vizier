@@ -184,7 +184,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_unknown_host_wire_foundation_manifest_and_other_fixture_expand(self):
         for name in ('crates/vizier-magic-wire/src/runtime.rs', 'crates/vizier-core/src/arena.rs',
-                     'crates/vizier-game-core/src/kernel.rs', 'crates/vizier-magic/src/state/profile.rs',
+                     'crates/vizier-game-core/src/kernel.rs', 'crates/vizier-magic-state/src/state/profile.rs',
                      'Cargo.toml', 'crates/vizier-content-magic-compiler/build.rs',
                      'crates/vizier-content-magic-compiler/tests/fixture.wasm',
                      'crates/vizier-core/tests/deterministic_properties.rs',

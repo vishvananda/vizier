@@ -1,5 +1,6 @@
 //! Reconstruct blight's continuation from its exact pinned program, without drawing again.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{BlightInstruction, EvaluationRequest, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};

@@ -1,4 +1,5 @@
 use super::*;
+use crate::game::random_discard::RandomDiscardWitnessExt as _;
 use crate::game::{
     command::BoundaryPlan, discard_replacement, hand_reset, knowledge, life_replacement, loss,
     object_owner, payment::ManaSourcePaymentPlan, trigger_tapped,

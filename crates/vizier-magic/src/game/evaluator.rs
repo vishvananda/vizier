@@ -8,15 +8,13 @@ use crate::state::{EvaluatedProposal, EvaluatedZoneMove};
 use query_kinds::is_runtime_query;
 pub(in crate::game) use query_kinds::reads_resolution;
 use std::collections::BTreeSet;
-use std::fmt;
 pub(super) use token_creation::meld;
 
 use vizier_content_magic::continuous_group::continuous_group;
 use vizier_content_magic::{BasicLandType, GrantedKeyword, PermanentType, TokenDefId};
 use vizier_core::PlayerId;
 use vizier_rules::{
-    ActionKind, Operation, Program, ProposalKind, QueryKind, Register, Ruleset, SelectorKind,
-    ValueType, VerificationReport,
+    Operation, Program, ProposalKind, QueryKind, Register, Ruleset, ValueType, VerificationReport,
 };
 
 use crate::state::EvaluationState;
@@ -172,6 +170,7 @@ mod selection;
 mod selection_tests;
 #[path = "evaluator_sequence.rs"]
 pub(super) mod sequence;
+pub(crate) use sequence::EvaluationContinuationExt;
 #[cfg(test)]
 #[path = "evaluator_sequence_tests.rs"]
 mod sequence_tests;
@@ -223,180 +222,7 @@ pub(super) use runtime::{
 };
 use values::positive_mana_amount;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum EvaluationError {
-    ProgramVerification,
-    ParameterCount {
-        expected: usize,
-        actual: usize,
-    },
-    ParameterType {
-        register: u16,
-        expected: ValueType,
-        actual: ValueType,
-    },
-    MissingRegister(u16),
-    RegisterType {
-        register: u16,
-        expected: ValueType,
-        actual: ValueType,
-    },
-    UnsupportedOperation(&'static str),
-    UnsupportedProposal(ProposalKind),
-    UnsupportedAction(ActionKind),
-    UnregisteredNative(u32),
-    UnsupportedNative(u32),
-    NativeArguments(u32),
-    InvalidManaKind(i64),
-    InvalidManaAmount(i64),
-    InvalidTextWordDomain(i64),
-    InvalidDrawCount(i64),
-    InvalidDiscardCount(i64),
-    InvalidTokenCount(i64),
-    InvalidActionCount(i64),
-    SelectionBoundExceeded {
-        actual: usize,
-        maximum: u16,
-    },
-    UnsupportedCaptureValue(ValueType),
-    InvalidPermanentTypeMask(i64),
-    InvalidBasicLandTypeMask(i64),
-    InvalidColorMask(i64),
-    InvalidGrantedKeyword(i64),
-    InvalidObjectReference,
-    IntegerOverflow,
-    DivisionByZero,
-    MissingObjectController,
-    MissingObjectOwner,
-    MissingRegion,
-    MissingSelectorQuery(SelectorKind),
-    /// An object predicate atom could not be answered for a member.
-    MissingPredicateQuery,
-    MissingStateQuery(QueryKind),
-    UnavailableSelectorQuery(SelectorKind),
-    UnavailableStateQuery(QueryKind),
-    MissingTargetDivision,
-    InvalidTargetDivision {
-        expected: i64,
-        actual: i64,
-    },
-    ExplicitFailure(u16),
-    WorkBudgetExhausted {
-        required: u64,
-        remaining: u64,
-    },
-}
-
-impl fmt::Display for EvaluationError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::ProgramVerification => formatter.write_str("program verification failed"),
-            Self::ParameterCount { expected, actual } => {
-                write!(
-                    formatter,
-                    "program expected {expected} parameters, received {actual}"
-                )
-            }
-            Self::ParameterType {
-                register,
-                expected,
-                actual,
-            }
-            | Self::RegisterType {
-                register,
-                expected,
-                actual,
-            } => write!(
-                formatter,
-                "register {register} expected {expected:?}, received {actual:?}"
-            ),
-            Self::MissingRegister(register) => write!(formatter, "register {register} is unset"),
-            Self::IntegerOverflow => write!(formatter, "integer operation overflowed"),
-            Self::DivisionByZero => write!(formatter, "integer division by zero"),
-            Self::UnsupportedOperation(operation) => {
-                write!(formatter, "runtime does not support {operation}")
-            }
-            Self::UnsupportedProposal(kind) => write!(formatter, "unsupported proposal {kind:?}"),
-            Self::UnsupportedAction(kind) => write!(formatter, "unsupported action {kind:?}"),
-            Self::UnregisteredNative(id) => {
-                write!(formatter, "native operation {id} is not registered")
-            }
-            Self::UnsupportedNative(id) => {
-                write!(formatter, "native operation {id} has no runtime")
-            }
-            Self::NativeArguments(id) => write!(
-                formatter,
-                "native operation {id} received invalid arguments"
-            ),
-            Self::InvalidManaKind(kind) => write!(formatter, "invalid mana kind {kind}"),
-            Self::InvalidManaAmount(amount) => write!(formatter, "invalid mana amount {amount}"),
-            Self::InvalidTextWordDomain(domain) => {
-                write!(formatter, "invalid text-word domain {domain}")
-            }
-            Self::InvalidDrawCount(count) => write!(formatter, "invalid draw count {count}"),
-            Self::InvalidDiscardCount(count) => {
-                write!(formatter, "invalid discard count {count}")
-            }
-            Self::InvalidTokenCount(count) => write!(formatter, "invalid token count {count}"),
-            Self::InvalidActionCount(count) => write!(formatter, "invalid action count {count}"),
-            Self::SelectionBoundExceeded { actual, maximum } => write!(
-                formatter,
-                "selection produced {actual} values above its {maximum} item bound"
-            ),
-            Self::UnsupportedCaptureValue(value_type) => {
-                write!(
-                    formatter,
-                    "unsupported continuous-effect capture {value_type:?}"
-                )
-            }
-            Self::InvalidPermanentTypeMask(mask) => {
-                write!(formatter, "invalid permanent type mask {mask}")
-            }
-            Self::InvalidBasicLandTypeMask(mask) => {
-                write!(formatter, "invalid basic land type mask {mask}")
-            }
-            Self::InvalidColorMask(mask) => write!(formatter, "invalid color mask {mask}"),
-            Self::InvalidGrantedKeyword(keyword) => {
-                write!(formatter, "invalid granted keyword {keyword}")
-            }
-            Self::InvalidObjectReference => {
-                write!(
-                    formatter,
-                    "damage proposal requires a live object reference"
-                )
-            }
-            Self::MissingObjectController => write!(formatter, "object has no controller"),
-            Self::MissingObjectOwner => write!(formatter, "target has no object owner"),
-            Self::MissingRegion => write!(formatter, "region is unavailable"),
-            Self::MissingSelectorQuery(kind) => {
-                write!(formatter, "selector query {kind:?} failed")
-            }
-            Self::MissingPredicateQuery => write!(formatter, "object predicate query failed"),
-            Self::MissingStateQuery(kind) => write!(formatter, "state query {kind:?} failed"),
-            Self::UnavailableSelectorQuery(kind) => {
-                write!(formatter, "selector query {kind:?} needs unavailable state")
-            }
-            Self::UnavailableStateQuery(kind) => {
-                write!(formatter, "state query {kind:?} needs unavailable state")
-            }
-            Self::MissingTargetDivision => write!(formatter, "target division is unavailable"),
-            Self::InvalidTargetDivision { expected, actual } => write!(
-                formatter,
-                "target division totals {actual}, but damage requires {expected}"
-            ),
-            Self::ExplicitFailure(code) => write!(formatter, "program failed with code {code}"),
-            Self::WorkBudgetExhausted {
-                required,
-                remaining,
-            } => write!(
-                formatter,
-                "program requires {required} work units with {remaining} remaining"
-            ),
-        }
-    }
-}
-
-impl std::error::Error for EvaluationError {}
+pub use crate::state::EvaluationError;
 
 #[cfg(test)]
 pub(super) fn evaluate(
@@ -471,17 +297,18 @@ fn evaluate_with_limits(
         chunk.effects
     })
 }
-impl EvaluationState {
-    fn charge(&mut self, required: u64) -> Result<(), EvaluationError> {
-        if required > self.remaining_work {
-            return Err(EvaluationError::WorkBudgetExhausted {
-                required,
-                remaining: self.remaining_work,
-            });
-        }
-        self.remaining_work -= required;
-        Ok(())
+pub(super) fn charge_evaluation_work(
+    state: &mut EvaluationState,
+    required: u64,
+) -> Result<(), EvaluationError> {
+    if required > state.remaining_work {
+        return Err(EvaluationError::WorkBudgetExhausted {
+            required,
+            remaining: state.remaining_work,
+        });
     }
+    state.remaining_work -= required;
+    Ok(())
 }
 
 fn evaluate_query(

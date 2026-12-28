@@ -462,7 +462,7 @@ class CharacterizationTestOnlySourceTests(unittest.TestCase):
         for name in ("crates/vizier-magic-wire/src/wire/record.rs",
                      "crates/vizier-magic-wire/src/wire/unreviewed_tests.rs",
                      "crates/vizier-magic-wire/Cargo.toml", characterization.CHARACTERIZATION,
-                     "crates/vizier-protocol/src/lib.rs", "crates/vizier-magic/src/state/hash.rs",
+                     "crates/vizier-protocol/src/lib.rs", "crates/vizier-magic-state/src/state/hash.rs",
                      "compliance/cases/sets/2ED/case-0.mtg", "compliance/cases/sets/2ED/case-0.check"):
             with self.subTest(name=name):
                 path = self.root / name

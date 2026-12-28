@@ -48,7 +48,8 @@ def runtime_compiler_edge_failures(
     """Check the adapter's normal graph, not workspace/dev feature unification."""
     required_by_root = {
         "vizier-compliance": {
-            "vizier-compliance", "vizier-content-magic-compiler", "vizier-magic", "vizier-magic-wire",
+            "vizier-compliance", "vizier-content-magic-compiler", "vizier-magic",
+            "vizier-magic-state", "vizier-magic-wire",
         },
     }
     if root not in required_by_root:
@@ -56,7 +57,7 @@ def runtime_compiler_edge_failures(
     ancestors: list[str] = []
     seen: set[str] = set()
     failures: list[str] = []
-    runtime_packages = {"vizier-content-magic", "vizier-magic", "vizier-magic-wire"}
+    runtime_packages = {"vizier-content-magic", "vizier-magic", "vizier-magic-state", "vizier-magic-wire"}
     compiler_packages = {"vizier-content-magic-compiler"}
     for line in tree.splitlines():
         match = re.fullmatch(r"(\d+)(\S+) v\S+(?: .*)?", line)
@@ -117,7 +118,7 @@ GAME_NEUTRAL_PACKAGES = KERNEL_PACKAGES | {"vizier-content-codec"}
 def kernel_game_dependency_failures(graph: dict[str, Any]) -> list[str]:
     """Shared crates (including their own tests) must build without a game."""
     kernels = GAME_NEUTRAL_PACKAGES
-    game_packages = {"vizier-magic", "vizier-magic-wire", "vizier-content-magic",
+    game_packages = {"vizier-magic", "vizier-magic-state", "vizier-magic-wire", "vizier-content-magic",
                      "vizier-content-magic-compiler", "vizier-compliance"}
     names = {package["id"]: package["name"] for package in graph["packages"]}
     nodes = {node["id"]: node for node in graph["resolve"]["nodes"]}
@@ -216,7 +217,7 @@ def runtime_authoring_edge_failures(graph: dict[str, Any]) -> list[str]:
     packages = {package["id"]: package["name"] for package in graph["packages"]}
     nodes = {node["id"]: node for node in graph["resolve"]["nodes"]}
     roots = {"vizier-core", "vizier-rules", "vizier-engine", "vizier-content-magic",
-             "vizier-magic", "vizier-magic-wire", "vizier-client-core"}
+             "vizier-magic", "vizier-magic-state", "vizier-magic-wire", "vizier-client-core"}
     failures = []
     for root, name in packages.items():
         if name not in roots:

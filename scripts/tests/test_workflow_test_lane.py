@@ -34,7 +34,7 @@ class WorkflowLaneTests(unittest.TestCase):
                          [Path("test_card_agent_astra.py")])
 
     def test_engine_changes_never_select_the_workflow_lane(self):
-        paths = ["crates/vizier-magic/src/state/mod.rs", "Cargo.lock", "Cargo.toml",
+        paths = ["crates/vizier-magic-state/src/state/mod.rs", "Cargo.lock", "Cargo.toml",
                  "fixtures/card-support/LEG/cards/new.json", "compliance/suites/LEG/new.mtg",
                  "policy/card-scale-behavior.json", "policy/version-migrations.json"]
         self.assertEqual(lane.workflow_changes(paths, lane.policy()), [])

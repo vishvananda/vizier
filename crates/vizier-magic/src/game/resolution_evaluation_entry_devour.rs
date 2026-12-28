@@ -4,6 +4,7 @@
 use super::entry_integer::{operand::EntryOperandRef, visit};
 use crate::cardpack::EntryTake;
 use crate::game::command::{InitialPlan, faulted, rejected};
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::in_flight::{
     InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
 };

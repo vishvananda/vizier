@@ -11,8 +11,35 @@ use crate::state::{
 
 pub(super) use crate::state::RandomDiscardInstruction;
 
-impl RandomDiscardWitness {
-    pub(super) fn select(
+pub(crate) trait RandomDiscardWitnessExt: Sized {
+    fn select(
+        instruction: &RandomDiscardInstruction,
+        game: crate::state::GameInstanceId,
+        region: crate::state::RegionId,
+        candidates: Vec<ObjectId>,
+        rng_before: RngSnapshot,
+    ) -> Result<Option<Self>, EngineFault>;
+    fn conditioned(
+        instruction: &RandomDiscardInstruction,
+        game: crate::state::GameInstanceId,
+        region: crate::state::RegionId,
+        candidates: Vec<ObjectId>,
+        observed: Vec<ObjectId>,
+        rng_before: RngSnapshot,
+    ) -> Result<Self, EngineFault>;
+    fn validate(
+        &self,
+        instruction: &RandomDiscardInstruction,
+        game: crate::state::GameInstanceId,
+        region: crate::state::RegionId,
+        candidates: &[ObjectId],
+        rng_before: RngSnapshot,
+    ) -> Result<(), EngineFault>;
+    fn validate_transcript(&self) -> Result<(), EngineFault>;
+}
+
+impl RandomDiscardWitnessExt for RandomDiscardWitness {
+    fn select(
         instruction: &RandomDiscardInstruction,
         game: crate::state::GameInstanceId,
         region: crate::state::RegionId,
@@ -45,7 +72,7 @@ impl RandomDiscardWitness {
     /// Replays a recipient-visible result using an independent root's RNG.
     /// Candidate order has no game meaning for a uniform draw, so condition
     /// that order on the observed result and retain ordinary verifiable draws.
-    pub(super) fn conditioned(
+    fn conditioned(
         instruction: &RandomDiscardInstruction,
         game: crate::state::GameInstanceId,
         region: crate::state::RegionId,
@@ -109,7 +136,7 @@ impl RandomDiscardWitness {
         Ok(witness)
     }
 
-    pub(super) fn validate(
+    fn validate(
         &self,
         instruction: &RandomDiscardInstruction,
         game: crate::state::GameInstanceId,
@@ -133,7 +160,7 @@ impl RandomDiscardWitness {
         self.validate_transcript()
     }
 
-    pub(super) fn validate_transcript(&self) -> Result<(), EngineFault> {
+    fn validate_transcript(&self) -> Result<(), EngineFault> {
         let event = &self.event;
         let requested =
             usize::try_from(self.count).map_err(|_| EngineFault::InvalidInFlightChoices)?;

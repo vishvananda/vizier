@@ -911,7 +911,7 @@ def runtime_card_debt(
                 }
             )
     enum_paths = [root / path for path in RUNTIME_ENUM_PATHS]
-    enum_paths.extend(sorted((root / "crates/vizier-magic/src/state").glob("*.rs")))
+    enum_paths.extend(sorted((root / "crates/vizier-magic-state/src/state").glob("*.rs")))
     for path in enum_paths:
         if not path.exists() or path.name.endswith("_tests.rs"):
             continue
@@ -1002,7 +1002,7 @@ def compiler_inventory(
 
 def lifecycle_inventory(root: Path) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    for directory in ("crates/vizier-magic/src/game", "crates/vizier-magic/src/state"):
+    for directory in ("crates/vizier-magic/src/game", "crates/vizier-magic-state/src/state"):
         for path in sorted((root / directory).glob("*.rs")):
             if path.name.endswith("_tests.rs"):
                 continue

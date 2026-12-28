@@ -92,7 +92,7 @@ def compose(repo, directories, context):
                 raise ValueError('execution leg differs from exact source tree')
             exporter(repo, binding, kind)
         protected = legacy.git(repo, 'ls-tree', '-r', commit, '--',
-            'crates/vizier-core/src', 'crates/vizier-magic/src/state',
+            'crates/vizier-core/src', 'crates/vizier-magic-state/src/state',
             'crates/vizier-magic-wire', 'crates/vizier-protocol',
             legacy.CHARACTERIZATION, 'Cargo.lock', 'Cargo.toml')
         if receipts['trace-' + side]['binding']['protected_sources'] != protected:

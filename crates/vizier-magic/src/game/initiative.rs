@@ -1,6 +1,7 @@
 //! Initiative's rule triggers and typed, source-less resolution programs.
 use super::evaluator::{CoreActionEffect, EvaluationError, ProgramEffect, RuntimeValue};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, query::RulesQuery};
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::state::{
     CommittedEvent, InherentAbilityKind, InherentAbilityState, MagicEventKind, MagicState,
     ObjectReference, PendingTrigger, PendingTriggerOrigin, PlayerParticipation, StepKind,

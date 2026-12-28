@@ -22,7 +22,7 @@ from card_agent_epoch_checkpoint import artifact
 from card_agent_review import digest
 
 CONTRACT = "card-characterization-codec-authority-v1"
-TOPOLOGY = "crates/vizier-magic/src/state/topology.rs"
+TOPOLOGY = "crates/vizier-magic-state/src/state/topology.rs"
 LEDGERS = {"policy/compatibility-versions.json", "policy/version-migrations.json"}
 
 

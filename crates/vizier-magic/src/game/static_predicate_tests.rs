@@ -51,7 +51,8 @@ fn one_candidate_is_read_beside_a_thousand_unrelated_permanents() {
         .to_vec();
     // No card of this pack has such a selector, so the rules hold no pack.
     let pack = engine.pack.clone();
-    std::sync::Arc::make_mut(&mut engine.characteristic_rules).pack = Some(pack);
+    std::sync::Arc::make_mut(&mut engine.characteristic_rules)
+        .set_rule_host(std::sync::Arc::new(pack));
     let creature = engine
         .pack
         .catalog()
@@ -146,7 +147,8 @@ fn a_set_that_reads_an_input_has_one_bound_for_each_value() {
         );
     }
     let pack = engine.pack.clone();
-    std::sync::Arc::make_mut(&mut engine.characteristic_rules).pack = Some(pack);
+    std::sync::Arc::make_mut(&mut engine.characteristic_rules)
+        .set_rule_host(std::sync::Arc::new(pack));
     let creature = engine
         .pack
         .catalog()

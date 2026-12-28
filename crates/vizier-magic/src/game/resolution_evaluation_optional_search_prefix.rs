@@ -1,5 +1,6 @@
 //! Reconstruct a pure optional search prefix from its authenticated search stage.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluationRequest, EvaluationValue, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};

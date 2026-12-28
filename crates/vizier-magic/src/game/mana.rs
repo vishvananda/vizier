@@ -274,14 +274,6 @@ pub(super) fn spend_mana_with_assignments(
     })
 }
 
-impl vizier_engine::payment_spend::ResourceUnit for ManaUnit {
-    fn quantity(&self) -> vizier_core::CheckedI64 {
-        self.amount
-    }
-    fn set_quantity(&mut self, quantity: vizier_core::CheckedI64) {
-        self.amount = quantity;
-    }
-}
 struct ManaSpendRules<'a> {
     spend_kind: &'a ManaSpendKind,
     requirements: &'a [ManaRequirement],

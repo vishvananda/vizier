@@ -427,14 +427,7 @@ fn substitute_continuous_color(
 
 /// The runtime color bits of an object predicate's color atom after the
 /// source's color word substitutions. The predicate itself is unchanged.
-pub(in crate::game) fn color_bits(mut mask: u8, substitutions: &[TextWordSubstitution]) -> u8 {
-    for substitution in substitutions {
-        if let TextWordSubstitution::Color { from, to } = *substitution {
-            mask = substitute_color_mask(mask, from, to);
-        }
-    }
-    mask
-}
+pub(in crate::game) use vizier_magic_state::primitives::color_bits;
 
 /// A subtype after the source's basic land type substitutions.
 pub(in crate::game) fn subtype_id(

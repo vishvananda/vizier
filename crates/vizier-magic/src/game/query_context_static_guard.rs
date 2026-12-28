@@ -21,8 +21,14 @@ impl RulesQuery<'_> {
         condition: Option<ProgramId>,
     ) -> Result<bool, EngineFault> {
         condition.map_or(Ok(true), |program| {
-            condition_program::guard_holds(self.state, self.characteristic_rules, source, program)
-                .map_err(|_| EngineFault::Characteristics)
+            condition_program::guard_holds(
+                self.pack,
+                self.state,
+                self.characteristic_rules,
+                source,
+                program,
+            )
+            .map_err(|_| EngineFault::Characteristics)
         })
     }
 
@@ -35,6 +41,7 @@ impl RulesQuery<'_> {
     ) -> Result<bool, EngineFault> {
         condition.map_or(Ok(true), |program| {
             condition_program::zone_guard_holds(
+                self.pack,
                 self.state,
                 self.characteristic_rules,
                 source,

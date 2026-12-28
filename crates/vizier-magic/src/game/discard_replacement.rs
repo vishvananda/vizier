@@ -1,3 +1,4 @@
+use crate::game::random_discard::RandomDiscardWitnessExt as _;
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::StaticRestriction;

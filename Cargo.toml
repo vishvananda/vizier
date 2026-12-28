@@ -15,6 +15,7 @@ members = [
     "crates/vizier-content-magic-compiler",
     "crates/vizier-effect-templates",
     "crates/vizier-magic",
+    "crates/vizier-magic-state",
     "crates/vizier-magic-wire",
     "crates/vizier-protocol",
     "crates/vizier-rules",
@@ -50,6 +51,7 @@ vizier-content-magic-compiler = { path = "crates/vizier-content-magic-compiler" 
 vizier-effect-templates = { path = "crates/vizier-effect-templates", default-features = false }
 vizier-client-protocol = { path = "crates/vizier-client-protocol" }
 vizier-magic = { path = "crates/vizier-magic" }
+vizier-magic-state = { path = "crates/vizier-magic-state" }
 vizier-magic-wire = { path = "crates/vizier-magic-wire" }
 vizier-protocol = { path = "crates/vizier-protocol" }
 vizier-rules = { path = "crates/vizier-rules" }

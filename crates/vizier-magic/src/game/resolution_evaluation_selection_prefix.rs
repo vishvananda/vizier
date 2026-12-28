@@ -1,6 +1,7 @@
 //! Rebuild an initial object selection from its typed operands and retained state.
 //! Rebuild committed public choices without reapplying earlier effects.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::ProgramEvaluation;
 use vizier_core::{ObjectId, PlayerId};

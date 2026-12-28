@@ -2,6 +2,7 @@
 //! in front of a pending choice. A rebuild runs it to its end.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::ProgramEvaluation;
 use vizier_core::ObjectId;

@@ -441,7 +441,7 @@ class SupervisorTests(unittest.TestCase):
 class SupervisorPolicyTests(unittest.TestCase):
     def test_positive_path_policy_excludes_other_cards_protocols_and_workflow(self):
         original = {"path_grant": {"exact": ["compliance/cases/sets/FEM/knights.mtg", "scripts/policy.py"]}}
-        for path in ("scripts/policy.py", "AGENTS.md", "crates/vizier-magic/src/state/entity.rs",
+        for path in ("scripts/policy.py", "AGENTS.md", "crates/vizier-magic-state/src/state/entity.rs",
                      "crates/vizier-content-magic/src/model.rs", "crates/vizier-wire/src/protocol.rs",
                      "crates/vizier-magic/src/game/hash_tests.rs", "compliance/cases/sets/FEM/another.mtg"):
             self.assertFalse(contract.allowed_path(path, original, Path("."), "a" * 40), path)
@@ -450,7 +450,7 @@ class SupervisorPolicyTests(unittest.TestCase):
             self.assertTrue(contract.allowed_path(path, original, Path("."), "a" * 40), path)
         with mock.patch("card_agent_semantic_gate.git", return_value="120000 blob abc\tcrates/vizier-magic/src/game/triggers.rs"):
             self.assertFalse(contract.allowed_path("crates/vizier-magic/src/game/triggers.rs", original, Path("."), "a" * 40))
-        routed = "crates/vizier-magic/src/state/characteristics.rs"
+        routed = "crates/vizier-magic-state/src/state/characteristics.rs"
         with mock.patch("card_agent_semantic_gate.git", return_value=f"100644 blob abc\t{routed}"):
             self.assertFalse(contract.allowed_path(routed, original, Path("."), "a" * 40))
             self.assertTrue(contract.allowed_path(routed, original, Path("."), "a" * 40, {routed}))

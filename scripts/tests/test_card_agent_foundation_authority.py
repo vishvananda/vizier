@@ -130,7 +130,7 @@ class FoundationAuthorityTests(unittest.TestCase):
         plan, result = self.proposal()
         source = contract.context(plan)[1][0]
         assignment = result["replacements"][0]["assignment"]
-        assignment["path_grant"]["exact"] += [f"crates/vizier-magic/src/state/helper_{i}.rs" for i in range(48)]
+        assignment["path_grant"]["exact"] += [f"crates/vizier-magic-state/src/state/helper_{i}.rs" for i in range(48)]
         job = contract.replacement_job(plan, source, assignment, result["compatibility"])
         self.assertGreater(len(job["path_grant"]["exact"]), 48)
         job["execution_profile"] = "astra-implement"
@@ -353,7 +353,7 @@ class FoundationPathTests(unittest.TestCase):
     def test_positive_path_and_tree_mode_policy(self):
         authority = foundation.authority(contract.AUTHORITY)
         original = {"path_grant": {"exact": ["compliance/cases/sets/DRK/thelons-curse.mtg"]}}
-        allowed = ["crates/vizier-magic/src/state/new_text_context.rs", "crates/vizier-core/src/checkpoint.rs",
+        allowed = ["crates/vizier-magic-state/src/state/new_text_context.rs", "crates/vizier-core/src/checkpoint.rs",
                    "crates/vizier-content-magic/src/hash_tests.rs", "policy/version-migrations.json",
                    "proto/vizier/mtg/v2/state.proto", "design/card-foundations/ability-text.md",
                    "compliance/cases/foundation/05-effects/ability-text.check", *original["path_grant"]["exact"]]
@@ -370,7 +370,7 @@ class FoundationPathTests(unittest.TestCase):
                 self.assertFalse(contract.allowed_path(path, original, Path("."), "a" * 40,
                     authority=foundation.authority(contract.AUTHORITY, foundation.LEGACY_VERSION)))
         with mock.patch("card_agent_semantic_gate.git", side_effect=lambda *args:
-                        "120000 blob abc\tcrates/vizier-magic/src/state" if args[-1].endswith("/state") else ""):
+                        "120000 blob abc\tcrates/vizier-magic-state/src/state" if args[-1].endswith("/state") else ""):
             self.assertFalse(contract.allowed_path(allowed[0], original, Path("."), "a" * 40, authority=authority))
 
     def test_contract_escalation_routes_to_astra(self):

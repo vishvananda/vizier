@@ -1,6 +1,7 @@
 //! Tribute settles its opponent's decision before entry and retains that history.
 use super::in_flight::InFlightAction;
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::state::{
     DesignationState, EntryIntegerInstruction, EvaluationRequest, GameInt, ObjectRole,
     ProgramEvaluation, RegionPlacement, ResolutionMutation, TargetRef, TypedValue,

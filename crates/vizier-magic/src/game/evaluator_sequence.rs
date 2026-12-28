@@ -3,12 +3,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_engine::work::spend as spend_slice;
 
-#[path = "evaluator_continuation_validation.rs"]
-mod validation;
-
 use super::{
     CoreActionEffect, EvaluationError, EvaluationState, Operation, Program, ProgramEffect,
-    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, ValueType, effect_group::Group,
+    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, ValueType, charge_evaluation_work,
+    effect_group::{EvaluationGroupExt as _, Group},
     has_invalid_register, object_set_value, operation, player_set_value, require, target_set_value,
     work,
 };
@@ -204,7 +202,7 @@ impl CursorExecution for Cursor {
             if !mode.admits(required) {
                 return Ok(Stop::Work { required });
             }
-            state.charge(required)?;
+            charge_evaluation_work(state, required)?;
             self.advance().map_err(|_| invalid_cursor())?;
             match operation {
                 Operation::If { condition, .. } => {
@@ -464,35 +462,7 @@ fn repeat_iteration(
     Ok(false)
 }
 
-pub(in crate::game) fn block_at<'a>(
-    mut root: &'a [Operation],
-    path: &[BlockStep],
-) -> Result<&'a [Operation], EvaluationError> {
-    for step in path {
-        let instruction = usize::try_from(step.instruction).map_err(|_| invalid_cursor())?;
-        root = match (root.get(instruction), &step.branch) {
-            (
-                Some(Operation::If {
-                    then_operations, ..
-                }),
-                Branch::Then,
-            ) => then_operations,
-            (
-                Some(Operation::If {
-                    else_operations, ..
-                }),
-                Branch::Else,
-            ) => else_operations,
-            (Some(Operation::ForEach { operations, .. }), Branch::Iteration) => operations,
-            (Some(Operation::Simultaneous { operations, .. }), Branch::Simultaneous)
-            | (Some(Operation::ProposeZoneMoveThen { operations, .. }), Branch::ZoneMoveThen) => {
-                operations
-            }
-            _ => return Err(invalid_cursor()),
-        };
-    }
-    Ok(root)
-}
+pub(in crate::game) use crate::state::evaluation_block_at as block_at;
 
 fn invalid_cursor() -> EvaluationError {
     EvaluationError::UnsupportedOperation("invalid evaluation cursor")
@@ -538,8 +508,33 @@ pub(in crate::game) struct Chunk {
     pub stop: Stop,
 }
 
-impl Continuation {
-    pub(in crate::game) fn next_operation_work(
+pub(crate) trait EvaluationContinuationExt: Sized {
+    fn next_operation_work(
+        &self,
+        ruleset: &Ruleset,
+        program: &Program,
+    ) -> Result<u64, EvaluationError>;
+    fn next_instruction<'a>(&self, program: &'a Program) -> Result<&'a Operation, EvaluationError>;
+    fn previous_instruction<'a>(&self, program: &'a Program) -> Option<&'a Operation>;
+    fn new(
+        program: &Program,
+        parameters: Vec<RuntimeValue>,
+        register_count: usize,
+        work_budget: u64,
+    ) -> Result<Self, EvaluationError>;
+    fn resume(
+        &mut self,
+        queries: &dyn RuntimeQueries,
+        ruleset: &Ruleset,
+        program: &Program,
+        mode: Mode,
+    ) -> Result<Chunk, EvaluationError>;
+    #[cfg(test)]
+    fn remaining_work(&self) -> u64;
+}
+
+impl EvaluationContinuationExt for Continuation {
+    fn next_operation_work(
         &self,
         ruleset: &Ruleset,
         program: &Program,
@@ -547,10 +542,7 @@ impl Continuation {
         work::operation_work(ruleset, self.next_instruction(program)?)
     }
 
-    pub(in crate::game) fn next_instruction<'a>(
-        &self,
-        program: &'a Program,
-    ) -> Result<&'a Operation, EvaluationError> {
+    fn next_instruction<'a>(&self, program: &'a Program) -> Result<&'a Operation, EvaluationError> {
         let (block, next) = match self.cursor.frames.last() {
             Some(frame) => (block_at(&program.operations, &frame.path)?, frame.next),
             None => (program.operations.as_slice(), self.cursor.root_next),
@@ -561,11 +553,7 @@ impl Continuation {
             .ok_or_else(invalid_cursor)
     }
 
-    /// The operation that the cursor ran last, in its innermost open block.
-    pub(in crate::game) fn previous_instruction<'a>(
-        &self,
-        program: &'a Program,
-    ) -> Option<&'a Operation> {
+    fn previous_instruction<'a>(&self, program: &'a Program) -> Option<&'a Operation> {
         let (block, next) = match self.cursor.frames.last() {
             Some(frame) => (block_at(&program.operations, &frame.path).ok()?, frame.next),
             None => (program.operations.as_slice(), self.cursor.root_next),
@@ -573,7 +561,7 @@ impl Continuation {
         block.get(usize::try_from(next).ok()?.checked_sub(1)?)
     }
 
-    pub(in crate::game) fn new(
+    fn new(
         program: &Program,
         parameters: Vec<RuntimeValue>,
         register_count: usize,
@@ -610,7 +598,7 @@ impl Continuation {
         })
     }
 
-    pub(in crate::game) fn resume(
+    fn resume(
         &mut self,
         queries: &dyn RuntimeQueries,
         ruleset: &Ruleset,
@@ -635,7 +623,7 @@ impl Continuation {
         let stop = result.inspect_err(|_| {
             self.failed = true;
         })?;
-        self.mark_library_search(program, &mut effects);
+        mark_library_search(self, program, &mut effects);
         let complete = self.cursor.complete;
         let fizzled = complete
             && !self.state.validated_targets.is_empty()
@@ -652,30 +640,34 @@ impl Continuation {
         })
     }
 
-    /// Say whether the selection that the cursor ran last is a search (rule
-    /// 701.23). A search of several zones says it itself.
-    fn mark_library_search(&self, program: &Program, effects: &mut [ProgramEffect]) {
-        if let [
-            ProgramEffect::CoreAction(CoreActionEffect::ObjectSelection {
-                library_owner: Some(_),
-                search,
-                ..
-            }),
-        ] = effects
-            && let Some(Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::BindLibrarySelection,
-                inputs,
-                ..
-            }) = self.previous_instruction(program)
-            && !vizier_rules::library_sight::searches_zones(inputs)
-            && let Some(candidates) = inputs.get(1)
-        {
-            *search = vizier_rules::library_sight::reads_whole_library(program, *candidates);
-        }
-    }
-
     #[cfg(test)]
-    pub(super) const fn remaining_work(&self) -> u64 {
+    fn remaining_work(&self) -> u64 {
         self.state.remaining_work
+    }
+}
+
+/// Say whether the selection that the cursor ran last is a search (rule
+/// 701.23). A search of several zones says it itself.
+fn mark_library_search(
+    continuation: &Continuation,
+    program: &Program,
+    effects: &mut [ProgramEffect],
+) {
+    if let [
+        ProgramEffect::CoreAction(CoreActionEffect::ObjectSelection {
+            library_owner: Some(_),
+            search,
+            ..
+        }),
+    ] = effects
+        && let Some(Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::BindLibrarySelection,
+            inputs,
+            ..
+        }) = continuation.previous_instruction(program)
+        && !vizier_rules::library_sight::searches_zones(inputs)
+        && let Some(candidates) = inputs.get(1)
+    {
+        *search = vizier_rules::library_sight::reads_whole_library(program, *candidates);
     }
 }

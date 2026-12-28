@@ -8,7 +8,8 @@ from card_agent_review import bounded_text
 LEGACY_VERSION = "card-foundation-authority-v1"
 VERSION = "card-foundation-authority-v2"
 RUST_ROOTS = tuple(f"crates/{name}/" for name in (
-    "vizier-core", "vizier-rules", "vizier-content-magic", "vizier-content-magic-compiler", "vizier-magic"))
+    "vizier-core", "vizier-rules", "vizier-content-magic", "vizier-content-magic-compiler",
+    "vizier-magic", "vizier-magic-state"))
 FORMAT_PATHS = {
     "policy/compatibility-versions.json", "policy/version-migrations.json",
     "proto/vizier/core/v1/core.proto",

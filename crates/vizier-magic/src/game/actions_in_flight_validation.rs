@@ -5,6 +5,7 @@ use super::super::resolution_object_choice::current_object_choice;
     reason = "the validation shard shares the action module's private engine vocabulary"
 )]
 use super::*;
+use crate::game::random_discard::RandomDiscardWitnessExt as _;
 #[path = "actions_in_flight_division.rs"]
 mod division;
 #[cfg(test)]

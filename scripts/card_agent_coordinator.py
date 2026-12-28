@@ -1736,7 +1736,7 @@ def validate_proposed_paths(paths: list[str], set_code: str, route: str) -> list
         "crates/vizier-content-magic/src/lib.rs",
         "crates/vizier-content-magic/src/model.rs",
         "crates/vizier-content-magic/src/validate.rs",
-        "crates/vizier-magic/src/state/characteristics.rs",
+        "crates/vizier-magic-state/src/state/characteristics.rs",
         "policy/card-scale-architecture.json",
         "policy/compatibility-versions.json",
         "policy/version-migrations.json",
@@ -1746,7 +1746,7 @@ def validate_proposed_paths(paths: list[str], set_code: str, route: str) -> list
         "crates/vizier-magic/src/game/command",
         "crates/vizier-magic/src/game/in_flight",
         "crates/vizier-magic/src/game/projection",
-        "crates/vizier-magic/src/state/hash",
+        "crates/vizier-magic-state/src/state/hash",
         "crates/vizier-magic-wire/",
         "crates/vizier-client-",
         "crates/vizier-protocol/",
@@ -1883,8 +1883,8 @@ def validate_performance_workloads(result: dict, paths: list[str]) -> None:
         return
     required: set[str] = set()
     if any(
-        path == "crates/vizier-magic/src/state/characteristics.rs"
-        or path.startswith("crates/vizier-magic/src/state/characteristics/")
+        path == "crates/vizier-magic-state/src/state/characteristics.rs"
+        or path.startswith("crates/vizier-magic-state/src/state/characteristics/")
         or path == "crates/vizier-magic/src/game/lingering_static.rs"
         or path.startswith("crates/vizier-magic/src/game/lingering_static/")
         for path in paths

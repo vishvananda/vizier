@@ -325,13 +325,7 @@ pub struct DiscardPlacementSelection {
     pub library_top: Vec<ObjectId>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RandomDiscardWitness {
-    pub player: vizier_core::PlayerId,
-    pub count: i64,
-    pub cause: crate::state::DiscardCause,
-    pub event: crate::state::RegionRandomSelectionEvent,
-}
+pub use vizier_magic_state::RandomDiscardWitness;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InFlightStage {

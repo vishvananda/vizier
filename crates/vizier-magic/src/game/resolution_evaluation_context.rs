@@ -1,5 +1,6 @@
 //! Bind the shared interpreter and planners to the actual resolving object role.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::{AbilityDefinition, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
 

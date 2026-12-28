@@ -24,8 +24,8 @@ AUTHORITY = {
     ],
     "existing_source_patterns": [r"crates/vizier-content-magic-compiler/src/compiler(?:_[a-z0-9_]+)?\.rs"],
     "review_routed_source_patterns": [
-        r"crates/vizier-magic/src/state/characteristics\.rs",
-        r"crates/vizier-magic/src/state/characteristics/[a-z0-9_]+\.rs",
+        r"crates/vizier-magic-state/src/state/characteristics\.rs",
+        r"crates/vizier-magic-state/src/state/characteristics/[a-z0-9_]+\.rs",
     ],
     "test_roots": ["crates/vizier-magic/src/game/", "crates/vizier-content-magic-compiler/src/"],
     "foundation_root": "compliance/cases/foundation/",

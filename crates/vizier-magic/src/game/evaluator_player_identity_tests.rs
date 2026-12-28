@@ -1,6 +1,7 @@
 //! Check the actual node loop independently of target announcement.
 use super::super::sequence::{Continuation, Mode};
 use super::{EvaluatedProposal, Operation, OrderedPlayers, PlayerId, ProgramEffect, RuntimeValue};
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic_compiler::{
     OracleGrammarCompiler, default_ruleset, oracle_node::NodeAbility,
 };

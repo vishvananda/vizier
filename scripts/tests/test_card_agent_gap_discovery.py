@@ -308,7 +308,7 @@ class PlanTimeTests(unittest.TestCase):
         self.assertTrue(serialized.open_authority(job))
         entry = job["registration"]["entries"][0]
         # (The artifact codec itself is the integrator's since 2026-10-01; the semantic hash stands in for it.)
-        changed = ["crates/vizier-magic/src/state/merkle_hash.rs"]
+        changed = ["crates/vizier-magic-state/src/state/merkle_hash.rs"]
         landed = {**entry, "proof": ["foundation.equip.attach"],
                   "template_reason": "equip is an activated ability, not a keyword a creature prints alone"}
         with self.assertRaisesRegex(ValueError, "semantic-hash that equip does not register"):

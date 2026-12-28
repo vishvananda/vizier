@@ -76,7 +76,7 @@ class DeclaredBoundaryContractTests(unittest.TestCase):
         self.assertEqual(contract.undeclared_boundary_paths(ledgers, []),
                          {path: ("version-migration",) for path in ledgers})
         self.assertEqual(contract.undeclared_boundary_paths(ledgers, ["version-migration"]), {})
-        self.assertEqual(contract.boundary_owners("crates/vizier-magic/src/state/topology.rs"),
+        self.assertEqual(contract.boundary_owners("crates/vizier-magic-state/src/state/topology.rs"),
                          ("event-codec", "semantic-hash", "snapshot-codec"))
         self.assertEqual(contract.boundary_owners("proto/vizier/mtg/v2/event.proto"), ("event-codec", "state-schema"))
         self.assertEqual(contract.boundary_owners("proto/vizier/analysis/v8/simulation.proto"), ("state-schema",))
@@ -85,7 +85,7 @@ class DeclaredBoundaryContractTests(unittest.TestCase):
     def test_engine_compiler_and_test_paths_are_no_boundary(self):
         for path in ENGINE + ["crates/vizier-content-magic/src/rules_text/action_render.rs",
                               "crates/vizier-content-magic/src/artifact/catalog_ability_owner.rs",
-                              "crates/vizier-rules/src/model.rs", "crates/vizier-magic/src/state/validate.rs",
+                              "crates/vizier-rules/src/model.rs", "crates/vizier-magic-state/src/state/validate.rs",
                               "crates/vizier-magic-wire/src/wire/checkpoint_snow_mana_tests.rs",
                               "policy/proven-features.json", "crates/vizier-magic-wire-extra/src/lib.rs"]:
             self.assertEqual(contract.boundary_owners(path), (), path)
@@ -100,7 +100,7 @@ class DeclaredBoundaryContractTests(unittest.TestCase):
                 self.assertEqual(owner.endswith("/"), (ROOT / owner).is_dir(), owner)
         # The versioned formats the ledger registers under these crates are all owned.
         for path in ("crates/vizier-magic-wire/src/wire/mod.rs", "crates/vizier-client-protocol/src/public_mtg.rs",
-                     "crates/vizier-magic/src/state/topology.rs", "crates/vizier-content-magic/src/artifact.rs"):
+                     "crates/vizier-magic-state/src/state/topology.rs", "crates/vizier-content-magic/src/artifact.rs"):
             self.assertTrue(contract.boundary_owners(path), path)
 
     def test_the_family_named_is_the_one_the_cards_print(self):
@@ -207,7 +207,7 @@ class EditorToolTests(unittest.TestCase):
         # public versions and the state codec by one, each with a migration record
         # (card_agent_serialized_admission; design/serialized-boundary-admission.md).
         from test_card_agent_serialized_admission import BASE_FILES, RECORD, TOPOLOGY, WIRED
-        moved = {**WIRED, "crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56")}
+        moved = {**WIRED, "crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56")}
         moved["policy/version-migrations.json"] = json.dumps([*json.loads(WIRED["policy/version-migrations.json"]), RECORD])
         trees = {"base": BASE_FILES, "new": {**BASE_FILES, **moved}}
         with mock.patch.object(tools.serialized, "TreeReader",

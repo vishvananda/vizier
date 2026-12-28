@@ -1140,7 +1140,7 @@ def _worksets_fixtures():
                 with self.assertRaises(ValueError):
                     contract.parse_result(result, plan)
             wrong = self.result(plan)
-            wrong["assignment"]["path_grant"]["exact"].append("crates/vizier-magic/src/state/codec.rs")
+            wrong["assignment"]["path_grant"]["exact"].append("crates/vizier-magic-state/src/state/codec.rs")
             wrong["assignment"]["path_grant"]["max_changed_files"] = 2
             with self.assertRaisesRegex(ValueError, "exceeds authority"):
                 contract.checked_assignment(plan, wrong, self.repo)

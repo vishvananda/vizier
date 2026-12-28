@@ -13,7 +13,7 @@ type GameInstanceId = DenseId<GameKey>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Key {}
 
-#[path = "../crates/vizier-magic/src/state/game_entity_store.rs"]
+#[path = "../crates/vizier-magic-state/src/state/game_entity_store.rs"]
 #[allow(
     dead_code,
     reason = "The probe imports the production API, including unused mutation methods."

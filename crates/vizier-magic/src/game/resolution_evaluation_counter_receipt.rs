@@ -1,5 +1,6 @@
 //! A single counter-change step publishes its result only after staging. The
 //! result is how many counters the step added or removed.
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::evaluator::ProgramEffect;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{CommittedEvent, EvaluationValue, MagicEventKind, ProgramEvaluation, TargetRef};

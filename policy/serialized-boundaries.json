@@ -17,8 +17,8 @@
       "obligation": "The MTG snapshot, replay and projection wire and its Protobuf schemas. A change moves MTG_WIRE_SCHEMA_VERSION and MTG_SCHEMA_VERSION together (the wire stamps the public snapshot's schema_version), each by one, with a migration record for each; older readers reject the new version. Protobuf changes are additive: keep every existing field and enum value with its number."
     },
     "snapshot-codec": {
-      "paths": ["crates/vizier-magic-wire/", "crates/vizier-magic/src/state/topology.rs",
-                "crates/vizier-magic/src/state/snapshot_characteristics.rs",
+      "paths": ["crates/vizier-magic-wire/", "crates/vizier-magic-state/src/state/topology.rs",
+                "crates/vizier-magic-state/src/state/snapshot_characteristics.rs",
                 "proto/vizier/mtg/v2/state.proto", "proto/vizier/mtg/v2/boundary.proto",
                 "proto/vizier/mtg/v2/private.proto", "proto/vizier/recipient/v1/checkpoint.proto"],
       "versions": ["mtg-state-codec"],
@@ -30,7 +30,7 @@
       "obligation": "The checkpoint encoding of authoritative state. A change moves MTG_STATE_CODEC_VERSION by one with a migration record; a new state fact that the hash commits also moves MTG_STATE_HASH_PROFILE. Older checkpoints stay on their pinned engines: there is no upcaster for typed engine state."
     },
     "event-codec": {
-      "paths": ["crates/vizier-magic/src/state/topology.rs", "crates/vizier-magic-wire/src/wire/event.rs",
+      "paths": ["crates/vizier-magic-state/src/state/topology.rs", "crates/vizier-magic-wire/src/wire/event.rs",
                 "crates/vizier-magic-wire/src/wire/event_encode.rs",
                 "crates/vizier-magic-wire/src/wire/event_decode.rs", "proto/vizier/mtg/v2/event.proto"],
       "versions": ["mtg-event-codec"],
@@ -40,7 +40,7 @@
       "obligation": "The committed-event encoding. A change moves MTG_EVENT_CODEC_VERSION by one with a migration record; replays of older games stay on their pinned engines."
     },
     "semantic-hash": {
-      "paths": ["crates/vizier-magic/src/state/topology.rs", "crates/vizier-magic/src/state/merkle_hash.rs",
+      "paths": ["crates/vizier-magic-state/src/state/topology.rs", "crates/vizier-magic-state/src/state/merkle_hash.rs",
                 "crates/vizier-magic-wire/src/wire/mod.rs"],
       "versions": ["mtg-state-hash"],
       "may_move": ["mtg-projection-hash"],

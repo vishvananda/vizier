@@ -3,7 +3,7 @@
     reason = "this private implementation shard shares its parent module's imports"
 )]
 use super::*;
-use vizier_engine::prevention::{DamageAmount, Shield};
+use vizier_engine::prevention::Shield;
 
 pub(super) fn damage_options(
     candidates: Vec<&PreventionCandidate>,
@@ -532,15 +532,6 @@ pub(super) fn matches_locked(recipient: &DamageRecipient, locked: &TypedValue) -
             TypedValue::Object(ObjectReference::Live(expected)),
         ) => object == expected,
         _ => false,
-    }
-}
-
-impl DamageAmount for DamageRecipient {
-    fn amount(&self) -> CheckedI64 {
-        recipient_amount(self)
-    }
-    fn set_amount(&mut self, amount: CheckedI64) {
-        set_recipient_amount(self, amount);
     }
 }
 

@@ -487,7 +487,7 @@
           "crates/vizier-content-magic/src/*.rs"
         ],
         "except": [
-          "crates/vizier-magic/src/state/profile.rs",
+          "crates/vizier-magic-state/src/state/profile.rs",
           "crates/vizier-magic/src/game/query_scope_tests.rs"
         ],
         "reason": "Complete native engine, content codec, replay, visibility, analysis, game-host and wire-consumer tests exercise these shared implementations. The game/frontend release guard owns optimized/WASM certification and advancing its exact engine/cardpack tuple. Foundation core, host/wire/Protobuf interfaces, platform-specific sources and build changes expand to full.",

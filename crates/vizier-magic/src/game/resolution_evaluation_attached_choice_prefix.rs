@@ -1,4 +1,5 @@
 //! Reconstruct the canonical ordered attachment choice from public references.
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::ProgramEvaluation;
 use vizier_core::{ObjectId, PlayerId};

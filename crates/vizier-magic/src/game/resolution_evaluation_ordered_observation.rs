@@ -1,5 +1,6 @@
 //! Recover an ordered library remainder from the resolving occurrence's grants.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::bound_library_remainder::{self, RemainderOrder};
 use vizier_core::{ObjectId, PlayerId};
 

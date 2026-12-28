@@ -4,7 +4,7 @@ use vizier_content_magic::{
     AbilityDefId, BasicLandType, ExpansionCode, GrantedKeyword, ManaColor, PermanentType,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{CardProperty, ObjectRelationKind, RegionKind, ValueType};
+use vizier_rules::{CardProperty, ObjectRelationKind, RegionKind};
 
 use super::EvaluationError;
 use crate::state::{ObjectLocation, ObjectReference, TargetRef};
@@ -17,34 +17,6 @@ pub use region_objects::RegionObjectKnowledge;
 pub(in crate::game) use crate::state::{
     EvaluationRegisterFile as RegisterFile, EvaluationValue as RuntimeValue,
 };
-
-impl RegisterFile {
-    pub(super) fn new(verified_register_count: usize) -> Self {
-        Self {
-            values: vec![None; verified_register_count],
-        }
-    }
-
-    pub(super) fn get(&self, register: u16) -> Option<&RuntimeValue> {
-        self.values.get(usize::from(register))?.as_ref()
-    }
-
-    pub(super) fn insert(&mut self, register: u16, value: RuntimeValue) -> Option<RuntimeValue> {
-        let index = usize::from(register);
-        if index >= self.values.len() {
-            // The verifier reports maximum simultaneously-live registers.
-            // A valid program may use a sparse or branch-local index beyond
-            // that count, so retain vector lookup while growing for that
-            // verified namespace rather than falling back to a map.
-            self.values.resize_with(index + 1, || None);
-        }
-        self.values[index].replace(value)
-    }
-
-    pub(super) fn remove(&mut self, register: u16) -> Option<RuntimeValue> {
-        self.values.get_mut(usize::from(register))?.take()
-    }
-}
 
 /// One value of one quality of an object.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -1313,37 +1285,5 @@ pub(in crate::game) trait RuntimeQueries {
         _colors: &[vizier_content_magic::ManaColor],
     ) -> Option<bool> {
         None
-    }
-}
-
-impl RuntimeValue {
-    pub(crate) const fn value_type(&self) -> ValueType {
-        match self {
-            Self::Bool(_) => ValueType::Bool,
-            Self::CardName(_) => ValueType::CardName,
-            Self::Color(_) => ValueType::Color,
-            Self::BasicLandType(_) => ValueType::BasicLandType,
-            Self::DecisionOptions(_) | Self::CounterKindOptions(_) => ValueType::DecisionOptionSet,
-            Self::CounterKind(_) => ValueType::CounterKind,
-            Self::PendingChoice(kind) => kind.value_type(),
-            Self::Int(_) => ValueType::Int,
-            Self::Player(_) => ValueType::Player,
-            Self::Ability(_) => ValueType::Ability,
-            Self::Object(_) => ValueType::Object,
-            Self::Region(_) => ValueType::Region,
-            Self::TokenDefinition(_) => ValueType::Definition,
-            Self::Duration(_) => ValueType::Duration,
-            Self::ScheduleBoundary(_) => ValueType::ScheduleBoundary,
-            Self::VoteDomain(_) => ValueType::VoteDomain,
-            Self::EntryValueDomain(_) => ValueType::EntryValueDomain,
-            Self::CapturedRule(_) => ValueType::CapturedRule,
-            Self::CombatMembership(_) => ValueType::CombatMembership,
-            Self::Target(_) => ValueType::Target,
-            Self::TargetSet(_) => ValueType::TargetSet,
-            Self::ObjectSet(_) => ValueType::ObjectSet,
-            Self::PlayerSet(_) => ValueType::PlayerSet,
-            Self::Subtype(_) | Self::CreatureType(_) => ValueType::Subtype,
-            Self::DamageResult(_) | Self::ResolvedDamage(_) => ValueType::DamageResult,
-        }
     }
 }

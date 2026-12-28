@@ -8,7 +8,7 @@ use crate::state::{
     EffectState, GameInstanceId, GameInstanceStatus, LayerPart, MagicEventKind, MagicState,
     MatchStatus, ObjectReference, ObjectRole, PartAffectedSet, PlayerParticipation, PriorityState,
     RegionPlacement, RuleTag, StepKind, TurnPlayer, TypedValue, ZoneChangeContext,
-    ZoneChangeRequest, ZoneKind, derive_controller, player_is_playing, propose_zone_changes,
+    ZoneChangeRequest, ZoneKind, derive_controller, propose_zone_changes,
 };
 use vizier_core::{PlayerId, StateRevision};
 
@@ -303,25 +303,7 @@ fn captures_of(
     Ok(values)
 }
 
-pub(crate) fn priority_recipient(
-    state: &MagicState,
-    game: GameInstanceId,
-    player: PlayerId,
-) -> Option<PlayerId> {
-    let instance = state.instances.get(game)?;
-    let start = instance
-        .player_ring
-        .iter()
-        .position(|candidate| *candidate == player)?;
-    instance
-        .player_ring
-        .iter()
-        .cycle()
-        .skip(start)
-        .take(instance.player_ring.len())
-        .copied()
-        .find(|player| player_is_playing(state, game, *player))
-}
+pub(crate) use vizier_magic_state::primitives::departure_priority_recipient as priority_recipient;
 
 /// The turn state after the players of `departed` left, if it changes: an
 /// active player is marked as departed, and each effect of control by or over

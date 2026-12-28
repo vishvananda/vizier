@@ -1068,24 +1068,24 @@
     {
       "boundary_terms": [],
       "function": "hash_pending_triggers",
-      "location": "crates/vizier-magic/src/state/event_hash.rs"
+      "location": "crates/vizier-magic-state/src/state/event_hash.rs"
     },
     {
       "boundary_terms": [],
       "function": "validate_trigger_groups",
-      "location": "crates/vizier-magic/src/state/graph_flow.rs"
+      "location": "crates/vizier-magic-state/src/state/graph_flow.rs"
     },
     {
       "boundary_terms": [],
       "function": "validate_trigger_identities",
-      "location": "crates/vizier-magic/src/state/graph_validation.rs"
+      "location": "crates/vizier-magic-state/src/state/graph_validation.rs"
     },
     {
       "boundary_terms": [
         "duration"
       ],
       "function": "effect_expires_with_transition",
-      "location": "crates/vizier-magic/src/state/transition_apply.rs"
+      "location": "crates/vizier-magic-state/src/state/transition_apply.rs"
     }
   ],
   "middle_tier": {
@@ -8010,10 +8010,10 @@
         "crates/vizier-magic-wire/src/lib.rs",
         "crates/vizier-magic-wire/src/wire/state.rs",
         "crates/vizier-magic-wire/src/wire/state_scheduler_tests.rs",
-        "crates/vizier-magic/src/state/build.rs",
-        "crates/vizier-magic/src/state/validate.rs"
+        "crates/vizier-magic-state/src/state/build.rs",
+        "crates/vizier-magic-state/src/state/validate.rs"
       ],
-      "path": "crates/vizier-magic/src/state/topology.rs",
+      "path": "crates/vizier-magic-state/src/state/topology.rs",
       "value": 34
     },
     {
@@ -8024,21 +8024,21 @@
         "crates/vizier-magic-wire/src/wire/state.rs",
         "crates/vizier-magic-wire/src/wire/state_corruption_tests.rs",
         "crates/vizier-magic-wire/src/wire/state_scheduler_tests.rs",
-        "crates/vizier-magic/src/state/build.rs",
-        "crates/vizier-magic/src/state/validate.rs"
+        "crates/vizier-magic-state/src/state/build.rs",
+        "crates/vizier-magic-state/src/state/validate.rs"
       ],
-      "path": "crates/vizier-magic/src/state/topology.rs",
+      "path": "crates/vizier-magic-state/src/state/topology.rs",
       "value": 51
     },
     {
       "constant": "MTG_STATE_HASH_PROFILE",
       "importers": [
         "crates/vizier-magic-wire/src/wire/state.rs",
-        "crates/vizier-magic/src/state/build.rs",
-        "crates/vizier-magic/src/state/merkle_hash.rs",
-        "crates/vizier-magic/src/state/validate.rs"
+        "crates/vizier-magic-state/src/state/build.rs",
+        "crates/vizier-magic-state/src/state/merkle_hash.rs",
+        "crates/vizier-magic-state/src/state/validate.rs"
       ],
-      "path": "crates/vizier-magic/src/state/topology.rs",
+      "path": "crates/vizier-magic-state/src/state/topology.rs",
       "value": 32
     },
     {

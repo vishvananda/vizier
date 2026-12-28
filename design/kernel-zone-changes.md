@@ -31,7 +31,7 @@ successor construction, and departure expansion. Transition and successor
 traits expose only the identities and locations required by the planner.
 The context retains pinned definitions and game characteristic rules.
 
-The [Magic adapter](../crates/vizier-magic/src/state/transition_kernel.rs) delegates
+The [Magic adapter](../crates/vizier-magic-state/src/state/transition_kernel.rs) delegates
 to the existing leaving-battlefield replacement, characteristic/visibility
 capture, face and representation rules, and merged-permanent split. Magic
 retains relation and extension-record changes and the validating committed-event

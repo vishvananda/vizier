@@ -1,4 +1,5 @@
 //! Recover a captured-payment discard without repeating its committed draw.
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluationRequest, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};

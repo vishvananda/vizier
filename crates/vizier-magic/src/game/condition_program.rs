@@ -4,6 +4,7 @@
 //! and an activation's condition. Its consumer decides when to ask and which
 //! source and player it is about.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{Program, ProgramKind, ValueType, VerificationReport};
 
@@ -91,6 +92,7 @@ pub(super) fn holds_for_player(
 /// `source` and its `player`. A source that is gone or a program that refuses
 /// counts nothing (rules 509.1b and 613.11).
 pub(crate) fn count_inline(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     program: &Program,
@@ -101,10 +103,6 @@ pub(crate) fn count_inline(
     if program.kind != ProgramKind::TriggerCondition {
         return Err(CharacteristicError::ConditionProgram);
     }
-    let pack = rules
-        .pack
-        .as_ref()
-        .ok_or(CharacteristicError::UnknownDefinition)?;
     let game = state
         .objects()
         .get(source)
@@ -299,6 +297,7 @@ fn parameters(
 /// Reading one object costs one derivation per state, which the memo keeps;
 /// the program's verified work bound limits the rest.
 pub(crate) fn guard_holds(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     source: ObjectId,
@@ -307,14 +306,12 @@ pub(crate) fn guard_holds(
     let owner = zone_card_owner(state, source);
     // The compiler gives a program that reads more than the early layers to
     // rules that are asked only at a declaration (rule 613.8).
-    let definition = rules
-        .pack
-        .as_ref()
-        .and_then(|pack| pack.catalog().program(program));
+    let definition = pack.catalog().program(program);
     let declared = definition
         .is_some_and(|definition| !vizier_content_magic::guards_static_ability(definition));
     let before_types = definition.is_some_and(vizier_content_magic::reads_before_type_layer);
     for_static_source(
+        pack,
         state,
         rules,
         source,
@@ -346,21 +343,29 @@ fn zone_card_owner(state: &MagicState, source: ObjectId) -> Option<PlayerId> {
 /// and the stack. Such a card has no controller, so its owner is "you"
 /// (rule 108.4a).
 pub(crate) fn zone_guard_holds(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     source: ObjectId,
     program: vizier_content_magic::ProgramId,
 ) -> Result<bool, CharacteristicError> {
     let owner = super::query::owner(state, source);
-    for_static_source(state, rules, source, owner, false, |query, controller| {
-        holds(query, program, &ObjectReference::Live(source), controller)
-    })
+    for_static_source(
+        pack,
+        state,
+        rules,
+        source,
+        owner,
+        false,
+        |query, controller| holds(query, program, &ObjectReference::Live(source), controller),
+    )
     .map(|answer| answer.unwrap_or(false))
 }
 
 /// The count that a static ability multiplies, under the same limits as its
 /// guard: the change applies in layer 7c (rule 613.4c).
 pub(crate) fn guard_count(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     source: ObjectId,
@@ -369,31 +374,39 @@ pub(crate) fn guard_count(
 ) -> Result<i64, CharacteristicError> {
     let owner = zone_card_owner(state, source);
     // A value of layer 7 can read the keywords that layer 6 set.
-    let keywords = rules
-        .pack
-        .as_ref()
-        .and_then(|pack| pack.catalog().program(program))
+    let keywords = pack
+        .catalog()
+        .program(program)
         .is_some_and(|definition| !vizier_content_magic::guards_static_ability(definition));
-    for_static_source(state, rules, source, owner, false, |query, controller| {
-        let query = if keywords {
-            query.with_keywords()
-        } else {
-            query
-        };
-        count(
-            query,
-            program,
-            register,
-            &ObjectReference::Live(source),
-            controller,
-        )
-    })
+    for_static_source(
+        pack,
+        state,
+        rules,
+        source,
+        owner,
+        false,
+        |query, controller| {
+            let query = if keywords {
+                query.with_keywords()
+            } else {
+                query
+            };
+            count(
+                query,
+                program,
+                register,
+                &ObjectReference::Live(source),
+                controller,
+            )
+        },
+    )
     .map(|value| value.unwrap_or(0))
 }
 
 /// The objects that a static ability of `source` reads, under the same limits
 /// as its count: no object is read past layer 5.
 pub(crate) fn guard_objects(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     source: ObjectId,
@@ -403,6 +416,7 @@ pub(crate) fn guard_objects(
 ) -> Result<Vec<ObjectReference>, CharacteristicError> {
     let owner = zone_card_owner(state, source);
     for_static_source(
+        pack,
         state,
         rules,
         source,
@@ -427,6 +441,7 @@ pub(crate) fn guard_objects(
 /// to 5 leave it. `None` is a source with no controller and no owner that the
 /// caller gives in its place.
 fn for_static_source<T>(
+    pack: &crate::CardPack,
     state: &MagicState,
     rules: &CharacteristicRules,
     source: ObjectId,
@@ -435,10 +450,6 @@ fn for_static_source<T>(
     ask: impl FnOnce(RulesQuery<'_>, PlayerId) -> Result<T, EngineFault>,
 ) -> Result<Option<T>, CharacteristicError> {
     crate::state::note_board_read();
-    let pack = rules
-        .pack
-        .as_ref()
-        .ok_or(CharacteristicError::UnknownDefinition)?;
     let game = state
         .objects()
         .get(source)

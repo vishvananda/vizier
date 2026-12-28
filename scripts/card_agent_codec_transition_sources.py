@@ -5,7 +5,7 @@ import re
 import card_agent_characterization as legacy
 from card_agent_reconciliation_patch_proof import _mask_rust
 
-TOPOLOGY = "crates/vizier-magic/src/state/topology.rs"
+TOPOLOGY = "crates/vizier-magic-state/src/state/topology.rs"
 WIRE = "crates/vizier-magic-wire/src/wire/"
 ROOT = WIRE + "checkpoint.rs"
 PARENT = WIRE + "checkpoint_tests.rs"

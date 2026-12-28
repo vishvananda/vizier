@@ -4,6 +4,7 @@
 //! entering object is not on the battlefield yet. One entry runs one program,
 //! linear in the objects that it counts.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::ProgramId;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::ValueType;

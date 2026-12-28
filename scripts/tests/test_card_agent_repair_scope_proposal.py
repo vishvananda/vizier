@@ -31,7 +31,7 @@ class ScopeProposalTests(unittest.TestCase):
         with closing(store.connect(self.db)) as db:
             self.prior = json.loads(repair.pending(db, self.epoch)["payload_json"])
             self.manifest = repair.read_manifest(repair.artifact(db, self.prior["manifest_digest"]))
-        self.path = "crates/vizier-magic/src/state/merkle_hash.rs"
+        self.path = "crates/vizier-magic-state/src/state/merkle_hash.rs"
         self.witness = "vizier-magic::state::merkle_hash::tests::profile_30_has_a_frozen_known_answer"
 
     def proposal(self):

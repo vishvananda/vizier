@@ -1,3 +1,4 @@
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use std::collections::BTreeSet;
 
 use vizier_content_magic::PermanentType;

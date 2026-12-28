@@ -164,7 +164,7 @@ class CatalogCharacterizationTests(unittest.TestCase):
             self.check(target=target)
 
     def test_source_target_runtime_case_and_baseline_drift_reject(self):
-        self.write("crates/vizier-magic/src/state/other.rs", "// unrelated runtime change\n")
+        self.write("crates/vizier-magic-state/src/state/other.rs", "// unrelated runtime change\n")
         target = self.commit("Extra target runtime")
         with self.assertRaisesRegex(ValueError, "only the exact baseline"):
             self.check(target=target)

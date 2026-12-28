@@ -2,6 +2,7 @@
 
 use super::{Step, stage_prepared};
 use crate::game::command::BoundaryPlan;
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::in_flight::{
     InFlightAction, InFlightStage, ObjectGroupChoiceSpec, PlayerChoicePurpose,
 };

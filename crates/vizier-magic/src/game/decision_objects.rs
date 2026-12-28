@@ -6,7 +6,7 @@ use super::{
 use std::collections::BTreeSet;
 use vizier_core::ObjectId;
 
-pub const MAX_ENUMERATED_OBJECT_CANDIDATES: usize = 1024;
+pub use vizier_magic_state::MAX_ENUMERATED_OBJECT_CANDIDATES;
 pub const MAX_ENUMERATED_OBJECT_POSITIONS: usize = 64;
 
 impl PendingObjectGroupDecision {

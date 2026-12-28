@@ -1,17 +1,16 @@
 //! "Exile it instead" for a move into a graveyard (rules 614.1a and 614.12a).
-//! The predicate of a rule reads the moving object as it is before the move.
-//! A move batch derives each permanent's rules once and tests each rule once
-//! against each object that would go to a graveyard.
+//! Pure rule decoding lives in `vizier_magic_state::graveyard_exile_rule`;
+//! this module supplies the `RuntimeQueries` evaluator adapter and library
+//! shuffle helper.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    AbilityDefId, BasicLandType, ColorSet, DamageRuleInput, DefinitionCatalog, GrantedKeyword,
-    RegionCardType, StaticGraveyardExile, StaticRestriction, SubtypeId, Supertype,
-    decode_static_restriction,
+    BasicLandType, ColorSet, DamageRuleInput, DefinitionCatalog, GrantedKeyword, RegionCardType,
+    SubtypeId, Supertype,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{Operation, RegionKind};
+use vizier_rules::RegionKind;
 
 use super::evaluator::{PredicateInput, RuntimeQueries, predicate_holds};
 use crate::state::{
@@ -19,140 +18,9 @@ use crate::state::{
     TargetRef,
 };
 
-/// One graveyard replacement of one source, with the facts of the source.
-pub(crate) struct GraveyardExileRule {
-    source: ObjectId,
-    /// The ability of the rule, when it has an event body.
-    body: Option<AbilityDefId>,
-    controller: Option<PlayerId>,
-    current: std::sync::Arc<CurrentCharacteristics>,
-    rule: Box<StaticGraveyardExile>,
-}
-
-impl GraveyardExileRule {
-    pub(crate) const fn source(&self) -> ObjectId {
-        self.source
-    }
-
-    pub(crate) const fn body(&self) -> Option<AbilityDefId> {
-        self.body
-    }
-
-    /// The counters that the object has as it arrives in exile.
-    pub(crate) fn counters(&self) -> Option<crate::state::CounterBag> {
-        let (kind, count) = self.rule.counters?;
-        Some(
-            std::iter::once((
-                super::counter_kind::kind_id(kind),
-                crate::state::GameInt::new(i64::from(count)),
-            ))
-            .collect(),
-        )
-    }
-
-    /// The rule of the object itself, which applies wherever the object is.
-    pub(crate) fn of_source_anywhere(&self) -> bool {
-        self.rule.of_source_anywhere()
-    }
-}
-
-/// The graveyard replacements among the abilities that `source` has.
-pub(crate) fn rules_of<'a>(
-    catalog: &'a DefinitionCatalog,
-    source: ObjectId,
-    current: &'a std::sync::Arc<CurrentCharacteristics>,
-) -> impl Iterator<Item = GraveyardExileRule> + 'a {
-    current
-        .abilities
-        .iter()
-        .filter_map(move |id| catalog.ability(*id))
-        .flat_map(|ability| {
-            let body = ability.programs.event_body.map(|_| ability.id);
-            ability
-                .programs
-                .continuous
-                .iter()
-                .map(move |program| (body, *program))
-        })
-        .filter_map(move |(body, id)| Some((body, catalog.program(id)?)))
-        .filter(|(_, program)| {
-            program
-                .operations
-                .iter()
-                .any(|operation| matches!(operation, Operation::EmitGraveyardExile { .. }))
-        })
-        .filter_map(move |(body, program)| {
-            let Ok(StaticRestriction::GraveyardExile(rule)) = decode_static_restriction(program)
-            else {
-                return None;
-            };
-            Some(GraveyardExileRule {
-                source,
-                body,
-                controller: current.controller,
-                current: current.clone(),
-                rule,
-            })
-        })
-}
-
-/// Whether `current` puts its own object into its owner's library instead of
-/// dying, and if so whether on the bottom.
-pub(crate) fn dying_to_library(
-    catalog: &DefinitionCatalog,
-    current: &CurrentCharacteristics,
-) -> Option<bool> {
-    current
-        .abilities
-        .iter()
-        .filter_map(|id| catalog.ability(*id))
-        .flat_map(|ability| ability.programs.continuous.iter().copied())
-        .filter_map(|id| catalog.program(id))
-        .find_map(|program| match decode_static_restriction(program) {
-            Ok(StaticRestriction::DyingSourceToLibrary { bottom }) => Some(bottom),
-            _ => None,
-        })
-}
-
-/// Whether `current` reveals and shuffles itself into its owner's library
-/// instead of being put into a graveyard from anywhere.
-pub(crate) fn source_to_library_shuffled(
-    catalog: &DefinitionCatalog,
-    current: &CurrentCharacteristics,
-) -> bool {
-    current
-        .abilities
-        .iter()
-        .filter_map(|id| catalog.ability(*id))
-        .flat_map(|ability| ability.programs.continuous.iter().copied())
-        .filter_map(|id| catalog.program(id))
-        .any(|program| {
-            matches!(
-                decode_static_restriction(program),
-                Ok(StaticRestriction::SourceToLibraryShuffled)
-            )
-        })
-}
-
-/// Whether `current` exiles itself instead of leaving the battlefield to any
-/// other zone (rules 614.1a and 614.6).
-pub(crate) fn source_leaves_battlefield_exile(
-    catalog: &DefinitionCatalog,
-    current: &CurrentCharacteristics,
-) -> bool {
-    current
-        .abilities
-        .iter()
-        .filter_map(|id| catalog.ability(*id))
-        .flat_map(|ability| ability.programs.continuous.iter().copied())
-        .filter_map(|id| catalog.program(id))
-        .any(|program| {
-            matches!(
-                decode_static_restriction(program),
-                Ok(StaticRestriction::SourceLeavesBattlefieldExile)
-            )
-        })
-}
+pub(crate) use vizier_magic_state::graveyard_exile_rule::{
+    GraveyardExileRule, dying_to_library, source_to_library_shuffled,
+};
 
 /// The owners whose libraries must be shuffled after `batch` commits because
 /// a graveyard-bound move was rewritten by `SourceToLibraryShuffled`.
@@ -213,53 +81,63 @@ pub(crate) fn shuffled_library_owners(
     Ok(owners.into_iter().collect())
 }
 
-/// The object that would go to a graveyard. Each query is about it; every
-/// other query is unknown, and the decoder refuses a predicate that would ask
-/// one.
-pub(crate) struct Moving<'a> {
-    pub(crate) state: &'a MagicState,
-    pub(crate) catalog: &'a DefinitionCatalog,
-    pub(crate) game: &'a GameInstanceState,
-    pub(crate) object: ObjectId,
-    pub(crate) current: &'a CurrentCharacteristics,
-    pub(crate) on_battlefield: bool,
-    /// Not a token and not a copy of a spell.
-    pub(crate) is_card: bool,
+struct MovingQuery<'a> {
+    state: &'a MagicState,
+    catalog: &'a DefinitionCatalog,
+    game: &'a GameInstanceState,
+    object: ObjectId,
+    current: &'a CurrentCharacteristics,
 }
 
-impl Moving<'_> {
-    /// Whether `rule` exiles the object instead. `None` is a fact that the
-    /// predicate needs and the state does not have.
-    pub(crate) fn exiled_by(&self, rule: &GraveyardExileRule) -> Option<bool> {
-        let facts = &rule.rule;
-        if (facts.cards_only && !self.is_card) || (facts.from_battlefield && !self.on_battlefield) {
-            return Some(false);
-        }
-        let Some(predicate) = &facts.predicate else {
-            return Some(true);
-        };
-        let source = ObjectReference::Live(rule.source);
-        let inputs = facts
-            .inputs
-            .iter()
-            .map(|input| match input {
-                DamageRuleInput::Source => Some(PredicateInput::Object(&source)),
-                DamageRuleInput::Controller => rule.controller.map(PredicateInput::Player),
-                DamageRuleInput::Subtype(name) => Some(PredicateInput::SubtypeName(name)),
-            })
-            .collect::<Option<Vec<_>>>()?;
-        predicate_holds(
-            self,
-            &ObjectReference::Live(self.object),
-            predicate,
-            &inputs,
-            &rule.current.text_substitutions,
-        )
-        .ok()
+#[expect(
+    clippy::too_many_arguments,
+    reason = "matches StateRuleHost::graveyard_exile_matches across the state/engine boundary"
+)]
+pub(crate) fn eval_graveyard_exile_match(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    game: &GameInstanceState,
+    rule: &GraveyardExileRule,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+    on_battlefield: bool,
+    is_card: bool,
+) -> Option<bool> {
+    let facts = &rule.rule;
+    if (facts.cards_only && !is_card) || (facts.from_battlefield && !on_battlefield) {
+        return Some(false);
     }
+    let Some(predicate) = &facts.predicate else {
+        return Some(true);
+    };
+    let source = ObjectReference::Live(rule.source);
+    let inputs = facts
+        .inputs
+        .iter()
+        .map(|input| match input {
+            DamageRuleInput::Source => Some(PredicateInput::Object(&source)),
+            DamageRuleInput::Controller => rule.controller.map(PredicateInput::Player),
+            DamageRuleInput::Subtype(name) => Some(PredicateInput::SubtypeName(name)),
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let query = MovingQuery {
+        state,
+        catalog,
+        game,
+        object,
+        current,
+    };
+    predicate_holds(
+        &query,
+        &ObjectReference::Live(object),
+        predicate,
+        &inputs,
+        &rule.current.text_substitutions,
+    )
+    .ok()
 }
 
-impl RuntimeQueries for Moving<'_> {
+impl RuntimeQueries for MovingQuery<'_> {
     fn object_has_any_region_card_type(
         &self,
         _: &ObjectReference,

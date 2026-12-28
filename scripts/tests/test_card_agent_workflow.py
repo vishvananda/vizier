@@ -1938,7 +1938,7 @@ class CardAgentPlannerTests(unittest.TestCase):
     def test_characteristics_foundation_requires_l200_workload(self) -> None:
         result = investigation_result()
         result["proposed_changed_paths"].append(
-            "crates/vizier-magic/src/state/characteristics.rs"
+            "crates/vizier-magic-state/src/state/characteristics.rs"
         )
         with self.assertRaisesRegex(ValueError, "l200"):
             coordinator.draft_implementation_values(investigation_job(), result)
@@ -1977,10 +1977,10 @@ class CardAgentPlannerTests(unittest.TestCase):
 
     def test_foundation_path_grant_accepts_active_runtime_submodule(self) -> None:
         paths = investigation_result()["proposed_changed_paths"] + [
-            "crates/vizier-magic/src/state/characteristics/power_toughness.rs"
+            "crates/vizier-magic-state/src/state/characteristics/power_toughness.rs"
         ]
         self.assertIn(
-            "crates/vizier-magic/src/state/characteristics/power_toughness.rs",
+            "crates/vizier-magic-state/src/state/characteristics/power_toughness.rs",
             coordinator.validate_proposed_paths(paths, "DRK", "B"),
         )
 
@@ -2005,7 +2005,7 @@ class CardAgentPlannerTests(unittest.TestCase):
     def test_characteristics_submodule_requires_lingering_static_workload(self) -> None:
         result = investigation_result()
         paths = result["proposed_changed_paths"] + [
-            "crates/vizier-magic/src/state/characteristics/power_toughness.rs"
+            "crates/vizier-magic-state/src/state/characteristics/power_toughness.rs"
         ]
         with self.assertRaisesRegex(ValueError, "l200"):
             coordinator.validate_performance_workloads(result, paths)

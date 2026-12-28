@@ -1,5 +1,6 @@
 //! Suspend a typed damage proposal without reevaluating the instructions before it.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_core::ObjectId;
 
 use super::context::Context;

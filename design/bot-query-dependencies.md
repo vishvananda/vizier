@@ -47,7 +47,7 @@ cardpack and characteristic rules. Its private scope prevents another crate
 from reaching directly into match storage. The analysis import belongs within
 the engine owner, with a deliberately exported narrow API.
 
-[`CharacteristicQuery`](../crates/vizier-magic/src/state/characteristics/query.rs)
+[`CharacteristicQuery`](../crates/vizier-magic-state/src/state/characteristics/query.rs)
 borrows the full state/catalog/rules and owns query-scoped scratch/cache data.
 An analysis seam must preserve cache lifetime and input identity; no cache may
 be reused across imported roots or hypotheses without a complete key.

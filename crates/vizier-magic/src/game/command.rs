@@ -162,8 +162,9 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     rules.land_type = pack.land_type();
     rules.hone = pack.puts_hone_counters();
     rules.no_rooms = !pack.has_rooms();
-    // A departing creature of a pack that can goad is asked who goaded it.
-    rules.pack = (pack.guards_static_abilities() || pack.has_goaders()).then(|| pack.clone());
+    // Attach cold evaluator & pack-index callbacks for static abilities, goad,
+    // creature types, and graveyard-exile replacements.
+    rules.set_rule_host(std::sync::Arc::new(pack.clone()));
     register_counter_rules(&mut rules);
     super::licid::register(&mut rules);
     super::aura_reincarnation::register(&mut rules);

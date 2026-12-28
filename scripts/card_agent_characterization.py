@@ -30,7 +30,7 @@ CHARACTERIZATION = "crates/vizier-compliance/src/characterization_tests.rs"
 TEMPLATE = Path(__file__).with_name("card-agent-characterization-probe.rs")
 PROOF_SOURCES = (
     CHARACTERIZATION, "Cargo.lock", "Cargo.toml", ":(glob)**/Cargo.toml",
-    "crates/vizier-core/src", "crates/vizier-magic/src/state",
+    "crates/vizier-core/src", "crates/vizier-magic-state/src/state",
     "crates/vizier-magic-wire", "crates/vizier-protocol",
 )
 # This reviewed leaf is excluded only through the verified, unchanged module
@@ -51,8 +51,8 @@ TEST_ONLY_PROOF_SOURCES = {
 # the reviewed function body, never its signature, imports, types or siblings.
 # This does not waive the paired full-state proof or independent rule review.
 RULE_QUERY_PROOF_SOURCES = {
-    "crates/vizier-magic/src/state/characteristics.rs":
-        b"pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {\n",
+    "crates/vizier-magic-state/src/state/characteristics.rs":
+        b"pub fn duration_active(state: &MagicState, duration: &Duration) -> bool {\n",
 }
 IDENTITY = ("cluster", "card", "case")
 HASHES = ("command_trace_hash", "event_chain_hash")

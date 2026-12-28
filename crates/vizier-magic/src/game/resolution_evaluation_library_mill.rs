@@ -1,5 +1,6 @@
 //! Mill each live top through the checked zone owner and use only its arrivals.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_content_magic::PermanentType;
 use vizier_core::{ObjectId, PlayerId};
 

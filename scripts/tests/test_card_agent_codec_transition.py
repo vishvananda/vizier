@@ -155,7 +155,7 @@ class CodecSourceTests(GitFixture):
             self.check()
 
     def test_filename_or_path_grant_cannot_authorize_production_or_hash_changes(self):
-        for name in (sources.ROOT, "crates/vizier-magic/src/state/hash.rs", "crates/vizier-magic-wire/src/wire/state.rs"):
+        for name in (sources.ROOT, "crates/vizier-magic-state/src/state/hash.rs", "crates/vizier-magic-wire/src/wire/state.rs"):
             with self.subTest(name=name):
                 legacy.git(self.repo, "switch", "--detach", self.source)
                 self.write(name, "fn changed() {}\n")

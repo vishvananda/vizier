@@ -1,5 +1,6 @@
 mod actions;
 mod engine_record;
+mod state_rule_host;
 pub use engine_record::{MagicEngineRecord, StoredOutcome, StoredResume};
 pub(crate) mod ability_resolutions;
 #[cfg(test)]
@@ -286,8 +287,6 @@ mod piles_tests;
 #[cfg(test)]
 mod planeswalker_damage_tests;
 mod player_departure;
-mod specialize;
-pub(crate) use player_departure::priority_recipient as departure_priority_recipient;
 pub(crate) mod player_facts;
 pub(in crate::game) mod player_relations;
 mod random_block_assignment;
@@ -300,6 +299,7 @@ mod rule_query_effect;
 mod self_granted_ability_identity;
 #[cfg(test)]
 mod shroud_tests;
+mod specialize;
 mod speed;
 #[cfg(test)]
 mod speed_tests;
@@ -318,15 +318,11 @@ mod type_dependency_scale_tests;
 mod value_choice;
 mod value_effect;
 mod zone_move_followups;
+#[cfg(test)]
+pub(crate) use counter_kind::*;
+#[cfg(not(test))]
 pub(crate) use counter_kind::{
-    AGE_COUNTER, CARRION_COUNTER, CHARGE_COUNTER, CORPSE_COUNTER, CREDIT_COUNTER, CUBE_COUNTER,
-    DEPLETION_COUNTER, DOOM_COUNTER, HEALING_COUNTER, HONE_COUNTER, HUNGER_COUNTER, ICE_COUNTER,
-    JAVELIN_COUNTER, LORE_COUNTER, MINUS_ONE_MINUS_ONE_COUNTER, MINUS_TWO_MINUS_TWO_COUNTER,
-    MINUS_ZERO_MINUS_ONE_COUNTER, MINUS_ZERO_MINUS_TWO_COUNTER, MUSIC_COUNTER, NET_COUNTER,
-    PARALYZATION_COUNTER, PIN_COUNTER, PLUS_ONE_PLUS_ONE_COUNTER, PLUS_ONE_PLUS_TWO_COUNTER,
-    PLUS_ONE_PLUS_ZERO_COUNTER, PLUS_TWO_PLUS_TWO_COUNTER, PLUS_TWO_PLUS_ZERO_COUNTER,
-    PLUS_ZERO_PLUS_ONE_COUNTER, PLUS_ZERO_PLUS_TWO_COUNTER, POISON_COUNTER, SLEIGHT_COUNTER,
-    SPORE_COUNTER, STORAGE_COUNTER, TIDE_COUNTER, TIME_COUNTER, VITALITY_COUNTER, WIND_COUNTER,
+    MINUS_ONE_MINUS_ONE_COUNTER, PLUS_ONE_PLUS_ONE_COUNTER, POISON_COUNTER, TIME_COUNTER,
 };
 #[doc(hidden)]
 pub use source_counter::kind_id as counter_kind_id;

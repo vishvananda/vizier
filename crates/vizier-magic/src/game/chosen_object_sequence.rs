@@ -1,5 +1,6 @@
 //! Stage a typed prefix before a resolution-time creature choice and its action tail.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use vizier_core::ObjectId;
 use vizier_rules::{ActionKind, Operation};
 

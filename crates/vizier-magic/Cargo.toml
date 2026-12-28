@@ -9,17 +9,18 @@ rust-version.workspace = true
 default = []
 bench-boards = []
 compiler = ["dep:vizier-content-magic-compiler", "bench-boards"]
-performance-harness = ["dep:serde", "dep:serde_json", "dep:sha2"]
-runtime-profiling = ["performance-harness", "vizier-search/runtime-profiling"]
-scan-profiling = ["runtime-profiling"]
-allocation-profiling = ["runtime-profiling"]
+performance-harness = ["dep:serde", "dep:serde_json", "dep:sha2", "vizier-magic-state/performance-harness"]
+runtime-profiling = ["performance-harness", "vizier-search/runtime-profiling", "vizier-magic-state/runtime-profiling"]
+scan-profiling = ["runtime-profiling", "vizier-magic-state/scan-profiling"]
+allocation-profiling = ["runtime-profiling", "vizier-magic-state/allocation-profiling"]
 # Recompute every fact the search memo reads back, and require it equal,
 # in a release build; debug builds always do.
-search-verification = []
+search-verification = ["vizier-magic-state/search-verification"]
 # Opt-in, in-process experiment; no wire, checkpoint or hosted API.
-search-journal-experiment = []
+search-journal-experiment = ["vizier-magic-state/search-journal-experiment"]
 
 [dependencies]
+vizier-magic-state.workspace = true
 vizier-content-magic.workspace = true
 vizier-content-magic-compiler = { workspace = true, optional = true }
 vizier-core.workspace = true
@@ -32,6 +33,7 @@ serde_json = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 
 [dev-dependencies]
+vizier-magic-state = { workspace = true, features = ["test-support"] }
 vizier-search = { workspace = true, features = ["profile-counters"] }
 serde_json.workspace = true
 vizier-engine-testkit.workspace = true

@@ -24,9 +24,9 @@ from test_card_agent_optimistic_capability import card
 
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER = json.dumps({"schema": 1, "boundaries": [
-    {"id": "mtg-state-codec", "path": "crates/vizier-magic/src/state/topology.rs", "constant": "MTG_STATE_CODEC_VERSION",
+    {"id": "mtg-state-codec", "path": "crates/vizier-magic-state/src/state/topology.rs", "constant": "MTG_STATE_CODEC_VERSION",
      "baseline": 33, "owner": "x", "decision": "x"},
-    {"id": "mtg-state-hash", "path": "crates/vizier-magic/src/state/topology.rs", "constant": "MTG_STATE_HASH_PROFILE",
+    {"id": "mtg-state-hash", "path": "crates/vizier-magic-state/src/state/topology.rs", "constant": "MTG_STATE_HASH_PROFILE",
      "baseline": 22, "owner": "x", "decision": "x"},
     {"id": "mtg-wire-schema", "path": "crates/vizier-magic-wire/src/wire/mod.rs", "constant": "MTG_WIRE_SCHEMA_VERSION",
      "baseline": 27, "owner": "x", "decision": "x"},
@@ -38,7 +38,7 @@ PUBLIC = "pub const MTG_SCHEMA_VERSION: u32 = 41;\n"
 PROTO = ("syntax = \"proto3\";\nmessage Cost {\n  uint32 amount = 1;\n  oneof kind {\n    Hybrid hybrid = 2;\n  }\n}\n"
          "enum Kind {\n  KIND_UNSPECIFIED = 0;\n  KIND_HYBRID = 1;\n}\n")
 BASE_FILES = {serialized.LEDGER: LEDGER, serialized.MIGRATIONS: "[]",
-              "crates/vizier-magic/src/state/topology.rs": TOPOLOGY, "crates/vizier-magic-wire/src/wire/mod.rs": WIRE,
+              "crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY, "crates/vizier-magic-wire/src/wire/mod.rs": WIRE,
               "crates/vizier-client-protocol/src/public_mtg.rs": PUBLIC, "proto/vizier/mtg/v2/state.proto": PROTO}
 RECORD = {"boundary": "mtg-state-codec", "from": 55, "to": 56, "reason": "hybrid", "migration": "pinned engines",
           "compatibility_test": "vizier_magic_wire::wire::checkpoint::tests::rejects_codec_55"}
@@ -108,25 +108,25 @@ class TableTests(unittest.TestCase):
 class ObligationTests(unittest.TestCase):
     def test_a_claimed_codec_change_moves_its_version_once_with_a_record(self):
         proof = serialized.require_obligations(
-            ["crates/vizier-magic/src/state/topology.rs", serialized.MIGRATIONS], job(["snapshot-codec"]),
-            reader({"crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
+            ["crates/vizier-magic-state/src/state/topology.rs", serialized.MIGRATIONS], job(["snapshot-codec"]),
+            reader({"crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
                     serialized.MIGRATIONS: json.dumps([RECORD])}))
         self.assertEqual(proof["moved"]["mtg-state-codec"],
                          {"from": 55, "to": 56, "constant": "MTG_STATE_CODEC_VERSION",
-                          "path": "crates/vizier-magic/src/state/topology.rs", "boundaries": ["snapshot-codec"]})
+                          "path": "crates/vizier-magic-state/src/state/topology.rs", "boundaries": ["snapshot-codec"]})
         self.assertEqual(list(proof["migrations"]), ["mtg-state-codec"])
         self.assertEqual(serialized.summary(job(["snapshot-codec"]), proof)["boundaries"], ["snapshot-codec"])
 
     def test_a_claimed_change_without_a_version_move_is_refused(self):
         with self.assertRaisesRegex(ValueError, "claims snapshot-codec and changes .*mtg-state-codec must move"):
-            serialized.require_obligations(["crates/vizier-magic/src/state/topology.rs"], job(["snapshot-codec"]),
-                                           reader({"crates/vizier-magic/src/state/topology.rs": TOPOLOGY + "// x\n"}))
+            serialized.require_obligations(["crates/vizier-magic-state/src/state/topology.rs"], job(["snapshot-codec"]),
+                                           reader({"crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY + "// x\n"}))
         # Tests under the boundary and the ledgers themselves do not trigger the move.
         serialized.require_obligations(["crates/vizier-magic-wire/src/wire/checkpoint_tests.rs"], job(["snapshot-codec"]),
                                        reader({}))
 
     def test_a_version_moves_only_under_a_claim_that_implies_it_and_only_by_one(self):
-        moved = {"crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
+        moved = {"crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
                  serialized.MIGRATIONS: json.dumps([RECORD])}
         with self.assertRaisesRegex(ValueError, "moves MTG_STATE_CODEC_VERSION .* claims no serialized boundary"):
             serialized.require_obligations(list(moved), job([]), reader(moved))
@@ -135,9 +135,9 @@ class ObligationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "moves from 55 to 57; one packet moves a version by exactly one"):
             serialized.require_obligations(
                 list(moved), job(["snapshot-codec"]),
-                reader({**moved, "crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "57")}))
+                reader({**moved, "crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "57")}))
         # A boundary that may move the hash moves it with its own record.
-        both = {**moved, "crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56").replace("36", "37")}
+        both = {**moved, "crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56").replace("36", "37")}
         with self.assertRaisesRegex(ValueError, "mtg-state-hash moved without a policy/version-migrations.json record"):
             serialized.require_obligations(list(both), job(["snapshot-codec"]), reader(both))
         hashed = {**both, serialized.MIGRATIONS: json.dumps([RECORD, {**RECORD, "boundary": "mtg-state-hash",
@@ -156,7 +156,7 @@ class ObligationTests(unittest.TestCase):
         self.assertEqual(sorted(proof["moved"]), ["mtg-wire-schema", "public-mtg-schema"])
 
     def test_the_migration_ledger_is_appended_and_matches_the_move(self):
-        base = {"crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56")}
+        base = {"crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56")}
         cases = [
             (json.dumps([{**RECORD, "to": 57}]), "runs 55 to 57; mtg-state-codec moves 55 to 56"),
             (json.dumps([RECORD, RECORD]), "does not move exactly once"),
@@ -184,7 +184,7 @@ class ObligationTests(unittest.TestCase):
         class Reader:
             def __init__(self, present):
                 self.present, self.read = present, reader({
-                    "crates/vizier-magic/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
+                    "crates/vizier-magic-state/src/state/topology.rs": TOPOLOGY.replace("55", "56"),
                     serialized.MIGRATIONS: json.dumps([RECORD])})
 
             def __call__(self, ref, path):
@@ -193,7 +193,7 @@ class ObligationTests(unittest.TestCase):
             def contains(self, ref, directory, needle):
                 return (ref, directory, needle) == ("new", "crates/vizier-magic-wire/src", "fn rejects_codec_55") and self.present
 
-        changed = ["crates/vizier-magic/src/state/topology.rs", serialized.MIGRATIONS]
+        changed = ["crates/vizier-magic-state/src/state/topology.rs", serialized.MIGRATIONS]
         serialized.require_obligations(changed, job(["snapshot-codec"]), Reader(True))
         with self.assertRaisesRegex(ValueError, "rejects_codec_55, which is not a test function under crates/vizier-magic-wire/src"):
             serialized.require_obligations(changed, job(["snapshot-codec"]), Reader(False))
@@ -234,7 +234,7 @@ class ObligationTests(unittest.TestCase):
             self.assertFalse(committed.contains("base", "crates/x/src", "fn fresh"))
 
 
-CHARACTERISTICS = "crates/vizier-magic/src/state/snapshot_characteristics.rs"
+CHARACTERISTICS = "crates/vizier-magic-state/src/state/snapshot_characteristics.rs"
 
 
 def unclaimed(profile=FOUNDATION_EDIT):
@@ -254,7 +254,7 @@ def reset_reader(new_files):
 
 class LoweringResetTests(unittest.TestCase):
     """design/serialized-boundary-admission.md#lowering-reset."""
-    TOPOLOGY_PATH = "crates/vizier-magic/src/state/topology.rs"
+    TOPOLOGY_PATH = "crates/vizier-magic-state/src/state/topology.rs"
 
     def test_the_checked_in_policy_has_the_reset_open(self):
         self.assertTrue(serialized.reset_open(reset_reader({})))
@@ -309,7 +309,7 @@ class OpenAuthorityTests(unittest.TestCase):
     def test_a_path_a_claimed_boundary_owns_adds_no_other_owner(self):
         """Connive corpus-fnd-f0234c61 claims snapshot-codec and changed topology.rs, which event-codec and
         semantic-hash also own; batch 9200b1b8's handoff was refused for not moving the event codec."""
-        topology = "crates/vizier-magic/src/state/topology.rs"
+        topology = "crates/vizier-magic-state/src/state/topology.rs"
         self.assertEqual(serialized.effective(foundation(), [topology]), serialized.claims(foundation()))
         serialized.require_obligations(
             [topology, serialized.MIGRATIONS], foundation(),
@@ -386,7 +386,7 @@ class OpenAuthorityTests(unittest.TestCase):
         import card_agent_optimistic_handoff as handoff
         claimed = foundation()
         claimed["claims"]["serialized_boundaries"] = ["snapshot-codec", "state-schema", "version-migration"]
-        topology = "crates/vizier-magic/src/state/topology.rs"
+        topology = "crates/vizier-magic-state/src/state/topology.rs"
         changed = [topology, serialized.MIGRATIONS]
         read = reader({topology: TOPOLOGY.replace("55", "56") + "// source-less\n",
                        serialized.MIGRATIONS: json.dumps([RECORD])})
@@ -396,7 +396,7 @@ class OpenAuthorityTests(unittest.TestCase):
             proof = serialized.require_obligations(changed, claimed, read, held)
             self.assertEqual(sorted(proof["moved"]), ["mtg-state-codec"])
         # A path no claim covers (the semantic hash) joins only under a review from open authority's runtime on.
-        uncovered = changed + ["crates/vizier-magic/src/state/merkle_hash.rs"]
+        uncovered = changed + ["crates/vizier-magic-state/src/state/merkle_hash.rs"]
         with tempfile.TemporaryDirectory() as directory, \
                 closing(staging.connect(staging_database(directory))) as db, db:
             for at in (serialized.OPEN_AUTHORITY_SINCE - 3600, serialized.OPEN_AUTHORITY_SINCE + 3600):
@@ -541,7 +541,7 @@ class FenceTests(unittest.TestCase):
             self.assertEqual([r[0] for r in rows], [serialized.PUBLISHED])
 
 
-TOPOLOGY_PATH = "crates/vizier-magic/src/state/topology.rs"
+TOPOLOGY_PATH = "crates/vizier-magic-state/src/state/topology.rs"
 WIRE_PATH = "crates/vizier-magic-wire/src/wire/mod.rs"
 
 

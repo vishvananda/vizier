@@ -70,6 +70,7 @@ mod static_guard;
 pub(in crate::game) mod echo;
 
 impl<'a> From<&'a MagicEngine> for RulesQuery<'a> {
+    #[inline]
     fn from(engine: &'a MagicEngine) -> Self {
         Self::for_engine_flow(engine, engine.state.active_flow_address())
             .expect("active flow invariant")
@@ -77,23 +78,27 @@ impl<'a> From<&'a MagicEngine> for RulesQuery<'a> {
 }
 
 impl<'a> From<&RulesQuery<'a>> for RulesQuery<'a> {
+    #[inline]
     fn from(query: &RulesQuery<'a>) -> Self {
         *query
     }
 }
 
 impl MagicEngine {
+    #[inline]
     pub(in crate::game) fn characteristic_query(&self) -> ScopedCharacteristicQuery<'_> {
         self.rules_query()
             .characteristic_query(self.execution_mode == crate::ExecutionMode::Checked)
     }
 
+    #[inline]
     pub(in crate::game) fn rules_query(&self) -> RulesQuery<'_> {
         self.into()
     }
 }
 
 impl<'a> RulesQuery<'a> {
+    #[inline]
     pub(in crate::game) fn has_stable_battlefield(&self) -> bool {
         self.state.has_stable_battlefield(
             self.address().game,

@@ -2,6 +2,7 @@
 
 use super::prefix_evidence::Evidence;
 use crate::SemanticScalarQueryObservation;
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::state::{EvaluationContinuation, EvaluationValue, ProgramEvaluation};
 use std::collections::{BTreeSet, VecDeque};
 use vizier_core::PlayerId;

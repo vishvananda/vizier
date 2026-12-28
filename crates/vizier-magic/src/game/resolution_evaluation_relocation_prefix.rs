@@ -2,6 +2,7 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::evaluator::{CoreActionEffect, DestroySelection, ProgramEffect, sequence::Mode};
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{EvaluatedProposal, EvaluationRequest, ProgramEvaluation};

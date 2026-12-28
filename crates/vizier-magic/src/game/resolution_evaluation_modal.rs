@@ -1,5 +1,6 @@
 //! Modal continuations bind each mode independently and advance in printed order.
 use super::context::Context;
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::{
     EngineFault,
     query::{AbilityTargetQueries, RulesQuery},

@@ -1,5 +1,6 @@
 //! Persist interpreter progress in the existing private command transaction.
 
+use crate::game::evaluator::EvaluationContinuationExt as _;
 use crate::game::query::RulesQuery;
 use vizier_core::{Hash256, ObjectId};
 
