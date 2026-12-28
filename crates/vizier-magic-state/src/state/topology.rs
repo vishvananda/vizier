@@ -496,7 +496,7 @@ impl<U, T, R> TurnScheduleExtras<U, T, R> {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub turn: U,
     pub ordinal: u64,
@@ -523,6 +523,54 @@ pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     /// Optional turn-schedule overrides; kept `None` when empty so
     /// `TurnMachineState` and `TurnChanged` events stay compact.
     pub schedule: Option<Box<TurnScheduleExtras<U, T, R>>>,
+}
+
+impl<U: Clone, T: Clone, R: Clone> Clone for TurnMachineState<U, T, R> {
+    fn clone(&self) -> Self {
+        if self.schedule.is_none() {
+            Self {
+                turn: self.turn.clone(),
+                ordinal: self.ordinal,
+                started_at: self.started_at.clone(),
+                player_turn_starts: Arc::clone(&self.player_turn_starts),
+                player_upkeep_starts: Arc::clone(&self.player_upkeep_starts),
+                previous_player_upkeep_starts: Arc::clone(&self.previous_player_upkeep_starts),
+                player: self.player,
+                normal_turn_player: self.normal_turn_player,
+                phase: self.phase,
+                step: self.step,
+                step_ordinal: self.step_ordinal,
+                cleanup_iteration: self.cleanup_iteration,
+                past_second_main: self.past_second_main,
+                schedule: None,
+            }
+        } else {
+            self.clone_with_schedule()
+        }
+    }
+}
+
+impl<U: Clone, T: Clone, R: Clone> TurnMachineState<U, T, R> {
+    #[cold]
+    #[inline(never)]
+    fn clone_with_schedule(&self) -> Self {
+        Self {
+            turn: self.turn.clone(),
+            ordinal: self.ordinal,
+            started_at: self.started_at.clone(),
+            player_turn_starts: Arc::clone(&self.player_turn_starts),
+            player_upkeep_starts: Arc::clone(&self.player_upkeep_starts),
+            previous_player_upkeep_starts: Arc::clone(&self.previous_player_upkeep_starts),
+            player: self.player,
+            normal_turn_player: self.normal_turn_player,
+            phase: self.phase,
+            step: self.step,
+            step_ordinal: self.step_ordinal,
+            cleanup_iteration: self.cleanup_iteration,
+            past_second_main: self.past_second_main,
+            schedule: self.schedule.clone(),
+        }
+    }
 }
 
 impl<U: PartialEq, T: PartialEq, R: PartialEq> PartialEq for TurnMachineState<U, T, R> {

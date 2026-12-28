@@ -8,16 +8,15 @@ use super::{
 use crate::state::PerformedKeywordAction;
 use vizier_content_magic::TriggerEventKind;
 
-pub(super) fn collect_boundary_zone_triggers(
+#[cold]
+#[inline(never)]
+fn collect_rare_boundary_event_triggers(
     transaction: &EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
     event: &CommittedEvent,
     state_based_removals: &mut Vec<LastRemoval>,
-    departure_limits: &mut DepartureLimits,
     observed: usize,
-    // The counters that the damage of this event removed.
-    removals: &[Placement],
-) -> Result<Vec<MagicEventKind>, EngineFault> {
+) -> Result<Option<Vec<MagicEventKind>>, EngineFault> {
     if matches!(event.kind, MagicEventKind::DayNightChanged { .. }) {
         super::super::day_night_abilities::collect(
             transaction.state(),
@@ -163,7 +162,7 @@ pub(super) fn collect_boundary_zone_triggers(
         )?;
         collect_player_actions(transaction, context, event, &mut events)?;
         apply_trigger_rules(transaction, context, event, observed)?;
-        return Ok(events);
+        return Ok(Some(events));
     }
     if (context.pack.has_class_or_monstrosity_triggers()
         && matches!(event.kind, MagicEventKind::ObjectDesignationsChanged { .. })
@@ -180,6 +179,87 @@ pub(super) fn collect_boundary_zone_triggers(
             &mut context.opened_draw_step,
             context.observed_triggers,
         )?;
+    }
+    Ok(None)
+}
+
+#[cold]
+#[inline(never)]
+fn collect_damage_counter_removals(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    removals: &[Placement],
+    events: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    crate::game::counter_placement_triggers::collect_damage_removals(
+        transaction.state(),
+        context.queries,
+        context.pack,
+        event.sequence,
+        removals,
+        context.observed_triggers,
+        events,
+    )
+}
+
+fn may_have_rare_boundary_triggers(context: &BoundaryContext<'_>, event: &CommittedEvent) -> bool {
+    if context.pack.has_rooms() {
+        return true;
+    }
+    match &event.kind {
+        MagicEventKind::DayNightChanged { .. }
+        | MagicEventKind::EvidenceCollected { .. }
+        | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::CardSpecialized(_)
+        | MagicEventKind::ObjectsMerged { .. }
+        | MagicEventKind::ObjectCounterChanged { .. }
+        | MagicEventKind::DungeonProgressChanged { .. }
+        | MagicEventKind::KeywordActionPerformed {
+            action: PerformedKeywordAction::VisitAttraction,
+            object: Some(_),
+            ..
+        } => true,
+        MagicEventKind::PermanentChanged { before, after, .. } => {
+            before.phased_out != after.phased_out
+        }
+        MagicEventKind::DamageDealt(_) => context.pack.damageable_types()[2].is_some(),
+        MagicEventKind::ObjectCreated { object, .. } => !object.counters.is_empty(),
+        MagicEventKind::ZoneChanged(batch) => batch
+            .transitions
+            .iter()
+            .any(|t| t.successors.iter().any(|s| !s.object.counters.is_empty())),
+        MagicEventKind::ObjectDesignationsChanged { .. } => {
+            context.pack.has_class_or_monstrosity_triggers()
+        }
+        MagicEventKind::CardsDrawn { .. } | MagicEventKind::TurnUsageChanged { .. } => {
+            context.pack.has_draw_card_triggers()
+        }
+        _ => false,
+    }
+}
+
+#[inline(never)]
+pub(super) fn collect_boundary_zone_triggers(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    state_based_removals: &mut Vec<LastRemoval>,
+    departure_limits: &mut DepartureLimits,
+    observed: usize,
+    // The counters that the damage of this event removed.
+    removals: &[Placement],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if may_have_rare_boundary_triggers(context, event)
+        && let Some(events) = collect_rare_boundary_event_triggers(
+            transaction,
+            context,
+            event,
+            state_based_removals,
+            observed,
+        )?
+    {
+        return Ok(events);
     }
     // The zone collectors apply the rules to their own triggers, member by
     // member.
@@ -208,15 +288,7 @@ pub(super) fn collect_boundary_zone_triggers(
     let collected = context.observed_triggers.len();
     collect_player_actions(transaction, context, event, &mut events)?;
     if !removals.is_empty() {
-        crate::game::counter_placement_triggers::collect_damage_removals(
-            transaction.state(),
-            context.queries,
-            context.pack,
-            event.sequence,
-            removals,
-            context.observed_triggers,
-            &mut events,
-        )?;
+        collect_damage_counter_removals(transaction, context, event, removals, &mut events)?;
     }
     apply_trigger_rules(transaction, context, event, collected)?;
     Ok(events)
@@ -253,6 +325,17 @@ fn apply_trigger_rules(
     if !context.pack.has_trigger_rules() || context.observed_triggers.len() <= from {
         return Ok(());
     }
+    apply_trigger_rules_slow(transaction, context, event, from)
+}
+
+#[cold]
+#[inline(never)]
+fn apply_trigger_rules_slow(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    from: usize,
+) -> Result<(), EngineFault> {
     let state = transaction.state();
     let query = context
         .queries
@@ -268,6 +351,27 @@ fn apply_trigger_rules(
 }
 
 fn collect_player_actions(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let is_keyword_action = matches!(event.kind, MagicEventKind::KeywordActionPerformed { .. });
+    let watches_player_actions = is_keyword_action
+        || context.pack.watches_any_player_action()
+        || context.pack.watches_object_acts()
+        || context.pack.watches_counter_placement()
+        || (context.pack.has_planes_or_schemes()
+            && matches!(event.kind, MagicEventKind::ZoneChanged(_)));
+    if !watches_player_actions {
+        return Ok(());
+    }
+    collect_player_actions_slow(transaction, context, event, writes)
+}
+
+#[cold]
+#[inline(never)]
+fn collect_player_actions_slow(
     transaction: &EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
     event: &CommittedEvent,

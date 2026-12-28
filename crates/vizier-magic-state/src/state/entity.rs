@@ -242,7 +242,7 @@ impl<O, C, T, E> CardLikeRepresentation<O, C, T, E> {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct CardLikeRepresentation<
     O = ObjectReference,
     C = CardComponentId,
@@ -254,6 +254,32 @@ pub struct CardLikeRepresentation<
     pub copy: Option<Box<CopyState<O, T>>>,
 }
 
+impl<O: Clone, C: Clone, T: Clone, E: Clone> Clone for CardLikeRepresentation<O, C, T, E> {
+    fn clone(&self) -> Self {
+        if self.copy.is_none() {
+            Self {
+                substrate: self.substrate.clone(),
+                face: self.face.clone(),
+                copy: None,
+            }
+        } else {
+            self.clone_with_copy()
+        }
+    }
+}
+
+impl<O: Clone, C: Clone, T: Clone, E: Clone> CardLikeRepresentation<O, C, T, E> {
+    #[cold]
+    #[inline(never)]
+    fn clone_with_copy(&self) -> Self {
+        Self {
+            substrate: self.substrate.clone(),
+            face: self.face.clone(),
+            copy: self.copy.clone(),
+        }
+    }
+}
+
 /// The numbers that a creating instruction gave a token (rule 111.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CreationSize {
@@ -263,7 +289,7 @@ pub struct CreationSize {
     pub toughness: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T = Timestamp> {
     /// Ephemeral cost-query witness for an observed face-down occurrence.
     /// It has no printed identity or physical component and cannot be encoded
@@ -295,6 +321,68 @@ pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T
     },
 }
 
+impl<O: Clone, C: Clone, E: Clone, T: Clone> Clone for CardSubstrate<O, C, E, T> {
+    fn clone(&self) -> Self {
+        match self {
+            Self::Components {
+                definition,
+                components,
+                arrangement: ComponentArrangement::Single { component },
+            } => Self::Components {
+                definition: *definition,
+                components: Arc::clone(components),
+                arrangement: ComponentArrangement::Single {
+                    component: component.clone(),
+                },
+            },
+            other => clone_substrate_slow(other),
+        }
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn clone_substrate_slow<O: Clone, C: Clone, E: Clone, T: Clone>(
+    substrate: &CardSubstrate<O, C, E, T>,
+) -> CardSubstrate<O, C, E, T> {
+    match substrate {
+        CardSubstrate::Opaque { owner } => CardSubstrate::Opaque { owner: *owner },
+        CardSubstrate::Components {
+            definition,
+            components,
+            arrangement,
+        } => CardSubstrate::Components {
+            definition: *definition,
+            components: Arc::clone(components),
+            arrangement: arrangement.clone(),
+        },
+        CardSubstrate::Token {
+            definition,
+            owner,
+            created_by,
+            creation_colors,
+            creation_x,
+        } => CardSubstrate::Token {
+            definition: *definition,
+            owner: *owner,
+            created_by: created_by.clone(),
+            creation_colors: *creation_colors,
+            creation_x: creation_x.clone(),
+        },
+        CardSubstrate::Virtual {
+            definition,
+            owner,
+            kind,
+            created_by,
+        } => CardSubstrate::Virtual {
+            definition: *definition,
+            owner: *owner,
+            kind: *kind,
+            created_by: created_by.clone(),
+        },
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ComponentArrangement<C = CardComponentId, O = ObjectReference, T = Timestamp, E = EventSeq>
 {
@@ -321,7 +409,7 @@ pub enum VirtualObjectKind {
     SpellCopy,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct FaceState {
     pub face: FaceDefId,
     pub face_down: Option<RuleTag>,
@@ -330,6 +418,37 @@ pub struct FaceState {
     /// Public mana facts from an alternative face-down cast. Source and event
     /// identities are deliberately not retained here.
     pub mask_payment: Option<Box<Vec<FaceDownCastMana>>>,
+}
+
+impl Clone for FaceState {
+    #[inline]
+    fn clone(&self) -> Self {
+        if self.mask_payment.is_none() {
+            Self {
+                face: self.face,
+                face_down: self.face_down,
+                orientation: self.orientation,
+                cast_method: self.cast_method,
+                mask_payment: None,
+            }
+        } else {
+            self.clone_with_mask_payment()
+        }
+    }
+}
+
+impl FaceState {
+    #[cold]
+    #[inline(never)]
+    fn clone_with_mask_payment(&self) -> Self {
+        Self {
+            face: self.face,
+            face_down: self.face_down,
+            orientation: self.orientation,
+            cast_method: self.cast_method,
+            mask_payment: self.mask_payment.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

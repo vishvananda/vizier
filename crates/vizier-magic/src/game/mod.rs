@@ -1172,7 +1172,6 @@ pub enum ExecutionMode {
     Search,
 }
 
-#[derive(Clone)]
 pub struct MagicEngine {
     pub(crate) pack: CardPack,
     /// Shared by every fork: derived from the pack once.
@@ -1210,6 +1209,74 @@ pub struct MagicEngine {
     /// The count rules that a player put first, while the instruction that
     /// asked commits (rule 616.1). Empty between commands.
     pub(in crate::game) count_order: Vec<ObjectId>,
+}
+
+impl Clone for MagicEngine {
+    fn clone(&self) -> Self {
+        if self.journal_base_state.is_none()
+            && self.idempotency.is_empty()
+            && self.batches.is_empty()
+            && self.committed_hash.is_none()
+            && self.in_flight.is_none()
+            && self.boundary_work.is_none()
+            && self.assumed_unbounded_mana.is_empty()
+            && self.resolution_progress.is_none()
+            && self.cost_query_regions.is_none()
+            && self.count_order.is_empty()
+        {
+            Self {
+                pack: self.pack.clone(),
+                characteristic_rules: Arc::clone(&self.characteristic_rules),
+                initial_state: Arc::clone(&self.initial_state),
+                journal_base_state: None,
+                state: self.state.clone(),
+                idempotency: BTreeMap::new(),
+                batches: Vec::new(),
+                committed_hash: None,
+                had_committed_batch: self.had_committed_batch,
+                last_priority_grant_cause: self.last_priority_grant_cause,
+                in_flight: None,
+                boundary_work: None,
+                work_budget: self.work_budget,
+                execution_mode: self.execution_mode,
+                rules_text_cache: Arc::clone(&self.rules_text_cache),
+                assumed_unbounded_mana: BTreeMap::new(),
+                resolution_progress: None,
+                cost_query_regions: None,
+                count_order: Vec::new(),
+            }
+        } else {
+            self.clone_with_cold_fields()
+        }
+    }
+}
+
+impl MagicEngine {
+    #[cold]
+    #[inline(never)]
+    fn clone_with_cold_fields(&self) -> Self {
+        Self {
+            pack: self.pack.clone(),
+            characteristic_rules: Arc::clone(&self.characteristic_rules),
+            initial_state: Arc::clone(&self.initial_state),
+            journal_base_state: self.journal_base_state.clone(),
+            state: self.state.clone(),
+            idempotency: self.idempotency.clone(),
+            batches: self.batches.clone(),
+            committed_hash: self.committed_hash.clone(),
+            had_committed_batch: self.had_committed_batch,
+            last_priority_grant_cause: self.last_priority_grant_cause,
+            in_flight: self.in_flight.clone(),
+            boundary_work: self.boundary_work.clone(),
+            work_budget: self.work_budget,
+            execution_mode: self.execution_mode,
+            rules_text_cache: Arc::clone(&self.rules_text_cache),
+            assumed_unbounded_mana: self.assumed_unbounded_mana.clone(),
+            resolution_progress: self.resolution_progress.clone(),
+            cost_query_regions: self.cost_query_regions.clone(),
+            count_order: self.count_order.clone(),
+        }
+    }
 }
 
 /// What a search assumed after finding a mana loop: the kinds the loop

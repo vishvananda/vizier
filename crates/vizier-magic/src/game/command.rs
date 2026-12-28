@@ -1419,6 +1419,195 @@ pub(in crate::game) fn stage_boundary_events(
     stage_boundary_events_with_buffer(transaction, context, cause, parent, kinds, Vec::new(), None)
 }
 
+#[cold]
+#[inline(never)]
+fn admit_rare_boundary_event(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    kind: &mut MagicEventKind,
+) -> Result<bool, EngineFault> {
+    if matches!(
+        kind,
+        MagicEventKind::LifeChanged { before, after, .. } if after != before
+    ) && !life_gain_allowed(state, context.queries, kind)?
+    {
+        return Ok(false);
+    }
+    if may_be_forbidden_change(kind)
+        && !super::forbidden_change::admit(state, context.queries, kind)?
+    {
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+#[cold]
+#[inline(never)]
+fn prepare_rare_boundary_kind(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    kind: &mut MagicEventKind,
+) -> Result<(), EngineFault> {
+    if matches!(kind, MagicEventKind::PlayerDesignationsChanged { .. }) {
+        super::ability_resolutions::keep_concurrent_records(state, kind);
+    }
+    if matches!(kind, MagicEventKind::ObjectCounterChanged { by: None, .. }) {
+        super::counter_actor::record(state, context, kind)?;
+    }
+    if matches!(
+        &*kind,
+        MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
+    ) {
+        super::counter_limit::hold(state, context.queries, kind)?;
+    }
+    if let MagicEventKind::ObjectCreated { object, .. } = kind {
+        super::conjured_card::seal_creation(object, state.next_event);
+    }
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+fn observe_rare_boundary_event(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    events: &[CommittedEvent],
+    has_ward_or_target: bool,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
+        observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
+    }
+    if matches!(event.kind, MagicEventKind::LifeChanged { .. })
+        && (context.pack.has_life_change_triggers() || !transaction.state().effects().is_empty())
+    {
+        observe_life_change_event(transaction.state(), context, event)?;
+    }
+    let tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. })
+        && (context.pack.has_permanent_tap_triggers() || !transaction.state().effects().is_empty())
+    {
+        boundary_work::observe_permanent_tap(transaction.state(), context, event)?
+    } else {
+        Vec::new()
+    };
+    if context.pack.watches_land_plays()
+        && matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
+    {
+        boundary_work::observe_land_play(transaction.state(), context, event, events)?;
+    }
+    if has_ward_or_target
+        && matches!(
+            event.kind,
+            MagicEventKind::ZoneChanged(_)
+                | MagicEventKind::ObjectCreated { .. }
+                | MagicEventKind::StackChoicesChanged { .. }
+        )
+    {
+        boundary_work::observe_becomes_target(transaction.state(), context, event)?;
+    }
+    Ok(tap_removals)
+}
+
+fn may_need_rare_boundary_admission(kind: &MagicEventKind) -> bool {
+    matches!(
+        kind,
+        MagicEventKind::LifeChanged { before, after, .. } if after != before
+    ) || may_be_forbidden_change(kind)
+}
+
+fn may_need_rare_boundary_observation(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    kind: &MagicEventKind,
+    has_ward_or_target: bool,
+) -> bool {
+    match kind {
+        MagicEventKind::RegenerationShieldUsed { .. } => true,
+        MagicEventKind::LifeChanged { .. } => {
+            context.pack.has_life_change_triggers() || !state.effects().is_empty()
+        }
+        MagicEventKind::PermanentChanged { .. } => {
+            context.pack.has_permanent_tap_triggers() || !state.effects().is_empty()
+        }
+        MagicEventKind::TurnUsageChanged { .. } => context.pack.watches_land_plays(),
+        MagicEventKind::ZoneChanged(_)
+        | MagicEventKind::ObjectCreated { .. }
+        | MagicEventKind::StackChoicesChanged { .. } => has_ward_or_target,
+        _ => false,
+    }
+}
+
+fn phasing_departure_markers(
+    state: &MagicState,
+    kind: &MagicEventKind,
+) -> Vec<crate::state::EffectId> {
+    if state.effects().is_empty() {
+        return Vec::new();
+    }
+    match kind {
+        MagicEventKind::ZoneChanged(batch) | MagicEventKind::CardsDrawn { cards: batch, .. } => {
+            super::phasing::source_departure_markers(state, batch)
+        }
+        _ => Vec::new(),
+    }
+}
+
+#[inline(never)]
+fn stage_event_history_and_followups(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    (next_cause, next_parent): (&mut CauseRef, &mut Option<EventSeq>),
+    history: Vec<MagicEventKind>,
+    (gains, cast_usage): (Vec<MagicEventKind>, Option<MagicEventKind>),
+    (observed, remaining, events): (
+        usize,
+        &mut VecDeque<MagicEventKind>,
+        &mut Vec<CommittedEvent>,
+    ),
+) -> Result<(), EngineFault> {
+    for marker in history {
+        let (event, retirements, last) =
+            stage_history_marker(transaction, context, *next_cause, *next_parent, marker)?;
+        *next_parent = Some(last);
+        *next_cause = CauseRef::Event(last);
+        events.push(event);
+        events.extend(retirements);
+    }
+    if context.observed_triggers.len() > observed {
+        super::trigger_condition::event::retain_boundary(transaction.state(), context, observed)?;
+    }
+    for gain in gains.into_iter().rev() {
+        remaining.push_front(gain);
+    }
+    if let Some(usage) = cast_usage {
+        remaining.push_front(usage);
+    }
+    if remaining.is_empty()
+        && context.pack.bound_keywords != [None; 2]
+        && (transaction.validates_indexes()
+            || !transaction.state().has_stable_battlefield(
+                transaction.state().active_game_id(),
+                context.pack.catalog(),
+                context.rules,
+            ))
+    {
+        synchronize_day_night(transaction.state(), context, remaining)?;
+    }
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+fn merge_observed_event_group_triggers(
+    context: &mut BoundaryContext<'_>,
+    observed_before: usize,
+    events: &[CommittedEvent],
+) -> Result<(), EngineFault> {
+    super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
+        tap_payer(&context.tap_payers, events, cause)
+    })
+}
+
 /// Appends to an owned prefix. On failure the caller discards this command's
 /// events; the transaction still owns recovery of all staged state changes.
 fn stage_boundary_events_with_buffer(
@@ -1477,28 +1666,26 @@ fn stage_boundary_events_with_buffer(
     } else {
         remaining.pop_front()
     } {
-        if !boundary_change_allowed(transaction.state(), context, &mut kind)? {
+        if may_need_rare_boundary_admission(&kind)
+            && !admit_rare_boundary_event(transaction.state(), context, &mut kind)?
+        {
             continue;
         }
         let event_source = context.source.clone();
-        let phasing_markers = boundary_phasing_markers(transaction.state(), &kind);
-        if matches!(kind, MagicEventKind::PlayerDesignationsChanged { .. }) {
-            super::ability_resolutions::keep_concurrent_records(transaction.state(), &mut kind);
-        }
+        let phasing_markers = phasing_departure_markers(transaction.state(), &kind);
         let span_proposal = crate::state::profile::span("stage_proposal");
         ensure_boundary_proposal_resolved(transaction, context, &kind)?;
         drop(span_proposal);
-        if matches!(kind, MagicEventKind::ObjectCounterChanged { by: None, .. }) {
-            super::counter_actor::record(transaction.state(), context, &mut kind)?;
+        if matches!(
+            kind,
+            MagicEventKind::PlayerDesignationsChanged { .. }
+                | MagicEventKind::ObjectCounterChanged { .. }
+                | MagicEventKind::ObjectCreated { .. }
+        ) {
+            prepare_rare_boundary_kind(transaction.state(), context, &mut kind)?;
         }
         if let Some(counting) = counting.as_mut() {
             counting.apply(transaction.state(), context.queries, &mut kind)?;
-        }
-        if matches!(
-            kind,
-            MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
-        ) {
-            super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
         }
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
@@ -1511,9 +1698,6 @@ fn stage_boundary_events_with_buffer(
                 Vec::new(),
             )
         };
-        if let MagicEventKind::ObjectCreated { object, .. } = &mut kind {
-            super::conjured_card::seal_creation(object, transaction.state().next_event);
-        }
         let event = boundary_event(
             transaction.state(),
             event_source,
@@ -1551,23 +1735,23 @@ fn stage_boundary_events_with_buffer(
                 &mut controller_retirements,
             )?;
         }
-        if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
-            observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
+        let inherent = inherent_events(transaction.state(), context, &event)?;
+        for mutation in inherent.into_iter().rev() {
+            remaining.push_front(mutation);
         }
-        if matches!(event.kind, MagicEventKind::LifeChanged { .. })
-            && (context.pack.has_life_change_triggers()
-                || !transaction.state().effects().is_empty())
-        {
-            observe_life_change_event(transaction.state(), context, &event)?;
-        }
-        let tap_removals = observe_boundary_mutations(
-            transaction,
+        let mut tap_removals = if may_need_rare_boundary_observation(
+            transaction.state(),
             context,
-            &event,
-            &mut remaining,
-            &events,
+            &event.kind,
             has_ward_or_target,
-        )?;
+        ) {
+            observe_rare_boundary_event(transaction, context, &event, &events, has_ward_or_target)?
+        } else {
+            Vec::new()
+        };
+        if !tap_removals.is_empty() {
+            remove_after_creations(&mut remaining, &mut tap_removals);
+        }
         let mut release_parent = Some(
             controller_retirements
                 .last()
@@ -1575,14 +1759,16 @@ fn stage_boundary_events_with_buffer(
         );
         let mut release_cause = CauseRef::Event(release_parent.expect("staged event sequence"));
         let mut release_events = controller_retirements;
-        stage_release_removals(
-            transaction,
-            context,
-            &mut release_cause,
-            &mut release_parent,
-            tap_removals,
-            &mut release_events,
-        )?;
+        if !tap_removals.is_empty() {
+            stage_release_removals(
+                transaction,
+                context,
+                &mut release_cause,
+                &mut release_parent,
+                tap_removals,
+                &mut release_events,
+            )?;
+        }
         if !phasing_markers.is_empty() {
             stage_phasing_releases(
                 transaction,
@@ -1603,14 +1789,16 @@ fn stage_boundary_events_with_buffer(
             observed,
             &removals,
         )?;
-        stage_release_removals(
-            transaction,
-            context,
-            &mut release_cause,
-            &mut release_parent,
-            zone_removals,
-            &mut release_events,
-        )?;
+        if !zone_removals.is_empty() {
+            stage_release_removals(
+                transaction,
+                context,
+                &mut release_cause,
+                &mut release_parent,
+                zone_removals,
+                &mut release_events,
+            )?;
+        }
         if !context.observed_triggers.is_empty()
             && let MagicEventKind::ZoneChanged(batch)
             | MagicEventKind::CardsDrawn { cards: batch, .. } = &event.kind
@@ -1642,28 +1830,14 @@ fn stage_boundary_events_with_buffer(
         };
         events.push(event);
         events.extend(release_events);
-        for marker in history {
-            let (event, retirements, last) =
-                stage_history_marker(transaction, context, next_cause, next_parent, marker)?;
-            next_parent = Some(last);
-            next_cause = CauseRef::Event(last);
-            events.push(event);
-            events.extend(retirements);
-        }
-        if context.observed_triggers.len() > observed {
-            super::trigger_condition::event::retain_boundary(
-                transaction.state(),
-                context,
-                observed,
-            )?;
-        }
-        for gain in gains.into_iter().rev() {
-            remaining.push_front(gain);
-        }
-        if let Some(usage) = cast_usage {
-            remaining.push_front(usage);
-        }
-        synchronize_boundary_day_night(transaction, context, &mut remaining)?;
+        stage_event_history_and_followups(
+            transaction,
+            context,
+            (&mut next_cause, &mut next_parent),
+            history,
+            (gains, cast_usage),
+            (observed, &mut remaining, &mut events),
+        )?;
     }
     stage_group_consequences(
         transaction,
@@ -1682,28 +1856,6 @@ fn stage_boundary_events_with_buffer(
     Ok(events)
 }
 
-/// Refuse forbidden boundary changes before preparing the event.
-#[inline]
-fn boundary_change_allowed(
-    state: &MagicState,
-    context: &mut BoundaryContext<'_>,
-    kind: &mut MagicEventKind,
-) -> Result<bool, EngineFault> {
-    if matches!(
-        kind,
-        MagicEventKind::LifeChanged { before, after, .. } if after != before
-    ) && !life_gain_allowed(state, context.queries, kind)?
-    {
-        return Ok(false);
-    }
-    if may_be_forbidden_change(kind)
-        && !super::forbidden_change::admit(state, context.queries, kind)?
-    {
-        return Ok(false);
-    }
-    Ok(true)
-}
-
 /// Collect deferred counter removals and merge triggers after group consequences.
 fn finish_group_triggers(
     transaction: &EventTransaction<'_>,
@@ -1716,91 +1868,9 @@ fn finish_group_triggers(
         collect_state_based_counter_removals(transaction, context, state_based_removals)?;
     }
     if context.observed_triggers.len() > observed_before + 1 {
-        super::event_group_triggers::merge(context.observed_triggers, observed_before, |cause| {
-            tap_payer(&context.tap_payers, events, cause)
-        })?;
+        merge_observed_event_group_triggers(context, observed_before, events)?;
     }
     Ok(())
-}
-
-/// Synchronize day and night after the last pending event when needed.
-#[inline]
-fn synchronize_boundary_day_night(
-    transaction: &EventTransaction<'_>,
-    context: &mut BoundaryContext<'_>,
-    remaining: &mut VecDeque<MagicEventKind>,
-) -> Result<(), EngineFault> {
-    if remaining.is_empty()
-        && context.pack.bound_keywords != [None; 2]
-        && (transaction.validates_indexes()
-            || !transaction.state().has_stable_battlefield(
-                transaction.state().active_game_id(),
-                context.pack.catalog(),
-                context.rules,
-            ))
-    {
-        synchronize_day_night(transaction.state(), context, remaining)?;
-    }
-    Ok(())
-}
-
-/// Capture phasing departures before applying the event.
-#[inline]
-fn boundary_phasing_markers(
-    state: &MagicState,
-    kind: &MagicEventKind,
-) -> Vec<crate::state::EffectId> {
-    if state.effects().is_empty() {
-        Vec::new()
-    } else {
-        match kind {
-            MagicEventKind::ZoneChanged(batch)
-            | MagicEventKind::CardsDrawn { cards: batch, .. } => {
-                super::phasing::source_departure_markers(state, batch)
-            }
-            _ => Vec::new(),
-        }
-    }
-}
-
-/// Observe event mutations and preserve their pending queue order.
-#[inline]
-fn observe_boundary_mutations(
-    transaction: &mut EventTransaction<'_>,
-    context: &mut BoundaryContext<'_>,
-    event: &CommittedEvent,
-    remaining: &mut VecDeque<MagicEventKind>,
-    events: &[CommittedEvent],
-    has_ward_or_target: bool,
-) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let inherent = inherent_events(transaction.state(), context, event)?;
-    for mutation in inherent.into_iter().rev() {
-        remaining.push_front(mutation);
-    }
-    let mut tap_removals = if matches!(event.kind, MagicEventKind::PermanentChanged { .. })
-        && (context.pack.has_permanent_tap_triggers() || !transaction.state().effects().is_empty())
-    {
-        boundary_work::observe_permanent_tap(transaction.state(), context, event)?
-    } else {
-        Vec::new()
-    };
-    remove_after_creations(remaining, &mut tap_removals);
-    if context.pack.watches_land_plays()
-        && matches!(event.kind, MagicEventKind::TurnUsageChanged { .. })
-    {
-        boundary_work::observe_land_play(transaction.state(), context, event, events)?;
-    }
-    if has_ward_or_target
-        && matches!(
-            event.kind,
-            MagicEventKind::ZoneChanged(_)
-                | MagicEventKind::ObjectCreated { .. }
-                | MagicEventKind::StackChoicesChanged { .. }
-        )
-    {
-        boundary_work::observe_becomes_target(transaction.state(), context, event)?;
-    }
-    Ok(tap_removals)
 }
 
 type PreparedDamageEvent = (

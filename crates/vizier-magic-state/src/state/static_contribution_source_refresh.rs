@@ -43,6 +43,35 @@ impl MagicState {
 
     #[cold]
     #[inline(never)]
+    fn build_full_static_source_index(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Result<Arc<StaticContributionSourceIndex>, CharacteristicError> {
+        Ok(Arc::new(
+            StaticContributionSourceIndex::build_base_candidates(self, game, catalog, rules)?,
+        ))
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn verify_static_source_index(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+        index: &StaticContributionSourceIndex,
+    ) -> Result<(), CharacteristicError> {
+        assert_eq!(
+            index,
+            &StaticContributionSourceIndex::build_base_candidates(self, game, catalog, rules)?,
+            "incremental static sources must match the complete scan",
+        );
+        Ok(())
+    }
+
+    #[inline(never)]
     fn refresh_static_source_index(
         &self,
         game: GameInstanceId,
@@ -64,7 +93,9 @@ impl MagicState {
             #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
             let mut visited = 0;
             for object in changes {
-                index_mut.remove(object);
+                if !index_mut.is_empty() {
+                    index_mut.remove_non_empty(object);
+                }
                 if store.get(&self.object_directory, object).is_some() {
                     index_mut.refresh_object(self, catalog, rules, object)?;
                 }
@@ -78,9 +109,7 @@ impl MagicState {
             super::super::profile::record_static_contribution_source_refresh(visited);
             index
         } else {
-            Arc::new(StaticContributionSourceIndex::build_base_candidates(
-                self, game, catalog, rules,
-            )?)
+            self.build_full_static_source_index(game, catalog, rules)?
         };
         let stable = updated.observer_sources.is_empty()
             && updated.sources.all.is_empty()
@@ -89,18 +118,37 @@ impl MagicState {
         *cache = Some(updated);
         // A read of an unchanged store returns what this already proved.
         if super::super::verifying_memos() {
-            assert_eq!(
+            self.verify_static_source_index(
+                game,
+                catalog,
+                rules,
                 cache.as_deref().expect("initialized static source index"),
-                &StaticContributionSourceIndex::build_base_candidates(self, game, catalog, rules)?,
-                "incremental static sources must match the complete scan",
-            );
+            )?;
         }
         Ok(())
     }
 }
 
 impl StaticContributionSourceIndex {
-    fn remove(&mut self, object: ObjectId) {
+    #[inline]
+    fn is_empty(&self) -> bool {
+        self.sources.all.is_empty()
+            && self.before_power_toughness.all.is_empty()
+            && self.control.all.is_empty()
+            && self.base_power_toughness.all.is_empty()
+            && self.land_mana_production.all.is_empty()
+            && self.ability_removal_sources.is_empty()
+            && self.keyword_removal_sources.is_empty()
+            && self.keyword_grant_sources.all.is_empty()
+            && self.observer_sources.is_empty()
+            && self.zone_supplier_cards.is_empty()
+            && self.static_granters.is_empty()
+            && self.zone_reaching.is_empty()
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn remove_non_empty(&mut self, object: ObjectId) {
         self.sources.remove(object);
         self.before_power_toughness.remove(object);
         self.control.remove(object);

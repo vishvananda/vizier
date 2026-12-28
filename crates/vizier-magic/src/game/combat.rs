@@ -387,14 +387,15 @@ impl MagicEngine {
             }
         }
         // Exert and enlist triggers are not caused by an attack.
-        if !declaration_triggers.is_empty() && self.pack.has_trigger_rules() {
-            if let Err(error) = super::trigger_rule::apply_uncaused(
+        if !declaration_triggers.is_empty()
+            && self.pack.has_trigger_rules()
+            && let Err(error) = super::trigger_rule::apply_uncaused(
                 self.rules_query(),
                 &mut declaration_triggers,
                 0,
-            ) {
-                return faulted(error);
-            }
+            )
+        {
+            return faulted(error);
         }
         observed.extend(declaration_triggers);
         if !observed.is_empty() {

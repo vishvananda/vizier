@@ -997,11 +997,33 @@ fn apply_event_kind(
             facts.extend(added.iter().cloned());
             Ok(())
         }
+        MagicEventKind::ManaChanged { .. }
+        | MagicEventKind::LifeChanged { .. }
+        | MagicEventKind::TurnUsageChanged { .. } => apply_player_mutation(state, kind),
+        MagicEventKind::DamageDealt(_)
+        | MagicEventKind::CardsDrawn { .. }
+        | MagicEventKind::ZoneChanged(_)
+        | MagicEventKind::ObjectCreated { .. } => apply_object_event_kind(state, kind, event),
+        value
+        @ (MagicEventKind::PermanentChanged { .. } | MagicEventKind::DamageChanged { .. }) => {
+            apply_object_mutation(state, value)
+        }
+        MagicEventKind::EffectCreated(effect) => create_effect(state, effect),
+        MagicEventKind::EffectRemoved { effect, before } => remove_effect(state, *effect, before),
+        _ => apply_rare_event_kind(state, kind, event),
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn apply_rare_event_kind(
+    state: &mut MagicState,
+    kind: &MagicEventKind,
+    event: EventSeq,
+) -> Result<(), EventApplyError> {
+    match kind {
         MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::OpeningHandChanged { .. }
-        | MagicEventKind::ManaChanged { .. }
-        | MagicEventKind::LifeChanged { .. }
-        | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
         | MagicEventKind::PlayerCounterChanged { .. } => apply_player_mutation(state, kind),
@@ -1010,17 +1032,11 @@ fn apply_event_kind(
         | MagicEventKind::RegionRandomSelection(_)
         | MagicEventKind::RandomOutcome(_)
         | MagicEventKind::ObjectCoinFlip(_)
-        | MagicEventKind::CalledCoinFlip(_)
-        | MagicEventKind::DamageDealt(_)
-        | MagicEventKind::CardsDrawn { .. }
-        | MagicEventKind::ZoneChanged(_)
-        | MagicEventKind::ObjectCreated { .. } => apply_object_event_kind(state, kind, event),
-        value @ (MagicEventKind::PermanentChanged { .. }
-        | MagicEventKind::CopyStateChanged { .. }
+        | MagicEventKind::CalledCoinFlip(_) => apply_object_event_kind(state, kind, event),
+        value @ (MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
-        | MagicEventKind::SpellControllerChanged { .. }
-        | MagicEventKind::DamageChanged { .. }) => apply_object_mutation(state, value),
+        | MagicEventKind::SpellControllerChanged { .. }) => apply_object_mutation(state, value),
         MagicEventKind::ObjectCounterChanged {
             object,
             kind,
@@ -1043,8 +1059,6 @@ fn apply_event_kind(
             );
             Ok(())
         }
-        MagicEventKind::EffectCreated(effect) => create_effect(state, effect),
-        MagicEventKind::EffectRemoved { effect, before } => remove_effect(state, *effect, before),
         MagicEventKind::EffectChanged {
             effect,
             before,
@@ -1058,18 +1072,6 @@ fn apply_event_kind(
         | MagicEventKind::ObjectDesignationsChanged { .. } => {
             designation::apply(state, kind).map(|_| ())
         }
-        _ => apply_rare_event_kind(state, kind, event),
-    }
-}
-
-#[cold]
-#[inline(never)]
-fn apply_rare_event_kind(
-    state: &mut MagicState,
-    kind: &MagicEventKind,
-    event: EventSeq,
-) -> Result<(), EventApplyError> {
-    match kind {
         MagicEventKind::RoomFullyUnlocked { .. } => room::validate(state, kind),
         MagicEventKind::RoomDoorsUnlocked { .. } => room::apply_unlock(state, kind),
         MagicEventKind::EvidenceCollected { .. } => collect_evidence::validate(state, kind),
@@ -1213,6 +1215,7 @@ fn apply_rare_event_kind(
     }
 }
 
+#[inline(never)]
 fn apply_player_mutation(
     state: &mut MagicState,
     kind: &MagicEventKind,
@@ -1304,6 +1307,7 @@ fn apply_object_designations(
     super::exile_record::replace_beside_record(designations, before, after)
 }
 
+#[inline(never)]
 fn apply_object_mutation(
     state: &mut MagicState,
     kind: &MagicEventKind,
@@ -1385,6 +1389,7 @@ fn grant_object_knowledge(
     Ok(())
 }
 
+#[inline(never)]
 fn apply_object_event_kind(
     state: &mut MagicState,
     kind: &MagicEventKind,

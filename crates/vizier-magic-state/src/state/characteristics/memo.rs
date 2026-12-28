@@ -427,6 +427,8 @@ impl Memo {
             && self.cold.as_deref().is_none_or(ColdTables::is_empty)
     }
 
+    #[cold]
+    #[inline(never)]
     fn clear_answers(&mut self) {
         clear_for_reuse(&mut self.derived);
         clear_for_reuse(&mut self.controllers);
@@ -438,6 +440,19 @@ impl Memo {
         }
     }
 
+    #[cold]
+    #[inline(never)]
+    fn prune_cold(cold: &mut ColdTables, dropped_objects: &[ObjectId]) {
+        prune_table(&mut cold.without_static, dropped_objects);
+        prune_table(&mut cold.early_without_static, dropped_objects);
+        prune_table(&mut cold.before_abilities, dropped_objects);
+        prune_table(&mut cold.before_power_toughness, dropped_objects);
+        cold.variable_ranges.clear();
+        cold.static_values.clear();
+        cold.granted_statics.clear();
+        cold.present_bounds.clear();
+    }
+
     /// Drops board-dependent answers and entries for `dropped_objects` in place
     /// when this memo has an exclusive owner and no inheriting child epochs.
     fn prune_in_place(&mut self, dropped_objects: &[ObjectId]) {
@@ -445,14 +460,7 @@ impl Memo {
             prune_table(&mut self.derived, dropped_objects);
             prune_table(&mut self.controllers, dropped_objects);
             if let Some(cold) = self.cold.as_deref_mut() {
-                prune_table(&mut cold.without_static, dropped_objects);
-                prune_table(&mut cold.early_without_static, dropped_objects);
-                prune_table(&mut cold.before_abilities, dropped_objects);
-                prune_table(&mut cold.before_power_toughness, dropped_objects);
-                cold.variable_ranges.clear();
-                cold.static_values.clear();
-                cold.granted_statics.clear();
-                cold.present_bounds.clear();
+                Self::prune_cold(cold, dropped_objects);
             }
         }
         if let Some(parent) = &mut self.parent {
@@ -498,9 +506,9 @@ impl Memos {
         }
     }
 
-    fn insert(&mut self, epoch: u64, parent: Option<Inherited>, depth: u32) {
-        #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
-        profile::insert();
+    #[cold]
+    #[inline(never)]
+    fn evict_for_reuse(&mut self) -> Memo {
         let mut memo = Memo::default();
         while self.order.len() >= KEPT_EPOCHS {
             if let Some(oldest) = self.order.pop_front()
@@ -510,6 +518,17 @@ impl Memos {
                 memo = evicted;
             }
         }
+        memo
+    }
+
+    fn insert(&mut self, epoch: u64, parent: Option<Inherited>, depth: u32) {
+        #[cfg(any(test, feature = "runtime-profiling", feature = "test-support"))]
+        profile::insert();
+        let mut memo = if self.order.len() >= KEPT_EPOCHS {
+            self.evict_for_reuse()
+        } else {
+            Memo::default()
+        };
         memo.parent = parent;
         memo.depth = depth;
         self.order.push_back(epoch);
@@ -722,6 +741,8 @@ impl Memos {
 
     /// Copies everything `epoch` can see from the epochs it inherits from
     /// into its own memo, and cuts the chain.
+    #[cold]
+    #[inline(never)]
     fn flatten(&mut self, epoch: u64) {
         // Walk once, nearest first. Only the exclusions up to the current
         // ancestor matter, so no ancestor needs its own copy of the union.

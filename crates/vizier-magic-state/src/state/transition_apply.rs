@@ -17,8 +17,12 @@ pub fn apply_zone_change_batch_in_event(
     batch: &ZoneChangeBatch,
 ) -> Result<(), ZoneChangeError> {
     validate_zone_change_batch(state, batch)?;
-    update_relations(state, batch)?;
-    update_records(state, batch)?;
+    if !state.relations().is_empty() || !batch.relations.is_empty() {
+        update_relations(state, batch)?;
+    }
+    if !state.records().is_empty() || !batch.records.is_empty() {
+        update_records(state, batch)?;
+    }
     for transition in &batch.transitions {
         apply_transition(state, transition)?;
     }
@@ -37,13 +41,23 @@ pub fn apply_zone_change_batch_in_event(
         }
     }
     if let Some(attachment) = batch.entry_attachment.as_deref() {
-        let id = state
-            .relations_mut()
-            .insert(attachment.clone())
-            .map_err(|_| ZoneChangeError::IdentityExhausted)?;
-        if id != attachment.id {
-            return Err(ZoneChangeError::TransitionMismatch);
-        }
+        insert_entry_attachment(state, attachment)?;
+    }
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+fn insert_entry_attachment(
+    state: &mut MagicState,
+    attachment: &super::super::RelationState,
+) -> Result<(), ZoneChangeError> {
+    let id = state
+        .relations_mut()
+        .insert(attachment.clone())
+        .map_err(|_| ZoneChangeError::IdentityExhausted)?;
+    if id != attachment.id {
+        return Err(ZoneChangeError::TransitionMismatch);
     }
     Ok(())
 }
@@ -66,16 +80,22 @@ pub(in crate::state) fn validate_zone_change_batch(
         validate_transition(state, transition)?;
     }
     super::library::validate(state, batch)?;
-    validate_relation_transitions(state, batch)?;
+    if !state.relations().is_empty() || !batch.relations.is_empty() {
+        validate_relation_transitions(state, batch)?;
+    }
     if let Some(attachment) = &batch.entry_attachment {
         validate_entry_attachment(state, batch, attachment)?;
     }
-    if batch.records != record_transitions(state, &batch.transitions)? {
+    if (!state.records().is_empty() || !batch.records.is_empty())
+        && batch.records != record_transitions(state, &batch.transitions)?
+    {
         return Err(ZoneChangeError::TransitionMismatch);
     }
     Ok(())
 }
 
+#[cold]
+#[inline(never)]
 fn validate_entry_attachment(
     state: &MagicState,
     batch: &ZoneChangeBatch,
@@ -159,7 +179,9 @@ pub(in crate::state) fn apply_transition(
 ) -> Result<(), ZoneChangeError> {
     let old = &transition.last_known.object;
     remove_membership(state, old)?;
-    update_effects(state, transition)?;
+    if !state.effects().is_empty() {
+        update_effects(state, transition)?;
+    }
     update_designations(state, transition);
     update_mana_sources(state, transition);
     update_scheduled_sources(state, transition);
@@ -273,6 +295,8 @@ fn rebind_designation_set(
     }
 }
 
+#[cold]
+#[inline(never)]
 fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransition) {
     if let Representation::Ability { source, .. } = &mut object.representation {
         update_object_reference(source, transition);
@@ -375,6 +399,20 @@ fn update_object_references(state: &mut MagicState, transition: &ZoneTransition)
             }
         }
     }
+    if matches!(
+        game.execution,
+        super::super::ExecutionState::SuspendedBySubgame { .. }
+    ) {
+        rebind_suspended_subgame(game, transition);
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn rebind_suspended_subgame(
+    game: &mut super::super::GameInstanceState,
+    transition: &ZoneTransition,
+) {
     if let super::super::ExecutionState::SuspendedBySubgame {
         flow,
         source,
@@ -464,6 +502,8 @@ fn update_scheduled_sources(state: &mut MagicState, transition: &ZoneTransition)
     }
 }
 
+#[cold]
+#[inline(never)]
 fn update_effects(
     state: &mut MagicState,
     transition: &ZoneTransition,
@@ -775,6 +815,8 @@ pub(in crate::state) fn component_retirement_pool(
     }
 }
 
+#[cold]
+#[inline(never)]
 pub(in crate::state) fn update_relations(
     state: &mut MagicState,
     batch: &ZoneChangeBatch,
@@ -805,6 +847,8 @@ pub(in crate::state) fn update_relations(
     Ok(())
 }
 
+#[cold]
+#[inline(never)]
 pub(in crate::state) fn validate_relation_transitions(
     state: &MagicState,
     batch: &ZoneChangeBatch,
@@ -864,6 +908,8 @@ pub(in crate::state) fn endpoint_follows_zone_change(
         .any(|successor| after == RelationEndpoint::Object(successor.object.id))
 }
 
+#[cold]
+#[inline(never)]
 pub(in crate::state) fn update_records(
     state: &mut MagicState,
     batch: &ZoneChangeBatch,
