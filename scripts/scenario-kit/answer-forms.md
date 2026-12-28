@@ -1519,3 +1519,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Mnemonic Deluge* with a card that asks for a discard or a sacrifice: `A choose for $card choice 0 = $created_copy_1;`, then the cost on `$created_copy_1`, then `A payment commit;`
 - `$created_token_2` becomes `$created_token_1` when the first token has left. Check the subtypes of a token when others left before it.
 - A state block with several cards in a library through `zone = library` does not keep the written order. Use `zone A.library bottom_to_top { … }` when the order matters.
+- **Soulbond** (*Druid's Familiar*, *Stonewright*): `A cast $card hold;`, two pairs of passes, then `A choose for $card choice 0 = $x;` pairs and `= [];` does not. The creature that enters later asks through the creature with soulbond.
+- **Haunt**: `A choose for $card choice 0 = $x;` chooses the haunted creature when the card with haunt dies. The dying of the haunted creature asks again on the exiled card.
+- **Conspire** two times (two *Worts*, or *Burn Trail* with one): `choice 0 = 1; choice 1 = 1;`, then four `sacrifice = $x;` in the same `choosing`. `A cancel decision;` keeps the targets of a copy.
+- *Capricious Efreet*: `A choose for $card choice 0 = $own;`, then `A choose for $card choice 1 = [$x, $y];`. Give all targets of one player the same visible result, because the permanent is chosen at random.
+- *Skullwinder*: the target, the passes, `A choose for $card choice 0 = B;`, `B choose for $card choice 0 = $x;`. If `$x` is a commander, then `B choose for $x choice 0 = [];` for the hand or `= [$x];` for the command zone.
+- *Svella, Ice Shaper* and other casts during a resolution with an additional cost: `A choose for $card choice 0 = $spell;`, then `A choose for $spell choice 0 = [$x];` pays with the object.
+- *Lazav, the Multifarious*: `A activate $card ability printed 2 choosing { variable x = 2; target_group 1 = [$x]; };`. After that the abilities of the copied card are counted from 1, and its own ability stays the last one.
+- *Hour of Eternity* on a card that asks something as it enters (*Clone*): the question of the token belongs to the spell, `A choose for $card choice 0 = $x;`.
+- A spell that asks for a permanent and is copied (*Season of Weaving* with *Twincast*): `B choose for $created_copy_1 choice 0 = [$x];`.
+- Morph from the hand: `A activate $card ability printed 1;` casts it face down, and the same line turns it face up later.
