@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w70.a_payment_after_a_token_became_a_copy_of_a_later_token";
+case = "Mirrorweave makes two Soldier tokens copies of a Servo token that was made after them, and A pays for Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.2", "111.10", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, red: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "76a6ddc2-f894-4331-89a9-87ca16efd0c0" as $servos { owner = A; zone = hand; }
+  card oracle "026b7221-0caf-4c8b-8c1b-e7de836797b7" as $mirrorweave { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $servos;
+  A cast $mirrorweave targeting $created_token_3;
+  A cast $shock targeting B;
+}

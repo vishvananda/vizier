@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w70.the_owner_orders_the_two_cards_of_a_merged_creature";
+case = "Totally Lost puts both cards of a merged creature on top of the library, and the owner chooses which one is on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["730.3a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 3, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $beast { owner = A; zone = hand; }
+  card oracle "e0462a2c-fb88-495f-813b-6476ee3e62bb" as $lost { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $beast hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A pass priority; B pass priority;
+  A choose for $beast choice 0 = 2;
+  A cast $lost targeting $bears;
+  A choose for $lost choice 0 = ordered [$materialized_component_1, $bears];
+  A cast $mists;
+}

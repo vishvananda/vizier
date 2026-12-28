@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w70.a_colored_reduction_takes_two_hybrid_symbols";
+case = "Ragemonger takes both hybrid symbols from the cost of Carnage Interpreter, one as black and one as red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["107.4e", "601.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0fcfc145-9371-40a8-9194-84e5fd700a8d" as $ragemonger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $nexus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "4bc79fb3-81bb-42ed-9bbb-93f8cede3094" as $carnage { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $carnage;
+}

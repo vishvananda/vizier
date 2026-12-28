@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w70.a_sorcery_with_awaken_in_a_free_cast_from_the_hand";
+case = "Sram's Expertise lets a player cast the sorcery Clutch of Currents without paying its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2g", "118.9", "702.113a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5cd17347-5558-46f9-b8bb-ae5deeb1f229" as $expertise { owner = A; zone = hand; }
+  card oracle "2c6658c3-8c0e-46c9-8127-bc5b77eb0dab" as $clutch { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $expertise;
+  A choose for $expertise choice 0 = $clutch;
+  A choose for $clutch choice 0 = 1;
+  A choose for $clutch choice 0 = $giant;
+  A pass priority; B pass priority;
+}

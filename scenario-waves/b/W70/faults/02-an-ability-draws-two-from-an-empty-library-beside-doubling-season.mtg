@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w70.an_ability_draws_two_from_an_empty_library_beside_doubling_season";
+case = "An activated ability draws two cards from an empty library, and Doubling Season doubles both groups of counters on Ormos";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.1a", "614.6", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; }
+  card oracle "06d60b71-a9f9-4a7f-ad69-15d760b6e5c3" as $ormos { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "36652a44-f5bd-4bc0-abfd-fa3688853dfd" as $invoker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $invoker ability printed 1;
+}
