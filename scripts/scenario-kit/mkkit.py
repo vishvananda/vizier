@@ -222,6 +222,9 @@ def main():
             if not any(map(fits, helpers)):
                 helpers += [h for h in order if fits(h)][:1]
     helpers += [o for h in helpers for o in token_cards(text_of(h))]    # a helper can make such a token too (Feroz, Ulgrotha's Warden)
+    # a helper can conjure a card by its name too (Emerald Collector, Mox Emerald)
+    for text in {text_of(h) for h in helpers if re.search(r"\b[Cc]onjures? [^.\n]* named ", text_of(h))}:
+        helpers += [o for n, o in by_print.items() if f" named {n}" in text and (o in listed or o in verified)]
     helpers = list(dict.fromkeys(helpers))
     (kit / "taken-ids.txt").write_text("\n".join(sorted(taken)) + "\n")
     with open(kit / "wave.jsonl", "w") as f:
