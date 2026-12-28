@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.royal-scions-loot-continuation";
+case = "The plus one draws before choosing a different card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "persistence:royal-scions-loot-continuation"];
+covers = ["606.4", "701.9a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "4ecde8d1-e4ec-4bd9-8a80-49885b032557" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1;
+  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  checkpoint;
+  A choose for $card choice 0 = $old;
+}

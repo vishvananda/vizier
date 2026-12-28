@@ -128,3 +128,6 @@ mod chandra_fire_artisan;
 
 #[path = "printed_recipient_roots/sylvan_primordial.rs"]
 mod sylvan_primordial;
+
+#[path = "printed_recipient_roots/royal_scions.rs"]
+mod royal_scions;
