@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w64.a_commander_in_a_shuffled_graveyard";
+case = "Elixir of Immortality shuffles the graveyard into the library, and the commander goes to the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "204b71fc-4d5f-40dd-903d-56c733171d84" as $elixir { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $commander { owner = A; zone = graveyard; commander = A; }
+}
+
+actions {
+  A activate $elixir ability printed 1;
+  A choose for $commander choice 0 = [$commander];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w64.angler_drake_may_return_a_commander";
+case = "Angler Drake returns a commander, and its owner puts it into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "620d7146-b5b3-487c-a24b-f36b10f48df4" as $drake { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $commander { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  A cast $drake;
+  A choose for $drake choice 0 = $commander;
+  A pass priority; B pass priority;
+  A choose for $drake choice 0 = true;
+  B choose for $commander choice 0 = [$commander];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w64.a_commander_returned_as_a_cost";
+case = "Wirewood Symbiote returns a commander as a cost, and its owner puts it into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b", "118.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "67a52a74-9474-4f4e-8785-6ff54078a8ca" as $symbiote { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0089b07c-7f47-4a9a-9fb7-cc38ec9d7bcd" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A activate $symbiote ability printed 1 targeting $symbiote choosing { sacrifice = $commander; };
+  A choose for $commander choice 0 = [$commander];
+}
