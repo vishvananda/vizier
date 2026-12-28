@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.chandra-fire-artisan-permission-expired";
+case = "The exiled spell can no longer be cast after the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Chandra, Fire Artisan"];
+covers = ["606.4", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2867d539-6a63-4fae-aae2-a7fdd4dd9f28" as $chandra { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $later;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top;
+  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $chandra ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  A cast $top targeting B;
+}

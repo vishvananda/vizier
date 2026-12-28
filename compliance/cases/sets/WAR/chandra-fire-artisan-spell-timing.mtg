@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WAR.chandra-fire-artisan-spell-timing";
+case = "Exile permission does not let a sorcery be cast while a spell is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Chandra, Fire Artisan"];
+covers = ["307.1", "606.4", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "2867d539-6a63-4fae-aae2-a7fdd4dd9f28" as $chandra { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "308e551a-6d60-4a28-9e22-1181995ca068" as $top; }
+}
+
+actions {
+  A activate $chandra ability printed 2;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $top hold choosing { target_group 1 = []; };
+}

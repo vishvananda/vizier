@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.chandra-fire-artisan-plus-spell";
+case = "The plus one permits casting the exiled spell this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Chandra, Fire Artisan"];
+covers = ["606.4", "603.2", "120.3", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "2867d539-6a63-4fae-aae2-a7fdd4dd9f28" as $chandra { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top;
+  }
+}
+
+actions {
+  A activate $chandra ability printed 2;
+  A cast $top targeting B;
+}

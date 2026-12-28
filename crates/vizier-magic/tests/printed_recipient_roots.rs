@@ -122,3 +122,6 @@ mod sword_of_the_meek;
 
 #[path = "printed_recipient_roots/wicks_patrol.rs"]
 mod wicks_patrol;
+
+#[path = "printed_recipient_roots/chandra_fire_artisan.rs"]
+mod chandra_fire_artisan;
