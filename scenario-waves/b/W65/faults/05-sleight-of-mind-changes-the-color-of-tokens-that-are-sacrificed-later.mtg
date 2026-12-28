@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w65.sleight_of_mind_changes_the_color_of_tokens_that_are_sacrificed_later";
+case = "Sleight of Mind changes red to green in the text of Thatcher Revolt, and its tokens are green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "83cdff93-531d-4148-bff7-5312b3b53bf0" as $revolt { owner = A; zone = hand; }
+  card oracle "99dba614-40d3-41c1-a3b2-edc8777b010f" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $revolt hold;
+  A cast $change targeting $revolt;
+  A choose for $change choice 0 = color_words red green;
+  A pass priority; B pass priority;
+}

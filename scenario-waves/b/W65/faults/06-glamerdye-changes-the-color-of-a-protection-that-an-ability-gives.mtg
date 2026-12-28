@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w65.glamerdye_changes_the_color_of_a_protection_that_an_ability_gives";
+case = "Glamerdye changes red to black in the text of Keeper of Kookus, and its ability gives protection from black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, black: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "97417270-e525-4261-b7d9-0dde3360e666" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "570a5e60-ed0f-4c14-8cc3-af819648030b" as $change { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $change targeting $keeper;
+  A choose for $change choice 0 = color_words red black;
+  A activate $keeper ability printed 1;
+  A cast $murder targeting $keeper;
+}

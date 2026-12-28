@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w65.sleight_of_mind_changes_the_color_in_a_trigger_condition";
+case = "Sleight of Mind changes blue to red in the text of Amphibious Kavu, and a red blocker makes it larger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9c9b1871-e776-4373-ba89-e009131cb6f7" as $kavu { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "99dba614-40d3-41c1-a3b2-edc8777b010f" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $change targeting $kavu;
+  A choose for $change choice 0 = color_words blue red;
+  A attack [$kavu] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $kavu];
+  A pass priority; B pass priority;
+}

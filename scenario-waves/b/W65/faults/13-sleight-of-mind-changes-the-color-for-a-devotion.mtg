@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w65.sleight_of_mind_changes_the_color_for_a_devotion";
+case = "Sleight of Mind changes white to green in the text of Heliod, God of the Sun, and green mana symbols make Heliod a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2", "700.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "4ea488b2-5ba0-4565-b928-570c8e03b926" as $heliod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "e3c4c27d-f263-4c69-a4fe-2928136ff68b" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "e666bae7-dd51-4921-8b89-7e8d423caba0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "99dba614-40d3-41c1-a3b2-edc8777b010f" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $change targeting $heliod;
+  A choose for $change choice 0 = color_words white green;
+}

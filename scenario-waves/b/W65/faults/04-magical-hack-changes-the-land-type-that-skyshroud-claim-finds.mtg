@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w65.magical_hack_changes_the_land_type_that_skyshroud_claim_finds";
+case = "Magical Hack changes Forest to Swamp in the text of Skyshroud Claim, and the spell finds a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, green: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land; }
+  card oracle "376c9d3f-21d3-4251-bb6a-026fa9e1b0e1" as $claim { owner = A; zone = hand; }
+  card oracle "cba229fa-9035-405b-b091-3798898a37ee" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $claim hold;
+  A cast $change targeting $claim;
+  A choose for $change choice 0 = basic_land_words forest swamp;
+  A pass priority; B pass priority;
+  A choose for $claim choice 0 = [$land];
+}

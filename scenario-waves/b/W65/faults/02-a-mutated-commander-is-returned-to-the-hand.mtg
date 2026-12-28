@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w65.a_mutated_commander_is_returned_to_the_hand";
+case = "Unsummon returns a commander on which Dreamtail Heron has mutated, and its owner puts the commander into the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b", "903.9c", "903.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 7, colorless: 6 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3" as $heron { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $heron choosing { mode_group 1 = [mode 2]; target_group 1 = [$commander]; };
+  A choose for $heron choice 0 = 2;
+  A cast $unsummon targeting $commander;
+  A choose for $commander choice 0 = [$commander];
+}

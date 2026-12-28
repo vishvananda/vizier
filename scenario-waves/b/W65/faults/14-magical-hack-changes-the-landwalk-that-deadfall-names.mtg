@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w65.magical_hack_changes_the_landwalk_that_deadfall_names";
+case = "Magical Hack changes Forest to Mountain in the text of Deadfall, and a creature with forestwalk cannot be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["612.1", "612.2", "702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6a7d6bb7-d6ad-48a4-8923-4083e0c90786" as $deadfall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "998484cc-fefc-4da5-9987-5d6e89599c34" as $dryads { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "cba229fa-9035-405b-b091-3798898a37ee" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $change targeting $deadfall;
+  A choose for $change choice 0 = basic_land_words forest mountain;
+  A attack [] at B;
+  B attack [$dryads] at A hold;
+  B pass priority; A pass priority;
+  A block [$blocker -> $dryads];
+}
