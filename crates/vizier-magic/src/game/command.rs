@@ -1441,6 +1441,34 @@ fn admit_rare_boundary_event(
     Ok(true)
 }
 
+#[inline]
+fn prepare_boundary_kind(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    counting: Option<&mut super::counted_replacement::Staging>,
+    kind: &mut MagicEventKind,
+) -> Result<(), EngineFault> {
+    if matches!(
+        kind,
+        MagicEventKind::PlayerDesignationsChanged { .. }
+            | MagicEventKind::ObjectCounterChanged { .. }
+            | MagicEventKind::ObjectCreated { .. }
+    ) {
+        prepare_rare_boundary_kind(state, context, kind)?;
+    }
+    if let Some(counting) = counting {
+        counting.apply(state, context.queries, kind)?;
+    }
+    // A limited placement also limits the number after replacements.
+    if matches!(
+        &*kind,
+        MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
+    ) {
+        super::counter_limit::hold(state, context.queries, kind)?;
+    }
+    Ok(())
+}
+
 #[cold]
 #[inline(never)]
 fn prepare_rare_boundary_kind(
@@ -1688,24 +1716,7 @@ fn stage_boundary_events_with_buffer(
         let span_proposal = crate::state::profile::span("stage_proposal");
         ensure_boundary_proposal_resolved(transaction, context, &kind)?;
         drop(span_proposal);
-        if matches!(
-            kind,
-            MagicEventKind::PlayerDesignationsChanged { .. }
-                | MagicEventKind::ObjectCounterChanged { .. }
-                | MagicEventKind::ObjectCreated { .. }
-        ) {
-            prepare_rare_boundary_kind(transaction.state(), context, &mut kind)?;
-        }
-        if let Some(counting) = counting.as_mut() {
-            counting.apply(transaction.state(), context.queries, &mut kind)?;
-        }
-        // A limited placement also limits the number after replacements.
-        if matches!(
-            &kind,
-            MagicEventKind::ObjectCounterChanged { before, after, .. } if after > before
-        ) {
-            super::counter_limit::hold(transaction.state(), context.queries, &mut kind)?;
-        }
+        prepare_boundary_kind(transaction.state(), context, counting.as_mut(), &mut kind)?;
         // The event does not keep the excess of its damage, so a watch of it
         // takes this reading of the state before the damage (rule 120.10).
         let (excess, lifelink, removals) = if let MagicEventKind::DamageDealt(damage) = &mut kind {
