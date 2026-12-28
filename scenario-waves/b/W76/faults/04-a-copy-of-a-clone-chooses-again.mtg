@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w76.a_copy_of_a_clone_chooses_again";
+case = "Altered Ego enters as a copy of Clone and then as a copy of Grizzly Bears, without its counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.5", "707.9e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7c35f3fd-c64e-4944-a4d5-37ce916d23c3" as $ego { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ego choosing { variable x = 2; };
+  A choose for $ego choice 0 = $clone;
+  A choose for $ego choice 0 = $bears;
+}

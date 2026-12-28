@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w76.the_player_chooses_which_damage_is_prevented";
+case = "Bandage prevents one damage to B, and B chooses the damage of Banehound, which has lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["615.7", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "63d846e2-4bef-4911-9508-273c75a4a040" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "c664df64-0103-462b-a0f8-c483b152974a" as $shield { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$giant, $hound] at B hold;
+  A pass priority; B cast $shield hold targeting B; B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  B choose for $shield choice 0 = 1;
+}

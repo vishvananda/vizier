@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w76.a_split_card_is_named_by_its_second_half";
+case = "A names Ribbons for Demonic Consultation and finds Cut // Ribbons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["709.4a", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "98a5bf1a-1088-4339-9a9b-6ee5e4956cf1" as $cut; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top7; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below_b; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top_b; }
+  card oracle "9a1412db-45ad-46ea-8f12-a85d203113d8" as $consultation { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $consultation;
+  A choose for $consultation choice 0 = Ribbons;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w76.both_cards_of_a_merged_creature_return";
+case = "Oblivion Ring has exiled Dreamtail Heron over Grizzly Bears, and both cards return when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["730.3", "730.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, white: 2, colorless: 7 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3" as $heron { owner = A; zone = hand; }
+  card oracle "bd9b9772-f5f9-4c6b-913e-7193bea5d0a7" as $ring { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $heron hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A pass priority; B pass priority;
+  A choose for $heron choice 0 = 1;
+  A pass priority; B pass priority;
+  A cast $ring hold;
+  A pass priority; B pass priority;
+  A choose for $ring choice 0 = $bears;
+  A pass priority; B pass priority;
+  A cast $disenchant targeting $ring;
+  A pass priority; B pass priority;
+}
