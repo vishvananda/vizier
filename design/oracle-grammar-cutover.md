@@ -11,9 +11,21 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
+## Oracle Grammar 0.35.2
+
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.2-r4)
+keeps AST schema 247, Oracle IR 0.24.0, Oracle IR Contract 0.27.0 and
+the December 19 [source snapshot](../research/snapshot-manifest.json).
+Four of the 34,896 face readings changed since 0.35.1.
+
+- Coin of Mastery reads the counter amount from the event subject.
+- Eye of Duskmantle includes the life payment in the casting permission.
+- Bre of Clan Stoutarm and Solstice Revelations refer to the cards
+  exiled by their own instructions.
+
 ## Oracle Grammar 0.35.1
 
-The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.1-r4)
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s247-g0.35.1-r4)
 keeps AST schema 247, Oracle IR 0.24.0 and Oracle IR Contract 0.27.0. The
 [snapshot manifest](../research/snapshot-manifest.json) pins the same
 December 19 source. Compared with 0.35.0, 14 of 34,896 faces have a changed
