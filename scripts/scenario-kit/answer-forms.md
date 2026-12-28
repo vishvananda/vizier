@@ -1599,3 +1599,11 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Redirect* and *Deflecting Swat*: `A choose for $redirect choice 0 = $newtarget;` directly, without a line that says yes.
 - *Collective Brutality*: `discard = $card;` inside `choosing`, once for each escalation. *Heart-Piercer Manticore*: `= true;`, the sacrificed creature, the target.
 - Morph: the number is that of the Morph paragraph (*Fledgling Mawcor* is `printed 3`).
+- **A battle that is defeated:** `counters = {"defense": 1};` in the state, `A attack [$x -> $siege] at B hold;`, two passes, `B block [];`, two passes for the damage, two for the trigger, `A choose for $siege choice 0 = $siege;`, two passes. The mode of the back face needs no line.
+- **A spell that is cast with `sacrifice = $x;` and then asks for "up to" targets:** `A choose for $spell choice 0 = [];` directly after the cast is read as an answer to the payment and gives `cannot_pay`. This is a limit of the script runner. Name a target.
+- **Cards that a permission offers:** *Light Up the Stage* takes the usual `mode_group 1 = [mode 2];` for evoke. After airbend `mode 1` is the {2} when the card has another cost too, and without such a cost the plain `A cast $card;` is right. *Chandra, Torch of Defiance*: `A choose for $chandra choice 0 = $card;`, `true` is refused.
+- **Cipher:** `A choose for $spell choice 0 = $creature;`, after the damage `A choose for $creature choice 0 = 1;`. *Isochron Scepter*: `= true;`, `= $card;`, for each activation `= 1;`, then the questions of `$created_copy_1`.
+- **Meld:** `A choose for $gisela choice 0 = $bruna;` at the end step. The melded permanent is then `$bruna`, and the other card is `$materialized_component_1` when it leaves.
+- **Commanders:** two that die together are one question: `A choose for $wrath choice 0 = [$x, $y];`. The back face from the command zone: `A cast $x face back;`. *Stinging Study* asks for the commander also when there is only one.
+- A shock land that is played: `= 1;` lets it enter tapped, `= 2;` pays 2 life. *Force of Will, Snuff Out*, emerge and casualty: the other cost is `mode 2`.
+- **Permanents of the state block have no order of timestamps that you can choose.** Cast the cards when the order matters.
