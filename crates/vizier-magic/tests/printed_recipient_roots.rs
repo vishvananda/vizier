@@ -89,3 +89,6 @@ mod throne;
 
 #[path = "printed_recipient_roots/umori.rs"]
 mod umori;
+
+#[path = "printed_recipient_roots/titans_nest.rs"]
+mod titans_nest;
