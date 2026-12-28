@@ -6,7 +6,21 @@
     "100"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.cantrip_illegal_target_skips_draw"
+  ],
+  "set_cases": [
+    "set.EOE.fallers-faithful-control-changes",
+    "set.EOE.fallers-faithful-damaged",
+    "set.EOE.fallers-faithful-dealt-not-received",
+    "set.EOE.fallers-faithful-illegal-at-resolution",
+    "set.EOE.fallers-faithful-indestructible",
+    "set.EOE.fallers-faithful-none",
+    "set.EOE.fallers-faithful-opponent",
+    "set.EOE.fallers-faithful-own",
+    "set.EOE.fallers-faithful-self",
+    "set.EOE.fallers-faithful-wither-damage"
+  ]
 }
