@@ -1529,3 +1529,14 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Hour of Eternity* on a card that asks something as it enters (*Clone*): the question of the token belongs to the spell, `A choose for $card choice 0 = $x;`.
 - A spell that asks for a permanent and is copied (*Season of Weaving* with *Twincast*): `B choose for $created_copy_1 choice 0 = [$x];`.
 - Morph from the hand: `A activate $card ability printed 1;` casts it face down, and the same line turns it face up later.
+- **Fuse**: `mode_group 1 = [mode 3];` casts both halves from the hand. In a cast during a resolution the halves are `A choose for $card choice 0 = 264001;` and `= 264002;`.
+- *Sylvan Library*: `A choose for $card choice 0 = $card;` draws and `= [];` does not. Then `A choose for $card choice 0 = ordered [$x, $y];`, and for each card `A payment cancel;` puts it back.
+- **A copy that is cast** (*Demilich*, *Jacob Frye*, *Kaervek, the Punisher*): `A choose for $card choice 0 = $created_copy_1;`, then `A choose for $created_copy_1 choice 0 = 2;` for the overload cost or `= 1;` for the mana cost.
+- **Assimilate** a card that asks something as it enters (*Borg Queen, Perfection Manifest* with *Clone*): the question belongs to the Queen, `A choose for $queen choice 0 = $x;`. *The Ur-Dragon* and *Genesis Wave* ask for a Clone in the same way.
+- **Discover** that finds a split or Adventure card: `A choose for $card choice 0 = $x;`, then `A choose for $x choice 0 = 70285001;` or `= 70285002;`. If only one face is legal, there is no question for the face.
+- **Entwine** on a spell that cascade casts: `A choose for $spell choice 0 = [1, 2];`, then `choice 0 = $x;` and `choice 1 = $y;` for the targets.
+- *Liliana of the Veil* +1 and other discards of each player: a list, `A choose for $card choice 0 = [$x];`.
+- *Nesting Grounds*: the kind of counter is `choice 0 = loyalty;`, `= lore;` or `= "+1/+1";`.
+- *Reflecting Pool* when it can produce only colorless mana: `A activate $pool ability printed 1 producing colorless;`.
+- *Kozilek, the Great Distortion*: `choosing { variable x = 3; target_group 1 = [$spell]; discard = $x; }`.
+- Improvise, convoke or delve that a static ability gives (*Inspiring Statuary*, *Chief Engineer*, *Teval, Arbiter of Virtue*) works only when a card of the pack has the keyword printed. If the payment is refused in a small pack, add such a card to the pack before you call it a fault.
