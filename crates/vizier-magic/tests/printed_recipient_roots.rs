@@ -131,3 +131,6 @@ mod sylvan_primordial;
 
 #[path = "printed_recipient_roots/royal_scions.rs"]
 mod royal_scions;
+
+#[path = "printed_recipient_roots/bitterblade.rs"]
+mod bitterblade;
