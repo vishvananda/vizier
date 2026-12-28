@@ -1563,3 +1563,15 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **After a player has lost through a trigger** the only fact is `result.B = win;`.
 - *Dark Impostor* and other cards that gain abilities: the gained abilities are counted after the printed ones, `A activate $x ability printed 5;` is the third ability of the first exiled card.
 - **A land with two effects that change its mana** (*Naked Singularity* and *Infernal Darkness*): `A activate $land ability printed 1 producing red;`. Without `producing` the answer is `mana_source_unavailable`.
+- **Two effects that replace one destruction** (two Umbras, an Umbra and a regeneration): for a spell the source of the answer is the spell, `A choose for $murder choice 0 = $umbra;`; for damage it is the creature, `A choose for $creature choice 0 = $umbra;`. For *Wrath of God* with two such creatures: one line for each creature, in the order of the engine (a wrong order is `chosen object is not eligible`).
+- **Tokens that enter attacking** (*Hanweir Garrison*, myriad): `A choose for $x choice 0 = C;` or `= $jace;`, one line for each token, directly after the trigger resolves.
+- Loyalty abilities on two turns of A: `A attack [] at B;`, two pairs of passes, two pairs that B begins, `B attack [] at A;`, two pairs that B begins, two pairs that A begins. Then it is the precombat main phase of A. Six cards in each library are enough.
+- *Panharmonicon* with a trigger that has a target: first `A choose for $x choice 0 = ordered [1, 2];`, then the two target lines.
+- "You may distribute" and nobody wants to: `A choose for $card choice 0 = division [];`.
+- *Villainous Wealth*: a spell that is cast free asks its own questions under its own name, then `A payment commit;`. No closing `[]` when nothing else can be cast. *Burn at the Stake* cast by *Electrodominance*: the number, the target, the list of creatures, `A payment commit;`.
+- **Exactly two cards discarded from a hand of two** (*Kaito's Pursuit*): one line for each card. A list is refused.
+- *Annie Flash, the Veteran* returns an Aura: the creature is chosen with *Annie* as the source. Kicker for a card that *Golos* lets you cast: `choosing { mode_group 1 = [mode 2]; }`.
+- *Strionic Resonator* asks nothing for the copy of a trigger: resolve its ability, then the copied trigger, then answer.
+- *Kinnan, Bonder Prodigy* with "one mana of any type": `A choose for $source choice 0 = 4;` adds red. Ward with a sacrifice that cannot be paid: `B payment cancel;`.
+- A companion in the state block: `outside_game = [oracle "ID"]; companion = oracle "ID";`.
+- An animated permanent may show its subtypes in any order in a fact; the list must have all of them, also the planeswalker or land type.
