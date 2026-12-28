@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMD.scattering-stroke-banefire";
+case = "A spell that cannot be countered still gives its mana value of colorless mana after a won clash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Scattering Stroke"];
+covers = ["701.6a", "603.7a"];
+
+state {
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3 { owner = B; } }
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $al2 { owner = A; } }
+  mana A = {blue: 2, colorless: 2};
+  mana B = {red: 1, colorless: 5};
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $bf { owner = B; zone = hand;  }
+  card oracle "314a9604-34ec-4529-bd14-7b63be28669f" as $ss { owner = A; zone = hand;  }
+}
+
+actions {
+  B cast $bf hold choosing { variable x = 5; target_group 1 = [A]; };
+  B pass priority;
+  A cast $ss targeting $bf;
+  B choose for $ss choice 0 = [];
+  A choose for $ss choice 0 = [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ss choice 0 = true;
+}

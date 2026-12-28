@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CHK.kitsune-mystic-cannot-move";
+case = "Autumn-Tail cannot move Lost in Memories to a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kitsune Mystic // Autumn-Tail, Kitsune Sage"];
+covers = ["701.3b", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b269770d-2b48-4314-a1b8-0d79beb879a3" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "69ac3757-66f8-47d4-af7b-dda66c96c254" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $h1 targeting $k;
+  A cast $h2 targeting $k;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $k ability printed 1 targeting $h2;
+}

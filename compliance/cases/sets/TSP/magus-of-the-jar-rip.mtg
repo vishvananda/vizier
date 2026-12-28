@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TSP.magus-of-the-jar-rip";
+case = "Under Rest in Peace the discarded hands go to exile and only the cards exiled by the Magus come back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP"];
+covers = ["614.6", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = {}; mana B = {};
+  card oracle "d547275a-bc31-4c05-9db3-27b5efe47bb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al7; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl7; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

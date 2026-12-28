@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MBC.olinda-the-oblivious-conceded";
+case = "The controller of Olinda leaves the game and the creatures keep the ability that makes their controllers lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Olinda the Oblivious"];
+covers = ["800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30" as $o { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cb { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ctop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A cast $o;
+  A choose for $o choice 0 = $bb;
+  A choose for $o choice 1 = $cb;
+  A pass priority; B pass priority; C pass priority;
+  A concede;
+  B attack [] at C;
+  B pass priority; C pass priority;
+  B pass priority; C pass priority;
+  C pass priority; B pass priority;
+}

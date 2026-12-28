@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.sheoldred-s-restoration-clone";
+case = "A returned Clone that enters as a copy of a cheap creature still costs the life of the mana value of the Clone card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Sheoldred's Restoration"];
+covers = ["608.2h", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "df587772-516f-4ae8-aefe-e6fc63f8b365" as $card { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $clone choosing { choice 0 = false; };
+  A choose for $card choice 0 = $bear;
+}

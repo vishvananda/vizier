@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.mobilizer-mech-copied-crew";
+case = "A copy of the crew ability crews Mobilizer Mech too, so its trigger happens twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Mobilizer Mech"];
+covers = ["702.122e", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c1a2a2d-656f-4021-b046-59e14383a8c8" as $q { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c ability printed 3 hold choosing { sacrifice = $g; }; A activate $e ability printed 1 targeting $created_ability_1 hold; A pass priority; B pass priority; A pass priority; B pass priority; A choose for $c choice 0 = [$o]; A pass priority; B pass priority; A pass priority; B pass priority; A choose for $c choice 0 = [$q]; A pass priority; B pass priority;
+}

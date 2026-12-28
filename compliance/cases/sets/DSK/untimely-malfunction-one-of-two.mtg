@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DSK.untimely-malfunction-one-of-two";
+case = "The third mode cast with one target has a single target, so the second mode can move it to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Untimely Malfunction"];
+covers = ["115.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c49d24a-98a4-43c2-bb59-1ef13d4214c2" as $um { owner = A; zone = hand; }
+  card oracle "2c49d24a-98a4-43c2-bb59-1ef13d4214c2" as $um2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $um hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$b1]; };
+  A pass priority;
+  B cast $um2 hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$um]; };
+  B pass priority;
+  A pass priority;
+  B choose for $um2 choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $bear];
+}

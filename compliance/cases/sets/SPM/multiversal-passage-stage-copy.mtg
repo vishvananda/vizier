@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SPM.multiversal-passage-stage-copy";
+case = "A Thespian's Stage that becomes a copy of Multiversal Passage has no basic land type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Multiversal Passage"];
+covers = ["707.2", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17770eeb-ecbf-4510-af2d-acececfbe146" as $c { owner = A; zone = hand; }
+  card oracle "b01e698b-608a-4fc7-8073-b01d044743ec" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $c;
+  A choose for $c choice 0 = island;
+  A choose for $c choice 0 = 2;
+  A activate $t ability printed 2 targeting $c;
+}

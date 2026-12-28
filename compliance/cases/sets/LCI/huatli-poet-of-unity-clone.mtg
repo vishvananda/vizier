@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.huatli-poet-of-unity-clone";
+case = "A Clone of Huatli that activates her ability is exiled and stays there, because a Clone card cannot return transformed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Huatli, Poet of Unity // Roar of the Fifth People"];
+covers = ["712.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "2e6ed3e6-d2b8-4b75-b7e1-0773da4987a1" as $huatli { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $huatli;
+  A pass priority;
+  B pass priority;
+  A activate $clone ability printed 2;
+}

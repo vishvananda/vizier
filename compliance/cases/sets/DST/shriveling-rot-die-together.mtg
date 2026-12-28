@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.shriveling-rot-die-together";
+case = "Creatures that die together each take their toughness from their last controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Shriveling Rot"];
+covers = ["603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4, white: 2 };
+  mana B = {};
+  card oracle "9ce8691a-d9e2-45b2-bda0-2c3891b55307" as $c { owner = A; zone = hand; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $d { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c choosing { mode_group 1 = [mode 2]; }; A cast $d; A choose for $c choice 0 = ordered [1, 2, 3, 4]; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority;
+}

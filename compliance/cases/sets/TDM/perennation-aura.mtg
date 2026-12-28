@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDM.perennation-aura";
+case = "Control Magic returned by Perennation may be attached to a creature with hexproof, because it enters without targeting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Perennation"];
+covers = ["303.4f", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1, black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "be5138fd-3e92-42b9-93c5-311e66bd443f" as $p { owner = A; zone = hand; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $aura { owner = A; zone = graveyard; }
+  card oracle "960b1251-12af-4766-8df1-bb98e7e967f5" as $hex { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $p choosing { target_group 1 = [$aura]; };
+}

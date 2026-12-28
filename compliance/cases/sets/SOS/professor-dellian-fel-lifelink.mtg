@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOS.professor-dellian-fel-lifelink";
+case = "With the emblem two lifelink attackers make the opponent lose the life that each gains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Professor Dellian Fel"];
+covers = ["702.15b", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3 { owner = B; } }
+  card oracle "8c5fe985-69e1-4a03-99fc-a6fd2314a9a7" as $pdf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $pdf ability printed 4;
+  A attack [$r1, $r2] at B;
+  A choose for $pdf choice 0 = ordered [1, 2];
+  A choose for $created_emblem_1 choice 0 = B;
+  A choose for $created_emblem_1 choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

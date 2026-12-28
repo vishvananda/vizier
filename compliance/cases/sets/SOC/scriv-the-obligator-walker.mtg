@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOC.scriv-the-obligator-walker";
+case = "A creature under a Contract that attacks a planeswalker of another opponent is not attacking that opponent, so its controller loses 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Scriv, the Obligator"];
+covers = ["506.4", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "64c986f0-e786-419c-9b51-8c316c8fae0e" as $scriv { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 5}; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libC0; }
+}
+
+actions {
+  A cast $scriv;
+  A choose for $scriv choice 0 = $bear;
+  A attack [] at B;
+  B attack [$bear -> $jace] at C;
+}

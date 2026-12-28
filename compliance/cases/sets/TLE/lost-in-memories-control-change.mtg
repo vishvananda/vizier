@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLE.lost-in-memories-control-change";
+case = "Lost in Memories goes to the graveyard when an opponent takes control of the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Lost in Memories"];
+covers = ["704.5m", "303.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "69ac3757-66f8-47d4-af7b-dda66c96c254" as $c { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $t { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $c targeting $g;
+  A cast $t targeting $g;
+}

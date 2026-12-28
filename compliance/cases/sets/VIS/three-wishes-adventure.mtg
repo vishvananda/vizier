@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VIS.three-wishes-adventure";
+case = "A card cast as its Adventure from Three Wishes stays in exile when the unplayed cards go to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS"];
+covers = ["715.3d", "603.7a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+
+  mana A = {blue: 2, red: 1, colorless: 2}; mana B = {};
+  card oracle "6b3110a5-fd38-4d09-9073-c8a6f3f17840" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $g; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $g choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

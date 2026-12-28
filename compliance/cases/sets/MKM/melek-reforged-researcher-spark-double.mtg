@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKM.melek-reforged-researcher-spark-double";
+case = "Melek and its Spark Double together take six mana off the first sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Melek, Reforged Researcher"];
+covers = ["601.2f", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "23140c6f-c674-4d13-9b78-bce0ffcb981f" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $d { owner = A; zone = hand; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $b { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $o { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $d; A choose for $d choice 0 = $c; A cast $b choosing { variable x = 6; target_group 1 = [B]; };
+}

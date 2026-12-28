@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M15.garruk-apex-predator-emblem-walker";
+case = "A creature that attacks a planeswalker of the emblem owner gets nothing from the emblem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Garruk, Apex Predator"];
+covers = ["508.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $j { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c ability printed 4 choosing { target_group 1 = [B]; }; A attack [$g -> $j] at B;
+}

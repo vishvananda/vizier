@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.divide-by-zero-flashback";
+case = "A Think Twice cast with flashback is exiled when Divide by Zero returns it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Divide by Zero"];
+covers = ["702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 2 };
+  mana B = {};
+  card oracle "7b1c1a0c-f443-4eb5-a430-9eea886361ca" as $c { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; }
+}
+
+actions {
+  A cast $t hold;
+  A cast $c targeting $t;
+  A choose for $c choice 0 = false;
+  A choose for $c choice 0 = false;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LCI.nicanzil-current-conductor-gone";
+case = "A creature that was returned to hand before its explore still explores, and a nonland card puts a counter on Nicanzil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Nicanzil, Current Conductor"];
+covers = ["701.44c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "4cb86fb6-3e06-4c67-aee0-d5952178f664" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "021428b1-005c-40ed-9d47-fb5aa970598b" as $branch { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $branch hold;
+  A pass priority;
+  B pass priority;
+  A cast $un targeting $branch hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $branch choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

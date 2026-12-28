@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MBC.olinda-the-oblivious-humility";
+case = "Humility that arrives after the counters takes the granted ability away, so B loses no life in B's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Olinda the Oblivious"];
+covers = ["613.1f", "613.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, white: 2, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  card oracle "6ec8a9b8-233f-4de5-8f4c-3d677fbf2f30" as $o { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cb { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed7bdb3e-5c51-4547-9266-76a791e0b2b0" as $hum { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ctop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A cast $o;
+  A choose for $o choice 0 = $bb;
+  A choose for $o choice 1 = $cb;
+  A pass priority; B pass priority; C pass priority;
+  A cast $hum;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B attack [] at C;
+  B pass priority; C pass priority; A pass priority;
+}

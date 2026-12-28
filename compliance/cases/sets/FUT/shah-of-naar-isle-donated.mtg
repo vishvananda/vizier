@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FUT.shah-of-naar-isle-donated";
+case = "The new controller of a donated Shah pays the echo in that player's upkeep and the former controller draws as an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Shah of Naar Isle"];
+covers = ["702.30a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "31c978b4-06d7-4e9d-82da-bfa4ef16f470" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $donate { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $donate choosing { target_group 1 = [B]; target_group 2 = [$card]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = 3;
+}

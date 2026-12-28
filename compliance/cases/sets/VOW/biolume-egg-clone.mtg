@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.VOW.biolume-egg-clone";
+case = "A Clone of Biolume Egg that is sacrificed stays in the graveyard, because a Clone card cannot return transformed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Biolume Egg // Biolume Serpent"];
+covers = ["712.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7af3876e-5297-46e6-936e-6c8344f4b6ac" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A choose for $clone choice 0 = ordered [];
+  A choose for $clone choice 0 = $a3;
+  A activate $seer ability printed 1 choosing { sacrifice = $clone; };
+  A choose for $seer choice 0 = [];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

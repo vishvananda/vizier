@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WWK.rumbling-aftershocks-countered";
+case = "A kicked spell countered while the trigger waits still sets the damage by the times it was kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK"];
+covers = ["608.2h", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = {black: 3, colorless: 2}; mana B = {blue: 2};
+  card oracle "851a2214-5f87-4e5b-b099-1c5c90784a97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $k { owner = A; zone = hand;  }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A cast $k hold choosing { choice 0 = 2; };
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B cast $c targeting $k;
+  A choose for $card choice 0 = true;
+}

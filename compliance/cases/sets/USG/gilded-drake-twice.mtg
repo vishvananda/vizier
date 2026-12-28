@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.USG.gilded-drake-twice";
+case = "With Panharmonicon the second ability cannot exchange two creatures of one opponent, and A cannot sacrifice the Drake that B has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Gilded Drake"];
+covers = ["608.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $pan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f06c098-6482-4bf3-a9a1-110d6d5b5703" as $c { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c;
+  A choose for $c choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = [$x];
+  A choose for $created_ability_2 choice 0 = [$y];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

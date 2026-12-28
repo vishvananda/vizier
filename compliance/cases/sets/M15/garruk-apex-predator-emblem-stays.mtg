@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M15.garruk-apex-predator-emblem-stays";
+case = "The emblem of C stays after the owner of Garruk concedes and gives the attacker of C +5/+5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Garruk, Apex Predator"];
+covers = ["114.4", "800.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lA0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lA1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lA2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lB0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lB1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lB2; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lC0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lC1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lC2; }
+}
+
+actions {
+  A activate $c ability printed 4 choosing { target_group 1 = [C]; }; A concede; B pass priority; C pass priority; B pass priority; C pass priority; B pass priority; C pass priority; B pass priority; C pass priority; B pass priority; C pass priority; B pass priority; C pass priority; B pass priority; C pass priority; B attack [$g -> C] at C hold; B pass priority; C pass priority;
+}

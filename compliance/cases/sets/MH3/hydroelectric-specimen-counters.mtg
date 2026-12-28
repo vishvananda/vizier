@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MH3.hydroelectric-specimen-counters";
+case = "Abzan Charm aimed at one creature is turned to the Specimen, which gets both counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3"];
+covers = ["115.7", "601.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+
+  mana A = {blue: 1, colorless: 2}; mana B = {white: 1, black: 1, green: 1};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "573151f0-00d4-4a8a-8a09-745c5f376532" as $card { owner = A; zone = hand;  }
+  card oracle "4137a22c-f793-4e27-a9b2-72740a6e2121" as $a { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A pass priority;
+  B cast $a hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$bear]; divisions 1 = [2]; };
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $a;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $bear;
+  B pass priority; A pass priority;
+}

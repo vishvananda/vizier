@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSC.demon-of-fate-s-design-xroom";
+case = "A sacrificed Room with only the Cramped Vents door unlocked has mana value 4 and gives Demon of Fate's Design +4/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Demon of Fate's Design"];
+covers = ["202.3", "709.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "53716e0b-4d4e-40b0-8370-38e11f73d195" as $demon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e847d69-e527-4bb9-a624-17c25ac4fed4" as $room { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 701591]; mode_group 2 = [mode 1]; };
+  A choose for $room choice 0 = $angel;
+  A pass priority;
+  B pass priority;
+  A activate $demon ability printed 3 choosing { sacrifice = $room; };
+}

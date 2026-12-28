@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BOK.kentaro-the-smiling-cat-changeling";
+case = "A changeling creature spell is a Samurai spell, so Kentaro casts it for its mana value and Sphere of Resistance adds one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Kentaro, the Smiling Cat"];
+covers = ["702.73a", "118.9a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "bfaf20a7-a11c-4f57-8eb6-b03b5223704d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09c96077-3804-4f12-a613-5bebc5e0413f" as $sphere { owner = B; controller = B; zone = battlefield; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $change { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; }
+}
+
+actions {
+  A cast $change choosing { mode_group 1 = [mode 701600]; };
+}

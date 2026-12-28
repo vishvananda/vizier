@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.agent-maria-hill-double";
+case = "Maria Hill and her nonlegendary double both grow from one teamwork cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Agent Maria Hill"];
+covers = ["707.2", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3 { owner = B; } }
+  mana A = {blue: 2, colorless: 6};
+  card oracle "a2d90efe-80f2-4069-b135-a8bd00ccd2b0" as $maria { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "8dcb35e5-ae44-455f-86e3-4a77d496ff34" as $sd { owner = A; zone = hand;  }
+  card oracle "74a478c8-7498-43a6-ae0b-3964c5815b3d" as $tq { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $sd;
+  A choose for $sd choice 0 = $maria;
+  A cast $tq choosing { choice 0 = true; sacrifice = $maria; sacrifice = $sd; };
+  A choose for $maria choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

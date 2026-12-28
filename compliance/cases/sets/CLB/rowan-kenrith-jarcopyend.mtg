@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.rowan-kenrith-jarcopyend";
+case = "The emblem copies the Magus of the Jar ability, so two delayed abilities put the cards drawn last into the graveyard at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = {}; mana B = {};
+  card oracle "e191976c-6ab1-4a23-aeb8-8a88bd4bd203" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "d547275a-bc31-4c05-9db3-27b5efe47bb1" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al15; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl15; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { target_group 1 = [A]; };
+  A activate $jar ability printed 1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $jar choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

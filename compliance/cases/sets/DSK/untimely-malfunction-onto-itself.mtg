@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DSK.untimely-malfunction-onto-itself";
+case = "A Counterspell is turned onto Untimely Malfunction itself, which has left the stack when the Counterspell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Untimely Malfunction"];
+covers = ["115.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 2, red: 2 };
+  mana B = { blue: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "2c49d24a-98a4-43c2-bb59-1ef13d4214c2" as $um { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B cast $cs targeting $bear hold;
+  B pass priority;
+  A cast $um hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$cs]; };
+  A pass priority;
+  B pass priority;
+  A choose for $um choice 0 = $um;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

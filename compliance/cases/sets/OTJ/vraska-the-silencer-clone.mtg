@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.vraska-the-silencer-clone";
+case = "A dead Clone that returns under Vraska enters as a copy and is still only a Treasure artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ"];
+covers = ["614.12", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = {colorless: 1}; mana B = {};
+  card oracle "e7c5a568-3855-4a20-9edf-01a8a6a4ba97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $cl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $card choice 0 = $angel;
+}

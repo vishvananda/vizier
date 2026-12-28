@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.cramped-vents-furnace";
+case = "Furnace of Rath doubles the 6 damage and the life gained is the excess of 12 over the toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Cramped Vents // Access Maze"];
+covers = ["120.4a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e847d69-e527-4bb9-a624-17c25ac4fed4" as $room { owner = A; zone = hand; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libB0; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 1]; };
+  A choose for $room choice 0 = $angel;
+  A pass priority;
+  B pass priority;
+}
