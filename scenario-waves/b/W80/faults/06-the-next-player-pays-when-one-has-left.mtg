@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w80.the_next_player_pays_when_one_has_left";
+case = "B leaves the game when Minds Aglow asks for mana, and C is asked next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["800.4f", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc5; }
+  card oracle "b259f4e4-04a9-40e0-85e9-34b4b74ee388" as $aglow { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aglow hold;
+  A pass priority; B pass priority; C pass priority;
+  A payment activate $one;
+  A payment commit;
+  B concede;
+  C payment activate $three;
+  C payment commit;
+}

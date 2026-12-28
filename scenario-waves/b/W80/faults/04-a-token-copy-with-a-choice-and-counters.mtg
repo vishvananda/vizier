@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w80.a_token_copy_with_a_choice_and_counters";
+case = "A token copy of Canker Abomination enters with a -1/-1 counter for each of the two creatures of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "4440e41c-042f-4e13-925a-c1e40b77e010" as $abomination { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $vanguard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $copier { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $copier targeting $abomination;
+  A choose for $copier choice 0 = B;
+}

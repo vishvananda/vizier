@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w80.madness_is_a_cast_from_exile";
+case = "Weirded Vampire is cast from exile for its madness cost, and with Doc Aurlock it costs one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.35a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "f307b5b4-e949-4f69-8dc7-856e33a45a16" as $voice { owner = A; zone = hand; }
+  card oracle "3af07cd3-36c3-4792-bc93-3ec82e1606bb" as $vampire { owner = A; zone = hand; }
+  card oracle "3ca32660-bf5f-4398-bef6-a0ec8bc767cf" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $voice hold choosing { discard = $vampire; };
+  A pass priority; B pass priority;
+  A choose for $vampire choice 0 = $vampire;
+  A pass priority; B pass priority;
+}

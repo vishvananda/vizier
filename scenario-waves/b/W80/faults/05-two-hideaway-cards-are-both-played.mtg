@@ -1,0 +1,36 @@
+compliance = 5;
+id = "fault.w80.two_hideaway_cards_are_both_played";
+case = "Panharmonicon lets Collector's Cage hide two cards, and A may play both of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.3", "702.75a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f11; card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $runeclaw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; }
+  card oracle "8f5b71fd-469f-4370-a806-9bfefbae03a2" as $cage { owner = A; zone = hand; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $mystic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $pan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cage;
+  A choose for $cage choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $cage choice 0 = $runeclaw;
+  A pass priority; B pass priority;
+  A choose for $cage choice 0 = $memnite;
+  A activate $cage ability printed 2 hold targeting $giant;
+  A pass priority; B pass priority;
+  A choose for $cage choice 0 = $runeclaw;
+  A choose for $cage choice 0 = $memnite;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
