@@ -1474,3 +1474,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **A target that is changed as an ability resolves** (*Mizzium Meddler*): first the spell, `A choose for $meddler choice 0 = $spell;`, then the passes, then the old target that Meddler replaces, `A choose for $meddler choice 0 = $old;`.
 - **A merged creature that leaves the battlefield:** the name of the lower card follows the creature, the name of the card that mutated is gone. To see that both cards came back, count the creatures with a spell (*Peach Garden Oath*, *Massive Raid*).
 - **Two spells in one combat step:** a cast without `hold` lets the combat go on after it. Give the first spell `hold` and the passes, or the second one finds no attacking or blocking creature.
+- **Both cards of a merged creature that left**: the name of the lower card follows it, and the second card is `$materialized_component_1`, with zone, name and power as facts. *Parcelbeast* with `choice 0 = 1;` is on top, with `choice 0 = 2;` it is under the other creature.
+- **A free cast while a spell resolves** (*Sram's Expertise*): the resolving spell is asked for the card, `A choose for $expertise choice 0 = $rift;`. Then the card itself is asked for its way or mode, `A choose for $rift choice 0 = 1;`, and for its target, `A choose for $rift choice 0 = $giant;`. A spell with X is asked for X first, `= 0`. Then the passes.
+- **"Any number of target ..." with one target** (*Clever Concealment*): `hold choosing { target_group 1 = [$walker]; };`. The short form with `targeting [...]` is an error of the script.
+- **Loyalty and defense** in the state: `counters = {"loyalty": 5};`, `counters = {"defense": 5};`.
+- **"You may pay {R}. If you do" on a trigger** (*Kurkesh, Onakke Ancient*): after the passes `A payment auto;`, then the new target.
+- **Copied spells with divided damage** (*Adric, Mathematical Genius*): the new targets in one list, `A choose for $adric choice 0 = [$b2, A];`. The division follows the order of the list.
+- **"May sacrifice" that is declined** (*Hei Bai, Spirit of Balance*): `A cancel decision;`.
+- **Cipher**: `A choose for $spell choice 0 = $creature;`. **"You may cast that card"** (*Conduit of Worlds*): `A choose for $conduit choice 0 = $card;`.
+- **Spree**: the target groups are numbered in the order of the chosen modes.
+- **Two halving effects in one combat** (two *Ghosts of the Innocent*): one question for each damage event, answered by the player who is dealt the damage or controls the creature.
