@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w69.the_token_copies_the_original_target";
+case = "Misdirection moves Giant Growth to another creature, and Vesuvan Duplimancy copies the first target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["115.7a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { blue: 2, colorless: 3 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6058fab1-9878-42b7-93be-b0a5aa99bd6d" as $duplimancy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "c39e5fb0-6de3-4105-ad3c-0ecb8951a1d5" as $misdirection { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $bears hold;
+  A pass priority;
+  B cast $misdirection targeting $growth hold;
+  B pass priority; A pass priority;
+  B choose for $misdirection choice 0 = $elves;
+  A pass priority; B pass priority;
+}

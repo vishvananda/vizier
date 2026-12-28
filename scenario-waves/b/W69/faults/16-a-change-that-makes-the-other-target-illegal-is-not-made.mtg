@@ -1,0 +1,31 @@
+compliance = 5;
+id = "fault.w69.a_change_that_makes_the_other_target_illegal_is_not_made";
+case = "Mizzium Meddler cannot take the place of the Bears in the duel with another Wizard, and the duel goes on";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["115.7b", "115.7", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 3 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "48a909b6-e6ee-4148-8b50-b35f11bc065f" as $meddler { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "4ade4e30-4008-4931-b88e-605776a96b58" as $duel { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $duel hold choosing { target_group 1 = [$bears]; target_group 2 = [$sorcerer]; };
+  B pass priority;
+  A cast $meddler hold;
+  A pass priority; B pass priority;
+  A choose for $meddler choice 0 = $duel;
+  B pass priority; A pass priority;
+  A choose for $meddler choice 0 = $bears;
+  B pass priority; A pass priority;
+}

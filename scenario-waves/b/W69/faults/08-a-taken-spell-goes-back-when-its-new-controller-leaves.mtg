@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w69.a_taken_spell_goes_back_when_its_new_controller_leaves";
+case = "A takes Divination with Commandeer and leaves the game, and B controls Divination again and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["800.4a", "108.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = { blue: 1, colorless: 2 };
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = B; zone = hand; }
+  card oracle "ad7d854b-d303-40eb-acd6-03a8023e05e7" as $commandeer { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $divination hold;
+  B pass priority; C pass priority;
+  A cast $commandeer targeting $divination hold;
+  A pass priority; B pass priority; C pass priority;
+  A concede;
+  B pass priority; C pass priority;
+}
