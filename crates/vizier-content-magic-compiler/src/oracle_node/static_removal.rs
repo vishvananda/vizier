@@ -165,6 +165,62 @@ mod tests {
     }
 
     #[test]
+    fn selected_keyword_removals_register_their_operands_without_keyword_cards() {
+        use vizier_content_magic::{GrantedKeyword, StaticOperation, decode_static_operations};
+
+        let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        let source = probe_source(
+            "World Enchantment",
+            "All creatures lose flying and islandwalk.",
+        );
+        let (path, compiled) = grammar.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node);
+        let compiled = compiled.unwrap();
+        let removed = compiled
+            .abilities
+            .iter()
+            .flat_map(|ability| decode_static_operations(&ability.program).unwrap_or_default())
+            .filter_map(|operation| match operation {
+                StaticOperation::RemoveSelectedKeyword(keyword) => Some(keyword),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            removed,
+            vec![GrantedKeyword::Flying, GrantedKeyword::Islandwalk]
+        );
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+        let catalog = crate::build_catalog(vec![compiled.clone()], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+        assert!(catalog.registries.keywords.id_for("Flying").is_some());
+        assert!(catalog.registries.keywords.id_for("Islandwalk").is_some());
+
+        // A real text-change operation can rename the landwalk operand. Its
+        // registry vocabulary must still contain every possible destination.
+        let mut shift = probe_source(
+            "Instant",
+            "Change the text of target spell or permanent by replacing all instances of one basic land type with another.",
+        );
+        shift.oracle_id = "00000000-0000-4000-8000-00000000f002".into();
+        shift.name = "Land Shift Probe".into();
+        let (path, shift) = grammar.compile_with_path(&shift, &rules);
+        assert_eq!(path, CompilePath::Node);
+        let cards = vec![compiled, shift.unwrap()];
+        let linked = crate::ruleset_for_cards(&rules, &cards).unwrap();
+        let catalog = crate::build_catalog(cards, &linked).unwrap();
+        for land in vizier_content_magic::BasicLandType::ALL {
+            assert!(
+                catalog
+                    .registries
+                    .keywords
+                    .id_for(land.landwalk_name())
+                    .is_some()
+            );
+        }
+    }
+
+    #[test]
     fn static_removal_refuses_unknown_and_parameterized_operands() {
         for operand in [
             ir::Operand::Term {

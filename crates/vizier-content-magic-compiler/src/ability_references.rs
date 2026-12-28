@@ -1,3 +1,6 @@
+#[path = "ability_reference_static_keywords.rs"]
+mod static_keywords;
+
 #[path = "ability_references_related_object_filters.rs"]
 pub(crate) mod related_object_filters;
 #[path = "ability_selected_references.rs"]
@@ -2024,6 +2027,7 @@ impl crate::CompiledAbility {
         self.spec
             .referenced_keywords()
             .chain(self.keywords.iter().copied())
+            .chain(static_keywords::referenced(self))
             .chain(suspect.then_some(GrantedKeyword::Menace))
     }
 }
