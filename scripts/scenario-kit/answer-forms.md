@@ -1592,3 +1592,10 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Fist of Suns*: `mode_group 1 = [mode 701600];`. The own modes or halves of the card are then in `mode_group 2`.
 - *Sun Titan* returns an Aura: the target, two passes, `= true;`, then `= $host;`. *Boonweaver Giant*: `= true;` two times, then `= [$aura];`.
 - *Isochron Scepter* with two cards: `= 1;`, the target of `$created_copy_1`, `= 1;` again, the target of `$created_copy_2`.
+- **A suspended card in the state block:** `zone = exile; counters = {"time": 1};`. In the next upkeep of its owner: two passes for the last counter, two passes for the trigger, `A choose for $card choice 0 = $card;`, then the target.
+- **Hideaway:** the exiled card is `A choose for $isle choice 0 = $card;`, and playing it is the same line after the ability has resolved. With two triggers the second one looks at the next cards of the library, because the first one put its cards on the bottom. *Shelldock Isle*: the play ability is `printed 4`.
+- **A turn that another player controls** (*Mindslaver*): the lines still begin with the player whose turn it is, `A cast $card;` and `A choose for $card ...`.
+- *Fact or Fiction* with two players: `B choose for $fact choice 0 = [$x, $y];`, then `A choose for $fact choice 0 = true;` or `false`, then `= ordered [...]` for the pile that goes to the graveyard.
+- *Redirect* and *Deflecting Swat*: `A choose for $redirect choice 0 = $newtarget;` directly, without a line that says yes.
+- *Collective Brutality*: `discard = $card;` inside `choosing`, once for each escalation. *Heart-Piercer Manticore*: `= true;`, the sacrificed creature, the target.
+- Morph: the number is that of the Morph paragraph (*Fledgling Mawcor* is `printed 3`).
