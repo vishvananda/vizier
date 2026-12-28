@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w79.a_discarded_hand_may_go_to_the_library";
+case = "A discards the hand with Dangerous Wager, puts Shock on top of the library with Library of Leng and draws it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.1", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "7e0d60d7-cb27-4e45-80d4-c29aef5d56b6" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "867def48-4be8-4056-bcf1-d6b00450b9a3" as $library { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "d5c4d36c-54b3-4149-906b-a57a670260fc" as $archive { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $library choice 0 = ordered [$shock];
+}

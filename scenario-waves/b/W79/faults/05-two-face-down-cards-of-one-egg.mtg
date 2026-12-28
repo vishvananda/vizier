@@ -1,0 +1,34 @@
+compliance = 5;
+id = "fault.w79.two_face_down_cards_of_one_egg";
+case = "Panharmonicon lets Summoner's Egg exile two creature cards, and both enter when the Egg dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["607.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2209ebd4-1131-4b8e-b0f5-aa9506dc0057" as $egg { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $pan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $egg;
+  A choose for $egg choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $egg choice 0 = true;
+  A choose for $egg choice 0 = $wurm;
+  A pass priority; B pass priority;
+  A choose for $egg choice 0 = true;
+  A choose for $egg choice 0 = $bears;
+  A cast $murder targeting $egg;
+  A pass priority; B pass priority;
+}

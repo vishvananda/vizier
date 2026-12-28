@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w79.a_creature_that_cannot_untap_is_no_choice";
+case = "Grizzly Bears cannot become untapped under Blossombind, so Soldevi Golem stays tapped as well";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2d", "101.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; }
+  card oracle "cd444267-712c-450f-a349-e27faf4f4c7c" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;tapped = true; }
+  card oracle "0ecb35b3-5bd1-4467-a4a3-ce468023ced2" as $aura { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $aura hold targeting $bears;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $golem choice 0 = $bears;
+  A pass priority; B pass priority;
+}

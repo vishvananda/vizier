@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w79.exert_before_an_extra_turn";
+case = "Emberhorn Minotaur is exerted before an extra turn of A and does not untap in it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.43a", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c2d258be-8634-4534-bb09-c064329f0940" as $minotaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86" as $walk { owner = A; zone = hand; }
+  card oracle "f02557b0-f422-48cb-875e-2c814c39967d" as $rider { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $walk;
+  A attack [$minotaur] at B hold;
+  A choose for $minotaur choice 0 = [$minotaur];
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
