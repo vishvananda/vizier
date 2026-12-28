@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w58.show_and_tell_both_players_put_a_card_and_one_asks";
+case = "With Show and Tell A puts Voice of All onto the battlefield and B puts Hill Giant, and A chooses a color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "b83a3ba0-249e-4c39-bbf0-cb005413f7d2" as $show { owner = A; zone = hand; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $show;
+  A choose for $show choice 0 = [$voice];
+  B choose for $show choice 0 = [$giant];
+  A choose for $show choice 0 = 1;
+}

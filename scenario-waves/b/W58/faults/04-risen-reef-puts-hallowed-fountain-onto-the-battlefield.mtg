@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w58.risen_reef_puts_hallowed_fountain_onto_the_battlefield";
+case = "Risen Reef puts Hallowed Fountain onto the battlefield, and A does not pay 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.12a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "f1750962-a87c-49f6-b731-02ae971ac6ea" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "2ae71e86-4400-4a30-9077-4d57a43e7395" as $reef { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $reef;
+  A choose for $reef choice 0 = true;
+  A choose for $reef choice 0 = 1;
+}
