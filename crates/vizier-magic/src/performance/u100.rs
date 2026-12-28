@@ -136,11 +136,13 @@ fn run_variant(
         timings.push(elapsed);
     }
     let counters = crate::state::profile::finish_transition_counts();
-    let expected_queries = samples * PERMANENTS;
+    // Without effects, production skips both the index and the lookup.
+    let expected_builds = if effect_count == 0 { 0 } else { samples };
+    let expected_queries = expected_builds * PERMANENTS;
     if super::diagnostic_counts_enabled()
         && (counters.proposal_tap_state_queries != expected_queries
             || counters.proposal_full_scan_effects != 0
-            || counters.proposal_index_builds != samples
+            || counters.proposal_index_builds != expected_builds
             || counters.proposal_index_effects_scanned != samples * effect_count
             || counters.proposal_index_candidates != 0)
     {
@@ -269,9 +271,17 @@ mod tests {
         })
         .expect("U100 reports");
         assert_eq!(reports.len(), 3);
-        assert_eq!(reports[2].counters.proposal_queries, PERMANENTS);
-        assert_eq!(reports[2].counters.proposal_full_scan_effects, 0);
-        assert_eq!(reports[2].counters.proposal_index_effects_scanned, 200);
-        assert_eq!(reports[2].counters.proposal_index_candidates, 0);
+        let empty = &reports[0].counters;
+        assert_eq!(empty.proposal_queries, 0);
+        assert_eq!(empty.proposal_index_builds, 0);
+        assert_eq!(empty.proposal_index_effects_scanned, 0);
+        for (report, effects) in [(&reports[1], 40), (&reports[2], 200)] {
+            let counts = &report.counters;
+            assert_eq!(counts.proposal_queries, PERMANENTS);
+            assert_eq!(counts.proposal_index_builds, 1);
+            assert_eq!(counts.proposal_full_scan_effects, 0);
+            assert_eq!(counts.proposal_index_effects_scanned, effects);
+            assert_eq!(counts.proposal_index_candidates, 0);
+        }
     }
 }
