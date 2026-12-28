@@ -1575,3 +1575,20 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Kinnan, Bonder Prodigy* with "one mana of any type": `A choose for $source choice 0 = 4;` adds red. Ward with a sacrifice that cannot be paid: `B payment cancel;`.
 - A companion in the state block: `outside_game = [oracle "ID"]; companion = oracle "ID";`.
 - An animated permanent may show its subtypes in any order in a fact; the list must have all of them, also the planeswalker or land type.
+- **The pack can change a number.** In a pack with thousands of cards an ability that a copy or a land got from another card can have another number (`printed 1` and not `printed 2`), and three triggers of one creature another order. When a landed case is refused only in a large pack, try the other numbers first.
+- **A fault that needs another card in the pack:** put that card into a graveyard of the script, then the small pack has it too. *Hellrider* brings the records of attacked players, *Alhammarret's Archive* the changed draws.
+- **Two equal enter triggers** (*Panharmonicon*): `A choose for $card choice 0 = ordered [1, 2];` directly after the cast. Then for each trigger two passes and its answers. Imprint: `= true;` and `= $card;`.
+- **Soulbond:** `A choose for $phalanx choice 0 = $partner;`; `true` is refused.
+- **Riot:** `choice 0 = 0;` is haste, `= 1;` is the counter. **Tribute:** first `A choose for $giant choice 0 = B;`, then `B choose for $giant choice 0 = 1;` pays and `= 0;` does not.
+- **Discard placement of *Library of Leng*:** `A choose for $library choice 0 = ordered [$card];`; `ordered []` leaves all cards for the graveyard.
+- *Victimize*: `choosing { target_group 1 = [$a, $b]; }`, then `A choose for $victimize choice 0 = $creature;`. *Ashnod, Flesh Mechanist* and *Dreadfeast Demon* take a list, `[$creature]`.
+- *Clone Shell*: `= $card;` for the exiled card, then `= ordered [$x, $y, $z];` for the rest. *Fractal Harness* asks for the token even when there is only one.
+- *Dismantle*: `= 1;` for the kind of counter, then `= $artifact;`.
+- **Join forces:** each player in turn order `X payment activate $land;` and `X payment commit;`. *Rhystic Study*: `B payment cancel;`, then `A choose for $study choice 0 = false;`.
+- **Votes:** `X choose for $card choice 0 = 1;` or `= 2;`, in turn order from A. **Tempting offer:** `B choose for $card choice 0 = true;`, then C.
+- *Steam Augury*: `= [$a, $b];` separates the piles, `= B;` names the opponent, then `B choose for $card choice 0 = true;` or `false`.
+- **A madness card discarded for a cost:** `A cast $spell hold choosing { discard = $card; };`, both pass, `A choose for $card choice 0 = $card;`, then the target.
+- **A suspended card when the last counter is gone:** `A choose for $card choice 0 = $card;`, then its target.
+- *Fist of Suns*: `mode_group 1 = [mode 701600];`. The own modes or halves of the card are then in `mode_group 2`.
+- *Sun Titan* returns an Aura: the target, two passes, `= true;`, then `= $host;`. *Boonweaver Giant*: `= true;` two times, then `= [$aura];`.
+- *Isochron Scepter* with two cards: `= 1;`, the target of `$created_copy_1`, `= 1;` again, the target of `$created_copy_2`.
