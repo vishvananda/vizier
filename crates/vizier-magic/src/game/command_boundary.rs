@@ -637,6 +637,11 @@ pub(super) fn stage_with_controller_change_watch(
         && (matches!(event.kind, MagicEventKind::ZoneChanged(_))
             || matches!(
                 &event.kind,
+                MagicEventKind::ObjectCreated { object, .. }
+                    if matches!(object.role, crate::state::ObjectRole::Permanent(_))
+            )
+            || matches!(
+                &event.kind,
                 MagicEventKind::PermanentChanged { before, after, .. }
                     if before.phased_out && !after.phased_out
             ));
