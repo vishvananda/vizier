@@ -1494,3 +1494,17 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - *Aethersnatch* on a spell with a target: `B cancel decision;` keeps the target.
 - A spell with escalate that is cast for free during a resolution (*Savage Alliance*): `= [2, 3];` for the modes, then `choice 0 = $x;` and `choice 1 = B;` for the targets.
 - *Omniscience*: `mode_group 1 = [mode 701600]` is the free way and `[mode 701591]` the paid way. Modes and halves are then `mode_group 2`.
+- *Muldrotha, the Gravetide* and a card with two permanent types from the graveyard: `mode_group 1 = [mode 701700]` or `[mode 701701]` says as which type it is cast (the order of the types on the card).
+- *Pendrell Flux* and other "sacrifice this unless you pay its mana cost": `A payment auto;` pays, `A payment cancel;` does not.
+- *Spellskite* on a spell with two targets: `B choose for $spellskite choice 0 = [$a];` names the target that it takes over.
+- New targets for a spell with one target for each word "target" (*Seeds of Strength*, *Epic Confrontation*, *Kolaghan's Command*): one line for each, `choice 0 = [$x];`, `choice 1 = [$y];`. For a spell with one list (*Fire*, *Cone of Flame*) it is one line with the whole list, `choice 0 = [$x, $y];`.
+- Several spells in response in the same step: `hold` stays at each cast, and a creature with trample that is blocked needs `A assign combat_damage from $x = [$b: 2, B: 4];`. Without that line the case stops with `priority_unavailable`.
+- Discover that casts an Adventure or a split card: `A choose for $card choice 0 = 70285001;` for the first face and `70285002;` for the second. `264001` and `264002` are for cascade-like casts by *Sram's Expertise*.
+- *Purgatory* ("you may pay {4} and 2 life"): `B choose for $purgatory choice 0 = [$g];` pays from the untapped lands. No `payment` line follows.
+- *Nafs Asp* ("unless they pay {1} before that draw step"): `B take special_action;`, at any time before the draw step. With two of these debts the script cannot say which one is paid.
+- Two *Hedron-Field Purists* that prevent the same damage: `A choose for $card choice 0 = 1;` once for each creature or player that would be dealt damage.
+- *Neoform* that finds *Clone*: `A choose for $neoform choice 0 = $clone;`, then `A choose for $neoform choice 0 = $x;` for the creature that is copied.
+- *Shahrazad*: each subgame starts with `keep opening_hand` of both players, and the player who starts comes first.
+- Two triggers with modes (*Galadriel* twice): `A choose for $card choice 0 = ordered [1, 2];` first, then one line with the mode for each trigger.
+- A commander spell that is exiled by "end the turn": `A choose for $commander choice 0 = [$commander];` puts it into the command zone, `= [];` leaves it.
+- A state that starts at `step = upkeep` does not trigger "at the beginning of your upkeep". Start in the turn before and pass, or start in the upkeep for the draw step.
