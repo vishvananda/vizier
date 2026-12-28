@@ -1,0 +1,29 @@
+compliance = 5;
+id = "fault.w68.a_payment_after_the_trigger_of_a_copied_spell";
+case = "A spell is cast while a copied Shock waits under a resolved magecraft trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2h", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0d60ffba-9904-442e-8d4a-a6b1b50a38eb" as $apprentice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting B hold;
+  A activate $engine ability printed 2 targeting $first hold;
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $second targeting B hold;
+}

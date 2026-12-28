@@ -1,0 +1,32 @@
+compliance = 5;
+id = "fault.w68.a_payment_while_the_copy_of_a_countered_stifle_waits";
+case = "A spell is cast while the copy of a countered Stifle waits on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["601.2h", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 3, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $stifle { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sorcerer ability printed 1 targeting B hold;
+  A cast $stifle targeting $created_ability_1 hold;
+  A activate $engine ability printed 2 targeting $stifle hold;
+  A pass priority; B pass priority;
+  A choose for $engine choice 0 = $created_ability_1;
+  A cast $counter targeting $stifle hold;
+  A pass priority; B pass priority;
+  A cast $shock targeting B hold;
+}

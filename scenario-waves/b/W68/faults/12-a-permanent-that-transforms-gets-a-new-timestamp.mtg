@@ -1,0 +1,38 @@
+compliance = 5;
+id = "fault.w68.a_permanent_that_transforms_gets_a_new_timestamp";
+case = "Poppet Stitcher transforms while Kudo is on the battlefield, and Poppet Factory sets the tokens to 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.7g", "613.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, white: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la7; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb7; }
+  card oracle "bc2d0702-b140-4b78-8a8f-3a6d19073b59" as $stitcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "070d22cf-2eed-4d04-b932-4b8339ea9b7a" as $kudo { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock1 targeting B;
+  A cast $shock2 targeting B;
+  A cast $shock3 targeting B;
+  A cast $kudo;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $stitcher choice 0 = true;
+}

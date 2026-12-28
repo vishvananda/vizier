@@ -1,0 +1,33 @@
+compliance = 5;
+id = "fault.w68.a_copied_creature_spell_knows_what_was_exiled_as_its_cost";
+case = "Fear of Abduction exiles Grizzly Bears as its cost and is copied, and the leaving token returns the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.10", "607.2q", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, colorless: 8 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "8f5495d7-ac44-47cd-aa39-48a35034b390" as $fear { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $fear hold choosing { exile = $bears; };
+  A activate $engine ability printed 3 targeting $fear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_token_1 choice 0 = $giant;
+  A pass priority; B pass priority;
+  A cast $unsummon targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

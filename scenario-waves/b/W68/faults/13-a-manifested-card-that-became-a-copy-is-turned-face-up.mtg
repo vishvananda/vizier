@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w68.a_manifested_card_that_became_a_copy_is_turned_face_up";
+case = "A manifested Hill Giant becomes a copy of Grizzly Bears and is turned face up for its own mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["708.10", "701.40b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, green: 1, red: 1, colorless: 5 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $summons { owner = A; zone = hand; }
+  card oracle "14221c18-7801-49c9-a2c8-53b8c5181d63" as $cytoshape { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $summons;
+  A cast $cytoshape hold targeting $top;
+  A pass priority; B pass priority;
+  A choose for $cytoshape choice 0 = $bears;
+  A activate $top ability printed 1 hold;
+}
