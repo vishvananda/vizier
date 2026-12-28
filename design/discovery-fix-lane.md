@@ -1,6 +1,9 @@
 # Discovery fix lane
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Owner direction of 2026-10-04; stage 0 lands with
 [PlayerView discovery](player-view-discovery.md).

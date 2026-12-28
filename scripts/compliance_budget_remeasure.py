@@ -7,8 +7,7 @@ process CPU rose about threefold (a median ratio of 3.02 over 186 cases measured
 6 s limit, a case that measures 2.1 to 2.3 s, and the refusal sent it to a model round that cannot fix load. The
 owner expects the load to stay spiky, and the budget (`mtg_compliance.cli._case_limit_seconds`) stays as it is.
 
-So the gate's conformance stage (`run-conformance.sh`) and narrow's case runs
-(`card_agent_integrator_conformance`) both pass this run's measurements through `remeasure` before the budget is
+The conformance stage (`run-conformance.sh`) passes its measurements through `remeasure` before the budget is
 read. The cases with a record over its limit run again through the same runner command (adapter, boundary flag,
 prepared base, corpus and environment) at one job, at most twice. Before each re-measure, a one-minute load
 average above three quarters of the CPUs is waited out, polling every 15 s, for at most five minutes; the

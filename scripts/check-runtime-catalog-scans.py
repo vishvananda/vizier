@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import re
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 RUNTIME = ROOT / "crates" / "vizier-magic" / "src"

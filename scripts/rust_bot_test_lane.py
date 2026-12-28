@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 import rust_test_lanes as analysis
 
 POLICY = 'policy/required-tests.json'

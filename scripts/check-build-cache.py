@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 import subprocess
 import sys
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 GIB = 1024**3

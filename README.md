@@ -3,8 +3,8 @@
 Vizier is a deterministic Rust engine for collectible card games. Magic: The
 Gathering is its first ruleset. The repository holds the rules engine, the card
 content compiler and its checked cardpacks, the wire and client contracts that
-hosts build on, the compliance corpus, and the card pipeline that extends
-supported cards. The compliance corpus tracks implemented rules and card behavior.
+hosts build on, the compliance corpus, and the tools for adding
+verified cards. The compliance corpus tracks implemented rules and card behavior.
 
 Read `design/spec.md` for the architecture and `design/work.md` for active work.
 Run the repository gate from the root:

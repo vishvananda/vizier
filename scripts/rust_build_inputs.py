@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from card_agent_build_freshness import digest
+from repository_digest import digest
 import rust_cargo_configuration
 import rust_configured_tools
 

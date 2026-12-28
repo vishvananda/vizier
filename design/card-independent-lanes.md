@@ -1,6 +1,9 @@
 # Independent card pipelines
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Progress: schema 20 and initial live lanes deployed; progress and publication
 validation remain in progress.

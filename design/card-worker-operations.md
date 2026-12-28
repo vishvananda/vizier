@@ -1,6 +1,9 @@
 # Card worker operations
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 The [card-lane handoff](player-view-card-lane-handoff.md) defines
 repinning, preservation of candidate receipts and PlayerView admission.

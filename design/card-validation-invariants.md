@@ -1,6 +1,9 @@
 # Card validation invariant ownership
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Record coverage before moving work between the
 [optimization plan's lanes](card-build-validation-optimization.md).

@@ -22,13 +22,11 @@ from typing import Any, Mapping, Sequence
 import rust_test_lanes as analysis_lane
 import rust_bot_test_lane as bot_lane
 import validation_timing as timing
-import card_agent_validation_plan as validation_plan
-import card_agent_validation_scope as validation_scope
-import release_binding
-import card_agent_cache_guard as cache_guard
+import validation_plan
+import build_cache_guard as cache_guard
 import supported_pack
 import rust_test_manifest as native_inputs
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 MANIFEST = ROOT / "Cargo.toml"
@@ -99,11 +97,10 @@ def stages(
     fast: bool = False,
     pending_set_cases: Sequence[str] = (),
     report_only: bool = False,
-    card: bool = False,
 ) -> tuple[Stage, ...]:
     if reference_budgets and fast:
         raise ValueError("fast verification cannot enforce reference budgets")
-    optimized_adapter = fast or card
+    optimized_adapter = fast
     oracle_archive = os.environ.get("VIZIER_ORACLE_FACES") or str(ROOT / "research/snapshots/oracle-faces.jsonl.gz")
     checks_target = str(ROOT / "target/verify-checks")
     minimal_target = str(ROOT / "target/verify-minimal")
@@ -116,7 +113,7 @@ def stages(
         Stage(
             "toolchain",
             "repository",
-            (str(ROOT / "scripts/check-tools.sh"), "verify-native" if card else "verify"),
+            (str(ROOT / "scripts/check-tools.sh"), "verify"),
             "Pinned Rust, Python, and Node tools",
         ),
         Stage(
@@ -128,8 +125,8 @@ def stages(
         Stage(
             "verify-runner-self-test",
             "repository",
-            ("python3", str(ROOT / "scripts/run-python-tests.py"), "--lane", "engine"),
-            "Engine policy and verification tests (workflow tests run separately)",
+            ("python3", str(ROOT / "scripts/run-python-tests.py")),
+            "Repository Python and JavaScript tests",
             test_execution=True,
         ),
         Stage(
@@ -593,10 +590,7 @@ def run_stage(
 
 
 def selected_tests(output: str) -> tuple[str, ...]:
-    """The tests a runner's output names: its `VIZIER_TEST` lines, else the libtest result lines by binary.
-
-    The integrator's narrow parses its own workspace-tests run with this, so the selection its pass carries for
-    the gate (`reused_stages`) is the one this gate's run of the stage would have recorded."""
+    """Read explicit runner test names or libtest result lines by binary."""
     explicit_tests: list[str] = []
     discovered_tests: list[str] = []
     current_binary = "unknown"
@@ -831,9 +825,8 @@ def selection_failures(primary: Sequence[str], analysis: Sequence[str] | None, s
                        root: Path | None = None, bot: Sequence[str] | None = None) -> list[str]:
     """Compare a selection with the accepted inventory, from names alone.
 
-    The gate learns the names by running the lanes, but enumerating a compiled test binary costs no run, so the
-    integrator's cheap narrow check asks the same question of the same policy. Eleven of the seventeen long gate
-    failures through 2026-09-21 were this comparison, each found about twenty minutes in.
+    Compare the collected test names or enumerate the compiled binaries
+    before execution to detect inventory drift with the same policy.
     """
     # The policy belongs to the tree being checked: a candidate that just accepted its own selection is
     # judged by what it accepted, not by the runtime the check happens to run from.
@@ -910,58 +903,6 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
-def reused_stages(options: argparse.Namespace, selected: Sequence[Stage], root: Path | None = None) -> dict[str, dict[str, str]]:
-    """The stages `--reuse-stage` names, each verified against the narrow reuse record and this tree.
-
-    The integrator's narrow preflight ran the same commands on the tree it then normalized; a pass at COMMIT
-    stands in for a gate stage only when the record holds that pass, COMMIT is an ancestor of HEAD and nothing
-    the stage reads (card_agent_integrator_narrow_reuse.RULES) changed since. The gate checks this itself, so a
-    caller cannot skip a stage by naming it. A test stage's claim also carries the pass's `execution` evidence
-    (selected tests, wall time, per-test measurements), which the stage's row and this gate's budgets then use as
-    they would its own run's.
-    """
-    if not options.reuse_stage:
-        return {}
-    import card_agent_integrator_narrow_reuse as narrow_reuse
-    root = ROOT if root is None else Path(root)
-    if options.reuse_evidence is None:
-        raise ValueError('--reuse-stage needs --reuse-evidence')
-    record = json.loads(Path(options.reuse_evidence).read_text(encoding='utf-8'))
-    if record.get('contract') != narrow_reuse.CONTRACT:
-        raise ValueError('reuse evidence is not a narrow reuse record')
-
-    def git(*arguments: str) -> str:
-        return subprocess.run(('git', '-C', str(root), *arguments), check=True, capture_output=True,
-                              text=True).stdout.strip()
-    names = {stage.name for stage in selected}
-    head = git('rev-parse', 'HEAD')
-    found: dict[str, dict[str, str]] = {}
-    for item in options.reuse_stage:
-        name, _, commit = item.partition('=')
-        narrow_name = narrow_reuse.GATE_STAGES.get(name)
-        if narrow_name is None or name not in names or name in found or re.fullmatch(r'[0-9a-f]{40}', commit) is None:
-            raise ValueError(f'cannot reuse a narrow pass for {item!r}')
-        passed = record.get('passes', {}).get(narrow_name)
-        if not isinstance(passed, dict) or passed.get('commit') != commit:
-            raise ValueError(f'{name}: the record holds no narrow {narrow_name} pass at {commit}')
-        if commit != head:
-            if subprocess.run(('git', '-C', str(root), 'merge-base', '--is-ancestor', commit, head)).returncode:
-                raise ValueError(f'{name}: the narrow pass at {commit} is not an ancestor of this tree')
-            rule = narrow_reuse.RULES[narrow_name]
-            tooling = frozenset(narrow_reuse.imported(root, rule.entries)) if rule.entries else frozenset()
-            changed = git('diff', '--no-renames', '--name-only', commit, head).splitlines()
-            if read := [path for path in changed if path and rule.reads_path(path, tooling)]:
-                raise ValueError(f'{name}: {read[0]} changed since the narrow pass and the stage reads it')
-        found[name] = {'reused_from_commit': commit, 'narrow_stage': narrow_name,
-                       'reuse_evidence': str(Path(options.reuse_evidence).resolve())}
-        if narrow_name in narrow_reuse.TEST_STAGES:
-            execution = narrow_reuse.execution_evidence(Path(options.reuse_evidence).parent, passed)
-            if execution is None:
-                raise ValueError(f'{name}: the narrow pass at {commit} carries no execution evidence')
-            found[name]['execution'] = execution
-    return found
-
-
 def stage_inventory(selected: Sequence[Stage]) -> None:
     for stage in selected:
         command = " ".join(stage.command)
@@ -976,9 +917,7 @@ def parse_args(arguments: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="print the stage inventory")
     parser.add_argument("--plan", action="store_true", help="print the shared validation graph without running checks")
-    parser.add_argument("--base", help="exact integration target; required for conditional card validation")
-    parser.add_argument("--scope", choices=('full', 'card'), default='full',
-                        help="card selects native checks for audited content changes; unknown inputs expand to full")
+    parser.add_argument("--base", help="comparison target for the validation plan")
     parser.add_argument(
         "--hosted-ci", action="store_true",
         help="run correctness checks on a shared hosted runner with the cold execution budget",
@@ -1015,10 +954,6 @@ def parse_args(arguments: Sequence[str]) -> argparse.Namespace:
         metavar="CASE_ID",
         help="admit an exact unindexed set case during a foundation-first boundary",
     )
-    parser.add_argument('--reuse-stage', action='append', default=[], metavar='STAGE=COMMIT',
-                        help='record STAGE as passed from the integrator narrow pass at COMMIT instead of running it; '
-                             'this tree must differ from COMMIT only in paths the stage does not read')
-    parser.add_argument('--reuse-evidence', type=Path, help='the narrow reuse record the --reuse-stage passes come from')
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--events", type=Path, help="durable timing journal; defaults beside the report")
     parser.add_argument("--measurements", type=Path, default=DEFAULT_MEASUREMENTS)
@@ -1069,29 +1004,18 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if invalid_pending is not None:
         print(f"invalid pending set case: {invalid_pending}", file=sys.stderr)
         return 2
-    selection = None
     try:
-        if options.scope == 'card':
-            if options.fast or options.pending_set_case:
-                raise ValueError('card scope cannot combine with --fast or --pending-set-case')
-            selection = validation_scope.describe(ROOT, options.base, working=options.plan or options.list)
         selected = stages(
             reference_budgets,
             fast=options.fast,
             pending_set_cases=options.pending_set_case,
             report_only=options.report_only and not options.enforce_budgets,
-            card=selection is not None and selection['mode'] == 'native',
         )
-        if selection is not None:
-            policy = validation_plan.policy()
-            selection = validation_scope.decision(selected, selection, policy)
-            selected = validation_plan.ordered(validation_scope.select(selected, selection, policy))
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(f'cannot select validation: {error}', file=sys.stderr)
         return 2
     if options.plan:
-        value = validation_plan.describe(selected, root=ROOT, base=options.base, environment=environment,
-                                         selection=selection)
+        value = validation_plan.describe(selected, root=ROOT, base=options.base, environment=environment)
         value['test_execution_budgets_seconds'] = {
             'primary': verification_limit_seconds(options, reference_budgets),
             'analysis_total': analysis_lane.LIMIT_SECONDS,
@@ -1104,40 +1028,22 @@ def main(arguments: Sequence[str] | None = None) -> int:
         stage_inventory(selected)
         return 0
 
-    try:
-        reused = reused_stages(options, selected)
-    except (ValueError, OSError, subprocess.SubprocessError) as error:
-        print(f'cannot reuse narrow passes: {error}', file=sys.stderr)
-        return 2
     started = (utc_now(), time.monotonic())
     try:
         with cache_guard.use(ROOT, environment):
             # Positional: the cache entrypoint test stands a `*_` mock in for this call.
-            return execute_verification(options, environment, selected, selection, reference_budgets, started, reused)
+            return execute_verification(options, environment, selected, reference_budgets, started)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(f'cannot complete validation safely: {error}', file=sys.stderr)
         return 2
 
 
-def reused_result(stage: Stage, claim: dict[str, str], execution: dict[str, Any] | None = None) -> StageResult:
-    """A stage's record when a verified narrow pass stands in for its run: passed, with no time or selection
-    unless the pass carried a test stage's execution evidence (`reused_stages`)."""
-    return StageResult(stage.name, stage.group, stage.command, stage.owner, {**stage.configuration, **claim},
-                       stage.environment, tuple((execution or {}).get('selected_tests', ())), utc_now(),
-                       float((execution or {}).get('wall_seconds', 0.0)), 0.0, 0.0, 0, stage.test_execution)
-
-
-def execute_verification(options, environment, selected, selection, reference_budgets, start, reused=None):
+def execute_verification(options, environment, selected, reference_budgets, start):
     started_at, started = start
     environment_info = environment_metadata()
     git_info = git_metadata()
-    committed_source = None
     try:
         initial_status = worktree_status()
-        if selection is not None:
-            committed_source = release_binding.source(ROOT)
-            if committed_source['commit'] != selection['commit']:
-                raise ValueError('source moved after card validation selection; recompute the plan')
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(f"cannot validate source: {error}", file=sys.stderr)
         return 1
@@ -1152,27 +1058,6 @@ def execute_verification(options, environment, selected, selection, reference_bu
     journal = options.events or options.report.with_suffix('.events.jsonl')
 
     for stage in selected:
-        execution = (reused or {}).get(stage.name, {}).get('execution')
-        if (execution is not None and stage.test_execution and budgets_enforced
-                and execution['wall_seconds'] > stage_timeout_seconds(stage, results, limit_seconds)):
-            # Narrow ran its tests beside its other long stages; a pass slower than this gate's remaining test
-            # time is no evidence of how the gate's own run would fare, so the stage runs here instead.
-            print(f"<== {stage.name}: narrow pass took {execution['wall_seconds']:.0f}s, over the remaining test "
-                  "time; running it", flush=True)
-            reused.pop(stage.name)
-        if reused and stage.name in reused:
-            claim = dict(reused[stage.name])
-            execution = claim.pop('execution', None)
-            with timing.span(journal, stage.name, binding={'git': git_info, 'command': list(stage.command),
-                                                           'report': str(options.report), **claim}) as measured:
-                measured.update(status='reused', result_code=0)
-            if execution is not None:
-                # The pass's per-test times join this run's, so the budgets below judge them as the gate's own.
-                with options.measurements.open('a', encoding='utf-8') as sink:
-                    sink.writelines(json.dumps(item, sort_keys=True) + '\n' for item in execution['measurements'])
-            results.append(reused_result(stage, claim, execution))
-            print(f"<== {stage.name}: REUSED narrow pass at {claim['reused_from_commit'][:12]}", flush=True)
-            continue
         timeout = None
         if stage.test_execution and budgets_enforced:
             timeout = stage_timeout_seconds(stage, results, limit_seconds)
@@ -1192,8 +1077,6 @@ def execute_verification(options, environment, selected, selection, reference_bu
 
     try:
         worktree_changed = worktree_status() != initial_status
-        if committed_source is not None:
-            worktree_changed |= release_binding.source(ROOT) != committed_source
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(f"cannot read final worktree status: {error}", file=sys.stderr)
         worktree_changed = True
@@ -1237,8 +1120,7 @@ def execute_verification(options, environment, selected, selection, reference_bu
     report = {
         "schema_version": 1,
         "lane": "required",
-        "verification_lane": validation_scope.LANE if selection is not None else
-                             "fast-correctness" if options.fast else "production-integration",
+        "verification_lane": "fast-correctness" if options.fast else "production-integration",
         "budget_profile": (
             "warm"
             if options.warm
@@ -1259,10 +1141,8 @@ def execute_verification(options, environment, selected, selection, reference_bu
         "failed_stage": failed_stage,
         "timing_journal": str(journal),
         "stage_outcomes": {stage.name: next((
-            'reused' if result.configuration.get('reused_from_commit') else 'passed' if result.result_code == 0 else 'failed'
+            'passed' if result.result_code == 0 else 'failed'
             for result in results if result.name == stage.name), 'unexecuted') for stage in selected},
-        "reused_stages": {name: {key: value for key, value in claim.items() if key != 'execution'}
-                          for name, claim in (reused or {}).items()},
         "worktree_changed": worktree_changed,
         "environment": environment_info,
         "git": git_info,
@@ -1284,9 +1164,6 @@ def execute_verification(options, environment, selected, selection, reference_bu
         "test_budget_advisories": test_budget_advisories(measurements),
         "failures": failures,
     }
-    if selection is not None:
-        report.update(validation_selection=selection, validation_root=str(ROOT),
-                      committed_source_checked=committed_source is not None and not worktree_changed)
     write_report(options.report, report)
 
     print("\nVerification timing:")

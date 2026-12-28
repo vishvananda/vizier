@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 EXACT_PATHS = {

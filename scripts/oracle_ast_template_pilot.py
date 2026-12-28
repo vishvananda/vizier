@@ -9,14 +9,28 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 import card_support
-from card_class_cases import slugify
-from card_class_numeric import MANA_CONSUMERS
 from oracle_ast_inventory import ROOT, SOURCES, SUPPORT, json_lines
 
 sys.path.insert(0, str(ROOT / "compliance/runner"))
 from mtg_compliance import corpus, template
+
+
+def slugify(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", normalized.lower()).strip("-")
+
+
+MANA_CONSUMERS = {
+    "white": ("Suntail Hawk", 0),
+    "blue": ("Flying Men", 0),
+    "black": ("Typhoid Rats", 0),
+    "red": ("Raging Goblin", 0),
+    "green": ("Elvish Mystic", 0),
+    "colorless": ("Eldrazi Ravager", 5),
+}
 
 
 FOUNDATION = ROOT / "compliance/cases/foundation/05-effects"

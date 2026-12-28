@@ -327,17 +327,13 @@ the module that includes generated Protobuf code. Write the narrowest exception
 and include a `reason`. Prefer `#[expect(..., reason = "...")]` when the lint
 must remain present; an unfulfilled expectation then fails the lint run.
 
-`cargo clippy --workspace --all-targets -- -D warnings` is the required lint
+`cargo clippy --workspace --all-targets --all-features -- -D warnings` is the required lint
 command. Root `clippy.toml` sets the parameter limit. The `vizier-structure`
 workspace check applies the code size limits to complete Rust syntax.
 
-In the isolated card pipeline, independent validation and the integration gate
-execute the required lint command. Editors need not duplicate the full workspace
-run unless their contract assigns lint investigation or reproduction. Lint must
-still pass before candidate acceptance; submitting unverified work is not acceptance.
-The conditional card integration lane retains the complete all-target,
-all-feature workspace lint command; its [selection contract](card-build-validation-optimization.md#conditional-validation-selection)
-changes product preparation and certification, with no exception to Rust limits.
+Run the full repository gate with `scripts/verify.sh`. Focused checks during
+development help isolate errors. Every change still needs the workspace
+lint and structure checks before publication.
 
 Any change to a hard limit requires a design change and review. A local lint
 annotation cannot change the standard.

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 SET_CODE = re.compile(r"^[A-Z0-9]{3}$")

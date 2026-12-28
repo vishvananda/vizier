@@ -4538,7 +4538,7 @@ contexts untested. Keep the scoped reviews independent. Consult
 cards. Sort new admissions first, then migrations, hash changes and the
 backlog. This keeps version changes from burying new faces. Within each
 group the printing set identifies the source example. Resolve the owning
-set through the card pipeline. Check the AST, rulings, rendered text and
+set through the verified pack process. Check the AST, rulings, rendered text and
 card-specific cases
 or template instances under the [second-pass contract](oracle-lowering-reset.md#second-pass-card-verification).
 Return missing semantics to the node owner as `needs_foundation`.

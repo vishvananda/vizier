@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 from typing import Sequence
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 DEFAULT_BINARY = ROOT / "target/release/runtime_perf"

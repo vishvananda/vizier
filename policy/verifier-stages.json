@@ -1,0 +1,396 @@
+{
+  "schema": 1,
+  "selection_authority": "full-repository",
+  "lanes": {
+    "engine": "Required card compilation, behavior, replay and invariant checks",
+    "analysis": "Required search and analysis invariants",
+    "consumer": "Affected interface boundaries",
+    "release": "Optimized shipping artifact checks"
+  },
+  "early_order": [
+    "toolchain",
+    "build-cache",
+    "format",
+    "card-scale-architecture",
+    "structure",
+    "dependency-policy",
+    "research-provenance",
+    "clippy-all-features"
+  ],
+  "input_policy": "The full repository verifier runs every selected gate; historical measurements do not authorize computation reuse.",
+  "stages": {
+    "toolchain": {
+      "owner": "Pinned Rust, Python, and Node tools",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "build-cache": {
+      "owner": "Bounded disposable Cargo artifacts and viable filesystem space",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "verify-runner-self-test": {
+      "owner": "Engine policy and verification tests",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "dependency-policy": {
+      "owner": "Locked dependency sources and licenses",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "card-scale-architecture": {
+      "owner": "No new card-shaped runtime, native, compiler, or version debt",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "research-provenance": {
+      "owner": "Pinned external research provenance",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "unlimited-tracker": {
+      "owner": "Unlimited audit, coverage ledger, generated indexes, and artifacts",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "card-sets": {
+      "owner": "Set-neutral audits, trackers, cardpacks, and supported catalog",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "cardpack": {
+      "owner": "Production content compiler and immutable cardpack evidence",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "unlimited-playtest-cardpack": {
+      "owner": "Verified Unlimited browser playtest content and immutable evidence",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "supported-playtest-cardpack": {
+      "owner": "Verified multi-set playtest content and immutable evidence",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "format": {
+      "owner": "Rust source formatting",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "structure": {
+      "owner": "Repository Rust size, error, status, and design-link policy",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "clippy-all-features": {
+      "owner": "All Rust targets and feature-gated source under repository lints",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "workspace-test-build": {
+      "owner": "Compile the canonical Rust test topology once",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "workspace-tests": {
+      "owner": "Execute primary required Rust behavior under the feature superset",
+      "intended_lane": "engine",
+      "requires": [
+        "workspace-test-build"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "required-analysis-tests": {
+      "owner": "Required analysis: 300s/test, 600s execution",
+      "intended_lane": "analysis",
+      "requires": [
+        "workspace-test-build"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "compliance-release-adapter": {
+      "owner": "Compile the production adapter used by the conformance tests",
+      "intended_lane": "release",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "protocol-minimal-check": {
+      "owner": "Minimal protocol feature compilation",
+      "intended_lane": "consumer",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "client-transcript-build": {
+      "owner": "Compile the native transcript with the canonical workspace feature graph",
+      "intended_lane": "consumer",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "client-transcript": {
+      "owner": "Execute the generated native client transcript contract",
+      "intended_lane": "consumer",
+      "requires": [
+        "client-transcript-build"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "conformance": {
+      "owner": "Native and positive PlayerView corpus through one production adapter",
+      "intended_lane": "engine",
+      "requires": [
+        "@compliance-adapter"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection",
+        "target/verify/conformance-native.json",
+        "target/verify/conformance-player-view.json"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "wasm-abi": {
+      "owner": "Release WASM exports, serialization, and retained transcript",
+      "intended_lane": "release",
+      "requires": [
+        "client-wasm-build",
+        "client-transcript"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "compliance-fast-adapter": {
+      "owner": "Compile the optimized development adapter used by the fast lane",
+      "intended_lane": "engine",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "reference-transition-profile-build": {
+      "owner": "Compile the pinned-runner reducer, query, and replay budget probe",
+      "intended_lane": "release",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "reference-transition-profile": {
+      "owner": "Enforce spec section 12 latency and replay targets on the pinned runner",
+      "intended_lane": "release",
+      "requires": [
+        "reference-transition-profile-build"
+      ],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log",
+        "exact-test-selection"
+      ],
+      "trigger": "always in current full repository gate"
+    },
+    "client-wasm-build": {
+      "owner": "Release client-core module and web bindings for the ABI test",
+      "intended_lane": "release",
+      "requires": [],
+      "input_scope": [
+        "**"
+      ],
+      "outputs": [
+        "process-result",
+        "log"
+      ],
+      "trigger": "always in current full repository gate"
+    }
+  }
+}

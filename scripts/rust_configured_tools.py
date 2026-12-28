@@ -3,7 +3,7 @@
 import errno
 import re
 
-from card_agent_build_freshness import digest
+from repository_digest import digest
 from rust_cargo_configuration import Configuration, Value, executable
 
 

@@ -1,6 +1,9 @@
 # Migration lane
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Owner direction, 2026-10-14, after the [shared rules-text grammar](rules-text-grammar.md)
 landed (main `adab85f60a`): bring existing implementations onto the shared,

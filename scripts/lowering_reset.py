@@ -1,14 +1,7 @@
-"""Whether the Oracle lowering reset is open (design/oracle-lowering-reset.md#reset-rules).
+"""Read the Oracle lowering reset state from serialized-boundary policy.
 
-The `reset` entry of policy/serialized-boundaries.json opens it, and reset close removes it. While it is open:
-
-- a packet does not move a serialized version: the integrator moves each changed boundary's versions once per
-  batch, and no move needs a migration record (card_agent_serialized_admission);
-- a version constant may move past its migration chain in the architecture check
-  (check-card-scale-architecture), since reset close records one entry per boundary;
-- a retained characterization case may move its command trace as well as its event chain: the integrator
-  re-records both, and the case's own checks decide whether behavior is right (card_agent_gate_characterization,
-  card_agent_integrator_characterization).
+While the reset is open, the architecture check allows a version constant to
+move past its migration chain; closing the reset records the boundary versions.
 """
 
 import json

@@ -1,6 +1,9 @@
 # Persistent pipeline repair supervisor
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Progress: implemented; local trusted-operator canary.
 

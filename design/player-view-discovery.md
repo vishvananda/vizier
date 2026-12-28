@@ -1,6 +1,9 @@
 # PlayerView discovery and separate repair intake
 
-Status: implemented
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Live worker configuration is not repinned by this change.
 

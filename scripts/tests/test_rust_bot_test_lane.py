@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rust_bot_test_lane as bot
-import card_agent_integrator_proof_sources as proof_sources
 from test_run_rust_tests import runner
 from test_verify import verify
 
@@ -135,22 +134,6 @@ print('\\ntest result: ok. '+str(len(names)-ignored)+' passed; 0 failed; '+str(i
             self.assertTrue(verify.selection_failures([], ['crate::slow'], 'backend'))
         self.assertNotIn('bot-tests', {stage.name for stage in verify.stages()})
 
-    def test_card_batches_can_extend_inventory_but_cannot_reassign_bot_ownership(self):
-        base = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=self.root, text=True).strip()
-        path = self.root / bot.POLICY
-        extended = {**self.inventory, 'selected_tests': [*self.inventory['selected_tests'], 'crate::z_new']}
-        extended['selected_test_count'] += 1
-        extended['selected_tests_sha256'] = hashlib.sha256(
-            ('\n'.join(extended['selected_tests']) + '\n').encode()).hexdigest()
-        path.write_text(json.dumps(extended))
-        for args in [('add', bot.POLICY), ('commit', '-qm', 'Add a card regression')]:
-            subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True)
-        self.assertEqual(proof_sources.changed_keys(self.root, base, 'HEAD'), [])
-        path.write_text(json.dumps({**extended, 'separate_lanes': {'bot': []}}))
-        for args in [('add', bot.POLICY), ('commit', '-qm', 'Reassign bot ownership')]:
-            subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True)
-        self.assertEqual(proof_sources.changed_keys(self.root, base, 'HEAD'),
-                         [bot.POLICY + ' separate_lanes'])
 
 
 if __name__ == '__main__':

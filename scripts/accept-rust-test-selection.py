@@ -8,7 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 POLICY = ROOT / "policy" / "required-tests.json"

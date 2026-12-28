@@ -109,7 +109,7 @@ fi
 # (the CPU budget is the runner's own). Its 30 s default parked conversion
 # packets at load 90 to 120 on alpha on 2026-10-17, so the editor's increment
 # path runs each case with VIZIER_CARD_CASE_TIMEOUT_SECONDS, 180 by default;
-# card-agent-tools.py check and case-run read the same variable and default.
+# The checks and case runner read the same variable and default.
 case_timeout_seconds=${VIZIER_CARD_CASE_TIMEOUT_SECONDS:-180}
 if [[ ! $case_timeout_seconds =~ ^[1-9][0-9]*$ || $case_timeout_seconds -gt 7200 ]]; then
   echo "VIZIER_CARD_CASE_TIMEOUT_SECONDS must be from 1 through 7200" >&2
@@ -400,7 +400,7 @@ if [[ ${#promotion_specs[@]} != 0 ]]; then
   # newly verified card only once publication writes it. Refresh and check the
   # promoted cards' evidence from the verified records, as a packet's
   # implementation check does; selecting by membership dropped their rows.
-  "$repository_root/scripts/check-card-agent-cardpack.sh" \
+  "$repository_root/scripts/check-cardpack-subset.sh" \
     "$set_code" "${promoted_oracle_ids[@]}"
 fi
 

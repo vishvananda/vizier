@@ -8,8 +8,8 @@ import os
 from pathlib import Path
 import tempfile
 
-from card_agent_snapshots import clone_or_copy
-from card_agent_process import acquire_flock
+from repository_snapshots import clone_or_copy
+from repository_process import acquire_flock
 
 
 def checked_copy(source, destination, expected, identify):

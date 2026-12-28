@@ -1,6 +1,9 @@
 # Optimistic pipeline cutover
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Progress: canary compatibility proof composed; checked admission/refresh adapter
 implemented, live acceptance pending. Legacy B's g4 candidate is in independent

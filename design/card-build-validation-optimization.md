@@ -1,6 +1,9 @@
 # Card build and validation optimization
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 See the [implementation progress and evidence](card-build-validation-progress.md).
 

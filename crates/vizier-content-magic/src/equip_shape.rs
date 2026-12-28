@@ -5,9 +5,7 @@
 //! proves an Equipment prints exactly that shape by decoding its two compiled
 //! abilities here, never by reading Oracle text: a static contribution that
 //! modifies the attached creature's power and toughness by constants, and the
-//! Equip activation the compiler builds from the keyword. The class generator
-//! (`card_class_equipment`) then compares these typed parameters with the ones
-//! its text pattern bound.
+//! Equip activation the compiler builds from the keyword.
 
 use std::collections::BTreeSet;
 

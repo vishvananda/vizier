@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 import time
 
-import card_agent_build_freshness as freshness
+import build_freshness as freshness
 import rust_build_inputs
 
 
@@ -238,7 +238,7 @@ def write(path, binaries, build, *, generated_directories=()):
     value = {'contract': CONTRACT, 'schema_version': 2, 'build': build, 'binaries': rows,
              'recorded_ns': time.time_ns(),
              'generated': rust_build_inputs.generated(Path(build['root']), generated_directories, file_identity)}
-    from card_agent_integrator_lease import save
+    from repository_atomic import save
     save(Path(path), value)
     return rows
 

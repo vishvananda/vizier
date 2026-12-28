@@ -11,7 +11,7 @@ import re
 import tomllib
 from typing import Callable, Iterable
 import unicodedata
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 DEFAULT_SET_CODE = "2ED"

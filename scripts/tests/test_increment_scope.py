@@ -127,7 +127,7 @@ class IncrementScopeTests(unittest.TestCase):
         section = tail + gate.split(tail, 1)[1].split('\ngit -C "$repository_root" diff --check HEAD', 1)[0]
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "scripts").mkdir()
-        for name in ("card_promotion.py", "check-card-agent-cardpack.sh",
+        for name in ("card_promotion.py", "check-cardpack-subset.sh",
                      "update-card-set-playtest.sh", "update-vertical-slice.sh"):
             stub = root / "scripts" / name
             stub.write_text('#!/bin/sh\necho "' + name + ' $*" >> "$CALLS"\n')
@@ -153,7 +153,7 @@ class IncrementScopeTests(unittest.TestCase):
         identity = "28ecc209-d78b-4b37-8411-fb8079f6e088"
         self.assertEqual(run([f"{identity}=set.5DN.tyrranax"]), [
             f"card_promotion.py --set-code 5DN --passed-case set.5DN.tyrranax --promote {identity}=set.5DN.tyrranax",
-            f"check-card-agent-cardpack.sh 5DN {identity}",
+            f"check-cardpack-subset.sh 5DN {identity}",
             "update-vertical-slice.sh --check",
         ])
         self.assertEqual(run([]), ["update-vertical-slice.sh --check", "update-card-set-playtest.sh --check 5DN"])

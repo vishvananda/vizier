@@ -1,6 +1,9 @@
 # First card validation optimization cutover
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 This is the first deployment slice of `design/card-build-validation-optimization.md`
 on `codex/card-build-optimization-20260913`. That branch retains the complete

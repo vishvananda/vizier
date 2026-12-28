@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import copy
+from dataclasses import replace
+import subprocess
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +14,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "verify.py"
 sys.path.insert(0, str(SCRIPT.parent))
+import validation_plan as planner
 SPEC = importlib.util.spec_from_file_location("vizier_verify", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 verify = importlib.util.module_from_spec(SPEC)
@@ -18,142 +22,6 @@ sys.modules[SPEC.name] = verify
 SPEC.loader.exec_module(verify)
 
 
-class ReusedStageTests(unittest.TestCase):
-    """A verified narrow pass stands in for a gate stage; the gate checks the claim itself."""
-
-    def setUp(self) -> None:
-        import subprocess
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name) / 'tree'
-        self.record = Path(temporary.name) / 'narrow-reuse.json'
-        for path, text in {'crates/a/src/lib.rs': 'fn a() {}\n', 'policy/card-scale-behavior.json': '{}\n',
-                           'scripts/run-rust-tests.py': '\n', 'fixtures/card-support/a.json': '{}\n'}.items():
-            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / path).write_text(text)
-
-        def git(*arguments: str) -> str:
-            return subprocess.run(('git', '-C', str(self.root), '-c', 'user.name=T', '-c', 'user.email=t@x', *arguments),
-                                  check=True, capture_output=True, text=True).stdout.strip()
-        self.git = git
-        git('init', '-q')
-        git('add', '-A')
-        git('commit', '-qm', 'narrow passed here')
-        self.passed = git('rev-parse', 'HEAD')
-        self.write_record({name: self.passed for name in ('clippy-all-features', 'rust-test-build', 'conformance')})
-        self.selected = verify.stages()
-
-    def write_record(self, passes: dict[str, str]) -> None:
-        import card_agent_integrator_narrow_reuse as narrow_reuse
-        self.record.write_text(json.dumps({'contract': narrow_reuse.CONTRACT, 'passes': {
-            name: {'commit': commit, 'base': 'b', 'executor': 'e'} for name, commit in passes.items()}}))
-
-    def commit(self, path: str) -> None:
-        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-        (self.root / path).write_text('changed\n')
-        self.git('add', '-A')
-        self.git('commit', '-qm', path)
-
-    def claims(self, *stages: str, evidence: bool = True) -> dict:
-        arguments = [argument for stage in stages for argument in ('--reuse-stage', f'{stage}={self.passed}')]
-        if evidence:
-            arguments += ['--reuse-evidence', str(self.record)]
-        return verify.reused_stages(verify.parse_args(arguments), self.selected, self.root)
-
-    def test_a_pass_on_a_tree_that_differs_only_in_unread_paths_is_reused(self) -> None:
-        self.assertEqual(verify.reused_stages(verify.parse_args([]), self.selected, self.root), {})
-        self.commit('policy/card-scale-behavior.json')       # what normalization re-records
-        found = self.claims('clippy-all-features', 'workspace-test-build', 'conformance')
-        self.assertEqual(set(found), {'clippy-all-features', 'workspace-test-build', 'conformance'})
-        self.assertEqual(found['workspace-test-build'], {'reused_from_commit': self.passed, 'narrow_stage': 'rust-test-build',
-                                                          'reuse_evidence': str(self.record.resolve())})
-        self.commit('fixtures/card-support/a.json')          # the corpus view reads the support records
-        self.assertEqual(set(self.claims('clippy-all-features')), {'clippy-all-features'})
-        with self.assertRaisesRegex(ValueError, 'conformance: fixtures/card-support/a.json changed'):
-            self.claims('conformance')
-
-    def test_claims_the_record_or_the_tree_do_not_support_are_refused(self) -> None:
-        with self.assertRaisesRegex(ValueError, 'needs --reuse-evidence'):
-            self.claims('clippy-all-features', evidence=False)
-        for stage in ('required-analysis-tests', 'unknown'):
-            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, 'cannot reuse'):
-                self.claims(stage)
-        with self.assertRaisesRegex(ValueError, 'no narrow workspace-tests pass'):
-            self.claims('workspace-tests')
-        # card-sets takes only narrow's check on the normalized tree (`card-sets-gate`), never the scratch preview.
-        with self.assertRaisesRegex(ValueError, 'no narrow card-sets-gate pass'):
-            self.claims('card-sets')
-        self.write_record({'card-sets': self.passed})
-        with self.assertRaisesRegex(ValueError, 'no narrow card-sets-gate pass'):
-            self.claims('card-sets')
-        self.write_record({'card-sets-gate': self.passed})
-        self.assertEqual(self.claims('card-sets')['card-sets']['narrow_stage'], 'card-sets-gate')
-        self.commit('fixtures/card-support/a.json')
-        with self.assertRaisesRegex(ValueError, 'card-sets: fixtures/card-support/a.json changed'):
-            self.claims('card-sets')
-        self.write_record({name: self.passed for name in ('clippy-all-features', 'rust-test-build', 'conformance')})
-        with self.assertRaisesRegex(ValueError, 'cannot reuse'):
-            self.claims('clippy-all-features', 'clippy-all-features')
-        with self.assertRaisesRegex(ValueError, 'no narrow format pass'):
-            self.claims('format')
-        self.commit('crates/a/src/lib.rs')
-        with self.assertRaisesRegex(ValueError, 'crates/a/src/lib.rs changed since the narrow pass'):
-            self.claims('clippy-all-features')
-        self.git('checkout', '-q', '-b', 'elsewhere', self.passed)
-        self.commit('policy/card-scale-behavior.json')
-        elsewhere = self.git('rev-parse', 'HEAD')
-        self.git('checkout', '-q', '-')
-        self.write_record({'clippy-all-features': elsewhere})
-        with self.assertRaisesRegex(ValueError, 'no narrow clippy-all-features pass'):
-            self.claims('clippy-all-features')
-        self.passed = elsewhere                                # a pass on a tree this one does not descend from
-        with self.assertRaisesRegex(ValueError, 'not an ancestor'):
-            self.claims('clippy-all-features')
-
-    def test_a_workspace_tests_pass_stands_in_only_with_its_execution_evidence(self) -> None:
-        """Batch 8c81724f's gate (2026-10-27) ran the primary tests again at the commit narrow had passed them at."""
-        import card_agent_integrator_narrow_reuse as narrow_reuse
-        execution = {'selected_tests': ['a::t1', 'a::t2'], 'wall_seconds': 12.5,
-                     'measurements': [{'name': 'rust-test:a::t1', 'elapsed_seconds': 0.4, 'limit_seconds': 30}]}
-        passes = narrow_reuse.Passes(self.record.parent, self.root, 'b', 'e')
-        passes.passed('workspace-tests', execution=execution)
-        found = self.claims('workspace-tests')['workspace-tests']
-        self.assertEqual((found['narrow_stage'], found['execution']['selected_tests'], found['execution']['wall_seconds']),
-                         ('workspace-tests', ['a::t1', 'a::t2'], 12.5))
-        stage = next(stage for stage in self.selected if stage.name == 'workspace-tests')
-        claim = {key: value for key, value in found.items() if key != 'execution'}
-        result = verify.reused_result(stage, claim, found['execution'])
-        self.assertEqual((result.selected_tests, result.wall_seconds, result.test_execution),
-                         (('a::t1', 'a::t2'), 12.5, True))
-        self.assertNotIn('execution', result.configuration)
-        # Evidence that no longer matches the digest its pass recorded is no evidence.
-        evidence = self.record.parent / 'narrow-workspace-tests.pass.json'
-        evidence.write_text(evidence.read_text().replace('a::t2', 'a::t3'))
-        with self.assertRaisesRegex(ValueError, 'carries no execution evidence'):
-            self.claims('workspace-tests')
-        # A pass recorded without evidence (a characterization-accepted run) never stands in for the gate's.
-        passes.passed('workspace-tests')
-        with self.assertRaisesRegex(ValueError, 'carries no execution evidence'):
-            self.claims('workspace-tests')
-        # The tests read everything but CI configuration: a support record changed since then reruns them.
-        passes.passed('workspace-tests', execution=execution)
-        self.assertIn('workspace-tests', self.claims('workspace-tests'))
-        self.commit('fixtures/card-support/a.json')
-        with self.assertRaisesRegex(ValueError, 'workspace-tests: fixtures/card-support/a.json changed'):
-            self.claims('workspace-tests')
-
-    def test_the_selected_tests_come_from_explicit_lines_else_libtest_results(self) -> None:
-        self.assertEqual(verify.selected_tests('VIZIER_TEST a::t1\nnoise\nVIZIER_TEST a::t2\n'), ('a::t1', 'a::t2'))
-        self.assertEqual(verify.selected_tests('     Running unittests src/lib.rs (target/debug/deps/a-0123456789abcdef)\n'
-                                               'test t1 ... ok\ntest t2 ... ignored\n'), ('a::t1', 'a::t2'))
-        self.assertEqual(verify.selected_tests('nothing\n'), ())
-
-    def test_a_reused_stage_is_a_passing_record_without_time_or_selection(self) -> None:
-        stage = next(stage for stage in self.selected if stage.name == 'conformance')
-        result = verify.reused_result(stage, {'reused_from_commit': self.passed, 'narrow_stage': 'conformance',
-                                              'reuse_evidence': 'r'})
-        self.assertEqual((result.name, result.result_code, result.wall_seconds, result.selected_tests,
-                          result.configuration['reused_from_commit']), ('conformance', 0, 0.0, (), self.passed))
 
 
 class VerifyRunnerTests(unittest.TestCase):
@@ -169,8 +37,8 @@ class VerifyRunnerTests(unittest.TestCase):
         # Optimized production execution retains its distinct configuration.
         self.assertIn('--release', stages['compliance-release-adapter'].command)
 
-    def test_card_and_product_conformance_include_positive_player_view(self) -> None:
-        for options in ({}, {'fast': True}, {'card': True}):
+    def test_conformance_includes_positive_player_view(self) -> None:
+        for options in ({}, {'fast': True}):
             stage = next(stage for stage in verify.stages(**options) if stage.name == 'conformance')
             self.assertIn('--player-view', stage.command)
             self.assertTrue(stage.test_execution)
@@ -204,9 +72,9 @@ class VerifyRunnerTests(unittest.TestCase):
                              '/fixture-only/release-token')
             self.assertEqual(environment['VIZIER_GAME_COHORT_BOOTSTRAP_SAME_ENGINE'], '1')
 
-    def test_engine_gate_explicitly_excludes_workflow_tests(self) -> None:
+    def test_repository_gate_runs_all_python_tests(self) -> None:
         stage = next(stage for stage in verify.stages() if stage.name == "verify-runner-self-test")
-        self.assertEqual(stage.command[-2:], ("--lane", "engine"))
+        self.assertEqual(stage.command[-1], str(verify.ROOT / "scripts/run-python-tests.py"))
         self.assertTrue(stage.test_execution)
 
     def test_format_stage_uses_complete_bounded_cargo_inventory(self) -> None:
@@ -215,9 +83,6 @@ class VerifyRunnerTests(unittest.TestCase):
         self.assertEqual(stage.group, "repository")
         self.assertFalse(stage.test_execution)
 
-    def test_native_tools_do_not_require_a_browser(self) -> None:
-        native = {stage.name: stage for stage in verify.stages(card=True)}
-        self.assertEqual(native['toolchain'].command[-1], 'verify-native')
 
     def test_stage_records_command_time_cpu_and_result(self) -> None:
         stage = verify.Stage(
@@ -662,6 +527,80 @@ class VerifyRunnerTests(unittest.TestCase):
 
         self.assertFalse(actual["stage_ran"])
         self.assertEqual(failures, [])
+
+
+class ValidationPlanTests(unittest.TestCase):
+    def test_policy_describes_only_the_full_verifier(self):
+        configuration = planner.policy()
+        self.assertEqual(configuration['selection_authority'], 'full-repository')
+        self.assertNotIn('card_integration', configuration)
+        self.assertNotIn('workflow', configuration['lanes'])
+        self.assertEqual(planner.POLICY, 'policy/verifier-stages.json')
+
+    def test_native_test_preparation_needs_no_other_stage(self):
+        stages = verify.stages()
+        dependencies = planner.graph(stages, planner.policy())
+        self.assertEqual(dependencies['workspace-test-build'], [])
+        engine = {stage.name: stage for stage in stages}
+        planned = planner.ordered((engine['workspace-test-build'], engine['workspace-tests']))
+        self.assertEqual([stage.name for stage in planned], ['workspace-test-build', 'workspace-tests'])
+
+
+    def test_every_existing_stage_has_an_owner_and_preserves_prerequisites(self):
+        inventory = set()
+        for options in ({}, {'fast': True}, {'reference_budgets': True}):
+            stages = verify.stages(**options)
+            names = [stage.name for stage in stages]
+            inventory.update(names)
+            self.assertEqual(len(names), len(set(names)))
+            self.assertLess(names.index('format'), names.index('unlimited-tracker'))
+            self.assertLess(names.index('clippy-all-features'), names.index('workspace-test-build'))
+            for name, dependencies in planner.graph(stages, planner.policy()).items():
+                for dependency in dependencies:
+                    self.assertLess(names.index(dependency), names.index(name))
+        self.assertEqual(inventory, set(planner.policy()['stages']))
+
+
+    def test_unknown_stage_missing_prerequisite_and_cycle_refuse_to_narrow(self):
+        stages = verify.stages()
+        with self.assertRaisesRegex(ValueError, 'no declared owner'):
+            planner.ordered((*stages, replace(stages[0], name='new-unowned-stage')))
+        with self.assertRaisesRegex(ValueError, 'lacks prerequisite client-wasm-build'):
+            planner.ordered(tuple(stage for stage in stages if stage.name != 'client-wasm-build'))
+        config = copy.deepcopy(planner.policy())
+        config['stages']['client-wasm-build']['requires'] = ['wasm-abi']
+        with self.assertRaisesRegex(ValueError, 'cycle'):
+            planner.ordered(stages, configuration=config)
+
+
+    def test_plan_includes_deleted_renamed_and_untracked_inputs_without_running_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def git(*args):
+                return subprocess.check_output(('git', *args), cwd=root, stderr=subprocess.DEVNULL).decode().strip()
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.com')
+            git('config', 'user.name', 'Test')
+            (root / 'old-fixture').write_text('old')
+            git('add', '.')
+            git('commit', '-qm', 'Fixture')
+            base = git('rev-parse', 'HEAD')
+            (root / 'old-fixture').rename(root / 'new-fixture')
+            value = planner.describe(verify.stages(), root=root, base=base,
+                                     environment={'CARGO_BUILD_JOBS': '4', 'VIZIER_RUST_TEST_JOBS': '2'})
+            self.assertEqual(value['status'], 'planned')
+            self.assertFalse(value['validated'])
+            self.assertEqual(value['source']['changed_paths'], ['new-fixture', 'old-fixture'])
+            self.assertTrue(value['source']['dirty'])
+            self.assertEqual(value['job_limits']['CARGO_BUILD_JOBS'], '4')
+            self.assertEqual(value['job_limits']['VIZIER_RUST_TEST_JOBS'], '2')
+            self.assertTrue(all(node['required'] and node['reusable_receipt'] is None for node in value['nodes']))
+            self.assertTrue(all(node['cwd'] == str(root) for node in value['nodes']))
+            self.assertTrue(all(str(planner.ROOT) not in json.dumps(node['command']) for node in value['nodes']))
+            git('add', '.')
+            git('commit', '-qm', 'Moved fixture')
+            self.assertEqual(planner.source(root, base)['changed_paths'], ['new-fixture', 'old-fixture'])
+
 
 
 if __name__ == "__main__":

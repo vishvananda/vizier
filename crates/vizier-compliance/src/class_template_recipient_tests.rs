@@ -1,4 +1,4 @@
-//! Execute generated templates and mutants through both recipients using one shared proof owner.
+//! Execute captured printed cases and mutants through both recipients using one proof owner.
 use crate::ExecutionPath;
 
 #[derive(serde::Deserialize)]
@@ -17,19 +17,20 @@ struct Proof {
     oracle: Vec<vizier_content_magic::CardSource>,
 }
 
-pub(crate) fn prove(generate: &str, expected_oracles: usize, expected_cases: usize) {
-    let output = std::process::Command::new("python3")
-        .args(["-c", generate])
-        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
-        .output()
-        .expect("generate the class cases at this tree");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let proof: Proof = serde_json::from_slice(&output.stdout).unwrap();
+pub(crate) fn prove(
+    fixture: &str,
+    expected_oracles: usize,
+    expected_cases: usize,
+    expected_total: usize,
+    expected_mutants: usize,
+) {
+    let proof: Proof = serde_json::from_str(fixture).expect("captured class proof fixture");
     assert_eq!(proof.oracle.len(), expected_oracles);
+    assert_eq!(proof.cases.len(), expected_total);
+    assert_eq!(
+        proof.cases.iter().filter(|case| !case.must_pass).count(),
+        expected_mutants
+    );
     assert_eq!(
         proof
             .cases

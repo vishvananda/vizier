@@ -1,6 +1,9 @@
 # Card pipeline mainline and integrator plan
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Progress: implementation in progress; see the [implementation record](card-pipeline-mainline.md).
 

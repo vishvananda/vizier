@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import stat
 import subprocess
-import card_agent_review as review
+import repository_digest as review
 
 
 def regular(root, name):

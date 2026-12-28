@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 def targets(metadata: dict) -> list[tuple[str, str]]:

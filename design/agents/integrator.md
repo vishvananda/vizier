@@ -1,6 +1,9 @@
 # Staging integrator
 
-Status: normative
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](../work.md) for lowering and verification.
 
 The PlayerView cutover branch is frozen to new card support from main. Do not
 merge card batches into `codex/hosted-autotap-projection-20260922` before its

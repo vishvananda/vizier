@@ -13,7 +13,9 @@ on:
       - 'policy/required-analysis-tests.json'
       - 'scripts/run-rust-tests.py'
       - 'scripts/rust_*.py'
-      - 'scripts/card_agent_cache_guard.py'
+      - 'scripts/build_cache_guard.py'
+      - 'scripts/repository_paths.py'
+      - 'scripts/repository_process.py'
       - '.github/workflows/bot-tests.yml'
   push:
     paths:
@@ -27,7 +29,9 @@ on:
       - 'policy/required-analysis-tests.json'
       - 'scripts/run-rust-tests.py'
       - 'scripts/rust_*.py'
-      - 'scripts/card_agent_cache_guard.py'
+      - 'scripts/build_cache_guard.py'
+      - 'scripts/repository_paths.py'
+      - 'scripts/repository_process.py'
       - '.github/workflows/bot-tests.yml'
   workflow_dispatch:
 

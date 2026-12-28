@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import re
 import subprocess
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 POLICY = 'policy/required-analysis-tests.json'
 STAGE = 'required-analysis-tests'

@@ -149,7 +149,7 @@ class CardEvidenceTests(unittest.TestCase):
             card_evidence.merge_selected({}, parent, incoming, [SECOND])
 
     def test_cardpack_updates_aggregate_before_full_comparison(self) -> None:
-        script = (Path(__file__).resolve().parents[1] / "check-card-agent-cardpack.sh").read_text()
+        script = (Path(__file__).resolve().parents[1] / "check-cardpack-subset.sh").read_text()
         self.assertLess(script.index('update-selected "$generated/fresh.evidence"'),
                         script.index('check "$generated/fresh.evidence"'))
 

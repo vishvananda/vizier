@@ -16,7 +16,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import card_set
 import card_evidence_v1 as v1
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 AGGREGATE = ROOT / "fixtures" / "cardpacks" / "unlimited-playtest.evidence"

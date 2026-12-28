@@ -1,6 +1,9 @@
 # Card pipeline architecture
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 This page is the entry point for the current card pipeline. Each topic below
 has one governing document; superseded designs and operational logs remain for

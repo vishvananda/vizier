@@ -1,6 +1,9 @@
 # Card workflow: consolidation, performance and model escalation
 
-Status: active
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Reviewed: 2026-09-07. Local execution profiles, review receipts, SSH transport
 and the read-only dashboard are implemented in a dedicated workflow branch.

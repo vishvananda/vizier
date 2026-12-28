@@ -178,7 +178,7 @@ enum UnitParameters {
 }
 
 impl UnitParameters {
-    /// The generator's shape name (`card_class_shapes`) for these parameters.
+    /// The template shape name for these parameters.
     fn shape(&self) -> &'static str {
         match self {
             Self::Bushido(_) => "bushido",
@@ -428,13 +428,9 @@ fn card_shape(catalog: &DefinitionCatalog, card: CardDefId) -> Result<CardShape,
     {
         return Err(outside());
     }
-    // A placed subject's mana cost is a printed characteristic only: the
-    // characteristics and keyword cases put a creature or a land onto the
-    // battlefield and never cast it (card_class_cases.characteristics), so a
-    // hybrid or Phyrexian symbol is nothing the cases must pay. A cast subject
-    // (a spell or an equipment) is paid from the case's five-color fixture pool,
-    // which covers only generic and single-color symbols; the template side
-    // applies the same rule (card_agent_proven_features.Template.accepts).
+    // A placed creature or land never pays its printed mana cost. A spell
+    // or Equipment cast from the five-color fixture pool can use only
+    // generic and single-color symbols.
     let cost = catalog.cost(face.mana_cost).ok_or_else(outside)?;
     if matches!(kind, Kind::Spell | Kind::Equipment)
         && cost

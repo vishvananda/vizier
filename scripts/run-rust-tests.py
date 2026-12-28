@@ -21,9 +21,9 @@ import time
 import rust_test_lanes as lanes
 import rust_bot_test_lane as bot_lane
 import rust_test_manifest as manifests
-import card_agent_cache_guard as cache_guard
+import build_cache_guard as cache_guard
 from validation_limits import PRIMARY_TEST_TIMEOUT_SECONDS
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 
 
 MANIFEST = ROOT / "Cargo.toml"

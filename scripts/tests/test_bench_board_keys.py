@@ -120,24 +120,6 @@ class BenchBoardKeysTests(unittest.TestCase):
                 bench.parse(text, "x")
         self.assertEqual(bench.parse("wide " + "0" * 64 + "\n", "x"), {"wide": "0" * 64})
 
-    def test_the_publication_report_carries_a_refresh_into_the_normalization_step(self):
-        import card_agent_optimistic_execution as execution
-        from unittest import mock
-        directory = self.repo / "evidence"
-        directory.mkdir()
-        (directory / "publication-preparation.json").write_text(json.dumps(
-            {"bench_board_keys": {"status": "refreshed", "moved": {"t21": {"before": "a", "after": "b"}}}}))
-        steps = []
-        with mock.patch.object(execution, "module") as module, \
-                mock.patch.object(execution, "bounded_run"), \
-                mock.patch.object(execution.staging, "git", return_value="deadbeef"), \
-                mock.patch.object(execution.timing, "span") as span, \
-                mock.patch.object(execution, "verification_environment", return_value={}):
-            span.return_value.__enter__ = lambda *_: {}
-            span.return_value.__exit__ = lambda *_: False
-            steps = execution.run_normalization([("publish",)], self.repo, directory)
-        self.assertEqual(steps[0]["bench_board_keys"]["moved"]["t21"], {"before": "a", "after": "b"})
-        module.return_value.commit_changes.assert_called_once()
 
     def test_the_current_profile_gate_reads_only_the_record_publication_rewrites(self):
         # Batch 39b3bb68: a pack-selected second record left this one stale, so

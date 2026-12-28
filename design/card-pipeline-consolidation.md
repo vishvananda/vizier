@@ -1,6 +1,9 @@
 # Card pipeline and documentation consolidation
 
-Status: implemented
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 Updated: 2026-09-15
 

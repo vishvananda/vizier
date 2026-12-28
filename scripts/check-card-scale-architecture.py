@@ -16,7 +16,7 @@ import tempfile
 import unicodedata
 from typing import Any, Iterable
 
-from card_agent_paths import ROOT
+from repository_paths import ROOT
 import lowering_reset
 import supported_pack
 import vocabulary_budget

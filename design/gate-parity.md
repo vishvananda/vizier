@@ -1,6 +1,9 @@
 # Gate parity
 
-Status: normative
+Status: historical
+
+The card scheduling and publication workflow described here has retired.
+See [current work](work.md) for lowering and verification.
 
 The staging integrator's turn ends when its tree passes `--checks narrow` (about
 16 minutes on Ralph) and `--checks full` (about 30 to 60 minutes), and the
