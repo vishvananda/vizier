@@ -1484,3 +1484,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Cipher**: `A choose for $spell choice 0 = $creature;`. **"You may cast that card"** (*Conduit of Worlds*): `A choose for $conduit choice 0 = $card;`.
 - **Spree**: the target groups are numbered in the order of the chosen modes.
 - **Two halving effects in one combat** (two *Ghosts of the Innocent*): one question for each damage event, answered by the player who is dealt the damage or controls the creature.
+- **Two replacement effects for one draw or one counter** (*Thought Reflection* and *Alhammarret's Archive*, *Doubling Season* and *Hardened Scales*): the affected player names the effect that is applied first, `A choose for $archive choice 0 = true;`. `= false` is refused. After some answers the script can end without a message although this question is still open; the spell is then still on the stack.
+- *Sylvan Library*: `A choose for $library choice 0 = $library;` draws the two cards, then `= ordered [$la4, $la3];` chooses two, then `A payment cancel;` for each card that goes back or `A payment auto;` for 4 life.
+- **Miracle**: the reveal is asked on the drawn card, `A choose for $top choice 0 = [];` or `= [$top];`.
+- *Athreos, God of Passage* ("unless target opponent pays 3 life"): `B choose for $card choice 0 = A;` also with one opponent, and after the passes that opponent answers `true` or `false`.
+- An emblem or another trigger with a target: the answer belongs to the trigger, `A choose for $created_ability_1 choice 0 = $x;`.
+- *Baleful Mastery*: the cost {1}{B} is `mode_group 1 = [mode 2]`, and `A choose for $card choice 0 = B;` names the opponent when it resolves, also with two players.
+- *Crystal Shard* ("unless its controller pays {1}"): `B payment auto;` directly after the activation has resolved.
+- *Aethersnatch* on a spell with a target: `B cancel decision;` keeps the target.
+- A spell with escalate that is cast for free during a resolution (*Savage Alliance*): `= [2, 3];` for the modes, then `choice 0 = $x;` and `choice 1 = B;` for the targets.
+- *Omniscience*: `mode_group 1 = [mode 701600]` is the free way and `[mode 701591]` the paid way. Modes and halves are then `mode_group 2`.
