@@ -95,3 +95,6 @@ mod titans_nest;
 
 #[path = "printed_recipient_roots/waterbend_preview.rs"]
 mod waterbend_preview;
+
+#[path = "printed_recipient_roots/aura_host_controller.rs"]
+mod aura_host_controller;

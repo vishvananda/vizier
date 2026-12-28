@@ -120,7 +120,6 @@ struct Settled {
     name: CardNameId,
     colors: ColorSet,
     type_line: TypeLine,
-    controller: Option<PlayerId>,
 }
 
 struct LayerView<'a> {
@@ -155,7 +154,6 @@ impl LayerView<'_> {
                 name: self.current.name,
                 colors: self.current.colors,
                 type_line: self.current.type_line.clone(),
-                controller: self.current.controller,
             });
         }
         let current = derive_before_abilities(self.state, self.catalog, self.rules, object).ok()?;
@@ -163,7 +161,6 @@ impl LayerView<'_> {
             name: current.name,
             colors: current.colors,
             type_line: current.type_line,
-            controller: current.controller,
         })
     }
 
@@ -254,7 +251,18 @@ impl RuntimeQueries for LayerView<'_> {
         Some(self.settled(object)?.name == name)
     }
     fn object_controller(&self, object: &ObjectReference) -> Option<PlayerId> {
-        self.settled(object)?.controller
+        let object = Self::live(object)?;
+        if object == self.object {
+            return self.current.controller;
+        }
+        // A controller is settled in layer 2. Deriving the other object
+        // through layer 5 can ask this selector again: an Aura granting an
+        // ability to its host can be selected by the host's controller while
+        // its own effect is changing that host's type in layer 4. Read only
+        // the needed layer, including real control-changing effects.
+        crate::state::derive_controller(self.state, self.catalog, self.rules, object)
+            .ok()
+            .flatten()
     }
     fn object_owner(&self, object: &ObjectReference) -> Option<PlayerId> {
         self.raw.object_owner(object)

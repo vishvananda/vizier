@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.aura-host-control.controller-changes-after-aura";
+case = "An opposing control effect takes the enchanted land from the Mystic controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order"];
+covers = ["613.1f", "305.7", "702.89a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, blue: 2, colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c0a4f47c-c7f9-4b95-aa1b-30580e4cf030" as $mystic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $confiscate { owner = B; zone = hand; }
+  card oracle "3d8ac41c-0566-48b2-a744-39db2f72272c" as $presence { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $presence targeting $forest;
+  B cast $confiscate targeting $forest;
+}
