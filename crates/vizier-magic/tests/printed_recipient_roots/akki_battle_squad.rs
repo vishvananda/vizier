@@ -15,8 +15,18 @@ const BEAR: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 const GIANT: &str = "342199e0-15b6-4824-83da-25caef2592b3";
 const RIDER: &str = "e1ca5c24-bbd8-4eed-bb2b-17163f90e72b";
 
-fn fixture() -> MagicEngine {
-    let pack = wire_pack(include_str!("akki-battle-squad-sources.jsonl"));
+fn fixture(track_eligibility: bool) -> MagicEngine {
+    const CARDS: &str = include_str!("akki-battle-squad-sources.jsonl");
+    // Season of the Witch enables attack history without entering play.
+    let pack = if track_eligibility {
+        wire_pack(concat!(
+            include_str!("akki-battle-squad-sources.jsonl"),
+            "\n",
+            include_str!("attack-eligibility.jsonl")
+        ))
+    } else {
+        wire_pack(CARDS)
+    };
     let rows = [
         (AKKI, false, 0),
         (BEAR, false, 1),
@@ -232,7 +242,12 @@ fn finish_from_pending(game: &mut MagicEngine, id: &mut u64) {
 
 #[test]
 fn printed_akki_extra_combat_and_once_per_turn_survive_both_recipient_roots() {
-    let mut game = fixture();
+    check_extra_combat(false);
+    check_extra_combat(true);
+}
+
+fn check_extra_combat(track_eligibility: bool) {
+    let mut game = fixture(track_eligibility);
     let mut id = 1;
     advance_to(&mut game, &mut id, StepKind::DeclareAttackers);
     for viewer in [A, B] {
@@ -240,6 +255,20 @@ fn printed_akki_extra_combat_and_once_per_turn_survive_both_recipient_roots() {
         let mut initial_id = 100 + u64::from(viewer.0) * 100;
         assert!(!tapped(&initial, AKKI) && tapped(&initial, RIDER));
         declare(&mut initial, &mut initial_id);
+        let akki = object_in(&initial, None, ZoneKind::Battlefield, AKKI);
+        let context = initial.state().active_flow_context().unwrap();
+        let source = context.objects().find(|(id, _)| *id == akki).unwrap().1;
+        let marks = &source.designations;
+        assert_eq!(marks.len(), 1 + usize::from(track_eligibility));
+        assert_eq!(
+            marks
+                .iter()
+                .any(|mark| mark.kind == vizier_magic_wire::state::COULD_ATTACK),
+            track_eligibility
+        );
+        if track_eligibility {
+            assert_ne!(marks[0].id, marks[1].id);
+        }
         for pending_viewer in [A, B] {
             let mut pending = root(&initial, pending_viewer).expect("serialized trigger root");
             let mut pending_id =

@@ -399,15 +399,14 @@ impl MagicEngine {
         }
         observed.extend(declaration_triggers);
         if !observed.is_empty() {
-            let marks = match super::trigger_once_each_turn::admit_queued(
+            if let Err(error) = super::trigger_once_each_turn::append_queued_marks(
                 &self.state,
                 self.query_environment(),
                 &mut observed,
+                &mut boundary.middle,
             ) {
-                Ok(value) => value,
-                Err(error) => return faulted(error),
-            };
-            boundary.middle.extend(marks);
+                return faulted(error);
+            }
             let trigger_mutations = match super::triggers::enqueue_triggers(&self.state, observed) {
                 Ok(value) => value,
                 Err(error) => return faulted(error),

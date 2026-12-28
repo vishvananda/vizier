@@ -275,6 +275,18 @@ pub(in crate::game) fn admit_queued(
     triggers: &mut Vec<ObservedTrigger>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut marks = Vec::new();
+    append_queued_marks(state, queries, triggers, &mut marks)?;
+    Ok(marks)
+}
+
+/// Attack eligibility and a trigger limit can mark the same permanent.
+/// Spend each use against the latest designation in this transaction.
+pub(in crate::game) fn append_queued_marks(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    triggers: &mut Vec<ObservedTrigger>,
+    events: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
     let queued = |ability: &AbilityDefinition| {
         queued_limit(ability)
             .or_else(|| admits_group_when_queued(ability).then(|| limit(ability))?)
@@ -283,7 +295,7 @@ pub(in crate::game) fn admit_queued(
         .iter()
         .any(|observed| queued(&observed.ability).is_some())
     {
-        return Ok(marks);
+        return Ok(());
     }
     let mut live = BTreeMap::new();
     let mut departed = BTreeMap::new();
@@ -317,7 +329,7 @@ pub(in crate::game) fn admit_queued(
             let left = live.entry((source, key)).or_insert(0);
             // Spend the next use of each grant only when a trigger needs it.
             if *left == 0 {
-                *left = admit(query, source, &observed.ability, &mut marks)?;
+                *left = admit(query, source, &observed.ability, events)?;
             }
             left
         } else {
@@ -335,7 +347,7 @@ pub(in crate::game) fn admit_queued(
             triggers.push(observed);
         }
     }
-    Ok(marks)
+    Ok(())
 }
 
 pub(super) fn spend(
