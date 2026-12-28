@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w78.each_token_of_myriad_has_its_own_target";
+case = "Parallel Lives doubles the token of Warchief Giant, and one of the two attacks C and the other one Jace Beleren";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.116a", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; }
+  card oracle "589abb40-04b4-4dbe-9c2a-446b6c3075d1" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;counters = {"loyalty": 8}; }
+  card oracle "84dc94b2-95fb-4d53-aaa2-191cb645639f" as $lives { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$giant] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $giant choice 0 = C;
+  A choose for $giant choice 0 = $jace;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+}
