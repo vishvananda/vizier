@@ -107,3 +107,6 @@ mod orchid;
 
 #[path = "printed_recipient_roots/roadwatcher.rs"]
 mod roadwatcher;
+
+#[path = "printed_recipient_roots/akki_battle_squad.rs"]
+mod akki_battle_squad;
