@@ -173,3 +173,94 @@ fn assert_roots(engine: &MagicEngine) {
         assert_eq!(root.semantic_reference_graph(viewer).unwrap(), graph);
     }
 }
+
+#[test]
+fn payable_mana_memo_distinguishes_optional_waterbend_form_previews() {
+    use crate::game::in_flight::InFlightAction;
+    use crate::game::{CommandOrigin, MagicCommandMeta};
+    use crate::state::{ModeId, StackChoices};
+    use vizier_core::{ActorId, ClientCommandId};
+
+    let source = [
+        serde_json::json!({"oracle_id":HOST,"name":"Optional Waterbend Test","layout":"normal","mana_cost":"{1}{B}{B}","type_line":"Sorcery","oracle_text":"As an additional cost to cast this spell, you may waterbend {4}.\nAll creatures get -2/-2 until end of turn. If this spell's additional cost was paid, you gain 1 life.","keywords":["Waterbend"]}),
+        serde_json::json!({"oracle_id":HELPER,"name":"Waterbend Helper","layout":"normal","type_line":"Artifact Creature","power":"1","toughness":"1","oracle_text":""}),
+    ].iter().map(ToString::to_string).collect::<Vec<_>>().join("\n");
+    let pack = CardPack::from_json_lines(&source).expect("optional waterbend pack");
+    let cards = [(HOST, ZoneKind::Hand), (HELPER, ZoneKind::Battlefield)]
+        .map(|(id, zone)| PuzzleCard {
+            definition: pack.id_for_oracle(id).unwrap(),
+            owner: PlayerId(1),
+            zone,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        })
+        .to_vec();
+    let engine = MagicEngine::new_puzzle(
+        MatchId([0xe7; 16]),
+        [0xe7; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .unwrap();
+    let player = PlayerId(1);
+    let host = object_in(&engine, Some(player), ZoneKind::Hand, HOST);
+    let subject = InFlightSubject::Cast(host);
+    let meta = MagicCommandMeta {
+        match_id: engine.match_id(),
+        command_id: ClientCommandId(0),
+        actor: ActorId(1),
+        player,
+        base_revision: engine.state.revision,
+        origin: CommandOrigin::Player,
+    };
+    let preview = |mode| {
+        let mut action = InFlightAction::for_subject_modes(
+            &engine.state,
+            meta,
+            subject,
+            1,
+            1,
+            vec![ModeId(1), ModeId(2)],
+        )
+        .unwrap();
+        action
+            .begin_payment(StackChoices {
+                modes: vec![ModeId(mode)],
+                ..StackChoices::default()
+            })
+            .unwrap();
+        let mut candidate = engine.clone();
+        candidate.in_flight = Some(action);
+        candidate
+    };
+    let declined = preview(1);
+    let paid = preview(2);
+    let none = crate::game::payment_memo::key_for(&engine, player, subject, &[]);
+    let declined_key = crate::game::payment_memo::key_for(&declined, player, subject, &[]);
+    let paid_key = crate::game::payment_memo::key_for(&paid, player, subject, &[]);
+    assert_ne!(none, declined_key);
+    assert_ne!(declined_key, paid_key);
+    assert_eq!(casting_cost(&declined, subject), None);
+    assert_eq!(casting_cost(&paid, subject), Some(4));
+    let without = declined.payable_mana_abilities_before_instruction(player, subject, &[]);
+    let with = paid.payable_mana_abilities_before_instruction(player, subject, &[]);
+    assert!(!without.iter().any(|activation| is_waterbend(*activation)));
+    assert_eq!(
+        with.iter()
+            .filter(|activation| is_waterbend(**activation))
+            .count(),
+        1
+    );
+    assert_eq!(
+        declined.payable_mana_abilities_before_instruction(player, subject, &[]),
+        without
+    );
+    assert_eq!(
+        paid.payable_mana_abilities_before_instruction(player, subject, &[]),
+        with
+    );
+}

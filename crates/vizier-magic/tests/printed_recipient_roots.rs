@@ -92,3 +92,6 @@ mod umori;
 
 #[path = "printed_recipient_roots/titans_nest.rs"]
 mod titans_nest;
+
+#[path = "printed_recipient_roots/waterbend_preview.rs"]
+mod waterbend_preview;

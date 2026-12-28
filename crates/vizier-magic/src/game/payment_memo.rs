@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use vizier_core::{ObjectId, PlayerId};
 
-use super::in_flight::{InFlightStage, InFlightSubject};
+use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::mana::ManaSpendPermissions;
 use super::payment::ManaProductionQuery;
 use super::turn::LiveStaticRestrictions;
@@ -118,8 +118,24 @@ pub(super) fn key_for(
     } else {
         Vec::new()
     };
+    // A preview can share the board epoch while electing a different form,
+    // payment stage or resolution request. Those decisions change which
+    // assistance is available. Include the complete current cursor fence;
+    // a deferred search fence must be calculated before it is used as a key.
+    let cursor = engine
+        .in_flight
+        .as_ref()
+        .map(InFlightAction::resolved_resume_hash);
     let mut hasher = std::hash::DefaultHasher::new();
-    (subject, sources, additional_objects, assumed_mana, reserved).hash(&mut hasher);
+    (
+        subject,
+        sources,
+        additional_objects,
+        assumed_mana,
+        reserved,
+        cursor,
+    )
+        .hash(&mut hasher);
     if let Some(cursor) = engine.in_flight.as_ref()
         && cursor.subject == subject
         && cursor.decision_player == player
