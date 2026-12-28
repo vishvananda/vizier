@@ -101,3 +101,6 @@ mod aura_host_controller;
 
 #[path = "printed_recipient_roots/fallers_faithful.rs"]
 mod fallers_faithful;
+
+#[path = "printed_recipient_roots/orchid.rs"]
+mod orchid;
