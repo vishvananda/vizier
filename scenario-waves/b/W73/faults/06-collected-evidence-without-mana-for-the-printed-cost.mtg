@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w73.collected_evidence_without_mana_for_the_printed_cost";
+case = "Divination is cast for collected evidence with Conspiracy Unraveler by a player without mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9", "701.59a", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "e4541d02-2860-46ef-b630-1d6307b60766" as $unraveler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = graveyard; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $divination hold choosing { mode_group 1 = [mode 701592]; };
+  A choose for $divination choice 0 = [$wurm, $axe];
+  A pass priority; B pass priority;
+}

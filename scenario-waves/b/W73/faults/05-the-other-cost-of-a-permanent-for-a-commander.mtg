@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w73.the_other_cost_of_a_permanent_for_a_commander";
+case = "Rooftop Storm lets its controller cast the Zombie commander Grimgrin, Corpse-Born from the command zone for {0}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["118.9", "903.8", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6835bf6d-7197-481b-ac26-276ce363b4ad" as $storm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "a2aa2c8f-7058-4020-9881-663b104ea051" as $grimgrin { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $grimgrin choosing { mode_group 1 = [mode 701600]; };
+}

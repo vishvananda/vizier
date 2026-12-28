@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w73.any_amount_of_life_as_a_permanent_enters";
+case = "The controller of Platinum Emperion cannot pay 2 life as Phyrexian Processor enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["119.8", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6" as $emperion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "36c800cb-b1ca-4432-ad3c-4d8b90337f4c" as $processor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $processor;
+  A choose for $processor choice 0 = 2;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w73.a_melded_creature_is_shuffled_into_the_library";
+case = "Oblation shuffles both cards of Hanweir, the Writhing Township into an empty library, and their owner draws both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["712.21", "712.21c", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0e735ba6-7fd1-4d12-b20c-21525dc1e2b5" as $battlements { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "7cb29569-48e1-4782-9906-fad155ebfafe" as $garrison { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "860e744d-899c-43c7-84bb-d52c69d2f45a" as $oblation { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $battlements ability printed 3;
+  A choose for $battlements choice 0 = $garrison;
+  A cast $oblation targeting $garrison;
+}

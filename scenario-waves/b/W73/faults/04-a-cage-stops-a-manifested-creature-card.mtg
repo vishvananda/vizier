@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w73.a_cage_stops_a_manifested_creature_card";
+case = "Grafdigger's Cage leaves Hill Giant on top of the library when Soul Summons would manifest it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["701.40f", "614.17"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "0f5b79ca-9f80-420b-a6c5-bb2a9a95c7e7" as $summons { owner = A; zone = hand; }
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $cage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $summons;
+}
