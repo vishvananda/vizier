@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w74.evolve_and_a_token_that_gets_counters_later";
+case = "Cloudfin Raptor does not evolve when Lazotep Plating creates a 0/0 Army and then puts a counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.100a", "603.4", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "cb0e1afa-fd9e-4bf9-bcb1-6e8110d6e2ff" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "ba0082fb-2d4c-489e-8140-93a6fa693fd0" as $plating { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plating;
+  A pass priority; B pass priority;
+}

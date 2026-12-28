@@ -1,0 +1,36 @@
+compliance = 5;
+id = "fault.w74.one_of_the_targets_at_random_after_one_left";
+case = "Capricious Efreet destroys one of two Onulets at random after its own target returned to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["608.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "9abd2286-23e9-49cd-be53-39423890f35c" as $efreet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "598f948b-bdd3-490f-b3e9-f0f9dc470522" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "598f948b-bdd3-490f-b3e9-f0f9dc470522" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority; B pass priority; A pass priority;
+  A choose for $efreet choice 0 = $giant;
+  A choose for $efreet choice 1 = [$first, $second];
+  A cast $unsummon targeting $giant;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

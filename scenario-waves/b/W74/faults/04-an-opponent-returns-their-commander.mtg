@@ -1,0 +1,28 @@
+compliance = 5;
+id = "fault.w74.an_opponent_returns_their_commander";
+case = "An opponent returns their commander from the graveyard to their hand for Skullwinder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["903.9b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "d3d8dd6e-a80b-4063-a542-ff67ef8dad4f" as $skullwinder { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $returned { owner = B; zone = graveyard; commander = B; }
+}
+
+actions {
+  A cast $skullwinder;
+  A choose for $skullwinder choice 0 = $giant;
+  A pass priority; B pass priority;
+  A choose for $skullwinder choice 0 = B;
+  B choose for $skullwinder choice 0 = $returned;
+  B choose for $returned choice 0 = [];
+}

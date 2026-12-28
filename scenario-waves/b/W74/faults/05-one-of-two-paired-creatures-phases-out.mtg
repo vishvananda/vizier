@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w74.one_of_two_paired_creatures_phases_out";
+case = "Druid's Familiar is not paired any more when Hill Giant phases out";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.95a", "702.26f", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "6a5b1cd4-e597-4122-8fc7-4dce241d7c01" as $familiar { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "82506e51-3fe1-446f-83c9-69e67583cefc" as $slip { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $familiar hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $familiar choice 0 = $giant;
+  A cast $slip targeting $giant;
+}

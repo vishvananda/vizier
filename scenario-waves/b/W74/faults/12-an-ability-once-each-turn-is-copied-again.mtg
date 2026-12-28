@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w74.an_ability_once_each_turn_is_copied_again";
+case = "Lazav, the Multifarious becomes a copy of Skinshifter a second time and uses its ability once more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["707.2", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "c14bcef2-6d49-4430-86d0-e5a87ba442d9" as $lazav { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "cfa3f2a4-2724-4bc1-bdaf-244051db95ed" as $skinshifter { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $lazav ability printed 2 choosing { variable x = 2; target_group 1 = [$skinshifter]; };
+  A activate $lazav ability printed 1 choosing { mode_group 1 = [mode 1]; };
+  A activate $lazav ability printed 2 choosing { variable x = 2; target_group 1 = [$skinshifter]; };
+  A activate $lazav ability printed 1 choosing { mode_group 1 = [mode 2]; };
+}
