@@ -1,0 +1,25 @@
+compliance = 5;
+id = "fault.w71.an_aura_that_makes_its_permanent_a_creature_stays";
+case = "March of the Machines leaves, and Bonesplitter remains a Frog creature enchanted by Amphibian Downpour";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["613.1d", "704.5m", "303.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "a4280cea-386b-450d-a7e9-29c7aa58ce5a" as $downpour { owner = A; zone = hand; }
+  card oracle "51092634-308e-4779-aa51-182715dbc734" as $march { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $downpour targeting $splitter;
+  A cast $disenchant targeting $march;
+}

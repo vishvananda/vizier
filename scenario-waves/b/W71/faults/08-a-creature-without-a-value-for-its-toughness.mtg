@@ -1,0 +1,23 @@
+compliance = 5;
+id = "fault.w71.a_creature_without_a_value_for_its_toughness";
+case = "Chimeric Mass is a creature, Dress Down enters and takes its abilities, and the Mass dies with toughness 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["208.5", "704.5f", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "98066238-28f8-41e3-903a-d367927f23ca" as $mass { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "c1cbbda0-e02b-4b9c-8669-ea87ca629520" as $dress { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mass ability printed 2;
+  A cast $dress;
+}

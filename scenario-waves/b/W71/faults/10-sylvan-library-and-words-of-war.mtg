@@ -1,0 +1,30 @@
+compliance = 5;
+id = "fault.w71.sylvan_library_and_words_of_war";
+case = "Words of War replaces one of the two draws of Sylvan Library, and the rest of the ability still happens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["614.11", "614.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; }
+  card oracle "92eed395-62ca-4293-882b-8565c40daab5" as $library { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "76d6d4cc-607f-4a33-a964-a38b5dbfe710" as $words { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A activate $words ability printed 1 hold targeting B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $library choice 0 = $library;
+  A choose for $library choice 0 = ordered [$la4, $la3];
+  A payment cancel;
+  A payment cancel;
+}

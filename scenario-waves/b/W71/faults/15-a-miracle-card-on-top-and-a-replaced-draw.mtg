@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w71.a_miracle_card_on_top_and_a_replaced_draw";
+case = "Temporal Mastery is on top of the library, and the player dredges Stinkweed Imp instead of drawing it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.52a", "614.11", "702.94a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low1; card oracle "5c58b8e6-c572-461e-893e-a8c05f20ba17" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+  card oracle "e005bc76-4985-4ec6-b9f6-cf6d0d9f5df4" as $imp { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $imp choice 0 = true;
+}

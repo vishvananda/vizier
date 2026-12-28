@@ -1,0 +1,27 @@
+compliance = 5;
+id = "fault.w71.a_payment_for_a_card_and_a_dredge_card";
+case = "A pays {1} for Mentor of the Meek and dredges Stinkweed Imp instead of drawing a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["702.52a", "614.11", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la8; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb8; }
+  card oracle "b9f4f96b-6e54-4fe6-8df7-623e0fc72409" as $mentor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "e005bc76-4985-4ec6-b9f6-cf6d0d9f5df4" as $imp { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $memnite hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A choose for $imp choice 0 = true;
+}

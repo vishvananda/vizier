@@ -1,0 +1,26 @@
+compliance = 5;
+id = "fault.w71.a_free_split_half_with_x";
+case = "Sram's Expertise casts Supply without paying its mana cost, and X is 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["107.3b", "709.3", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "5cd17347-5558-46f9-b8bb-ae5deeb1f229" as $expertise { owner = A; zone = hand; }
+  card oracle "d7158101-f6ac-4d61-9570-a3adc3c8b583" as $supply { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $expertise;
+  A choose for $expertise choice 0 = $supply;
+  A choose for $supply choice 0 = 264001;
+  A choose for $supply choice 0 = 0;
+  A pass priority; B pass priority;
+}

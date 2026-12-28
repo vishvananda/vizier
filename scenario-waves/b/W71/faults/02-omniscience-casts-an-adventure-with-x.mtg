@@ -1,0 +1,22 @@
+compliance = 5;
+id = "fault.w71.omniscience_casts_an_adventure_with_x";
+case = "Omniscience lets a player cast Ysgard's Call without paying its mana cost, and X is 0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["fault"];
+covers = ["107.3b", "715.3", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  card oracle "730e39e6-c61d-48b5-8827-bfd952bf1be7" as $omniscience { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; controlled_since = before_current_turn; }
+  card oracle "d02179a0-a6b7-49ef-a73e-cf11cabb896f" as $horn { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $horn choosing { mode_group 1 = [mode 701600]; mode_group 2 = [mode 2]; variable x = 0; };
+}
