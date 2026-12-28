@@ -181,9 +181,12 @@ mod tests {
             .abilities
             .iter()
             .flat_map(|ability| decode_static_operations(&ability.program).unwrap_or_default())
-            .filter_map(|operation| match operation {
-                StaticOperation::RemoveSelectedKeyword(keyword) => Some(keyword),
-                _ => None,
+            .filter_map(|operation| {
+                if let StaticOperation::RemoveSelectedKeyword(keyword) = operation {
+                    Some(keyword)
+                } else {
+                    None
+                }
             })
             .collect::<Vec<_>>();
         assert_eq!(

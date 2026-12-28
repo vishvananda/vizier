@@ -1,4 +1,5 @@
 //! Public combat relations and recipient-owned pending damage assignments.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use crate::state::{
     CombatDamageRecipient, CombatStage, DefenderRef, ObjectReference, PriorityState,
 };
@@ -126,7 +127,10 @@ impl MagicEngine {
                     CombatDamageRecipient::Defender(DefenderRef::Player(player)) => {
                         SimulationTarget::Player(player)
                     }
-                    _ => return Err(SimulationError::IncompleteKnowledge),
+                    CombatDamageRecipient::Object(ObjectReference::LastKnown(_))
+                    | CombatDamageRecipient::Defender(
+                        DefenderRef::Planeswalker(_) | DefenderRef::Battle(_),
+                    ) => return Err(SimulationError::IncompleteKnowledge),
                 };
                 assigned.push(SimulationDamage {
                     source,

@@ -148,7 +148,7 @@ pub(super) fn hash<H: super::hash_key::StateHasher>(hash: &mut H, value: &Dungeo
 
 #[cfg(feature = "test-support")]
 pub mod tests {
-    use super::*;
+    use super::{DungeonProgress, DungeonVisit, MagicState, ObjectRole, ZoneKind};
     use crate::state::{
         CardSubstrate, EventTransaction, IncrementalStateHash, MagicEventKind, RegionPlacement,
         Representation, VirtualObjectKind, apply_committed_event,
@@ -819,7 +819,10 @@ pub mod values {
 
     #[cfg(any(test, feature = "test-support"))]
     pub mod tests {
-        use super::*;
+        use super::{
+            AbilityDefId, CardDefId, DungeonDefinition, DungeonRoomEntry, DungeonRoomId,
+            DungeonTransitionError, DungeonVisit, ObjectId, PlayerId, VentureStep,
+        };
         use vizier_content_magic::dungeon::DungeonRoom;
 
         fn definition(card: u32) -> DungeonDefinition {

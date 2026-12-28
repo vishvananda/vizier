@@ -1,4 +1,7 @@
-use super::*;
+use super::{
+    InitiativeError, MagicEventKind, MagicState, PlayerId, PlayerParticipation, RULE, RulesSource,
+    TypedValue, holder, plan_take,
+};
 use crate::state::{
     CauseRef, CommittedEvent, EventProvenance, VisibilityScope, apply_committed_event,
 };

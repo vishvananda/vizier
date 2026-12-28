@@ -1,6 +1,6 @@
 //! Admission of the viewer's contributing knowledge semantics. Grant IDs,
 //! hidden component IDs, sources and timestamps never leave this owner.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::game::MagicEngine;
@@ -38,7 +38,7 @@ impl MagicEngine {
         }
         let owner = match region.scope {
             RegionScope::Player(player) => Some(player),
-            _ => None,
+            RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
         };
         if region.kind == ZoneKind::Hand
             && owner == Some(viewer)

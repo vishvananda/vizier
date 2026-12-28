@@ -126,7 +126,9 @@ pub(super) fn apply(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{
+        LINKED_CARD, ObjectId, ObjectReference, RuleQueryKind, TypedValue, card_for_origin,
+    };
     use crate::state::RuleQueryEffect;
 
     pub fn linked_exile_refuses_another_group_or_copied_ability_origin() {

@@ -1,6 +1,6 @@
 //! Recipient-owned payment facts. Never inspect an opponent's private cursor
 //! to decide admission; the ordinary projection must first expose this choice.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use vizier_core::ObjectId;
@@ -46,7 +46,19 @@ impl MagicEngine {
         }
         match self.in_flight.as_ref()?.subject {
             InFlightSubject::Cast(source) | InFlightSubject::CastBack(source) => Some(source),
-            _ => None,
+            InFlightSubject::PlayLand(_)
+            | InFlightSubject::ActivatedAbility(_)
+            | InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => None,
         }
     }
 

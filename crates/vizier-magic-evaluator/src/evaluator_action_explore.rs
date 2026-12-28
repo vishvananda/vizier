@@ -21,7 +21,7 @@ pub(super) fn evaluate(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{CoreActionEffect, ProgramEffect, Register, RegisterFile, evaluate};
     use crate::RuntimeValue;
     use crate::state::TargetRef;
     use vizier_core::{ObjectId, PlayerId};

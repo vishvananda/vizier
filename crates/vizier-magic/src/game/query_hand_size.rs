@@ -11,7 +11,11 @@ pub(super) fn cards(query: &RulesQuery<'_>, player: PlayerId) -> Option<i64> {
     let count = query.region_object_count(hand)?;
     let noncards = query
         .rules_objects_in(hand)
-        .filter(|object| query.object(*object).is_some_and(|state| state.is_token()))
+        .filter(|object| {
+            query
+                .object(*object)
+                .is_some_and(crate::state::ObjectState::is_token)
+        })
         .count();
     if noncards > 0 && query.cost_regions.is_some_and(|domain| domain.has(hand)) {
         return None;

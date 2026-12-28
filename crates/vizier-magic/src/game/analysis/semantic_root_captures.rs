@@ -1,4 +1,5 @@
 //! Rebuild recipient-explicit captures without changing their incarnation.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::borrow::Cow;
 
 use super::{
@@ -275,7 +276,20 @@ pub(super) fn apply_recorded<H>(
                 }
                 match value.value {
                     TypedValue::Object(ObjectReference::LastKnown(id)) => Some(id),
-                    _ => None,
+                    TypedValue::Bool(_)
+                    | TypedValue::Integer(_)
+                    | TypedValue::Player(_)
+                    | TypedValue::Object(ObjectReference::Live(_))
+                    | TypedValue::Component(_)
+                    | TypedValue::AbilityDefinition(_)
+                    | TypedValue::BasicLandType(_)
+                    | TypedValue::CardDefinition(_)
+                    | TypedValue::CardName(_)
+                    | TypedValue::CreatureType(_)
+                    | TypedValue::CardType(_)
+                    | TypedValue::Color(_)
+                    | TypedValue::KeywordAbility(_)
+                    | TypedValue::Rule(_) => None,
                 }
             })
             .ok_or(SimulationError::IncompleteKnowledge)?;

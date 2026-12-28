@@ -120,7 +120,7 @@ pub fn assert_sneak_choices_contract() {
 
 #[cfg(any(test, feature = "test-support"))]
 mod tests {
-    use super::*;
+    use super::{DefenderRef, StackChoices};
     use crate::state::{SneakCostElection, validate_stack_choices};
     use vizier_core::PlayerId;
 

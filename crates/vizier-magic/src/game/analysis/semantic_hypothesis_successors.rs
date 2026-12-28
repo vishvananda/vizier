@@ -1,6 +1,6 @@
 //! Sample the current physical card corresponding to each retained snapshot.
 //! A hidden successor is a root-only slot, never an exported identity link.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::{augment, shuffle};
 use crate::state::ZoneKind;
 use crate::{
@@ -196,7 +196,12 @@ fn private_candidates(
                         .chain(graph.visible_library.iter())
                         .find(|card| card.owner == *owner && card.depth == index)
                         .map(|card| card.handle),
-                    _ => unreachable!(),
+                    ZoneKind::Graveyard
+                    | ZoneKind::Battlefield
+                    | ZoneKind::Stack
+                    | ZoneKind::Exile
+                    | ZoneKind::Command
+                    | ZoneKind::Ante => unreachable!(),
                 };
                 let link = visible.map_or(
                     Link::Hidden(SemanticHiddenCardSlot {

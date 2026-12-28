@@ -56,7 +56,7 @@ pub(super) fn evaluate_separately(
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
     use super::super::super::{RuntimeValue, evaluate};
-    use super::*;
+    use super::{CoreActionEffect, ProgramEffect};
     use crate::test_queries::NoQueries;
     use std::collections::BTreeSet;
     use vizier_content_magic::TokenDefId;

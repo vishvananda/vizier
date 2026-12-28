@@ -15,7 +15,7 @@ impl vizier_engine::search_selection::SelectionRules<ObjectId> for Rules<'_> {
             .engine
             .rules_query()
             .object(object)
-            .is_none_or(|state| state.is_token())
+            .is_none_or(crate::state::ObjectState::is_token)
         {
             return Ok(false);
         }

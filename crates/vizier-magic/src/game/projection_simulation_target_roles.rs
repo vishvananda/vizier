@@ -2,7 +2,7 @@
 //! In the admitted one-target profile each public target chain has at most one
 //! current endpoint. Its original stack occurrence distinguishes that endpoint
 //! without exporting allocation IDs or inventing continuity with a graveyard card.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_core::{ObjectId, PlayerId};
@@ -37,7 +37,10 @@ impl MagicEngine {
             {
                 ObjectRole::Spell(spell) => &spell.choices,
                 ObjectRole::StackAbility(ability) => &ability.choices,
-                _ => return Err(SimulationError::UnsupportedProfile),
+                ObjectRole::ZoneCard
+                | ObjectRole::Permanent(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => return Err(SimulationError::UnsupportedProfile),
             };
             if let Some(TargetRef::Object(target)) = single_target(choices)?
                 && self.rules_query().object(target).is_none()

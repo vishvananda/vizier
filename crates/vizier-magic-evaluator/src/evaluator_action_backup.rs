@@ -49,7 +49,10 @@ pub(super) fn evaluate(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{
+        DurationKind, ObjectReference, ProgramCapture, ProgramCaptureValue, ProgramEffect,
+        Register, RegisterFile, RuntimeValue, TargetRef, evaluate,
+    };
     use vizier_content_magic::AbilityDefId;
     use vizier_core::ObjectId;
 

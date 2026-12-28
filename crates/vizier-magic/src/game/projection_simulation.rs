@@ -1,5 +1,5 @@
 //! Permitted semantic facts and bindings owned by one observation export.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use vizier_core::{ObjectId, PlayerId};
@@ -309,7 +309,7 @@ impl MagicEngine {
                     {
                         None
                     }
-                    _ => return None,
+                    RegionScope::Team(_) | RegionScope::Flow(_) => return None,
                 };
                 Some((region.kind, owner, region))
             })

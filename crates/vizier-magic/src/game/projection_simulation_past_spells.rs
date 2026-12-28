@@ -1,5 +1,6 @@
 //! Public reference closure for ordinary selected spell targets. Handles follow
 //! public stack/target traversal, never arena allocation or private history.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::simulation_past::SimulationPastProjection;
 use crate::state::{ObjectReference, ObjectRole, StackChoices, TargetRef};
 use crate::{
@@ -58,7 +59,10 @@ impl MagicEngine {
                     }
                     &ability.choices
                 }
-                _ => return Err(SimulationError::UnsupportedProfile),
+                ObjectRole::ZoneCard
+                | ObjectRole::Permanent(_)
+                | ObjectRole::InherentAbility(_)
+                | ObjectRole::Emblem { .. } => return Err(SimulationError::UnsupportedProfile),
             };
             closure.targets(choices)?;
         }
@@ -154,7 +158,10 @@ impl Closure<'_> {
                     targets,
                 });
             }
-            _ => return Err(SimulationError::UnsupportedProfile),
+            ObjectRole::ZoneCard
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => return Err(SimulationError::UnsupportedProfile),
         }
         self.visiting.remove(&object);
         Ok(())

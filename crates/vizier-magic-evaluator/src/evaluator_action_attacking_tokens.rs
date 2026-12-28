@@ -85,7 +85,7 @@ pub(super) fn evaluate_batch(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{CoreActionEffect, ProgramEffect, Register, RegisterFile, evaluate};
     use crate::RuntimeValue;
     use vizier_content_magic::{AbilityDefId, TokenDefId};
     use vizier_core::PlayerId;

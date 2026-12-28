@@ -1,6 +1,6 @@
 //! Viewer-scoped fixed-ability semantics. Presentation text and opaque live
 //! object/decision IDs are never used as the public semantic contract.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::BTreeMap;
 
 use vizier_core::{ObjectId, PlayerId};
@@ -78,7 +78,18 @@ impl MagicEngine {
                     ability_ordinal: activation.ability_ordinal,
                 }
             }
-            _ => return Err(SimulationError::UnsupportedTiming),
+            InFlightSubject::PlayLand(_)
+            | InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => return Err(SimulationError::UnsupportedTiming),
         };
         if !matches!(cursor.stage, InFlightStage::Targets { .. }) {
             return Err(SimulationError::UnsupportedTiming);
@@ -198,7 +209,11 @@ impl MagicEngine {
                             )?,
                         }
                     }
-                    _ => return Err(SimulationError::UnsupportedProfile),
+                    Some(
+                        VisibleStackObjectKind::TriggeredAbility
+                        | VisibleStackObjectKind::ReflexiveTriggeredAbility,
+                    )
+                    | None => return Err(SimulationError::UnsupportedProfile),
                 };
                 let handle = match bound(bindings, object) {
                     Ok(handle) => handle,

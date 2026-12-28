@@ -20,7 +20,7 @@ pub(super) fn matches(damage: &DamageEvent, captured: &[TypedValue]) -> bool {
 
 #[cfg(any(test, feature = "test-support"))]
 pub(super) mod tests {
-    use super::*;
+    use super::{DamageEvent, DamageRecipient, ObjectReference, TypedValue, matches};
     use crate::state::DamageSourceAssignment;
     use vizier_core::{ObjectId, PlayerId};
 

@@ -35,7 +35,7 @@ pub(super) fn evaluate(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{ActionKind, ProgramEffect, Register, RegisterFile, evaluate};
     use crate::RuntimeValue;
     use crate::state::ObjectReference;
     use vizier_content_magic::{AbilityDefId, TokenDefId};

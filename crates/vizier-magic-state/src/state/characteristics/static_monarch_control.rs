@@ -146,7 +146,7 @@ fn apply_native(
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod tests {
-    use super::*;
+    use super::{PlayerId, unique_monarch_controller};
 
     #[cfg_attr(test, test)]
     pub fn monarch_control_tracks_the_unique_designated_player() {

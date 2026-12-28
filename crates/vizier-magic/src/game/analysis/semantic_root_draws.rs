@@ -1,7 +1,7 @@
 //! Bind hypothetical current-hand cards to draw facts the recipient cannot
 //! identify. The graph keeps draw counts and ordinals; these bindings belong
 //! only to an independent root.
-
+#![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_core::{ObjectId, PlayerId};
@@ -24,7 +24,24 @@ pub(super) fn bindings(
                 card: None,
                 ordinal,
             } if *player != graph.viewer => Some((*player, *ordinal)),
-            _ => None,
+            HistoryFactKind::FriendlyTargeted { .. }
+            | HistoryFactKind::Happened { .. }
+            | HistoryFactKind::PermanentAcquired { .. }
+            | HistoryFactKind::Discarded { .. }
+            | HistoryFactKind::NonlandPermanentLeft
+            | HistoryFactKind::SpellWarped
+            | HistoryFactKind::Damage { .. }
+            | HistoryFactKind::DamagedThisGame { .. }
+            | HistoryFactKind::Died { .. }
+            | HistoryFactKind::PermanentLeft { .. }
+            | HistoryFactKind::LifeGained { .. }
+            | HistoryFactKind::NonlandPermanentEntered { .. }
+            | HistoryFactKind::Drew { .. }
+            | HistoryFactKind::TappedForAbility { .. }
+            | HistoryFactKind::TurnEnded { .. }
+            | HistoryFactKind::Tallied { .. }
+            | HistoryFactKind::Moved { .. }
+            | HistoryFactKind::Paired { .. } => None,
         })
         .collect::<BTreeSet<_>>();
     let mut bound = BTreeMap::new();

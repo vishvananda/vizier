@@ -1,4 +1,4 @@
-use super::*;
+use super::{ProgramEffect, Register, RegisterFile, evaluate};
 use crate::RuntimeValue;
 use crate::state::{LastKnownId, ObjectReference};
 use vizier_content_magic::TokenDefId;
