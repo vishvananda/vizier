@@ -29,9 +29,9 @@ actions {
   A choose for $spec choice 0 = ordered [1, 2, 3];
   A pass priority;
   B pass priority;
-  B choose for $spec choice 0 = $h1;
   A pass priority;
   B pass priority;
+  B choose for $spec choice 0 = $h1;
   A pass priority;
   B pass priority;
 }
